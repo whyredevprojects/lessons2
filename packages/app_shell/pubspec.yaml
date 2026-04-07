@@ -1,0 +1,29 @@
+name: app_shell
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  data_models:
+    path: ../data_models
+  ui:
+    path: ../ui
+  app_services:
+    path: ../app_services
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+  go_router: ^14.8.1
+  just_audio: ^0.9.46
+  just_audio_background: ^0.0.1-beta.16
+  audio_session: ^0.1.25
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  riverpod_generator: ^2.6.3
+  build_runner: ^2.4.15
+  riverpod_lint: ^2.6.3
