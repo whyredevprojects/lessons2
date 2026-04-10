@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/utils/responsive_utils.dart';
 
 class RecentsScreen extends StatelessWidget {
   final List<RecentItem> recents;
@@ -38,16 +39,22 @@ class RecentsScreen extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      itemCount: recents.length,
-      itemBuilder: (context, index) {
-        final item = recents[index];
-        return ListTile(
-          leading: const Icon(Icons.history),
-          title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          onTap: () => onItemTapped(item),
-        );
-      },
+    return ContentConstraint(
+      child: ListView.builder(
+        itemCount: recents.length,
+        itemBuilder: (context, index) {
+          final item = recents[index];
+          return ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(
+              item.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: () => onItemTapped(item),
+          );
+        },
+      ),
     );
   }
 }

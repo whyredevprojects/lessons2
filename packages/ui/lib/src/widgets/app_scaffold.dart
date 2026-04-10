@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/utils/responsive_utils.dart';
 
 class AppScaffold extends StatelessWidget {
   final Widget body;
@@ -19,39 +20,79 @@ class AppScaffold extends StatelessWidget {
     this.bottomBar,
   });
 
+  static const _railDestinations = [
+    NavigationRailDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: Text('Home'),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.favorite_outline),
+      selectedIcon: Icon(Icons.favorite),
+      label: Text('Favorites'),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final screenSize = screenSizeOf(context);
+    final isCompact = screenSize == ScreenSize.compact;
+
+    final appBar = AppBar(
+      title: breadcrumbs.isEmpty ? const Text('Lectures') : null,
+      bottom:
+          breadcrumbs.isNotEmpty
+              ? PreferredSize(
+                preferredSize: const Size.fromHeight(40),
+                child: _BreadcrumbBar(
+                  breadcrumbs: breadcrumbs,
+                  onTapped: onBreadcrumbTapped,
+                ),
+              )
+              : null,
+    );
+
+    final contentColumn = Column(
+      children: [Expanded(child: body), if (bottomBar != null) bottomBar!],
+    );
+
+    if (isCompact) {
+      return Scaffold(
+        appBar: appBar,
+        body: contentColumn,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: currentNavIndex,
+          onDestinationSelected: onNavIndexChanged,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.favorite_outline),
+              selectedIcon: Icon(Icons.favorite),
+              label: 'Favorites',
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Medium / Expanded — NavigationRail beside content
     return Scaffold(
-      appBar: AppBar(
-        title: breadcrumbs.isEmpty ? const Text('Lectures') : null,
-        bottom:
-            breadcrumbs.isNotEmpty
-                ? PreferredSize(
-                  preferredSize: const Size.fromHeight(40),
-                  child: _BreadcrumbBar(
-                    breadcrumbs: breadcrumbs,
-                    onTapped: onBreadcrumbTapped,
-                  ),
-                )
-                : null,
-      ),
-      body: Column(
-        children: [Expanded(child: body), if (bottomBar != null) bottomBar!],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentNavIndex,
-        onDestinationSelected: onNavIndexChanged,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      appBar: appBar,
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: screenSize == ScreenSize.expanded,
+            minExtendedWidth: 180,
+            selectedIndex: currentNavIndex,
+            onDestinationSelected: onNavIndexChanged,
+            destinations: _railDestinations,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.favorite_outline),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Favorites',
-          ),
+          const VerticalDivider(width: 1, thickness: 1),
+          Expanded(child: contentColumn),
         ],
       ),
     );

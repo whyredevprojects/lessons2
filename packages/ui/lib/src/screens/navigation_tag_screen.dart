@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/utils/responsive_utils.dart';
 
 class NavigationTagScreen extends StatelessWidget {
   final List<NavigationChild> children;
@@ -17,15 +18,36 @@ class NavigationTagScreen extends StatelessWidget {
       return const Center(child: Text('No content available'));
     }
 
-    return ListView.builder(
-      itemCount: children.length,
-      itemBuilder: (context, index) {
-        final child = children[index];
-        return _NavigationChildTile(
-          child: child,
-          onTap: () => onChildTapped(child),
-        );
-      },
+    final screenSize = screenSizeOf(context);
+    final columns = gridColumnsFor(screenSize);
+    final hPad = horizontalPaddingFor(screenSize);
+
+    return ContentConstraint(
+      child:
+          columns == 1
+              ? ListView.builder(
+                itemCount: children.length,
+                itemBuilder:
+                    (context, index) => _NavigationChildTile(
+                      child: children[index],
+                      onTap: () => onChildTapped(children[index]),
+                    ),
+              )
+              : GridView.builder(
+                padding: EdgeInsets.all(hPad),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: 3.5,
+                ),
+                itemCount: children.length,
+                itemBuilder:
+                    (context, index) => _NavigationChildTile(
+                      child: children[index],
+                      onTap: () => onChildTapped(children[index]),
+                    ),
+              ),
     );
   }
 }
@@ -38,7 +60,7 @@ class _NavigationChildTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (child) {
+    final tile = switch (child) {
       SubTagChild(:final tag) => ListTile(
         leading: const Icon(Icons.folder_outlined),
         title: Text(tag.title),
@@ -68,6 +90,12 @@ class _NavigationChildTile extends StatelessWidget {
         onTap: onTap,
       ),
     };
+
+    // Wrap in Card for grid visual polish when in a multi-column grid
+    if (gridColumnsFor(screenSizeOf(context)) > 1) {
+      return Card(margin: EdgeInsets.zero, child: tile);
+    }
+    return tile;
   }
 
   String _formatDuration(int seconds) {

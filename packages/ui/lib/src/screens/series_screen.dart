@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/utils/responsive_utils.dart';
 
 class SeriesScreen extends StatelessWidget {
   final Series series;
@@ -20,62 +21,66 @@ class SeriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Header
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(series.title, style: theme.textTheme.headlineSmall),
-                  if (series.subtitle != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      series.subtitle!,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+    final hPad = horizontalPaddingFor(screenSizeOf(context));
+
+    return ContentConstraint(
+      child: ListView(
+        padding: EdgeInsets.all(hPad),
+        children: [
+          // Header
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(series.title, style: theme.textTheme.headlineSmall),
+                    if (series.subtitle != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        series.subtitle!,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            IconButton(
-              onPressed: onToggleFavorite,
-              icon: Icon(
-                isFavorited ? Icons.favorite : Icons.favorite_outline,
-                color: isFavorited ? theme.colorScheme.error : null,
+              IconButton(
+                onPressed: onToggleFavorite,
+                icon: Icon(
+                  isFavorited ? Icons.favorite : Icons.favorite_outline,
+                  color: isFavorited ? theme.colorScheme.error : null,
+                ),
               ),
-            ),
+            ],
+          ),
+
+          if (series.description != null) ...[
+            const SizedBox(height: 12),
+            Text(series.description!, style: theme.textTheme.bodyMedium),
           ],
-        ),
+          const SizedBox(height: 8),
+          Text('${lectures.length} parts', style: theme.textTheme.bodySmall),
+          const SizedBox(height: 16),
+          const Divider(),
 
-        if (series.description != null) ...[
-          const SizedBox(height: 12),
-          Text(series.description!, style: theme.textTheme.bodyMedium),
+          // Lecture list
+          ...List.generate(lectures.length, (index) {
+            final lecture = lectures[index];
+            return ListTile(
+              leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
+              title: Text(lecture.title),
+              subtitle: Text(_formatDuration(lecture.durationSeconds)),
+              trailing: const Icon(Icons.play_circle_outline),
+              onTap: () => onLectureTapped(lecture),
+              contentPadding: EdgeInsets.zero,
+            );
+          }),
         ],
-        const SizedBox(height: 8),
-        Text('${lectures.length} parts', style: theme.textTheme.bodySmall),
-        const SizedBox(height: 16),
-        const Divider(),
-
-        // Lecture list
-        ...List.generate(lectures.length, (index) {
-          final lecture = lectures[index];
-          return ListTile(
-            leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
-            title: Text(lecture.title),
-            subtitle: Text(_formatDuration(lecture.durationSeconds)),
-            trailing: const Icon(Icons.play_circle_outline),
-            onTap: () => onLectureTapped(lecture),
-            contentPadding: EdgeInsets.zero,
-          );
-        }),
-      ],
+      ),
     );
   }
 
@@ -86,6 +91,6 @@ class SeriesScreen extends StatelessWidget {
       final mins = minutes % 60;
       return '${hours}h ${mins}m';
     }
-    return '${minutes} min';
+    return '$minutes min';
   }
 }

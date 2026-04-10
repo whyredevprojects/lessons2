@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/utils/responsive_utils.dart';
 
 class LectureScreen extends StatelessWidget {
   final Lecture lecture;
@@ -21,11 +22,87 @@ class LectureScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = screenSizeOf(context);
+    final hPad = horizontalPaddingFor(screenSize);
+
+    if (screenSize == ScreenSize.expanded && lecture.resources.isNotEmpty) {
+      return ContentConstraint(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(hPad),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: _LectureInfo(
+                  lecture: lecture,
+                  isFavorited: isFavorited,
+                  isPlaying: isPlaying,
+                  onPlayPause: onPlayPause,
+                  onToggleFavorite: onToggleFavorite,
+                ),
+              ),
+              const SizedBox(width: 32),
+              Expanded(
+                flex: 2,
+                child: _ResourcesPanel(
+                  lecture: lecture,
+                  onResourceTapped: onResourceTapped,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Compact / medium — single column; also expanded with no resources
+    return ContentConstraint(
+      child: ListView(
+        padding: EdgeInsets.all(hPad),
+        children: [
+          _LectureInfo(
+            lecture: lecture,
+            isFavorited: isFavorited,
+            isPlaying: isPlaying,
+            onPlayPause: onPlayPause,
+            onToggleFavorite: onToggleFavorite,
+          ),
+          if (lecture.resources.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            _ResourcesPanel(
+              lecture: lecture,
+              onResourceTapped: onResourceTapped,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LectureInfo extends StatelessWidget {
+  final Lecture lecture;
+  final bool isFavorited;
+  final bool isPlaying;
+  final VoidCallback onPlayPause;
+  final VoidCallback onToggleFavorite;
+
+  const _LectureInfo({
+    required this.lecture,
+    required this.isFavorited,
+    required this.isPlaying,
+    required this.onPlayPause,
+    required this.onToggleFavorite,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Title
         Text(lecture.title, style: theme.textTheme.headlineSmall),
         if (lecture.subtitle != null) ...[
           const SizedBox(height: 4),
@@ -37,15 +114,8 @@ class LectureScreen extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-
-        // Duration
-        Text(
-          _formatDuration(lecture.durationSeconds),
-          style: theme.textTheme.bodySmall,
-        ),
+        Text(_formatDuration(lecture.durationSeconds), style: theme.textTheme.bodySmall),
         const SizedBox(height: 24),
-
-        // Play + Favorite buttons
         Row(
           children: [
             FilledButton.icon(
@@ -63,29 +133,11 @@ class LectureScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
-
-        // Description
         if (lecture.description != null) ...[
+          const SizedBox(height: 24),
           Text('About', style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           Text(lecture.description!, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 24),
-        ],
-
-        // Resources
-        if (lecture.resources.isNotEmpty) ...[
-          Text('Resources', style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          ...lecture.resources.map(
-            (r) => ListTile(
-              leading: const Icon(Icons.description_outlined),
-              title: Text(r.title),
-              trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => onResourceTapped(r),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
         ],
       ],
     );
@@ -98,6 +150,35 @@ class LectureScreen extends StatelessWidget {
       final mins = minutes % 60;
       return '${hours}h ${mins}m';
     }
-    return '${minutes} min';
+    return '$minutes min';
+  }
+}
+
+class _ResourcesPanel extends StatelessWidget {
+  final Lecture lecture;
+  final ValueChanged<Resource> onResourceTapped;
+
+  const _ResourcesPanel({required this.lecture, required this.onResourceTapped});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Resources', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        ...lecture.resources.map(
+          (r) => ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(r.title),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => onResourceTapped(r),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+      ],
+    );
   }
 }

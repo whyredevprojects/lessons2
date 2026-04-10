@@ -10,3 +10,4 @@ export 'src/widgets/app_scaffold.dart';
 export 'src/widgets/content_error_widget.dart';
 export 'src/widgets/content_loading_indicator.dart';
 export 'src/widgets/mini_player.dart';
+export 'src/utils/responsive_utils.dart';

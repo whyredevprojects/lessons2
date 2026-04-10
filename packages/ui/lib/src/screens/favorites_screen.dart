@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/utils/responsive_utils.dart';
 
 class FavoritesScreen extends StatelessWidget {
   final List<FavoriteItem> favorites;
@@ -39,16 +40,22 @@ class FavoritesScreen extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      itemCount: favorites.length,
-      itemBuilder: (context, index) {
-        final item = favorites[index];
-        return ListTile(
-          leading: const Icon(Icons.favorite, color: Colors.red),
-          title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          onTap: () => onItemTapped(item),
-        );
-      },
+    return ContentConstraint(
+      child: ListView.builder(
+        itemCount: favorites.length,
+        itemBuilder: (context, index) {
+          final item = favorites[index];
+          return ListTile(
+            leading: const Icon(Icons.favorite, color: Colors.red),
+            title: Text(
+              item.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: () => onItemTapped(item),
+          );
+        },
+      ),
     );
   }
 }
