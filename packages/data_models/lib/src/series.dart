@@ -6,7 +6,7 @@ part 'series.freezed.dart';
 part 'series.g.dart';
 
 @freezed
-class Series with _$Series {
+abstract class Series with _$Series {
   const factory Series({
     required String id,
     required String title,

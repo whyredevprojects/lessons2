@@ -15,10 +15,10 @@ sealed class UserTarget with _$UserTarget {
   factory UserTarget.fromJson(Map<String, dynamic> json) =>
       _$UserTargetFromJson(json);
 
-  String get key => map(
-    lecture: (t) => 'lecture:${t.id}',
-    series: (t) => 'series:${t.id}',
-    navigationTag: (t) => 'nav:${t.id}',
-    metaTag: (t) => 'meta:${t.id}',
-  );
+  String get key => switch (this) {
+    LectureUserTarget(:final id) => 'lecture:$id',
+    SeriesUserTarget(:final id) => 'series:$id',
+    NavigationTagUserTarget(:final id) => 'nav:$id',
+    MetaTagUserTarget(:final id) => 'meta:$id',
+  };
 }

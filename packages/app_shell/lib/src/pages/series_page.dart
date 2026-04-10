@@ -26,14 +26,14 @@ class SeriesPage extends ConsumerWidget {
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.series(seriesId)),
     );
-    final playbackState = ref.watch(playbackNotifierProvider);
+    final playbackState = ref.watch(playbackProvider);
     final breadcrumbsAsync =
         breadcrumbTagIds.isNotEmpty
             ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
             : null;
 
     return AppScaffold(
-      breadcrumbs: breadcrumbsAsync?.valueOrNull ?? [],
+      breadcrumbs: breadcrumbsAsync?.value ?? [],
       currentNavIndex: 0,
       onNavIndexChanged: (i) {
         if (i == 0) context.go('/');
@@ -58,7 +58,7 @@ class SeriesPage extends ConsumerWidget {
                 position: playbackState.position,
                 duration: playbackState.duration,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
                 onTap:
@@ -78,7 +78,7 @@ class SeriesPage extends ConsumerWidget {
                   (lectures) => SeriesScreen(
                     series: series,
                     lectures: lectures,
-                    isFavorited: favAsync.valueOrNull ?? false,
+                    isFavorited: favAsync.value ?? false,
                     onLectureTapped: (lecture) {
                       if (breadcrumbTagIds.isEmpty) {
                         context.go('/lecture/${lecture.id}');
@@ -91,9 +91,9 @@ class SeriesPage extends ConsumerWidget {
                     onToggleFavorite: () {
                       final target = UserTarget.series(seriesId);
                       final favNotifier = ref.read(
-                        favoritesNotifierProvider.notifier,
+                        favoritesProvider.notifier,
                       );
-                      if (favAsync.valueOrNull ?? false) {
+                      if (favAsync.value ?? false) {
                         favNotifier.remove(target);
                       } else {
                         favNotifier.add(target, series.title);

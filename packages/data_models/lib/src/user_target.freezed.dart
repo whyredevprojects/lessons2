@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,841 +9,535 @@ part of 'user_target.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
+UserTarget _$UserTargetFromJson(
+  Map<String, dynamic> json
+) {
+        switch (json['runtimeType']) {
+                  case 'lecture':
+          return LectureUserTarget.fromJson(
+            json
+          );
+                case 'series':
+          return SeriesUserTarget.fromJson(
+            json
+          );
+                case 'navigationTag':
+          return NavigationTagUserTarget.fromJson(
+            json
+          );
+                case 'metaTag':
+          return MetaTagUserTarget.fromJson(
+            json
+          );
+        
+          default:
+            throw CheckedFromJsonException(
+  json,
+  'runtimeType',
+  'UserTarget',
+  'Invalid union type "${json['runtimeType']}"!'
 );
-
-UserTarget _$UserTargetFromJson(Map<String, dynamic> json) {
-  switch (json['runtimeType']) {
-    case 'lecture':
-      return LectureUserTarget.fromJson(json);
-    case 'series':
-      return SeriesUserTarget.fromJson(json);
-    case 'navigationTag':
-      return NavigationTagUserTarget.fromJson(json);
-    case 'metaTag':
-      return MetaTagUserTarget.fromJson(json);
-
-    default:
-      throw CheckedFromJsonException(
-        json,
-        'runtimeType',
-        'UserTarget',
-        'Invalid union type "${json['runtimeType']}"!',
-      );
-  }
+        }
+      
 }
 
 /// @nodoc
 mixin _$UserTarget {
-  String get id => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(String id) lecture,
-    required TResult Function(String id) series,
-    required TResult Function(String id) navigationTag,
-    required TResult Function(String id) metaTag,
-  }) => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(String id)? lecture,
-    TResult? Function(String id)? series,
-    TResult? Function(String id)? navigationTag,
-    TResult? Function(String id)? metaTag,
-  }) => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(String id)? lecture,
-    TResult Function(String id)? series,
-    TResult Function(String id)? navigationTag,
-    TResult Function(String id)? metaTag,
-    required TResult orElse(),
-  }) => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(LectureUserTarget value) lecture,
-    required TResult Function(SeriesUserTarget value) series,
-    required TResult Function(NavigationTagUserTarget value) navigationTag,
-    required TResult Function(MetaTagUserTarget value) metaTag,
-  }) => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(LectureUserTarget value)? lecture,
-    TResult? Function(SeriesUserTarget value)? series,
-    TResult? Function(NavigationTagUserTarget value)? navigationTag,
-    TResult? Function(MetaTagUserTarget value)? metaTag,
-  }) => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(LectureUserTarget value)? lecture,
-    TResult Function(SeriesUserTarget value)? series,
-    TResult Function(NavigationTagUserTarget value)? navigationTag,
-    TResult Function(MetaTagUserTarget value)? metaTag,
-    required TResult orElse(),
-  }) => throw _privateConstructorUsedError;
+
+ String get id;
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UserTargetCopyWith<UserTarget> get copyWith => _$UserTargetCopyWithImpl<UserTarget>(this as UserTarget, _$identity);
 
   /// Serializes this UserTarget to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $UserTargetCopyWith<UserTarget> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserTarget&&(identical(other.id, id) || other.id == id));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'UserTarget(id: $id)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $UserTargetCopyWith<$Res> {
-  factory $UserTargetCopyWith(
-    UserTarget value,
-    $Res Function(UserTarget) then,
-  ) = _$UserTargetCopyWithImpl<$Res, UserTarget>;
-  @useResult
-  $Res call({String id});
-}
+abstract mixin class $UserTargetCopyWith<$Res>  {
+  factory $UserTargetCopyWith(UserTarget value, $Res Function(UserTarget) _then) = _$UserTargetCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
 
+
+
+
+}
 /// @nodoc
-class _$UserTargetCopyWithImpl<$Res, $Val extends UserTarget>
+class _$UserTargetCopyWithImpl<$Res>
     implements $UserTargetCopyWith<$Res> {
-  _$UserTargetCopyWithImpl(this._value, this._then);
+  _$UserTargetCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final UserTarget _self;
+  final $Res Function(UserTarget) _then;
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? id = null}) {
-    return _then(
-      _value.copyWith(
-            id:
-                null == id
-                    ? _value.id
-                    : id // ignore: cast_nullable_to_non_nullable
-                        as String,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$LectureUserTargetImplCopyWith<$Res>
-    implements $UserTargetCopyWith<$Res> {
-  factory _$$LectureUserTargetImplCopyWith(
-    _$LectureUserTargetImpl value,
-    $Res Function(_$LectureUserTargetImpl) then,
-  ) = __$$LectureUserTargetImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String id});
 }
 
-/// @nodoc
-class __$$LectureUserTargetImplCopyWithImpl<$Res>
-    extends _$UserTargetCopyWithImpl<$Res, _$LectureUserTargetImpl>
-    implements _$$LectureUserTargetImplCopyWith<$Res> {
-  __$$LectureUserTargetImplCopyWithImpl(
-    _$LectureUserTargetImpl _value,
-    $Res Function(_$LectureUserTargetImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? id = null}) {
-    return _then(
-      _$LectureUserTargetImpl(
-        null == id
-            ? _value.id
-            : id // ignore: cast_nullable_to_non_nullable
-                as String,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [UserTarget].
+extension UserTargetPatterns on UserTarget {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( LectureUserTarget value)?  lecture,TResult Function( SeriesUserTarget value)?  series,TResult Function( NavigationTagUserTarget value)?  navigationTag,TResult Function( MetaTagUserTarget value)?  metaTag,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case LectureUserTarget() when lecture != null:
+return lecture(_that);case SeriesUserTarget() when series != null:
+return series(_that);case NavigationTagUserTarget() when navigationTag != null:
+return navigationTag(_that);case MetaTagUserTarget() when metaTag != null:
+return metaTag(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( LectureUserTarget value)  lecture,required TResult Function( SeriesUserTarget value)  series,required TResult Function( NavigationTagUserTarget value)  navigationTag,required TResult Function( MetaTagUserTarget value)  metaTag,}){
+final _that = this;
+switch (_that) {
+case LectureUserTarget():
+return lecture(_that);case SeriesUserTarget():
+return series(_that);case NavigationTagUserTarget():
+return navigationTag(_that);case MetaTagUserTarget():
+return metaTag(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( LectureUserTarget value)?  lecture,TResult? Function( SeriesUserTarget value)?  series,TResult? Function( NavigationTagUserTarget value)?  navigationTag,TResult? Function( MetaTagUserTarget value)?  metaTag,}){
+final _that = this;
+switch (_that) {
+case LectureUserTarget() when lecture != null:
+return lecture(_that);case SeriesUserTarget() when series != null:
+return series(_that);case NavigationTagUserTarget() when navigationTag != null:
+return navigationTag(_that);case MetaTagUserTarget() when metaTag != null:
+return metaTag(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id)?  lecture,TResult Function( String id)?  series,TResult Function( String id)?  navigationTag,TResult Function( String id)?  metaTag,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case LectureUserTarget() when lecture != null:
+return lecture(_that.id);case SeriesUserTarget() when series != null:
+return series(_that.id);case NavigationTagUserTarget() when navigationTag != null:
+return navigationTag(_that.id);case MetaTagUserTarget() when metaTag != null:
+return metaTag(_that.id);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id)  lecture,required TResult Function( String id)  series,required TResult Function( String id)  navigationTag,required TResult Function( String id)  metaTag,}) {final _that = this;
+switch (_that) {
+case LectureUserTarget():
+return lecture(_that.id);case SeriesUserTarget():
+return series(_that.id);case NavigationTagUserTarget():
+return navigationTag(_that.id);case MetaTagUserTarget():
+return metaTag(_that.id);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id)?  lecture,TResult? Function( String id)?  series,TResult? Function( String id)?  navigationTag,TResult? Function( String id)?  metaTag,}) {final _that = this;
+switch (_that) {
+case LectureUserTarget() when lecture != null:
+return lecture(_that.id);case SeriesUserTarget() when series != null:
+return series(_that.id);case NavigationTagUserTarget() when navigationTag != null:
+return navigationTag(_that.id);case MetaTagUserTarget() when metaTag != null:
+return metaTag(_that.id);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$LectureUserTargetImpl extends LectureUserTarget {
-  const _$LectureUserTargetImpl(this.id, {final String? $type})
-    : $type = $type ?? 'lecture',
-      super._();
 
-  factory _$LectureUserTargetImpl.fromJson(Map<String, dynamic> json) =>
-      _$$LectureUserTargetImplFromJson(json);
+class LectureUserTarget extends UserTarget {
+  const LectureUserTarget(this.id, {final  String? $type}): $type = $type ?? 'lecture',super._();
+  factory LectureUserTarget.fromJson(Map<String, dynamic> json) => _$LectureUserTargetFromJson(json);
 
-  @override
-  final String id;
+@override final  String id;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
+@JsonKey(name: 'runtimeType')
+final String $type;
 
-  @override
-  String toString() {
-    return 'UserTarget.lecture(id: $id)';
-  }
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$LectureUserTargetImpl &&
-            (identical(other.id, id) || other.id == id));
-  }
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LectureUserTargetCopyWith<LectureUserTarget> get copyWith => _$LectureUserTargetCopyWithImpl<LectureUserTarget>(this, _$identity);
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, id);
-
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$LectureUserTargetImplCopyWith<_$LectureUserTargetImpl> get copyWith =>
-      __$$LectureUserTargetImplCopyWithImpl<_$LectureUserTargetImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(String id) lecture,
-    required TResult Function(String id) series,
-    required TResult Function(String id) navigationTag,
-    required TResult Function(String id) metaTag,
-  }) {
-    return lecture(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(String id)? lecture,
-    TResult? Function(String id)? series,
-    TResult? Function(String id)? navigationTag,
-    TResult? Function(String id)? metaTag,
-  }) {
-    return lecture?.call(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(String id)? lecture,
-    TResult Function(String id)? series,
-    TResult Function(String id)? navigationTag,
-    TResult Function(String id)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (lecture != null) {
-      return lecture(id);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(LectureUserTarget value) lecture,
-    required TResult Function(SeriesUserTarget value) series,
-    required TResult Function(NavigationTagUserTarget value) navigationTag,
-    required TResult Function(MetaTagUserTarget value) metaTag,
-  }) {
-    return lecture(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(LectureUserTarget value)? lecture,
-    TResult? Function(SeriesUserTarget value)? series,
-    TResult? Function(NavigationTagUserTarget value)? navigationTag,
-    TResult? Function(MetaTagUserTarget value)? metaTag,
-  }) {
-    return lecture?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(LectureUserTarget value)? lecture,
-    TResult Function(SeriesUserTarget value)? series,
-    TResult Function(NavigationTagUserTarget value)? navigationTag,
-    TResult Function(MetaTagUserTarget value)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (lecture != null) {
-      return lecture(this);
-    }
-    return orElse();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$LectureUserTargetImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$LectureUserTargetToJson(this, );
 }
 
-abstract class LectureUserTarget extends UserTarget {
-  const factory LectureUserTarget(final String id) = _$LectureUserTargetImpl;
-  const LectureUserTarget._() : super._();
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LectureUserTarget&&(identical(other.id, id) || other.id == id));
+}
 
-  factory LectureUserTarget.fromJson(Map<String, dynamic> json) =
-      _$LectureUserTargetImpl.fromJson;
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id);
 
-  @override
-  String get id;
+@override
+String toString() {
+  return 'UserTarget.lecture(id: $id)';
+}
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$LectureUserTargetImplCopyWith<_$LectureUserTargetImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+
 }
 
 /// @nodoc
-abstract class _$$SeriesUserTargetImplCopyWith<$Res>
-    implements $UserTargetCopyWith<$Res> {
-  factory _$$SeriesUserTargetImplCopyWith(
-    _$SeriesUserTargetImpl value,
-    $Res Function(_$SeriesUserTargetImpl) then,
-  ) = __$$SeriesUserTargetImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String id});
+abstract mixin class $LectureUserTargetCopyWith<$Res> implements $UserTargetCopyWith<$Res> {
+  factory $LectureUserTargetCopyWith(LectureUserTarget value, $Res Function(LectureUserTarget) _then) = _$LectureUserTargetCopyWithImpl;
+@override @useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class _$LectureUserTargetCopyWithImpl<$Res>
+    implements $LectureUserTargetCopyWith<$Res> {
+  _$LectureUserTargetCopyWithImpl(this._self, this._then);
+
+  final LectureUserTarget _self;
+  final $Res Function(LectureUserTarget) _then;
+
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(LectureUserTarget(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-class __$$SeriesUserTargetImplCopyWithImpl<$Res>
-    extends _$UserTargetCopyWithImpl<$Res, _$SeriesUserTargetImpl>
-    implements _$$SeriesUserTargetImplCopyWith<$Res> {
-  __$$SeriesUserTargetImplCopyWithImpl(
-    _$SeriesUserTargetImpl _value,
-    $Res Function(_$SeriesUserTargetImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? id = null}) {
-    return _then(
-      _$SeriesUserTargetImpl(
-        null == id
-            ? _value.id
-            : id // ignore: cast_nullable_to_non_nullable
-                as String,
-      ),
-    );
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$SeriesUserTargetImpl extends SeriesUserTarget {
-  const _$SeriesUserTargetImpl(this.id, {final String? $type})
-    : $type = $type ?? 'series',
-      super._();
 
-  factory _$SeriesUserTargetImpl.fromJson(Map<String, dynamic> json) =>
-      _$$SeriesUserTargetImplFromJson(json);
+class SeriesUserTarget extends UserTarget {
+  const SeriesUserTarget(this.id, {final  String? $type}): $type = $type ?? 'series',super._();
+  factory SeriesUserTarget.fromJson(Map<String, dynamic> json) => _$SeriesUserTargetFromJson(json);
 
-  @override
-  final String id;
+@override final  String id;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
+@JsonKey(name: 'runtimeType')
+final String $type;
 
-  @override
-  String toString() {
-    return 'UserTarget.series(id: $id)';
-  }
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$SeriesUserTargetImpl &&
-            (identical(other.id, id) || other.id == id));
-  }
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SeriesUserTargetCopyWith<SeriesUserTarget> get copyWith => _$SeriesUserTargetCopyWithImpl<SeriesUserTarget>(this, _$identity);
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, id);
-
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$SeriesUserTargetImplCopyWith<_$SeriesUserTargetImpl> get copyWith =>
-      __$$SeriesUserTargetImplCopyWithImpl<_$SeriesUserTargetImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(String id) lecture,
-    required TResult Function(String id) series,
-    required TResult Function(String id) navigationTag,
-    required TResult Function(String id) metaTag,
-  }) {
-    return series(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(String id)? lecture,
-    TResult? Function(String id)? series,
-    TResult? Function(String id)? navigationTag,
-    TResult? Function(String id)? metaTag,
-  }) {
-    return series?.call(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(String id)? lecture,
-    TResult Function(String id)? series,
-    TResult Function(String id)? navigationTag,
-    TResult Function(String id)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (series != null) {
-      return series(id);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(LectureUserTarget value) lecture,
-    required TResult Function(SeriesUserTarget value) series,
-    required TResult Function(NavigationTagUserTarget value) navigationTag,
-    required TResult Function(MetaTagUserTarget value) metaTag,
-  }) {
-    return series(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(LectureUserTarget value)? lecture,
-    TResult? Function(SeriesUserTarget value)? series,
-    TResult? Function(NavigationTagUserTarget value)? navigationTag,
-    TResult? Function(MetaTagUserTarget value)? metaTag,
-  }) {
-    return series?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(LectureUserTarget value)? lecture,
-    TResult Function(SeriesUserTarget value)? series,
-    TResult Function(NavigationTagUserTarget value)? navigationTag,
-    TResult Function(MetaTagUserTarget value)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (series != null) {
-      return series(this);
-    }
-    return orElse();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$SeriesUserTargetImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$SeriesUserTargetToJson(this, );
 }
 
-abstract class SeriesUserTarget extends UserTarget {
-  const factory SeriesUserTarget(final String id) = _$SeriesUserTargetImpl;
-  const SeriesUserTarget._() : super._();
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesUserTarget&&(identical(other.id, id) || other.id == id));
+}
 
-  factory SeriesUserTarget.fromJson(Map<String, dynamic> json) =
-      _$SeriesUserTargetImpl.fromJson;
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id);
 
-  @override
-  String get id;
+@override
+String toString() {
+  return 'UserTarget.series(id: $id)';
+}
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$SeriesUserTargetImplCopyWith<_$SeriesUserTargetImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+
 }
 
 /// @nodoc
-abstract class _$$NavigationTagUserTargetImplCopyWith<$Res>
-    implements $UserTargetCopyWith<$Res> {
-  factory _$$NavigationTagUserTargetImplCopyWith(
-    _$NavigationTagUserTargetImpl value,
-    $Res Function(_$NavigationTagUserTargetImpl) then,
-  ) = __$$NavigationTagUserTargetImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String id});
+abstract mixin class $SeriesUserTargetCopyWith<$Res> implements $UserTargetCopyWith<$Res> {
+  factory $SeriesUserTargetCopyWith(SeriesUserTarget value, $Res Function(SeriesUserTarget) _then) = _$SeriesUserTargetCopyWithImpl;
+@override @useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class _$SeriesUserTargetCopyWithImpl<$Res>
+    implements $SeriesUserTargetCopyWith<$Res> {
+  _$SeriesUserTargetCopyWithImpl(this._self, this._then);
+
+  final SeriesUserTarget _self;
+  final $Res Function(SeriesUserTarget) _then;
+
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(SeriesUserTarget(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-class __$$NavigationTagUserTargetImplCopyWithImpl<$Res>
-    extends _$UserTargetCopyWithImpl<$Res, _$NavigationTagUserTargetImpl>
-    implements _$$NavigationTagUserTargetImplCopyWith<$Res> {
-  __$$NavigationTagUserTargetImplCopyWithImpl(
-    _$NavigationTagUserTargetImpl _value,
-    $Res Function(_$NavigationTagUserTargetImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? id = null}) {
-    return _then(
-      _$NavigationTagUserTargetImpl(
-        null == id
-            ? _value.id
-            : id // ignore: cast_nullable_to_non_nullable
-                as String,
-      ),
-    );
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$NavigationTagUserTargetImpl extends NavigationTagUserTarget {
-  const _$NavigationTagUserTargetImpl(this.id, {final String? $type})
-    : $type = $type ?? 'navigationTag',
-      super._();
 
-  factory _$NavigationTagUserTargetImpl.fromJson(Map<String, dynamic> json) =>
-      _$$NavigationTagUserTargetImplFromJson(json);
+class NavigationTagUserTarget extends UserTarget {
+  const NavigationTagUserTarget(this.id, {final  String? $type}): $type = $type ?? 'navigationTag',super._();
+  factory NavigationTagUserTarget.fromJson(Map<String, dynamic> json) => _$NavigationTagUserTargetFromJson(json);
 
-  @override
-  final String id;
+@override final  String id;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
+@JsonKey(name: 'runtimeType')
+final String $type;
 
-  @override
-  String toString() {
-    return 'UserTarget.navigationTag(id: $id)';
-  }
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$NavigationTagUserTargetImpl &&
-            (identical(other.id, id) || other.id == id));
-  }
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NavigationTagUserTargetCopyWith<NavigationTagUserTarget> get copyWith => _$NavigationTagUserTargetCopyWithImpl<NavigationTagUserTarget>(this, _$identity);
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, id);
-
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$NavigationTagUserTargetImplCopyWith<_$NavigationTagUserTargetImpl>
-  get copyWith => __$$NavigationTagUserTargetImplCopyWithImpl<
-    _$NavigationTagUserTargetImpl
-  >(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(String id) lecture,
-    required TResult Function(String id) series,
-    required TResult Function(String id) navigationTag,
-    required TResult Function(String id) metaTag,
-  }) {
-    return navigationTag(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(String id)? lecture,
-    TResult? Function(String id)? series,
-    TResult? Function(String id)? navigationTag,
-    TResult? Function(String id)? metaTag,
-  }) {
-    return navigationTag?.call(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(String id)? lecture,
-    TResult Function(String id)? series,
-    TResult Function(String id)? navigationTag,
-    TResult Function(String id)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (navigationTag != null) {
-      return navigationTag(id);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(LectureUserTarget value) lecture,
-    required TResult Function(SeriesUserTarget value) series,
-    required TResult Function(NavigationTagUserTarget value) navigationTag,
-    required TResult Function(MetaTagUserTarget value) metaTag,
-  }) {
-    return navigationTag(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(LectureUserTarget value)? lecture,
-    TResult? Function(SeriesUserTarget value)? series,
-    TResult? Function(NavigationTagUserTarget value)? navigationTag,
-    TResult? Function(MetaTagUserTarget value)? metaTag,
-  }) {
-    return navigationTag?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(LectureUserTarget value)? lecture,
-    TResult Function(SeriesUserTarget value)? series,
-    TResult Function(NavigationTagUserTarget value)? navigationTag,
-    TResult Function(MetaTagUserTarget value)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (navigationTag != null) {
-      return navigationTag(this);
-    }
-    return orElse();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$NavigationTagUserTargetImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$NavigationTagUserTargetToJson(this, );
 }
 
-abstract class NavigationTagUserTarget extends UserTarget {
-  const factory NavigationTagUserTarget(final String id) =
-      _$NavigationTagUserTargetImpl;
-  const NavigationTagUserTarget._() : super._();
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTagUserTarget&&(identical(other.id, id) || other.id == id));
+}
 
-  factory NavigationTagUserTarget.fromJson(Map<String, dynamic> json) =
-      _$NavigationTagUserTargetImpl.fromJson;
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id);
 
-  @override
-  String get id;
+@override
+String toString() {
+  return 'UserTarget.navigationTag(id: $id)';
+}
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$NavigationTagUserTargetImplCopyWith<_$NavigationTagUserTargetImpl>
-  get copyWith => throw _privateConstructorUsedError;
+
 }
 
 /// @nodoc
-abstract class _$$MetaTagUserTargetImplCopyWith<$Res>
-    implements $UserTargetCopyWith<$Res> {
-  factory _$$MetaTagUserTargetImplCopyWith(
-    _$MetaTagUserTargetImpl value,
-    $Res Function(_$MetaTagUserTargetImpl) then,
-  ) = __$$MetaTagUserTargetImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String id});
+abstract mixin class $NavigationTagUserTargetCopyWith<$Res> implements $UserTargetCopyWith<$Res> {
+  factory $NavigationTagUserTargetCopyWith(NavigationTagUserTarget value, $Res Function(NavigationTagUserTarget) _then) = _$NavigationTagUserTargetCopyWithImpl;
+@override @useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class _$NavigationTagUserTargetCopyWithImpl<$Res>
+    implements $NavigationTagUserTargetCopyWith<$Res> {
+  _$NavigationTagUserTargetCopyWithImpl(this._self, this._then);
+
+  final NavigationTagUserTarget _self;
+  final $Res Function(NavigationTagUserTarget) _then;
+
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(NavigationTagUserTarget(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-class __$$MetaTagUserTargetImplCopyWithImpl<$Res>
-    extends _$UserTargetCopyWithImpl<$Res, _$MetaTagUserTargetImpl>
-    implements _$$MetaTagUserTargetImplCopyWith<$Res> {
-  __$$MetaTagUserTargetImplCopyWithImpl(
-    _$MetaTagUserTargetImpl _value,
-    $Res Function(_$MetaTagUserTargetImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? id = null}) {
-    return _then(
-      _$MetaTagUserTargetImpl(
-        null == id
-            ? _value.id
-            : id // ignore: cast_nullable_to_non_nullable
-                as String,
-      ),
-    );
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$MetaTagUserTargetImpl extends MetaTagUserTarget {
-  const _$MetaTagUserTargetImpl(this.id, {final String? $type})
-    : $type = $type ?? 'metaTag',
-      super._();
 
-  factory _$MetaTagUserTargetImpl.fromJson(Map<String, dynamic> json) =>
-      _$$MetaTagUserTargetImplFromJson(json);
+class MetaTagUserTarget extends UserTarget {
+  const MetaTagUserTarget(this.id, {final  String? $type}): $type = $type ?? 'metaTag',super._();
+  factory MetaTagUserTarget.fromJson(Map<String, dynamic> json) => _$MetaTagUserTargetFromJson(json);
 
-  @override
-  final String id;
+@override final  String id;
 
-  @JsonKey(name: 'runtimeType')
-  final String $type;
+@JsonKey(name: 'runtimeType')
+final String $type;
 
-  @override
-  String toString() {
-    return 'UserTarget.metaTag(id: $id)';
-  }
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$MetaTagUserTargetImpl &&
-            (identical(other.id, id) || other.id == id));
-  }
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MetaTagUserTargetCopyWith<MetaTagUserTarget> get copyWith => _$MetaTagUserTargetCopyWithImpl<MetaTagUserTarget>(this, _$identity);
 
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, id);
-
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$MetaTagUserTargetImplCopyWith<_$MetaTagUserTargetImpl> get copyWith =>
-      __$$MetaTagUserTargetImplCopyWithImpl<_$MetaTagUserTargetImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(String id) lecture,
-    required TResult Function(String id) series,
-    required TResult Function(String id) navigationTag,
-    required TResult Function(String id) metaTag,
-  }) {
-    return metaTag(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(String id)? lecture,
-    TResult? Function(String id)? series,
-    TResult? Function(String id)? navigationTag,
-    TResult? Function(String id)? metaTag,
-  }) {
-    return metaTag?.call(id);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(String id)? lecture,
-    TResult Function(String id)? series,
-    TResult Function(String id)? navigationTag,
-    TResult Function(String id)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (metaTag != null) {
-      return metaTag(id);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(LectureUserTarget value) lecture,
-    required TResult Function(SeriesUserTarget value) series,
-    required TResult Function(NavigationTagUserTarget value) navigationTag,
-    required TResult Function(MetaTagUserTarget value) metaTag,
-  }) {
-    return metaTag(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(LectureUserTarget value)? lecture,
-    TResult? Function(SeriesUserTarget value)? series,
-    TResult? Function(NavigationTagUserTarget value)? navigationTag,
-    TResult? Function(MetaTagUserTarget value)? metaTag,
-  }) {
-    return metaTag?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(LectureUserTarget value)? lecture,
-    TResult Function(SeriesUserTarget value)? series,
-    TResult Function(NavigationTagUserTarget value)? navigationTag,
-    TResult Function(MetaTagUserTarget value)? metaTag,
-    required TResult orElse(),
-  }) {
-    if (metaTag != null) {
-      return metaTag(this);
-    }
-    return orElse();
-  }
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$MetaTagUserTargetImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$MetaTagUserTargetToJson(this, );
 }
 
-abstract class MetaTagUserTarget extends UserTarget {
-  const factory MetaTagUserTarget(final String id) = _$MetaTagUserTargetImpl;
-  const MetaTagUserTarget._() : super._();
-
-  factory MetaTagUserTarget.fromJson(Map<String, dynamic> json) =
-      _$MetaTagUserTargetImpl.fromJson;
-
-  @override
-  String get id;
-
-  /// Create a copy of UserTarget
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$MetaTagUserTargetImplCopyWith<_$MetaTagUserTargetImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagUserTarget&&(identical(other.id, id) || other.id == id));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id);
+
+@override
+String toString() {
+  return 'UserTarget.metaTag(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MetaTagUserTargetCopyWith<$Res> implements $UserTargetCopyWith<$Res> {
+  factory $MetaTagUserTargetCopyWith(MetaTagUserTarget value, $Res Function(MetaTagUserTarget) _then) = _$MetaTagUserTargetCopyWithImpl;
+@override @useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class _$MetaTagUserTargetCopyWithImpl<$Res>
+    implements $MetaTagUserTargetCopyWith<$Res> {
+  _$MetaTagUserTargetCopyWithImpl(this._self, this._then);
+
+  final MetaTagUserTarget _self;
+  final $Res Function(MetaTagUserTarget) _then;
+
+/// Create a copy of UserTarget
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(MetaTagUserTarget(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

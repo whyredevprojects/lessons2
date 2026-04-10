@@ -6,21 +6,39 @@ part of 'home_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$homeDataHash() => r'c470d641dbd2d60c7ba36a3a33a97775d55bf648';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [homeData].
 @ProviderFor(homeData)
-final homeDataProvider = AutoDisposeFutureProvider<HomeData>.internal(
-  homeData,
-  name: r'homeDataProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$homeDataHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final homeDataProvider = HomeDataProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef HomeDataRef = AutoDisposeFutureProviderRef<HomeData>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class HomeDataProvider
+    extends
+        $FunctionalProvider<AsyncValue<HomeData>, HomeData, FutureOr<HomeData>>
+    with $FutureModifier<HomeData>, $FutureProvider<HomeData> {
+  HomeDataProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'homeDataProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$homeDataHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<HomeData> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HomeData> create(Ref ref) {
+    return homeData(ref);
+  }
+}
+
+String _$homeDataHash() => r'c470d641dbd2d60c7ba36a3a33a97775d55bf648';

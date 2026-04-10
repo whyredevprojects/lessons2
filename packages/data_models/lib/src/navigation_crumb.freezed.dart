@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,179 +9,284 @@ part of 'navigation_crumb.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
 /// @nodoc
 mixin _$NavigationCrumb {
-  String get title => throw _privateConstructorUsedError;
-  NavigationChild get target => throw _privateConstructorUsedError;
 
-  /// Create a copy of NavigationCrumb
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $NavigationCrumbCopyWith<NavigationCrumb> get copyWith =>
-      throw _privateConstructorUsedError;
+ String get title; NavigationChild get target;
+/// Create a copy of NavigationCrumb
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NavigationCrumbCopyWith<NavigationCrumb> get copyWith => _$NavigationCrumbCopyWithImpl<NavigationCrumb>(this as NavigationCrumb, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,title,target);
+
+@override
+String toString() {
+  return 'NavigationCrumb(title: $title, target: $target)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $NavigationCrumbCopyWith<$Res> {
-  factory $NavigationCrumbCopyWith(
-    NavigationCrumb value,
-    $Res Function(NavigationCrumb) then,
-  ) = _$NavigationCrumbCopyWithImpl<$Res, NavigationCrumb>;
-  @useResult
-  $Res call({String title, NavigationChild target});
+abstract mixin class $NavigationCrumbCopyWith<$Res>  {
+  factory $NavigationCrumbCopyWith(NavigationCrumb value, $Res Function(NavigationCrumb) _then) = _$NavigationCrumbCopyWithImpl;
+@useResult
+$Res call({
+ String title, NavigationChild target
+});
 
-  $NavigationChildCopyWith<$Res> get target;
+
+$NavigationChildCopyWith<$Res> get target;
+
 }
-
 /// @nodoc
-class _$NavigationCrumbCopyWithImpl<$Res, $Val extends NavigationCrumb>
+class _$NavigationCrumbCopyWithImpl<$Res>
     implements $NavigationCrumbCopyWith<$Res> {
-  _$NavigationCrumbCopyWithImpl(this._value, this._then);
+  _$NavigationCrumbCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final NavigationCrumb _self;
+  final $Res Function(NavigationCrumb) _then;
 
-  /// Create a copy of NavigationCrumb
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? title = null, Object? target = null}) {
-    return _then(
-      _value.copyWith(
-            title:
-                null == title
-                    ? _value.title
-                    : title // ignore: cast_nullable_to_non_nullable
-                        as String,
-            target:
-                null == target
-                    ? _value.target
-                    : target // ignore: cast_nullable_to_non_nullable
-                        as NavigationChild,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of NavigationCrumb
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? target = null,}) {
+  return _then(_self.copyWith(
+title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as NavigationChild,
+  ));
+}
+/// Create a copy of NavigationCrumb
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NavigationChildCopyWith<$Res> get target {
+  
+  return $NavigationChildCopyWith<$Res>(_self.target, (value) {
+    return _then(_self.copyWith(target: value));
+  });
+}
+}
 
-  /// Create a copy of NavigationCrumb
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $NavigationChildCopyWith<$Res> get target {
-    return $NavigationChildCopyWith<$Res>(_value.target, (value) {
-      return _then(_value.copyWith(target: value) as $Val);
-    });
-  }
+
+/// Adds pattern-matching-related methods to [NavigationCrumb].
+extension NavigationCrumbPatterns on NavigationCrumb {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _NavigationCrumb value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _NavigationCrumb() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _NavigationCrumb value)  $default,){
+final _that = this;
+switch (_that) {
+case _NavigationCrumb():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _NavigationCrumb value)?  $default,){
+final _that = this;
+switch (_that) {
+case _NavigationCrumb() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  NavigationChild target)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _NavigationCrumb() when $default != null:
+return $default(_that.title,_that.target);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  NavigationChild target)  $default,) {final _that = this;
+switch (_that) {
+case _NavigationCrumb():
+return $default(_that.title,_that.target);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  NavigationChild target)?  $default,) {final _that = this;
+switch (_that) {
+case _NavigationCrumb() when $default != null:
+return $default(_that.title,_that.target);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$NavigationCrumbImplCopyWith<$Res>
-    implements $NavigationCrumbCopyWith<$Res> {
-  factory _$$NavigationCrumbImplCopyWith(
-    _$NavigationCrumbImpl value,
-    $Res Function(_$NavigationCrumbImpl) then,
-  ) = __$$NavigationCrumbImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String title, NavigationChild target});
 
-  @override
-  $NavigationChildCopyWith<$Res> get target;
+
+class _NavigationCrumb implements NavigationCrumb {
+  const _NavigationCrumb({required this.title, required this.target});
+  
+
+@override final  String title;
+@override final  NavigationChild target;
+
+/// Create a copy of NavigationCrumb
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$NavigationCrumbCopyWith<_NavigationCrumb> get copyWith => __$NavigationCrumbCopyWithImpl<_NavigationCrumb>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,title,target);
+
+@override
+String toString() {
+  return 'NavigationCrumb(title: $title, target: $target)';
+}
+
+
 }
 
 /// @nodoc
-class __$$NavigationCrumbImplCopyWithImpl<$Res>
-    extends _$NavigationCrumbCopyWithImpl<$Res, _$NavigationCrumbImpl>
-    implements _$$NavigationCrumbImplCopyWith<$Res> {
-  __$$NavigationCrumbImplCopyWithImpl(
-    _$NavigationCrumbImpl _value,
-    $Res Function(_$NavigationCrumbImpl) _then,
-  ) : super(_value, _then);
+abstract mixin class _$NavigationCrumbCopyWith<$Res> implements $NavigationCrumbCopyWith<$Res> {
+  factory _$NavigationCrumbCopyWith(_NavigationCrumb value, $Res Function(_NavigationCrumb) _then) = __$NavigationCrumbCopyWithImpl;
+@override @useResult
+$Res call({
+ String title, NavigationChild target
+});
 
-  /// Create a copy of NavigationCrumb
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? title = null, Object? target = null}) {
-    return _then(
-      _$NavigationCrumbImpl(
-        title:
-            null == title
-                ? _value.title
-                : title // ignore: cast_nullable_to_non_nullable
-                    as String,
-        target:
-            null == target
-                ? _value.target
-                : target // ignore: cast_nullable_to_non_nullable
-                    as NavigationChild,
-      ),
-    );
-  }
+
+@override $NavigationChildCopyWith<$Res> get target;
+
 }
-
 /// @nodoc
+class __$NavigationCrumbCopyWithImpl<$Res>
+    implements _$NavigationCrumbCopyWith<$Res> {
+  __$NavigationCrumbCopyWithImpl(this._self, this._then);
 
-class _$NavigationCrumbImpl implements _NavigationCrumb {
-  const _$NavigationCrumbImpl({required this.title, required this.target});
+  final _NavigationCrumb _self;
+  final $Res Function(_NavigationCrumb) _then;
 
-  @override
-  final String title;
-  @override
-  final NavigationChild target;
-
-  @override
-  String toString() {
-    return 'NavigationCrumb(title: $title, target: $target)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$NavigationCrumbImpl &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.target, target) || other.target == target));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, title, target);
-
-  /// Create a copy of NavigationCrumb
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$NavigationCrumbImplCopyWith<_$NavigationCrumbImpl> get copyWith =>
-      __$$NavigationCrumbImplCopyWithImpl<_$NavigationCrumbImpl>(
-        this,
-        _$identity,
-      );
+/// Create a copy of NavigationCrumb
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? target = null,}) {
+  return _then(_NavigationCrumb(
+title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as NavigationChild,
+  ));
 }
 
-abstract class _NavigationCrumb implements NavigationCrumb {
-  const factory _NavigationCrumb({
-    required final String title,
-    required final NavigationChild target,
-  }) = _$NavigationCrumbImpl;
-
-  @override
-  String get title;
-  @override
-  NavigationChild get target;
-
-  /// Create a copy of NavigationCrumb
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$NavigationCrumbImplCopyWith<_$NavigationCrumbImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+/// Create a copy of NavigationCrumb
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NavigationChildCopyWith<$Res> get target {
+  
+  return $NavigationChildCopyWith<$Res>(_self.target, (value) {
+    return _then(_self.copyWith(target: value));
+  });
 }
+}
+
+// dart format on

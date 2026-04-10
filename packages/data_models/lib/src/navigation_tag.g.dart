@@ -6,8 +6,8 @@ part of 'navigation_tag.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$NavigationTagImpl _$$NavigationTagImplFromJson(Map<String, dynamic> json) =>
-    _$NavigationTagImpl(
+_NavigationTag _$NavigationTagFromJson(Map<String, dynamic> json) =>
+    _NavigationTag(
       id: json['id'] as String,
       title: json['title'] as String,
       subtitle: json['subtitle'] as String?,
@@ -19,7 +19,7 @@ _$NavigationTagImpl _$$NavigationTagImplFromJson(Map<String, dynamic> json) =>
           const [],
     );
 
-Map<String, dynamic> _$$NavigationTagImplToJson(_$NavigationTagImpl instance) =>
+Map<String, dynamic> _$NavigationTagToJson(_NavigationTag instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,

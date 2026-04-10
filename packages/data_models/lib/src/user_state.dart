@@ -5,7 +5,7 @@ import 'user_target.dart';
 part 'user_state.freezed.dart';
 
 @freezed
-class FavoriteItem with _$FavoriteItem {
+abstract class FavoriteItem with _$FavoriteItem {
   const factory FavoriteItem({
     required UserTarget target,
     required String title,
@@ -14,7 +14,7 @@ class FavoriteItem with _$FavoriteItem {
 }
 
 @freezed
-class RecentItem with _$RecentItem {
+abstract class RecentItem with _$RecentItem {
   const factory RecentItem({
     required UserTarget target,
     required String title,

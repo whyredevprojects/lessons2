@@ -6,35 +6,34 @@ part of 'top_level.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$NavigationTagTargetImpl _$$NavigationTagTargetImplFromJson(
-  Map<String, dynamic> json,
-) => _$NavigationTagTargetImpl(
-  json['tagId'] as String,
-  $type: json['runtimeType'] as String?,
-);
-
-Map<String, dynamic> _$$NavigationTagTargetImplToJson(
-  _$NavigationTagTargetImpl instance,
-) => <String, dynamic>{'tagId': instance.tagId, 'runtimeType': instance.$type};
-
-_$MetaTagTargetImpl _$$MetaTagTargetImplFromJson(Map<String, dynamic> json) =>
-    _$MetaTagTargetImpl(
+NavigationTagTarget _$NavigationTagTargetFromJson(Map<String, dynamic> json) =>
+    NavigationTagTarget(
       json['tagId'] as String,
       $type: json['runtimeType'] as String?,
     );
 
-Map<String, dynamic> _$$MetaTagTargetImplToJson(_$MetaTagTargetImpl instance) =>
+Map<String, dynamic> _$NavigationTagTargetToJson(
+  NavigationTagTarget instance,
+) => <String, dynamic>{'tagId': instance.tagId, 'runtimeType': instance.$type};
+
+MetaTagTarget _$MetaTagTargetFromJson(Map<String, dynamic> json) =>
+    MetaTagTarget(
+      json['tagId'] as String,
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$MetaTagTargetToJson(MetaTagTarget instance) =>
     <String, dynamic>{'tagId': instance.tagId, 'runtimeType': instance.$type};
 
-_$TopLevelItemImpl _$$TopLevelItemImplFromJson(Map<String, dynamic> json) =>
-    _$TopLevelItemImpl(
+_TopLevelItem _$TopLevelItemFromJson(Map<String, dynamic> json) =>
+    _TopLevelItem(
       id: json['id'] as String,
       title: json['title'] as String,
       imageUrl: json['imageUrl'] as String?,
       target: TopLevelTarget.fromJson(json['target'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$$TopLevelItemImplToJson(_$TopLevelItemImpl instance) =>
+Map<String, dynamic> _$TopLevelItemToJson(_TopLevelItem instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,
@@ -42,18 +41,16 @@ Map<String, dynamic> _$$TopLevelItemImplToJson(_$TopLevelItemImpl instance) =>
       'target': instance.target,
     };
 
-_$HomeDataImpl _$$HomeDataImplFromJson(Map<String, dynamic> json) =>
-    _$HomeDataImpl(
-      heroImageUrl: json['heroImageUrl'] as String?,
-      topLevelItems:
-          (json['topLevelItems'] as List<dynamic>?)
-              ?.map((e) => TopLevelItem.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-    );
+_HomeData _$HomeDataFromJson(Map<String, dynamic> json) => _HomeData(
+  heroImageUrl: json['heroImageUrl'] as String?,
+  topLevelItems:
+      (json['topLevelItems'] as List<dynamic>?)
+          ?.map((e) => TopLevelItem.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+);
 
-Map<String, dynamic> _$$HomeDataImplToJson(_$HomeDataImpl instance) =>
-    <String, dynamic>{
-      'heroImageUrl': instance.heroImageUrl,
-      'topLevelItems': instance.topLevelItems,
-    };
+Map<String, dynamic> _$HomeDataToJson(_HomeData instance) => <String, dynamic>{
+  'heroImageUrl': instance.heroImageUrl,
+  'topLevelItems': instance.topLevelItems,
+};

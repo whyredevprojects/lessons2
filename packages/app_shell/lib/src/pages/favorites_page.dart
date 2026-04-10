@@ -12,8 +12,8 @@ class FavoritesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favoritesAsync = ref.watch(favoritesNotifierProvider);
-    final playbackState = ref.watch(playbackNotifierProvider);
+    final favoritesAsync = ref.watch(favoritesProvider);
+    final playbackState = ref.watch(playbackProvider);
 
     return AppScaffold(
       currentNavIndex: 1,
@@ -29,7 +29,7 @@ class FavoritesPage extends ConsumerWidget {
                 position: playbackState.position,
                 duration: playbackState.duration,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
                 onTap:

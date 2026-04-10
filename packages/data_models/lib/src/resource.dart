@@ -4,7 +4,7 @@ part 'resource.freezed.dart';
 part 'resource.g.dart';
 
 @freezed
-class Resource with _$Resource {
+abstract class Resource with _$Resource {
   const factory Resource({
     required String id,
     required String title,

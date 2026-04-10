@@ -6,24 +6,50 @@ part of 'recents_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(RecentsNotifier)
+final recentsProvider = RecentsNotifierProvider._();
+
+final class RecentsNotifierProvider
+    extends $StreamNotifierProvider<RecentsNotifier, List<RecentItem>> {
+  RecentsNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentsNotifierHash();
+
+  @$internal
+  @override
+  RecentsNotifier create() => RecentsNotifier();
+}
+
 String _$recentsNotifierHash() => r'd93e7234b310aa182ffc8ca0f832a7f0793dd322';
 
-/// See also [RecentsNotifier].
-@ProviderFor(RecentsNotifier)
-final recentsNotifierProvider = AutoDisposeStreamNotifierProvider<
-  RecentsNotifier,
-  List<RecentItem>
->.internal(
-  RecentsNotifier.new,
-  name: r'recentsNotifierProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$recentsNotifierHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
-
-typedef _$RecentsNotifier = AutoDisposeStreamNotifier<List<RecentItem>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+abstract class _$RecentsNotifier extends $StreamNotifier<List<RecentItem>> {
+  Stream<List<RecentItem>> build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<List<RecentItem>>, List<RecentItem>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<RecentItem>>, List<RecentItem>>,
+              AsyncValue<List<RecentItem>>,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}

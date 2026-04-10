@@ -6,7 +6,7 @@ part 'navigation_tag.freezed.dart';
 part 'navigation_tag.g.dart';
 
 @freezed
-class NavigationTag with _$NavigationTag {
+abstract class NavigationTag with _$NavigationTag {
   const factory NavigationTag({
     required String id,
     required String title,

@@ -4,7 +4,7 @@ part 'media_representation.freezed.dart';
 part 'media_representation.g.dart';
 
 @freezed
-class MediaRepresentation with _$MediaRepresentation {
+abstract class MediaRepresentation with _$MediaRepresentation {
   const factory MediaRepresentation({
     required String id,
     required String url,

@@ -20,14 +20,14 @@ class NavigationTagPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final childrenAsync = ref.watch(navigationChildrenProvider(tagId));
-    final playbackState = ref.watch(playbackNotifierProvider);
+    final playbackState = ref.watch(playbackProvider);
 
     // Resolve breadcrumbs: all parent tags + current tag
     final allTagIds = [...breadcrumbTagIds, tagId];
     final breadcrumbsAsync = ref.watch(breadcrumbsProvider(allTagIds));
 
     return AppScaffold(
-      breadcrumbs: breadcrumbsAsync.valueOrNull ?? [],
+      breadcrumbs: breadcrumbsAsync.value ?? [],
       currentNavIndex: 0,
       onNavIndexChanged: (i) {
         if (i == 0) context.go('/');
@@ -52,7 +52,7 @@ class NavigationTagPage extends ConsumerWidget {
                 position: playbackState.position,
                 duration: playbackState.duration,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
                 onTap:

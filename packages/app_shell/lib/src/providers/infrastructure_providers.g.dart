@@ -6,44 +6,100 @@ part of 'infrastructure_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(contentDataSource)
+final contentDataSourceProvider = ContentDataSourceProvider._();
+
+final class ContentDataSourceProvider
+    extends
+        $FunctionalProvider<
+          ContentDataSource,
+          ContentDataSource,
+          ContentDataSource
+        >
+    with $Provider<ContentDataSource> {
+  ContentDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'contentDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$contentDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<ContentDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ContentDataSource create(Ref ref) {
+    return contentDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ContentDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ContentDataSource>(value),
+    );
+  }
+}
+
 String _$contentDataSourceHash() => r'864fcf0b3f87da551cfb12e2191ae3d5fd152973';
 
-/// See also [contentDataSource].
-@ProviderFor(contentDataSource)
-final contentDataSourceProvider =
-    AutoDisposeProvider<ContentDataSource>.internal(
-      contentDataSource,
-      name: r'contentDataSourceProvider',
-      debugGetCreateSourceHash:
-          const bool.fromEnvironment('dart.vm.product')
-              ? null
-              : _$contentDataSourceHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+@ProviderFor(userStateDataSource)
+final userStateDataSourceProvider = UserStateDataSourceProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef ContentDataSourceRef = AutoDisposeProviderRef<ContentDataSource>;
+final class UserStateDataSourceProvider
+    extends
+        $FunctionalProvider<
+          UserStateDataSource,
+          UserStateDataSource,
+          UserStateDataSource
+        >
+    with $Provider<UserStateDataSource> {
+  UserStateDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'userStateDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$userStateDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<UserStateDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  UserStateDataSource create(Ref ref) {
+    return userStateDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UserStateDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UserStateDataSource>(value),
+    );
+  }
+}
+
 String _$userStateDataSourceHash() =>
     r'f0cf5ba51558f8c9d2d49dc4a60f1691de455576';
-
-/// See also [userStateDataSource].
-@ProviderFor(userStateDataSource)
-final userStateDataSourceProvider =
-    AutoDisposeProvider<UserStateDataSource>.internal(
-      userStateDataSource,
-      name: r'userStateDataSourceProvider',
-      debugGetCreateSourceHash:
-          const bool.fromEnvironment('dart.vm.product')
-              ? null
-              : _$userStateDataSourceHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
-
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef UserStateDataSourceRef = AutoDisposeProviderRef<UserStateDataSource>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

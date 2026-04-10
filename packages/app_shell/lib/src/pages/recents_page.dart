@@ -12,8 +12,8 @@ class RecentsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final recentsAsync = ref.watch(recentsNotifierProvider);
-    final playbackState = ref.watch(playbackNotifierProvider);
+    final recentsAsync = ref.watch(recentsProvider);
+    final playbackState = ref.watch(playbackProvider);
 
     return AppScaffold(
       currentNavIndex: 0,
@@ -30,7 +30,7 @@ class RecentsPage extends ConsumerWidget {
                 position: playbackState.position,
                 duration: playbackState.duration,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
                 onTap:

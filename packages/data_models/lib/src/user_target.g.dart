@@ -6,46 +6,40 @@ part of 'user_target.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$LectureUserTargetImpl _$$LectureUserTargetImplFromJson(
+LectureUserTarget _$LectureUserTargetFromJson(Map<String, dynamic> json) =>
+    LectureUserTarget(
+      json['id'] as String,
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$LectureUserTargetToJson(LectureUserTarget instance) =>
+    <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};
+
+SeriesUserTarget _$SeriesUserTargetFromJson(Map<String, dynamic> json) =>
+    SeriesUserTarget(
+      json['id'] as String,
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$SeriesUserTargetToJson(SeriesUserTarget instance) =>
+    <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};
+
+NavigationTagUserTarget _$NavigationTagUserTargetFromJson(
   Map<String, dynamic> json,
-) => _$LectureUserTargetImpl(
+) => NavigationTagUserTarget(
   json['id'] as String,
   $type: json['runtimeType'] as String?,
 );
 
-Map<String, dynamic> _$$LectureUserTargetImplToJson(
-  _$LectureUserTargetImpl instance,
+Map<String, dynamic> _$NavigationTagUserTargetToJson(
+  NavigationTagUserTarget instance,
 ) => <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};
 
-_$SeriesUserTargetImpl _$$SeriesUserTargetImplFromJson(
-  Map<String, dynamic> json,
-) => _$SeriesUserTargetImpl(
-  json['id'] as String,
-  $type: json['runtimeType'] as String?,
-);
+MetaTagUserTarget _$MetaTagUserTargetFromJson(Map<String, dynamic> json) =>
+    MetaTagUserTarget(
+      json['id'] as String,
+      $type: json['runtimeType'] as String?,
+    );
 
-Map<String, dynamic> _$$SeriesUserTargetImplToJson(
-  _$SeriesUserTargetImpl instance,
-) => <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};
-
-_$NavigationTagUserTargetImpl _$$NavigationTagUserTargetImplFromJson(
-  Map<String, dynamic> json,
-) => _$NavigationTagUserTargetImpl(
-  json['id'] as String,
-  $type: json['runtimeType'] as String?,
-);
-
-Map<String, dynamic> _$$NavigationTagUserTargetImplToJson(
-  _$NavigationTagUserTargetImpl instance,
-) => <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};
-
-_$MetaTagUserTargetImpl _$$MetaTagUserTargetImplFromJson(
-  Map<String, dynamic> json,
-) => _$MetaTagUserTargetImpl(
-  json['id'] as String,
-  $type: json['runtimeType'] as String?,
-);
-
-Map<String, dynamic> _$$MetaTagUserTargetImplToJson(
-  _$MetaTagUserTargetImpl instance,
-) => <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};
+Map<String, dynamic> _$MetaTagUserTargetToJson(MetaTagUserTarget instance) =>
+    <String, dynamic>{'id': instance.id, 'runtimeType': instance.$type};

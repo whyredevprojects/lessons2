@@ -6,7 +6,7 @@ part of 'series.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$SeriesImpl _$$SeriesImplFromJson(Map<String, dynamic> json) => _$SeriesImpl(
+_Series _$SeriesFromJson(Map<String, dynamic> json) => _Series(
   id: json['id'] as String,
   title: json['title'] as String,
   subtitle: json['subtitle'] as String?,
@@ -28,13 +28,12 @@ _$SeriesImpl _$$SeriesImplFromJson(Map<String, dynamic> json) => _$SeriesImpl(
       const [],
 );
 
-Map<String, dynamic> _$$SeriesImplToJson(_$SeriesImpl instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'title': instance.title,
-      'subtitle': instance.subtitle,
-      'description': instance.description,
-      'lectureRefs': instance.lectureRefs,
-      'navigationTags': instance.navigationTags,
-      'metaTagIds': instance.metaTagIds,
-    };
+Map<String, dynamic> _$SeriesToJson(_Series instance) => <String, dynamic>{
+  'id': instance.id,
+  'title': instance.title,
+  'subtitle': instance.subtitle,
+  'description': instance.description,
+  'lectureRefs': instance.lectureRefs,
+  'navigationTags': instance.navigationTags,
+  'metaTagIds': instance.metaTagIds,
+};

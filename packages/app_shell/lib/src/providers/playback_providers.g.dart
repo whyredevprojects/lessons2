@@ -6,38 +6,98 @@ part of 'playback_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(audioPlayer)
+final audioPlayerProvider = AudioPlayerProvider._();
+
+final class AudioPlayerProvider
+    extends $FunctionalProvider<AudioPlayer, AudioPlayer, AudioPlayer>
+    with $Provider<AudioPlayer> {
+  AudioPlayerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'audioPlayerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$audioPlayerHash();
+
+  @$internal
+  @override
+  $ProviderElement<AudioPlayer> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AudioPlayer create(Ref ref) {
+    return audioPlayer(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AudioPlayer value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AudioPlayer>(value),
+    );
+  }
+}
+
 String _$audioPlayerHash() => r'd99d83ca4fb39052bda5e33c58840e7db6886bee';
 
-/// See also [audioPlayer].
-@ProviderFor(audioPlayer)
-final audioPlayerProvider = Provider<AudioPlayer>.internal(
-  audioPlayer,
-  name: r'audioPlayerProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$audioPlayerHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+@ProviderFor(PlaybackNotifier)
+final playbackProvider = PlaybackNotifierProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AudioPlayerRef = ProviderRef<AudioPlayer>;
+final class PlaybackNotifierProvider
+    extends $NotifierProvider<PlaybackNotifier, PlaybackState> {
+  PlaybackNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playbackProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playbackNotifierHash();
+
+  @$internal
+  @override
+  PlaybackNotifier create() => PlaybackNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PlaybackState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PlaybackState>(value),
+    );
+  }
+}
+
 String _$playbackNotifierHash() => r'52d587a8ab4de3429aab2d32d6ebe5e31ce4847e';
 
-/// See also [PlaybackNotifier].
-@ProviderFor(PlaybackNotifier)
-final playbackNotifierProvider =
-    NotifierProvider<PlaybackNotifier, PlaybackState>.internal(
-      PlaybackNotifier.new,
-      name: r'playbackNotifierProvider',
-      debugGetCreateSourceHash:
-          const bool.fromEnvironment('dart.vm.product')
-              ? null
-              : _$playbackNotifierHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
-
-typedef _$PlaybackNotifier = Notifier<PlaybackState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
+  PlaybackState build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<PlaybackState, PlaybackState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PlaybackState, PlaybackState>,
+              PlaybackState,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}

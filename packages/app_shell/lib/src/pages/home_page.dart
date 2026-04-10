@@ -14,8 +14,8 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
-    final recentsAsync = ref.watch(recentsNotifierProvider);
-    final playbackState = ref.watch(playbackNotifierProvider);
+    final recentsAsync = ref.watch(recentsProvider);
+    final playbackState = ref.watch(playbackProvider);
 
     return AppScaffold(
       currentNavIndex: 0,
@@ -31,7 +31,7 @@ class HomePage extends ConsumerWidget {
                 position: playbackState.position,
                 duration: playbackState.duration,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
                 onTap:
@@ -44,7 +44,7 @@ class HomePage extends ConsumerWidget {
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
         data: (homeData) {
-          final recents = recentsAsync.valueOrNull ?? [];
+          final recents = recentsAsync.value ?? [];
           final cappedRecents = recents.take(5).toList();
           return HomeScreen(
             homeData: homeData,

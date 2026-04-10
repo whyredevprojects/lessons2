@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:audio_session/audio_session.dart';
 import 'package:data_models/data_models.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'playback_state.dart';
@@ -111,7 +110,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
       // Record in recents
       ref
-          .read(recentsNotifierProvider.notifier)
+          .read(recentsProvider.notifier)
           .record(UserTarget.lecture(lecture.id), lecture.title);
     } catch (e) {
       state = state.copyWith(isLoading: false);

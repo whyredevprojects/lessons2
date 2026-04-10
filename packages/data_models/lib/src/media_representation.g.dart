@@ -6,19 +6,18 @@ part of 'media_representation.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MediaRepresentationImpl _$$MediaRepresentationImplFromJson(
-  Map<String, dynamic> json,
-) => _$MediaRepresentationImpl(
-  id: json['id'] as String,
-  url: json['url'] as String,
-  type: json['type'] as String,
-  codec: json['codec'] as String?,
-  qualityLabel: json['qualityLabel'] as String?,
-  fileSizeBytes: (json['fileSizeBytes'] as num?)?.toInt(),
-);
+_MediaRepresentation _$MediaRepresentationFromJson(Map<String, dynamic> json) =>
+    _MediaRepresentation(
+      id: json['id'] as String,
+      url: json['url'] as String,
+      type: json['type'] as String,
+      codec: json['codec'] as String?,
+      qualityLabel: json['qualityLabel'] as String?,
+      fileSizeBytes: (json['fileSizeBytes'] as num?)?.toInt(),
+    );
 
-Map<String, dynamic> _$$MediaRepresentationImplToJson(
-  _$MediaRepresentationImpl instance,
+Map<String, dynamic> _$MediaRepresentationToJson(
+  _MediaRepresentation instance,
 ) => <String, dynamic>{
   'id': instance.id,
   'url': instance.url,

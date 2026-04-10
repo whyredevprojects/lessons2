@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'playback_state.freezed.dart';
 
 @freezed
-class PlaybackState with _$PlaybackState {
+abstract class PlaybackState with _$PlaybackState {
   const factory PlaybackState({
     Lecture? currentLecture,
     MediaRepresentation? currentMedia,

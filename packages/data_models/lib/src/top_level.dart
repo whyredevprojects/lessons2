@@ -14,7 +14,7 @@ sealed class TopLevelTarget with _$TopLevelTarget {
 }
 
 @freezed
-class TopLevelItem with _$TopLevelItem {
+abstract class TopLevelItem with _$TopLevelItem {
   const factory TopLevelItem({
     required String id,
     required String title,
@@ -27,7 +27,7 @@ class TopLevelItem with _$TopLevelItem {
 }
 
 @freezed
-class HomeData with _$HomeData {
+abstract class HomeData with _$HomeData {
   const factory HomeData({
     String? heroImageUrl,
     @Default([]) List<TopLevelItem> topLevelItems,

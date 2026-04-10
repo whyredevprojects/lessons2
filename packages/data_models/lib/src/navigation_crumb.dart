@@ -5,7 +5,7 @@ import 'navigation_child.dart';
 part 'navigation_crumb.freezed.dart';
 
 @freezed
-class NavigationCrumb with _$NavigationCrumb {
+abstract class NavigationCrumb with _$NavigationCrumb {
   const factory NavigationCrumb({
     required String title,
     required NavigationChild target,

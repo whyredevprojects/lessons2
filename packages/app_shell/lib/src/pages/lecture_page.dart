@@ -26,7 +26,7 @@ class LecturePage extends ConsumerWidget {
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
-    final playbackState = ref.watch(playbackNotifierProvider);
+    final playbackState = ref.watch(playbackProvider);
     final breadcrumbsAsync =
         breadcrumbTagIds.isNotEmpty
             ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
@@ -37,7 +37,7 @@ class LecturePage extends ConsumerWidget {
         playbackState.isPlaying;
 
     return AppScaffold(
-      breadcrumbs: breadcrumbsAsync?.valueOrNull ?? [],
+      breadcrumbs: breadcrumbsAsync?.value ?? [],
       currentNavIndex: 0,
       onNavIndexChanged: (i) {
         if (i == 0) context.go('/');
@@ -63,7 +63,7 @@ class LecturePage extends ConsumerWidget {
                 position: playbackState.position,
                 duration: playbackState.duration,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
                 onTap:
@@ -78,10 +78,10 @@ class LecturePage extends ConsumerWidget {
         data:
             (lecture) => LectureScreen(
               lecture: lecture,
-              isFavorited: favAsync.valueOrNull ?? false,
+              isFavorited: favAsync.value ?? false,
               isPlaying: isCurrentlyPlaying,
               onPlayPause: () {
-                final notifier = ref.read(playbackNotifierProvider.notifier);
+                final notifier = ref.read(playbackProvider.notifier);
                 if (playbackState.currentLecture?.id == lectureId) {
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 } else if (lecture.representations.isNotEmpty) {
@@ -91,9 +91,9 @@ class LecturePage extends ConsumerWidget {
               onToggleFavorite: () {
                 final target = UserTarget.lecture(lectureId);
                 final favNotifier = ref.read(
-                  favoritesNotifierProvider.notifier,
+                  favoritesProvider.notifier,
                 );
-                if (favAsync.valueOrNull ?? false) {
+                if (favAsync.value ?? false) {
                   favNotifier.remove(target);
                 } else {
                   favNotifier.add(target, lecture.title);

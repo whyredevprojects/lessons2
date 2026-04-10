@@ -4,7 +4,7 @@ part 'meta_tag.freezed.dart';
 part 'meta_tag.g.dart';
 
 @freezed
-class MetaTag with _$MetaTag {
+abstract class MetaTag with _$MetaTag {
   const factory MetaTag({
     required String id,
     required String title,

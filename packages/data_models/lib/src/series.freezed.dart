@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,342 +9,305 @@ part of 'series.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-Series _$SeriesFromJson(Map<String, dynamic> json) {
-  return _Series.fromJson(json);
-}
 
 /// @nodoc
 mixin _$Series {
-  String get id => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String? get subtitle => throw _privateConstructorUsedError;
-  String? get description => throw _privateConstructorUsedError;
-  List<String> get lectureRefs => throw _privateConstructorUsedError;
-  List<ParentRef> get navigationTags => throw _privateConstructorUsedError;
-  List<String> get metaTagIds => throw _privateConstructorUsedError;
+
+ String get id; String get title; String? get subtitle; String? get description; List<String> get lectureRefs; List<ParentRef> get navigationTags; List<String> get metaTagIds;
+/// Create a copy of Series
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SeriesCopyWith<Series> get copyWith => _$SeriesCopyWithImpl<Series>(this as Series, _$identity);
 
   /// Serializes this Series to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of Series
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $SeriesCopyWith<Series> get copyWith => throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.lectureRefs, lectureRefs)&&const DeepCollectionEquality().equals(other.navigationTags, navigationTags)&&const DeepCollectionEquality().equals(other.metaTagIds, metaTagIds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(lectureRefs),const DeepCollectionEquality().hash(navigationTags),const DeepCollectionEquality().hash(metaTagIds));
+
+@override
+String toString() {
+  return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, navigationTags: $navigationTags, metaTagIds: $metaTagIds)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $SeriesCopyWith<$Res> {
-  factory $SeriesCopyWith(Series value, $Res Function(Series) then) =
-      _$SeriesCopyWithImpl<$Res, Series>;
-  @useResult
-  $Res call({
-    String id,
-    String title,
-    String? subtitle,
-    String? description,
-    List<String> lectureRefs,
-    List<ParentRef> navigationTags,
-    List<String> metaTagIds,
-  });
-}
+abstract mixin class $SeriesCopyWith<$Res>  {
+  factory $SeriesCopyWith(Series value, $Res Function(Series) _then) = _$SeriesCopyWithImpl;
+@useResult
+$Res call({
+ String id, String title, String? subtitle, String? description, List<String> lectureRefs, List<ParentRef> navigationTags, List<String> metaTagIds
+});
 
+
+
+
+}
 /// @nodoc
-class _$SeriesCopyWithImpl<$Res, $Val extends Series>
+class _$SeriesCopyWithImpl<$Res>
     implements $SeriesCopyWith<$Res> {
-  _$SeriesCopyWithImpl(this._value, this._then);
+  _$SeriesCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final Series _self;
+  final $Res Function(Series) _then;
 
-  /// Create a copy of Series
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? title = null,
-    Object? subtitle = freezed,
-    Object? description = freezed,
-    Object? lectureRefs = null,
-    Object? navigationTags = null,
-    Object? metaTagIds = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            id:
-                null == id
-                    ? _value.id
-                    : id // ignore: cast_nullable_to_non_nullable
-                        as String,
-            title:
-                null == title
-                    ? _value.title
-                    : title // ignore: cast_nullable_to_non_nullable
-                        as String,
-            subtitle:
-                freezed == subtitle
-                    ? _value.subtitle
-                    : subtitle // ignore: cast_nullable_to_non_nullable
-                        as String?,
-            description:
-                freezed == description
-                    ? _value.description
-                    : description // ignore: cast_nullable_to_non_nullable
-                        as String?,
-            lectureRefs:
-                null == lectureRefs
-                    ? _value.lectureRefs
-                    : lectureRefs // ignore: cast_nullable_to_non_nullable
-                        as List<String>,
-            navigationTags:
-                null == navigationTags
-                    ? _value.navigationTags
-                    : navigationTags // ignore: cast_nullable_to_non_nullable
-                        as List<ParentRef>,
-            metaTagIds:
-                null == metaTagIds
-                    ? _value.metaTagIds
-                    : metaTagIds // ignore: cast_nullable_to_non_nullable
-                        as List<String>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of Series
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? navigationTags = null,Object? metaTagIds = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,lectureRefs: null == lectureRefs ? _self.lectureRefs : lectureRefs // ignore: cast_nullable_to_non_nullable
+as List<String>,navigationTags: null == navigationTags ? _self.navigationTags : navigationTags // ignore: cast_nullable_to_non_nullable
+as List<ParentRef>,metaTagIds: null == metaTagIds ? _self.metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$SeriesImplCopyWith<$Res> implements $SeriesCopyWith<$Res> {
-  factory _$$SeriesImplCopyWith(
-    _$SeriesImpl value,
-    $Res Function(_$SeriesImpl) then,
-  ) = __$$SeriesImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String id,
-    String title,
-    String? subtitle,
-    String? description,
-    List<String> lectureRefs,
-    List<ParentRef> navigationTags,
-    List<String> metaTagIds,
-  });
 }
 
-/// @nodoc
-class __$$SeriesImplCopyWithImpl<$Res>
-    extends _$SeriesCopyWithImpl<$Res, _$SeriesImpl>
-    implements _$$SeriesImplCopyWith<$Res> {
-  __$$SeriesImplCopyWithImpl(
-    _$SeriesImpl _value,
-    $Res Function(_$SeriesImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of Series
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? title = null,
-    Object? subtitle = freezed,
-    Object? description = freezed,
-    Object? lectureRefs = null,
-    Object? navigationTags = null,
-    Object? metaTagIds = null,
-  }) {
-    return _then(
-      _$SeriesImpl(
-        id:
-            null == id
-                ? _value.id
-                : id // ignore: cast_nullable_to_non_nullable
-                    as String,
-        title:
-            null == title
-                ? _value.title
-                : title // ignore: cast_nullable_to_non_nullable
-                    as String,
-        subtitle:
-            freezed == subtitle
-                ? _value.subtitle
-                : subtitle // ignore: cast_nullable_to_non_nullable
-                    as String?,
-        description:
-            freezed == description
-                ? _value.description
-                : description // ignore: cast_nullable_to_non_nullable
-                    as String?,
-        lectureRefs:
-            null == lectureRefs
-                ? _value._lectureRefs
-                : lectureRefs // ignore: cast_nullable_to_non_nullable
-                    as List<String>,
-        navigationTags:
-            null == navigationTags
-                ? _value._navigationTags
-                : navigationTags // ignore: cast_nullable_to_non_nullable
-                    as List<ParentRef>,
-        metaTagIds:
-            null == metaTagIds
-                ? _value._metaTagIds
-                : metaTagIds // ignore: cast_nullable_to_non_nullable
-                    as List<String>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [Series].
+extension SeriesPatterns on Series {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Series value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Series() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Series value)  $default,){
+final _that = this;
+switch (_that) {
+case _Series():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Series value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Series() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Series() when $default != null:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.navigationTags,_that.metaTagIds);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  List<ParentRef> navigationTags,  List<String> metaTagIds)  $default,) {final _that = this;
+switch (_that) {
+case _Series():
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.navigationTags,_that.metaTagIds);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,) {final _that = this;
+switch (_that) {
+case _Series() when $default != null:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.navigationTags,_that.metaTagIds);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$SeriesImpl implements _Series {
-  const _$SeriesImpl({
-    required this.id,
-    required this.title,
-    this.subtitle,
-    this.description,
-    final List<String> lectureRefs = const [],
-    final List<ParentRef> navigationTags = const [],
-    final List<String> metaTagIds = const [],
-  }) : _lectureRefs = lectureRefs,
-       _navigationTags = navigationTags,
-       _metaTagIds = metaTagIds;
 
-  factory _$SeriesImpl.fromJson(Map<String, dynamic> json) =>
-      _$$SeriesImplFromJson(json);
+class _Series implements Series {
+  const _Series({required this.id, required this.title, this.subtitle, this.description, final  List<String> lectureRefs = const [], final  List<ParentRef> navigationTags = const [], final  List<String> metaTagIds = const []}): _lectureRefs = lectureRefs,_navigationTags = navigationTags,_metaTagIds = metaTagIds;
+  factory _Series.fromJson(Map<String, dynamic> json) => _$SeriesFromJson(json);
 
-  @override
-  final String id;
-  @override
-  final String title;
-  @override
-  final String? subtitle;
-  @override
-  final String? description;
-  final List<String> _lectureRefs;
-  @override
-  @JsonKey()
-  List<String> get lectureRefs {
-    if (_lectureRefs is EqualUnmodifiableListView) return _lectureRefs;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_lectureRefs);
-  }
-
-  final List<ParentRef> _navigationTags;
-  @override
-  @JsonKey()
-  List<ParentRef> get navigationTags {
-    if (_navigationTags is EqualUnmodifiableListView) return _navigationTags;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_navigationTags);
-  }
-
-  final List<String> _metaTagIds;
-  @override
-  @JsonKey()
-  List<String> get metaTagIds {
-    if (_metaTagIds is EqualUnmodifiableListView) return _metaTagIds;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_metaTagIds);
-  }
-
-  @override
-  String toString() {
-    return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, navigationTags: $navigationTags, metaTagIds: $metaTagIds)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$SeriesImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.subtitle, subtitle) ||
-                other.subtitle == subtitle) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            const DeepCollectionEquality().equals(
-              other._lectureRefs,
-              _lectureRefs,
-            ) &&
-            const DeepCollectionEquality().equals(
-              other._navigationTags,
-              _navigationTags,
-            ) &&
-            const DeepCollectionEquality().equals(
-              other._metaTagIds,
-              _metaTagIds,
-            ));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    id,
-    title,
-    subtitle,
-    description,
-    const DeepCollectionEquality().hash(_lectureRefs),
-    const DeepCollectionEquality().hash(_navigationTags),
-    const DeepCollectionEquality().hash(_metaTagIds),
-  );
-
-  /// Create a copy of Series
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$SeriesImplCopyWith<_$SeriesImpl> get copyWith =>
-      __$$SeriesImplCopyWithImpl<_$SeriesImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$SeriesImplToJson(this);
-  }
+@override final  String id;
+@override final  String title;
+@override final  String? subtitle;
+@override final  String? description;
+ final  List<String> _lectureRefs;
+@override@JsonKey() List<String> get lectureRefs {
+  if (_lectureRefs is EqualUnmodifiableListView) return _lectureRefs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_lectureRefs);
 }
 
-abstract class _Series implements Series {
-  const factory _Series({
-    required final String id,
-    required final String title,
-    final String? subtitle,
-    final String? description,
-    final List<String> lectureRefs,
-    final List<ParentRef> navigationTags,
-    final List<String> metaTagIds,
-  }) = _$SeriesImpl;
-
-  factory _Series.fromJson(Map<String, dynamic> json) = _$SeriesImpl.fromJson;
-
-  @override
-  String get id;
-  @override
-  String get title;
-  @override
-  String? get subtitle;
-  @override
-  String? get description;
-  @override
-  List<String> get lectureRefs;
-  @override
-  List<ParentRef> get navigationTags;
-  @override
-  List<String> get metaTagIds;
-
-  /// Create a copy of Series
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$SeriesImplCopyWith<_$SeriesImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+ final  List<ParentRef> _navigationTags;
+@override@JsonKey() List<ParentRef> get navigationTags {
+  if (_navigationTags is EqualUnmodifiableListView) return _navigationTags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_navigationTags);
 }
+
+ final  List<String> _metaTagIds;
+@override@JsonKey() List<String> get metaTagIds {
+  if (_metaTagIds is EqualUnmodifiableListView) return _metaTagIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_metaTagIds);
+}
+
+
+/// Create a copy of Series
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SeriesCopyWith<_Series> get copyWith => __$SeriesCopyWithImpl<_Series>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SeriesToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other._lectureRefs, _lectureRefs)&&const DeepCollectionEquality().equals(other._navigationTags, _navigationTags)&&const DeepCollectionEquality().equals(other._metaTagIds, _metaTagIds));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(_lectureRefs),const DeepCollectionEquality().hash(_navigationTags),const DeepCollectionEquality().hash(_metaTagIds));
+
+@override
+String toString() {
+  return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, navigationTags: $navigationTags, metaTagIds: $metaTagIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SeriesCopyWith<$Res> implements $SeriesCopyWith<$Res> {
+  factory _$SeriesCopyWith(_Series value, $Res Function(_Series) _then) = __$SeriesCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String title, String? subtitle, String? description, List<String> lectureRefs, List<ParentRef> navigationTags, List<String> metaTagIds
+});
+
+
+
+
+}
+/// @nodoc
+class __$SeriesCopyWithImpl<$Res>
+    implements _$SeriesCopyWith<$Res> {
+  __$SeriesCopyWithImpl(this._self, this._then);
+
+  final _Series _self;
+  final $Res Function(_Series) _then;
+
+/// Create a copy of Series
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? navigationTags = null,Object? metaTagIds = null,}) {
+  return _then(_Series(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,lectureRefs: null == lectureRefs ? _self._lectureRefs : lectureRefs // ignore: cast_nullable_to_non_nullable
+as List<String>,navigationTags: null == navigationTags ? _self._navigationTags : navigationTags // ignore: cast_nullable_to_non_nullable
+as List<ParentRef>,metaTagIds: null == metaTagIds ? _self._metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+// dart format on
