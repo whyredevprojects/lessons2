@@ -1,7 +1,0 @@
-name: data_models
-publish_to: none
-
-environment:
-  sdk: ^3.11.0
-
-resolution: workspace
