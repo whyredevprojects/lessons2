@@ -1,0 +1,8 @@
+name: data_mock
+publish_to: none
+environment:
+  sdk: ^3.7.0
+resolution: workspace
+dependencies:
+  data_models:
+    path: ../data_models

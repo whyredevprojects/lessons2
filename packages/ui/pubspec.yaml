@@ -1,0 +1,15 @@
+name: ui
+publish_to: none
+environment:
+  sdk: ^3.7.0
+  flutter: ^3.7.0
+resolution: workspace
+dependencies:
+  data_models:
+    path: ../data_models
+  flutter:
+    sdk: flutter
+  cached_network_image: ^3.4.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

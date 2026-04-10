@@ -1,0 +1,91 @@
+import 'package:data_models/data_models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ui/ui.dart';
+
+import '../providers/navigation_providers.dart';
+import '../providers/playback_providers.dart';
+
+class NavigationTagPage extends ConsumerWidget {
+  final String tagId;
+  final List<String> breadcrumbTagIds;
+
+  const NavigationTagPage({
+    super.key,
+    required this.tagId,
+    this.breadcrumbTagIds = const [],
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final childrenAsync = ref.watch(navigationChildrenProvider(tagId));
+    final playbackState = ref.watch(playbackNotifierProvider);
+
+    // Resolve breadcrumbs: all parent tags + current tag
+    final allTagIds = [...breadcrumbTagIds, tagId];
+    final breadcrumbsAsync = ref.watch(breadcrumbsProvider(allTagIds));
+
+    return AppScaffold(
+      breadcrumbs: breadcrumbsAsync.valueOrNull ?? [],
+      currentNavIndex: 0,
+      onNavIndexChanged: (i) {
+        if (i == 0) context.go('/');
+        if (i == 1) context.go('/favorites');
+      },
+      onBreadcrumbTapped: (index) {
+        // Navigate to the tapped breadcrumb's tag
+        final targetTagId = allTagIds[index];
+        final parentTagIds = allTagIds.sublist(0, index);
+        if (parentTagIds.isEmpty) {
+          context.go('/nav/$targetTagId');
+        } else {
+          context.go('/nav/${parentTagIds.join("/")}/$targetTagId');
+        }
+      },
+      bottomBar:
+          playbackState.currentLecture != null
+              ? MiniPlayer(
+                title: playbackState.currentLecture!.title,
+                subtitle: playbackState.currentLecture!.subtitle,
+                isPlaying: playbackState.isPlaying,
+                position: playbackState.position,
+                duration: playbackState.duration,
+                onPlayPause: () {
+                  final notifier = ref.read(playbackNotifierProvider.notifier);
+                  playbackState.isPlaying ? notifier.pause() : notifier.play();
+                },
+                onTap:
+                    () => context.go(
+                      '/lecture/${playbackState.currentLecture!.id}',
+                    ),
+              )
+              : null,
+      body: childrenAsync.when(
+        loading: () => const ContentLoadingIndicator(),
+        error: (e, _) => ContentErrorWidget(error: e),
+        data:
+            (children) => NavigationTagScreen(
+              children: children,
+              onChildTapped: (child) => _navigateToChild(context, child),
+            ),
+      ),
+    );
+  }
+
+  void _navigateToChild(BuildContext context, NavigationChild child) {
+    final parentPath =
+        breadcrumbTagIds.isEmpty
+            ? tagId
+            : '${breadcrumbTagIds.join("/")}/$tagId';
+
+    switch (child) {
+      case SubTagChild(:final tag):
+        context.go('/nav/$parentPath/tag/${tag.id}');
+      case LectureChild(:final lecture):
+        context.go('/nav/$parentPath/lecture/${lecture.id}');
+      case SeriesChild(:final series):
+        context.go('/nav/$parentPath/series/${series.id}');
+    }
+  }
+}

@@ -1,0 +1,54 @@
+import 'package:data_models/data_models.dart';
+import 'package:flutter/material.dart';
+
+class FavoritesScreen extends StatelessWidget {
+  final List<FavoriteItem> favorites;
+  final ValueChanged<FavoriteItem> onItemTapped;
+
+  const FavoritesScreen({
+    super.key,
+    required this.favorites,
+    required this.onItemTapped,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (favorites.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.favorite_outline,
+              size: 48,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No favorites yet',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Tap the heart icon on a lecture or series to save it here.',
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: favorites.length,
+      itemBuilder: (context, index) {
+        final item = favorites[index];
+        return ListTile(
+          leading: const Icon(Icons.favorite, color: Colors.red),
+          title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          onTap: () => onItemTapped(item),
+        );
+      },
+    );
+  }
+}

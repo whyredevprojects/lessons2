@@ -1,0 +1,23 @@
+name: demo
+publish_to: none
+environment:
+  sdk: ^3.7.0
+  flutter: ^3.7.0
+resolution: workspace
+dependencies:
+  data_models:
+    path: ../../packages/data_models
+  app_services:
+    path: ../../packages/app_services
+  data_mock:
+    path: ../../packages/data_mock
+  app_shell:
+    path: ../../packages/app_shell
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  just_audio_background: ^0.0.1-beta.14
+  audio_session: ^0.1.22
+
+flutter:
+  uses-material-design: true

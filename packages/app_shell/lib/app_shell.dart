@@ -1,0 +1,11 @@
+library app_shell;
+
+export 'src/providers/content_providers.dart';
+export 'src/providers/favorites_providers.dart';
+export 'src/providers/home_providers.dart';
+export 'src/providers/infrastructure_providers.dart';
+export 'src/providers/navigation_providers.dart';
+export 'src/providers/playback_providers.dart';
+export 'src/providers/playback_state.dart';
+export 'src/providers/recents_providers.dart';
+export 'src/router/app_router.dart';
