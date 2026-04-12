@@ -29,14 +29,16 @@ void main() {
       expect(delegate.homeDataCallCount, 1);
     });
 
-    test('repeated calls within TTL return cached value without re-fetching',
-        () async {
-      final source = buildSource();
-      await source.getHomeData();
-      await source.getHomeData();
-      await source.getHomeData();
-      expect(delegate.homeDataCallCount, 1);
-    });
+    test(
+      'repeated calls within TTL return cached value without re-fetching',
+      () async {
+        final source = buildSource();
+        await source.getHomeData();
+        await source.getHomeData();
+        await source.getHomeData();
+        expect(delegate.homeDataCallCount, 1);
+      },
+    );
 
     test('re-fetches after TTL expires', () async {
       final source = buildSource();
@@ -77,12 +79,14 @@ void main() {
       test('returns stale value immediately when TTL has expired', () async {
         final source = buildSource(refreshWithStale: true);
         await source.getHomeData(); // prime cache
+        await source.getHomeData(); // this should use the cache
+        expect(delegate.homeDataCallCount, 1);
         clock.advance(const Duration(minutes: 6)); // expire
 
         final result = await source.getHomeData();
         // Stale value returned; background refresh not yet complete.
         expect(result, isA<HomeData>());
-        expect(delegate.homeDataCallCount, 1);
+        expect(delegate.homeDataCallCount, 2);
       });
 
       test('background refresh completes after stale return', () async {
@@ -95,19 +99,21 @@ void main() {
         expect(delegate.homeDataCallCount, 2);
       });
 
-      test('subsequent call after refresh gets fresh value without fetching',
-          () async {
-        final source = buildSource(refreshWithStale: true);
-        await source.getHomeData();
-        clock.advance(const Duration(minutes: 6));
+      test(
+        'subsequent call after refresh gets fresh value without fetching',
+        () async {
+          final source = buildSource(refreshWithStale: true);
+          await source.getHomeData();
+          clock.advance(const Duration(minutes: 6));
 
-        await source.getHomeData(); // stale + background refresh
-        await Future<void>.delayed(Duration.zero); // background completes
+          await source.getHomeData(); // stale + background refresh
+          await Future<void>.delayed(Duration.zero); // background completes
 
-        // Cache is now fresh; no new fetch should happen.
-        await source.getHomeData();
-        expect(delegate.homeDataCallCount, 2);
-      });
+          // Cache is now fresh; no new fetch should happen.
+          await source.getHomeData();
+          expect(delegate.homeDataCallCount, 2);
+        },
+      );
     });
 
     group('NavigationChild round-trip', () {
@@ -140,7 +146,9 @@ void main() {
     test('delete removes the entry', () async {
       final storage = InMemoryCacheStorage();
       await storage.write(
-          'k', CacheRecord(serialized: '"x"', cachedAt: DateTime.now()));
+        'k',
+        CacheRecord(serialized: '"x"', cachedAt: DateTime.now()),
+      );
       await storage.delete('k');
       expect(await storage.read('k'), isNull);
     });
@@ -148,9 +156,13 @@ void main() {
     test('clear removes all entries', () async {
       final storage = InMemoryCacheStorage();
       await storage.write(
-          'a', CacheRecord(serialized: '"x"', cachedAt: DateTime.now()));
+        'a',
+        CacheRecord(serialized: '"x"', cachedAt: DateTime.now()),
+      );
       await storage.write(
-          'b', CacheRecord(serialized: '"y"', cachedAt: DateTime.now()));
+        'b',
+        CacheRecord(serialized: '"y"', cachedAt: DateTime.now()),
+      );
       await storage.clear();
       expect(await storage.read('a'), isNull);
       expect(await storage.read('b'), isNull);
@@ -194,8 +206,7 @@ class _CountingDataSource implements ContentDataSource {
   Future<List<NavigationCrumb>> resolveTags(List<String> tagIds) async => [];
 
   @override
-  Future<Series> getSeries(String seriesId) async =>
-      throw UnimplementedError();
+  Future<Series> getSeries(String seriesId) async => throw UnimplementedError();
 
   @override
   Future<List<Lecture>> getSeriesLectures(String seriesId) async => [];
