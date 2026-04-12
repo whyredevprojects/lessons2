@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class RecentsScreen extends StatelessWidget {
@@ -58,3 +59,29 @@ class RecentsScreen extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'RecentsScreen - empty')
+Widget previewRecentsEmpty() =>
+    RecentsScreen(recents: const [], onItemTapped: (_) {});
+
+@Preview(name: 'RecentsScreen - with items')
+Widget previewRecentsWithItems() => RecentsScreen(
+  recents: [
+    RecentItem(
+      target: const UserTarget.lecture('lec1'),
+      title: 'In the Beginning',
+      playedAt: DateTime(2024, 3, 10),
+    ),
+    RecentItem(
+      target: const UserTarget.lecture('lec3'),
+      title: "Abraham's Journey",
+      playedAt: DateTime(2024, 3, 9),
+    ),
+    RecentItem(
+      target: const UserTarget.lecture('lec9'),
+      title: 'The Seder Night',
+      playedAt: DateTime(2024, 3, 8),
+    ),
+  ],
+  onItemTapped: (_) {},
+);

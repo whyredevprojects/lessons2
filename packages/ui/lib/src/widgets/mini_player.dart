@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 
 class MiniPlayer extends StatelessWidget {
   final String title;
@@ -81,3 +82,24 @@ class MiniPlayer extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'MiniPlayer - playing')
+Widget previewMiniPlayerPlaying() => MiniPlayer(
+  title: 'In the Beginning',
+  subtitle: 'Genesis Series',
+  isPlaying: true,
+  position: const Duration(minutes: 12),
+  duration: const Duration(minutes: 45),
+  onPlayPause: () {},
+  onTap: () {},
+);
+
+@Preview(name: 'MiniPlayer - paused')
+Widget previewMiniPlayerPaused() => MiniPlayer(
+  title: 'The Flood Narrative',
+  isPlaying: false,
+  position: const Duration(minutes: 3),
+  duration: const Duration(minutes: 38),
+  onPlayPause: () {},
+  onTap: () {},
+);

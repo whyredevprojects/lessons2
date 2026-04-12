@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 
 class ContentLoadingIndicator extends StatelessWidget {
   const ContentLoadingIndicator({super.key});
@@ -8,3 +9,6 @@ class ContentLoadingIndicator extends StatelessWidget {
     return const Center(child: CircularProgressIndicator());
   }
 }
+
+@Preview(name: 'ContentLoadingIndicator')
+Widget previewContentLoadingIndicator() => const ContentLoadingIndicator();

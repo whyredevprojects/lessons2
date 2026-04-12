@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class FavoritesScreen extends StatelessWidget {
@@ -59,3 +60,29 @@ class FavoritesScreen extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'FavoritesScreen - empty')
+Widget previewFavoritesEmpty() =>
+    FavoritesScreen(favorites: const [], onItemTapped: (_) {});
+
+@Preview(name: 'FavoritesScreen - with items')
+Widget previewFavoritesWithItems() => FavoritesScreen(
+  favorites: [
+    FavoriteItem(
+      target: const UserTarget.lecture('lec1'),
+      title: 'In the Beginning',
+      savedAt: DateTime(2024, 1, 1),
+    ),
+    FavoriteItem(
+      target: const UserTarget.series('series1'),
+      title: 'The Ten Commandments',
+      savedAt: DateTime(2024, 1, 2),
+    ),
+    FavoriteItem(
+      target: const UserTarget.lecture('lec7'),
+      title: 'The Meaning of Shabbat',
+      savedAt: DateTime(2024, 1, 3),
+    ),
+  ],
+  onItemTapped: (_) {},
+);

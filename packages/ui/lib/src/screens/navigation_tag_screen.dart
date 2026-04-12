@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class NavigationTagScreen extends StatelessWidget {
@@ -108,3 +109,35 @@ class _NavigationChildTile extends StatelessWidget {
     return '${minutes}m';
   }
 }
+
+@Preview(name: 'NavigationTagScreen - empty')
+Widget previewNavigationTagEmpty() =>
+    NavigationTagScreen(children: const [], onChildTapped: (_) {});
+
+@Preview(name: 'NavigationTagScreen - mixed children')
+Widget previewNavigationTagMixed() => NavigationTagScreen(
+  children: const [
+    NavigationChild.subTag(
+      NavigationTag(
+        id: 'genesis',
+        title: 'Genesis',
+        description: 'The book of beginnings',
+      ),
+    ),
+    NavigationChild.lecture(
+      Lecture(
+        id: 'lec7',
+        title: 'The Meaning of Shabbat',
+        durationSeconds: 2400,
+      ),
+    ),
+    NavigationChild.series(
+      Series(
+        id: 'series1',
+        title: 'The Ten Commandments',
+        lectureRefs: ['lec4', 'lec5', 'lec6'],
+      ),
+    ),
+  ],
+  onChildTapped: (_) {},
+);

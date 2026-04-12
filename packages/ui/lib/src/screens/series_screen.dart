@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class SeriesScreen extends StatelessWidget {
@@ -94,3 +95,40 @@ class SeriesScreen extends StatelessWidget {
     return '$minutes min';
   }
 }
+
+@Preview(name: 'SeriesScreen - not favorited')
+Widget previewSeriesScreenDefault() => SeriesScreen(
+  series: const Series(
+    id: 'series1',
+    title: 'The Ten Commandments',
+    subtitle: 'A three-part exploration',
+    description:
+        'An in-depth series examining all ten commandments and their relevance today.',
+    lectureRefs: ['lec4', 'lec5', 'lec6'],
+  ),
+  lectures: const [
+    Lecture(id: 'lec4', title: 'Commandments 1-3', durationSeconds: 1800),
+    Lecture(id: 'lec5', title: 'Commandments 4-7', durationSeconds: 2100),
+    Lecture(id: 'lec6', title: 'Commandments 8-10', durationSeconds: 1680),
+  ],
+  onLectureTapped: (_) {},
+  onToggleFavorite: () {},
+);
+
+@Preview(name: 'SeriesScreen - favorited')
+Widget previewSeriesScreenFavorited() => SeriesScreen(
+  series: const Series(
+    id: 'series1',
+    title: 'The Ten Commandments',
+    subtitle: 'A three-part exploration',
+    lectureRefs: ['lec4', 'lec5', 'lec6'],
+  ),
+  lectures: const [
+    Lecture(id: 'lec4', title: 'Commandments 1-3', durationSeconds: 1800),
+    Lecture(id: 'lec5', title: 'Commandments 4-7', durationSeconds: 2100),
+    Lecture(id: 'lec6', title: 'Commandments 8-10', durationSeconds: 1680),
+  ],
+  isFavorited: true,
+  onLectureTapped: (_) {},
+  onToggleFavorite: () {},
+);

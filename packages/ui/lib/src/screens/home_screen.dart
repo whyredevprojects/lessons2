@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -220,3 +221,50 @@ class _TopLevelCard extends StatelessWidget {
     );
   }
 }
+
+const _previewHomeData = HomeData(
+  topLevelItems: [
+    TopLevelItem(
+      id: 'top_torah',
+      title: 'Torah Study',
+      target: TopLevelTarget.navigationTag('torah'),
+    ),
+    TopLevelItem(
+      id: 'top_philosophy',
+      title: 'Jewish Philosophy',
+      target: TopLevelTarget.navigationTag('philosophy'),
+    ),
+    TopLevelItem(
+      id: 'top_holidays',
+      title: 'Holidays & Shabbat',
+      target: TopLevelTarget.navigationTag('holidays'),
+    ),
+  ],
+);
+
+@Preview(name: 'HomeScreen - no recents')
+Widget previewHomeScreenNoRecents() => HomeScreen(
+  homeData: _previewHomeData,
+  onTopLevelItemTapped: (_) {},
+  onRecentItemTapped: (_) {},
+);
+
+@Preview(name: 'HomeScreen - with recents')
+Widget previewHomeScreenWithRecents() => HomeScreen(
+  homeData: _previewHomeData,
+  recentItems: [
+    RecentItem(
+      target: const UserTarget.lecture('lec1'),
+      title: 'In the Beginning',
+      playedAt: DateTime(2024, 3, 10),
+    ),
+    RecentItem(
+      target: const UserTarget.lecture('lec9'),
+      title: 'The Seder Night',
+      playedAt: DateTime(2024, 3, 9),
+    ),
+  ],
+  onTopLevelItemTapped: (_) {},
+  onRecentItemTapped: (_) {},
+  onViewAllRecents: () {},
+);

@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class LectureScreen extends StatelessWidget {
@@ -182,3 +183,52 @@ class _ResourcesPanel extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'LectureScreen - default')
+Widget previewLectureScreenDefault() => LectureScreen(
+  lecture: const Lecture(
+    id: 'lec1',
+    title: 'In the Beginning',
+    subtitle: 'Creation and its meaning',
+    description:
+        'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+    durationSeconds: 2700,
+  ),
+  onPlayPause: () {},
+  onToggleFavorite: () {},
+  onResourceTapped: (_) {},
+);
+
+@Preview(name: 'LectureScreen - playing, favorited')
+Widget previewLectureScreenPlayingFavorited() => LectureScreen(
+  lecture: const Lecture(
+    id: 'lec1',
+    title: 'In the Beginning',
+    subtitle: 'Creation and its meaning',
+    description:
+        'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+    durationSeconds: 2700,
+  ),
+  isPlaying: true,
+  isFavorited: true,
+  onPlayPause: () {},
+  onToggleFavorite: () {},
+  onResourceTapped: (_) {},
+);
+
+@Preview(name: 'LectureScreen - with resources')
+Widget previewLectureScreenWithResources() => LectureScreen(
+  lecture: const Lecture(
+    id: 'lec1',
+    title: 'In the Beginning',
+    subtitle: 'Creation and its meaning',
+    durationSeconds: 2700,
+    resources: [
+      Resource(id: 'r1', title: 'Source Sheet — Genesis 1-3', url: ''),
+      Resource(id: 'r2', title: 'Supplementary Reading', url: ''),
+    ],
+  ),
+  onPlayPause: () {},
+  onToggleFavorite: () {},
+  onResourceTapped: (_) {},
+);

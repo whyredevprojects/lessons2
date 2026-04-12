@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 
 class ContentErrorWidget extends StatelessWidget {
   final Object error;
@@ -44,3 +45,13 @@ class ContentErrorWidget extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'Error - with retry')
+Widget previewContentErrorWithRetry() => ContentErrorWidget(
+  error: 'Failed to load content',
+  onRetry: () {},
+);
+
+@Preview(name: 'Error - no retry')
+Widget previewContentErrorNoRetry() =>
+    const ContentErrorWidget(error: 'Something went wrong');

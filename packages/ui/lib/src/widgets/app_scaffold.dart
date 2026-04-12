@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 class AppScaffold extends StatelessWidget {
@@ -142,3 +143,38 @@ class _BreadcrumbBar extends StatelessWidget {
     );
   }
 }
+
+@Preview(name: 'AppScaffold - home tab')
+Widget previewAppScaffoldHome() => AppScaffold(
+  body: const Center(child: Text('Home content')),
+  currentNavIndex: 0,
+  onNavIndexChanged: (_) {},
+);
+
+@Preview(name: 'AppScaffold - favorites tab')
+Widget previewAppScaffoldFavorites() => AppScaffold(
+  body: const Center(child: Text('Favorites content')),
+  currentNavIndex: 1,
+  onNavIndexChanged: (_) {},
+);
+
+@Preview(name: 'AppScaffold - with breadcrumbs')
+Widget previewAppScaffoldBreadcrumbs() => AppScaffold(
+  body: const Center(child: Text('Lecture content')),
+  currentNavIndex: 0,
+  onNavIndexChanged: (_) {},
+  breadcrumbs: const [
+    NavigationCrumb(
+      title: 'Torah Study',
+      target: NavigationChild.subTag(
+        NavigationTag(id: 'torah', title: 'Torah Study'),
+      ),
+    ),
+    NavigationCrumb(
+      title: 'Genesis',
+      target: NavigationChild.subTag(
+        NavigationTag(id: 'genesis', title: 'Genesis'),
+      ),
+    ),
+  ],
+);
