@@ -82,7 +82,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec1_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/a/a5/Short_nature_soundscape%2C_Lamington_National_Park%2C_Australia.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/89%20-%20Tips%20to%20Understand%20the%20Book.mp3',
           type: 'audio',
         ),
       ],
@@ -108,7 +108,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec2_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/a/a5/Short_nature_soundscape%2C_Lamington_National_Park%2C_Australia.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/90%20-%20Davening%20and%20Hisbonenus.mp3',
           type: 'audio',
         ),
       ],
@@ -126,7 +126,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec3_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/91%20-%20Easy%20Maamor.mp3',
           type: 'audio',
         ),
       ],
@@ -144,7 +144,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec4_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/92%20-%20Talmud%20or%20Maaseh.mp3',
           type: 'audio',
         ),
       ],
@@ -162,7 +162,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec5_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/a/a5/Short_nature_soundscape%2C_Lamington_National_Park%2C_Australia.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/93%20-%20Dvar%20Malchus%20Sichos.mp3',
           type: 'audio',
         ),
       ],
@@ -180,7 +180,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec6_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/94%20-%20Heyuli%20T-Shirt.mp3',
           type: 'audio',
         ),
       ],
@@ -198,7 +198,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec7_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/95%20-%20Stupid%20Questions.mp3',
           type: 'audio',
         ),
       ],
@@ -219,7 +219,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec8_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/a/a5/Short_nature_soundscape%2C_Lamington_National_Park%2C_Australia.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/96%20-%20Ancient%20Philosophies.mp3',
           type: 'audio',
         ),
       ],
@@ -237,7 +237,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec9_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/97%20-%20Why%20bad%20things%20happen.mp3',
           type: 'audio',
         ),
       ],
@@ -255,7 +255,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec10_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
+              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/98%20-%20Does%20G-d%20Have%202%20Be%20G-d.mp3',
           type: 'audio',
         ),
       ],
