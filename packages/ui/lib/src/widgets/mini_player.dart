@@ -7,8 +7,14 @@ class MiniPlayer extends StatelessWidget {
   final bool isPlaying;
   final Duration position;
   final Duration? duration;
+  final double speed;
   final VoidCallback onPlayPause;
   final VoidCallback onTap;
+  final VoidCallback? onStop;
+  final VoidCallback? onSkipForward;
+  final VoidCallback? onSkipBackward;
+  final ValueChanged<Duration>? onSeek;
+  final ValueChanged<double>? onSetSpeed;
 
   const MiniPlayer({
     super.key,
@@ -17,36 +23,55 @@ class MiniPlayer extends StatelessWidget {
     required this.isPlaying,
     required this.position,
     this.duration,
+    this.speed = 1.0,
     required this.onPlayPause,
     required this.onTap,
+    this.onStop,
+    this.onSkipForward,
+    this.onSkipBackward,
+    this.onSeek,
+    this.onSetSpeed,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final progress =
-        duration != null && duration!.inMilliseconds > 0
-            ? position.inMilliseconds / duration!.inMilliseconds
-            : 0.0;
+    final total = duration?.inMilliseconds ?? 0;
+    final progress = total > 0 ? position.inMilliseconds / total : 0.0;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          border: Border(
-            top: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            LinearProgressIndicator(value: progress, minHeight: 2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Interactive progress slider
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 2,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+            ),
+            child: Slider(
+              value: progress.clamp(0.0, 1.0),
+              onChanged: onSeek != null && total > 0
+                  ? (v) => onSeek!(Duration(milliseconds: (v * total).round()))
+                  : null,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 4, 8),
+            child: Row(
+              children: [
+                // Title / subtitle — tapping navigates to lecture
+                Expanded(
+                  child: GestureDetector(
+                    onTap: onTap,
+                    behavior: HitTestBehavior.opaque,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -69,16 +94,72 @@ class MiniPlayer extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
+                if (onSkipBackward != null)
                   IconButton(
-                    icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-                    onPressed: onPlayPause,
+                    icon: const Icon(Icons.replay_10),
+                    iconSize: 22,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onSkipBackward,
+                    tooltip: 'Back 15s',
                   ),
-                ],
-              ),
+                IconButton(
+                  icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+                  onPressed: onPlayPause,
+                ),
+                if (onSkipForward != null)
+                  IconButton(
+                    icon: const Icon(Icons.forward_10),
+                    iconSize: 22,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onSkipForward,
+                    tooltip: 'Forward 15s',
+                  ),
+                if (onSetSpeed != null)
+                  _SpeedButton(speed: speed, onSetSpeed: onSetSpeed!),
+                if (onStop != null)
+                  IconButton(
+                    icon: const Icon(Icons.stop),
+                    iconSize: 22,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onStop,
+                    tooltip: 'Stop',
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _SpeedButton extends StatelessWidget {
+  final double speed;
+  final ValueChanged<double> onSetSpeed;
+
+  const _SpeedButton({required this.speed, required this.onSetSpeed});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = speed == speed.truncateToDouble()
+        ? '${speed.toInt()}×'
+        : '${speed}×';
+    return PopupMenuButton<double>(
+      initialValue: speed,
+      onSelected: onSetSpeed,
+      tooltip: 'Playback speed',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+      ),
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 0.75, child: Text('0.75×')),
+        PopupMenuItem(value: 1.0, child: Text('1×')),
+        PopupMenuItem(value: 1.25, child: Text('1.25×')),
+        PopupMenuItem(value: 1.5, child: Text('1.5×')),
+        PopupMenuItem(value: 2.0, child: Text('2×')),
+      ],
     );
   }
 }
@@ -90,16 +171,28 @@ Widget previewMiniPlayerPlaying() => MiniPlayer(
   isPlaying: true,
   position: const Duration(minutes: 12),
   duration: const Duration(minutes: 45),
+  speed: 1.0,
   onPlayPause: () {},
   onTap: () {},
+  onStop: () {},
+  onSkipForward: () {},
+  onSkipBackward: () {},
+  onSeek: (_) {},
+  onSetSpeed: (_) {},
 );
 
-@Preview(name: 'MiniPlayer - paused')
+@Preview(name: 'MiniPlayer - paused, 1.5x')
 Widget previewMiniPlayerPaused() => MiniPlayer(
   title: 'The Flood Narrative',
   isPlaying: false,
   position: const Duration(minutes: 3),
   duration: const Duration(minutes: 38),
+  speed: 1.5,
   onPlayPause: () {},
   onTap: () {},
+  onStop: () {},
+  onSkipForward: () {},
+  onSkipBackward: () {},
+  onSeek: (_) {},
+  onSetSpeed: (_) {},
 );

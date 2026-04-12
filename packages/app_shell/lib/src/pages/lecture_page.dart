@@ -32,9 +32,10 @@ class LecturePage extends ConsumerWidget {
             ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
             : null;
 
-    final isCurrentlyPlaying =
-        playbackState.currentLecture?.id == lectureId &&
-        playbackState.isPlaying;
+    final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
+    final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
+
+    final notifier = ref.read(playbackProvider.notifier);
 
     return AppScaffold(
       breadcrumbs: breadcrumbsAsync?.value ?? [],
@@ -54,22 +55,25 @@ class LecturePage extends ConsumerWidget {
         }
       },
       bottomBar:
-          playbackState.currentLecture != null &&
-                  playbackState.currentLecture!.id != lectureId
+          playbackState.currentLecture != null && !isCurrentLecture
               ? MiniPlayer(
                 title: playbackState.currentLecture!.title,
                 subtitle: playbackState.currentLecture!.subtitle,
                 isPlaying: playbackState.isPlaying,
                 position: playbackState.position,
                 duration: playbackState.duration,
+                speed: playbackState.speed,
                 onPlayPause: () {
-                  final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
-                onTap:
-                    () => context.go(
-                      '/lecture/${playbackState.currentLecture!.id}',
-                    ),
+                onTap: () => context.go(
+                  '/lecture/${playbackState.currentLecture!.id}',
+                ),
+                onStop: notifier.stop,
+                onSkipForward: notifier.skipForward,
+                onSkipBackward: notifier.skipBackward,
+                onSeek: notifier.seek,
+                onSetSpeed: notifier.setSpeed,
               )
               : null,
       body: lectureAsync.when(
@@ -80,9 +84,12 @@ class LecturePage extends ConsumerWidget {
               lecture: lecture,
               isFavorited: favAsync.value ?? false,
               isPlaying: isCurrentlyPlaying,
+              isCurrentLecture: isCurrentLecture,
+              position: isCurrentLecture ? playbackState.position : null,
+              duration: isCurrentLecture ? playbackState.duration : null,
+              speed: playbackState.speed,
               onPlayPause: () {
-                final notifier = ref.read(playbackProvider.notifier);
-                if (playbackState.currentLecture?.id == lectureId) {
+                if (isCurrentLecture) {
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 } else if (lecture.representations.isNotEmpty) {
                   notifier.load(lecture, lecture.representations.first);
@@ -90,9 +97,7 @@ class LecturePage extends ConsumerWidget {
               },
               onToggleFavorite: () {
                 final target = UserTarget.lecture(lectureId);
-                final favNotifier = ref.read(
-                  favoritesProvider.notifier,
-                );
+                final favNotifier = ref.read(favoritesProvider.notifier);
                 if (favAsync.value ?? false) {
                   favNotifier.remove(target);
                 } else {
@@ -105,6 +110,11 @@ class LecturePage extends ConsumerWidget {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
                 }
               },
+              onStop: notifier.stop,
+              onSkipForward: notifier.skipForward,
+              onSkipBackward: notifier.skipBackward,
+              onSeek: notifier.seek,
+              onSetSpeed: notifier.setSpeed,
             ),
       ),
     );

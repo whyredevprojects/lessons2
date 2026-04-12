@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audio_session/audio_session.dart';
 import 'package:data_models/data_models.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'playback_state.dart';
@@ -105,7 +106,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
 
     try {
-      await _player.setUrl(media.url);
+      final source = AudioSource.uri(
+        Uri.parse(media.url),
+        tag: MediaItem(
+          id: media.url,
+          title: lecture.title,
+          album: lecture.subtitle,
+        ),
+      );
+      await _player.setAudioSource(source);
       await _player.play();
 
       // Record in recents
@@ -120,7 +129,25 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> play() async => _player.play();
   Future<void> pause() async => _player.pause();
 
+  Future<void> stop() async {
+    await _player.stop();
+    state = const PlaybackState();
+  }
+
   Future<void> seek(Duration position) async => _player.seek(position);
+
+  static const skipAamount = Duration(seconds: 10);
+
+  Future<void> skipForward() async {
+    final newPos = state.position + skipAamount;
+    final dur = state.duration;
+    await _player.seek(dur != null && newPos > dur ? dur : newPos);
+  }
+
+  Future<void> skipBackward() async {
+    final newPos = state.position - skipAamount;
+    await _player.seek(newPos < Duration.zero ? Duration.zero : newPos);
+  }
 
   Future<void> setSpeed(double speed) async {
     await _player.setSpeed(speed);

@@ -57,14 +57,19 @@ class SeriesPage extends ConsumerWidget {
                 isPlaying: playbackState.isPlaying,
                 position: playbackState.position,
                 duration: playbackState.duration,
+                speed: playbackState.speed,
                 onPlayPause: () {
                   final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
-                onTap:
-                    () => context.go(
-                      '/lecture/${playbackState.currentLecture!.id}',
-                    ),
+                onTap: () => context.go(
+                  '/lecture/${playbackState.currentLecture!.id}',
+                ),
+                onStop: ref.read(playbackProvider.notifier).stop,
+                onSkipForward: ref.read(playbackProvider.notifier).skipForward,
+                onSkipBackward: ref.read(playbackProvider.notifier).skipBackward,
+                onSeek: ref.read(playbackProvider.notifier).seek,
+                onSetSpeed: ref.read(playbackProvider.notifier).setSpeed,
               )
               : null,
       body: seriesAsync.when(
