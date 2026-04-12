@@ -15,6 +15,7 @@ void main() {
     CachingContentDataSource buildSource({bool refreshWithStale = false}) =>
         CachingContentDataSource(
           delegate,
+          storage: InMemoryCacheStorage(),
           options: CacheOptions(
             expiration: const Duration(minutes: 5),
             refreshWithStale: refreshWithStale,
@@ -56,7 +57,7 @@ void main() {
     test('clearCache forces re-fetch on next call', () async {
       final source = buildSource();
       await source.getHomeData();
-      source.clearCache();
+      await source.clearCache();
       await source.getHomeData();
       expect(delegate.homeDataCallCount, 2);
     });
@@ -65,7 +66,7 @@ void main() {
       final source = buildSource();
       await source.getHomeData();
       await source.getLecture('x');
-      source.invalidate('getHomeData');
+      await source.invalidate('getHomeData');
       await source.getHomeData(); // re-fetched
       await source.getLecture('x'); // still cached
       expect(delegate.homeDataCallCount, 2);
@@ -108,6 +109,52 @@ void main() {
         expect(delegate.homeDataCallCount, 2);
       });
     });
+
+    group('NavigationChild round-trip', () {
+      test('getChildren caches and returns correct types', () async {
+        final source = buildSource();
+        final result = await source.getChildren('tag1');
+        await source.getChildren('tag1'); // cache hit
+        expect(delegate.childrenCallCount, 1);
+        expect(result, isA<List<NavigationChild>>());
+      });
+    });
+  });
+
+  group('InMemoryCacheStorage', () {
+    test('read returns null for missing key', () async {
+      final storage = InMemoryCacheStorage();
+      expect(await storage.read('missing'), isNull);
+    });
+
+    test('write then read returns same record', () async {
+      final storage = InMemoryCacheStorage();
+      final now = DateTime(2024);
+      final record = CacheRecord(value: {'id': '1'}, cachedAt: now);
+      await storage.write('k', record);
+      final got = await storage.read('k');
+      expect(got?.cachedAt, now);
+      expect((got?.value as Map)['id'], '1');
+    });
+
+    test('delete removes the entry', () async {
+      final storage = InMemoryCacheStorage();
+      await storage.write(
+          'k', CacheRecord(value: 'x', cachedAt: DateTime.now()));
+      await storage.delete('k');
+      expect(await storage.read('k'), isNull);
+    });
+
+    test('clear removes all entries', () async {
+      final storage = InMemoryCacheStorage();
+      await storage.write(
+          'a', CacheRecord(value: 'x', cachedAt: DateTime.now()));
+      await storage.write(
+          'b', CacheRecord(value: 'y', cachedAt: DateTime.now()));
+      await storage.clear();
+      expect(await storage.read('a'), isNull);
+      expect(await storage.read('b'), isNull);
+    });
   });
 }
 
@@ -123,6 +170,7 @@ class _FakeClock {
 class _CountingDataSource implements ContentDataSource {
   int homeDataCallCount = 0;
   int lectureCallCount = 0;
+  int childrenCallCount = 0;
 
   @override
   Future<HomeData> getHomeData() async {
@@ -137,7 +185,10 @@ class _CountingDataSource implements ContentDataSource {
   }
 
   @override
-  Future<List<NavigationChild>> getChildren(String tagId) async => [];
+  Future<List<NavigationChild>> getChildren(String tagId) async {
+    childrenCallCount++;
+    return [];
+  }
 
   @override
   Future<List<NavigationCrumb>> resolveTags(List<String> tagIds) async => [];
