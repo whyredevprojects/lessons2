@@ -27,7 +27,7 @@ NavigationChild _$NavigationChildFromJson(
           return SeriesChild.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -36,16 +36,16 @@ NavigationChild _$NavigationChildFromJson(
   'Invalid union type "${json['runtimeType']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc
 mixin _$NavigationChild {
 
+
+
   /// Serializes this NavigationChild to a JSON map.
   Map<String, dynamic> toJson();
-
-
 
 
 @override
@@ -53,7 +53,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationChild);
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => runtimeType.hashCode;
 
@@ -219,6 +219,7 @@ class SubTagChild implements NavigationChild {
 @JsonKey(name: 'runtimeType')
 final String $type;
 
+
 /// Create a copy of NavigationChild
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -235,7 +236,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is SubTagChild&&(identical(other.tag, tag) || other.tag == tag));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,tag);
 
@@ -300,6 +301,7 @@ class LectureChild implements NavigationChild {
 @JsonKey(name: 'runtimeType')
 final String $type;
 
+
 /// Create a copy of NavigationChild
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -316,7 +318,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is LectureChild&&(identical(other.lecture, lecture) || other.lecture == lecture));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,lecture);
 
@@ -381,6 +383,7 @@ class SeriesChild implements NavigationChild {
 @JsonKey(name: 'runtimeType')
 final String $type;
 
+
 /// Create a copy of NavigationChild
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -397,7 +400,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesChild&&(identical(other.series, series) || other.series == series));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,series);
 

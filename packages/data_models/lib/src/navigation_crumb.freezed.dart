@@ -11,20 +11,19 @@ part of 'navigation_crumb.dart';
 
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$NavigationCrumb {
 
  String get title; NavigationChild get target;
-
-  /// Serializes this NavigationCrumb to a JSON map.
-  Map<String, dynamic> toJson();
-
 /// Create a copy of NavigationCrumb
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $NavigationCrumbCopyWith<NavigationCrumb> get copyWith => _$NavigationCrumbCopyWithImpl<NavigationCrumb>(this as NavigationCrumb, _$identity);
 
+  /// Serializes this NavigationCrumb to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -32,7 +31,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,title,target);
 
@@ -242,7 +241,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,title,target);
 
