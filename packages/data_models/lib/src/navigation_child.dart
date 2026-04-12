@@ -7,7 +7,7 @@ import 'series.dart';
 part 'navigation_child.freezed.dart';
 part 'navigation_child.g.dart';
 
-@Freezed()
+@freezed
 sealed class NavigationChild with _$NavigationChild {
   const factory NavigationChild.subTag(NavigationTag tag) = SubTagChild;
   const factory NavigationChild.lecture(Lecture lecture) = LectureChild;

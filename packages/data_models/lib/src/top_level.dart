@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'top_level.freezed.dart';
 part 'top_level.g.dart';
 
-@Freezed()
+@freezed
 sealed class TopLevelTarget with _$TopLevelTarget {
   const factory TopLevelTarget.navigationTag(String tagId) =
       NavigationTagTarget;
