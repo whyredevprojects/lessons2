@@ -11,6 +11,7 @@ part of 'navigation_crumb.dart';
 
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$NavigationCrumb {
 
@@ -21,6 +22,8 @@ mixin _$NavigationCrumb {
 @pragma('vm:prefer-inline')
 $NavigationCrumbCopyWith<NavigationCrumb> get copyWith => _$NavigationCrumbCopyWithImpl<NavigationCrumb>(this as NavigationCrumb, _$identity);
 
+  /// Serializes this NavigationCrumb to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -28,7 +31,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,title,target);
 
@@ -213,11 +216,11 @@ return $default(_that.title,_that.target);case _:
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _NavigationCrumb implements NavigationCrumb {
   const _NavigationCrumb({required this.title, required this.target});
-  
+  factory _NavigationCrumb.fromJson(Map<String, dynamic> json) => _$NavigationCrumbFromJson(json);
 
 @override final  String title;
 @override final  NavigationChild target;
@@ -228,14 +231,17 @@ class _NavigationCrumb implements NavigationCrumb {
 @pragma('vm:prefer-inline')
 _$NavigationCrumbCopyWith<_NavigationCrumb> get copyWith => __$NavigationCrumbCopyWithImpl<_NavigationCrumb>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$NavigationCrumbToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode => Object.hash(runtimeType,title,target);
 

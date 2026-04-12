@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'user_target.freezed.dart';
 part 'user_target.g.dart';
 
-@Freezed()
+@freezed
 sealed class UserTarget with _$UserTarget {
   const factory UserTarget.lecture(String id) = LectureUserTarget;
   const factory UserTarget.series(String id) = SeriesUserTarget;
