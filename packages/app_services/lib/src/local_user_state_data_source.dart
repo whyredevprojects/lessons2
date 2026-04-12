@@ -31,12 +31,9 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
-  Stream<List<FavoriteItem>> watchFavorites() {
-    return _favoritesBox
-        .watch()
-        .map((_) => _getAllFavorites())
-        .distinct()
-        .asBroadcastStream();
+  Stream<List<FavoriteItem>> watchFavorites() async* {
+    yield _getAllFavorites();
+    yield* _favoritesBox.watch().map((_) => _getAllFavorites()).distinct();
   }
 
   @override
@@ -69,17 +66,16 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   List<FavoriteItem> _getAllFavorites() {
     return _favoritesBox.values.map((raw) {
-        final map = jsonDecode(raw) as Map<String, dynamic>;
-        return FavoriteItem(
-          target: _parseTarget(
-            map['target_type'] as String,
-            map['target_id'] as String,
-          ),
-          title: map['title'] as String,
-          savedAt: DateTime.parse(map['saved_at'] as String),
-        );
-      }).toList()
-      ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return FavoriteItem(
+        target: _parseTarget(
+          map['target_type'] as String,
+          map['target_id'] as String,
+        ),
+        title: map['title'] as String,
+        savedAt: DateTime.parse(map['saved_at'] as String),
+      );
+    }).toList()..sort((a, b) => b.savedAt.compareTo(a.savedAt));
   }
 
   // --- Recents ---
@@ -90,12 +86,9 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
-  Stream<List<RecentItem>> watchRecents() {
-    return _recentsBox
-        .watch()
-        .map((_) => _getAllRecents())
-        .distinct()
-        .asBroadcastStream();
+  Stream<List<RecentItem>> watchRecents() async* {
+    yield _getAllRecents();
+    yield* _recentsBox.watch().map((_) => _getAllRecents()).distinct();
   }
 
   @override
@@ -112,8 +105,9 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
     // Enforce capacity
     if (_recentsBox.length > _recentsCapacity) {
-      final keysToRemove =
-          _recentsBox.keys.take(_recentsBox.length - _recentsCapacity).toList();
+      final keysToRemove = _recentsBox.keys
+          .take(_recentsBox.length - _recentsCapacity)
+          .toList();
       for (final key in keysToRemove) {
         await _recentsBox.delete(key);
       }
@@ -122,17 +116,16 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   List<RecentItem> _getAllRecents() {
     return _recentsBox.values.map((raw) {
-        final map = jsonDecode(raw) as Map<String, dynamic>;
-        return RecentItem(
-          target: _parseTarget(
-            map['target_type'] as String,
-            map['target_id'] as String,
-          ),
-          title: map['title'] as String,
-          playedAt: DateTime.parse(map['played_at'] as String),
-        );
-      }).toList()
-      ..sort((a, b) => b.playedAt.compareTo(a.playedAt));
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return RecentItem(
+        target: _parseTarget(
+          map['target_type'] as String,
+          map['target_id'] as String,
+        ),
+        title: map['title'] as String,
+        playedAt: DateTime.parse(map['played_at'] as String),
+      );
+    }).toList()..sort((a, b) => b.playedAt.compareTo(a.playedAt));
   }
 
   // --- Helpers ---
