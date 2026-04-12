@@ -130,17 +130,17 @@ void main() {
     test('write then read returns same record', () async {
       final storage = InMemoryCacheStorage();
       final now = DateTime(2024);
-      final record = CacheRecord(value: {'id': '1'}, cachedAt: now);
+      final record = CacheRecord(serialized: '{"id":"1"}', cachedAt: now);
       await storage.write('k', record);
       final got = await storage.read('k');
       expect(got?.cachedAt, now);
-      expect((got?.value as Map)['id'], '1');
+      expect(got?.serialized, '{"id":"1"}');
     });
 
     test('delete removes the entry', () async {
       final storage = InMemoryCacheStorage();
       await storage.write(
-          'k', CacheRecord(value: 'x', cachedAt: DateTime.now()));
+          'k', CacheRecord(serialized: '"x"', cachedAt: DateTime.now()));
       await storage.delete('k');
       expect(await storage.read('k'), isNull);
     });
@@ -148,9 +148,9 @@ void main() {
     test('clear removes all entries', () async {
       final storage = InMemoryCacheStorage();
       await storage.write(
-          'a', CacheRecord(value: 'x', cachedAt: DateTime.now()));
+          'a', CacheRecord(serialized: '"x"', cachedAt: DateTime.now()));
       await storage.write(
-          'b', CacheRecord(value: 'y', cachedAt: DateTime.now()));
+          'b', CacheRecord(serialized: '"y"', cachedAt: DateTime.now()));
       await storage.clear();
       expect(await storage.read('a'), isNull);
       expect(await storage.read('b'), isNull);

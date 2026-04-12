@@ -11,9 +11,39 @@ part of 'navigation_child.dart';
 
 // dart format off
 T _$identity<T>(T value) => value;
+NavigationChild _$NavigationChildFromJson(
+  Map<String, dynamic> json
+) {
+        switch (json['runtimeType']) {
+                  case 'subTag':
+          return SubTagChild.fromJson(
+            json
+          );
+                case 'lecture':
+          return LectureChild.fromJson(
+            json
+          );
+                case 'series':
+          return SeriesChild.fromJson(
+            json
+          );
+
+          default:
+            throw CheckedFromJsonException(
+  json,
+  'runtimeType',
+  'NavigationChild',
+  'Invalid union type "${json['runtimeType']}"!'
+);
+        }
+
+}
+
 /// @nodoc
 mixin _$NavigationChild {
 
+  /// Serializes this NavigationChild to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 
@@ -178,13 +208,16 @@ return series(_that.series);case _:
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class SubTagChild implements NavigationChild {
-  const SubTagChild(this.tag);
-  
+  const SubTagChild(this.tag, {final  String? $type}): $type = $type ?? 'subTag';
+  factory SubTagChild.fromJson(Map<String, dynamic> json) => _$SubTagChildFromJson(json);
 
  final  NavigationTag tag;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
 
 /// Create a copy of NavigationChild
 /// with the given fields replaced by the non-null parameter values.
@@ -192,7 +225,10 @@ class SubTagChild implements NavigationChild {
 @pragma('vm:prefer-inline')
 $SubTagChildCopyWith<SubTagChild> get copyWith => _$SubTagChildCopyWithImpl<SubTagChild>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$SubTagChildToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
@@ -253,13 +289,16 @@ $NavigationTagCopyWith<$Res> get tag {
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class LectureChild implements NavigationChild {
-  const LectureChild(this.lecture);
-  
+  const LectureChild(this.lecture, {final  String? $type}): $type = $type ?? 'lecture';
+  factory LectureChild.fromJson(Map<String, dynamic> json) => _$LectureChildFromJson(json);
 
  final  Lecture lecture;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
 
 /// Create a copy of NavigationChild
 /// with the given fields replaced by the non-null parameter values.
@@ -267,7 +306,10 @@ class LectureChild implements NavigationChild {
 @pragma('vm:prefer-inline')
 $LectureChildCopyWith<LectureChild> get copyWith => _$LectureChildCopyWithImpl<LectureChild>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$LectureChildToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
@@ -328,13 +370,16 @@ $LectureCopyWith<$Res> get lecture {
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class SeriesChild implements NavigationChild {
-  const SeriesChild(this.series);
-  
+  const SeriesChild(this.series, {final  String? $type}): $type = $type ?? 'series';
+  factory SeriesChild.fromJson(Map<String, dynamic> json) => _$SeriesChildFromJson(json);
 
  final  Series series;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
 
 /// Create a copy of NavigationChild
 /// with the given fields replaced by the non-null parameter values.
@@ -342,7 +387,10 @@ class SeriesChild implements NavigationChild {
 @pragma('vm:prefer-inline')
 $SeriesChildCopyWith<SeriesChild> get copyWith => _$SeriesChildCopyWithImpl<SeriesChild>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$SeriesChildToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {

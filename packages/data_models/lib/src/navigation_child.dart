@@ -5,10 +5,14 @@ import 'navigation_tag.dart';
 import 'series.dart';
 
 part 'navigation_child.freezed.dart';
+part 'navigation_child.g.dart';
 
-@freezed
+@Freezed()
 sealed class NavigationChild with _$NavigationChild {
   const factory NavigationChild.subTag(NavigationTag tag) = SubTagChild;
   const factory NavigationChild.lecture(Lecture lecture) = LectureChild;
   const factory NavigationChild.series(Series series) = SeriesChild;
+
+  factory NavigationChild.fromJson(Map<String, dynamic> json) =>
+      _$NavigationChildFromJson(json);
 }

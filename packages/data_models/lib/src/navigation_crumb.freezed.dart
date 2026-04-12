@@ -15,6 +15,10 @@ T _$identity<T>(T value) => value;
 mixin _$NavigationCrumb {
 
  String get title; NavigationChild get target;
+
+  /// Serializes this NavigationCrumb to a JSON map.
+  Map<String, dynamic> toJson();
+
 /// Create a copy of NavigationCrumb
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -213,11 +217,11 @@ return $default(_that.title,_that.target);case _:
 }
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _NavigationCrumb implements NavigationCrumb {
   const _NavigationCrumb({required this.title, required this.target});
-  
+  factory _NavigationCrumb.fromJson(Map<String, dynamic> json) => _$NavigationCrumbFromJson(json);
 
 @override final  String title;
 @override final  NavigationChild target;
@@ -228,7 +232,10 @@ class _NavigationCrumb implements NavigationCrumb {
 @pragma('vm:prefer-inline')
 _$NavigationCrumbCopyWith<_NavigationCrumb> get copyWith => __$NavigationCrumbCopyWithImpl<_NavigationCrumb>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$NavigationCrumbToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {

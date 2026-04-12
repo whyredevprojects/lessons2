@@ -6,12 +6,7 @@ import 'cache_storage.dart';
 
 /// A [CacheStorage] backed by a Hive CE [Box<String>].
 ///
-/// Each entry is serialized as a JSON string containing the value and the
-/// cached-at timestamp, so data survives app restarts.
-///
-/// [value] written to this storage must be a JSON-encodable Dart type
-/// (Map, List, String, num, or bool) — i.e. the result of calling `.toJson()`
-/// on your model objects before passing them to [CachingContentDataSource].
+/// Each entry is persisted as a JSON string so data survives app restarts.
 ///
 /// Example — open a box and hand it to the storage:
 /// ```dart
@@ -29,7 +24,7 @@ class HiveCacheStorage implements CacheStorage {
     if (raw == null) return null;
     final map = jsonDecode(raw) as Map<String, dynamic>;
     return CacheRecord(
-      value: map['v'] as Object,
+      serialized: map['s'] as String,
       cachedAt: DateTime.parse(map['at'] as String),
     );
   }
@@ -37,7 +32,7 @@ class HiveCacheStorage implements CacheStorage {
   @override
   Future<void> write(String key, CacheRecord record) async {
     final encoded = jsonEncode({
-      'v': record.value,
+      's': record.serialized,
       'at': record.cachedAt.toIso8601String(),
     });
     await _box.put(key, encoded);

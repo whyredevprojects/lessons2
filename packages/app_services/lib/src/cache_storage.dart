@@ -1,12 +1,10 @@
-/// A single cached entry: its serialized value and when it was stored.
-///
-/// [value] must be a JSON-compatible Dart type (Map, List, String, num, or
-/// bool) so that persistent backends can round-trip it through JSON encoding.
+/// A single cached entry: its fully JSON-encoded value and when it was stored.
 class CacheRecord {
-  final Object value;
+  /// The value serialized to a JSON string (via `jsonEncode(v.toJson())`).
+  final String serialized;
   final DateTime cachedAt;
 
-  const CacheRecord({required this.value, required this.cachedAt});
+  const CacheRecord({required this.serialized, required this.cachedAt});
 
   bool isExpired(Duration expiration, DateTime now) =>
       now.difference(cachedAt) > expiration;
