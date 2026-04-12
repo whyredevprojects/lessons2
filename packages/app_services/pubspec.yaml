@@ -11,3 +11,6 @@ dependencies:
   hive_ce_flutter: ^2.3.4
   flutter:
     sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
