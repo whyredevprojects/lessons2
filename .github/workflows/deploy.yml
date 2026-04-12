@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Production (Cloudflare Pages)
 
 on:
   push:
@@ -6,16 +6,14 @@ on:
       - master
 
 concurrency:
-  group: pages-production
+  group: cf-production
   cancel-in-progress: true
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,25 +35,13 @@ jobs:
       - name: Melos bootstrap
         run: melos bootstrap
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v4
-
       - name: Build Flutter web
         working-directory: apps/demo
-        run: flutter build web --release --base-href="/lessons2/"
+        run: flutter build web --release --base-href="/"
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Deploy to Cloudflare Pages (production)
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: apps/demo/build/web
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deploy
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/demo/build/web --project-name=lessons2 --branch=master
