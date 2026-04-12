@@ -82,7 +82,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec1_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/b/b4/Walk_in_the_rainforest.ogg',
+              'https://upload.wikimedia.org/wikipedia/commons/a/a5/Short_nature_soundscape%2C_Lamington_National_Park%2C_Australia.ogg',
           type: 'audio',
         ),
       ],
@@ -144,7 +144,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec4_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/b/b4/Walk_in_the_rainforest.ogg',
+              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
           type: 'audio',
         ),
       ],
@@ -198,7 +198,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec7_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/b/b4/Walk_in_the_rainforest.ogg',
+              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
           type: 'audio',
         ),
       ],
@@ -255,7 +255,7 @@ class MockContentDataSource implements ContentDataSource {
         MediaRepresentation(
           id: 'lec10_audio',
           url:
-              'https://upload.wikimedia.org/wikipedia/commons/b/b4/Walk_in_the_rainforest.ogg',
+              'https://upload.wikimedia.org/wikipedia/commons/5/5d/Water_fall.ogg',
           type: 'audio',
         ),
       ],
