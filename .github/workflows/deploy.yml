@@ -1,0 +1,48 @@
+name: Deploy to Production (Cloudflare Pages)
+
+on:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: cf-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: apps/demo/pubspec.yaml
+          cache: true
+
+      - name: Install Melos globally
+        run: dart pub global activate melos
+
+      - name: Add Dart global bin to PATH
+        run: echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Melos bootstrap
+        run: melos bootstrap
+
+      - name: Build Flutter web
+        working-directory: apps/demo
+        run: flutter build web --release --wasm --base-href="/"
+
+      - name: Deploy to Cloudflare Pages (production)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/demo/build/web --project-name=lessons2 --branch=master
