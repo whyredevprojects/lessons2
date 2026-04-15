@@ -5,6 +5,7 @@ export 'src/providers/favorites_providers.dart';
 export 'src/providers/home_providers.dart';
 export 'src/providers/infrastructure_providers.dart';
 export 'src/providers/navigation_providers.dart';
+export 'src/providers/offline_providers.dart';
 export 'src/providers/playback_providers.dart';
 export 'src/providers/playback_state.dart';
 export 'src/providers/recents_providers.dart';

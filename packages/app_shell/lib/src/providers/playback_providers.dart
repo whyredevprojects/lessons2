@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'offline_providers.dart';
 import 'playback_state.dart';
 import 'recents_providers.dart';
 
@@ -106,8 +107,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
 
     try {
+      final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
+      final uri = localPath != null ? Uri.file(localPath) : Uri.parse(media.url);
+
       final source = AudioSource.uri(
-        Uri.parse(media.url),
+        uri,
         tag: MediaItem(
           id: media.url,
           title: lecture.title,

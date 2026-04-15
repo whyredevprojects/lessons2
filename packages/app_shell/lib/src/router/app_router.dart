@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../pages/download_settings_page.dart';
 import '../pages/favorites_page.dart';
 import '../pages/home_page.dart';
 import '../pages/lecture_page.dart';
@@ -24,6 +25,10 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: '/recents',
         builder: (context, state) => const RecentsPage(),
+      ),
+      GoRoute(
+        path: '/settings/downloads',
+        builder: (context, state) => const DownloadSettingsPage(),
       ),
       GoRoute(
         path: '/lecture/:lectureId',

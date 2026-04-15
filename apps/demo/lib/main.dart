@@ -4,6 +4,7 @@ import 'package:data_mock/data_mock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:offline/offline.dart';
 
 Future<void> main() async {
   await JustAudioBackground.init(
@@ -14,6 +15,7 @@ Future<void> main() async {
 
   // 1. Hive init
   final userState = await LocalUserStateDataSource.init();
+  await initOfflineHive();
 
   // 2. Run app with provider overrides
   runApp(

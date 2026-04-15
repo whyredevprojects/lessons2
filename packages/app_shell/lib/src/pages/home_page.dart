@@ -22,6 +22,13 @@ class HomePage extends ConsumerWidget {
       onNavIndexChanged: (i) {
         if (i == 1) context.go('/favorites');
       },
+      appBarActions: [
+        IconButton(
+          icon: const Icon(Icons.download_outlined),
+          tooltip: 'Downloads',
+          onPressed: () => context.go('/settings/downloads'),
+        ),
+      ],
       bottomBar:
           playbackState.currentLecture != null
               ? MiniPlayer(

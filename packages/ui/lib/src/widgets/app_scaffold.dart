@@ -10,6 +10,7 @@ class AppScaffold extends StatelessWidget {
   final ValueChanged<int> onNavIndexChanged;
   final void Function(int index)? onBreadcrumbTapped;
   final Widget? bottomBar;
+  final List<Widget>? appBarActions;
 
   const AppScaffold({
     super.key,
@@ -19,6 +20,7 @@ class AppScaffold extends StatelessWidget {
     required this.onNavIndexChanged,
     this.onBreadcrumbTapped,
     this.bottomBar,
+    this.appBarActions,
   });
 
   static const _railDestinations = [
@@ -41,6 +43,7 @@ class AppScaffold extends StatelessWidget {
 
     final appBar = AppBar(
       title: breadcrumbs.isEmpty ? const Text('Lectures') : null,
+      actions: appBarActions,
       bottom:
           breadcrumbs.isNotEmpty
               ? PreferredSize(

@@ -13,6 +13,8 @@ dependencies:
     path: ../../packages/data_mock
   app_shell:
     path: ../../packages/app_shell
+  offline:
+    path: ../../packages/offline
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.3.1

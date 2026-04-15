@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
 import '../providers/navigation_providers.dart';
+import '../providers/offline_providers.dart';
 import '../providers/playback_providers.dart';
 import 'package:data_models/data_models.dart';
 
@@ -79,8 +80,40 @@ class LecturePage extends ConsumerWidget {
       body: lectureAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (lecture) => LectureScreen(
+        data: (lecture) {
+          final downloadAsync = ref.watch(lectureDownloadProvider(lectureId));
+          final downloadService = ref.watch(downloadServiceProvider);
+
+          final downloadButton = downloadAsync.when(
+            data: (downloaded) {
+              final DownloadStatus status;
+              final double progress;
+              if (downloaded == null) {
+                status = DownloadStatus.notDownloaded;
+                progress = 0.0;
+              } else if (downloaded.taskId != null) {
+                status = DownloadStatus.downloading;
+                progress = downloaded.progress ?? 0.0;
+              } else {
+                status = DownloadStatus.downloaded;
+                progress = 1.0;
+              }
+              return DownloadButton(
+                status: status,
+                progress: progress,
+                onDownload: () => downloadService.download(lecture),
+                onCancel: () => downloadService.cancel(lecture.id),
+                onDelete: () => downloadService.delete(lecture.id),
+              );
+            },
+            loading: () => const SizedBox(width: 36, height: 36),
+            error: (_, __) => DownloadButton(
+              status: DownloadStatus.error,
+              onDownload: () => downloadService.download(lecture),
+            ),
+          );
+
+          return LectureScreen(
               lecture: lecture,
               isFavorited: favAsync.value ?? false,
               isPlaying: isCurrentlyPlaying,
@@ -115,7 +148,9 @@ class LecturePage extends ConsumerWidget {
               onSkipBackward: notifier.skipBackward,
               onSeek: notifier.seek,
               onSetSpeed: notifier.setSpeed,
-            ),
+              downloadButton: downloadButton,
+            );
+        },
       ),
     );
   }
