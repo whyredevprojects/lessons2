@@ -8,7 +8,7 @@ part of 'hive_adapters.dart';
 
 class DownloadedLectureAdapter extends TypeAdapter<DownloadedLecture> {
   @override
-  final typeId = 0;
+  final typeId = 10;
 
   @override
   DownloadedLecture read(BinaryReader reader) {

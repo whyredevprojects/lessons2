@@ -67,9 +67,10 @@ class LecturePage extends ConsumerWidget {
                 onPlayPause: () {
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
-                onTap: () => context.go(
-                  '/lecture/${playbackState.currentLecture!.id}',
-                ),
+                onTap:
+                    () => context.go(
+                      '/lecture/${playbackState.currentLecture!.id}',
+                    ),
                 onStop: notifier.stop,
                 onSkipForward: notifier.skipForward,
                 onSkipBackward: notifier.skipBackward,
@@ -107,49 +108,50 @@ class LecturePage extends ConsumerWidget {
               );
             },
             loading: () => const SizedBox(width: 36, height: 36),
-            error: (_, __) => DownloadButton(
-              status: DownloadStatus.error,
-              onDownload: () => downloadService.download(lecture),
-            ),
+            error:
+                (_, __) => DownloadButton(
+                  status: DownloadStatus.error,
+                  onDownload: () => downloadService.download(lecture),
+                ),
           );
 
           return LectureScreen(
-              lecture: lecture,
-              isFavorited: favAsync.value ?? false,
-              isPlaying: isCurrentlyPlaying,
-              isCurrentLecture: isCurrentLecture,
-              position: isCurrentLecture ? playbackState.position : null,
-              duration: isCurrentLecture ? playbackState.duration : null,
-              speed: playbackState.speed,
-              onPlayPause: () {
-                if (isCurrentLecture) {
-                  playbackState.isPlaying ? notifier.pause() : notifier.play();
-                } else if (lecture.representations.isNotEmpty) {
-                  notifier.load(lecture, lecture.representations.first);
-                }
-              },
-              onToggleFavorite: () {
-                final target = UserTarget.lecture(lectureId);
-                final favNotifier = ref.read(favoritesProvider.notifier);
-                if (favAsync.value ?? false) {
-                  favNotifier.remove(target);
-                } else {
-                  favNotifier.add(target, lecture.title);
-                }
-              },
-              onResourceTapped: (resource) async {
-                final uri = Uri.tryParse(resource.url);
-                if (uri != null) {
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                }
-              },
-              onStop: notifier.stop,
-              onSkipForward: notifier.skipForward,
-              onSkipBackward: notifier.skipBackward,
-              onSeek: notifier.seek,
-              onSetSpeed: notifier.setSpeed,
-              downloadButton: downloadButton,
-            );
+            lecture: lecture,
+            isFavorited: favAsync.value ?? false,
+            isPlaying: isCurrentlyPlaying,
+            isCurrentLecture: isCurrentLecture,
+            position: isCurrentLecture ? playbackState.position : null,
+            duration: isCurrentLecture ? playbackState.duration : null,
+            speed: playbackState.speed,
+            onPlayPause: () {
+              if (isCurrentLecture) {
+                playbackState.isPlaying ? notifier.pause() : notifier.play();
+              } else if (lecture.representations.isNotEmpty) {
+                notifier.load(lecture, lecture.representations.first);
+              }
+            },
+            onToggleFavorite: () {
+              final target = UserTarget.lecture(lectureId);
+              final favNotifier = ref.read(favoritesProvider.notifier);
+              if (favAsync.value ?? false) {
+                favNotifier.remove(target);
+              } else {
+                favNotifier.add(target, lecture.title);
+              }
+            },
+            onResourceTapped: (resource) async {
+              final uri = Uri.tryParse(resource.url);
+              if (uri != null) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+            onStop: notifier.stop,
+            onSkipForward: notifier.skipForward,
+            onSkipBackward: notifier.skipBackward,
+            onSeek: notifier.seek,
+            onSetSpeed: notifier.setSpeed,
+            downloadButton: downloadButton,
+          );
         },
       ),
     );
