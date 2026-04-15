@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:web/web.dart' as web;
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
 import 'download_service.dart';
@@ -21,7 +22,20 @@ class StubDownloadService implements DownloadService {
   Future<void> init() async {}
 
   @override
-  Future<void> download(Lecture lecture) async {}
+  Future<void> download(Lecture lecture) async {
+    final media = lecture.representations.firstWhere(
+      (m) => m.type == 'audio',
+      orElse: () => lecture.representations.first,
+    );
+    final anchor = web.HTMLAnchorElement()
+      ..href = media.url
+      ..download = '${lecture.id}.mp3'
+      ..target = '_blank'
+      ..rel = 'noopener';
+    web.document.body!.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  }
 
   @override
   Future<void> cancel(String lectureId) async {}
