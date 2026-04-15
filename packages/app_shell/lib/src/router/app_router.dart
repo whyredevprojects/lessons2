@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -30,13 +31,17 @@ GoRouter appRouter(Ref ref) {
         path: '/settings/downloads',
         builder: (context, state) => const DownloadSettingsPage(),
       ),
-      GoRoute(
-        path: '/lecture/:lectureId',
-        builder: (context, state) {
-          final lectureId = state.pathParameters['lectureId']!;
-          return LecturePage(lectureId: lectureId, breadcrumbTagIds: const []);
-        },
-      ),
+      if (!kIsWeb)
+        GoRoute(
+          path: '/lecture/:lectureId',
+          builder: (context, state) {
+            final lectureId = state.pathParameters['lectureId']!;
+            return LecturePage(
+              lectureId: lectureId,
+              breadcrumbTagIds: const [],
+            );
+          },
+        ),
       GoRoute(
         path: '/series/:seriesId',
         builder: (context, state) {
