@@ -4,5 +4,5 @@ import 'package:data_models/data_models.dart';
 @GenerateAdapters([
   AdapterSpec<FavoriteItem>(),
   AdapterSpec<RecentItem>(),
-])
+], firstTypeId: 0)
 part 'hive_adapters.g.dart';
