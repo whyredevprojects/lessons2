@@ -3,7 +3,7 @@ description: Download management for the lecture app.
 publish_to: none
 environment:
   sdk: ^3.8.0
-  flutter: ^3.8.0
+  flutter: ^3.38.4
 resolution: workspace
 dependencies:
   data_models:
