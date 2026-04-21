@@ -66,11 +66,10 @@ final class PlaybackPositionProvider
   }
 }
 
-String _$playbackPositionHash() => r'0000000000000000000000000000000000000000';
+String _$playbackPositionHash() => r'dd32b84feb09aa30f6b3c14d7121a182a1805533';
 
 final class PlaybackPositionFamily extends $Family
-    with
-        $FunctionalFamilyOverride<Stream<PlaybackPositionItem?>, String> {
+    with $FunctionalFamilyOverride<Stream<PlaybackPositionItem?>, String> {
   PlaybackPositionFamily._()
     : super(
         retry: null,

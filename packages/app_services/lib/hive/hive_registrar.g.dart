@@ -8,15 +8,15 @@ import 'package:app_services/hive/hive_adapters.dart';
 extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
     registerAdapter(FavoriteItemAdapter());
-    registerAdapter(RecentItemAdapter());
     registerAdapter(PlaybackPositionItemAdapter());
+    registerAdapter(RecentItemAdapter());
   }
 }
 
 extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
     registerAdapter(FavoriteItemAdapter());
-    registerAdapter(RecentItemAdapter());
     registerAdapter(PlaybackPositionItemAdapter());
+    registerAdapter(RecentItemAdapter());
   }
 }

@@ -736,7 +736,7 @@ return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);c
 
 class _PlaybackPositionItem extends PlaybackPositionItem {
   const _PlaybackPositionItem({required this.lectureId, required this.position, this.duration, required this.updatedAt}): super._();
-
+  
 
 @override final  String lectureId;
 @override final  Duration position;
