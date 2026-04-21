@@ -238,7 +238,7 @@ return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.po
 
 class _PlaybackState implements PlaybackState {
   const _PlaybackState({this.currentLecture, this.currentMedia, this.isPlaying = false, this.position = Duration.zero, this.duration, this.speed = 1.0, this.isLoading = false, this.error});
-
+  
 
 @override final  Lecture? currentLecture;
 @override final  MediaRepresentation? currentMedia;
