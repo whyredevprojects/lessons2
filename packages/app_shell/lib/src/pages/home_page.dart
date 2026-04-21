@@ -28,7 +28,7 @@ class HomePage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.download_outlined),
             tooltip: 'Downloads',
-            onPressed: () => context.go('/settings/downloads'),
+            onPressed: () => context.push('/settings/downloads'),
           ),
       ],
       bottomBar:
