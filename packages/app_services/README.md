@@ -1,39 +1,69 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# app_services
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+Cross-cutting Flutter services used by the `lecture_app` workspace.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+Two things live here:
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+1. **Caching** for any `ContentDataSource` via `CachingContentDataSource`,
+   backed by a pluggable `CacheStorage` (in-memory or Hive).
+2. **Local user state** (favorites + recents) via `LocalUserStateDataSource`,
+   a Hive-backed implementation of the `UserStateDataSource` interface.
 
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+## Caching example
 
 ```dart
-const like = 'sample';
+import 'package:app_services/app_services.dart';
+import 'package:hive_ce/hive_ce.dart';
+
+final box = await Hive.openBox<String>('content_cache');
+
+final source = CachingContentDataSource(
+  realBackend, // any ContentDataSource
+  storage: HiveCacheStorage(box),
+  options: const CacheOptions(
+    expiration: Duration(minutes: 5),
+    refreshWithStale: true,
+  ),
+);
+
+final home = await source.getHomeData();      // fetches + caches
+final again = await source.getHomeData();     // served from cache
+await source.clearCache();                    // forget everything
 ```
 
-## Additional information
+Swap `HiveCacheStorage` for `InMemoryCacheStorage` if persistence across
+launches isn't needed.
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+## User state example
+
+```dart
+final users = await LocalUserStateDataSource.init();
+
+await users.addFavorite(UserTarget.lecture('lec1'), 'In the Beginning');
+final favs = await users.getFavorites();       // newest first
+users.watchFavorites().listen((list) { ... });  // live updates
+```
+
+Favorites are keyed by `UserTarget.key`, so the same `UserTarget` always
+reads/writes the same entry. Recents are capped at 30 entries and record the
+most recent play on top.
+
+## Code generation
+
+Hive adapters are generated from `lib/hive/hive_adapters.dart`. After editing
+the `@GenerateAdapters` list (or the `FavoriteItem` / `RecentItem` fields in
+`data_models`), run:
+
+```sh
+melos run build_runner
+```
+
+## Tests
+
+```sh
+flutter test
+```
+
+`test/caching_content_data_source_test.dart` exercises TTL, stale-while-
+revalidate, per-argument keys, and invalidation using an in-memory storage
+and a fake clock.

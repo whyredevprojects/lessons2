@@ -1,39 +1,41 @@
-<!-- 
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# data_mock
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages). 
-
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages). 
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
-
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+An in-memory `ContentDataSource` implementation with a handful of hard-coded
+lectures, a series, and a small navigation-tag hierarchy. Used by the demo app
+and for development / testing when no real backend is available.
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder. 
-
 ```dart
-const like = 'sample';
+import 'package:data_mock/data_mock.dart';
+import 'package:data_models/data_models.dart';
+
+final ContentDataSource source = MockContentDataSource();
+final home = await source.getHomeData();
 ```
 
-## Additional information
+Drop it into a Riverpod `ProviderScope` override in place of a real
+`ContentDataSource` (see `apps/demo/lib/main.dart`):
 
-TODO: Tell users more about the package: where to find more information, how to 
-contribute to the package, how to file issues, what response they can expect 
-from the package authors, and more.
+```dart
+ProviderScope(
+  overrides: [
+    contentDataSourceProvider.overrideWithValue(MockContentDataSource()),
+  ],
+  child: ...,
+)
+```
+
+## What's included
+
+- Three top-level navigation tiles: **Torah Study**, **Jewish Philosophy**,
+  **Holidays & Shabbat**.
+- Sub-tags beneath them (Genesis, Exodus, Shabbat, Passover).
+- Ten lectures with real audio URLs, one series ("The Ten Commandments") that
+  groups three of them.
+
+Edit `lib/src/mock_content_data_source.dart` to change the dataset.
+
+## Dependencies
+
+Only `data_models`. No Flutter, no persistence, no network.

@@ -1,0 +1,73 @@
+# CLAUDE.md — packages/ui
+
+Presentation-only Flutter widgets and screens. **No Riverpod, no GoRouter, no
+network, no Hive.** Screens take data + callbacks as constructor arguments and
+emit events back via those callbacks. This keeps them trivial to preview and
+test, and lets `app_shell` drive them with whatever state-management story it
+likes.
+
+## Public API (`lib/ui.dart`)
+
+### Screens (`lib/src/screens/`)
+
+- `HomeScreen` — hero image + top-level tiles + recent items grid.
+  Callbacks: `onTopLevelItemTapped`, `onRecentItemTapped`, `onViewAllRecents`.
+- `NavigationTagScreen` — list of `NavigationChild`s under a tag.
+- `LectureScreen` — lecture detail view (play controls, resources, favorite).
+- `SeriesScreen` — list of lectures in a series.
+- `FavoritesScreen` — list of favorited items.
+- `RecentsScreen` — full list of recent items.
+
+### Widgets (`lib/src/widgets/`)
+
+- `AppScaffold` — the reusable scaffold for pages. Has a responsive layout
+  (bottom `NavigationBar` on compact, `NavigationRail` on medium/expanded),
+  an optional breadcrumb bar under the AppBar, a slot for a bottom bar (used
+  for the mini player), and customisable AppBar actions. Ships with
+  `@Preview`s so you can inspect it in widget-preview tooling.
+- `ContentErrorWidget`, `ContentLoadingIndicator` — conventional loading /
+  error states used across screens.
+- `DownloadButton` — a button that reflects download state (not started /
+  in progress / complete) and emits tap events.
+- `MiniPlayer` — compact persistent playback bar (title, progress, play /
+  pause, skip, speed, tap-to-open).
+
+### Utilities (`lib/src/utils/`)
+
+- `ScreenSize`, `screenSizeOf(context)`, `horizontalPaddingFor(size)`,
+  `gridColumnsFor(size)`, `ContentConstraint` — breakpoint helpers. Breakpoints
+  are `< 600 → compact`, `< 840 → medium`, otherwise `expanded`.
+  `ContentConstraint` caps content at 960px wide on expanded screens.
+
+## Dependencies
+
+Flutter, `data_models`, and `cached_network_image`. Do **not** add
+`flutter_riverpod`, `go_router`, `hive`, HTTP clients, or references to
+`app_shell` / `app_services` / `offline` here — those belong one layer up.
+
+## Widget Previews
+
+Several widgets (e.g. `AppScaffold`, `MiniPlayer`) carry `@Preview`
+annotations for Flutter's `widget_previews` tool. When adding new widgets,
+consider adding a preview — they document the component without needing the
+full app.
+
+## Responsive behaviour
+
+Screens use `ContentConstraint` to center+cap content on wide displays and
+`gridColumnsFor(size)` to switch between 1 / 2 / 3 column layouts. If you
+tweak breakpoints, change them in `responsive_utils.dart` — not per-screen —
+so they stay consistent.
+
+## Do not
+
+- Reach for Riverpod `ref`. If a screen needs derived data, accept it as a
+  constructor argument and let `app_shell` compute it.
+- Navigate directly. Emit a callback; `app_shell` wires it to `context.go(...)`.
+- Read from Hive / network.
+
+## Keeping docs in sync
+
+Update this file and the sibling `README.md` when adding or removing exported
+widgets/screens, changing their callback signatures, or altering the
+breakpoint logic.

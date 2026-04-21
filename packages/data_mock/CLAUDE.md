@@ -1,0 +1,80 @@
+# CLAUDE.md — packages/data_mock
+
+A hard-coded `ContentDataSource` implementation used by the demo app and for
+tests / development when a real backend isn't available.
+
+## Responsibilities
+
+- Provide a deterministic, in-memory set of navigation tags, meta tags,
+  lectures, and one series.
+- Implement every method of `ContentDataSource`:
+  - `getHomeData()` — three top-level tiles (Torah / Philosophy / Holidays)
+    plus a hero image URL.
+  - `getChildren(tagId)` — resolves `parentRefs` across nav-tags, lectures,
+    and series, ordered by `displayOrder`.
+  - `resolveTags(tagIds)` — returns `NavigationCrumb`s for each requested tag
+    (throws `ArgumentError` on unknown tags).
+  - `getLecture(id)` / `getSeries(id)` — lookup by id, throws on miss.
+  - `getSeriesLectures(seriesId)` — resolves the series' `lectureRefs` to
+    `Lecture` objects.
+
+All data lives in `lib/src/mock_content_data_source.dart` as `static final`
+maps on `MockContentDataSource`.
+
+## Layout
+
+```
+lib/
+├── data_mock.dart                    re-exports MockContentDataSource
+└── src/
+    └── mock_content_data_source.dart the single implementation file
+```
+
+## Content graph
+
+```
+torah          (top-level)
+├── genesis     (sub-tag) → lec1, lec2, lec3
+└── exodus      (sub-tag) → lec4, lec5, lec6, series1 (The Ten Commandments)
+philosophy     (top-level) → lec7 (also under shabbat), lec10
+holidays       (top-level)
+├── shabbat    → lec7, lec8
+└── passover   → lec9
+```
+
+Lecture audio URLs point at real `shaarhayichudresources.com` MP3s so the
+demo actually plays audio. The Genesis lecture references a public dummy PDF
+as its sole resource.
+
+## Usage
+
+```dart
+import 'package:data_mock/data_mock.dart';
+import 'package:data_models/data_models.dart';
+
+final ContentDataSource source = MockContentDataSource();
+final home = await source.getHomeData();
+final lectures = await source.getSeriesLectures('series1');
+```
+
+The demo app wires this up via a Riverpod override — see
+`apps/demo/lib/main.dart` and
+`packages/app_shell/lib/src/providers/infrastructure_providers.dart`.
+
+## Adding content
+
+Edit the `_navTags`, `_metaTags`, `_lectures`, and `_series` maps in
+`mock_content_data_source.dart`. To add a lecture under an existing tag,
+add an entry to `_lectures` with a `ParentRef(parentId: '<tagId>',
+displayOrder: N)` in its `navigationTags`.
+
+## Do not
+
+- Add real HTTP, filesystem, or persistence here. This package is intentionally
+  synchronous/in-memory. Real backends belong elsewhere.
+
+## Keeping docs in sync
+
+Update this file whenever the mock dataset changes shape (new content types,
+new top-level tiles, altered parent/child structure). The root `CLAUDE.md`
+explains the repo-wide policy.

@@ -1,39 +1,52 @@
-<!-- 
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# data_models
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages). 
+Shared immutable models and the `ContentDataSource` interface used by the rest
+of the workspace. Plain Dart — no Flutter, no Hive, no Riverpod.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages). 
--->
+## What's inside
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+Content types:
 
-## Features
+- `Lecture`, `Series`, `NavigationTag`, `MetaTag`
+- `MediaRepresentation`, `Resource`, `ParentRef`
+- `NavigationChild` (sealed: `SubTagChild` | `LectureChild` | `SeriesChild`)
+- `NavigationCrumb`, `HomeData`, `TopLevelItem`, `TopLevelTarget`
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+User-state types (used by favorites / recents):
 
-## Getting started
+- `UserTarget` — sealed union of `lecture` / `series` / `navigationTag` /
+  `metaTag`, with `key` / `parseKey` helpers for stable string IDs.
+- `FavoriteItem`, `RecentItem`
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+Interfaces:
+
+- `ContentDataSource` — `getHomeData`, `getChildren`, `resolveTags`,
+  `getLecture`, `getSeries`, `getSeriesLectures`. Implemented by
+  [`data_mock`](../data_mock) and decorated by
+  [`app_services`](../app_services).
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder. 
-
 ```dart
-const like = 'sample';
+import 'package:data_models/data_models.dart';
+
+final target = UserTarget.lecture('lec1');
+print(target.key); // 'lecture:lec1'
+
+final decoded = UserTarget.parseKey('series:s42');
+// decoded is SeriesUserTarget(id: 's42')
 ```
 
-## Additional information
+## Code generation
 
-TODO: Tell users more about the package: where to find more information, how to 
-contribute to the package, how to file issues, what response they can expect 
-from the package authors, and more.
+Types use Freezed + `json_serializable`. After editing any annotated source,
+run the workspace build_runner:
+
+```sh
+melos run build_runner
+```
+
+## Dependency policy
+
+This package must remain free of Flutter, Hive, Riverpod, and HTTP
+dependencies. It is a vocabulary package, not a behaviour package.
