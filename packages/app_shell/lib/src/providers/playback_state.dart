@@ -13,5 +13,6 @@ abstract class PlaybackState with _$PlaybackState {
     Duration? duration,
     @Default(1.0) double speed,
     @Default(false) bool isLoading,
+    String? error,
   }) = _PlaybackState;
 }

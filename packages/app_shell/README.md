@@ -18,6 +18,12 @@ to `MaterialApp.router`.
 - `PlaybackState` + `PlaybackNotifier` — audio playback orchestrated with
   `just_audio` and `just_audio_background`. Prefers a locally downloaded
   file when one exists (via `offline`'s `DownloadService.localPath`).
+  State includes an `isLoading` flag (true while the source is being fetched
+  or buffered) and a nullable `error` message set when playback fails.
+- `PlaybackErrorListener` — drop-in `ConsumerWidget` that listens to the
+  playback provider and shows a `SnackBar` whenever a new `error` appears.
+  Wrap it around the router (via `MaterialApp.router`'s `builder`) so
+  failures are surfaced from any page.
 - Page widgets that drive the screens in `ui`.
 
 ## Usage

@@ -11,6 +11,7 @@ Exports:
 - Provider files under `src/providers/`
 - `PlaybackState`
 - `appRouterProvider` from `src/router/app_router.dart`
+- `PlaybackErrorListener` from `src/widgets/playback_error_listener.dart`
 
 ## Providers (`lib/src/providers/`)
 
@@ -54,7 +55,8 @@ mutation.
 
 ### `playback_providers.dart` + `playback_state.dart`
 - `PlaybackState` is a Freezed object with the current lecture, media, play
-  status, position, duration, speed, and loading flag.
+  status, position, duration, speed, a loading flag, and a nullable `error`
+  string (set when `load()` or the underlying `playbackEventStream` fails).
 - `audioPlayerProvider` (keepAlive) creates the `just_audio` `AudioPlayer`.
   Note the constructor args:
   - `handleInterruptions: false`
@@ -71,6 +73,16 @@ mutation.
   2. Wraps the source in `AudioSource.uri(..., tag: MediaItem(...))` so
      `just_audio_background` can drive the lock-screen controls.
   3. Records a `RecentItem` via `RecentsNotifier.record`.
+  4. Sets `isLoading: true` / clears `error` at entry; populates `error`
+     from the `catch` block. A subscription on `playbackEventStream`'s
+     `onError` handler additionally captures runtime playback failures.
+
+### `src/widgets/playback_error_listener.dart`
+`PlaybackErrorListener` — `ConsumerWidget` that uses `ref.listen` on
+`playbackProvider` to show a `SnackBar` via `ScaffoldMessenger.of(context)`
+whenever `PlaybackState.error` transitions to a new non-null value. The demo
+installs it via `MaterialApp.router`'s `builder` so errors surface from any
+route.
 
 ## Router (`lib/src/router/app_router.dart`)
 

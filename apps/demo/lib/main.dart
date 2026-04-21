@@ -40,6 +40,8 @@ class DemoApp extends ConsumerWidget {
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) =>
+          PlaybackErrorListener(child: child ?? const SizedBox.shrink()),
     );
   }
 }

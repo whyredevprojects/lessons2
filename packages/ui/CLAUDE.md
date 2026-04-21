@@ -14,6 +14,8 @@ likes.
   Callbacks: `onTopLevelItemTapped`, `onRecentItemTapped`, `onViewAllRecents`.
 - `NavigationTagScreen` — list of `NavigationChild`s under a tag.
 - `LectureScreen` — lecture detail view (play controls, resources, favorite).
+  Accepts `isLoading` — when true the main play button shows a spinner and is
+  disabled.
 - `SeriesScreen` — list of lectures in a series.
 - `FavoritesScreen` — list of favorited items.
 - `RecentsScreen` — full list of recent items.
@@ -30,7 +32,9 @@ likes.
 - `DownloadButton` — a button that reflects download state (not started /
   in progress / complete) and emits tap events.
 - `MiniPlayer` — compact persistent playback bar (title, progress, play /
-  pause, skip, speed, tap-to-open).
+  pause, skip, speed, tap-to-open). Accepts `isLoading` — when true, the
+  play/pause slot renders a `CircularProgressIndicator` in place of the
+  icon button.
 
 ### Utilities (`lib/src/utils/`)
 
