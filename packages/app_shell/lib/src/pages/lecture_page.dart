@@ -28,10 +28,29 @@ class LecturePage extends ConsumerWidget {
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
     final playbackState = ref.watch(playbackProvider);
-    final breadcrumbsAsync =
-        breadcrumbTagIds.isNotEmpty
-            ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
-            : null;
+
+    // URL-supplied chain wins; otherwise derive from the lecture's own
+    // navigationTags so pages opened via Favorites/Recents still show a trail.
+    final ancestryAsync = breadcrumbTagIds.isEmpty
+        ? ref.watch(primaryAncestryProvider(UserTarget.lecture(lectureId)))
+        : null;
+    final effectiveTagIds = breadcrumbTagIds.isNotEmpty
+        ? breadcrumbTagIds
+        : (ancestryAsync?.value ?? const <String>[]);
+    final crumbsAsync = effectiveTagIds.isEmpty
+        ? null
+        : ref.watch(breadcrumbsProvider(effectiveTagIds));
+    final ancestorCrumbs = crumbsAsync?.value;
+    final resolvedCrumbs = <NavigationCrumb>[
+      ...?ancestorCrumbs,
+      if (lectureAsync.value != null &&
+          ancestorCrumbs != null &&
+          ancestorCrumbs.isNotEmpty)
+        NavigationCrumb(
+          title: lectureAsync.value!.title,
+          target: NavigationChild.lecture(lectureAsync.value!),
+        ),
+    ];
 
     final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
     final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
@@ -39,16 +58,16 @@ class LecturePage extends ConsumerWidget {
     final notifier = ref.read(playbackProvider.notifier);
 
     return AppScaffold(
-      breadcrumbs: breadcrumbsAsync?.value ?? [],
+      breadcrumbs: resolvedCrumbs,
       currentNavIndex: 0,
       onNavIndexChanged: (i) {
         if (i == 0) context.go('/');
         if (i == 1) context.go('/favorites');
       },
       onBreadcrumbTapped: (index) {
-        if (breadcrumbTagIds.isEmpty) return;
-        final targetTagId = breadcrumbTagIds[index];
-        final parentTagIds = breadcrumbTagIds.sublist(0, index);
+        if (index >= effectiveTagIds.length) return;
+        final targetTagId = effectiveTagIds[index];
+        final parentTagIds = effectiveTagIds.sublist(0, index);
         if (parentTagIds.isEmpty) {
           context.go('/nav/$targetTagId');
         } else {

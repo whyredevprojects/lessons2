@@ -167,3 +167,79 @@ final class BreadcrumbsFamily extends $Family
   @override
   String toString() => r'breadcrumbsProvider';
 }
+
+@ProviderFor(primaryAncestry)
+final primaryAncestryProvider = PrimaryAncestryFamily._();
+
+final class PrimaryAncestryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  PrimaryAncestryProvider._({
+    required PrimaryAncestryFamily super.from,
+    required UserTarget super.argument,
+  }) : super(
+         retry: null,
+         name: r'primaryAncestryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$primaryAncestryHash();
+
+  @override
+  String toString() {
+    return r'primaryAncestryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    final argument = this.argument as UserTarget;
+    return primaryAncestry(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PrimaryAncestryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$primaryAncestryHash() =>
+    r'0000000000000000000000000000000000000000';
+
+final class PrimaryAncestryFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<String>>, UserTarget> {
+  PrimaryAncestryFamily._()
+    : super(
+        retry: null,
+        name: r'primaryAncestryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  PrimaryAncestryProvider call(UserTarget target) =>
+      PrimaryAncestryProvider._(argument: target, from: this);
+
+  @override
+  String toString() => r'primaryAncestryProvider';
+}

@@ -22,8 +22,17 @@ class NavigationTagPage extends ConsumerWidget {
     final childrenAsync = ref.watch(navigationChildrenProvider(tagId));
     final playbackState = ref.watch(playbackProvider);
 
+    // URL-supplied chain wins; otherwise derive from this tag's parentRefs so
+    // single-segment /nav/:tagId URLs still show a full breadcrumb trail.
+    final ancestryAsync = breadcrumbTagIds.isEmpty
+        ? ref.watch(primaryAncestryProvider(UserTarget.navigationTag(tagId)))
+        : null;
+    final ancestorIds = breadcrumbTagIds.isNotEmpty
+        ? breadcrumbTagIds
+        : (ancestryAsync?.value ?? const <String>[]);
+
     // Resolve breadcrumbs: all parent tags + current tag
-    final allTagIds = [...breadcrumbTagIds, tagId];
+    final allTagIds = [...ancestorIds, tagId];
     final breadcrumbsAsync = ref.watch(breadcrumbsProvider(allTagIds));
 
     return AppScaffold(
@@ -72,17 +81,21 @@ class NavigationTagPage extends ConsumerWidget {
         data:
             (children) => NavigationTagScreen(
               children: children,
-              onChildTapped: (child) => _navigateToChild(context, child),
+              onChildTapped:
+                  (child) => _navigateToChild(context, child, ancestorIds),
             ),
       ),
     );
   }
 
-  void _navigateToChild(BuildContext context, NavigationChild child) {
-    final parentPath =
-        breadcrumbTagIds.isEmpty
-            ? tagId
-            : '${breadcrumbTagIds.join("/")}/$tagId';
+  void _navigateToChild(
+    BuildContext context,
+    NavigationChild child,
+    List<String> ancestorIds,
+  ) {
+    final parentPath = ancestorIds.isEmpty
+        ? tagId
+        : '${ancestorIds.join("/")}/$tagId';
 
     switch (child) {
       case SubTagChild(:final tag):

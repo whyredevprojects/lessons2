@@ -36,7 +36,11 @@ Simple read-through providers: `lecture(id)`, `series(id)`,
 `homeData` — thin wrapper around `getHomeData()`.
 
 ### `navigation_providers.dart`
-`navigationChildren(tagId)`, `breadcrumbs(tagIds)`.
+`navigationChildren(tagId)`, `breadcrumbs(tagIds)`,
+`primaryAncestry(UserTarget)`. The last one walks up `ParentRef`s (sorted by
+`displayOrder` then `parentId`, with cycle guard) so pages reached via direct
+routes like `/lecture/:id` — typically from Favorites/Recents — can still
+derive a breadcrumb trail.
 
 ### `favorites_providers.dart`
 `FavoritesNotifier` (stream over `watchFavorites()`, `add` / `remove` methods)

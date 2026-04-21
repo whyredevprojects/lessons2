@@ -27,22 +27,41 @@ class SeriesPage extends ConsumerWidget {
       isFavoritedProvider(UserTarget.series(seriesId)),
     );
     final playbackState = ref.watch(playbackProvider);
-    final breadcrumbsAsync =
-        breadcrumbTagIds.isNotEmpty
-            ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
-            : null;
+
+    // URL-supplied chain wins; otherwise derive from the series' own
+    // navigationTags so pages opened via Favorites/Recents still show a trail.
+    final ancestryAsync = breadcrumbTagIds.isEmpty
+        ? ref.watch(primaryAncestryProvider(UserTarget.series(seriesId)))
+        : null;
+    final effectiveTagIds = breadcrumbTagIds.isNotEmpty
+        ? breadcrumbTagIds
+        : (ancestryAsync?.value ?? const <String>[]);
+    final crumbsAsync = effectiveTagIds.isEmpty
+        ? null
+        : ref.watch(breadcrumbsProvider(effectiveTagIds));
+    final ancestorCrumbs = crumbsAsync?.value;
+    final resolvedCrumbs = <NavigationCrumb>[
+      ...?ancestorCrumbs,
+      if (seriesAsync.value != null &&
+          ancestorCrumbs != null &&
+          ancestorCrumbs.isNotEmpty)
+        NavigationCrumb(
+          title: seriesAsync.value!.title,
+          target: NavigationChild.series(seriesAsync.value!),
+        ),
+    ];
 
     return AppScaffold(
-      breadcrumbs: breadcrumbsAsync?.value ?? [],
+      breadcrumbs: resolvedCrumbs,
       currentNavIndex: 0,
       onNavIndexChanged: (i) {
         if (i == 0) context.go('/');
         if (i == 1) context.go('/favorites');
       },
       onBreadcrumbTapped: (index) {
-        if (breadcrumbTagIds.isEmpty) return;
-        final targetTagId = breadcrumbTagIds[index];
-        final parentTagIds = breadcrumbTagIds.sublist(0, index);
+        if (index >= effectiveTagIds.length) return;
+        final targetTagId = effectiveTagIds[index];
+        final parentTagIds = effectiveTagIds.sublist(0, index);
         if (parentTagIds.isEmpty) {
           context.go('/nav/$targetTagId');
         } else {
@@ -85,11 +104,11 @@ class SeriesPage extends ConsumerWidget {
                     lectures: lectures,
                     isFavorited: favAsync.value ?? false,
                     onLectureTapped: (lecture) {
-                      if (breadcrumbTagIds.isEmpty) {
+                      if (effectiveTagIds.isEmpty) {
                         context.go('/lecture/${lecture.id}');
                       } else {
                         context.go(
-                          '/nav/${breadcrumbTagIds.join("/")}/lecture/${lecture.id}',
+                          '/nav/${effectiveTagIds.join("/")}/lecture/${lecture.id}',
                         );
                       }
                     },
