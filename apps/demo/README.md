@@ -1,17 +1,38 @@
 # demo
 
-A new Flutter project.
+The runnable Flutter demo app for the `lecture_app` workspace. It wires the
+shared packages together with a mocked content backend so you can explore the
+full UX without a real server.
 
-## Getting Started
+## What it does
 
-This project is a starting point for a Flutter application.
+`lib/main.dart` is the only source file. It:
 
-A few resources to get you started if this is your first Flutter project:
+1. Initialises `just_audio_background` for lock-screen / background audio.
+2. Opens the Hive boxes used for favorites / recents
+   (`LocalUserStateDataSource.init()`).
+3. Opens the Hive boxes used for lecture downloads (`initOfflineHive()`).
+4. Starts a `ProviderScope` that overrides the content and user-state
+   providers with concrete implementations (`MockContentDataSource`,
+   `LocalUserStateDataSource`).
+5. Renders `DemoApp`, which mounts the `GoRouter` exposed by
+   `app_shell`'s `appRouterProvider`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Everything else — pages, routing, widgets, business logic — lives in the
+workspace packages under `../../packages`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Running
+
+```sh
+flutter run
+```
+
+From this directory, on any supported Flutter platform. Web is supported, but
+lecture downloads are unavailable there (see `packages/offline`).
+
+## Swapping in a real backend
+
+Replace the `MockContentDataSource` override in `main.dart` with your real
+`ContentDataSource` implementation. Consider wrapping it with
+`CachingContentDataSource` from `app_services` and a persistent
+`HiveCacheStorage` to cache remote responses across launches.

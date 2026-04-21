@@ -1,0 +1,111 @@
+# CLAUDE.md — packages/app_services
+
+Cross-cutting services that sit between `data_models` and `app_shell`:
+
+1. A caching decorator (`CachingContentDataSource`) for any
+   `ContentDataSource`.
+2. A Hive-backed local implementation of `UserStateDataSource` for favorites
+   and recents.
+
+Nothing UI-facing lives here. Providers that wrap these services live in
+`app_shell`.
+
+## Public API (`lib/app_services.dart`)
+
+- `CacheOptions`, `CacheRecord`, `CacheStorage`, `CachingContentDataSource`
+- `HiveCacheStorage`, `InMemoryCacheStorage`
+- `UserStateDataSource` interface and `LocalUserStateDataSource`
+
+## Caching layer
+
+### `CacheStorage`
+Simple key/value contract: `read`, `write`, `delete`, `clear`. Values are
+wrapped in `CacheRecord { serialized: String, cachedAt: DateTime }`.
+
+Two implementations ship:
+
+- `InMemoryCacheStorage` — a plain `Map`. Lost on restart.
+- `HiveCacheStorage` — wraps a `Box<String>` and serialises
+  `{ "s": <json>, "at": <iso8601> }`.
+
+### `CacheOptions`
+- `expiration` — TTL for a cached value.
+- `refreshWithStale` — if true, stale values are returned immediately while a
+  background fetch refreshes the cache (stale-while-revalidate).
+
+### `CachingContentDataSource`
+Decorator over a delegate `ContentDataSource`. Each public method maps to a
+`_cached(key, fetch, encode, decode)` call with a stable key string (e.g.
+`'getLecture:$lectureId'`, `'resolveTags:${tagIds.join(',')}'`). Encode/decode
+round-trips through the model's `toJson` / `fromJson`.
+
+Includes `clearCache()` and `invalidate(key)` for cache management.
+
+The constructor accepts an optional `clock` parameter for deterministic tests.
+
+## User-state layer
+
+### `UserStateDataSource` (interface)
+Favorites + recents. Watchers use Hive's `box.watch()` stream mapped to
+`toList()` with `.distinct()` to avoid redundant emissions.
+
+### `LocalUserStateDataSource`
+- Private constructor; always instantiate via `LocalUserStateDataSource.init()`
+  (async). That method calls `Hive.initFlutter()`, registers the generated
+  adapters, and opens the `'favorites'` and `'recents'` boxes.
+- Favorites are keyed by `UserTarget.key` (`"lecture:lec1"`, …). Order is
+  newest first (`savedAt` descending).
+- Recents cap at 30 entries (`_recentsCapacity`). `recordRecent` deletes the
+  existing entry for the target before re-inserting it so the most recent is
+  always at the tail. When the box exceeds 30, the oldest entry (`deleteAt(0)`)
+  is dropped.
+- There is a `TODO(migration)` note: users upgrading from an older
+  `Box<String>` JSON format will lose data. Handle before production release.
+
+## Hive adapter generation
+
+`lib/hive/hive_adapters.dart` declares the adapter specs:
+
+```dart
+@GenerateAdapters([
+  AdapterSpec<FavoriteItem>(),
+  AdapterSpec<RecentItem>(),
+], firstTypeId: 0)
+```
+
+This generates `hive_adapters.g.dart` and `hive_registrar.g.dart`. Run
+`melos run build_runner` after changing the specs.
+
+> ⚠️ Hive type IDs are part of the on-disk format. If you add new types,
+> append them; never renumber existing ones without writing a migration.
+
+## Tests
+
+`test/caching_content_data_source_test.dart` covers:
+
+- Delegate is called once within TTL.
+- Re-fetch after TTL expiration.
+- Per-argument cache keys.
+- `clearCache` / `invalidate`.
+- Stale-while-revalidate behaviour.
+
+Uses a fake clock and a counting delegate — no real `ContentDataSource`
+implementation is required.
+
+## Wiring
+
+`app_shell`'s `infrastructure_providers.dart` exposes:
+
+- `contentDataSourceProvider` — meant to be overridden with a
+  `CachingContentDataSource` (or any `ContentDataSource`) at app startup.
+- `userStateDataSourceProvider` — meant to be overridden with the initialised
+  `LocalUserStateDataSource`.
+
+Both providers throw `UnimplementedError` when used without an override, which
+is intentional: the demo app constructs the concrete instances.
+
+## Keeping docs in sync
+
+When the cache key format changes, the storage contract changes, the
+Hive schema changes, or the `UserStateDataSource` interface grows, update this
+file and the sibling `README.md`.

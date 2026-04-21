@@ -1,39 +1,57 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# ui
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+Presentation layer for the `lecture_app` workspace. A collection of pure
+Flutter widgets and screens that take data + callbacks in and emit events
+out — no Riverpod, no routing, no network.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+Screens are designed to be driven from `app_shell` (which wires them to
+providers and routes) but are perfectly usable in isolation for tests and
+widget previews.
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+## What's exported
 
-## Features
+Screens:
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+- `HomeScreen`
+- `NavigationTagScreen`
+- `LectureScreen`
+- `SeriesScreen`
+- `FavoritesScreen`
+- `RecentsScreen`
 
-## Getting started
+Widgets:
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+- `AppScaffold` — responsive scaffold with optional breadcrumbs, bottom
+  bar (mini-player slot), and nav rail / nav bar.
+- `ContentErrorWidget`, `ContentLoadingIndicator`
+- `DownloadButton`, `MiniPlayer`
+
+Utilities:
+
+- `ScreenSize`, `screenSizeOf(context)`, `horizontalPaddingFor(size)`,
+  `gridColumnsFor(size)`, `ContentConstraint`
+
+Breakpoints: `< 600 px → compact`, `< 840 px → medium`, otherwise `expanded`.
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
 ```dart
-const like = 'sample';
+import 'package:ui/ui.dart';
+
+HomeScreen(
+  homeData: homeData,
+  recentItems: recents,
+  onTopLevelItemTapped: (item) => /* your routing */,
+  onRecentItemTapped: (item) => /* your routing */,
+);
 ```
 
-## Additional information
+## Widget Previews
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+Several widgets carry `@Preview` annotations (via `flutter/widget_previews`)
+so they can be inspected in isolation.
+
+## Dependencies
+
+Flutter, `cached_network_image`, and `data_models`. Nothing else — this
+package stays deliberately thin.
