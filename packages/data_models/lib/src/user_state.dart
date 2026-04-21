@@ -43,3 +43,15 @@ abstract class RecentItem with _$RecentItem {
 
   UserTarget get target => UserTarget.parseKey(targetKey);
 }
+
+@freezed
+abstract class PlaybackPositionItem with _$PlaybackPositionItem {
+  const factory PlaybackPositionItem({
+    required String lectureId,
+    required Duration position,
+    Duration? duration,
+    required DateTime updatedAt,
+  }) = _PlaybackPositionItem;
+
+  const PlaybackPositionItem._();
+}

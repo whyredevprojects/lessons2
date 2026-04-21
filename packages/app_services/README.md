@@ -6,8 +6,9 @@ Two things live here:
 
 1. **Caching** for any `ContentDataSource` via `CachingContentDataSource`,
    backed by a pluggable `CacheStorage` (in-memory or Hive).
-2. **Local user state** (favorites + recents) via `LocalUserStateDataSource`,
-   a Hive-backed implementation of the `UserStateDataSource` interface.
+2. **Local user state** (favorites + recents + playback positions) via
+   `LocalUserStateDataSource`, a Hive-backed implementation of the
+   `UserStateDataSource` interface.
 
 ## Caching example
 
@@ -48,11 +49,25 @@ Favorites are keyed by `UserTarget.key`, so the same `UserTarget` always
 reads/writes the same entry. Recents are capped at 30 entries and record the
 most recent play on top.
 
+Per-lecture resume positions are stored in a third box keyed by plain
+`lectureId`:
+
+```dart
+await users.savePlaybackPosition(
+  'lec1',
+  const Duration(seconds: 42),
+  duration: const Duration(minutes: 10),
+);
+final saved = await users.getPlaybackPosition('lec1');  // PlaybackPositionItem?
+users.watchPlaybackPosition('lec1').listen((item) { ... });
+await users.clearPlaybackPosition('lec1');              // e.g. on completion
+```
+
 ## Code generation
 
 Hive adapters are generated from `lib/hive/hive_adapters.dart`. After editing
-the `@GenerateAdapters` list (or the `FavoriteItem` / `RecentItem` fields in
-`data_models`), run:
+the `@GenerateAdapters` list (or the `FavoriteItem` / `RecentItem` /
+`PlaybackPositionItem` fields in `data_models`), run:
 
 ```sh
 melos run build_runner

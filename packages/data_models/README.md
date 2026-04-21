@@ -12,11 +12,13 @@ Content types:
 - `NavigationChild` (sealed: `SubTagChild` | `LectureChild` | `SeriesChild`)
 - `NavigationCrumb`, `HomeData`, `TopLevelItem`, `TopLevelTarget`
 
-User-state types (used by favorites / recents):
+User-state types (used by favorites / recents / resume positions):
 
 - `UserTarget` — sealed union of `lecture` / `series` / `navigationTag` /
   `metaTag`, with `key` / `parseKey` helpers for stable string IDs.
 - `FavoriteItem`, `RecentItem`
+- `PlaybackPositionItem` — per-lecture resume position
+  (`lectureId`, `position`, optional `duration`, `updatedAt`).
 
 Interfaces:
 

@@ -10,4 +10,12 @@ abstract interface class UserStateDataSource {
   Future<List<RecentItem>> getRecentItems();
   Stream<List<RecentItem>> watchRecents();
   Future<void> recordRecent(UserTarget target, String displayTitle);
+  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId);
+  Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId);
+  Future<void> savePlaybackPosition(
+    String lectureId,
+    Duration position, {
+    Duration? duration,
+  });
+  Future<void> clearPlaybackPosition(String lectureId);
 }
