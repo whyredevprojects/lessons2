@@ -362,6 +362,16 @@ class MockContentDataSource implements ContentDataSource {
           imageUrl: 'https://picsum.photos/seed/holidays/300/200',
           target: TopLevelTarget.navigationTag('holidays'),
         ),
+        TopLevelItem(
+          id: 'top_genesis',
+          title: 'Genesis',
+          target: TopLevelTarget.navigationTag('genesis'),
+        ),
+        TopLevelItem(
+          id: 'top_shabbat',
+          title: 'Shabbat',
+          target: TopLevelTarget.navigationTag('shabbat'),
+        ),
       ],
     );
   }
