@@ -20,6 +20,7 @@ class LectureScreen extends StatelessWidget {
   final VoidCallback? onSkipBackward;
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
+  final Widget? downloadButton;
 
   const LectureScreen({
     super.key,
@@ -38,6 +39,7 @@ class LectureScreen extends StatelessWidget {
     this.onSkipBackward,
     this.onSeek,
     this.onSetSpeed,
+    this.downloadButton,
   });
 
   @override
@@ -69,6 +71,7 @@ class LectureScreen extends StatelessWidget {
                   onSkipBackward: onSkipBackward,
                   onSeek: onSeek,
                   onSetSpeed: onSetSpeed,
+                  downloadButton: downloadButton,
                 ),
               ),
               const SizedBox(width: 32),
@@ -105,6 +108,7 @@ class LectureScreen extends StatelessWidget {
             onSkipBackward: onSkipBackward,
             onSeek: onSeek,
             onSetSpeed: onSetSpeed,
+            downloadButton: downloadButton,
           ),
           if (lecture.resources.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -134,6 +138,7 @@ class _LectureInfo extends StatelessWidget {
   final VoidCallback? onSkipBackward;
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
+  final Widget? downloadButton;
 
   const _LectureInfo({
     required this.lecture,
@@ -150,6 +155,7 @@ class _LectureInfo extends StatelessWidget {
     this.onSkipBackward,
     this.onSeek,
     this.onSetSpeed,
+    this.downloadButton,
   });
 
   @override
@@ -187,6 +193,10 @@ class _LectureInfo extends StatelessWidget {
                 color: isFavorited ? theme.colorScheme.error : null,
               ),
             ),
+            if (downloadButton != null) ...[
+              const SizedBox(width: 12),
+              downloadButton!,
+            ],
           ],
         ),
         // Full player controls shown when this lecture is loaded

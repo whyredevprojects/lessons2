@@ -1,0 +1,286 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'downloaded_lecture.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$DownloadedLecture {
+
+ String get lectureId; String get title; String get filePath; DateTime get downloadedAt; String? get taskId; double? get progress;
+/// Create a copy of DownloadedLecture
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DownloadedLectureCopyWith<DownloadedLecture> get copyWith => _$DownloadedLectureCopyWithImpl<DownloadedLecture>(this as DownloadedLecture, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress);
+
+@override
+String toString() {
+  return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DownloadedLectureCopyWith<$Res>  {
+  factory $DownloadedLectureCopyWith(DownloadedLecture value, $Res Function(DownloadedLecture) _then) = _$DownloadedLectureCopyWithImpl;
+@useResult
+$Res call({
+ String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress
+});
+
+
+
+
+}
+/// @nodoc
+class _$DownloadedLectureCopyWithImpl<$Res>
+    implements $DownloadedLectureCopyWith<$Res> {
+  _$DownloadedLectureCopyWithImpl(this._self, this._then);
+
+  final DownloadedLecture _self;
+  final $Res Function(DownloadedLecture) _then;
+
+/// Create a copy of DownloadedLecture
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,}) {
+  return _then(_self.copyWith(
+lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,filePath: null == filePath ? _self.filePath : filePath // ignore: cast_nullable_to_non_nullable
+as String,downloadedAt: null == downloadedAt ? _self.downloadedAt : downloadedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,taskId: freezed == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String?,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DownloadedLecture].
+extension DownloadedLecturePatterns on DownloadedLecture {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DownloadedLecture value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DownloadedLecture() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DownloadedLecture value)  $default,){
+final _that = this;
+switch (_that) {
+case _DownloadedLecture():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DownloadedLecture value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DownloadedLecture() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DownloadedLecture() when $default != null:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress)  $default,) {final _that = this;
+switch (_that) {
+case _DownloadedLecture():
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress)?  $default,) {final _that = this;
+switch (_that) {
+case _DownloadedLecture() when $default != null:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _DownloadedLecture implements DownloadedLecture {
+  const _DownloadedLecture({required this.lectureId, required this.title, required this.filePath, required this.downloadedAt, this.taskId, this.progress});
+  
+
+@override final  String lectureId;
+@override final  String title;
+@override final  String filePath;
+@override final  DateTime downloadedAt;
+@override final  String? taskId;
+@override final  double? progress;
+
+/// Create a copy of DownloadedLecture
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DownloadedLectureCopyWith<_DownloadedLecture> get copyWith => __$DownloadedLectureCopyWithImpl<_DownloadedLecture>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress);
+
+@override
+String toString() {
+  return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DownloadedLectureCopyWith<$Res> implements $DownloadedLectureCopyWith<$Res> {
+  factory _$DownloadedLectureCopyWith(_DownloadedLecture value, $Res Function(_DownloadedLecture) _then) = __$DownloadedLectureCopyWithImpl;
+@override @useResult
+$Res call({
+ String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress
+});
+
+
+
+
+}
+/// @nodoc
+class __$DownloadedLectureCopyWithImpl<$Res>
+    implements _$DownloadedLectureCopyWith<$Res> {
+  __$DownloadedLectureCopyWithImpl(this._self, this._then);
+
+  final _DownloadedLecture _self;
+  final $Res Function(_DownloadedLecture) _then;
+
+/// Create a copy of DownloadedLecture
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,}) {
+  return _then(_DownloadedLecture(
+lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,filePath: null == filePath ? _self.filePath : filePath // ignore: cast_nullable_to_non_nullable
+as String,downloadedAt: null == downloadedAt ? _self.downloadedAt : downloadedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,taskId: freezed == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String?,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
+}
+
+
+}
+
+// dart format on

@@ -5,6 +5,7 @@ environment:
 workspace:
   - packages/data_models
   - packages/app_services
+  - packages/offline
   - packages/ui
   - packages/data_mock
   - packages/app_shell

@@ -68,17 +68,17 @@ Widget previewFavoritesEmpty() =>
 @Preview(name: 'FavoritesScreen - with items')
 Widget previewFavoritesWithItems() => FavoritesScreen(
   favorites: [
-    FavoriteItem(
+    FavoriteItem.of(
       target: const UserTarget.lecture('lec1'),
       title: 'In the Beginning',
       savedAt: DateTime(2024, 1, 1),
     ),
-    FavoriteItem(
+    FavoriteItem.of(
       target: const UserTarget.series('series1'),
       title: 'The Ten Commandments',
       savedAt: DateTime(2024, 1, 2),
     ),
-    FavoriteItem(
+    FavoriteItem.of(
       target: const UserTarget.lecture('lec7'),
       title: 'The Meaning of Shabbat',
       savedAt: DateTime(2024, 1, 3),

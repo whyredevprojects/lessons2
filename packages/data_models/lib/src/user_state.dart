@@ -7,17 +7,39 @@ part 'user_state.freezed.dart';
 @freezed
 abstract class FavoriteItem with _$FavoriteItem {
   const factory FavoriteItem({
-    required UserTarget target,
+    required String targetKey,
     required String title,
     required DateTime savedAt,
   }) = _FavoriteItem;
+
+  const FavoriteItem._();
+
+  factory FavoriteItem.of({
+    required UserTarget target,
+    required String title,
+    required DateTime savedAt,
+  }) =>
+      FavoriteItem(targetKey: target.key, title: title, savedAt: savedAt);
+
+  UserTarget get target => UserTarget.parseKey(targetKey);
 }
 
 @freezed
 abstract class RecentItem with _$RecentItem {
   const factory RecentItem({
-    required UserTarget target,
+    required String targetKey,
     required String title,
     required DateTime playedAt,
   }) = _RecentItem;
+
+  const RecentItem._();
+
+  factory RecentItem.of({
+    required UserTarget target,
+    required String title,
+    required DateTime playedAt,
+  }) =>
+      RecentItem(targetKey: target.key, title: title, playedAt: playedAt);
+
+  UserTarget get target => UserTarget.parseKey(targetKey);
 }

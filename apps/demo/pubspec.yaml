@@ -2,7 +2,7 @@ name: demo
 publish_to: none
 environment:
   sdk: ^3.8.0
-  flutter: ^3.8.0
+  flutter: ^3.38.4
 resolution: workspace
 dependencies:
   data_models:
@@ -13,6 +13,8 @@ dependencies:
     path: ../../packages/data_mock
   app_shell:
     path: ../../packages/app_shell
+  offline:
+    path: ../../packages/offline
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.3.1

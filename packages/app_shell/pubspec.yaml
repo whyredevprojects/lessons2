@@ -2,7 +2,7 @@ name: app_shell
 publish_to: none
 environment:
   sdk: ^3.7.0
-  flutter: ^3.8.0
+  flutter: ^3.38.4
 resolution: workspace
 dependencies:
   data_models:
@@ -11,6 +11,9 @@ dependencies:
     path: ../app_services
   ui:
     path: ../ui
+  offline:
+    path: ../offline
+  background_downloader: ^9.0.0
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.3.1

@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../pages/download_settings_page.dart';
 import '../pages/favorites_page.dart';
 import '../pages/home_page.dart';
 import '../pages/lecture_page.dart';
@@ -26,12 +28,20 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state) => const RecentsPage(),
       ),
       GoRoute(
-        path: '/lecture/:lectureId',
-        builder: (context, state) {
-          final lectureId = state.pathParameters['lectureId']!;
-          return LecturePage(lectureId: lectureId, breadcrumbTagIds: const []);
-        },
+        path: '/settings/downloads',
+        builder: (context, state) => const DownloadSettingsPage(),
       ),
+      if (!kIsWeb)
+        GoRoute(
+          path: '/lecture/:lectureId',
+          builder: (context, state) {
+            final lectureId = state.pathParameters['lectureId']!;
+            return LecturePage(
+              lectureId: lectureId,
+              breadcrumbTagIds: const [],
+            );
+          },
+        ),
       GoRoute(
         path: '/series/:seriesId',
         builder: (context, state) {

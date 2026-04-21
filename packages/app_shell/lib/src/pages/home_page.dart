@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +23,14 @@ class HomePage extends ConsumerWidget {
       onNavIndexChanged: (i) {
         if (i == 1) context.go('/favorites');
       },
+      appBarActions: [
+        if (!kIsWeb)
+          IconButton(
+            icon: const Icon(Icons.download_outlined),
+            tooltip: 'Downloads',
+            onPressed: () => context.push('/settings/downloads'),
+          ),
+      ],
       bottomBar:
           playbackState.currentLecture != null
               ? MiniPlayer(
@@ -35,12 +44,14 @@ class HomePage extends ConsumerWidget {
                   final notifier = ref.read(playbackProvider.notifier);
                   playbackState.isPlaying ? notifier.pause() : notifier.play();
                 },
-                onTap: () => context.go(
-                  '/lecture/${playbackState.currentLecture!.id}',
-                ),
+                onTap:
+                    () => context.go(
+                      '/lecture/${playbackState.currentLecture!.id}',
+                    ),
                 onStop: ref.read(playbackProvider.notifier).stop,
                 onSkipForward: ref.read(playbackProvider.notifier).skipForward,
-                onSkipBackward: ref.read(playbackProvider.notifier).skipBackward,
+                onSkipBackward:
+                    ref.read(playbackProvider.notifier).skipBackward,
                 onSeek: ref.read(playbackProvider.notifier).seek,
                 onSetSpeed: ref.read(playbackProvider.notifier).setSpeed,
               )

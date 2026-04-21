@@ -67,17 +67,17 @@ Widget previewRecentsEmpty() =>
 @Preview(name: 'RecentsScreen - with items')
 Widget previewRecentsWithItems() => RecentsScreen(
   recents: [
-    RecentItem(
+    RecentItem.of(
       target: const UserTarget.lecture('lec1'),
       title: 'In the Beginning',
       playedAt: DateTime(2024, 3, 10),
     ),
-    RecentItem(
+    RecentItem.of(
       target: const UserTarget.lecture('lec3'),
       title: "Abraham's Journey",
       playedAt: DateTime(2024, 3, 9),
     ),
-    RecentItem(
+    RecentItem.of(
       target: const UserTarget.lecture('lec9'),
       title: 'The Seder Night',
       playedAt: DateTime(2024, 3, 8),

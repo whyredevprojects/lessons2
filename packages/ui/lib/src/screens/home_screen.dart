@@ -253,12 +253,12 @@ Widget previewHomeScreenNoRecents() => HomeScreen(
 Widget previewHomeScreenWithRecents() => HomeScreen(
   homeData: _previewHomeData,
   recentItems: [
-    RecentItem(
+    RecentItem.of(
       target: const UserTarget.lecture('lec1'),
       title: 'In the Beginning',
       playedAt: DateTime(2024, 3, 10),
     ),
-    RecentItem(
+    RecentItem.of(
       target: const UserTarget.lecture('lec9'),
       title: 'The Seder Night',
       playedAt: DateTime(2024, 3, 9),
