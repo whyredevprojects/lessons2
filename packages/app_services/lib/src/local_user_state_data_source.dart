@@ -51,7 +51,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
   Future<void> addFavorite(UserTarget target, String displayTitle) async {
     await _favoritesBox.put(
       target.key,
-      FavoriteItem(
+      FavoriteItem.of(
         target: target,
         title: displayTitle,
         savedAt: DateTime.now(),
@@ -92,7 +92,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _recentsBox.delete(target.key);
     await _recentsBox.put(
       target.key,
-      RecentItem(
+      RecentItem.of(
         target: target,
         title: displayTitle,
         playedAt: DateTime.now(),
