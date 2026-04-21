@@ -55,6 +55,9 @@ User state types (stored in Hive by `app_services`):
   via its `key`; the `target` getter decodes it back.
 - `RecentItem` — same shape as `FavoriteItem` with `playedAt` instead of
   `savedAt`.
+- `PlaybackPositionItem` — `{ lectureId, position, duration?, updatedAt }`.
+  Per-lecture resume position, keyed by plain `lectureId` (not `UserTarget.key`)
+  since only lectures have playback positions.
 
 Interface:
 
@@ -70,8 +73,9 @@ most also have a `*.g.dart` (for JSON). When you add a field or a new model,
 re-run `melos run build_runner` from the repo root.
 
 `user_state.dart` intentionally only has a `.freezed.dart` (no `.g.dart`)
-because `FavoriteItem` / `RecentItem` are persisted directly as Hive objects —
-JSON serialisation lives one layer up in `app_services`.
+because `FavoriteItem` / `RecentItem` / `PlaybackPositionItem` are persisted
+directly as Hive objects — JSON serialisation lives one layer up in
+`app_services`.
 
 ## Adding a new model
 

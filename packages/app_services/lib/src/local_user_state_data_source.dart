@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import '../hive/hive_registrar.g.dart';
@@ -7,10 +8,12 @@ import 'user_state_data_source.dart';
 class LocalUserStateDataSource implements UserStateDataSource {
   static const _favoritesBoxName = 'favorites';
   static const _recentsBoxName = 'recents';
+  static const _positionsBoxName = 'playback_positions';
   static const _recentsCapacity = 30;
 
   late final Box<FavoriteItem> _favoritesBox;
   late final Box<RecentItem> _recentsBox;
+  late final Box<PlaybackPositionItem> _positionsBox;
 
   LocalUserStateDataSource._();
 
@@ -24,6 +27,21 @@ class LocalUserStateDataSource implements UserStateDataSource {
     instance._favoritesBox =
         await Hive.openBox<FavoriteItem>(_favoritesBoxName);
     instance._recentsBox = await Hive.openBox<RecentItem>(_recentsBoxName);
+    instance._positionsBox =
+        await Hive.openBox<PlaybackPositionItem>(_positionsBoxName);
+    return instance;
+  }
+
+  @visibleForTesting
+  static LocalUserStateDataSource fromBoxes({
+    required Box<FavoriteItem> favoritesBox,
+    required Box<RecentItem> recentsBox,
+    required Box<PlaybackPositionItem> positionsBox,
+  }) {
+    final instance = LocalUserStateDataSource._();
+    instance._favoritesBox = favoritesBox;
+    instance._recentsBox = recentsBox;
+    instance._positionsBox = positionsBox;
     return instance;
   }
 
@@ -106,5 +124,44 @@ class LocalUserStateDataSource implements UserStateDataSource {
   List<RecentItem> _getAllRecents() {
     return _recentsBox.values.toList()
       ..sort((a, b) => b.playedAt.compareTo(a.playedAt));
+  }
+
+  // --- Playback positions ---
+
+  @override
+  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async {
+    return _positionsBox.get(lectureId);
+  }
+
+  @override
+  Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId) async* {
+    yield _positionsBox.get(lectureId);
+    yield* _positionsBox
+        .watch(key: lectureId)
+        .map((event) => event.deleted
+            ? null
+            : event.value as PlaybackPositionItem?);
+  }
+
+  @override
+  Future<void> savePlaybackPosition(
+    String lectureId,
+    Duration position, {
+    Duration? duration,
+  }) async {
+    await _positionsBox.put(
+      lectureId,
+      PlaybackPositionItem(
+        lectureId: lectureId,
+        position: position,
+        duration: duration,
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> clearPlaybackPosition(String lectureId) async {
+    await _positionsBox.delete(lectureId);
   }
 }

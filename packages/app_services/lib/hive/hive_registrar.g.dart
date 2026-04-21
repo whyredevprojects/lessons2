@@ -9,6 +9,7 @@ extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
     registerAdapter(FavoriteItemAdapter());
     registerAdapter(RecentItemAdapter());
+    registerAdapter(PlaybackPositionItemAdapter());
   }
 }
 
@@ -16,5 +17,6 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
     registerAdapter(FavoriteItemAdapter());
     registerAdapter(RecentItemAdapter());
+    registerAdapter(PlaybackPositionItemAdapter());
   }
 }

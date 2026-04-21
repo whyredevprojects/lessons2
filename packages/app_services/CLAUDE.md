@@ -4,8 +4,8 @@ Cross-cutting services that sit between `data_models` and `app_shell`:
 
 1. A caching decorator (`CachingContentDataSource`) for any
    `ContentDataSource`.
-2. A Hive-backed local implementation of `UserStateDataSource` for favorites
-   and recents.
+2. A Hive-backed local implementation of `UserStateDataSource` for favorites,
+   recents, and per-lecture playback positions.
 
 Nothing UI-facing lives here. Providers that wrap these services live in
 `app_shell`.
@@ -46,19 +46,29 @@ The constructor accepts an optional `clock` parameter for deterministic tests.
 ## User-state layer
 
 ### `UserStateDataSource` (interface)
-Favorites + recents. Watchers use Hive's `box.watch()` stream mapped to
-`toList()` with `.distinct()` to avoid redundant emissions.
+Favorites + recents + playback positions. Watchers use Hive's `box.watch()`
+stream mapped to `toList()` with `.distinct()` to avoid redundant emissions.
+Per-lecture position watchers use `box.watch(key: lectureId)` so consumers
+only receive events for a single lecture.
 
 ### `LocalUserStateDataSource`
 - Private constructor; always instantiate via `LocalUserStateDataSource.init()`
   (async). That method calls `Hive.initFlutter()`, registers the generated
-  adapters, and opens the `'favorites'` and `'recents'` boxes.
+  adapters, and opens the `'favorites'`, `'recents'`, and
+  `'playback_positions'` boxes.
+- A `@visibleForTesting` factory `LocalUserStateDataSource.fromBoxes(...)`
+  lets tests inject pre-opened boxes without going through
+  `Hive.initFlutter()`.
 - Favorites are keyed by `UserTarget.key` (`"lecture:lec1"`, …). Order is
   newest first (`savedAt` descending).
 - Recents cap at 30 entries (`_recentsCapacity`). `recordRecent` deletes the
   existing entry for the target before re-inserting it so the most recent is
   always at the tail. When the box exceeds 30, the oldest entry (`deleteAt(0)`)
   is dropped.
+- Playback positions are keyed by plain `lectureId` (no `UserTarget` prefix).
+  `savePlaybackPosition` overwrites any existing entry; `clearPlaybackPosition`
+  removes it. `PlaybackNotifier` (in `app_shell`) clears the entry when a
+  lecture reaches `ProcessingState.completed`.
 - There is a `TODO(migration)` note: users upgrading from an older
   `Box<String>` JSON format will lose data. Handle before production release.
 
@@ -70,6 +80,7 @@ Favorites + recents. Watchers use Hive's `box.watch()` stream mapped to
 @GenerateAdapters([
   AdapterSpec<FavoriteItem>(),
   AdapterSpec<RecentItem>(),
+  AdapterSpec<PlaybackPositionItem>(),
 ], firstTypeId: 0)
 ```
 

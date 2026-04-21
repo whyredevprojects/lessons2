@@ -537,4 +537,270 @@ as DateTime,
 
 }
 
+/// @nodoc
+mixin _$PlaybackPositionItem {
+
+ String get lectureId; Duration get position; Duration? get duration; DateTime get updatedAt;
+/// Create a copy of PlaybackPositionItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlaybackPositionItemCopyWith<PlaybackPositionItem> get copyWith => _$PlaybackPositionItemCopyWithImpl<PlaybackPositionItem>(this as PlaybackPositionItem, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackPositionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,lectureId,position,duration,updatedAt);
+
+@override
+String toString() {
+  return 'PlaybackPositionItem(lectureId: $lectureId, position: $position, duration: $duration, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PlaybackPositionItemCopyWith<$Res>  {
+  factory $PlaybackPositionItemCopyWith(PlaybackPositionItem value, $Res Function(PlaybackPositionItem) _then) = _$PlaybackPositionItemCopyWithImpl;
+@useResult
+$Res call({
+ String lectureId, Duration position, Duration? duration, DateTime updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$PlaybackPositionItemCopyWithImpl<$Res>
+    implements $PlaybackPositionItemCopyWith<$Res> {
+  _$PlaybackPositionItemCopyWithImpl(this._self, this._then);
+
+  final PlaybackPositionItem _self;
+  final $Res Function(PlaybackPositionItem) _then;
+
+/// Create a copy of PlaybackPositionItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? position = null,Object? duration = freezed,Object? updatedAt = null,}) {
+  return _then(_self.copyWith(
+lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
+as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as Duration,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as Duration?,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [PlaybackPositionItem].
+extension PlaybackPositionItemPatterns on PlaybackPositionItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlaybackPositionItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PlaybackPositionItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlaybackPositionItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _PlaybackPositionItem():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlaybackPositionItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PlaybackPositionItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  Duration position,  Duration? duration,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PlaybackPositionItem() when $default != null:
+return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  Duration position,  Duration? duration,  DateTime updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _PlaybackPositionItem():
+return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  Duration position,  Duration? duration,  DateTime updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _PlaybackPositionItem() when $default != null:
+return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PlaybackPositionItem extends PlaybackPositionItem {
+  const _PlaybackPositionItem({required this.lectureId, required this.position, this.duration, required this.updatedAt}): super._();
+
+
+@override final  String lectureId;
+@override final  Duration position;
+@override final  Duration? duration;
+@override final  DateTime updatedAt;
+
+/// Create a copy of PlaybackPositionItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlaybackPositionItemCopyWith<_PlaybackPositionItem> get copyWith => __$PlaybackPositionItemCopyWithImpl<_PlaybackPositionItem>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackPositionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,lectureId,position,duration,updatedAt);
+
+@override
+String toString() {
+  return 'PlaybackPositionItem(lectureId: $lectureId, position: $position, duration: $duration, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PlaybackPositionItemCopyWith<$Res> implements $PlaybackPositionItemCopyWith<$Res> {
+  factory _$PlaybackPositionItemCopyWith(_PlaybackPositionItem value, $Res Function(_PlaybackPositionItem) _then) = __$PlaybackPositionItemCopyWithImpl;
+@override @useResult
+$Res call({
+ String lectureId, Duration position, Duration? duration, DateTime updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$PlaybackPositionItemCopyWithImpl<$Res>
+    implements _$PlaybackPositionItemCopyWith<$Res> {
+  __$PlaybackPositionItemCopyWithImpl(this._self, this._then);
+
+  final _PlaybackPositionItem _self;
+  final $Res Function(_PlaybackPositionItem) _then;
+
+/// Create a copy of PlaybackPositionItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? position = null,Object? duration = freezed,Object? updatedAt = null,}) {
+  return _then(_PlaybackPositionItem(
+lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
+as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as Duration,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as Duration?,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
+}
+
+
+}
+
 // dart format on

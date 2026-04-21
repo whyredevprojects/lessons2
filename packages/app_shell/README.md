@@ -18,6 +18,12 @@ to `MaterialApp.router`.
 - `PlaybackState` + `PlaybackNotifier` — audio playback orchestrated with
   `just_audio` and `just_audio_background`. Prefers a locally downloaded
   file when one exists (via `offline`'s `DownloadService.localPath`).
+  Persists per-lecture resume position to Hive (throttled every 5 s while
+  playing, and on pause / stop / dispose). On reload, seeks to the saved
+  position without auto-playing — the user must tap play to resume.
+- `playbackPositionProvider(lectureId)` — stream of the saved
+  `PlaybackPositionItem?` for a lecture, for UI surfaces that want to show
+  a resume offset.
 - Page widgets that drive the screens in `ui`.
 
 ## Usage

@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'infrastructure_providers.dart';
 import 'offline_providers.dart';
 import 'playback_state.dart';
 import 'recents_providers.dart';
@@ -28,11 +29,18 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   AudioPlayer get _player => ref.read(audioPlayerProvider);
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
+  static const _positionSaveInterval = Duration(seconds: 5);
+  static const _endOfLectureSlack = Duration(seconds: 2);
+  DateTime? _lastSavedAt;
+
   @override
   PlaybackState build() {
     _setupListeners();
     _setupAudioSession();
-    ref.onDispose(_disposeSubscriptions);
+    ref.onDispose(() {
+      _saveCurrentPosition();
+      _disposeSubscriptions();
+    });
     return const PlaybackState();
   }
 
@@ -40,11 +48,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _subscriptions.add(
       _player.playingStream.listen((playing) {
         state = state.copyWith(isPlaying: playing);
+        if (!playing) {
+          _saveCurrentPosition();
+        }
       }),
     );
     _subscriptions.add(
       _player.positionStream.listen((pos) {
         state = state.copyWith(position: pos);
+        _maybeSavePosition(pos);
       }),
     );
     _subscriptions.add(
@@ -61,12 +73,46 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           state = state.copyWith(isLoading: false);
         }
         if (procState == ProcessingState.completed) {
+          final finishedLecture = state.currentLecture;
           state = state.copyWith(isPlaying: false);
           _player.seek(Duration.zero);
           _player.pause();
+          if (finishedLecture != null) {
+            ref
+                .read(userStateDataSourceProvider)
+                .clearPlaybackPosition(finishedLecture.id);
+          }
         }
       }),
     );
+  }
+
+  void _maybeSavePosition(Duration pos) {
+    final lecture = state.currentLecture;
+    if (lecture == null) return;
+    if (pos <= Duration.zero) return;
+    final now = DateTime.now();
+    final last = _lastSavedAt;
+    if (last != null && now.difference(last) < _positionSaveInterval) return;
+    _lastSavedAt = now;
+    ref.read(userStateDataSourceProvider).savePlaybackPosition(
+          lecture.id,
+          pos,
+          duration: state.duration,
+        );
+  }
+
+  void _saveCurrentPosition() {
+    final lecture = state.currentLecture;
+    if (lecture == null) return;
+    final pos = state.position;
+    if (pos <= Duration.zero) return;
+    _lastSavedAt = DateTime.now();
+    ref.read(userStateDataSourceProvider).savePlaybackPosition(
+          lecture.id,
+          pos,
+          duration: state.duration,
+        );
   }
 
   Future<void> _setupAudioSession() async {
@@ -105,6 +151,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       currentMedia: media,
       isLoading: true,
     );
+    _lastSavedAt = null;
 
     try {
       final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
@@ -119,7 +166,24 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         ),
       );
       await _player.setAudioSource(source);
-      await _player.play();
+
+      final saved = await ref
+          .read(userStateDataSourceProvider)
+          .getPlaybackPosition(lecture.id);
+      final effectiveDuration = saved?.duration ?? _player.duration;
+      final tooCloseToEnd = saved != null &&
+          effectiveDuration != null &&
+          (effectiveDuration - saved.position) < _endOfLectureSlack;
+      final shouldResume = saved != null &&
+          saved.position > Duration.zero &&
+          !tooCloseToEnd;
+
+      if (shouldResume) {
+        await _player.seek(saved.position);
+        // Leave paused — user must tap play to resume from the saved offset.
+      } else {
+        await _player.play();
+      }
 
       // Record in recents
       ref
@@ -134,7 +198,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> pause() async => _player.pause();
 
   Future<void> stop() async {
+    _saveCurrentPosition();
     await _player.stop();
+    _lastSavedAt = null;
     state = const PlaybackState();
   }
 
