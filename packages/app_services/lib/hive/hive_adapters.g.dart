@@ -85,3 +85,46 @@ class RecentItemAdapter extends TypeAdapter<RecentItem> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+class PlaybackPositionItemAdapter extends TypeAdapter<PlaybackPositionItem> {
+  @override
+  final typeId = 2;
+
+  @override
+  PlaybackPositionItem read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return PlaybackPositionItem(
+      lectureId: fields[0] as String,
+      position: fields[1] as Duration,
+      duration: fields[2] as Duration?,
+      updatedAt: fields[3] as DateTime,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, PlaybackPositionItem obj) {
+    writer
+      ..writeByte(4)
+      ..writeByte(0)
+      ..write(obj.lectureId)
+      ..writeByte(1)
+      ..write(obj.position)
+      ..writeByte(2)
+      ..write(obj.duration)
+      ..writeByte(3)
+      ..write(obj.updatedAt);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlaybackPositionItemAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

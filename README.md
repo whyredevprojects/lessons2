@@ -13,7 +13,7 @@ lessons2/
 └── packages/
     ├── data_models/           Freezed models and the ContentDataSource interface
     ├── data_mock/             In-memory mock ContentDataSource for development
-    ├── app_services/          Caching decorator + Hive-backed user state (favorites, recents)
+    ├── app_services/          Caching decorator + Hive-backed user state (favorites, recents, resume positions)
     ├── offline/               On-device lecture download management
     ├── ui/                    Pure Flutter widgets and screens (no Riverpod, no routing)
     └── app_shell/             Riverpod providers, GoRouter, and pages that wire everything together
@@ -29,7 +29,7 @@ Each package has its own `README.md` with more detail.
 - **`data_mock`** provides a deterministic in-memory implementation of
   `ContentDataSource` so the demo app can run without a backend.
 - **`app_services`** layers caching on top of any `ContentDataSource` and
-  persists favorites / recents in Hive.
+  persists favorites, recents, and per-lecture resume positions in Hive.
 - **`offline`** downloads lecture audio to the device so it can be played back
   without a network connection.
 - **`ui`** contains pure, dumb widgets and screens — they take data and

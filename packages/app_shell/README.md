@@ -20,10 +20,16 @@ to `MaterialApp.router`.
   file when one exists (via `offline`'s `DownloadService.localPath`).
   State includes an `isLoading` flag (true while the source is being fetched
   or buffered) and a nullable `error` message set when playback fails.
+  Persists per-lecture resume position to Hive (throttled every 5 s while
+  playing, and on pause / stop / dispose). On reload, seeks to the saved
+  position without auto-playing — the user must tap play to resume.
 - `PlaybackErrorListener` — drop-in `ConsumerWidget` that listens to the
   playback provider and shows a `SnackBar` whenever a new `error` appears.
   Wrap it around the router (via `MaterialApp.router`'s `builder`) so
   failures are surfaced from any page.
+- `playbackPositionProvider(lectureId)` — stream of the saved
+  `PlaybackPositionItem?` for a lecture, for UI surfaces that want to show
+  a resume offset.
 - Page widgets that drive the screens in `ui`.
 
 ## Usage

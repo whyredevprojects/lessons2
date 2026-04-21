@@ -8,7 +8,9 @@ piece of app behaviour that needs state lives here.
 
 Exports:
 
-- Provider files under `src/providers/`
+- Provider files under `src/providers/` (content, favorites, home,
+  infrastructure, navigation, offline, playback, playback_position,
+  playback_state, recents)
 - `PlaybackState`
 - `appRouterProvider` from `src/router/app_router.dart`
 - `PlaybackErrorListener` from `src/widgets/playback_error_listener.dart`
@@ -47,6 +49,12 @@ and `isFavorited(target)` stream.
 `RecentsNotifier` — stream over `watchRecents()` and a `record(target, title)`
 mutation.
 
+### `playback_position_providers.dart`
+`playbackPosition(lectureId)` — thin stream provider over
+`UserStateDataSource.watchPlaybackPosition(lectureId)`. Emits the saved
+`PlaybackPositionItem?` for a single lecture. UI surfaces that want to show
+a saved resume offset can watch this without blocking on `PlaybackNotifier`.
+
 ### `offline_providers.dart`
 - `downloadRepositoryProvider`, `downloadSettingsRepositoryProvider` (keepAlive)
 - `downloadServiceProvider` (keepAlive) — constructs the platform-appropriate
@@ -72,10 +80,20 @@ mutation.
      URL — downloaded lectures play offline.
   2. Wraps the source in `AudioSource.uri(..., tag: MediaItem(...))` so
      `just_audio_background` can drive the lock-screen controls.
-  3. Records a `RecentItem` via `RecentsNotifier.record`.
-  4. Sets `isLoading: true` / clears `error` at entry; populates `error`
+  3. Looks up any saved `PlaybackPositionItem` via
+     `UserStateDataSource.getPlaybackPosition(lecture.id)`. If one exists
+     and is not within 2 s of the end, the player seeks to it and stays
+     paused — the user must tap play to resume. Otherwise playback starts
+     automatically from zero.
+  4. Records a `RecentItem` via `RecentsNotifier.record`.
+  5. Sets `isLoading: true` / clears `error` at entry; populates `error`
      from the `catch` block. A subscription on `playbackEventStream`'s
      `onError` handler additionally captures runtime playback failures.
+- `PlaybackNotifier` persists position to Hive throttled at 5 s intervals
+  while playing, and immediately on pause, stop, and provider dispose. On
+  `ProcessingState.completed` it calls
+  `UserStateDataSource.clearPlaybackPosition(lecture.id)` so a finished
+  lecture does not resume at its tail on next load.
 
 ### `src/widgets/playback_error_listener.dart`
 `PlaybackErrorListener` — `ConsumerWidget` that uses `ref.listen` on

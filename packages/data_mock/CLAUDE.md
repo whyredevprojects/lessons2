@@ -8,8 +8,9 @@ tests / development when a real backend isn't available.
 - Provide a deterministic, in-memory set of navigation tags, meta tags,
   lectures, and one series.
 - Implement every method of `ContentDataSource`:
-  - `getHomeData()` — three top-level tiles (Torah / Philosophy / Holidays)
-    plus a hero image URL.
+  - `getHomeData()` — five top-level tiles: Torah, Philosophy, and Holidays
+    (with images) plus Genesis and Shabbat (text-only, no imageUrl), plus a
+    hero image URL.
   - `getChildren(tagId)` — resolves `parentRefs` across nav-tags, lectures,
     and series, ordered by `displayOrder`.
   - `resolveTags(tagIds)` — returns `NavigationCrumb`s for each requested tag
