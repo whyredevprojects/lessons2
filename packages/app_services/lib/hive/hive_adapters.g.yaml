@@ -5,21 +5,21 @@ nextTypeId: 2
 types:
   FavoriteItem:
     typeId: 0
-    nextIndex: 3
+    nextIndex: 6
     fields:
       target:
-        index: 0
+        index: 3
       title:
-        index: 1
+        index: 4
       savedAt:
-        index: 2
+        index: 5
   RecentItem:
     typeId: 1
-    nextIndex: 3
+    nextIndex: 6
     fields:
       target:
-        index: 0
+        index: 3
       title:
-        index: 1
+        index: 4
       playedAt:
-        index: 2
+        index: 5

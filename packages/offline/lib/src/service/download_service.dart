@@ -1,130 +1,13 @@
-import 'dart:io';
-import 'package:background_downloader/background_downloader.dart';
 import 'package:data_models/data_models.dart';
-import '../models/downloaded_lecture.dart';
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
 
-class DownloadService {
-  DownloadService({
-    required this.downloadRepository,
-    required this.settingsRepository,
-  });
-
-  final DownloadRepository downloadRepository;
-  final DownloadSettingsRepository settingsRepository;
-
-  Future<void> init() async {
-    FileDownloader().updates.listen(_handleUpdate);
-
-    final inProgress = downloadRepository
-        .getAll()
-        .where((d) => d.taskId != null)
-        .toList();
-    for (final d in inProgress) {
-      final record = await FileDownloader().database.recordForId(d.taskId!);
-      if (record == null) await downloadRepository.delete(d.lectureId);
-    }
-  }
-
-  Future<void> download(Lecture lecture) async {
-    if (downloadRepository.get(lecture.id) != null) return;
-
-    final media = lecture.representations.firstWhere(
-      (m) => m.type == 'audio',
-      orElse: () => lecture.representations.first,
-    );
-
-    final locationUri = settingsRepository.getLocationUri();
-    final filename = '${lecture.id}.mp3';
-
-    late final DownloadTask task;
-    if (locationUri != null && (Platform.isAndroid || Platform.isIOS)) {
-      task = UriDownloadTask(
-        url: media.url,
-        filename: filename,
-        directoryUri: Uri.parse(locationUri),
-        updates: Updates.statusAndProgress,
-      );
-    } else {
-      task = DownloadTask(
-        url: media.url,
-        filename: filename,
-        baseDirectory: BaseDirectory.applicationDocuments,
-        directory: 'lectures',
-        updates: Updates.statusAndProgress,
-      );
-    }
-
-    await downloadRepository.save(DownloadedLecture(
-      lectureId: lecture.id,
-      title: lecture.title,
-      filePath: '',
-      downloadedAt: DateTime.now(),
-      taskId: task.taskId,
-      progress: 0.0,
-    ));
-
-    await FileDownloader().enqueue(task);
-  }
-
-  Future<void> cancel(String lectureId) async {
-    final record = downloadRepository.get(lectureId);
-    if (record?.taskId != null) {
-      await FileDownloader().cancelTaskWithId(record!.taskId!);
-    }
-    await downloadRepository.delete(lectureId);
-  }
-
-  Future<void> delete(String lectureId) async {
-    final record = downloadRepository.get(lectureId);
-    if (record != null && record.taskId == null && record.filePath.isNotEmpty) {
-      try {
-        final file = File(record.filePath);
-        if (await file.exists()) await file.delete();
-      } catch (_) {}
-    }
-    await downloadRepository.delete(lectureId);
-  }
-
-  String? localPath(String lectureId) {
-    final record = downloadRepository.get(lectureId);
-    if (record == null || record.taskId != null || record.filePath.isEmpty) {
-      return null;
-    }
-    return record.filePath;
-  }
-
-  Future<void> _handleUpdate(TaskUpdate update) async {
-    DownloadedLecture? existing() {
-      for (final d in downloadRepository.getAll()) {
-        if (d.taskId == update.task.taskId) return d;
-      }
-      return null;
-    }
-
-    if (update is TaskProgressUpdate) {
-      final e = existing();
-      if (e == null) return;
-      await downloadRepository.save(e.copyWith(progress: update.progress));
-    } else if (update is TaskStatusUpdate) {
-      final e = existing();
-      if (e == null) return;
-      switch (update.status) {
-        case TaskStatus.complete:
-          final path = await update.task.filePath();
-          await downloadRepository.save(e.copyWith(
-            filePath: path,
-            taskId: null,
-            progress: null,
-          ));
-        case TaskStatus.failed:
-        case TaskStatus.canceled:
-        case TaskStatus.notFound:
-          await downloadRepository.delete(e.lectureId);
-        default:
-          break;
-      }
-    }
-  }
+abstract class DownloadService {
+  DownloadRepository get downloadRepository;
+  DownloadSettingsRepository get settingsRepository;
+  Future<void> init();
+  Future<void> download(Lecture lecture);
+  Future<void> cancel(String lectureId);
+  Future<void> delete(String lectureId);
+  String? localPath(String lectureId);
 }

@@ -12,7 +12,7 @@ DownloadSettingsRepository downloadSettingsRepository(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 DownloadService downloadService(Ref ref) {
-  final service = DownloadService(
+  final service = createDownloadService(
     downloadRepository: ref.watch(downloadRepositoryProvider),
     settingsRepository: ref.watch(downloadSettingsRepositoryProvider),
   );

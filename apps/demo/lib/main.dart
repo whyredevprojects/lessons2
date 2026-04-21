@@ -1,7 +1,6 @@
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:data_mock/data_mock.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -24,13 +23,6 @@ Future<void> main() async {
       overrides: [
         contentDataSourceProvider.overrideWithValue(MockContentDataSource()),
         userStateDataSourceProvider.overrideWithValue(userState),
-        if (kIsWeb)
-          downloadServiceProvider.overrideWith(
-            (ref) => StubDownloadService(
-              downloadRepository: ref.watch(downloadRepositoryProvider),
-              settingsRepository: ref.watch(downloadSettingsRepositoryProvider),
-            ),
-          ),
       ],
       child: const DemoApp(),
     ),
@@ -47,6 +39,7 @@ class DemoApp extends ConsumerWidget {
       title: 'Lecture App Demo',
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
       routerConfig: router,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

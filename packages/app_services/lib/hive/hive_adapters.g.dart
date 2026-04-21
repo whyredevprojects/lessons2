@@ -17,9 +17,9 @@ class FavoriteItemAdapter extends TypeAdapter<FavoriteItem> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return FavoriteItem(
-      target: fields[0] as UserTarget,
-      title: fields[1] as String,
-      savedAt: fields[2] as DateTime,
+      target: fields[3] as UserTarget,
+      title: fields[4] as String,
+      savedAt: fields[5] as DateTime,
     );
   }
 
@@ -27,11 +27,11 @@ class FavoriteItemAdapter extends TypeAdapter<FavoriteItem> {
   void write(BinaryWriter writer, FavoriteItem obj) {
     writer
       ..writeByte(3)
-      ..writeByte(0)
+      ..writeByte(3)
       ..write(obj.target)
-      ..writeByte(1)
+      ..writeByte(4)
       ..write(obj.title)
-      ..writeByte(2)
+      ..writeByte(5)
       ..write(obj.savedAt);
   }
 
@@ -57,9 +57,9 @@ class RecentItemAdapter extends TypeAdapter<RecentItem> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return RecentItem(
-      target: fields[0] as UserTarget,
-      title: fields[1] as String,
-      playedAt: fields[2] as DateTime,
+      target: fields[3] as UserTarget,
+      title: fields[4] as String,
+      playedAt: fields[5] as DateTime,
     );
   }
 
@@ -67,11 +67,11 @@ class RecentItemAdapter extends TypeAdapter<RecentItem> {
   void write(BinaryWriter writer, RecentItem obj) {
     writer
       ..writeByte(3)
-      ..writeByte(0)
+      ..writeByte(3)
       ..write(obj.target)
-      ..writeByte(1)
+      ..writeByte(4)
       ..write(obj.title)
-      ..writeByte(2)
+      ..writeByte(5)
       ..write(obj.playedAt);
   }
 

@@ -4,10 +4,18 @@ import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
 import 'download_service.dart';
 
-/// No-op DownloadService for platforms that don't support background_downloader
-/// (e.g. Flutter web, which can't use dart:isolate).
-class StubDownloadService implements DownloadService {
-  StubDownloadService({
+DownloadService createDownloadService({
+  required DownloadRepository downloadRepository,
+  required DownloadSettingsRepository settingsRepository,
+}) => WebDownloadService(
+  downloadRepository: downloadRepository,
+  settingsRepository: settingsRepository,
+);
+
+/// Web DownloadService that triggers a browser download via an anchor click.
+/// Used on Flutter web, which can't use background_downloader (dart:isolate).
+class WebDownloadService implements DownloadService {
+  WebDownloadService({
     required this.downloadRepository,
     required this.settingsRepository,
   });
