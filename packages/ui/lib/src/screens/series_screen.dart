@@ -6,7 +6,8 @@ import 'package:ui/src/utils/responsive_utils.dart';
 class SeriesScreen extends StatelessWidget {
   final Series series;
   final List<Lecture> lectures;
-  final bool isFavorited;
+  /// null while the favorite state is loading (shows disabled neutral icon).
+  final bool? isFavorited;
   final ValueChanged<Lecture> onLectureTapped;
   final VoidCallback onToggleFavorite;
 
@@ -14,7 +15,7 @@ class SeriesScreen extends StatelessWidget {
     super.key,
     required this.series,
     required this.lectures,
-    this.isFavorited = false,
+    this.isFavorited,
     required this.onLectureTapped,
     required this.onToggleFavorite,
   });
@@ -50,10 +51,10 @@ class SeriesScreen extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: onToggleFavorite,
+                onPressed: isFavorited == null ? null : onToggleFavorite,
                 icon: Icon(
-                  isFavorited ? Icons.favorite : Icons.favorite_outline,
-                  color: isFavorited ? theme.colorScheme.error : null,
+                  (isFavorited ?? false) ? Icons.favorite : Icons.favorite_outline,
+                  color: (isFavorited ?? false) ? theme.colorScheme.error : null,
                 ),
               ),
             ],

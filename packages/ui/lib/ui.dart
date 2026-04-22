@@ -11,4 +11,5 @@ export 'src/widgets/content_error_widget.dart';
 export 'src/widgets/content_loading_indicator.dart';
 export 'src/widgets/download_button.dart';
 export 'src/widgets/mini_player.dart';
+export 'src/test_keys.dart';
 export 'src/utils/responsive_utils.dart';

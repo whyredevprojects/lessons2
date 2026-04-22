@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+import '../test_keys.dart';
+
 class MiniPlayer extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -99,6 +101,7 @@ class MiniPlayer extends StatelessWidget {
                 ),
                 if (onSkipBackward != null)
                   IconButton(
+                    key: TestKeys.skipBackward,
                     icon: const Icon(Icons.replay_10),
                     iconSize: 22,
                     visualDensity: VisualDensity.compact,
@@ -116,11 +119,13 @@ class MiniPlayer extends StatelessWidget {
                   )
                 else
                   IconButton(
+                    key: TestKeys.playPause,
                     icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
                     onPressed: onPlayPause,
                   ),
                 if (onSkipForward != null)
                   IconButton(
+                    key: TestKeys.skipForward,
                     icon: const Icon(Icons.forward_10),
                     iconSize: 22,
                     visualDensity: VisualDensity.compact,

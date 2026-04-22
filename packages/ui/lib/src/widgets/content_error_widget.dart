@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+import '../test_keys.dart';
+
 class ContentErrorWidget extends StatelessWidget {
   final Object error;
   final VoidCallback? onRetry;
@@ -10,6 +12,7 @@ class ContentErrorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
+      key: TestKeys.contentError,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

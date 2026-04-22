@@ -65,17 +65,24 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
 - `PlaybackState` is a Freezed object with the current lecture, media, play
   status, position, duration, speed, a loading flag, and a nullable `error`
   string (set when `load()` or the underlying `playbackEventStream` fails).
-- `audioPlayerProvider` (keepAlive) creates the `just_audio` `AudioPlayer`.
-  Note the constructor args:
+- `audioPlayerPortProvider` (keepAlive) creates a `JustAudioPort` (implements
+  `AudioPlayerPort`). Note the `just_audio` `AudioPlayer` constructor args:
   - `handleInterruptions: false`
   - `androidApplyAudioAttributes: false`
   - `handleAudioSessionActivation: false`
   All three are `false` because interruption / audio-session handling is
-  done manually inside `PlaybackNotifier._setupAudioSession()` (so the app
-  can decide how to react to phone calls, route changes, etc.).
-- `PlaybackNotifier` subscribes to the player's streams, mirrors them into
-  `PlaybackState`, and owns the `load`, `play`, `pause`, `stop`, `seek`,
-  `skipForward`, `skipBackward`, and `setSpeed` methods. `load`:
+  done manually inside `PlaybackNotifier._setupSessionListeners()` via
+  `AudioSessionPort` (so the app can decide how to react to phone calls,
+  route changes, etc.).
+- `audioSessionPortProvider` (keepAlive) creates a `RealAudioSessionPort`
+  (implements `AudioSessionPort`) and calls `configure()` fire-and-forget.
+  Any `configure()` errors are logged to the console rather than swallowed.
+  Streams on the port (`interruptionStream`, `becomingNoisyStream`) are valid
+  immediately after construction.
+- `PlaybackNotifier` subscribes to the player's streams via `AudioPlayerPort`
+  and session events via `AudioSessionPort`, mirrors them into `PlaybackState`,
+  and owns the `load`, `play`, `pause`, `stop`, `seek`, `skipForward`,
+  `skipBackward`, and `setSpeed` methods. `load`:
   1. Prefers `downloadServiceProvider.localPath(lecture.id)` over the network
      URL — downloaded lectures play offline.
   2. Wraps the source in `AudioSource.uri(..., tag: MediaItem(...))` so
@@ -102,6 +109,29 @@ whenever `PlaybackState.error` transitions to a new non-null value. The demo
 installs it via `MaterialApp.router`'s `builder` so errors surface from any
 route.
 
+### `src/widgets/main_scaffold.dart`
+`MainScaffold` is the app-wide scaffold every page body sits inside. It owns:
+
+- Bottom-nav destination → route mapping via `NavDestination` enum
+  (`home → '/'`, `favorites → '/favorites'`).
+- Active nav index derivation from the `PageId` provided by each page.
+- `MiniPlayer` wiring — shown when `playbackState.currentLecture` is non-null
+  and `suppressMiniPlayer` is false.
+
+Pages wrap their body in `MainScaffold` rather than reading `playbackProvider`
+themselves. `LecturePage` sets `suppressMiniPlayer: true` when the current
+playback is for the same lecture being viewed.
+
+**`PageId`** identifies each route and carries:
+- `destination` — the `NavDestination` for bottom-nav highlighting.
+- `isTabRoot` — whether this page is the root of its tab.
+
+`_onNavTap` uses `isTabRoot` to skip navigation when the user taps the tab
+they are already on at its root page, preventing a redundant rebuild.
+
+**`NavDestination`** pairs a nav-bar index with a route string and exposes
+`fromIndex(int)` for the tap handler.
+
 ## Router (`lib/src/router/app_router.dart`)
 
 `appRouterProvider` returns a `GoRouter` with these routes:
@@ -127,6 +157,20 @@ produces URLs like `/nav/torah/genesis/lecture/lec1` whose breadcrumbs are
 > (!kIsWeb)`) so web users are forced through the navigation stack and don't
 > hit a lecture page with no breadcrumbs.
 
+## Audio ports (`lib/src/audio/`)
+
+Thin abstractions over `just_audio` and `audio_session`, making them swappable
+for tests without touching providers.
+
+- `AudioPlayerPort` (abstract) — interface for play/pause/seek/stream access.
+- `JustAudioPort` — production implementation backed by `just_audio`'s
+  `AudioPlayer`. Stores the `playbackEventStream` subscription and cancels it
+  in `dispose()` before disposing the player and error controller.
+- `AudioSessionPort` (abstract) — interface exposing `interruptionStream` and
+  `becomingNoisyStream`.
+- `RealAudioSessionPort` — production implementation backed by the
+  `audio_session` package.
+
 ## Pages (`lib/src/pages/`)
 
 One page per route. Each page is a `ConsumerWidget` that:
@@ -135,13 +179,11 @@ One page per route. Each page is a `ConsumerWidget` that:
 - Adapts the data into props for the corresponding screen in `ui`.
 - Converts screen callbacks into Riverpod mutations and `GoRouter` navigation
   (`context.go` / `context.push`).
-- Renders `AppScaffold` + the screen + optionally `MiniPlayer` as a bottom bar.
+- Wraps its body in `MainScaffold`, which owns `MiniPlayer` wiring and
+  bottom-nav routing.
 
-Every page that can show a persistent mini player (home, navigation, lecture,
-series, favorites, recents) reads `playbackProvider` and renders `MiniPlayer`
-if `playbackState.currentLecture` is non-null. `LecturePage` additionally
-hides the mini player when the current playback is *for this same lecture*
-(it already has full controls).
+`LecturePage` sets `suppressMiniPlayer: true` on `MainScaffold` when the
+current playback is *for this same lecture* (it already has full controls).
 
 ## Code generation
 

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class AppScaffold extends StatelessWidget {
   final Widget body;
   final List<NavigationCrumb> breadcrumbs;
@@ -127,6 +129,7 @@ class _BreadcrumbBar extends StatelessWidget {
           final crumb = breadcrumbs[index];
           final isLast = index == breadcrumbs.length - 1;
           return GestureDetector(
+            key: TestKeys.breadcrumbItem(index),
             onTap: isLast ? null : () => onTapped?.call(index),
             child: Center(
               child: Text(

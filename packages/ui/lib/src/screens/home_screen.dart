@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class HomeScreen extends StatelessWidget {
   final HomeData homeData;
   final List<RecentItem> recentItems;
@@ -72,6 +74,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     if (onViewAllRecents != null)
                       TextButton(
+                        key: TestKeys.recentsViewAll,
                         onPressed: onViewAllRecents,
                         child: const Text('View All'),
                       ),

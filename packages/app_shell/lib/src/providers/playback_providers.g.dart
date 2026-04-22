@@ -9,46 +9,93 @@ part of 'playback_providers.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(audioPlayer)
-final audioPlayerProvider = AudioPlayerProvider._();
+@ProviderFor(audioPlayerPort)
+final audioPlayerPortProvider = AudioPlayerPortProvider._();
 
-final class AudioPlayerProvider
-    extends $FunctionalProvider<AudioPlayer, AudioPlayer, AudioPlayer>
-    with $Provider<AudioPlayer> {
-  AudioPlayerProvider._()
+final class AudioPlayerPortProvider
+    extends
+        $FunctionalProvider<AudioPlayerPort, AudioPlayerPort, AudioPlayerPort>
+    with $Provider<AudioPlayerPort> {
+  AudioPlayerPortProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'audioPlayerProvider',
+        name: r'audioPlayerPortProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$audioPlayerHash();
+  String debugGetCreateSourceHash() => _$audioPlayerPortHash();
 
   @$internal
   @override
-  $ProviderElement<AudioPlayer> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<AudioPlayerPort> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  AudioPlayer create(Ref ref) {
-    return audioPlayer(ref);
+  AudioPlayerPort create(Ref ref) {
+    return audioPlayerPort(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AudioPlayer value) {
+  Override overrideWithValue(AudioPlayerPort value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<AudioPlayer>(value),
+      providerOverride: $SyncValueProvider<AudioPlayerPort>(value),
     );
   }
 }
 
-String _$audioPlayerHash() => r'd99d83ca4fb39052bda5e33c58840e7db6886bee';
+String _$audioPlayerPortHash() => r'c1f52cd1f677bf822d3501f334e3b5ba8b2da79d';
+
+@ProviderFor(audioSessionPort)
+final audioSessionPortProvider = AudioSessionPortProvider._();
+
+final class AudioSessionPortProvider
+    extends
+        $FunctionalProvider<
+          AudioSessionPort,
+          AudioSessionPort,
+          AudioSessionPort
+        >
+    with $Provider<AudioSessionPort> {
+  AudioSessionPortProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'audioSessionPortProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$audioSessionPortHash();
+
+  @$internal
+  @override
+  $ProviderElement<AudioSessionPort> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AudioSessionPort create(Ref ref) {
+    return audioSessionPort(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AudioSessionPort value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AudioSessionPort>(value),
+    );
+  }
+}
+
+String _$audioSessionPortHash() => r'cce7c902658e351392e1d5ad094d50144d789dc3';
 
 @ProviderFor(PlaybackNotifier)
 final playbackProvider = PlaybackNotifierProvider._();
@@ -82,7 +129,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'58028992862f1780a22cbce24255d80a3fa8125c';
+String _$playbackNotifierHash() => r'6f9743095c34677513649c158950aeddb3747f0f';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();

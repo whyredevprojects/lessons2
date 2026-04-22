@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/navigation_providers.dart';
-import '../providers/playback_providers.dart';
+import '../widgets/main_scaffold.dart';
 
 class NavigationTagPage extends ConsumerWidget {
   final String tagId;
@@ -20,21 +20,14 @@ class NavigationTagPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final childrenAsync = ref.watch(navigationChildrenProvider(tagId));
-    final playbackState = ref.watch(playbackProvider);
 
-    // Resolve breadcrumbs: all parent tags + current tag
     final allTagIds = [...breadcrumbTagIds, tagId];
     final breadcrumbsAsync = ref.watch(breadcrumbsProvider(allTagIds));
 
-    return AppScaffold(
+    return MainScaffold(
+      pageId: PageId.navigation,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      currentNavIndex: 0,
-      onNavIndexChanged: (i) {
-        if (i == 0) context.go('/');
-        if (i == 1) context.go('/favorites');
-      },
       onBreadcrumbTapped: (index) {
-        // Navigate to the tapped breadcrumb's tag
         final targetTagId = allTagIds[index];
         final parentTagIds = allTagIds.sublist(0, index);
         if (parentTagIds.isEmpty) {
@@ -43,38 +36,13 @@ class NavigationTagPage extends ConsumerWidget {
           context.go('/nav/${parentTagIds.join("/")}/$targetTagId');
         }
       },
-      bottomBar:
-          playbackState.currentLecture != null
-              ? MiniPlayer(
-                title: playbackState.currentLecture!.title,
-                subtitle: playbackState.currentLecture!.subtitle,
-                isPlaying: playbackState.isPlaying,
-                isLoading: playbackState.isLoading,
-                position: playbackState.position,
-                duration: playbackState.duration,
-                speed: playbackState.speed,
-                onPlayPause: () {
-                  final notifier = ref.read(playbackProvider.notifier);
-                  playbackState.isPlaying ? notifier.pause() : notifier.play();
-                },
-                onTap: () => context.go(
-                  '/lecture/${playbackState.currentLecture!.id}',
-                ),
-                onStop: ref.read(playbackProvider.notifier).stop,
-                onSkipForward: ref.read(playbackProvider.notifier).skipForward,
-                onSkipBackward: ref.read(playbackProvider.notifier).skipBackward,
-                onSeek: ref.read(playbackProvider.notifier).seek,
-                onSetSpeed: ref.read(playbackProvider.notifier).setSpeed,
-              )
-              : null,
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (children) => NavigationTagScreen(
-              children: children,
-              onChildTapped: (child) => _navigateToChild(context, child),
-            ),
+        data: (children) => NavigationTagScreen(
+          children: children,
+          onChildTapped: (child) => _navigateToChild(context, child),
+        ),
       ),
     );
   }

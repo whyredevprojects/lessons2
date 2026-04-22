@@ -14,8 +14,8 @@ Screens:
 
 - `HomeScreen`
 - `NavigationTagScreen`
-- `LectureScreen`
-- `SeriesScreen`
+- `LectureScreen` — `isFavorited` is `bool?`; `null` disables the button
+- `SeriesScreen` — `isFavorited` is `bool?`; `null` disables the button
 - `FavoritesScreen`
 - `RecentsScreen`
 
@@ -30,6 +30,10 @@ Utilities:
 
 - `ScreenSize`, `screenSizeOf(context)`, `horizontalPaddingFor(size)`,
   `gridColumnsFor(size)`, `ContentConstraint`
+
+Test keys:
+
+- `TestKeys` — stable `ValueKey` constants shared with integration tests.
 
 Breakpoints: `< 600 px → compact`, `< 840 px → medium`, otherwise `expanded`.
 

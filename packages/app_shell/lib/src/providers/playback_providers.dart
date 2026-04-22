@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:audio_session/audio_session.dart';
 import 'package:data_models/data_models.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../audio/audio_player_port.dart';
+import '../audio/audio_session_port.dart';
+import '../audio/just_audio_port.dart';
+import '../audio/real_audio_session_port.dart';
 import 'infrastructure_providers.dart';
 import 'offline_providers.dart';
 import 'playback_state.dart';
@@ -14,19 +15,27 @@ import 'recents_providers.dart';
 part 'playback_providers.g.dart';
 
 @Riverpod(keepAlive: true)
-AudioPlayer audioPlayer(Ref ref) {
-  final player = AudioPlayer(
-    handleInterruptions: false,
-    androidApplyAudioAttributes: false,
-    handleAudioSessionActivation: false,
-  );
-  ref.onDispose(() => player.dispose());
-  return player;
+AudioPlayerPort audioPlayerPort(Ref ref) {
+  final port = JustAudioPort();
+  ref.onDispose(port.dispose);
+  return port;
+}
+
+@Riverpod(keepAlive: true)
+AudioSessionPort audioSessionPort(Ref ref) {
+  final port = RealAudioSessionPort();
+  // fire-and-forget; streams are valid immediately; errors are logged
+  port.configure().catchError((Object e, StackTrace st) {
+    // ignore: avoid_print
+    print('AudioSession.configure() failed: $e\n$st');
+  });
+  ref.onDispose(port.dispose);
+  return port;
 }
 
 @Riverpod(keepAlive: true)
 class PlaybackNotifier extends _$PlaybackNotifier {
-  AudioPlayer get _player => ref.read(audioPlayerProvider);
+  AudioPlayerPort get _port => ref.read(audioPlayerPortProvider);
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   static const _positionSaveInterval = Duration(seconds: 5);
@@ -36,7 +45,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   @override
   PlaybackState build() {
     _setupListeners();
-    _setupAudioSession();
+    _setupSessionListeners();
     ref.onDispose(() {
       _saveCurrentPosition();
       _disposeSubscriptions();
@@ -46,7 +55,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   void _setupListeners() {
     _subscriptions.add(
-      _player.playingStream.listen((playing) {
+      _port.playingStream.listen((playing) {
         state = state.copyWith(isPlaying: playing);
         if (!playing) {
           _saveCurrentPosition();
@@ -54,29 +63,29 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       }),
     );
     _subscriptions.add(
-      _player.positionStream.listen((pos) {
+      _port.positionStream.listen((pos) {
         state = state.copyWith(position: pos);
         _maybeSavePosition(pos);
       }),
     );
     _subscriptions.add(
-      _player.durationStream.listen((dur) {
+      _port.durationStream.listen((dur) {
         state = state.copyWith(duration: dur);
       }),
     );
     _subscriptions.add(
-      _player.processingStateStream.listen((procState) {
-        if (procState == ProcessingState.loading ||
-            procState == ProcessingState.buffering) {
+      _port.processingStateStream.listen((procState) {
+        if (procState == AudioProcessingState.loading ||
+            procState == AudioProcessingState.buffering) {
           state = state.copyWith(isLoading: true);
         } else {
           state = state.copyWith(isLoading: false);
         }
-        if (procState == ProcessingState.completed) {
+        if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
           state = state.copyWith(isPlaying: false);
-          _player.seek(Duration.zero);
-          _player.pause();
+          _port.seek(Duration.zero);
+          _port.pause();
           if (finishedLecture != null) {
             ref
                 .read(userStateDataSourceProvider)
@@ -86,15 +95,33 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       }),
     );
     _subscriptions.add(
-      _player.playbackEventStream.listen(
-        (_) {},
-        onError: (Object _, StackTrace __) {
-          state = state.copyWith(
-            isLoading: false,
-            error: 'Playback failed. Please try again.',
-          );
-        },
-      ),
+      _port.errorStream.listen((e) {
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Playback failed. Please try again.',
+        );
+      }),
+    );
+  }
+
+  void _setupSessionListeners() {
+    final sessionPort = ref.read(audioSessionPortProvider);
+    _subscriptions.add(
+      sessionPort.interruptionStream.listen((interruption) {
+        switch (interruption) {
+          case AudioInterruption.begin:
+            if (_port.isPlaying) _port.pause();
+          case AudioInterruption.endShouldResume:
+            _port.play();
+          case AudioInterruption.endShouldNotResume:
+            break;
+        }
+      }),
+    );
+    _subscriptions.add(
+      sessionPort.becomingNoisyStream.listen((_) {
+        _port.pause();
+      }),
     );
   }
 
@@ -126,29 +153,6 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         );
   }
 
-  Future<void> _setupAudioSession() async {
-    final session = await AudioSession.instance;
-    _subscriptions.add(
-      session.interruptionEventStream.listen((event) {
-        if (event.begin) {
-          if (_player.playing) {
-            _player.pause();
-          }
-        } else {
-          if (event.type == AudioInterruptionType.pause ||
-              event.type == AudioInterruptionType.duck) {
-            _player.play();
-          }
-        }
-      }),
-    );
-    _subscriptions.add(
-      session.becomingNoisyEventStream.listen((_) {
-        _player.pause();
-      }),
-    );
-  }
-
   void _disposeSubscriptions() {
     for (final sub in _subscriptions) {
       sub.cancel();
@@ -167,37 +171,33 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
     try {
       final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
-      final uri = localPath != null ? Uri.file(localPath) : Uri.parse(media.url);
+      final uri =
+          localPath != null ? Uri.file(localPath) : Uri.parse(media.url);
 
-      final source = AudioSource.uri(
+      await _port.setSource(
         uri,
-        tag: MediaItem(
-          id: media.url,
-          title: lecture.title,
-          album: lecture.subtitle,
-        ),
+        mediaId: media.url,
+        title: lecture.title,
+        album: lecture.subtitle,
       );
-      await _player.setAudioSource(source);
 
       final saved = await ref
           .read(userStateDataSourceProvider)
           .getPlaybackPosition(lecture.id);
-      final effectiveDuration = saved?.duration ?? _player.duration;
+      final effectiveDuration = saved?.duration ?? _port.duration;
       final tooCloseToEnd = saved != null &&
           effectiveDuration != null &&
           (effectiveDuration - saved.position) < _endOfLectureSlack;
-      final shouldResume = saved != null &&
-          saved.position > Duration.zero &&
-          !tooCloseToEnd;
+      final shouldResume =
+          saved != null && saved.position > Duration.zero && !tooCloseToEnd;
 
       if (shouldResume) {
-        await _player.seek(saved.position);
+        await _port.seek(saved.position);
         // Leave paused — user must tap play to resume from the saved offset.
       } else {
-        await _player.play();
+        await _port.play();
       }
 
-      // Record in recents
       ref
           .read(recentsProvider.notifier)
           .record(UserTarget.lecture(lecture.id), lecture.title);
@@ -209,33 +209,33 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     }
   }
 
-  Future<void> play() async => _player.play();
-  Future<void> pause() async => _player.pause();
+  Future<void> play() async => _port.play();
+  Future<void> pause() async => _port.pause();
 
   Future<void> stop() async {
     _saveCurrentPosition();
-    await _player.stop();
+    await _port.stop();
     _lastSavedAt = null;
     state = const PlaybackState();
   }
 
-  Future<void> seek(Duration position) async => _player.seek(position);
+  Future<void> seek(Duration position) async => _port.seek(position);
 
-  static const skipAamount = Duration(seconds: 10);
+  static const skipAmount = Duration(seconds: 10);
 
   Future<void> skipForward() async {
-    final newPos = state.position + skipAamount;
+    final newPos = state.position + skipAmount;
     final dur = state.duration;
-    await _player.seek(dur != null && newPos > dur ? dur : newPos);
+    await _port.seek(dur != null && newPos > dur ? dur : newPos);
   }
 
   Future<void> skipBackward() async {
-    final newPos = state.position - skipAamount;
-    await _player.seek(newPos < Duration.zero ? Duration.zero : newPos);
+    final newPos = state.position - skipAmount;
+    await _port.seek(newPos < Duration.zero ? Duration.zero : newPos);
   }
 
   Future<void> setSpeed(double speed) async {
-    await _player.setSpeed(speed);
+    await _port.setSpeed(speed);
     state = state.copyWith(speed: speed);
   }
 }
