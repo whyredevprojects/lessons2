@@ -13,6 +13,7 @@ Exports:
   playback_state, recents)
 - `PlaybackState`
 - `appRouterProvider` from `src/router/app_router.dart`
+- `PlaybackErrorListener` from `src/widgets/playback_error_listener.dart`
 
 ## Providers (`lib/src/providers/`)
 
@@ -62,7 +63,8 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
 
 ### `playback_providers.dart` + `playback_state.dart`
 - `PlaybackState` is a Freezed object with the current lecture, media, play
-  status, position, duration, speed, and loading flag.
+  status, position, duration, speed, a loading flag, and a nullable `error`
+  string (set when `load()` or the underlying `playbackEventStream` fails).
 - `audioPlayerProvider` (keepAlive) creates the `just_audio` `AudioPlayer`.
   Note the constructor args:
   - `handleInterruptions: false`
@@ -84,11 +86,21 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
      paused — the user must tap play to resume. Otherwise playback starts
      automatically from zero.
   4. Records a `RecentItem` via `RecentsNotifier.record`.
+  5. Sets `isLoading: true` / clears `error` at entry; populates `error`
+     from the `catch` block. A subscription on `playbackEventStream`'s
+     `onError` handler additionally captures runtime playback failures.
 - `PlaybackNotifier` persists position to Hive throttled at 5 s intervals
   while playing, and immediately on pause, stop, and provider dispose. On
   `ProcessingState.completed` it calls
   `UserStateDataSource.clearPlaybackPosition(lecture.id)` so a finished
   lecture does not resume at its tail on next load.
+
+### `src/widgets/playback_error_listener.dart`
+`PlaybackErrorListener` — `ConsumerWidget` that uses `ref.listen` on
+`playbackProvider` to show a `SnackBar` via `ScaffoldMessenger.of(context)`
+whenever `PlaybackState.error` transitions to a new non-null value. The demo
+installs it via `MaterialApp.router`'s `builder` so errors surface from any
+route.
 
 ## Router (`lib/src/router/app_router.dart`)
 

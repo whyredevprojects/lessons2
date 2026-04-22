@@ -7,6 +7,7 @@ class LectureScreen extends StatelessWidget {
   final Lecture lecture;
   final bool isFavorited;
   final bool isPlaying;
+  final bool isLoading;
   // Set when this lecture is the currently loaded one
   final bool isCurrentLecture;
   final Duration? position;
@@ -27,6 +28,7 @@ class LectureScreen extends StatelessWidget {
     required this.lecture,
     this.isFavorited = false,
     this.isPlaying = false,
+    this.isLoading = false,
     this.isCurrentLecture = false,
     this.position,
     this.duration,
@@ -60,6 +62,7 @@ class LectureScreen extends StatelessWidget {
                   lecture: lecture,
                   isFavorited: isFavorited,
                   isPlaying: isPlaying,
+                  isLoading: isLoading,
                   isCurrentLecture: isCurrentLecture,
                   position: position,
                   duration: duration,
@@ -97,6 +100,7 @@ class LectureScreen extends StatelessWidget {
             lecture: lecture,
             isFavorited: isFavorited,
             isPlaying: isPlaying,
+            isLoading: isLoading,
             isCurrentLecture: isCurrentLecture,
             position: position,
             duration: duration,
@@ -127,6 +131,7 @@ class _LectureInfo extends StatelessWidget {
   final Lecture lecture;
   final bool isFavorited;
   final bool isPlaying;
+  final bool isLoading;
   final bool isCurrentLecture;
   final Duration? position;
   final Duration? duration;
@@ -144,6 +149,7 @@ class _LectureInfo extends StatelessWidget {
     required this.lecture,
     required this.isFavorited,
     required this.isPlaying,
+    required this.isLoading,
     required this.isCurrentLecture,
     required this.position,
     required this.duration,
@@ -181,8 +187,14 @@ class _LectureInfo extends StatelessWidget {
         Row(
           children: [
             FilledButton.icon(
-              onPressed: onPlayPause,
-              icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+              onPressed: isLoading ? null : onPlayPause,
+              icon: isLoading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(isPlaying ? Icons.pause : Icons.play_arrow),
               label: Text(isPlaying ? 'Pause' : 'Play'),
             ),
             const SizedBox(width: 12),
@@ -429,6 +441,20 @@ Widget previewLectureScreenPlaying() => LectureScreen(
   onSkipBackward: () {},
   onSeek: (_) {},
   onSetSpeed: (_) {},
+);
+
+@Preview(name: 'LectureScreen - loading')
+Widget previewLectureScreenLoading() => LectureScreen(
+  lecture: const Lecture(
+    id: 'lec1',
+    title: 'In the Beginning',
+    subtitle: 'Creation and its meaning',
+    durationSeconds: 2700,
+  ),
+  isLoading: true,
+  onPlayPause: () {},
+  onToggleFavorite: () {},
+  onResourceTapped: (_) {},
 );
 
 @Preview(name: 'LectureScreen - with resources')

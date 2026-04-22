@@ -85,6 +85,17 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
       }),
     );
+    _subscriptions.add(
+      _player.playbackEventStream.listen(
+        (_) {},
+        onError: (Object _, StackTrace __) {
+          state = state.copyWith(
+            isLoading: false,
+            error: 'Playback failed. Please try again.',
+          );
+        },
+      ),
+    );
   }
 
   void _maybeSavePosition(Duration pos) {
@@ -150,6 +161,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       currentLecture: lecture,
       currentMedia: media,
       isLoading: true,
+      error: null,
     );
     _lastSavedAt = null;
 
@@ -189,8 +201,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       ref
           .read(recentsProvider.notifier)
           .record(UserTarget.lecture(lecture.id), lecture.title);
-    } catch (e) {
-      state = state.copyWith(isLoading: false);
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Playback failed. Please try again.',
+      );
     }
   }
 

@@ -5,6 +5,7 @@ class MiniPlayer extends StatelessWidget {
   final String title;
   final String? subtitle;
   final bool isPlaying;
+  final bool isLoading;
   final Duration position;
   final Duration? duration;
   final double speed;
@@ -21,6 +22,7 @@ class MiniPlayer extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.isPlaying,
+    this.isLoading = false,
     required this.position,
     this.duration,
     this.speed = 1.0,
@@ -103,10 +105,20 @@ class MiniPlayer extends StatelessWidget {
                     onPressed: onSkipBackward,
                     tooltip: 'Back 15s',
                   ),
-                IconButton(
-                  icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-                  onPressed: onPlayPause,
-                ),
+                if (isLoading)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                else
+                  IconButton(
+                    icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+                    onPressed: onPlayPause,
+                  ),
                 if (onSkipForward != null)
                   IconButton(
                     icon: const Icon(Icons.forward_10),
@@ -188,6 +200,23 @@ Widget previewMiniPlayerPaused() => MiniPlayer(
   position: const Duration(minutes: 3),
   duration: const Duration(minutes: 38),
   speed: 1.5,
+  onPlayPause: () {},
+  onTap: () {},
+  onStop: () {},
+  onSkipForward: () {},
+  onSkipBackward: () {},
+  onSeek: (_) {},
+  onSetSpeed: (_) {},
+);
+
+@Preview(name: 'MiniPlayer - loading')
+Widget previewMiniPlayerLoading() => MiniPlayer(
+  title: 'In the Beginning',
+  subtitle: 'Genesis Series',
+  isPlaying: false,
+  isLoading: true,
+  position: Duration.zero,
+  speed: 1.0,
   onPlayPause: () {},
   onTap: () {},
   onStop: () {},

@@ -27,6 +27,7 @@ class RecentsPage extends ConsumerWidget {
                 title: playbackState.currentLecture!.title,
                 subtitle: playbackState.currentLecture!.subtitle,
                 isPlaying: playbackState.isPlaying,
+                isLoading: playbackState.isLoading,
                 position: playbackState.position,
                 duration: playbackState.duration,
                 speed: playbackState.speed,
