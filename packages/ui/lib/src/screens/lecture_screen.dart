@@ -5,7 +5,8 @@ import 'package:ui/src/utils/responsive_utils.dart';
 
 class LectureScreen extends StatelessWidget {
   final Lecture lecture;
-  final bool isFavorited;
+  /// null while the favorite state is loading (shows disabled neutral icon).
+  final bool? isFavorited;
   final bool isPlaying;
   final bool isLoading;
   // Set when this lecture is the currently loaded one
@@ -26,7 +27,7 @@ class LectureScreen extends StatelessWidget {
   const LectureScreen({
     super.key,
     required this.lecture,
-    this.isFavorited = false,
+    this.isFavorited,
     this.isPlaying = false,
     this.isLoading = false,
     this.isCurrentLecture = false,
@@ -129,7 +130,7 @@ class LectureScreen extends StatelessWidget {
 
 class _LectureInfo extends StatelessWidget {
   final Lecture lecture;
-  final bool isFavorited;
+  final bool? isFavorited;
   final bool isPlaying;
   final bool isLoading;
   final bool isCurrentLecture;
@@ -147,7 +148,7 @@ class _LectureInfo extends StatelessWidget {
 
   const _LectureInfo({
     required this.lecture,
-    required this.isFavorited,
+    this.isFavorited,
     required this.isPlaying,
     required this.isLoading,
     required this.isCurrentLecture,
@@ -199,10 +200,10 @@ class _LectureInfo extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             IconButton.outlined(
-              onPressed: onToggleFavorite,
+              onPressed: isFavorited == null ? null : onToggleFavorite,
               icon: Icon(
-                isFavorited ? Icons.favorite : Icons.favorite_outline,
-                color: isFavorited ? theme.colorScheme.error : null,
+                (isFavorited ?? false) ? Icons.favorite : Icons.favorite_outline,
+                color: (isFavorited ?? false) ? theme.colorScheme.error : null,
               ),
             ),
             if (downloadButton != null) ...[

@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/home_providers.dart';
-import '../providers/playback_providers.dart';
 import '../providers/recents_providers.dart';
+import '../widgets/main_scaffold.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -16,13 +16,9 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
     final recentsAsync = ref.watch(recentsProvider);
-    final playbackState = ref.watch(playbackProvider);
 
-    return AppScaffold(
-      currentNavIndex: 0,
-      onNavIndexChanged: (i) {
-        if (i == 1) context.go('/favorites');
-      },
+    return MainScaffold(
+      pageId: PageId.home,
       appBarActions: [
         if (!kIsWeb)
           IconButton(
@@ -31,32 +27,6 @@ class HomePage extends ConsumerWidget {
             onPressed: () => context.push('/settings/downloads'),
           ),
       ],
-      bottomBar:
-          playbackState.currentLecture != null
-              ? MiniPlayer(
-                title: playbackState.currentLecture!.title,
-                subtitle: playbackState.currentLecture!.subtitle,
-                isPlaying: playbackState.isPlaying,
-                isLoading: playbackState.isLoading,
-                position: playbackState.position,
-                duration: playbackState.duration,
-                speed: playbackState.speed,
-                onPlayPause: () {
-                  final notifier = ref.read(playbackProvider.notifier);
-                  playbackState.isPlaying ? notifier.pause() : notifier.play();
-                },
-                onTap:
-                    () => context.go(
-                      '/lecture/${playbackState.currentLecture!.id}',
-                    ),
-                onStop: ref.read(playbackProvider.notifier).stop,
-                onSkipForward: ref.read(playbackProvider.notifier).skipForward,
-                onSkipBackward:
-                    ref.read(playbackProvider.notifier).skipBackward,
-                onSeek: ref.read(playbackProvider.notifier).seek,
-                onSetSpeed: ref.read(playbackProvider.notifier).setSpeed,
-              )
-              : null,
       body: homeAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
