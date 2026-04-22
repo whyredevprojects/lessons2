@@ -42,7 +42,7 @@ class MainScaffold extends ConsumerWidget {
         !suppressMiniPlayer && playbackState.currentLecture != null;
 
     return AppScaffold(
-      key: ValueKey('page_${pageId.name}'),
+      key: TestKeys.page(pageId.name),
       breadcrumbs: breadcrumbs,
       currentNavIndex: pageId.navIndex,
       onNavIndexChanged: (i) => _onNavTap(context, i),
@@ -51,7 +51,7 @@ class MainScaffold extends ConsumerWidget {
       body: body,
       bottomBar: showMiniPlayer
           ? MiniPlayer(
-              key: const Key('mini_player'),
+              key: TestKeys.miniPlayer,
               title: playbackState.currentLecture!.title,
               subtitle: playbackState.currentLecture!.subtitle,
               isPlaying: playbackState.isPlaying,

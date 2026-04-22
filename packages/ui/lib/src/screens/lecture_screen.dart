@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class LectureScreen extends StatelessWidget {
   final Lecture lecture;
   /// null while the favorite state is loading (shows disabled neutral icon).
@@ -188,6 +190,7 @@ class _LectureInfo extends StatelessWidget {
         Row(
           children: [
             FilledButton.icon(
+              key: TestKeys.playPause,
               onPressed: isLoading ? null : onPlayPause,
               icon: isLoading
                   ? const SizedBox(
@@ -200,6 +203,7 @@ class _LectureInfo extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             IconButton.outlined(
+              key: TestKeys.favoriteToggle,
               onPressed: isFavorited == null ? null : onToggleFavorite,
               icon: Icon(
                 (isFavorited ?? false) ? Icons.favorite : Icons.favorite_outline,
