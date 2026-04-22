@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+import '../test_keys.dart';
+
 class ContentLoadingIndicator extends StatelessWidget {
   const ContentLoadingIndicator({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
+    return const Center(
+      key: TestKeys.contentLoading,
+      child: CircularProgressIndicator(),
+    );
   }
 }
 
