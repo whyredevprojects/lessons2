@@ -23,6 +23,19 @@ class LocalUserStateDataSource implements UserStateDataSource {
     // existing favorites and recents. Add a migration step here before first
     // production release if needed.
     Hive.registerAdapters();
+    return _openBoxes();
+  }
+
+  /// Alternative entry point for tests and integration-test runs.
+  /// Uses [path] as the Hive storage directory instead of resolving
+  /// via path_provider, preventing data leaking into the real app store.
+  static Future<LocalUserStateDataSource> initWithPath(String path) async {
+    Hive.init(path);
+    Hive.registerAdapters();
+    return _openBoxes();
+  }
+
+  static Future<LocalUserStateDataSource> _openBoxes() async {
     final instance = LocalUserStateDataSource._();
     instance._favoritesBox =
         await Hive.openBox<FavoriteItem>(_favoritesBoxName);
@@ -30,6 +43,13 @@ class LocalUserStateDataSource implements UserStateDataSource {
     instance._positionsBox =
         await Hive.openBox<PlaybackPositionItem>(_positionsBoxName);
     return instance;
+  }
+
+  /// Close all Hive boxes. Call before [Hive.close] in test teardown.
+  Future<void> dispose() async {
+    await _favoritesBox.close();
+    await _recentsBox.close();
+    await _positionsBox.close();
   }
 
   @visibleForTesting
