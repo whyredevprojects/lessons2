@@ -95,7 +95,7 @@ final class AudioSessionPortProvider
   }
 }
 
-String _$audioSessionPortHash() => r'371f2e98044053c6919d3f6a4443494018173587';
+String _$audioSessionPortHash() => r'cce7c902658e351392e1d5ad094d50144d789dc3';
 
 @ProviderFor(PlaybackNotifier)
 final playbackProvider = PlaybackNotifierProvider._();
@@ -129,7 +129,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'db7d3f49e44712dff8fc279beb85cde8126d865a';
+String _$playbackNotifierHash() => r'6f9743095c34677513649c158950aeddb3747f0f';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();

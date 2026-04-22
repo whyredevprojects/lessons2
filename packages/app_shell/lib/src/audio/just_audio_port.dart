@@ -12,7 +12,7 @@ class JustAudioPort implements AudioPlayerPort {
           androidApplyAudioAttributes: false,
           handleAudioSessionActivation: false,
         ) {
-    _player.playbackEventStream.listen(
+    _playbackSubscription = _player.playbackEventStream.listen(
       (_) {},
       onError: (Object e, StackTrace _) => _errorController.add(e),
     );
@@ -20,6 +20,7 @@ class JustAudioPort implements AudioPlayerPort {
 
   final AudioPlayer _player;
   final _errorController = StreamController<Object>.broadcast();
+  late final StreamSubscription<dynamic> _playbackSubscription;
 
   @override
   Stream<bool> get playingStream => _player.playingStream;
@@ -77,6 +78,7 @@ class JustAudioPort implements AudioPlayerPort {
 
   @override
   Future<void> dispose() async {
+    await _playbackSubscription.cancel();
     await _player.dispose();
     await _errorController.close();
   }

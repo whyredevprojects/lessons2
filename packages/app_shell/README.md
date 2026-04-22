@@ -16,8 +16,9 @@ to `MaterialApp.router`.
 - A full set of generated Riverpod providers for content, home, navigation,
   favorites, recents, downloads, and audio playback.
 - `PlaybackState` + `PlaybackNotifier` — audio playback orchestrated with
-  `just_audio` and `just_audio_background`. Prefers a locally downloaded
-  file when one exists (via `offline`'s `DownloadService.localPath`).
+  `just_audio` and `just_audio_background` via `AudioPlayerPort` /
+  `AudioSessionPort` abstractions (swappable for tests). Prefers a locally
+  downloaded file when one exists (via `offline`'s `DownloadService.localPath`).
   State includes an `isLoading` flag (true while the source is being fetched
   or buffered) and a nullable `error` message set when playback fails.
   Persists per-lecture resume position to Hive (throttled every 5 s while
@@ -30,6 +31,9 @@ to `MaterialApp.router`.
 - `playbackPositionProvider(lectureId)` — stream of the saved
   `PlaybackPositionItem?` for a lecture, for UI surfaces that want to show
   a resume offset.
+- `MainScaffold` — app-wide scaffold that owns bottom-nav routing and
+  `MiniPlayer` wiring. Pages wrap their body in it; `LecturePage` passes
+  `suppressMiniPlayer: true` when viewing the currently playing lecture.
 - Page widgets that drive the screens in `ui`.
 
 ## Usage

@@ -76,25 +76,42 @@ class MainScaffold extends ConsumerWidget {
   }
 
   void _onNavTap(BuildContext context, int index) {
-    switch (index) {
-      case 0:
-        context.go('/');
-      case 1:
-        context.go('/favorites');
+    final dest = NavDestination.fromIndex(index);
+    if (dest == null) return;
+    // Already on this tab's root — don't re-navigate.
+    if (pageId.destination == dest && pageId.isTabRoot) return;
+    context.go(dest.route);
+  }
+}
+
+enum NavDestination {
+  home(0, '/'),
+  favorites(1, '/favorites');
+
+  const NavDestination(this.navIndex, this.route);
+  final int navIndex;
+  final String route;
+
+  static NavDestination? fromIndex(int index) {
+    for (final d in values) {
+      if (d.navIndex == index) return d;
     }
+    return null;
   }
 }
 
 /// Identity for each top-level page. Used as a widget key (so tests can find
 /// the active page unambiguously) and to derive the bottom nav selection.
 enum PageId {
-  home(0),
-  favorites(1),
-  recents(0),
-  navigation(0),
-  lecture(0),
-  series(0);
+  home(NavDestination.home, isTabRoot: true),
+  favorites(NavDestination.favorites, isTabRoot: true),
+  recents(NavDestination.home, isTabRoot: false),
+  navigation(NavDestination.home, isTabRoot: false),
+  lecture(NavDestination.home, isTabRoot: false),
+  series(NavDestination.home, isTabRoot: false);
 
-  const PageId(this.navIndex);
-  final int navIndex;
+  const PageId(this.destination, {required this.isTabRoot});
+  final NavDestination destination;
+  final bool isTabRoot;
+  int get navIndex => destination.navIndex;
 }

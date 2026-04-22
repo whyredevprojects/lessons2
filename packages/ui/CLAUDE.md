@@ -15,10 +15,18 @@ likes.
 - `NavigationTagScreen` — list of `NavigationChild`s under a tag.
 - `LectureScreen` — lecture detail view (play controls, resources, favorite).
   Accepts `isLoading` — when true the main play button shows a spinner and is
-  disabled.
-- `SeriesScreen` — list of lectures in a series.
+  disabled. **`isFavorited` is `bool?`** — `null` means loading/unknown and
+  disables the favorite button (breaking change for external consumers).
+- `SeriesScreen` — list of lectures in a series. **`isFavorited` is `bool?`**
+  — same semantics as `LectureScreen`.
 - `FavoritesScreen` — list of favorited items.
 - `RecentsScreen` — full list of recent items.
+
+### Test keys (`lib/src/test_keys.dart`)
+
+- `TestKeys` — stable `ValueKey` constants shared between widget tests and
+  integration tests. Single source of truth so test IDs never drift from the
+  widgets they target. Exported from `lib/ui.dart`.
 
 ### Widgets (`lib/src/widgets/`)
 

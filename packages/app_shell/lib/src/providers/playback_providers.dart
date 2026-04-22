@@ -24,7 +24,11 @@ AudioPlayerPort audioPlayerPort(Ref ref) {
 @Riverpod(keepAlive: true)
 AudioSessionPort audioSessionPort(Ref ref) {
   final port = RealAudioSessionPort();
-  port.configure(); // fire-and-forget; streams are valid immediately
+  // fire-and-forget; streams are valid immediately; errors are logged
+  port.configure().catchError((Object e, StackTrace st) {
+    // ignore: avoid_print
+    print('AudioSession.configure() failed: $e\n$st');
+  });
   ref.onDispose(port.dispose);
   return port;
 }
@@ -217,16 +221,16 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   Future<void> seek(Duration position) async => _port.seek(position);
 
-  static const skipAamount = Duration(seconds: 10);
+  static const skipAmount = Duration(seconds: 10);
 
   Future<void> skipForward() async {
-    final newPos = state.position + skipAamount;
+    final newPos = state.position + skipAmount;
     final dur = state.duration;
     await _port.seek(dur != null && newPos > dur ? dur : newPos);
   }
 
   Future<void> skipBackward() async {
-    final newPos = state.position - skipAamount;
+    final newPos = state.position - skipAmount;
     await _port.seek(newPos < Duration.zero ? Duration.zero : newPos);
   }
 
