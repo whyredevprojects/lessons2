@@ -36,7 +36,8 @@ Two implementations ship:
 ### `CachingContentDataSource`
 Decorator over a delegate `ContentDataSource`. Each public method maps to a
 `_cached(key, fetch, encode, decode)` call with a stable key string (e.g.
-`'getLecture:$lectureId'`, `'resolveTags:${tagIds.join(',')}'`). Encode/decode
+`'getLecture:$lectureId'`, `'getChildren:nav:torah'`, `'resolveTags:nav:torah,meta:speaker_cohen'`).
+Keys use `UserTarget.key` for unambiguous namespacing. Encode/decode
 round-trips through the model's `toJson` / `fromJson`.
 
 Includes `clearCache()` and `invalidate(key)` for cache management.

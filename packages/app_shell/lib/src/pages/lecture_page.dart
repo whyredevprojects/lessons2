@@ -9,17 +9,18 @@ import '../providers/favorites_providers.dart';
 import '../providers/navigation_providers.dart';
 import '../providers/offline_providers.dart';
 import '../providers/playback_providers.dart';
+import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 import 'package:data_models/data_models.dart';
 
 class LecturePage extends ConsumerWidget {
   final String lectureId;
-  final List<String> breadcrumbTagIds;
+  final List<UserTarget> breadcrumbTargets;
 
   const LecturePage({
     super.key,
     required this.lectureId,
-    this.breadcrumbTagIds = const [],
+    this.breadcrumbTargets = const [],
   });
 
   @override
@@ -30,8 +31,8 @@ class LecturePage extends ConsumerWidget {
     );
     final playbackState = ref.watch(playbackProvider);
     final breadcrumbsAsync =
-        breadcrumbTagIds.isNotEmpty
-            ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
+        breadcrumbTargets.isNotEmpty
+            ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
             : null;
 
     final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
@@ -43,13 +44,16 @@ class LecturePage extends ConsumerWidget {
       pageId: PageId.lecture,
       breadcrumbs: breadcrumbsAsync?.value ?? [],
       onBreadcrumbTapped: (index) {
-        if (breadcrumbTagIds.isEmpty) return;
-        final targetTagId = breadcrumbTagIds[index];
-        final parentTagIds = breadcrumbTagIds.sublist(0, index);
-        if (parentTagIds.isEmpty) {
-          context.go('/nav/$targetTagId');
+        if (breadcrumbTargets.isEmpty) return;
+        final targetSeg = breadcrumbSegmentFor(breadcrumbTargets[index]);
+        final parentSegs = breadcrumbTargets
+            .sublist(0, index)
+            .map(breadcrumbSegmentFor)
+            .toList();
+        if (parentSegs.isEmpty) {
+          context.go('/nav/$targetSeg');
         } else {
-          context.go('/nav/${parentTagIds.join("/")}/$targetTagId');
+          context.go('/nav/${parentSegs.join("/")}/$targetSeg');
         }
       },
       suppressMiniPlayer: isCurrentLecture,

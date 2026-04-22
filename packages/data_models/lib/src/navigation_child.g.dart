@@ -32,3 +32,11 @@ SeriesChild _$SeriesChildFromJson(Map<String, dynamic> json) => SeriesChild(
 
 Map<String, dynamic> _$SeriesChildToJson(SeriesChild instance) =>
     <String, dynamic>{'series': instance.series, 'runtimeType': instance.$type};
+
+MetaTagChild _$MetaTagChildFromJson(Map<String, dynamic> json) => MetaTagChild(
+  MetaTag.fromJson(json['tag'] as Map<String, dynamic>),
+  $type: json['runtimeType'] as String?,
+);
+
+Map<String, dynamic> _$MetaTagChildToJson(MetaTagChild instance) =>
+    <String, dynamic>{'tag': instance.tag, 'runtimeType': instance.$type};

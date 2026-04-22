@@ -45,7 +45,6 @@ class MockContentDataSource implements ContentDataSource {
   };
 
   // --- Meta Tags ---
-  // ignore: unused_field
   static const _metaTags = <String, MetaTag>{
     'speaker_cohen': MetaTag(
       id: 'speaker_cohen',
@@ -334,8 +333,33 @@ class MockContentDataSource implements ContentDataSource {
         series.navigationTags
             .firstWhere((r) => r.parentId == parentTagId)
             .displayOrder,
+      MetaTagChild() => throw UnsupportedError(
+        'MetaTag children are sorted by title, not parent order',
+      ),
     };
   }
+
+  List<NavigationChild> _metaTagChildrenOf(String metaTagId) {
+    final results = <NavigationChild>[];
+    for (final lecture in _lectures.values) {
+      if (lecture.metaTagIds.contains(metaTagId)) {
+        results.add(NavigationChild.lecture(lecture));
+      }
+    }
+    for (final series in _series.values) {
+      if (series.metaTagIds.contains(metaTagId)) {
+        results.add(NavigationChild.series(series));
+      }
+    }
+    results.sort((a, b) => _titleOf(a).compareTo(_titleOf(b)));
+    return results;
+  }
+
+  String _titleOf(NavigationChild child) => switch (child) {
+    LectureChild(:final lecture) => lecture.title,
+    SeriesChild(:final series) => series.title,
+    _ => '',
+  };
 
   // --- ContentDataSource implementation ---
 
@@ -372,24 +396,52 @@ class MockContentDataSource implements ContentDataSource {
           title: 'Shabbat',
           target: TopLevelTarget.navigationTag('shabbat'),
         ),
+        TopLevelItem(
+          id: 'top_speaker_cohen',
+          title: 'Rabbi Cohen',
+          target: TopLevelTarget.metaTag('speaker_cohen'),
+        ),
       ],
     );
   }
 
   @override
-  Future<List<NavigationChild>> getChildren(String tagId) async {
-    return _childrenOf(tagId);
+  Future<List<NavigationChild>> getChildren(UserTarget target) async {
+    switch (target) {
+      case NavigationTagUserTarget(:final id):
+        return _childrenOf(id);
+      case MetaTagUserTarget(:final id):
+        return _metaTagChildrenOf(id);
+      default:
+        throw ArgumentError(
+          'getChildren only accepts navigationTag or metaTag targets',
+        );
+    }
   }
 
   @override
-  Future<List<NavigationCrumb>> resolveTags(List<String> tagIds) async {
-    return tagIds.map((id) {
-      final tag = _navTags[id];
-      if (tag == null) throw ArgumentError('Unknown tag: $id');
-      return NavigationCrumb(
-        title: tag.title,
-        target: NavigationChild.subTag(tag),
-      );
+  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) async {
+    return targets.map((target) {
+      switch (target) {
+        case NavigationTagUserTarget(:final id):
+          final tag = _navTags[id];
+          if (tag == null) throw ArgumentError('Unknown nav tag: $id');
+          return NavigationCrumb(
+            title: tag.title,
+            target: NavigationChild.subTag(tag),
+          );
+        case MetaTagUserTarget(:final id):
+          final tag = _metaTags[id];
+          if (tag == null) throw ArgumentError('Unknown meta tag: $id');
+          return NavigationCrumb(
+            title: tag.title,
+            target: NavigationChild.metaTag(tag),
+          );
+        default:
+          throw ArgumentError(
+            'resolveTags only accepts navigationTag or metaTag targets',
+          );
+      }
     }).toList();
   }
 

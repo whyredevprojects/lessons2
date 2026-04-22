@@ -6,17 +6,18 @@ import 'package:ui/ui.dart';
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
 import '../providers/navigation_providers.dart';
+import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 import 'package:data_models/data_models.dart';
 
 class SeriesPage extends ConsumerWidget {
   final String seriesId;
-  final List<String> breadcrumbTagIds;
+  final List<UserTarget> breadcrumbTargets;
 
   const SeriesPage({
     super.key,
     required this.seriesId,
-    this.breadcrumbTagIds = const [],
+    this.breadcrumbTargets = const [],
   });
 
   @override
@@ -27,21 +28,24 @@ class SeriesPage extends ConsumerWidget {
       isFavoritedProvider(UserTarget.series(seriesId)),
     );
     final breadcrumbsAsync =
-        breadcrumbTagIds.isNotEmpty
-            ? ref.watch(breadcrumbsProvider(breadcrumbTagIds))
+        breadcrumbTargets.isNotEmpty
+            ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
             : null;
 
     return MainScaffold(
       pageId: PageId.series,
       breadcrumbs: breadcrumbsAsync?.value ?? [],
       onBreadcrumbTapped: (index) {
-        if (breadcrumbTagIds.isEmpty) return;
-        final targetTagId = breadcrumbTagIds[index];
-        final parentTagIds = breadcrumbTagIds.sublist(0, index);
-        if (parentTagIds.isEmpty) {
-          context.go('/nav/$targetTagId');
+        if (breadcrumbTargets.isEmpty) return;
+        final targetSeg = breadcrumbSegmentFor(breadcrumbTargets[index]);
+        final parentSegs = breadcrumbTargets
+            .sublist(0, index)
+            .map(breadcrumbSegmentFor)
+            .toList();
+        if (parentSegs.isEmpty) {
+          context.go('/nav/$targetSeg');
         } else {
-          context.go('/nav/${parentTagIds.join("/")}/$targetTagId');
+          context.go('/nav/${parentSegs.join("/")}/$targetSeg');
         }
       },
       body: seriesAsync.when(
@@ -55,12 +59,12 @@ class SeriesPage extends ConsumerWidget {
             lectures: lectures,
             isFavorited: favAsync.value,
             onLectureTapped: (lecture) {
-              if (breadcrumbTagIds.isEmpty) {
+              if (breadcrumbTargets.isEmpty) {
                 context.go('/lecture/${lecture.id}');
               } else {
-                context.go(
-                  '/nav/${breadcrumbTagIds.join("/")}/lecture/${lecture.id}',
-                );
+                final parentPath =
+                    breadcrumbTargets.map(breadcrumbSegmentFor).join('/');
+                context.go('/nav/$parentPath/lecture/${lecture.id}');
               }
             },
             onToggleFavorite: () {

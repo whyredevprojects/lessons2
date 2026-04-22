@@ -6,11 +6,11 @@ import 'infrastructure_providers.dart';
 part 'navigation_providers.g.dart';
 
 @riverpod
-Future<List<NavigationChild>> navigationChildren(Ref ref, String tagId) {
-  return ref.watch(contentDataSourceProvider).getChildren(tagId);
+Future<List<NavigationChild>> navigationChildren(Ref ref, UserTarget target) {
+  return ref.watch(contentDataSourceProvider).getChildren(target);
 }
 
 @riverpod
-Future<List<NavigationCrumb>> breadcrumbs(Ref ref, List<String> tagIds) {
-  return ref.watch(contentDataSourceProvider).resolveTags(tagIds);
+Future<List<NavigationCrumb>> breadcrumbs(Ref ref, List<UserTarget> targets) {
+  return ref.watch(contentDataSourceProvider).resolveTags(targets);
 }

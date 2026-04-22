@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../providers/home_providers.dart';
 import '../providers/recents_providers.dart';
+import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 
 class HomePage extends ConsumerWidget {
@@ -41,28 +42,14 @@ class HomePage extends ConsumerWidget {
                 case NavigationTagTarget(:final tagId):
                   context.go('/nav/$tagId');
                 case MetaTagTarget(:final tagId):
-                  context.go('/nav/$tagId');
+                  context.go('/nav/meta:$tagId');
               }
             },
-            onRecentItemTapped:
-                (item) => _navigateToTarget(context, item.target),
+            onRecentItemTapped: (item) => navigateToTarget(context, item.target),
             onViewAllRecents: () => context.go('/recents'),
           );
         },
       ),
     );
-  }
-
-  void _navigateToTarget(BuildContext context, UserTarget target) {
-    switch (target) {
-      case LectureUserTarget(:final id):
-        context.go('/lecture/$id');
-      case SeriesUserTarget(:final id):
-        context.go('/series/$id');
-      case NavigationTagUserTarget(:final id):
-        context.go('/nav/$id');
-      case MetaTagUserTarget(:final id):
-        context.go('/nav/$id');
-    }
   }
 }
