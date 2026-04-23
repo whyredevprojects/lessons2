@@ -3,9 +3,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:data_mock/data_mock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-// Override is a sealed class in riverpod 3.x that is not part of the public
-// export list, but ProviderScope.overrides requires it. Import directly.
-import 'package:flutter_riverpod/src/internals.dart' show Override;
+import 'package:flutter_riverpod/misc.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
 
