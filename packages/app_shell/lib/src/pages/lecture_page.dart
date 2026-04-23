@@ -1,3 +1,4 @@
+import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +12,6 @@ import '../providers/offline_providers.dart';
 import '../providers/playback_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
-import 'package:data_models/data_models.dart';
 
 class LecturePage extends ConsumerWidget {
   final String lectureId;

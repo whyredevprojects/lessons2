@@ -126,8 +126,6 @@ playback is for the same lecture being viewed.
 - `destination` — the `NavDestination` for bottom-nav highlighting.
 - `isTabRoot` — whether this page is the root of its tab.
 
-Values: `home`, `favorites`, `recents`, `navigation`, `metaTag`, `lecture`, `series`.
-
 `_onNavTap` uses `isTabRoot` to skip navigation when the user taps the tab
 they are already on at its root page, preventing a redundant rebuild.
 
@@ -136,32 +134,16 @@ they are already on at its root page, preventing a redundant rebuild.
 
 ## Router (`lib/src/router/app_router.dart`)
 
-`appRouterProvider` returns a `GoRouter` with these routes:
+`appRouterProvider` returns a `GoRouter`. Standard routes cover home, favorites,
+recents, download settings, and direct lecture/series access. The `/nav/:rest(.*)`
+route is the workhorse for breadcrumbed navigation: it splits the remaining path,
+treating the last two segments as `<type>/<id>` and everything before them as
+breadcrumb segments. A single segment dispatches to `NavigationTagPage` (bare)
+or `MetaTagPage` (`meta:id`).
 
-| Path | Page |
-|------|------|
-| `/` | `HomePage` |
-| `/favorites` | `FavoritesPage` |
-| `/recents` | `RecentsPage` |
-| `/settings/downloads` | `DownloadSettingsPage` |
-| `/lecture/:lectureId` | `LecturePage` (non-web only) |
-| `/series/:seriesId` | `SeriesPage` |
-| `/nav/:rest(.*)` | `NavigationTagPage` / `MetaTagPage` / `LecturePage` / `SeriesPage` |
-
-The `/nav/...` route is the workhorse for breadcrumbed navigation. It splits
-the remaining path and interprets the last two segments as `<type>/<id>`
-(`lecture`, `series`, `tag`, or `meta`), with everything before them parsed
-via `parseBreadcrumbSegment` into `List<UserTarget>` breadcrumbs. A single
-segment dispatches to `NavigationTagPage` (bare) or `MetaTagPage` (`meta:id`).
-
-URL encoding: bare segments = `NavigationTag`; `meta:id` = `MetaTag`.
-Helper functions in `lib/src/router/navigation_utils.dart`:
-- `parseBreadcrumbSegment(String)` — segment → `UserTarget` (rejects `lecture:`/`series:`).
-- `breadcrumbSegmentFor(UserTarget)` — `UserTarget` → URL segment.
-- `navigateToTarget(BuildContext, UserTarget)` — canonical navigation for any target (used by `HomePage`, `FavoritesPage`, `RecentsPage`).
-
-This produces URLs like `/nav/torah/genesis/lecture/lec1` (nav breadcrumbs) or
-`/nav/meta:speaker_cohen` (MetaTag entry point).
+URL shape: bare segments = `NavigationTag`; `meta:id` = `MetaTag`. See
+`lib/src/router/navigation_utils.dart` for the helpers that build and parse
+these URLs.
 
 > The `/lecture/:lectureId` route is intentionally disabled on web (`if
 > (!kIsWeb)`) so web users are forced through the navigation stack and don't
