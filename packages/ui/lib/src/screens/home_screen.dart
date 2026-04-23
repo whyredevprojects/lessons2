@@ -86,6 +86,7 @@ class HomeScreen extends StatelessWidget {
               delegate: SliverChildBuilderDelegate((context, index) {
                 final item = recentItems[index];
                 return ListTile(
+                  key: TestKeys.recentItemTile(item.target.key),
                   leading: const Icon(Icons.history),
                   title: Text(
                     item.title,
@@ -187,6 +188,7 @@ class _TopLevelCard extends StatelessWidget {
     }
 
     return Card(
+      key: TestKeys.topLevelTile(item.id),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

@@ -19,6 +19,31 @@ abstract class TestKeys {
   static const contentLoading = Key('content_loading');
   static const contentError = Key('content_error');
 
+  // Home
+  static Key topLevelTile(String topLevelItemId) =>
+      Key('home_top_level_tile_$topLevelItemId');
+  static Key recentItemTile(String userTargetKey) =>
+      Key('home_recent_item_tile_$userTargetKey');
+
+  // Navigation tag screen
+  static Key navigationChildTile(String userTargetKey) =>
+      Key('nav_child_tile_$userTargetKey');
+
+  // Series screen
+  static Key seriesLectureTile(String lectureId) =>
+      Key('series_lecture_tile_$lectureId');
+
+  // Favorites screen
+  static Key favoriteItemTile(String userTargetKey) =>
+      Key('favorite_item_tile_$userTargetKey');
+
+  // Recents screen (full list, distinct from home preview)
+  static Key recentsItemTile(String userTargetKey) =>
+      Key('recents_item_tile_$userTargetKey');
+
+  // AppBar actions
+  static const downloadsAction = Key('app_bar_downloads_action');
+
   // Breadcrumbs — indexed
   static Key breadcrumbItem(int index) => Key('breadcrumb_item_$index');
 

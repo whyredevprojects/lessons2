@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class NavigationTagScreen extends StatelessWidget {
   final List<NavigationChild> children;
   final ValueChanged<NavigationChild> onChildTapped;
@@ -61,8 +63,19 @@ class _NavigationChildTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tileKey = switch (child) {
+      SubTagChild(:final tag) =>
+        TestKeys.navigationChildTile(UserTarget.navigationTag(tag.id).key),
+      LectureChild(:final lecture) =>
+        TestKeys.navigationChildTile(UserTarget.lecture(lecture.id).key),
+      SeriesChild(:final series) =>
+        TestKeys.navigationChildTile(UserTarget.series(series.id).key),
+      MetaTagChild(:final tag) =>
+        TestKeys.navigationChildTile(UserTarget.metaTag(tag.id).key),
+    };
     final tile = switch (child) {
       SubTagChild(:final tag) => ListTile(
+        key: tileKey,
         leading: const Icon(Icons.folder_outlined),
         title: Text(tag.title),
         subtitle:
@@ -77,6 +90,7 @@ class _NavigationChildTile extends StatelessWidget {
         onTap: onTap,
       ),
       LectureChild(:final lecture) => ListTile(
+        key: tileKey,
         leading: const Icon(Icons.play_circle_outline),
         title: Text(lecture.title),
         subtitle: Text(_formatDuration(lecture.durationSeconds)),
@@ -84,6 +98,7 @@ class _NavigationChildTile extends StatelessWidget {
         onTap: onTap,
       ),
       SeriesChild(:final series) => ListTile(
+        key: tileKey,
         leading: const Icon(Icons.playlist_play),
         title: Text(series.title),
         subtitle: Text('${series.lectureRefs.length} parts'),
@@ -91,6 +106,7 @@ class _NavigationChildTile extends StatelessWidget {
         onTap: onTap,
       ),
       MetaTagChild(:final tag) => ListTile(
+        key: tileKey,
         leading: const Icon(Icons.label_outlined),
         title: Text(tag.title),
         subtitle: Text(tag.category),

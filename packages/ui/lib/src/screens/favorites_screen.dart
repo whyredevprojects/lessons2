@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class FavoritesScreen extends StatelessWidget {
   final List<FavoriteItem> favorites;
   final ValueChanged<FavoriteItem> onItemTapped;
@@ -47,6 +49,7 @@ class FavoritesScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = favorites[index];
           return ListTile(
+            key: TestKeys.favoriteItemTile(item.targetKey),
             leading: const Icon(Icons.favorite, color: Colors.red),
             title: Text(
               item.title,

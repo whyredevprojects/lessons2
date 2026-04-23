@@ -23,6 +23,7 @@ class HomePage extends ConsumerWidget {
       appBarActions: [
         if (!kIsWeb)
           IconButton(
+            key: TestKeys.downloadsAction,
             icon: const Icon(Icons.download_outlined),
             tooltip: 'Downloads',
             onPressed: () => context.push('/settings/downloads'),

@@ -4,6 +4,12 @@ The glue layer. Holds the Riverpod providers, the `GoRouter` configuration,
 and the page-level widgets that stitch UI screens to providers. Almost every
 piece of app behaviour that needs state lives here.
 
+## Public API (`lib/app_shell.dart` and `lib/app_shell_testing.dart`)
+
+`lib/app_shell_testing.dart` is a test-only entry point that exports
+`FakeAudioPlayerPort` and `FakeAudioSessionPort` — do not import it from
+production code.
+
 ## Public API (`lib/app_shell.dart`)
 
 Exports:

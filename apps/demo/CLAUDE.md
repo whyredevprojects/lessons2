@@ -25,7 +25,11 @@ All pages, providers, and the router itself live in `packages/app_shell`.
 
 ## Files
 
-- `lib/main.dart` — app entry point. ~50 lines; see above for responsibilities.
+- `lib/main.dart` — thin entry point; calls `bootstrapDemoApp()` with no arguments.
+- `lib/bootstrap.dart` — `bootstrapDemoApp(...)` does all the wiring. Integration
+  tests call this directly, passing `hivePath`, `skipJustAudioBackground: true`,
+  and `extraOverrides` (typically fake audio ports) instead of `main()`.
+- `lib/demo_app.dart` — the `DemoApp` widget (`MaterialApp.router` + theme).
 - `pubspec.yaml` — depends on `data_models`, `data_mock`, `app_services`,
   `offline`, `app_shell`, plus `flutter_riverpod`, `just_audio_background`,
   and `audio_session`.
@@ -50,7 +54,7 @@ limitations on web — see `packages/offline/CLAUDE.md`).
   with your real implementation. Consider wrapping it in
   `CachingContentDataSource` from `app_services`.
 - **Change the theme / top-level `MaterialApp` config.** Edit `DemoApp` in
-  `lib/main.dart`.
+  `lib/demo_app.dart`.
 - **Add a new route or page.** Do **not** edit `apps/demo` — add the page and
   route to `packages/app_shell` instead. The demo only bootstraps.
 

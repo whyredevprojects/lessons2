@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class SeriesScreen extends StatelessWidget {
   final Series series;
   final List<Lecture> lectures;
@@ -73,6 +75,7 @@ class SeriesScreen extends StatelessWidget {
           ...List.generate(lectures.length, (index) {
             final lecture = lectures[index];
             return ListTile(
+              key: TestKeys.seriesLectureTile(lecture.id),
               leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
               title: Text(lecture.title),
               subtitle: Text(_formatDuration(lecture.durationSeconds)),

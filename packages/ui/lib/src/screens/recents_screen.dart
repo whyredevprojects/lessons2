@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
+import '../test_keys.dart';
+
 class RecentsScreen extends StatelessWidget {
   final List<RecentItem> recents;
   final ValueChanged<RecentItem> onItemTapped;
@@ -46,6 +48,7 @@ class RecentsScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = recents[index];
           return ListTile(
+            key: TestKeys.recentsItemTile(item.targetKey),
             leading: const Icon(Icons.history),
             title: Text(
               item.title,
