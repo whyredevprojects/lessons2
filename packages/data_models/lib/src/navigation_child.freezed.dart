@@ -27,6 +27,10 @@ NavigationChild _$NavigationChildFromJson(
           return SeriesChild.fromJson(
             json
           );
+                case 'metaTag':
+          return MetaTagChild.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -85,13 +89,14 @@ extension NavigationChildPatterns on NavigationChild {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SubTagChild value)?  subTag,TResult Function( LectureChild value)?  lecture,TResult Function( SeriesChild value)?  series,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SubTagChild value)?  subTag,TResult Function( LectureChild value)?  lecture,TResult Function( SeriesChild value)?  series,TResult Function( MetaTagChild value)?  metaTag,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SubTagChild() when subTag != null:
 return subTag(_that);case LectureChild() when lecture != null:
 return lecture(_that);case SeriesChild() when series != null:
-return series(_that);case _:
+return series(_that);case MetaTagChild() when metaTag != null:
+return metaTag(_that);case _:
   return orElse();
 
 }
@@ -109,13 +114,14 @@ return series(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SubTagChild value)  subTag,required TResult Function( LectureChild value)  lecture,required TResult Function( SeriesChild value)  series,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SubTagChild value)  subTag,required TResult Function( LectureChild value)  lecture,required TResult Function( SeriesChild value)  series,required TResult Function( MetaTagChild value)  metaTag,}){
 final _that = this;
 switch (_that) {
 case SubTagChild():
 return subTag(_that);case LectureChild():
 return lecture(_that);case SeriesChild():
-return series(_that);}
+return series(_that);case MetaTagChild():
+return metaTag(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -129,13 +135,14 @@ return series(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SubTagChild value)?  subTag,TResult? Function( LectureChild value)?  lecture,TResult? Function( SeriesChild value)?  series,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SubTagChild value)?  subTag,TResult? Function( LectureChild value)?  lecture,TResult? Function( SeriesChild value)?  series,TResult? Function( MetaTagChild value)?  metaTag,}){
 final _that = this;
 switch (_that) {
 case SubTagChild() when subTag != null:
 return subTag(_that);case LectureChild() when lecture != null:
 return lecture(_that);case SeriesChild() when series != null:
-return series(_that);case _:
+return series(_that);case MetaTagChild() when metaTag != null:
+return metaTag(_that);case _:
   return null;
 
 }
@@ -152,12 +159,13 @@ return series(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( NavigationTag tag)?  subTag,TResult Function( Lecture lecture)?  lecture,TResult Function( Series series)?  series,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( NavigationTag tag)?  subTag,TResult Function( Lecture lecture)?  lecture,TResult Function( Series series)?  series,TResult Function( MetaTag tag)?  metaTag,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SubTagChild() when subTag != null:
 return subTag(_that.tag);case LectureChild() when lecture != null:
 return lecture(_that.lecture);case SeriesChild() when series != null:
-return series(_that.series);case _:
+return series(_that.series);case MetaTagChild() when metaTag != null:
+return metaTag(_that.tag);case _:
   return orElse();
 
 }
@@ -175,12 +183,13 @@ return series(_that.series);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( NavigationTag tag)  subTag,required TResult Function( Lecture lecture)  lecture,required TResult Function( Series series)  series,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( NavigationTag tag)  subTag,required TResult Function( Lecture lecture)  lecture,required TResult Function( Series series)  series,required TResult Function( MetaTag tag)  metaTag,}) {final _that = this;
 switch (_that) {
 case SubTagChild():
 return subTag(_that.tag);case LectureChild():
 return lecture(_that.lecture);case SeriesChild():
-return series(_that.series);}
+return series(_that.series);case MetaTagChild():
+return metaTag(_that.tag);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -194,12 +203,13 @@ return series(_that.series);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( NavigationTag tag)?  subTag,TResult? Function( Lecture lecture)?  lecture,TResult? Function( Series series)?  series,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( NavigationTag tag)?  subTag,TResult? Function( Lecture lecture)?  lecture,TResult? Function( Series series)?  series,TResult? Function( MetaTag tag)?  metaTag,}) {final _that = this;
 switch (_that) {
 case SubTagChild() when subTag != null:
 return subTag(_that.tag);case LectureChild() when lecture != null:
 return lecture(_that.lecture);case SeriesChild() when series != null:
-return series(_that.series);case _:
+return series(_that.series);case MetaTagChild() when metaTag != null:
+return metaTag(_that.tag);case _:
   return null;
 
 }
@@ -449,6 +459,88 @@ $SeriesCopyWith<$Res> get series {
   
   return $SeriesCopyWith<$Res>(_self.series, (value) {
     return _then(_self.copyWith(series: value));
+  });
+}
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class MetaTagChild implements NavigationChild {
+  const MetaTagChild(this.tag, {final  String? $type}): $type = $type ?? 'metaTag';
+  factory MetaTagChild.fromJson(Map<String, dynamic> json) => _$MetaTagChildFromJson(json);
+
+ final  MetaTag tag;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
+
+
+/// Create a copy of NavigationChild
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MetaTagChildCopyWith<MetaTagChild> get copyWith => _$MetaTagChildCopyWithImpl<MetaTagChild>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$MetaTagChildToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagChild&&(identical(other.tag, tag) || other.tag == tag));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,tag);
+
+@override
+String toString() {
+  return 'NavigationChild.metaTag(tag: $tag)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MetaTagChildCopyWith<$Res> implements $NavigationChildCopyWith<$Res> {
+  factory $MetaTagChildCopyWith(MetaTagChild value, $Res Function(MetaTagChild) _then) = _$MetaTagChildCopyWithImpl;
+@useResult
+$Res call({
+ MetaTag tag
+});
+
+
+$MetaTagCopyWith<$Res> get tag;
+
+}
+/// @nodoc
+class _$MetaTagChildCopyWithImpl<$Res>
+    implements $MetaTagChildCopyWith<$Res> {
+  _$MetaTagChildCopyWithImpl(this._self, this._then);
+
+  final MetaTagChild _self;
+  final $Res Function(MetaTagChild) _then;
+
+/// Create a copy of NavigationChild
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? tag = null,}) {
+  return _then(MetaTagChild(
+null == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
+as MetaTag,
+  ));
+}
+
+/// Create a copy of NavigationChild
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MetaTagCopyWith<$Res> get tag {
+  
+  return $MetaTagCopyWith<$Res>(_self.tag, (value) {
+    return _then(_self.copyWith(tag: value));
   });
 }
 }

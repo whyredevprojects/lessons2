@@ -39,7 +39,7 @@ Simple read-through providers: `lecture(id)`, `series(id)`,
 `homeData` — thin wrapper around `getHomeData()`.
 
 ### `navigation_providers.dart`
-`navigationChildren(tagId)`, `breadcrumbs(tagIds)`.
+`navigationChildren(UserTarget target)`, `breadcrumbs(List<UserTarget> targets)`.
 
 ### `favorites_providers.dart`
 `FavoritesNotifier` (stream over `watchFavorites()`, `add` / `remove` methods)
@@ -134,24 +134,16 @@ they are already on at its root page, preventing a redundant rebuild.
 
 ## Router (`lib/src/router/app_router.dart`)
 
-`appRouterProvider` returns a `GoRouter` with these routes:
+`appRouterProvider` returns a `GoRouter`. Standard routes cover home, favorites,
+recents, download settings, and direct lecture/series access. The `/nav/:rest(.*)`
+route is the workhorse for breadcrumbed navigation: it splits the remaining path,
+treating the last two segments as `<type>/<id>` and everything before them as
+breadcrumb segments. A single segment dispatches to `NavigationTagPage` (bare)
+or `MetaTagPage` (`meta:id`).
 
-| Path | Page |
-|------|------|
-| `/` | `HomePage` |
-| `/favorites` | `FavoritesPage` |
-| `/recents` | `RecentsPage` |
-| `/settings/downloads` | `DownloadSettingsPage` |
-| `/lecture/:lectureId` | `LecturePage` (non-web only) |
-| `/series/:seriesId` | `SeriesPage` |
-| `/nav/:rest(.*)` | `NavigationTagPage` / `LecturePage` / `SeriesPage` |
-
-The `/nav/...` route is the workhorse for breadcrumbed navigation. It splits
-the remaining path and interprets the last two segments as
-`<type>/<id>` (`lecture`, `series`, or `tag`), with everything before them
-forming the breadcrumb trail. A single segment is treated as a tag ID. This
-produces URLs like `/nav/torah/genesis/lecture/lec1` whose breadcrumbs are
-`[torah, genesis]`.
+URL shape: bare segments = `NavigationTag`; `meta:id` = `MetaTag`. See
+`lib/src/router/navigation_utils.dart` for the helpers that build and parse
+these URLs.
 
 > The `/lecture/:lectureId` route is intentionally disabled on web (`if
 > (!kIsWeb)`) so web users are forced through the navigation stack and don't
@@ -184,6 +176,16 @@ One page per route. Each page is a `ConsumerWidget` that:
 
 `LecturePage` sets `suppressMiniPlayer: true` on `MainScaffold` when the
 current playback is *for this same lecture* (it already has full controls).
+
+`NavigationTagPage`, `LecturePage`, and `SeriesPage` accept
+`breadcrumbTargets: List<UserTarget>` (previously `breadcrumbTagIds: List<String>`).
+`MetaTagPage` (`lib/src/pages/meta_tag_page.dart`) is structurally identical to
+`NavigationTagPage` but uses `UserTarget.metaTag(metaTagId)` for its provider
+call and `PageId.metaTag`. Both pages reuse `NavigationTagScreen` from `ui`.
+
+`HomePage`, `FavoritesPage`, and `RecentsPage` call `navigateToTarget` from
+`navigation_utils.dart` instead of a local `_navigateToTarget` method, fixing
+the MetaTag URL bug (`/nav/meta:id` instead of the old `/nav/id`).
 
 ## Code generation
 

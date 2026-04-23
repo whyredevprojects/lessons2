@@ -6,18 +6,15 @@ architecture from scratch every time.
 
 ## Documentation maintenance policy
 
-**All `CLAUDE.md` and `README.md` files in this repository must be kept
-up-to-date whenever the surrounding code changes.** That includes:
+**`CLAUDE.md` files give direction — where to look, what the package is for,
+what invariants matter.** They must not inline implementation details that will
+rot: function signatures, enum values, route tables that list every path,
+parameter lists, file-by-file summaries, etc. Those belong in the code. If
+changing the code would force you to change the doc, the doc was too specific.
 
-- The root `CLAUDE.md` (this file) and root `README.md`.
-- Every `CLAUDE.md` and `README.md` inside `apps/*` and `packages/*`.
-
-When you add, remove, rename, split, or substantially change a package — or any
-public API, provider, route, model, or top-level file within a package — update
-the relevant `CLAUDE.md` and `README.md` in the same change. Treat the docs as
-part of the code: if they go stale, future sessions will make wrong assumptions.
-If you are unsure whether a change warrants a doc update, err on the side of
-updating.
+Keep `CLAUDE.md` and `README.md` files in sync with intent: update them when a
+package is added, renamed, or split, or when its purpose, boundaries, or
+provider-override contract changes — not every time an internal detail shifts.
 
 ## Repository shape
 
@@ -86,7 +83,7 @@ dart pub global run melos bootstrap  # optional, when Melos is installed
 melos run build_runner
 
 # Analyze / format everything.
-melos run analyze
+dart run melos exec -- dart analyze
 melos run format
 
 # Run the demo app.

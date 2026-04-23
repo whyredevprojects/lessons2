@@ -119,8 +119,9 @@ void main() {
     group('NavigationChild round-trip', () {
       test('getChildren caches and returns correct types', () async {
         final source = buildSource();
-        final result = await source.getChildren('tag1');
-        await source.getChildren('tag1'); // cache hit
+        final target = UserTarget.navigationTag('tag1');
+        final result = await source.getChildren(target);
+        await source.getChildren(target); // cache hit
         expect(delegate.childrenCallCount, 1);
         expect(result, isA<List<NavigationChild>>());
       });
@@ -197,13 +198,13 @@ class _CountingDataSource implements ContentDataSource {
   }
 
   @override
-  Future<List<NavigationChild>> getChildren(String tagId) async {
+  Future<List<NavigationChild>> getChildren(UserTarget target) async {
     childrenCallCount++;
     return [];
   }
 
   @override
-  Future<List<NavigationCrumb>> resolveTags(List<String> tagIds) async => [];
+  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) async => [];
 
   @override
   Future<Series> getSeries(String seriesId) async => throw UnimplementedError();

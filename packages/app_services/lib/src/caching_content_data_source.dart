@@ -124,9 +124,9 @@ class CachingContentDataSource implements ContentDataSource {
       );
 
   @override
-  Future<List<NavigationChild>> getChildren(String tagId) => _cached(
-        'getChildren:$tagId',
-        () => _delegate.getChildren(tagId),
+  Future<List<NavigationChild>> getChildren(UserTarget target) => _cached(
+        'getChildren:${target.key}',
+        () => _delegate.getChildren(target),
         (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
         (s) => (jsonDecode(s) as List)
             .map((e) => NavigationChild.fromJson(e as Map<String, dynamic>))
@@ -134,9 +134,9 @@ class CachingContentDataSource implements ContentDataSource {
       );
 
   @override
-  Future<List<NavigationCrumb>> resolveTags(List<String> tagIds) => _cached(
-        'resolveTags:${tagIds.join(',')}',
-        () => _delegate.resolveTags(tagIds),
+  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) => _cached(
+        'resolveTags:${targets.map((t) => t.key).join(',')}',
+        () => _delegate.resolveTags(targets),
         (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
         (s) => (jsonDecode(s) as List)
             .map((e) => NavigationCrumb.fromJson(e as Map<String, dynamic>))

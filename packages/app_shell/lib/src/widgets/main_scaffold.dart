@@ -107,6 +107,7 @@ enum PageId {
   favorites(NavDestination.favorites, isTabRoot: true),
   recents(NavDestination.home, isTabRoot: false),
   navigation(NavDestination.home, isTabRoot: false),
+  metaTag(NavDestination.home, isTabRoot: false),
   lecture(NavDestination.home, isTabRoot: false),
   series(NavDestination.home, isTabRoot: false);
 

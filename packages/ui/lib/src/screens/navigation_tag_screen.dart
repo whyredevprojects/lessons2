@@ -90,6 +90,13 @@ class _NavigationChildTile extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
+      MetaTagChild(:final tag) => ListTile(
+        leading: const Icon(Icons.label_outlined),
+        title: Text(tag.title),
+        subtitle: Text(tag.category),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
     };
 
     // Wrap in Card for grid visual polish when in a multi-column grid

@@ -1,3 +1,4 @@
+import 'package:data_models/data_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -7,9 +8,11 @@ import '../pages/download_settings_page.dart';
 import '../pages/favorites_page.dart';
 import '../pages/home_page.dart';
 import '../pages/lecture_page.dart';
+import '../pages/meta_tag_page.dart';
 import '../pages/navigation_tag_page.dart';
 import '../pages/recents_page.dart';
 import '../pages/series_page.dart';
+import 'navigation_utils.dart';
 
 part 'app_router.g.dart';
 
@@ -31,22 +34,18 @@ GoRouter appRouter(Ref ref) {
         path: '/settings/downloads',
         builder: (context, state) => const DownloadSettingsPage(),
       ),
-      if (!kIsWeb)
-        GoRoute(
-          path: '/lecture/:lectureId',
-          builder: (context, state) {
-            final lectureId = state.pathParameters['lectureId']!;
-            return LecturePage(
-              lectureId: lectureId,
-              breadcrumbTagIds: const [],
-            );
-          },
-        ),
+      GoRoute(
+        path: '/lecture/:lectureId',
+        builder: (context, state) {
+          final lectureId = state.pathParameters['lectureId']!;
+          return LecturePage(lectureId: lectureId, breadcrumbTargets: const []);
+        },
+      ),
       GoRoute(
         path: '/series/:seriesId',
         builder: (context, state) {
           final seriesId = state.pathParameters['seriesId']!;
-          return SeriesPage(seriesId: seriesId, breadcrumbTagIds: const []);
+          return SeriesPage(seriesId: seriesId, breadcrumbTargets: const []);
         },
       ),
       GoRoute(
@@ -58,30 +57,66 @@ GoRouter appRouter(Ref ref) {
           if (segments.length >= 2) {
             final leafType = segments[segments.length - 2];
             final leafId = segments.last;
-            final tagIds = segments.sublist(0, segments.length - 2);
+            final breadcrumbResults =
+                segments
+                    .sublist(0, segments.length - 2)
+                    .map(parseBreadcrumbSegment)
+                    .toList();
+
+            if (breadcrumbResults.any((r) => r.isError())) {
+              return const Scaffold(
+                body: Center(child: Text('Page not found')),
+              );
+            }
+
+            final breadcrumbTargets =
+                breadcrumbResults.map((r) => r.getOrNull()!).toList();
 
             switch (leafType) {
               case 'lecture':
-                return LecturePage(lectureId: leafId, breadcrumbTagIds: tagIds);
+                return LecturePage(
+                  lectureId: leafId,
+                  breadcrumbTargets: breadcrumbTargets,
+                );
               case 'series':
-                return SeriesPage(seriesId: leafId, breadcrumbTagIds: tagIds);
+                return SeriesPage(
+                  seriesId: leafId,
+                  breadcrumbTargets: breadcrumbTargets,
+                );
               case 'tag':
                 return NavigationTagPage(
                   tagId: leafId,
-                  breadcrumbTagIds: tagIds,
+                  breadcrumbTargets: breadcrumbTargets,
+                );
+              case 'meta':
+                return MetaTagPage(
+                  metaTagId: leafId,
+                  breadcrumbTargets: breadcrumbTargets,
                 );
             }
           }
 
-          // Single segment = tag ID
           if (segments.length == 1) {
-            return NavigationTagPage(
-              tagId: segments.first,
-              breadcrumbTagIds: const [],
-            );
+            final result = parseBreadcrumbSegment(segments.first);
+            if (result.isError()) {
+              return const Scaffold(
+                body: Center(child: Text('Page not found')),
+              );
+            }
+            final target = result.getOrNull()!;
+            return switch (target) {
+              NavigationTagUserTarget(:final id) => NavigationTagPage(
+                tagId: id,
+                breadcrumbTargets: const [],
+              ),
+              MetaTagUserTarget(:final id) => MetaTagPage(
+                metaTagId: id,
+                breadcrumbTargets: const [],
+              ),
+              _ => const Scaffold(body: Center(child: Text('Page not found'))),
+            };
           }
 
-          // Fallback
           return const Scaffold(body: Center(child: Text('Page not found')));
         },
       ),

@@ -38,7 +38,7 @@ Content types:
 - `ParentRef` — `{ parentId, displayOrder }`, used wherever a child needs to
   be positioned under a parent tag.
 - `NavigationChild` — sealed union of `SubTagChild | LectureChild |
-  SeriesChild`; what `ContentDataSource.getChildren(tagId)` returns.
+  SeriesChild | MetaTagChild`; what `ContentDataSource.getChildren(target)` returns.
 - `NavigationCrumb` — `{ title, target: NavigationChild }`, used to render
   breadcrumb trails.
 - `HomeData` + `TopLevelItem` + `TopLevelTarget` — the home screen feed.
@@ -61,8 +61,8 @@ User state types (stored in Hive by `app_services`):
 
 Interface:
 
-- `ContentDataSource` — abstract interface with `getHomeData`, `getChildren`,
-  `resolveTags`, `getLecture`, `getSeries`, `getSeriesLectures`. Implemented
+- `ContentDataSource` — abstract interface with `getHomeData`, `getChildren(UserTarget)`,
+  `resolveTags(List<UserTarget>)`, `getLecture`, `getSeries`, `getSeriesLectures`. Implemented
   by `MockContentDataSource` (in `data_mock`) and decorated by
   `CachingContentDataSource` (in `app_services`).
 
