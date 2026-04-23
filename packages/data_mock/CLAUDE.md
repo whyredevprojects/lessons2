@@ -15,8 +15,9 @@ tests / development when a real backend isn't available.
     `parentRefs` ordered by `displayOrder`; meta tags scan all lectures/series
     whose `metaTagIds` contains the id, sorted by title.
   - `resolveTags(List<UserTarget> targets)` — returns `NavigationCrumb`s for nav
-    and meta tag targets; wraps the result as `SubTagChild` or `MetaTagChild`
-    respectively (throws `ArgumentError` on unknown ids or invalid target types).
+    tag, meta tag, and series targets; wraps the result as `SubTagChild`,
+    `MetaTagChild`, or `SeriesChild` respectively (throws `ArgumentError` on
+    unknown ids or invalid target types).
   - `getLecture(id)` / `getSeries(id)` — lookup by id, throws on miss.
   - `getSeriesLectures(seriesId)` — resolves the series' `lectureRefs` to
     `Lecture` objects.

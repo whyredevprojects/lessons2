@@ -19,6 +19,7 @@ class MainScaffold extends ConsumerWidget {
     required this.body,
     this.breadcrumbs = const [],
     this.onBreadcrumbTapped,
+    this.breadcrumbsIncludeCurrentPage = true,
     this.suppressMiniPlayer = false,
     this.appBarActions,
   });
@@ -27,6 +28,11 @@ class MainScaffold extends ConsumerWidget {
   final Widget body;
   final List<NavigationCrumb> breadcrumbs;
   final void Function(int index)? onBreadcrumbTapped;
+
+  /// When false, every breadcrumb crumb is tappable — the last crumb is not
+  /// treated as the current page. Use this on pages ([LecturePage],
+  /// [SeriesPage]) that do not append themselves to the breadcrumb list.
+  final bool breadcrumbsIncludeCurrentPage;
 
   /// Set true on pages that render their own full playback controls
   /// (currently just [LecturePage] when viewing the current lecture).
@@ -44,6 +50,7 @@ class MainScaffold extends ConsumerWidget {
     return AppScaffold(
       key: TestKeys.page(pageId.name),
       breadcrumbs: breadcrumbs,
+      breadcrumbsIncludeCurrentPage: breadcrumbsIncludeCurrentPage,
       currentNavIndex: pageId.navIndex,
       onNavIndexChanged: (i) => _onNavTap(context, i),
       onBreadcrumbTapped: onBreadcrumbTapped,

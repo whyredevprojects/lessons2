@@ -136,14 +136,21 @@ they are already on at its root page, preventing a redundant rebuild.
 
 `appRouterProvider` returns a `GoRouter`. Standard routes cover home, favorites,
 recents, download settings, and direct lecture/series access. The `/nav/:rest(.*)`
-route is the workhorse for breadcrumbed navigation: it splits the remaining path,
-treating the last two segments as `<type>/<id>` and everything before them as
-breadcrumb segments. A single segment dispatches to `NavigationTagPage` (bare)
-or `MetaTagPage` (`meta:id`).
+route is the workhorse for breadcrumbed navigation. It parses the final segment
+with three tiers, in order:
 
-URL shape: bare segments = `NavigationTag`; `meta:id` = `MetaTag`. See
-`lib/src/router/navigation_utils.dart` for the helpers that build and parse
-these URLs.
+1. **Colon-form single-segment leaf** (`series:id`, `meta:id`) — parsed via
+   `parseBreadcrumbSegment`; dispatches to `SeriesPage` or `MetaTagPage`.
+   All preceding segments are the breadcrumb targets.
+2. **Two-segment `<type>/<id>` leaf** (`lecture/<id>`, `tag/<id>`, `meta/<id>`) —
+   dispatches to `LecturePage`, `NavigationTagPage`, or `MetaTagPage`.
+3. **Bare nav-tag fallback** — the last segment is a bare nav-tag id (e.g.
+   `torah`, `exodus`). Dispatches to `NavigationTagPage`. Handles root tags
+   (single segment) and mid-trail tags reached by tapping a breadcrumb.
+
+URL shape: bare segments = `NavigationTag`; `series:id` = `Series`;
+`meta:id` = `MetaTag`. See `lib/src/router/navigation_utils.dart` for the
+helpers that build and parse these URLs.
 
 > The `/lecture/:lectureId` route is intentionally disabled on web (`if
 > (!kIsWeb)`) so web users are forced through the navigation stack and don't
