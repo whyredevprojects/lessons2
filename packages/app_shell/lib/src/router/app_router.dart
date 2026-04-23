@@ -61,10 +61,19 @@ GoRouter appRouter(Ref ref) {
           if (segments.length >= 2) {
             final leafType = segments[segments.length - 2];
             final leafId = segments.last;
-            final breadcrumbTargets = segments
+            final breadcrumbResults = segments
                 .sublist(0, segments.length - 2)
                 .map(parseBreadcrumbSegment)
                 .toList();
+
+            if (breadcrumbResults.any((r) => r.isError())) {
+              return const Scaffold(
+                body: Center(child: Text('Page not found')),
+              );
+            }
+
+            final breadcrumbTargets =
+                breadcrumbResults.map((r) => r.getOrNull()!).toList();
 
             switch (leafType) {
               case 'lecture':
@@ -91,22 +100,22 @@ GoRouter appRouter(Ref ref) {
           }
 
           if (segments.length == 1) {
-            try {
-              final target = parseBreadcrumbSegment(segments.first);
-              return switch (target) {
-                NavigationTagUserTarget(:final id) =>
-                  NavigationTagPage(tagId: id, breadcrumbTargets: const []),
-                MetaTagUserTarget(:final id) =>
-                  MetaTagPage(metaTagId: id, breadcrumbTargets: const []),
-                _ => const Scaffold(
-                  body: Center(child: Text('Page not found')),
-                ),
-              };
-            } on FormatException {
+            final result = parseBreadcrumbSegment(segments.first);
+            if (result.isError()) {
               return const Scaffold(
                 body: Center(child: Text('Page not found')),
               );
             }
+            final target = result.getOrNull()!;
+            return switch (target) {
+              NavigationTagUserTarget(:final id) =>
+                NavigationTagPage(tagId: id, breadcrumbTargets: const []),
+              MetaTagUserTarget(:final id) =>
+                MetaTagPage(metaTagId: id, breadcrumbTargets: const []),
+              _ => const Scaffold(
+                body: Center(child: Text('Page not found')),
+              ),
+            };
           }
 
           return const Scaffold(body: Center(child: Text('Page not found')));

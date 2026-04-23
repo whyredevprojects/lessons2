@@ -1,23 +1,26 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:result_dart/result_dart.dart';
 
 /// Parses a URL breadcrumb segment into a [UserTarget].
 /// Bare segments (no colon) default to [NavigationTagUserTarget].
-/// Rejects `lecture:` / `series:` prefixes — not valid in breadcrumb position.
-UserTarget parseBreadcrumbSegment(String segment) {
-  if (!segment.contains(':')) {
-    return UserTarget.navigationTag(segment);
-  }
-  final parsed = UserTarget.parseKey(segment);
-  switch (parsed) {
-    case NavigationTagUserTarget():
-    case MetaTagUserTarget():
-      return parsed;
-    default:
-      throw FormatException(
-        'Breadcrumb segments must be nav: or meta: — got "$segment"',
-      );
+/// Returns [Failure] for `lecture:` / `series:` prefixes — not valid in
+/// breadcrumb position.
+ResultDart<UserTarget, FormatException> parseBreadcrumbSegment(String segment) {
+  try {
+    if (!segment.contains(':')) {
+      return Success(UserTarget.navigationTag(segment));
+    }
+    final parsed = UserTarget.parseKey(segment);
+    if (parsed is NavigationTagUserTarget || parsed is MetaTagUserTarget) {
+      return Success(parsed);
+    }
+    return Failure(FormatException(
+      'Breadcrumb segments must be nav or meta — got "$segment"',
+    ));
+  } on FormatException catch (e) {
+    return Failure(e);
   }
 }
 
