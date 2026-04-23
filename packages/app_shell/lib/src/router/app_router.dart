@@ -34,17 +34,13 @@ GoRouter appRouter(Ref ref) {
         path: '/settings/downloads',
         builder: (context, state) => const DownloadSettingsPage(),
       ),
-      if (!kIsWeb)
-        GoRoute(
-          path: '/lecture/:lectureId',
-          builder: (context, state) {
-            final lectureId = state.pathParameters['lectureId']!;
-            return LecturePage(
-              lectureId: lectureId,
-              breadcrumbTargets: const [],
-            );
-          },
-        ),
+      GoRoute(
+        path: '/lecture/:lectureId',
+        builder: (context, state) {
+          final lectureId = state.pathParameters['lectureId']!;
+          return LecturePage(lectureId: lectureId, breadcrumbTargets: const []);
+        },
+      ),
       GoRoute(
         path: '/series/:seriesId',
         builder: (context, state) {
@@ -61,10 +57,11 @@ GoRouter appRouter(Ref ref) {
           if (segments.length >= 2) {
             final leafType = segments[segments.length - 2];
             final leafId = segments.last;
-            final breadcrumbResults = segments
-                .sublist(0, segments.length - 2)
-                .map(parseBreadcrumbSegment)
-                .toList();
+            final breadcrumbResults =
+                segments
+                    .sublist(0, segments.length - 2)
+                    .map(parseBreadcrumbSegment)
+                    .toList();
 
             if (breadcrumbResults.any((r) => r.isError())) {
               return const Scaffold(
@@ -108,13 +105,15 @@ GoRouter appRouter(Ref ref) {
             }
             final target = result.getOrNull()!;
             return switch (target) {
-              NavigationTagUserTarget(:final id) =>
-                NavigationTagPage(tagId: id, breadcrumbTargets: const []),
-              MetaTagUserTarget(:final id) =>
-                MetaTagPage(metaTagId: id, breadcrumbTargets: const []),
-              _ => const Scaffold(
-                body: Center(child: Text('Page not found')),
+              NavigationTagUserTarget(:final id) => NavigationTagPage(
+                tagId: id,
+                breadcrumbTargets: const [],
               ),
+              MetaTagUserTarget(:final id) => MetaTagPage(
+                metaTagId: id,
+                breadcrumbTargets: const [],
+              ),
+              _ => const Scaffold(body: Center(child: Text('Page not found'))),
             };
           }
 
