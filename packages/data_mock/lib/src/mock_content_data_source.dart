@@ -437,9 +437,16 @@ class MockContentDataSource implements ContentDataSource {
             title: tag.title,
             target: NavigationChild.metaTag(tag),
           );
+        case SeriesUserTarget(:final id):
+          final series = _series[id];
+          if (series == null) throw ArgumentError('Unknown series: $id');
+          return NavigationCrumb(
+            title: series.title,
+            target: NavigationChild.series(series),
+          );
         default:
           throw ArgumentError(
-            'resolveTags only accepts navigationTag or metaTag targets',
+            'resolveTags only accepts navigationTag, metaTag, or series targets',
           );
       }
     }).toList();

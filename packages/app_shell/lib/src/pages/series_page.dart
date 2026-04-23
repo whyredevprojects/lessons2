@@ -35,6 +35,7 @@ class SeriesPage extends ConsumerWidget {
     return MainScaffold(
       pageId: PageId.series,
       breadcrumbs: breadcrumbsAsync?.value ?? [],
+      breadcrumbsIncludeCurrentPage: false,
       onBreadcrumbTapped: (index) {
         if (breadcrumbTargets.isEmpty) return;
         navigateToBreadcrumb(context, breadcrumbTargets, index);
@@ -50,13 +51,11 @@ class SeriesPage extends ConsumerWidget {
             lectures: lectures,
             isFavorited: favAsync.value,
             onLectureTapped: (lecture) {
-              if (breadcrumbTargets.isEmpty) {
-                context.go('/lecture/${lecture.id}');
-              } else {
-                final parentPath =
-                    breadcrumbTargets.map(breadcrumbSegmentFor).join('/');
-                context.go('/nav/$parentPath/lecture/${lecture.id}');
-              }
+              final segs = [
+                ...breadcrumbTargets.map(breadcrumbSegmentFor),
+                breadcrumbSegmentFor(UserTarget.series(seriesId)),
+              ];
+              context.go('/nav/${segs.join("/")}/lecture/${lecture.id}');
             },
             onToggleFavorite: () {
               if (favAsync.isLoading) return;

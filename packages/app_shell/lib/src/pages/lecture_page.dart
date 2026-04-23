@@ -42,6 +42,7 @@ class LecturePage extends ConsumerWidget {
     return MainScaffold(
       pageId: PageId.lecture,
       breadcrumbs: breadcrumbsAsync?.value ?? [],
+      breadcrumbsIncludeCurrentPage: false,
       onBreadcrumbTapped: (index) {
         if (breadcrumbTargets.isEmpty) return;
         navigateToBreadcrumb(context, breadcrumbTargets, index);

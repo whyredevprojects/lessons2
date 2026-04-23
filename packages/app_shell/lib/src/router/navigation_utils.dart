@@ -5,19 +5,20 @@ import 'package:result_dart/result_dart.dart';
 
 /// Parses a URL breadcrumb segment into a [UserTarget].
 /// Bare segments (no colon) default to [NavigationTagUserTarget].
-/// Returns [Failure] for `lecture:` / `series:` prefixes — not valid in
-/// breadcrumb position.
+/// Returns [Failure] for `lecture:` prefix — not valid in breadcrumb position.
 ResultDart<UserTarget, FormatException> parseBreadcrumbSegment(String segment) {
   try {
     if (!segment.contains(':')) {
       return Success(UserTarget.navigationTag(segment));
     }
     final parsed = UserTarget.parseKey(segment);
-    if (parsed is NavigationTagUserTarget || parsed is MetaTagUserTarget) {
+    if (parsed is NavigationTagUserTarget ||
+        parsed is MetaTagUserTarget ||
+        parsed is SeriesUserTarget) {
       return Success(parsed);
     }
     return Failure(FormatException(
-      'Breadcrumb segments must be nav or meta — got "$segment"',
+      'Breadcrumb segments must be nav, meta, or series — got "$segment"',
     ));
   } on FormatException catch (e) {
     return Failure(e);
@@ -25,13 +26,13 @@ ResultDart<UserTarget, FormatException> parseBreadcrumbSegment(String segment) {
 }
 
 /// Serialises a [UserTarget] to a URL breadcrumb segment.
-/// NavigationTag uses bare form; MetaTag uses `meta:id`.
-/// Lecture/series exclusion is intentional — breadcrumb position only holds tag-like targets.
+/// NavigationTag uses bare form; MetaTag uses `meta:id`; Series uses `series:id`.
 String breadcrumbSegmentFor(UserTarget target) {
   if (target is NavigationTagUserTarget) return target.id;
   if (target is MetaTagUserTarget) return 'meta:${target.id}';
+  if (target is SeriesUserTarget) return 'series:${target.id}';
   throw ArgumentError(
-    'Only nav and meta targets have breadcrumb segments — got ${target.key}',
+    'Only nav, meta, and series targets have breadcrumb segments — got ${target.key}',
   );
 }
 
@@ -65,7 +66,7 @@ void navigateToChild(
     case LectureChild(:final lecture):
       context.go('/nav/$parentPath/lecture/${lecture.id}');
     case SeriesChild(:final series):
-      context.go('/nav/$parentPath/series/${series.id}');
+      context.go('/nav/$parentPath/series:${series.id}');
     case MetaTagChild(:final tag):
       context.go('/nav/$parentPath/meta/${tag.id}');
   }
