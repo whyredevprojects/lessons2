@@ -47,15 +47,13 @@ class HomeScreen extends StatelessWidget {
                 background: CachedNetworkImage(
                   imageUrl: homeData.heroImageUrl!,
                   fit: BoxFit.cover,
-                  placeholder:
-                      (_, __) => Container(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                      ),
-                  errorWidget:
-                      (_, __, ___) => Container(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.image_not_supported, size: 48),
-                      ),
+                  placeholder: (_, __) => Container(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                  errorWidget: (_, __, ___) => Container(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: const Icon(Icons.image_not_supported, size: 48),
+                  ),
                 ),
               ),
             ),
@@ -68,10 +66,7 @@ class HomeScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Recently Played',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    Text('Recently Played', style: theme.textTheme.titleMedium),
                     if (onViewAllRecents != null)
                       TextButton(
                         key: TestKeys.recentsViewAll,
@@ -86,7 +81,7 @@ class HomeScreen extends StatelessWidget {
               delegate: SliverChildBuilderDelegate((context, index) {
                 final item = recentItems[index];
                 return ListTile(
-                  key: TestKeys.recentItemTile(item.target.key),
+                  key: TestKeys.recentItemTile(item.targetKey),
                   leading: const Icon(Icons.history),
                   title: Text(
                     item.title,
@@ -173,17 +168,15 @@ class _TopLevelCard extends StatelessWidget {
         imageUrl: item.imageUrl!,
         height: gridMode ? null : 140,
         fit: BoxFit.cover,
-        placeholder:
-            (_, __) => Container(
-              height: gridMode ? null : 140,
-              color: theme.colorScheme.surfaceContainerHighest,
-            ),
-        errorWidget:
-            (_, __, ___) => Container(
-              height: gridMode ? null : 140,
-              color: theme.colorScheme.surfaceContainerHighest,
-              child: const Icon(Icons.image_not_supported),
-            ),
+        placeholder: (_, __) => Container(
+          height: gridMode ? null : 140,
+          color: theme.colorScheme.surfaceContainerHighest,
+        ),
+        errorWidget: (_, __, ___) => Container(
+          height: gridMode ? null : 140,
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: const Icon(Icons.image_not_supported),
+        ),
       );
     }
 
@@ -192,36 +185,32 @@ class _TopLevelCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child:
-            gridMode
-                ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (imageWidget != null) Expanded(child: imageWidget),
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        item.title,
-                        style: theme.textTheme.titleMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+        child: gridMode
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (imageWidget != null) Expanded(child: imageWidget),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      item.title,
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                )
-                : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (imageWidget != null) imageWidget,
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        item.title,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (imageWidget != null) imageWidget,
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(item.title, style: theme.textTheme.titleMedium),
+                  ),
+                ],
+              ),
       ),
     );
   }
