@@ -1,7 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/navigation_providers.dart';
@@ -32,38 +31,18 @@ class NavigationTagPage extends ConsumerWidget {
     return MainScaffold(
       pageId: PageId.navigation,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) {
-        final all = _allTargets;
-        final targetSeg = breadcrumbSegmentFor(all[index]);
-        final parentSegs = all.sublist(0, index).map(breadcrumbSegmentFor).toList();
-        if (parentSegs.isEmpty) {
-          context.go('/nav/$targetSeg');
-        } else {
-          context.go('/nav/${parentSegs.join("/")}/$targetSeg');
-        }
-      },
+      onBreadcrumbTapped: (index) =>
+          navigateToBreadcrumb(context, _allTargets, index),
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
         data: (children) => NavigationTagScreen(
           children: children,
-          onChildTapped: (child) => _navigateToChild(context, child),
+          onChildTapped: (child) =>
+              navigateToChild(context, _allTargets, child),
         ),
       ),
     );
   }
 
-  void _navigateToChild(BuildContext context, NavigationChild child) {
-    final parentPath = _allTargets.map(breadcrumbSegmentFor).join('/');
-    switch (child) {
-      case SubTagChild(:final tag):
-        context.go('/nav/$parentPath/tag/${tag.id}');
-      case LectureChild(:final lecture):
-        context.go('/nav/$parentPath/lecture/${lecture.id}');
-      case SeriesChild(:final series):
-        context.go('/nav/$parentPath/series/${series.id}');
-      case MetaTagChild(:final tag):
-        context.go('/nav/$parentPath/meta/${tag.id}');
-    }
-  }
 }

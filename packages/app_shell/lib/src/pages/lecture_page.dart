@@ -1,7 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -45,16 +44,7 @@ class LecturePage extends ConsumerWidget {
       breadcrumbs: breadcrumbsAsync?.value ?? [],
       onBreadcrumbTapped: (index) {
         if (breadcrumbTargets.isEmpty) return;
-        final targetSeg = breadcrumbSegmentFor(breadcrumbTargets[index]);
-        final parentSegs = breadcrumbTargets
-            .sublist(0, index)
-            .map(breadcrumbSegmentFor)
-            .toList();
-        if (parentSegs.isEmpty) {
-          context.go('/nav/$targetSeg');
-        } else {
-          context.go('/nav/${parentSegs.join("/")}/$targetSeg');
-        }
+        navigateToBreadcrumb(context, breadcrumbTargets, index);
       },
       suppressMiniPlayer: isCurrentLecture,
       body: lectureAsync.when(

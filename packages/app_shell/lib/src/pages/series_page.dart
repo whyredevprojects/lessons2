@@ -37,16 +37,7 @@ class SeriesPage extends ConsumerWidget {
       breadcrumbs: breadcrumbsAsync?.value ?? [],
       onBreadcrumbTapped: (index) {
         if (breadcrumbTargets.isEmpty) return;
-        final targetSeg = breadcrumbSegmentFor(breadcrumbTargets[index]);
-        final parentSegs = breadcrumbTargets
-            .sublist(0, index)
-            .map(breadcrumbSegmentFor)
-            .toList();
-        if (parentSegs.isEmpty) {
-          context.go('/nav/$targetSeg');
-        } else {
-          context.go('/nav/${parentSegs.join("/")}/$targetSeg');
-        }
+        navigateToBreadcrumb(context, breadcrumbTargets, index);
       },
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),

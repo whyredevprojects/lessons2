@@ -32,6 +32,42 @@ String breadcrumbSegmentFor(UserTarget target) {
   );
 }
 
+/// Navigate to breadcrumb [index] within [targets]. [targets] is the full
+/// chain including the current page's own target.
+void navigateToBreadcrumb(
+  BuildContext context,
+  List<UserTarget> targets,
+  int index,
+) {
+  final targetSeg = breadcrumbSegmentFor(targets[index]);
+  final parentSegs =
+      targets.sublist(0, index).map(breadcrumbSegmentFor).toList();
+  if (parentSegs.isEmpty) {
+    context.go('/nav/$targetSeg');
+  } else {
+    context.go('/nav/${parentSegs.join("/")}/$targetSeg');
+  }
+}
+
+/// Navigate from a parent chain [parents] into a [child] node.
+void navigateToChild(
+  BuildContext context,
+  List<UserTarget> parents,
+  NavigationChild child,
+) {
+  final parentPath = parents.map(breadcrumbSegmentFor).join('/');
+  switch (child) {
+    case SubTagChild(:final tag):
+      context.go('/nav/$parentPath/tag/${tag.id}');
+    case LectureChild(:final lecture):
+      context.go('/nav/$parentPath/lecture/${lecture.id}');
+    case SeriesChild(:final series):
+      context.go('/nav/$parentPath/series/${series.id}');
+    case MetaTagChild(:final tag):
+      context.go('/nav/$parentPath/meta/${tag.id}');
+  }
+}
+
 /// Navigates to a [UserTarget] using the canonical route for each variant.
 void navigateToTarget(BuildContext context, UserTarget target) {
   switch (target) {
