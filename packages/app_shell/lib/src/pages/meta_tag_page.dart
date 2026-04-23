@@ -11,17 +11,16 @@ import '../widgets/main_scaffold.dart';
 class MetaTagPage extends ConsumerWidget {
   final String metaTagId;
   final List<UserTarget> breadcrumbTargets;
+  final List<UserTarget> _allTargets;
 
-  const MetaTagPage({
+  MetaTagPage({
     super.key,
     required this.metaTagId,
     this.breadcrumbTargets = const [],
-  });
-
-  List<UserTarget> get _allTargets => [
-    ...breadcrumbTargets,
-    UserTarget.metaTag(metaTagId),
-  ];
+  }) : _allTargets = [
+         ...breadcrumbTargets,
+         UserTarget.metaTag(metaTagId),
+       ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

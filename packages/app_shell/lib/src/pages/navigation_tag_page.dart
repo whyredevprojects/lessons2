@@ -11,17 +11,16 @@ import '../widgets/main_scaffold.dart';
 class NavigationTagPage extends ConsumerWidget {
   final String tagId;
   final List<UserTarget> breadcrumbTargets;
+  final List<UserTarget> _allTargets;
 
-  const NavigationTagPage({
+  NavigationTagPage({
     super.key,
     required this.tagId,
     this.breadcrumbTargets = const [],
-  });
-
-  List<UserTarget> get _allTargets => [
-    ...breadcrumbTargets,
-    UserTarget.navigationTag(tagId),
-  ];
+  }) : _allTargets = [
+         ...breadcrumbTargets,
+         UserTarget.navigationTag(tagId),
+       ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

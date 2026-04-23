@@ -23,13 +23,14 @@ UserTarget parseBreadcrumbSegment(String segment) {
 
 /// Serialises a [UserTarget] to a URL breadcrumb segment.
 /// NavigationTag uses bare form; MetaTag uses `meta:id`.
-String breadcrumbSegmentFor(UserTarget target) => switch (target) {
-  NavigationTagUserTarget(:final id) => id,
-  MetaTagUserTarget(:final id) => 'meta:$id',
-  _ => throw ArgumentError(
+/// Lecture/series exclusion is intentional — breadcrumb position only holds tag-like targets.
+String breadcrumbSegmentFor(UserTarget target) {
+  if (target is NavigationTagUserTarget) return target.id;
+  if (target is MetaTagUserTarget) return 'meta:${target.id}';
+  throw ArgumentError(
     'Only nav and meta targets have breadcrumb segments — got ${target.key}',
-  ),
-};
+  );
+}
 
 /// Navigates to a [UserTarget] using the canonical route for each variant.
 void navigateToTarget(BuildContext context, UserTarget target) {
