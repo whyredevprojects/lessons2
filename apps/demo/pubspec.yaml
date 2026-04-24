@@ -28,5 +28,7 @@ dev_dependencies:
     sdk: flutter
   hive_ce: ^2.19.3
 
+  go_router: any
+  ui: any
 flutter:
   uses-material-design: true
