@@ -44,6 +44,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   DateTime? _lastSavedAt;
 
   // Cached so they can be used from onDispose without touching ref/state.
+  // Invariant: _cachedLecture mirrors state.currentLecture; _cachedPosition
+  // and _cachedDuration mirror state.position/duration. All four must be
+  // updated together in load() and stop().
   late UserStateDataSource _userStateDS;
   Lecture? _cachedLecture;
   Duration _cachedPosition = Duration.zero;

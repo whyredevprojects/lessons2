@@ -29,10 +29,13 @@ class LocalUserStateDataSource implements UserStateDataSource {
   /// Alternative entry point for tests and integration-test runs.
   /// Uses [path] as the Hive storage directory instead of resolving
   /// via path_provider, preventing data leaking into the real app store.
+  static bool _adaptersRegistered = false;
+
   static Future<LocalUserStateDataSource> initWithPath(String path) async {
     Hive.init(path);
-    if (!Hive.isAdapterRegistered(0)) {
+    if (!_adaptersRegistered) {
       Hive.registerAdapters();
+      _adaptersRegistered = true;
     }
     return _openBoxes();
   }

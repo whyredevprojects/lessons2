@@ -27,7 +27,8 @@ void _ensureRelayActive() {
     _updatesRelaySource = FileDownloader().updates.listen(
       _updatesRelay.add,
       onError: _updatesRelay.addError,
-      onDone: _updatesRelay.close,
+      // Don't close the broadcast relay — just allow re-subscription next time.
+      onDone: () { _updatesRelaySource = null; },
     );
   }
 }

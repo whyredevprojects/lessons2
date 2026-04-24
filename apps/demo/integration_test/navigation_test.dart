@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ui/ui.dart';
@@ -77,10 +76,10 @@ void main() {
 
     expectOnPage('home');
 
-    await tapAndSettle(tester, find.byIcon(Icons.favorite_outline));
+    await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
     expectOnPage('favorites');
 
-    await tapAndSettle(tester, find.byIcon(Icons.home_outlined));
+    await tapAndSettle(tester, find.byKey(TestKeys.navHome));
     expectOnPage('home');
   });
 }

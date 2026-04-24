@@ -36,8 +36,6 @@ class TestHarness {
 }
 
 Future<TestHarness> pumpApp(WidgetTester tester) async {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-
   final dir = await Directory.systemTemp.createTemp('demo_e2e_');
   final fakePort = FakeAudioPlayerPort();
   final fakeSession = FakeAudioSessionPort();
