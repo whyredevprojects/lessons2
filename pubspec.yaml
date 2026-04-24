@@ -1,14 +1,9 @@
 name: lecture_app
 publish_to: none
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.11.0
 workspace:
-  - packages/data_models
-  - packages/app_services
-  - packages/offline
-  - packages/ui
-  - packages/data_mock
-  - packages/app_shell
-  - apps/demo
+  - packages/*
+  - apps/*
 dev_dependencies:
   melos: ^7.5.1
