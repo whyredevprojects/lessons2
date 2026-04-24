@@ -85,3 +85,28 @@ void navigateToTarget(BuildContext context, UserTarget target) {
       context.go('/nav/meta:$id');
   }
 }
+
+/// Navigates to [target] preserving the trail in [breadcrumbs] so the
+/// destination page renders with its full breadcrumb bar. When
+/// [breadcrumbs] is empty, delegates to [navigateToTarget].
+void navigateToTargetWithBreadcrumbs(
+  BuildContext context,
+  UserTarget target,
+  List<UserTarget> breadcrumbs,
+) {
+  if (breadcrumbs.isEmpty) {
+    navigateToTarget(context, target);
+    return;
+  }
+  final crumbPath = breadcrumbs.map(breadcrumbSegmentFor).join('/');
+  switch (target) {
+    case LectureUserTarget(:final id):
+      context.go('/nav/$crumbPath/lecture/$id');
+    case NavigationTagUserTarget(:final id):
+      context.go('/nav/$crumbPath/tag/$id');
+    case MetaTagUserTarget(:final id):
+      context.go('/nav/$crumbPath/meta/$id');
+    case SeriesUserTarget(:final id):
+      context.go('/nav/$crumbPath/series:$id');
+  }
+}

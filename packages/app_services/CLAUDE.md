@@ -82,6 +82,8 @@ only receive events for a single lecture.
   AdapterSpec<FavoriteItem>(),
   AdapterSpec<RecentItem>(),
   AdapterSpec<PlaybackPositionItem>(),
+  AdapterSpec<BreadcrumbRef>(),
+  AdapterSpec<BreadcrumbRefType>(),
 ], firstTypeId: 0)
 ```
 

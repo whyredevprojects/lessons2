@@ -86,13 +86,18 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
-  Future<void> addFavorite(UserTarget target, String displayTitle) async {
+  Future<void> addFavorite(
+    UserTarget target,
+    String displayTitle, {
+    List<BreadcrumbRef> breadcrumbs = const [],
+  }) async {
     await _favoritesBox.put(
       target.key,
       FavoriteItem.of(
         target: target,
         title: displayTitle,
         savedAt: DateTime.now(),
+        breadcrumbs: breadcrumbs,
       ),
     );
   }
@@ -126,7 +131,11 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {
+  Future<void> recordRecent(
+    UserTarget target,
+    String displayTitle, {
+    List<BreadcrumbRef> breadcrumbs = const [],
+  }) async {
     await _recentsBox.delete(target.key);
     await _recentsBox.put(
       target.key,
@@ -134,6 +143,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
         target: target,
         title: displayTitle,
         playedAt: DateTime.now(),
+        breadcrumbs: breadcrumbs,
       ),
     );
     if (_recentsBox.length > _recentsCapacity) {

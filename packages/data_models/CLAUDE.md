@@ -50,11 +50,18 @@ User state types (stored in Hive by `app_services`):
   The `key` getter returns a stable `"<prefix>:<id>"` string (`"lecture:lec1"`);
   `UserTarget.parseKey` inverts that. This is the Hive key for favorites and
   recents.
-- `FavoriteItem` — `{ targetKey, title, savedAt }`. The convenience
-  `FavoriteItem.of(target: ..., title: ..., savedAt: ...)` encodes the target
-  via its `key`; the `target` getter decodes it back.
+- `FavoriteItem` — `{ targetKey, title, savedAt, breadcrumbs }`. The convenience
+  `FavoriteItem.of(target: ..., title: ..., savedAt: ..., breadcrumbs: ...)`
+  encodes the target via its `key`; the `target` getter decodes it back. The
+  `breadcrumbs` field captures the navigation trail the user took to reach
+  this item so it can be re-rendered when the favorite is tapped.
 - `RecentItem` — same shape as `FavoriteItem` with `playedAt` instead of
   `savedAt`.
+- `BreadcrumbRef` — flat `{ type, id }` pair (plus a `BreadcrumbRefType` enum
+  covering `navigationTag`, `metaTag`, `series`). Persisted alongside
+  favorites and recents to remember the trail. Deliberately kept separate
+  from the `UserTarget` sealed union so the on-disk shape does not depend on
+  that union. `BreadcrumbRef.fromTarget` / `toTarget` bridge the two.
 - `PlaybackPositionItem` — `{ lectureId, position, duration?, updatedAt }`.
   Per-lecture resume position, keyed by plain `lectureId` (not `UserTarget.key`)
   since only lectures have playback positions.
