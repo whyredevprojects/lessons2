@@ -22,7 +22,7 @@ void main() {
       );
       await tapAndSettle(
         tester,
-        find.byKey(TestKeys.navigationChildTile('navigationTag:genesis')),
+        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
       );
       await tapAndSettle(
         tester,
@@ -32,7 +32,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      await tapAndSettle(tester, find.byIcon(Icons.home_outlined));
+      await tapAndSettle(tester, find.byKey(TestKeys.navHome));
       expect(
         find.byKey(TestKeys.recentItemTile('lecture:lec1')),
         findsOneWidget,

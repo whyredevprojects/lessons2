@@ -6,7 +6,9 @@ const _downloadsBoxName = 'offline_downloads';
 const _settingsBoxName = 'offline_settings';
 
 Future<void> initOfflineHive() async {
-  Hive.registerAdapters();
+  if (!Hive.isAdapterRegistered(10)) {
+    Hive.registerAdapters();
+  }
   await Hive.openBox<DownloadedLecture>(_downloadsBoxName);
   await Hive.openBox<String>(_settingsBoxName);
 }

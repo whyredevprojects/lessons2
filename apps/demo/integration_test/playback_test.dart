@@ -20,7 +20,7 @@ void main() {
       );
       await tapAndSettle(
         tester,
-        find.byKey(TestKeys.navigationChildTile('navigationTag:genesis')),
+        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
       );
       await tapAndSettle(
         tester,
@@ -35,7 +35,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Leave the lecture page so the mini-player is no longer suppressed.
-      await tapAndSettle(tester, find.byIcon(Icons.home_outlined));
+      await tapAndSettle(tester, find.byKey(TestKeys.navHome));
       expect(find.byKey(TestKeys.miniPlayer), findsOneWidget);
 
       await tapAndSettle(tester, find.byKey(TestKeys.miniPlayer));
@@ -53,7 +53,7 @@ void main() {
     );
     await tapAndSettle(
       tester,
-      find.byKey(TestKeys.navigationChildTile('navigationTag:genesis')),
+      find.byKey(TestKeys.navigationChildTile('nav:genesis')),
     );
     await tapAndSettle(
       tester,
@@ -86,7 +86,7 @@ void main() {
       );
       await tapAndSettle(
         tester,
-        find.byKey(TestKeys.navigationChildTile('navigationTag:genesis')),
+        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
       );
       await tapAndSettle(
         tester,

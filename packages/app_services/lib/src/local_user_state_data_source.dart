@@ -31,7 +31,9 @@ class LocalUserStateDataSource implements UserStateDataSource {
   /// via path_provider, preventing data leaking into the real app store.
   static Future<LocalUserStateDataSource> initWithPath(String path) async {
     Hive.init(path);
-    Hive.registerAdapters();
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapters();
+    }
     return _openBoxes();
   }
 

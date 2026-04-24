@@ -24,7 +24,7 @@ void main() {
 
       await tapAndSettle(
         tester,
-        find.byKey(TestKeys.navigationChildTile('navigationTag:genesis')),
+        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
       );
       expectOnPage('navigation');
 
@@ -54,7 +54,7 @@ void main() {
       );
       await tapAndSettle(
         tester,
-        find.byKey(TestKeys.navigationChildTile('navigationTag:exodus')),
+        find.byKey(TestKeys.navigationChildTile('nav:exodus')),
       );
       await tapAndSettle(
         tester,

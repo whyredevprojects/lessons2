@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ui/ui.dart';
@@ -20,7 +19,7 @@ void main() {
       );
       await tapAndSettle(
         tester,
-        find.byKey(TestKeys.navigationChildTile('navigationTag:genesis')),
+        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
       );
       await tapAndSettle(
         tester,
@@ -29,7 +28,7 @@ void main() {
 
       await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
 
-      await tapAndSettle(tester, find.byIcon(Icons.favorite_outline));
+      await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
       expectOnPage('favorites');
 
       expect(
@@ -45,7 +44,7 @@ void main() {
 
       await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
 
-      await tapAndSettle(tester, find.byIcon(Icons.favorite_outline));
+      await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
       expect(
         find.byKey(TestKeys.favoriteItemTile('lecture:lec1')),
         findsNothing,
@@ -63,7 +62,7 @@ void main() {
     );
     await tapAndSettle(
       tester,
-      find.byKey(TestKeys.navigationChildTile('navigationTag:exodus')),
+      find.byKey(TestKeys.navigationChildTile('nav:exodus')),
     );
     await tapAndSettle(
       tester,
@@ -73,7 +72,7 @@ void main() {
 
     await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
 
-    await tapAndSettle(tester, find.byIcon(Icons.favorite_outline));
+    await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
     expect(
       find.byKey(TestKeys.favoriteItemTile('series:series1')),
       findsOneWidget,

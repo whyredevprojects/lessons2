@@ -53,6 +53,7 @@ class SeriesScreen extends StatelessWidget {
                 ),
               ),
               IconButton(
+                key: TestKeys.favoriteToggle,
                 onPressed: isFavorited == null ? null : onToggleFavorite,
                 icon: Icon(
                   (isFavorited ?? false) ? Icons.favorite : Icons.favorite_outline,

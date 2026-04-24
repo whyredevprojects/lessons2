@@ -15,7 +15,7 @@ void main() {
       final harness = await pumpApp(tester);
       addTearDown(harness.tearDown);
 
-      final BuildContext ctx = tester.element(find.byType(MaterialApp));
+      final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
       // ignore: use_build_context_synchronously
       ctx.go('/nav/torah/genesis/lecture/lec1');
       await tester.pumpAndSettle();
@@ -32,7 +32,7 @@ void main() {
       final harness = await pumpApp(tester);
       addTearDown(harness.tearDown);
 
-      final BuildContext ctx = tester.element(find.byType(MaterialApp));
+      final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
       // ignore: use_build_context_synchronously
       ctx.go('/nav/torah/exodus/series:series1');
       await tester.pumpAndSettle();
@@ -47,7 +47,7 @@ void main() {
       final harness = await pumpApp(tester);
       addTearDown(harness.tearDown);
 
-      final BuildContext ctx = tester.element(find.byType(MaterialApp));
+      final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
       // ignore: use_build_context_synchronously
       ctx.go('/nav/meta:speaker_cohen');
       await tester.pumpAndSettle();

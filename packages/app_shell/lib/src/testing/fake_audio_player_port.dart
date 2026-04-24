@@ -71,6 +71,7 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
     String? album,
   }) async {
     setSourceCalls.add(uri);
+    _processing.add(AudioProcessingState.ready);
   }
 
   @override

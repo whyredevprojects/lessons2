@@ -311,12 +311,14 @@ class _FullPlayerControls extends StatelessWidget {
           children: [
             if (onSkipBackward != null)
               IconButton(
+                key: TestKeys.skipBackward,
                 icon: const Icon(Icons.replay_10),
                 onPressed: onSkipBackward,
                 tooltip: 'Back 10s',
               ),
             if (onSkipForward != null)
               IconButton(
+                key: TestKeys.skipForward,
                 icon: const Icon(Icons.forward_10),
                 onPressed: onSkipForward,
                 tooltip: 'Forward 10s',

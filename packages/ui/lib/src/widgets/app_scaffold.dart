@@ -78,11 +78,13 @@ class AppScaffold extends StatelessWidget {
           onDestinationSelected: onNavIndexChanged,
           destinations: const [
             NavigationDestination(
+              key: TestKeys.navHome,
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
               label: 'Home',
             ),
             NavigationDestination(
+              key: TestKeys.navFavorites,
               icon: Icon(Icons.favorite_outline),
               selectedIcon: Icon(Icons.favorite),
               label: 'Favorites',
