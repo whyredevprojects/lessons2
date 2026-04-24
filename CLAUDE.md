@@ -23,7 +23,8 @@ This is a Melos-managed Dart/Flutter workspace.
 ```
 lessons2/
 ├── apps/
-│   └── demo/                  # Flutter app entry point (runnable demo)
+│   ├── demo/                  # Flutter app entry point (runnable demo)
+│   └── shaar_hayichud/        # Second app — real CDN audio, parsed from data.txt
 ├── packages/
 │   ├── data_models/           # Freezed/JSON models + ContentDataSource interface
 │   ├── data_mock/             # In-memory mock ContentDataSource implementation
@@ -68,6 +69,9 @@ demo (apps/demo)
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
+- **`shaar_hayichud`** parses a bundled `assets/data.txt` into a
+  `ShaarHayichudContentDataSource` and runs the same `app_shell` stack against
+  real CDN audio. No `data_mock` dependency.
 
 ## Common workflows
 

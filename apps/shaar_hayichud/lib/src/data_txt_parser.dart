@@ -1,0 +1,230 @@
+// ignore_for_file: avoid_print
+import 'package:data_models/data_models.dart';
+
+// IDs are assigned monotonically as lines are parsed. This means reordering
+// lines in data.txt shifts IDs, which would break persisted favorites and
+// downloaded-lecture references. Acceptable for a static bundled asset that
+// changes rarely, but worth noting if the file ever gets edited.
+
+class ParsedContent {
+  const ParsedContent({
+    required this.navTags,
+    required this.series,
+    required this.lectures,
+    required this.topLevelItems,
+  });
+
+  final Map<String, NavigationTag> navTags;
+  final Map<String, Series> series;
+  final Map<String, Lecture> lectures;
+  final List<TopLevelItem> topLevelItems;
+}
+
+class _IDGenerator {
+  int _next = 0;
+  String next(String prefix) => '$prefix${_next++}';
+}
+
+class DataTxtParser {
+  DataTxtParser({this.urlBase = 'https://d35zpkccrlbazl.cloudfront.net'});
+
+  final String urlBase;
+
+  ParsedContent parse(Iterable<String> lines) {
+    final ids = _IDGenerator();
+
+    final navTags = <String, NavigationTag>{};
+    final seriesMap = <String, Series>{};
+    final lectures = <String, Lecture>{};
+    final topLevelItems = <TopLevelItem>[];
+
+    // Current parser state
+    NavigationTag? topTag; // current # section
+    NavigationTag? subTag; // current ## section
+    Series? currentSeries; // current ### section (null when terminated)
+    String currentUrlBase = '';
+
+    // Track per-parent display-order counters
+    final displayOrders = <String, int>{};
+
+    int nextOrder(String parentId) {
+      final order = displayOrders[parentId] ?? 0;
+      displayOrders[parentId] = order + 1;
+      return order;
+    }
+
+    String? pendingTitle; // title set by the most recent `-` line
+
+    void flushSeries() {
+      if (currentSeries != null) {
+        seriesMap[currentSeries!.id] = currentSeries!;
+        currentSeries = null;
+      }
+    }
+
+    void addLecture(String filename) {
+      final title = pendingTitle ?? 'Part ${(lectures.length + 1)}';
+      pendingTitle = null;
+
+      final url =
+          '$urlBase/${Uri.encodeComponent(currentUrlBase)}/${Uri.encodeComponent(filename)}';
+
+      final id = ids.next('lec');
+
+      if (currentSeries != null) {
+        // Inside a ### block: belongs to the series, no navigationTags
+        final lecture = Lecture(
+          id: id,
+          title: title,
+          durationSeconds: 0,
+          representations: [
+            MediaRepresentation(id: '${id}_audio', url: url, type: 'audio'),
+          ],
+        );
+        lectures[id] = lecture;
+        currentSeries = Series(
+          id: currentSeries!.id,
+          title: currentSeries!.title,
+          lectureRefs: [...currentSeries!.lectureRefs, id],
+          navigationTags: currentSeries!.navigationTags,
+        );
+      } else {
+        // Loose lecture — tag it to the current sub/top tag
+        final parentId = subTag?.id ?? topTag?.id;
+        if (parentId == null) return; // orphan, skip
+        final order = nextOrder(parentId);
+        final lecture = Lecture(
+          id: id,
+          title: title,
+          durationSeconds: 0,
+          representations: [
+            MediaRepresentation(id: '${id}_audio', url: url, type: 'audio'),
+          ],
+          navigationTags: [ParentRef(parentId: parentId, displayOrder: order)],
+        );
+        lectures[id] = lecture;
+      }
+    }
+
+    for (final rawLine in lines) {
+      final line = rawLine.trim();
+
+      if (line.isEmpty || line.startsWith('//')) continue;
+
+      // --- # Top-level section ---
+      if (line.startsWith('# ')) {
+        flushSeries();
+        subTag = null;
+        pendingTitle = null;
+
+        final title = line.substring(2).trim();
+        final id = ids.next('nav');
+        final tag = NavigationTag(id: id, title: title);
+        navTags[id] = tag;
+        topTag = tag;
+
+        topLevelItems.add(
+          TopLevelItem(
+            id: 'top_$id',
+            title: title,
+            target: TopLevelTarget.navigationTag(id),
+          ),
+        );
+        continue;
+      }
+
+      // --- ## Sub-section (or ## alone = terminator) ---
+      if (line.startsWith('## ')) {
+        flushSeries();
+        pendingTitle = null;
+
+        final title = line.substring(3).trim();
+        if (title.isEmpty) {
+          subTag = null;
+          continue;
+        }
+        if (topTag == null) continue;
+
+        final order = nextOrder(topTag.id);
+        final id = ids.next('nav');
+        final tag = NavigationTag(
+          id: id,
+          title: title,
+          parentRefs: [ParentRef(parentId: topTag.id, displayOrder: order)],
+        );
+        navTags[id] = tag;
+        subTag = tag;
+        continue;
+      }
+
+      // Bare ## terminator
+      if (line == '##') {
+        flushSeries();
+        subTag = null;
+        pendingTitle = null;
+        continue;
+      }
+
+      // --- ### Section (or ### alone = terminator) ---
+      if (line.startsWith('### ')) {
+        flushSeries();
+        pendingTitle = null;
+
+        final title = line.substring(4).trim();
+        if (title.isEmpty) {
+          continue;
+        }
+
+        final parentTag = subTag ?? topTag;
+        if (parentTag == null) continue;
+
+        final order = nextOrder(parentTag.id);
+        final seriesId = ids.next('series');
+        currentSeries = Series(
+          id: seriesId,
+          title: title,
+          lectureRefs: const [],
+          navigationTags: [
+            ParentRef(parentId: parentTag.id, displayOrder: order),
+          ],
+        );
+        continue;
+      }
+
+      // Bare ### terminator
+      if (line == '###') {
+        flushSeries();
+        pendingTitle = null;
+        continue;
+      }
+
+      // --- > URL base path ---
+      if (line.startsWith('> ')) {
+        currentUrlBase = line.substring(2).trim();
+        continue;
+      }
+
+      // --- - Pending title ---
+      if (line.startsWith('- ')) {
+        pendingTitle = line.substring(2).trim();
+        continue;
+      }
+
+      // --- mp3 line ---
+      if (line.endsWith('.mp3')) {
+        addLecture(line);
+        continue;
+      }
+    }
+
+    // Flush any trailing open series
+    flushSeries();
+
+    return ParsedContent(
+      navTags: navTags,
+      series: seriesMap,
+      lectures: lectures,
+      topLevelItems: topLevelItems,
+    );
+  }
+}
