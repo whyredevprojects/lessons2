@@ -6,6 +6,7 @@ abstract class DownloadService {
   DownloadRepository get downloadRepository;
   DownloadSettingsRepository get settingsRepository;
   Future<void> init();
+  Future<void> dispose();
   Future<void> download(Lecture lecture);
   Future<void> cancel(String lectureId);
   Future<void> delete(String lectureId);

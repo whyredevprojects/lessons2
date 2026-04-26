@@ -17,6 +17,7 @@ DownloadService downloadService(Ref ref) {
     settingsRepository: ref.watch(downloadSettingsRepositoryProvider),
   );
   service.init();
+  ref.onDispose(service.dispose);
   return service;
 }
 

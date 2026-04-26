@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -42,8 +43,18 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   static const _endOfLectureSlack = Duration(seconds: 2);
   DateTime? _lastSavedAt;
 
+  // Cached so they can be used from onDispose without touching ref/state.
+  // Invariant: _cachedLecture mirrors state.currentLecture; _cachedPosition
+  // and _cachedDuration mirror state.position/duration. All four must be
+  // updated together in load() and stop().
+  late UserStateDataSource _userStateDS;
+  Lecture? _cachedLecture;
+  Duration _cachedPosition = Duration.zero;
+  Duration? _cachedDuration;
+
   @override
   PlaybackState build() {
+    _userStateDS = ref.read(userStateDataSourceProvider);
     _setupListeners();
     _setupSessionListeners();
     ref.onDispose(() {
@@ -64,12 +75,14 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
     _subscriptions.add(
       _port.positionStream.listen((pos) {
+        _cachedPosition = pos;
         state = state.copyWith(position: pos);
         _maybeSavePosition(pos);
       }),
     );
     _subscriptions.add(
       _port.durationStream.listen((dur) {
+        _cachedDuration = dur;
         state = state.copyWith(duration: dur);
       }),
     );
@@ -126,30 +139,30 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }
 
   void _maybeSavePosition(Duration pos) {
-    final lecture = state.currentLecture;
+    final lecture = _cachedLecture;
     if (lecture == null) return;
     if (pos <= Duration.zero) return;
     final now = DateTime.now();
     final last = _lastSavedAt;
     if (last != null && now.difference(last) < _positionSaveInterval) return;
     _lastSavedAt = now;
-    ref.read(userStateDataSourceProvider).savePlaybackPosition(
+    _userStateDS.savePlaybackPosition(
           lecture.id,
           pos,
-          duration: state.duration,
+          duration: _cachedDuration,
         );
   }
 
   void _saveCurrentPosition() {
-    final lecture = state.currentLecture;
+    final lecture = _cachedLecture;
     if (lecture == null) return;
-    final pos = state.position;
+    final pos = _cachedPosition;
     if (pos <= Duration.zero) return;
     _lastSavedAt = DateTime.now();
-    ref.read(userStateDataSourceProvider).savePlaybackPosition(
+    _userStateDS.savePlaybackPosition(
           lecture.id,
           pos,
-          duration: state.duration,
+          duration: _cachedDuration,
         );
   }
 
@@ -165,6 +178,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     MediaRepresentation media, {
     List<UserTarget> breadcrumbTargets = const [],
   }) async {
+    _cachedLecture = lecture;
+    _cachedPosition = Duration.zero;
+    _cachedDuration = null;
     state = state.copyWith(
       currentLecture: lecture,
       currentMedia: media,
@@ -222,6 +238,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _saveCurrentPosition();
     await _port.stop();
     _lastSavedAt = null;
+    _cachedLecture = null;
+    _cachedPosition = Duration.zero;
+    _cachedDuration = null;
     state = const PlaybackState();
   }
 

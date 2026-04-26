@@ -30,6 +30,9 @@ class WebDownloadService implements DownloadService {
   Future<void> init() async {}
 
   @override
+  Future<void> dispose() async {}
+
+  @override
   Future<void> download(Lecture lecture) async {
     final media = lecture.representations.firstWhere(
       (m) => m.type == 'audio',

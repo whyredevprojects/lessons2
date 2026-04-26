@@ -5,8 +5,13 @@ import '../models/downloaded_lecture.dart';
 const _downloadsBoxName = 'offline_downloads';
 const _settingsBoxName = 'offline_settings';
 
+bool _adaptersRegistered = false;
+
 Future<void> initOfflineHive() async {
-  Hive.registerAdapters();
+  if (!_adaptersRegistered) {
+    Hive.registerAdapters();
+    _adaptersRegistered = true;
+  }
   await Hive.openBox<DownloadedLecture>(_downloadsBoxName);
   await Hive.openBox<String>(_settingsBoxName);
 }

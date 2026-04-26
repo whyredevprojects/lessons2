@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:data_models/data_models.dart';
@@ -14,6 +15,24 @@ DownloadService createDownloadService({
   settingsRepository: settingsRepository,
 );
 
+// FileDownloader().updates is a single-subscription stream for the process
+// lifetime. We relay it through a broadcast controller so multiple
+// IoDownloadService instances (e.g. across tests) can each subscribe without
+// triggering "already listened to".
+final _updatesRelay = StreamController<TaskUpdate>.broadcast();
+StreamSubscription<TaskUpdate>? _updatesRelaySource;
+
+void _ensureRelayActive() {
+  if (_updatesRelaySource == null) {
+    _updatesRelaySource = FileDownloader().updates.listen(
+      _updatesRelay.add,
+      onError: _updatesRelay.addError,
+      // Don't close the broadcast relay — just allow re-subscription next time.
+      onDone: () { _updatesRelaySource = null; },
+    );
+  }
+}
+
 class IoDownloadService implements DownloadService {
   IoDownloadService({
     required this.downloadRepository,
@@ -26,9 +45,19 @@ class IoDownloadService implements DownloadService {
   @override
   final DownloadSettingsRepository settingsRepository;
 
+  StreamSubscription<TaskUpdate>? _updatesSubscription;
+
+  @override
+  Future<void> dispose() async {
+    await _updatesSubscription?.cancel();
+    _updatesSubscription = null;
+  }
+
   @override
   Future<void> init() async {
-    FileDownloader().updates.listen(_handleUpdate);
+    await _updatesSubscription?.cancel();
+    _ensureRelayActive();
+    _updatesSubscription = _updatesRelay.stream.listen(_handleUpdate);
 
     final inProgress = downloadRepository
         .getAll()

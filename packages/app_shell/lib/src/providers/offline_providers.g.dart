@@ -146,7 +146,7 @@ final class DownloadServiceProvider
   }
 }
 
-String _$downloadServiceHash() => r'07411e12d477a4302debcf07a2daecc2e8c16867';
+String _$downloadServiceHash() => r'91c630b710c6ca6e88b305deb9d3068fe360bf84';
 
 @ProviderFor(lectureDownload)
 final lectureDownloadProvider = LectureDownloadFamily._();

@@ -36,7 +36,7 @@ jobs:
         run: melos bootstrap
 
       - name: Build Flutter web
-        working-directory: apps/demo
+        working-directory: apps/shaar_hayichud
         run: flutter build web --release --wasm --base-href="/"
 
       - name: Deploy to Cloudflare Pages (production)
@@ -44,4 +44,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/demo/build/web --project-name=lessons2 --branch=master
+          command: pages deploy apps/shaar_hayichud/build/web --project-name=lessons2 --branch=master

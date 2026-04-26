@@ -41,6 +41,10 @@ abstract class TestKeys {
   static Key recentsItemTile(String userTargetKey) =>
       Key('recents_item_tile_$userTargetKey');
 
+  // Bottom nav / NavigationRail destinations
+  static const navHome = Key('nav_home');
+  static const navFavorites = Key('nav_favorites');
+
   // AppBar actions
   static const downloadsAction = Key('app_bar_downloads_action');
 
