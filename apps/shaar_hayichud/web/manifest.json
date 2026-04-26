@@ -1,6 +1,6 @@
 {
-    "name": "Shaar Hayichud",
-    "short_name": "Shaar Hayichud",
+    "name": "shaar_hayichud",
+    "short_name": "shaar_hayichud",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
