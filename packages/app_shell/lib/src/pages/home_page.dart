@@ -46,7 +46,11 @@ class HomePage extends ConsumerWidget {
                   context.go('/nav/meta:$tagId');
               }
             },
-            onRecentItemTapped: (item) => navigateToTarget(context, item.target),
+            onRecentItemTapped: (item) => navigateToTargetWithBreadcrumbs(
+                context,
+                item.target,
+                BreadcrumbRef.toTargets(item.breadcrumbs),
+              ),
             onViewAllRecents: () => context.go('/recents'),
           );
         },
