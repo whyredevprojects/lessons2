@@ -25,6 +25,8 @@ class LectureScreen extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
   final Widget? downloadButton;
+  final bool isAutoPlayNextEnabled;
+  final VoidCallback? onToggleAutoPlayNext;
 
   const LectureScreen({
     super.key,
@@ -45,6 +47,8 @@ class LectureScreen extends StatelessWidget {
     this.onSeek,
     this.onSetSpeed,
     this.downloadButton,
+    this.isAutoPlayNextEnabled = false,
+    this.onToggleAutoPlayNext,
   });
 
   @override
@@ -78,6 +82,8 @@ class LectureScreen extends StatelessWidget {
                   onSeek: onSeek,
                   onSetSpeed: onSetSpeed,
                   downloadButton: downloadButton,
+                  isAutoPlayNextEnabled: isAutoPlayNextEnabled,
+                  onToggleAutoPlayNext: onToggleAutoPlayNext,
                 ),
               ),
               const SizedBox(width: 32),
@@ -116,6 +122,8 @@ class LectureScreen extends StatelessWidget {
             onSeek: onSeek,
             onSetSpeed: onSetSpeed,
             downloadButton: downloadButton,
+            isAutoPlayNextEnabled: isAutoPlayNextEnabled,
+            onToggleAutoPlayNext: onToggleAutoPlayNext,
           ),
           if (lecture.resources.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -147,6 +155,8 @@ class _LectureInfo extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
   final Widget? downloadButton;
+  final bool isAutoPlayNextEnabled;
+  final VoidCallback? onToggleAutoPlayNext;
 
   const _LectureInfo({
     required this.lecture,
@@ -165,6 +175,8 @@ class _LectureInfo extends StatelessWidget {
     this.onSeek,
     this.onSetSpeed,
     this.downloadButton,
+    this.isAutoPlayNextEnabled = false,
+    this.onToggleAutoPlayNext,
   });
 
   @override
@@ -210,6 +222,24 @@ class _LectureInfo extends StatelessWidget {
                 color: (isFavorited ?? false) ? theme.colorScheme.error : null,
               ),
             ),
+            if (onToggleAutoPlayNext != null) ...[
+              const SizedBox(width: 12),
+              IconButton.outlined(
+                key: TestKeys.autoPlayNextToggle,
+                onPressed: onToggleAutoPlayNext,
+                tooltip: isAutoPlayNextEnabled
+                    ? 'Auto-play next: on'
+                    : 'Auto-play next: off',
+                icon: Icon(
+                  isAutoPlayNextEnabled
+                      ? Icons.queue_play_next
+                      : Icons.queue_play_next_outlined,
+                  color: isAutoPlayNextEnabled
+                      ? theme.colorScheme.primary
+                      : null,
+                ),
+              ),
+            ],
             if (downloadButton != null) ...[
               const SizedBox(width: 12),
               downloadButton!,

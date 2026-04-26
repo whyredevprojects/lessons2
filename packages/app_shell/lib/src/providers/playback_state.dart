@@ -14,5 +14,6 @@ abstract class PlaybackState with _$PlaybackState {
     @Default(1.0) double speed,
     @Default(false) bool isLoading,
     String? error,
+    @Default(<UserTarget>[]) List<UserTarget> breadcrumbTargets,
   }) = _PlaybackState;
 }

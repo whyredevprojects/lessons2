@@ -12,6 +12,9 @@ abstract class TestKeys {
   // Favorites
   static const favoriteToggle = Key('favorite_toggle_button');
 
+  // Auto-play next
+  static const autoPlayNextToggle = Key('auto_play_next_toggle_button');
+
   // Recents
   static const recentsViewAll = Key('recents_view_all_button');
 

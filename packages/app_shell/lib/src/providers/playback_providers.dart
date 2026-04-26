@@ -15,6 +15,11 @@ import 'recents_providers.dart';
 
 part 'playback_providers.g.dart';
 
+/// Whether finishing a lecture should automatically load the next sibling
+/// (and walk one level up if needed). Session-only — resets to `false` each
+/// app launch.
+final autoPlayNextProvider = StateProvider<bool>((ref) => false);
+
 @Riverpod(keepAlive: true)
 AudioPlayerPort audioPlayerPort(Ref ref) {
   final port = JustAudioPort();
@@ -51,6 +56,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Lecture? _cachedLecture;
   Duration _cachedPosition = Duration.zero;
   Duration? _cachedDuration;
+  List<UserTarget> _cachedBreadcrumbs = const [];
 
   @override
   PlaybackState build() {
@@ -96,6 +102,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
         if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
+          final finishedBreadcrumbs = _cachedBreadcrumbs;
           state = state.copyWith(isPlaying: false);
           _port.seek(Duration.zero);
           _port.pause();
@@ -103,6 +110,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             ref
                 .read(userStateDataSourceProvider)
                 .clearPlaybackPosition(finishedLecture.id);
+          }
+          if (finishedLecture != null && ref.read(autoPlayNextProvider)) {
+            unawaited(_autoAdvance(finishedLecture, finishedBreadcrumbs));
           }
         }
       }),
@@ -181,11 +191,13 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
     _cachedDuration = null;
+    _cachedBreadcrumbs = breadcrumbTargets;
     state = state.copyWith(
       currentLecture: lecture,
       currentMedia: media,
       isLoading: true,
       error: null,
+      breadcrumbTargets: breadcrumbTargets,
     );
     _lastSavedAt = null;
 
@@ -241,7 +253,22 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _cachedLecture = null;
     _cachedPosition = Duration.zero;
     _cachedDuration = null;
+    _cachedBreadcrumbs = const [];
     state = const PlaybackState();
+  }
+
+  Future<void> _autoAdvance(
+    Lecture finished,
+    List<UserTarget> breadcrumbs,
+  ) async {
+    final source = ref.read(contentDataSourceProvider);
+    final next = await findNextLecture(source, finished, breadcrumbs);
+    if (next == null || next.representations.isEmpty) return;
+    await load(
+      next,
+      next.representations.first,
+      breadcrumbTargets: breadcrumbs,
+    );
   }
 
   Future<void> seek(Duration position) async => _port.seek(position);

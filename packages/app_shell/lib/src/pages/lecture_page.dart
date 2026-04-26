@@ -29,6 +29,7 @@ class LecturePage extends ConsumerWidget {
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
     final playbackState = ref.watch(playbackProvider);
+    final autoPlayNextEnabled = ref.watch(autoPlayNextProvider);
     final breadcrumbsAsync =
         breadcrumbTargets.isNotEmpty
             ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
@@ -38,6 +39,22 @@ class LecturePage extends ConsumerWidget {
     final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
 
     final notifier = ref.read(playbackProvider.notifier);
+
+    // When auto-advance loads a new lecture, follow it in the URL so the page
+    // and back-stack stay in sync with what's playing.
+    ref.listen<String?>(
+      playbackProvider.select((s) => s.currentLecture?.id),
+      (prev, next) {
+        if (next == null || next == lectureId) return;
+        final nextBreadcrumbs =
+            ref.read(playbackProvider).breadcrumbTargets;
+        navigateToTargetWithBreadcrumbs(
+          context,
+          UserTarget.lecture(next),
+          nextBreadcrumbs,
+        );
+      },
+    );
 
     return MainScaffold(
       pageId: PageId.lecture,
@@ -131,6 +148,11 @@ class LecturePage extends ConsumerWidget {
             onSeek: notifier.seek,
             onSetSpeed: notifier.setSpeed,
             downloadButton: downloadButton,
+            isAutoPlayNextEnabled: autoPlayNextEnabled,
+            onToggleAutoPlayNext: () {
+              ref.read(autoPlayNextProvider.notifier).state =
+                  !autoPlayNextEnabled;
+            },
           );
         },
       ),
