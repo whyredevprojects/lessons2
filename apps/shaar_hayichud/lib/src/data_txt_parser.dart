@@ -26,7 +26,7 @@ class _IDGenerator {
 }
 
 class DataTxtParser {
-  DataTxtParser({this.urlBase = 'https://media.shaarhayichudresources.com/'});
+  DataTxtParser({this.urlBase = 'https://media.shaarhayichudresources.com'});
 
   final String urlBase;
 
