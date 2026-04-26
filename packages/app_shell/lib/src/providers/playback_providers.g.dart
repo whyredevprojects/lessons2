@@ -8,6 +8,70 @@ part of 'playback_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Whether finishing a lecture should automatically load the next sibling
+/// (and walk one level up if needed). Session-only — resets to `false` each
+/// app launch.
+
+@ProviderFor(AutoPlayNext)
+final autoPlayNextProvider = AutoPlayNextProvider._();
+
+/// Whether finishing a lecture should automatically load the next sibling
+/// (and walk one level up if needed). Session-only — resets to `false` each
+/// app launch.
+final class AutoPlayNextProvider extends $NotifierProvider<AutoPlayNext, bool> {
+  /// Whether finishing a lecture should automatically load the next sibling
+  /// (and walk one level up if needed). Session-only — resets to `false` each
+  /// app launch.
+  AutoPlayNextProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'autoPlayNextProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$autoPlayNextHash();
+
+  @$internal
+  @override
+  AutoPlayNext create() => AutoPlayNext();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$autoPlayNextHash() => r'31c1b853dacfcc52122a7f644fa417258c6de1fb';
+
+/// Whether finishing a lecture should automatically load the next sibling
+/// (and walk one level up if needed). Session-only — resets to `false` each
+/// app launch.
+
+abstract class _$AutoPlayNext extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(audioPlayerPort)
 final audioPlayerPortProvider = AudioPlayerPortProvider._();

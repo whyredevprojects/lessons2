@@ -150,8 +150,9 @@ class LecturePage extends ConsumerWidget {
             downloadButton: downloadButton,
             isAutoPlayNextEnabled: autoPlayNextEnabled,
             onToggleAutoPlayNext: () {
-              ref.read(autoPlayNextProvider.notifier).state =
-                  !autoPlayNextEnabled;
+              ref
+                  .read(autoPlayNextProvider.notifier)
+                  .setValue(!autoPlayNextEnabled);
             },
           );
         },

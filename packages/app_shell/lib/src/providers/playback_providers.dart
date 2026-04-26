@@ -18,7 +18,13 @@ part 'playback_providers.g.dart';
 /// Whether finishing a lecture should automatically load the next sibling
 /// (and walk one level up if needed). Session-only — resets to `false` each
 /// app launch.
-final autoPlayNextProvider = StateProvider<bool>((ref) => false);
+@riverpod
+class AutoPlayNext extends _$AutoPlayNext {
+  @override
+  bool build() => false;
+
+  void setValue(bool value) => state = value;
+}
 
 @Riverpod(keepAlive: true)
 AudioPlayerPort audioPlayerPort(Ref ref) {
