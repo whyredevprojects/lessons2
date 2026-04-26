@@ -28,7 +28,7 @@ final class AutoPlayNextProvider extends $NotifierProvider<AutoPlayNext, bool> {
         argument: null,
         retry: null,
         name: r'autoPlayNextProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -49,7 +49,7 @@ final class AutoPlayNextProvider extends $NotifierProvider<AutoPlayNext, bool> {
   }
 }
 
-String _$autoPlayNextHash() => r'31c1b853dacfcc52122a7f644fa417258c6de1fb';
+String _$autoPlayNextHash() => r'4d10a3ce1b7e4165f927179061af0bd9e38cd680';
 
 /// Whether finishing a lecture should automatically load the next sibling
 /// (and walk one level up if needed). Session-only — resets to `false` each
@@ -193,7 +193,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'b3b0c54ad1c24cd8f45dc1943c690904e4e0dee1';
+String _$playbackNotifierHash() => r'ff79566af39328b46e4a72d1ad0d42034fecf336';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();

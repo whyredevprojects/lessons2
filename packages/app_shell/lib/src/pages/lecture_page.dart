@@ -46,6 +46,7 @@ class LecturePage extends ConsumerWidget {
       playbackProvider.select((s) => s.currentLecture?.id),
       (prev, next) {
         if (next == null || next == lectureId) return;
+        if (!context.mounted) return;
         final nextBreadcrumbs =
             ref.read(playbackProvider).breadcrumbTargets;
         navigateToTargetWithBreadcrumbs(

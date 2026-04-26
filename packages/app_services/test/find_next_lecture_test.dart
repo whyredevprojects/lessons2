@@ -34,7 +34,11 @@ void main() {
           SeriesUserTarget('s1'),
         ],
       );
-      expect(result?.id, 'b');
+      expect(result?.lecture.id, 'b');
+      expect(result?.breadcrumbs, const [
+        NavigationTagUserTarget('torah'),
+        SeriesUserTarget('s1'),
+      ]);
     });
 
     test('walks up to grandparent when at end of series', () async {
@@ -61,7 +65,12 @@ void main() {
           SeriesUserTarget('s1'),
         ],
       );
-      expect(result?.id, 'c');
+      expect(result?.lecture.id, 'c');
+      // Breadcrumbs must point at the new series, not the finished one.
+      expect(result?.breadcrumbs, const [
+        NavigationTagUserTarget('torah'),
+        SeriesUserTarget('s2'),
+      ]);
     });
 
     test('returns null when no next sibling at parent or grandparent',
@@ -169,7 +178,8 @@ void main() {
           lec('a'),
           const [NavigationTagUserTarget('torah')],
         );
-        expect(result?.id, 'b');
+        expect(result?.lecture.id, 'b');
+        expect(result?.breadcrumbs, const [NavigationTagUserTarget('torah')]);
       },
     );
 
@@ -229,7 +239,9 @@ void main() {
           SeriesUserTarget('s1'),
         ],
       );
-      expect(result?.id, 'orphan');
+      expect(result?.lecture.id, 'orphan');
+      // Lecture is directly under the tag — breadcrumbs drop the finished series.
+      expect(result?.breadcrumbs, const [NavigationTagUserTarget('torah')]);
     });
   });
 }

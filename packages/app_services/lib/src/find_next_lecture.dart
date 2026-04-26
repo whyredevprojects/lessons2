@@ -1,21 +1,23 @@
 import 'package:data_models/data_models.dart';
 
-/// Returns the lecture that should auto-play after [current] finishes, given
-/// the breadcrumb trail the user followed to reach it. Returns `null` if no
-/// suitable next lecture is found.
+/// Returns the lecture that should auto-play after [current] finishes and the
+/// breadcrumb trail leading to it, given the trail the user followed to reach
+/// [current]. Returns `null` if no suitable next lecture is found.
 ///
 /// Walks at most two levels up the breadcrumb chain:
 ///
 /// 1. The immediate parent (`breadcrumbs.last`) — typically the containing
-///    series. The next-sibling lecture is returned if one exists.
+///    series. The next-sibling lecture is returned if one exists, with the
+///    same breadcrumbs.
 /// 2. If the parent has no next lecture, the grandparent
 ///    (`breadcrumbs[len - 2]`) is consulted. The sibling immediately after
 ///    the parent is inspected: if it's a series, its first lecture is
-///    returned; if it's a lecture, that lecture is returned; otherwise the
-///    search stops.
+///    returned with updated breadcrumbs pointing at that series; if it's a
+///    lecture, that lecture is returned with the grandparent as the sole
+///    breadcrumb; otherwise the search stops.
 ///
 /// We deliberately do not recurse further up the chain.
-Future<Lecture?> findNextLecture(
+Future<({Lecture lecture, List<UserTarget> breadcrumbs})?>  findNextLecture(
   ContentDataSource source,
   Lecture current,
   List<UserTarget> breadcrumbs,
@@ -27,14 +29,31 @@ Future<Lecture?> findNextLecture(
     parent: breadcrumbs.last,
     childTarget: UserTarget.lecture(current.id),
   );
-  if (level1 != null) return level1;
+  if (level1 != null) return (lecture: level1, breadcrumbs: breadcrumbs);
 
   if (breadcrumbs.length < 2) return null;
-  return _nextPlayableAfter(
-    source: source,
-    parent: breadcrumbs[breadcrumbs.length - 2],
-    childTarget: breadcrumbs.last,
-  );
+
+  final grandparent = breadcrumbs[breadcrumbs.length - 2];
+  final parentKey = breadcrumbs.last.key;
+  final siblings = await source.getChildren(grandparent);
+  final parentIndex = siblings.indexWhere((c) => _childKey(c) == parentKey);
+  if (parentIndex < 0 || parentIndex + 1 >= siblings.length) return null;
+
+  final prefix = breadcrumbs.sublist(0, breadcrumbs.length - 1);
+  switch (siblings[parentIndex + 1]) {
+    case LectureChild(:final lecture):
+      return (lecture: lecture, breadcrumbs: prefix);
+    case SeriesChild(:final series):
+      final lectures = await source.getSeriesLectures(series.id);
+      if (lectures.isEmpty) return null;
+      return (
+        lecture: lectures.first,
+        breadcrumbs: [...prefix, UserTarget.series(series.id)],
+      );
+    case SubTagChild():
+    case MetaTagChild():
+      return null;
+  }
 }
 
 Future<Lecture?> _nextPlayableAfter({

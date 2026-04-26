@@ -18,7 +18,7 @@ part 'playback_providers.g.dart';
 /// Whether finishing a lecture should automatically load the next sibling
 /// (and walk one level up if needed). Session-only — resets to `false` each
 /// app launch.
-@riverpod
+@Riverpod(keepAlive: true)
 class AutoPlayNext extends _$AutoPlayNext {
   @override
   bool build() => false;
@@ -56,13 +56,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   // Cached so they can be used from onDispose without touching ref/state.
   // Invariant: _cachedLecture mirrors state.currentLecture; _cachedPosition
-  // and _cachedDuration mirror state.position/duration. All four must be
+  // and _cachedDuration mirror state.position/duration. All three must be
   // updated together in load() and stop().
   late UserStateDataSource _userStateDS;
   Lecture? _cachedLecture;
   Duration _cachedPosition = Duration.zero;
   Duration? _cachedDuration;
-  List<UserTarget> _cachedBreadcrumbs = const [];
 
   @override
   PlaybackState build() {
@@ -108,7 +107,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
         if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
-          final finishedBreadcrumbs = _cachedBreadcrumbs;
+          final finishedBreadcrumbs = state.breadcrumbTargets;
           state = state.copyWith(isPlaying: false);
           _port.seek(Duration.zero);
           _port.pause();
@@ -197,7 +196,6 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
     _cachedDuration = null;
-    _cachedBreadcrumbs = breadcrumbTargets;
     state = state.copyWith(
       currentLecture: lecture,
       currentMedia: media,
@@ -259,7 +257,6 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _cachedLecture = null;
     _cachedPosition = Duration.zero;
     _cachedDuration = null;
-    _cachedBreadcrumbs = const [];
     state = const PlaybackState();
   }
 
@@ -268,12 +265,14 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     List<UserTarget> breadcrumbs,
   ) async {
     final source = ref.read(contentDataSourceProvider);
-    final next = await findNextLecture(source, finished, breadcrumbs);
-    if (next == null || next.representations.isEmpty) return;
+    final result = await findNextLecture(source, finished, breadcrumbs);
+    if (result == null || result.lecture.representations.isEmpty) return;
+    // Abort if the user manually loaded a different lecture during the async gap.
+    if (state.currentLecture?.id != finished.id) return;
     await load(
-      next,
-      next.representations.first,
-      breadcrumbTargets: breadcrumbs,
+      result.lecture,
+      result.lecture.representations.first,
+      breadcrumbTargets: result.breadcrumbs,
     );
   }
 
