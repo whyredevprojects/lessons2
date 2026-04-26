@@ -109,8 +109,6 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           final finishedLecture = state.currentLecture;
           final finishedBreadcrumbs = state.breadcrumbTargets;
           state = state.copyWith(isPlaying: false);
-          _port.seek(Duration.zero);
-          _port.pause();
           if (finishedLecture != null) {
             ref
                 .read(userStateDataSourceProvider)
@@ -118,6 +116,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           }
           if (finishedLecture != null && ref.read(autoPlayNextProvider)) {
             unawaited(_autoAdvance(finishedLecture, finishedBreadcrumbs));
+          } else {
+            _port.seek(Duration.zero);
+            _port.pause();
           }
         }
       }),
@@ -192,6 +193,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     Lecture lecture,
     MediaRepresentation media, {
     List<UserTarget> breadcrumbTargets = const [],
+    bool autoPlay = false,
   }) async {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
@@ -229,7 +231,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
       if (shouldResume) {
         await _port.seek(saved.position);
-        // Leave paused — user must tap play to resume from the saved offset.
+        if (autoPlay) await _port.play();
+        // else leave paused — user must tap play to resume from the saved offset.
       } else {
         await _port.play();
       }
@@ -264,6 +267,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     Lecture finished,
     List<UserTarget> breadcrumbs,
   ) async {
+    // Await pause so the player fully leaves `completed` state before
+    // setAudioSource is called. Without this, an unawaited pause() can race
+    // with play() inside load() and silence the next track.
+    await _port.seek(Duration.zero);
+    await _port.pause();
+
     final source = ref.read(contentDataSourceProvider);
     final result = await findNextLecture(source, finished, breadcrumbs);
     if (result == null || result.lecture.representations.isEmpty) return;
@@ -273,6 +282,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       result.lecture,
       result.lecture.representations.first,
       breadcrumbTargets: result.breadcrumbs,
+      autoPlay: true,
     );
   }
 
