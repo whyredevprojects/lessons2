@@ -173,7 +173,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _subscriptions.clear();
   }
 
-  Future<void> load(Lecture lecture, MediaRepresentation media) async {
+  Future<void> load(
+    Lecture lecture,
+    MediaRepresentation media, {
+    List<UserTarget> breadcrumbTargets = const [],
+  }) async {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
     _cachedDuration = null;
@@ -214,9 +218,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         await _port.play();
       }
 
-      ref
-          .read(recentsProvider.notifier)
-          .record(UserTarget.lecture(lecture.id), lecture.title);
+      ref.read(recentsProvider.notifier).record(
+            UserTarget.lecture(lecture.id),
+            lecture.title,
+            breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
+          );
     } catch (_) {
       state = state.copyWith(
         isLoading: false,

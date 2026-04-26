@@ -12,8 +12,13 @@ class FavoritesNotifier extends _$FavoritesNotifier {
     return ref.watch(userStateDataSourceProvider).watchFavorites();
   }
 
-  Future<void> add(UserTarget target, String title) =>
-      ref.read(userStateDataSourceProvider).addFavorite(target, title);
+  Future<void> add(
+    UserTarget target,
+    String title, {
+    List<BreadcrumbRef> breadcrumbs = const [],
+  }) => ref
+      .read(userStateDataSourceProvider)
+      .addFavorite(target, title, breadcrumbs: breadcrumbs);
 
   Future<void> remove(UserTarget target) =>
       ref.read(userStateDataSourceProvider).removeFavorite(target);

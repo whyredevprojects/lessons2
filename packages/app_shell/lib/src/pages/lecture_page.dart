@@ -98,7 +98,11 @@ class LecturePage extends ConsumerWidget {
               if (isCurrentLecture) {
                 playbackState.isPlaying ? notifier.pause() : notifier.play();
               } else if (lecture.representations.isNotEmpty) {
-                notifier.load(lecture, lecture.representations.first);
+                notifier.load(
+                  lecture,
+                  lecture.representations.first,
+                  breadcrumbTargets: breadcrumbTargets,
+                );
               }
             },
             onToggleFavorite: () {
@@ -108,7 +112,11 @@ class LecturePage extends ConsumerWidget {
               if (favAsync.value ?? false) {
                 favNotifier.remove(target);
               } else {
-                favNotifier.add(target, lecture.title);
+                favNotifier.add(
+                  target,
+                  lecture.title,
+                  breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
+                );
               }
             },
             onResourceTapped: (resource) async {

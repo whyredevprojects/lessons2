@@ -66,7 +66,11 @@ class SeriesPage extends ConsumerWidget {
               if (favAsync.value ?? false) {
                 favNotifier.remove(target);
               } else {
-                favNotifier.add(target, series.title);
+                favNotifier.add(
+                  target,
+                  series.title,
+                  breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
+                );
               }
             },
           ),

@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FavoriteItem {
 
- String get targetKey; String get title; DateTime get savedAt;
+ String get targetKey; String get title; DateTime get savedAt; List<BreadcrumbRef> get breadcrumbs;
 /// Create a copy of FavoriteItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $FavoriteItemCopyWith<FavoriteItem> get copyWith => _$FavoriteItemCopyWithImpl<F
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&const DeepCollectionEquality().equals(other.breadcrumbs, breadcrumbs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,savedAt);
+int get hashCode => Object.hash(runtimeType,targetKey,title,savedAt,const DeepCollectionEquality().hash(breadcrumbs));
 
 @override
 String toString() {
-  return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt)';
+  return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt, breadcrumbs: $breadcrumbs)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $FavoriteItemCopyWith<$Res>  {
   factory $FavoriteItemCopyWith(FavoriteItem value, $Res Function(FavoriteItem) _then) = _$FavoriteItemCopyWithImpl;
 @useResult
 $Res call({
- String targetKey, String title, DateTime savedAt
+ String targetKey, String title, DateTime savedAt, List<BreadcrumbRef> breadcrumbs
 });
 
 
@@ -62,12 +62,13 @@ class _$FavoriteItemCopyWithImpl<$Res>
 
 /// Create a copy of FavoriteItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? targetKey = null,Object? title = null,Object? savedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? targetKey = null,Object? title = null,Object? savedAt = null,Object? breadcrumbs = null,}) {
   return _then(_self.copyWith(
 targetKey: null == targetKey ? _self.targetKey : targetKey // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,savedAt: null == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,breadcrumbs: null == breadcrumbs ? _self.breadcrumbs : breadcrumbs // ignore: cast_nullable_to_non_nullable
+as List<BreadcrumbRef>,
   ));
 }
 
@@ -152,10 +153,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime savedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime savedAt,  List<BreadcrumbRef> breadcrumbs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FavoriteItem() when $default != null:
-return $default(_that.targetKey,_that.title,_that.savedAt);case _:
+return $default(_that.targetKey,_that.title,_that.savedAt,_that.breadcrumbs);case _:
   return orElse();
 
 }
@@ -173,10 +174,10 @@ return $default(_that.targetKey,_that.title,_that.savedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime savedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime savedAt,  List<BreadcrumbRef> breadcrumbs)  $default,) {final _that = this;
 switch (_that) {
 case _FavoriteItem():
-return $default(_that.targetKey,_that.title,_that.savedAt);case _:
+return $default(_that.targetKey,_that.title,_that.savedAt,_that.breadcrumbs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -193,10 +194,10 @@ return $default(_that.targetKey,_that.title,_that.savedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetKey,  String title,  DateTime savedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetKey,  String title,  DateTime savedAt,  List<BreadcrumbRef> breadcrumbs)?  $default,) {final _that = this;
 switch (_that) {
 case _FavoriteItem() when $default != null:
-return $default(_that.targetKey,_that.title,_that.savedAt);case _:
+return $default(_that.targetKey,_that.title,_that.savedAt,_that.breadcrumbs);case _:
   return null;
 
 }
@@ -208,12 +209,19 @@ return $default(_that.targetKey,_that.title,_that.savedAt);case _:
 
 
 class _FavoriteItem extends FavoriteItem {
-  const _FavoriteItem({required this.targetKey, required this.title, required this.savedAt}): super._();
+  const _FavoriteItem({required this.targetKey, required this.title, required this.savedAt, final  List<BreadcrumbRef> breadcrumbs = const <BreadcrumbRef>[]}): _breadcrumbs = breadcrumbs,super._();
   
 
 @override final  String targetKey;
 @override final  String title;
 @override final  DateTime savedAt;
+ final  List<BreadcrumbRef> _breadcrumbs;
+@override@JsonKey() List<BreadcrumbRef> get breadcrumbs {
+  if (_breadcrumbs is EqualUnmodifiableListView) return _breadcrumbs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_breadcrumbs);
+}
+
 
 /// Create a copy of FavoriteItem
 /// with the given fields replaced by the non-null parameter values.
@@ -225,16 +233,16 @@ _$FavoriteItemCopyWith<_FavoriteItem> get copyWith => __$FavoriteItemCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&const DeepCollectionEquality().equals(other._breadcrumbs, _breadcrumbs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,savedAt);
+int get hashCode => Object.hash(runtimeType,targetKey,title,savedAt,const DeepCollectionEquality().hash(_breadcrumbs));
 
 @override
 String toString() {
-  return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt)';
+  return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt, breadcrumbs: $breadcrumbs)';
 }
 
 
@@ -245,7 +253,7 @@ abstract mixin class _$FavoriteItemCopyWith<$Res> implements $FavoriteItemCopyWi
   factory _$FavoriteItemCopyWith(_FavoriteItem value, $Res Function(_FavoriteItem) _then) = __$FavoriteItemCopyWithImpl;
 @override @useResult
 $Res call({
- String targetKey, String title, DateTime savedAt
+ String targetKey, String title, DateTime savedAt, List<BreadcrumbRef> breadcrumbs
 });
 
 
@@ -262,12 +270,13 @@ class __$FavoriteItemCopyWithImpl<$Res>
 
 /// Create a copy of FavoriteItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? targetKey = null,Object? title = null,Object? savedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? targetKey = null,Object? title = null,Object? savedAt = null,Object? breadcrumbs = null,}) {
   return _then(_FavoriteItem(
 targetKey: null == targetKey ? _self.targetKey : targetKey // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,savedAt: null == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,breadcrumbs: null == breadcrumbs ? _self._breadcrumbs : breadcrumbs // ignore: cast_nullable_to_non_nullable
+as List<BreadcrumbRef>,
   ));
 }
 
@@ -277,7 +286,7 @@ as DateTime,
 /// @nodoc
 mixin _$RecentItem {
 
- String get targetKey; String get title; DateTime get playedAt;
+ String get targetKey; String get title; DateTime get playedAt; List<BreadcrumbRef> get breadcrumbs;
 /// Create a copy of RecentItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -288,16 +297,16 @@ $RecentItemCopyWith<RecentItem> get copyWith => _$RecentItemCopyWithImpl<RecentI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt)&&const DeepCollectionEquality().equals(other.breadcrumbs, breadcrumbs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,playedAt);
+int get hashCode => Object.hash(runtimeType,targetKey,title,playedAt,const DeepCollectionEquality().hash(breadcrumbs));
 
 @override
 String toString() {
-  return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt)';
+  return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt, breadcrumbs: $breadcrumbs)';
 }
 
 
@@ -308,7 +317,7 @@ abstract mixin class $RecentItemCopyWith<$Res>  {
   factory $RecentItemCopyWith(RecentItem value, $Res Function(RecentItem) _then) = _$RecentItemCopyWithImpl;
 @useResult
 $Res call({
- String targetKey, String title, DateTime playedAt
+ String targetKey, String title, DateTime playedAt, List<BreadcrumbRef> breadcrumbs
 });
 
 
@@ -325,12 +334,13 @@ class _$RecentItemCopyWithImpl<$Res>
 
 /// Create a copy of RecentItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? targetKey = null,Object? title = null,Object? playedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? targetKey = null,Object? title = null,Object? playedAt = null,Object? breadcrumbs = null,}) {
   return _then(_self.copyWith(
 targetKey: null == targetKey ? _self.targetKey : targetKey // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,playedAt: null == playedAt ? _self.playedAt : playedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,breadcrumbs: null == breadcrumbs ? _self.breadcrumbs : breadcrumbs // ignore: cast_nullable_to_non_nullable
+as List<BreadcrumbRef>,
   ));
 }
 
@@ -415,10 +425,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime playedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime playedAt,  List<BreadcrumbRef> breadcrumbs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RecentItem() when $default != null:
-return $default(_that.targetKey,_that.title,_that.playedAt);case _:
+return $default(_that.targetKey,_that.title,_that.playedAt,_that.breadcrumbs);case _:
   return orElse();
 
 }
@@ -436,10 +446,10 @@ return $default(_that.targetKey,_that.title,_that.playedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime playedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetKey,  String title,  DateTime playedAt,  List<BreadcrumbRef> breadcrumbs)  $default,) {final _that = this;
 switch (_that) {
 case _RecentItem():
-return $default(_that.targetKey,_that.title,_that.playedAt);case _:
+return $default(_that.targetKey,_that.title,_that.playedAt,_that.breadcrumbs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -456,10 +466,10 @@ return $default(_that.targetKey,_that.title,_that.playedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetKey,  String title,  DateTime playedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetKey,  String title,  DateTime playedAt,  List<BreadcrumbRef> breadcrumbs)?  $default,) {final _that = this;
 switch (_that) {
 case _RecentItem() when $default != null:
-return $default(_that.targetKey,_that.title,_that.playedAt);case _:
+return $default(_that.targetKey,_that.title,_that.playedAt,_that.breadcrumbs);case _:
   return null;
 
 }
@@ -471,12 +481,19 @@ return $default(_that.targetKey,_that.title,_that.playedAt);case _:
 
 
 class _RecentItem extends RecentItem {
-  const _RecentItem({required this.targetKey, required this.title, required this.playedAt}): super._();
+  const _RecentItem({required this.targetKey, required this.title, required this.playedAt, final  List<BreadcrumbRef> breadcrumbs = const <BreadcrumbRef>[]}): _breadcrumbs = breadcrumbs,super._();
   
 
 @override final  String targetKey;
 @override final  String title;
 @override final  DateTime playedAt;
+ final  List<BreadcrumbRef> _breadcrumbs;
+@override@JsonKey() List<BreadcrumbRef> get breadcrumbs {
+  if (_breadcrumbs is EqualUnmodifiableListView) return _breadcrumbs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_breadcrumbs);
+}
+
 
 /// Create a copy of RecentItem
 /// with the given fields replaced by the non-null parameter values.
@@ -488,16 +505,16 @@ _$RecentItemCopyWith<_RecentItem> get copyWith => __$RecentItemCopyWithImpl<_Rec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt)&&const DeepCollectionEquality().equals(other._breadcrumbs, _breadcrumbs));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,playedAt);
+int get hashCode => Object.hash(runtimeType,targetKey,title,playedAt,const DeepCollectionEquality().hash(_breadcrumbs));
 
 @override
 String toString() {
-  return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt)';
+  return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt, breadcrumbs: $breadcrumbs)';
 }
 
 
@@ -508,7 +525,7 @@ abstract mixin class _$RecentItemCopyWith<$Res> implements $RecentItemCopyWith<$
   factory _$RecentItemCopyWith(_RecentItem value, $Res Function(_RecentItem) _then) = __$RecentItemCopyWithImpl;
 @override @useResult
 $Res call({
- String targetKey, String title, DateTime playedAt
+ String targetKey, String title, DateTime playedAt, List<BreadcrumbRef> breadcrumbs
 });
 
 
@@ -525,12 +542,13 @@ class __$RecentItemCopyWithImpl<$Res>
 
 /// Create a copy of RecentItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? targetKey = null,Object? title = null,Object? playedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? targetKey = null,Object? title = null,Object? playedAt = null,Object? breadcrumbs = null,}) {
   return _then(_RecentItem(
 targetKey: null == targetKey ? _self.targetKey : targetKey // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,playedAt: null == playedAt ? _self.playedAt : playedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,breadcrumbs: null == breadcrumbs ? _self._breadcrumbs : breadcrumbs // ignore: cast_nullable_to_non_nullable
+as List<BreadcrumbRef>,
   ));
 }
 
