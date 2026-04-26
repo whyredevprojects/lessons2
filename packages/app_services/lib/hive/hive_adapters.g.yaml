@@ -50,7 +50,7 @@ types:
   BreadcrumbRefType:
     typeId: 4
     nextIndex: 3
-    values:
+    fields:
       navigationTag:
         index: 0
       metaTag:

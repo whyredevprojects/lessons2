@@ -20,7 +20,9 @@ class FavoriteItemAdapter extends TypeAdapter<FavoriteItem> {
       targetKey: fields[6] as String,
       title: fields[4] as String,
       savedAt: fields[5] as DateTime,
-      breadcrumbs: (fields[7] as List).cast<BreadcrumbRef>(),
+      breadcrumbs: fields[7] == null
+          ? []
+          : (fields[7] as List).cast<BreadcrumbRef>(),
     );
   }
 
@@ -63,7 +65,9 @@ class RecentItemAdapter extends TypeAdapter<RecentItem> {
       targetKey: fields[6] as String,
       title: fields[4] as String,
       playedAt: fields[5] as DateTime,
-      breadcrumbs: (fields[7] as List).cast<BreadcrumbRef>(),
+      breadcrumbs: fields[7] == null
+          ? []
+          : (fields[7] as List).cast<BreadcrumbRef>(),
     );
   }
 

@@ -208,7 +208,7 @@ return $default(_that.type,_that.id);case _:
 
 class _BreadcrumbRef extends BreadcrumbRef {
   const _BreadcrumbRef({required this.type, required this.id}): super._();
-
+  
 
 @override final  BreadcrumbRefType type;
 @override final  String id;

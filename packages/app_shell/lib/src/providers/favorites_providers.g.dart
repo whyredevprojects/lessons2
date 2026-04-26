@@ -33,7 +33,7 @@ final class FavoritesNotifierProvider
   FavoritesNotifier create() => FavoritesNotifier();
 }
 
-String _$favoritesNotifierHash() => r'bfa028417b72c6a23d680b621bb83b24778e2834';
+String _$favoritesNotifierHash() => r'62224cb7c232a6b730ecd7f4db629b9afdbdc7cc';
 
 abstract class _$FavoritesNotifier extends $StreamNotifier<List<FavoriteItem>> {
   Stream<List<FavoriteItem>> build();

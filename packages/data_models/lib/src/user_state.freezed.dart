@@ -210,7 +210,7 @@ return $default(_that.targetKey,_that.title,_that.savedAt,_that.breadcrumbs);cas
 
 class _FavoriteItem extends FavoriteItem {
   const _FavoriteItem({required this.targetKey, required this.title, required this.savedAt, final  List<BreadcrumbRef> breadcrumbs = const <BreadcrumbRef>[]}): _breadcrumbs = breadcrumbs,super._();
-
+  
 
 @override final  String targetKey;
 @override final  String title;
@@ -482,7 +482,7 @@ return $default(_that.targetKey,_that.title,_that.playedAt,_that.breadcrumbs);ca
 
 class _RecentItem extends RecentItem {
   const _RecentItem({required this.targetKey, required this.title, required this.playedAt, final  List<BreadcrumbRef> breadcrumbs = const <BreadcrumbRef>[]}): _breadcrumbs = breadcrumbs,super._();
-
+  
 
 @override final  String targetKey;
 @override final  String title;
@@ -754,7 +754,7 @@ return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);c
 
 class _PlaybackPositionItem extends PlaybackPositionItem {
   const _PlaybackPositionItem({required this.lectureId, required this.position, this.duration, required this.updatedAt}): super._();
-
+  
 
 @override final  String lectureId;
 @override final  Duration position;
