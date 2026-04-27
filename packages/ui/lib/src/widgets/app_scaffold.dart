@@ -50,9 +50,11 @@ class AppScaffold extends StatelessWidget {
     final isCompact = screenSize == ScreenSize.compact;
 
     final appBar = AppBar(
-      title: breadcrumbs.isEmpty ? const Text('Lectures') : null,
+      title: (isCompact && breadcrumbs.isNotEmpty)
+          ? null
+          : const Text('Lectures'),
       actions: appBarActions,
-      bottom: breadcrumbs.isNotEmpty
+      bottom: (isCompact && breadcrumbs.isNotEmpty)
           ? PreferredSize(
               preferredSize: const Size.fromHeight(40),
               child: _BreadcrumbBar(
@@ -66,6 +68,12 @@ class AppScaffold extends StatelessWidget {
 
     final contentColumn = Column(
       children: [
+        if (!isCompact && breadcrumbs.isNotEmpty)
+          _BreadcrumbBar(
+            breadcrumbs: breadcrumbs,
+            includeCurrentPage: breadcrumbsIncludeCurrentPage,
+            onTapped: onBreadcrumbTapped,
+          ),
         Expanded(child: body),
         if (bottomBar != null) bottomBar!,
       ],
