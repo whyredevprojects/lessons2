@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -26,31 +27,28 @@ class NavigationTagScreen extends StatelessWidget {
     final hPad = horizontalPaddingFor(screenSize);
 
     return ContentConstraint(
-      child:
-          columns == 1
-              ? ListView.builder(
-                itemCount: children.length,
-                itemBuilder:
-                    (context, index) => _NavigationChildTile(
-                      child: children[index],
-                      onTap: () => onChildTapped(children[index]),
-                    ),
-              )
-              : GridView.builder(
-                padding: EdgeInsets.all(hPad),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: 8,
-                  mainAxisSpacing: 8,
-                  childAspectRatio: 3.5,
-                ),
-                itemCount: children.length,
-                itemBuilder:
-                    (context, index) => _NavigationChildTile(
-                      child: children[index],
-                      onTap: () => onChildTapped(children[index]),
-                    ),
+      child: columns == 1
+          ? ListView.builder(
+              itemCount: children.length,
+              itemBuilder: (context, index) => _NavigationChildTile(
+                child: children[index],
+                onTap: () => onChildTapped(children[index]),
               ),
+            )
+          : GridView.builder(
+              padding: EdgeInsets.all(hPad),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 3.5,
+              ),
+              itemCount: children.length,
+              itemBuilder: (context, index) => _NavigationChildTile(
+                child: children[index],
+                onTap: () => onChildTapped(children[index]),
+              ),
+            ),
     );
   }
 }
@@ -64,28 +62,31 @@ class _NavigationChildTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tileKey = switch (child) {
-      SubTagChild(:final tag) =>
-        TestKeys.navigationChildTile(UserTarget.navigationTag(tag.id).key),
-      LectureChild(:final lecture) =>
-        TestKeys.navigationChildTile(UserTarget.lecture(lecture.id).key),
-      SeriesChild(:final series) =>
-        TestKeys.navigationChildTile(UserTarget.series(series.id).key),
-      MetaTagChild(:final tag) =>
-        TestKeys.navigationChildTile(UserTarget.metaTag(tag.id).key),
+      SubTagChild(:final tag) => TestKeys.navigationChildTile(
+        UserTarget.navigationTag(tag.id).key,
+      ),
+      LectureChild(:final lecture) => TestKeys.navigationChildTile(
+        UserTarget.lecture(lecture.id).key,
+      ),
+      SeriesChild(:final series) => TestKeys.navigationChildTile(
+        UserTarget.series(series.id).key,
+      ),
+      MetaTagChild(:final tag) => TestKeys.navigationChildTile(
+        UserTarget.metaTag(tag.id).key,
+      ),
     };
     final tile = switch (child) {
       SubTagChild(:final tag) => ListTile(
         key: tileKey,
         leading: const Icon(Icons.folder_outlined),
         title: Text(tag.title),
-        subtitle:
-            tag.description != null
-                ? Text(
-                  tag.description!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                )
-                : null,
+        subtitle: tag.description != null
+            ? Text(
+                tag.description!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : null,
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
@@ -93,7 +94,9 @@ class _NavigationChildTile extends StatelessWidget {
         key: tileKey,
         leading: const Icon(Icons.play_circle_outline),
         title: Text(lecture.title),
-        subtitle: Text(_formatDuration(lecture.durationSeconds)),
+        subtitle: lecture.durationSeconds > 0
+            ? Text(formatDuration(lecture.durationSeconds))
+            : null,
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
@@ -120,16 +123,6 @@ class _NavigationChildTile extends StatelessWidget {
       return Card(margin: EdgeInsets.zero, child: tile);
     }
     return tile;
-  }
-
-  String _formatDuration(int seconds) {
-    final minutes = seconds ~/ 60;
-    if (minutes >= 60) {
-      final hours = minutes ~/ 60;
-      final mins = minutes % 60;
-      return '${hours}h ${mins}m';
-    }
-    return '${minutes}m';
   }
 }
 

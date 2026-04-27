@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -8,6 +9,7 @@ import '../test_keys.dart';
 class SeriesScreen extends StatelessWidget {
   final Series series;
   final List<Lecture> lectures;
+
   /// null while the favorite state is loading (shows disabled neutral icon).
   final bool? isFavorited;
   final ValueChanged<Lecture> onLectureTapped;
@@ -56,8 +58,12 @@ class SeriesScreen extends StatelessWidget {
                 key: TestKeys.favoriteToggle,
                 onPressed: isFavorited == null ? null : onToggleFavorite,
                 icon: Icon(
-                  (isFavorited ?? false) ? Icons.favorite : Icons.favorite_outline,
-                  color: (isFavorited ?? false) ? theme.colorScheme.error : null,
+                  (isFavorited ?? false)
+                      ? Icons.favorite
+                      : Icons.favorite_outline,
+                  color: (isFavorited ?? false)
+                      ? theme.colorScheme.error
+                      : null,
                 ),
               ),
             ],
@@ -79,7 +85,9 @@ class SeriesScreen extends StatelessWidget {
               key: TestKeys.seriesLectureTile(lecture.id),
               leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
               title: Text(lecture.title),
-              subtitle: Text(_formatDuration(lecture.durationSeconds)),
+              subtitle: lecture.durationSeconds > 0
+                  ? Text(formatDuration(lecture.durationSeconds))
+                  : null,
               trailing: const Icon(Icons.play_circle_outline),
               onTap: () => onLectureTapped(lecture),
               contentPadding: EdgeInsets.zero,
@@ -88,16 +96,6 @@ class SeriesScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatDuration(int seconds) {
-    final minutes = seconds ~/ 60;
-    if (minutes >= 60) {
-      final hours = minutes ~/ 60;
-      final mins = minutes % 60;
-      return '${hours}h ${mins}m';
-    }
-    return '$minutes min';
   }
 }
 

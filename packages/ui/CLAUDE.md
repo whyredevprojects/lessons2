@@ -50,6 +50,8 @@ likes.
   `gridColumnsFor(size)`, `ContentConstraint` — breakpoint helpers. Breakpoints
   are `< 600 → compact`, `< 840 → medium`, otherwise `expanded`.
   `ContentConstraint` caps content at 960px wide on expanded screens.
+- `formatDuration(int seconds)` — formats a duration in seconds as e.g. `45 min`
+  or `1h 30m`; returns `''` for 0. Internal only (not exported from `lib/ui.dart`).
 
 ## Dependencies
 

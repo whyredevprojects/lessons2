@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -198,11 +199,13 @@ class _LectureInfo extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Text(
-          _formatDuration(lecture.durationSeconds),
-          style: theme.textTheme.bodySmall,
-        ),
-        const SizedBox(height: 24),
+        if (lecture.durationSeconds > 0) ...[
+          Text(
+            formatDuration(lecture.durationSeconds),
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 24),
+        ],
         Row(
           children: [
             FilledButton.icon(
@@ -258,16 +261,6 @@ class _LectureInfo extends StatelessWidget {
         ],
       ],
     );
-  }
-
-  String _formatDuration(int seconds) {
-    final minutes = seconds ~/ 60;
-    if (minutes >= 60) {
-      final hours = minutes ~/ 60;
-      final mins = minutes % 60;
-      return '${hours}h ${mins}m';
-    }
-    return '$minutes min';
   }
 }
 
