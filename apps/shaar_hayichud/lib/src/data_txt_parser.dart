@@ -211,7 +211,7 @@ class DataTxtParser {
       }
 
       // --- mp3 line ---
-      if (line.endsWith('.mp3')) {
+      if (line.endsWith('.mp3') || line.endsWith('.m4a')) {
         addLecture(line);
         continue;
       }
