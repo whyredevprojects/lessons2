@@ -21,13 +21,12 @@ abstract class FavoriteItem with _$FavoriteItem {
     required String title,
     required DateTime savedAt,
     List<BreadcrumbRef> breadcrumbs = const [],
-  }) =>
-      FavoriteItem(
-        targetKey: target.key,
-        title: title,
-        savedAt: savedAt,
-        breadcrumbs: breadcrumbs,
-      );
+  }) => FavoriteItem(
+    targetKey: target.key,
+    title: title,
+    savedAt: savedAt,
+    breadcrumbs: breadcrumbs,
+  );
 
   UserTarget get target => UserTarget.parseKey(targetKey);
 }
@@ -48,13 +47,12 @@ abstract class RecentItem with _$RecentItem {
     required String title,
     required DateTime playedAt,
     List<BreadcrumbRef> breadcrumbs = const [],
-  }) =>
-      RecentItem(
-        targetKey: target.key,
-        title: title,
-        playedAt: playedAt,
-        breadcrumbs: breadcrumbs,
-      );
+  }) => RecentItem(
+    targetKey: target.key,
+    title: title,
+    playedAt: playedAt,
+    breadcrumbs: breadcrumbs,
+  );
 
   UserTarget get target => UserTarget.parseKey(targetKey);
 }

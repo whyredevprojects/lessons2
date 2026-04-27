@@ -50,10 +50,8 @@ class ContentErrorWidget extends StatelessWidget {
 }
 
 @Preview(name: 'Error - with retry')
-Widget previewContentErrorWithRetry() => ContentErrorWidget(
-  error: 'Failed to load content',
-  onRetry: () {},
-);
+Widget previewContentErrorWithRetry() =>
+    ContentErrorWidget(error: 'Failed to load content', onRetry: () {});
 
 @Preview(name: 'Error - no retry')
 Widget previewContentErrorNoRetry() =>

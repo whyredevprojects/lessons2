@@ -18,7 +18,7 @@ class HomePage extends ConsumerWidget {
     final homeAsync = ref.watch(homeDataProvider);
     final recentsAsync = ref.watch(recentsProvider);
 
-    return MainScaffold(
+    return PageScaffold(
       pageId: PageId.home,
       appBarActions: [
         if (!kIsWeb)
@@ -41,17 +41,18 @@ class HomePage extends ConsumerWidget {
             onTopLevelItemTapped: (item) {
               switch (item.target) {
                 case NavigationTagTarget(:final tagId):
-                  context.go('/nav/$tagId');
+                  context.push('/nav/$tagId');
                 case MetaTagTarget(:final tagId):
-                  context.go('/nav/meta:$tagId');
+                  context.push('/nav/meta:$tagId');
               }
             },
-            onRecentItemTapped: (item) => navigateToTargetWithBreadcrumbs(
-                context,
-                item.target,
-                BreadcrumbRef.toTargets(item.breadcrumbs),
-              ),
-            onViewAllRecents: () => context.go('/recents'),
+            onRecentItemTapped:
+                (item) => navigateToTargetWithBreadcrumbs(
+                  context,
+                  item.target,
+                  BreadcrumbRef.toTargets(item.breadcrumbs),
+                ),
+            onViewAllRecents: () => context.push('/recents'),
           );
         },
       ),

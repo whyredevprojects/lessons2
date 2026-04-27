@@ -5,59 +5,49 @@ import '_helpers.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'favorite a lecture, see it on Favorites tab, unfavorite, gone',
-    (tester) async {
-      final harness = await pumpApp(tester);
-      addTearDown(harness.tearDown);
+  testWidgets('favorite a lecture, see it on Favorites tab, unfavorite, gone', (
+    tester,
+  ) async {
+    final harness = await pumpApp(tester);
+    addTearDown(harness.tearDown);
 
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.topLevelTile('top_torah')),
-      );
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
-      );
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.navigationChildTile('lecture:lec1')),
-      );
+    await tapAndSettle(tester, find.byKey(TestKeys.topLevelTile('top_torah')));
+    await tapAndSettle(
+      tester,
+      find.byKey(TestKeys.navigationChildTile('nav:genesis')),
+    );
+    await tapAndSettle(
+      tester,
+      find.byKey(TestKeys.navigationChildTile('lecture:lec1')),
+    );
 
-      await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
+    await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
 
-      await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
-      expectOnPage('favorites');
+    await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
+    expectOnPage('favorites');
 
-      expect(
-        find.byKey(TestKeys.favoriteItemTile('lecture:lec1')),
-        findsOneWidget,
-      );
+    expect(
+      find.byKey(TestKeys.favoriteItemTile('lecture:lec1')),
+      findsOneWidget,
+    );
 
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.favoriteItemTile('lecture:lec1')),
-      );
-      expectOnPage('lecture');
+    await tapAndSettle(
+      tester,
+      find.byKey(TestKeys.favoriteItemTile('lecture:lec1')),
+    );
+    expectOnPage('lecture');
 
-      await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
+    await tapAndSettle(tester, find.byKey(TestKeys.favoriteToggle));
 
-      await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
-      expect(
-        find.byKey(TestKeys.favoriteItemTile('lecture:lec1')),
-        findsNothing,
-      );
-    },
-  );
+    await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
+    expect(find.byKey(TestKeys.favoriteItemTile('lecture:lec1')), findsNothing);
+  });
 
   testWidgets('favorite a series, it appears in Favorites', (tester) async {
     final harness = await pumpApp(tester);
     addTearDown(harness.tearDown);
 
-    await tapAndSettle(
-      tester,
-      find.byKey(TestKeys.topLevelTile('top_torah')),
-    );
+    await tapAndSettle(tester, find.byKey(TestKeys.topLevelTile('top_torah')));
     await tapAndSettle(
       tester,
       find.byKey(TestKeys.navigationChildTile('nav:exodus')),

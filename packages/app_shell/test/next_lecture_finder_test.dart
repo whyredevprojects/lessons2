@@ -8,14 +8,11 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecS1a'),
-        const [
-          UserTarget.navigationTag('root'),
-          UserTarget.navigationTag('tagA'),
-          UserTarget.series('seriesS1'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecS1a'), const [
+        UserTarget.navigationTag('root'),
+        UserTarget.navigationTag('tagA'),
+        UserTarget.series('seriesS1'),
+      ]);
 
       expect(next?.id, 'lecS1b');
     });
@@ -24,14 +21,11 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecS1b'),
-        const [
-          UserTarget.navigationTag('root'),
-          UserTarget.navigationTag('tagA'),
-          UserTarget.series('seriesS1'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecS1b'), const [
+        UserTarget.navigationTag('root'),
+        UserTarget.navigationTag('tagA'),
+        UserTarget.series('seriesS1'),
+      ]);
 
       expect(next?.id, 'lecAsub1');
     });
@@ -40,13 +34,10 @@ void main() {
       final source = _Fixture.bareLectureAfterSeries();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecS1b'),
-        const [
-          UserTarget.navigationTag('tagA'),
-          UserTarget.series('seriesS1'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecS1b'), const [
+        UserTarget.navigationTag('tagA'),
+        UserTarget.series('seriesS1'),
+      ]);
 
       expect(next?.id, 'lecAfterSeries');
     });
@@ -55,13 +46,10 @@ void main() {
       final source = _Fixture.seriesAfterSeries();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecS1b'),
-        const [
-          UserTarget.navigationTag('tagA'),
-          UserTarget.series('seriesS1'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecS1b'), const [
+        UserTarget.navigationTag('tagA'),
+        UserTarget.series('seriesS1'),
+      ]);
 
       expect(next?.id, 'lecS2a');
     });
@@ -70,13 +58,10 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecA1'),
-        const [
-          UserTarget.navigationTag('root'),
-          UserTarget.navigationTag('tagA'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecA1'), const [
+        UserTarget.navigationTag('root'),
+        UserTarget.navigationTag('tagA'),
+      ]);
 
       expect(next?.id, 'lecS1a');
     });
@@ -85,14 +70,11 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecAsub1'),
-        const [
-          UserTarget.navigationTag('root'),
-          UserTarget.navigationTag('tagA'),
-          UserTarget.navigationTag('tagAsub'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecAsub1'), const [
+        UserTarget.navigationTag('root'),
+        UserTarget.navigationTag('tagA'),
+        UserTarget.navigationTag('tagAsub'),
+      ]);
 
       expect(next?.id, 'lecS2a');
     });
@@ -101,14 +83,11 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecS2a'),
-        const [
-          UserTarget.navigationTag('root'),
-          UserTarget.navigationTag('tagB'),
-          UserTarget.series('seriesS2'),
-        ],
-      );
+      final next = await finder.findNext(source.lecture('lecS2a'), const [
+        UserTarget.navigationTag('root'),
+        UserTarget.navigationTag('tagB'),
+        UserTarget.series('seriesS2'),
+      ]);
 
       expect(next?.id, 'lecRoot1');
     });
@@ -117,10 +96,9 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecRoot1'),
-        const [UserTarget.navigationTag('root')],
-      );
+      final next = await finder.findNext(source.lecture('lecRoot1'), const [
+        UserTarget.navigationTag('root'),
+      ]);
 
       expect(next, isNull);
     });
@@ -129,10 +107,7 @@ void main() {
       final source = _Fixture.standard();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecA1'),
-        const [],
-      );
+      final next = await finder.findNext(source.lecture('lecA1'), const []);
 
       expect(next, isNull);
     });
@@ -156,10 +131,9 @@ void main() {
       final source = _Fixture.metaTag();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecMeta1'),
-        const [UserTarget.metaTag('metaSpeaker')],
-      );
+      final next = await finder.findNext(source.lecture('lecMeta1'), const [
+        UserTarget.metaTag('metaSpeaker'),
+      ]);
 
       expect(next?.id, 'lecMeta2');
     });
@@ -168,10 +142,9 @@ void main() {
       final source = _Fixture.metaTag();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecMeta4'),
-        const [UserTarget.metaTag('metaSpeaker')],
-      );
+      final next = await finder.findNext(source.lecture('lecMeta4'), const [
+        UserTarget.metaTag('metaSpeaker'),
+      ]);
 
       expect(next, isNull);
     });
@@ -181,13 +154,10 @@ void main() {
       final finder = NextLectureFinder(source);
 
       final result = await finder
-          .findNext(
-            source.lecture('lecCyc1'),
-            const [
-              UserTarget.navigationTag('root'),
-              UserTarget.navigationTag('tagA'),
-            ],
-          )
+          .findNext(source.lecture('lecCyc1'), const [
+            UserTarget.navigationTag('root'),
+            UserTarget.navigationTag('tagA'),
+          ])
           .timeout(const Duration(seconds: 2));
 
       expect(result, isNull);
@@ -197,44 +167,41 @@ void main() {
       final source = _Fixture.emptySeriesInPath();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecBefore'),
-        const [UserTarget.navigationTag('tagA')],
-      );
+      final next = await finder.findNext(source.lecture('lecBefore'), const [
+        UserTarget.navigationTag('tagA'),
+      ]);
 
       expect(next?.id, 'lecAfter');
     });
 
-    test('returns next lecture even when its representations are empty',
-        () async {
-      // Documents the contract: NextLectureFinder does not filter by
-      // playability. PlaybackNotifier._maybeAutoplayNext aborts autoplay
-      // when the returned lecture has no representations rather than
-      // skipping forward to a later lecture in the trail.
-      final source = _Fixture.standard();
-      final finder = NextLectureFinder(source);
+    test(
+      'returns next lecture even when its representations are empty',
+      () async {
+        // Documents the contract: NextLectureFinder does not filter by
+        // playability. PlaybackNotifier._maybeAutoplayNext aborts autoplay
+        // when the returned lecture has no representations rather than
+        // skipping forward to a later lecture in the trail.
+        final source = _Fixture.standard();
+        final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecS1a'),
-        const [
+        final next = await finder.findNext(source.lecture('lecS1a'), const [
           UserTarget.navigationTag('root'),
           UserTarget.navigationTag('tagA'),
           UserTarget.series('seriesS1'),
-        ],
-      );
+        ]);
 
-      expect(next?.id, 'lecS1b');
-      expect(next!.representations, isEmpty);
-    });
+        expect(next?.id, 'lecS1b');
+        expect(next!.representations, isEmpty);
+      },
+    );
 
     test('empty sub-tag in path is skipped', () async {
       final source = _Fixture.emptySubTagInPath();
       final finder = NextLectureFinder(source);
 
-      final next = await finder.findNext(
-        source.lecture('lecBefore'),
-        const [UserTarget.navigationTag('tagA')],
-      );
+      final next = await finder.findNext(source.lecture('lecBefore'), const [
+        UserTarget.navigationTag('tagA'),
+      ]);
 
       expect(next?.id, 'lecAfter');
     });
@@ -254,17 +221,16 @@ class _Fixture implements ContentDataSource {
     required Map<String, List<NavigationChild>> navChildren,
     required Map<String, List<NavigationChild>> metaChildren,
     required Map<String, List<String>> seriesLectures,
-  })  : _lectures = lectures,
-        _series = series,
-        _navChildren = navChildren,
-        _metaChildren = metaChildren,
-        _seriesLectures = seriesLectures;
+  }) : _lectures = lectures,
+       _series = series,
+       _navChildren = navChildren,
+       _metaChildren = metaChildren,
+       _seriesLectures = seriesLectures;
 
   Lecture lecture(String id) => _lectures[id]!;
 
   factory _Fixture.standard() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{
       'lecA1': lec('lecA1'),
@@ -303,12 +269,8 @@ class _Fixture implements ContentDataSource {
         NavigationChild.series(series['seriesS1']!),
         NavigationChild.subTag(tagAsub),
       ],
-      'tagAsub': [
-        NavigationChild.lecture(lectures['lecAsub1']!),
-      ],
-      'tagB': [
-        NavigationChild.series(series['seriesS2']!),
-      ],
+      'tagAsub': [NavigationChild.lecture(lectures['lecAsub1']!)],
+      'tagB': [NavigationChild.series(series['seriesS2']!)],
     };
 
     return _Fixture._(
@@ -324,8 +286,7 @@ class _Fixture implements ContentDataSource {
   }
 
   factory _Fixture.bareLectureAfterSeries() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{
       'lecS1a': lec('lecS1a'),
@@ -358,8 +319,7 @@ class _Fixture implements ContentDataSource {
   }
 
   factory _Fixture.seriesAfterSeries() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{
       'lecS1a': lec('lecS1a'),
@@ -398,8 +358,7 @@ class _Fixture implements ContentDataSource {
   }
 
   factory _Fixture.metaTag() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{
       'lecMeta1': lec('lecMeta1'),
@@ -434,8 +393,7 @@ class _Fixture implements ContentDataSource {
   }
 
   factory _Fixture.cyclic() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{'lecCyc1': lec('lecCyc1')};
     final tagA = const NavigationTag(id: 'tagA', title: 'A');
@@ -446,19 +404,13 @@ class _Fixture implements ContentDataSource {
       lectures: lectures,
       series: const {},
       navChildren: {
-        'root': [
-          NavigationChild.subTag(tagA),
-        ],
+        'root': [NavigationChild.subTag(tagA)],
         'tagA': [
           NavigationChild.lecture(lectures['lecCyc1']!),
           NavigationChild.subTag(tagB),
         ],
-        'tagB': [
-          NavigationChild.subTag(tagC),
-        ],
-        'tagC': [
-          NavigationChild.subTag(tagB),
-        ],
+        'tagB': [NavigationChild.subTag(tagC)],
+        'tagC': [NavigationChild.subTag(tagB)],
       },
       metaChildren: const {},
       seriesLectures: const {},
@@ -466,8 +418,7 @@ class _Fixture implements ContentDataSource {
   }
 
   factory _Fixture.emptySeriesInPath() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{
       'lecBefore': lec('lecBefore'),
@@ -492,8 +443,7 @@ class _Fixture implements ContentDataSource {
   }
 
   factory _Fixture.emptySubTagInPath() {
-    Lecture lec(String id) =>
-        Lecture(id: id, title: id, durationSeconds: 1000);
+    Lecture lec(String id) => Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{
       'lecBefore': lec('lecBefore'),

@@ -98,9 +98,7 @@ class NextLectureFinder {
         return null;
       case _MetaTagSibling(:final tag):
         if (!visitedTagIds.add('meta:${tag.id}')) return null;
-        final children = await _source.getChildren(
-          UserTarget.metaTag(tag.id),
-        );
+        final children = await _source.getChildren(UserTarget.metaTag(tag.id));
         for (final c in children) {
           final found = await _firstPlayableLectureIn(
             _navChildToSibling(c),
@@ -122,18 +120,18 @@ class NextLectureFinder {
   }
 
   static String _idOf(UserTarget target) => switch (target) {
-        LectureUserTarget(:final id) => id,
-        SeriesUserTarget(:final id) => id,
-        NavigationTagUserTarget(:final id) => id,
-        MetaTagUserTarget(:final id) => id,
-      };
+    LectureUserTarget(:final id) => id,
+    SeriesUserTarget(:final id) => id,
+    NavigationTagUserTarget(:final id) => id,
+    MetaTagUserTarget(:final id) => id,
+  };
 
   static _CursorKind _kindOf(UserTarget target) => switch (target) {
-        LectureUserTarget() => _CursorKind.lecture,
-        SeriesUserTarget() => _CursorKind.series,
-        NavigationTagUserTarget() => _CursorKind.navTag,
-        MetaTagUserTarget() => _CursorKind.metaTag,
-      };
+    LectureUserTarget() => _CursorKind.lecture,
+    SeriesUserTarget() => _CursorKind.series,
+    NavigationTagUserTarget() => _CursorKind.navTag,
+    MetaTagUserTarget() => _CursorKind.metaTag,
+  };
 }
 
 enum _CursorKind { lecture, series, navTag, metaTag }

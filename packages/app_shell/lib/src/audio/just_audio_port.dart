@@ -7,11 +7,11 @@ import 'audio_player_port.dart';
 
 class JustAudioPort implements AudioPlayerPort {
   JustAudioPort()
-      : _player = AudioPlayer(
-          handleInterruptions: false,
-          androidApplyAudioAttributes: false,
-          handleAudioSessionActivation: false,
-        ) {
+    : _player = AudioPlayer(
+        handleInterruptions: false,
+        androidApplyAudioAttributes: false,
+        handleAudioSessionActivation: false,
+      ) {
     _playbackSubscription = _player.playbackEventStream.listen(
       (_) {},
       onError: (Object e, StackTrace _) => _errorController.add(e),
@@ -53,13 +53,12 @@ class JustAudioPort implements AudioPlayerPort {
     required String mediaId,
     required String title,
     String? album,
-  }) =>
-      _player.setAudioSource(
-        AudioSource.uri(
-          uri,
-          tag: MediaItem(id: mediaId, title: title, album: album),
-        ),
-      );
+  }) => _player.setAudioSource(
+    AudioSource.uri(
+      uri,
+      tag: MediaItem(id: mediaId, title: title, album: album),
+    ),
+  );
 
   @override
   Future<void> play() => _player.play();
@@ -84,10 +83,10 @@ class JustAudioPort implements AudioPlayerPort {
   }
 
   AudioProcessingState _mapState(ProcessingState s) => switch (s) {
-        ProcessingState.idle => AudioProcessingState.idle,
-        ProcessingState.loading => AudioProcessingState.loading,
-        ProcessingState.buffering => AudioProcessingState.buffering,
-        ProcessingState.ready => AudioProcessingState.ready,
-        ProcessingState.completed => AudioProcessingState.completed,
-      };
+    ProcessingState.idle => AudioProcessingState.idle,
+    ProcessingState.loading => AudioProcessingState.loading,
+    ProcessingState.buffering => AudioProcessingState.buffering,
+    ProcessingState.ready => AudioProcessingState.ready,
+    ProcessingState.completed => AudioProcessingState.completed,
+  };
 }

@@ -76,9 +76,7 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
       case MetaTagUserTarget():
         throw ArgumentError('Meta tags are not used in this data source');
       default:
-        throw ArgumentError(
-          'getChildren only accepts navigationTag targets',
-        );
+        throw ArgumentError('getChildren only accepts navigationTag targets');
     }
   }
 

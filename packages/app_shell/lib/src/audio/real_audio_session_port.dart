@@ -23,7 +23,8 @@ class RealAudioSessionPort implements AudioSessionPort {
       if (e.begin) {
         _interruptions.add(AudioInterruption.begin);
       } else {
-        final resume = e.type == AudioInterruptionType.pause ||
+        final resume =
+            e.type == AudioInterruptionType.pause ||
             e.type == AudioInterruptionType.duck;
         _interruptions.add(
           resume

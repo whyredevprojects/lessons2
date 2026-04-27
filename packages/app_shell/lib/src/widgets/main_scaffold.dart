@@ -6,14 +6,169 @@ import 'package:ui/ui.dart';
 
 import '../providers/playback_providers.dart';
 
-/// The app-wide scaffold every page body sits inside.
-///
-/// Owns the bottom nav destination → route mapping, MiniPlayer wiring,
-/// and current-nav-index derivation from the active route. Pages provide
-/// their body and optional breadcrumbs; they do not read [playbackProvider]
-/// themselves and do not know what routes the nav bar points at.
-class MainScaffold extends ConsumerWidget {
-  const MainScaffold({
+/// Immutable carrier of per-page shell metadata.
+class PageScaffoldData {
+  final PageId pageId;
+  final List<NavigationCrumb> breadcrumbs;
+  final void Function(int index)? onBreadcrumbTapped;
+  final bool breadcrumbsIncludeCurrentPage;
+  final bool suppressMiniPlayer;
+  final List<Widget>? appBarActions;
+
+  const PageScaffoldData({
+    required this.pageId,
+    this.breadcrumbs = const [],
+    this.onBreadcrumbTapped,
+    this.breadcrumbsIncludeCurrentPage = true,
+    this.suppressMiniPlayer = false,
+    this.appBarActions,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PageScaffoldData &&
+          runtimeType == other.runtimeType &&
+          pageId == other.pageId &&
+          breadcrumbs == other.breadcrumbs &&
+          onBreadcrumbTapped == other.onBreadcrumbTapped &&
+          breadcrumbsIncludeCurrentPage ==
+              other.breadcrumbsIncludeCurrentPage &&
+          suppressMiniPlayer == other.suppressMiniPlayer &&
+          appBarActions == other.appBarActions;
+
+  @override
+  int get hashCode =>
+      pageId.hashCode ^
+      breadcrumbs.hashCode ^
+      onBreadcrumbTapped.hashCode ^
+      breadcrumbsIncludeCurrentPage.hashCode ^
+      suppressMiniPlayer.hashCode ^
+      appBarActions.hashCode;
+}
+
+/// Inherited widget that exposes the active [PageScaffoldData] notifier.
+class PageScaffoldHost extends InheritedWidget {
+  final ValueNotifier<PageScaffoldData> notifier;
+
+  const PageScaffoldHost({
+    super.key,
+    required this.notifier,
+    required super.child,
+  });
+
+  static PageScaffoldHost of(BuildContext context) {
+    final result =
+        context.dependOnInheritedWidgetOfExactType<PageScaffoldHost>();
+    assert(result != null, 'No PageScaffoldHost found in context');
+    return result!;
+  }
+
+  void update(PageScaffoldData data) {
+    if (notifier.value != data) {
+      // Defer update to avoid "setState during build" errors
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notifier.value = data;
+      });
+    }
+  }
+
+  @override
+  bool updateShouldNotify(PageScaffoldHost oldWidget) =>
+      notifier != oldWidget.notifier;
+}
+
+/// The shell wrapper built by [StatefulShellRoute].
+class AppShellWrapper extends ConsumerStatefulWidget {
+  final StatefulNavigationShell navigationShell;
+
+  const AppShellWrapper({super.key, required this.navigationShell});
+
+  @override
+  ConsumerState<AppShellWrapper> createState() => _AppShellWrapperState();
+}
+
+class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
+  final _activePage = ValueNotifier<PageScaffoldData>(
+    const PageScaffoldData(pageId: PageId.home),
+  );
+
+  @override
+  void dispose() {
+    _activePage.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final playbackState = ref.watch(playbackProvider);
+    final notifier = ref.read(playbackProvider.notifier);
+
+    return ValueListenableBuilder<PageScaffoldData>(
+      valueListenable: _activePage,
+      builder: (context, data, _) {
+        final showMiniPlayer =
+            !data.suppressMiniPlayer && playbackState.currentLecture != null;
+
+        return AppScaffold(
+          breadcrumbs: data.breadcrumbs,
+          breadcrumbsIncludeCurrentPage: data.breadcrumbsIncludeCurrentPage,
+          currentNavIndex: widget.navigationShell.currentIndex,
+          onNavIndexChanged:
+              (i) => widget.navigationShell.goBranch(
+                i,
+                initialLocation: i == widget.navigationShell.currentIndex,
+              ),
+          onBreadcrumbTapped: data.onBreadcrumbTapped,
+          appBarActions: data.appBarActions,
+          bottomBar:
+              showMiniPlayer
+                  ? MiniPlayer(
+                    key: TestKeys.miniPlayer,
+                    title: playbackState.currentLecture!.title,
+                    subtitle: playbackState.currentLecture!.subtitle,
+                    isPlaying: playbackState.isPlaying,
+                    isLoading: playbackState.isLoading,
+                    position: playbackState.position,
+                    duration: playbackState.duration,
+                    speed: playbackState.speed,
+                    onPlayPause:
+                        () =>
+                            playbackState.isPlaying
+                                ? notifier.pause()
+                                : notifier.play(),
+                    onTap:
+                        () => context.push(
+                          '/lecture/${playbackState.currentLecture!.id}',
+                        ),
+                    onStop: notifier.stop,
+                    onSkipForward: notifier.skipForward,
+                    onSkipBackward: notifier.skipBackward,
+                    onSeek: notifier.seek,
+                    onSetSpeed: notifier.setSpeed,
+                  )
+                  : null,
+          body: PageScaffoldHost(
+            notifier: _activePage,
+            child: widget.navigationShell,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The replacement for MainScaffold used by individual pages.
+class PageScaffold extends StatefulWidget {
+  final PageId pageId;
+  final Widget body;
+  final List<NavigationCrumb> breadcrumbs;
+  final void Function(int index)? onBreadcrumbTapped;
+  final bool breadcrumbsIncludeCurrentPage;
+  final bool suppressMiniPlayer;
+  final List<Widget>? appBarActions;
+
+  const PageScaffold({
     super.key,
     required this.pageId,
     required this.body,
@@ -24,70 +179,42 @@ class MainScaffold extends ConsumerWidget {
     this.appBarActions,
   });
 
-  final PageId pageId;
-  final Widget body;
-  final List<NavigationCrumb> breadcrumbs;
-  final void Function(int index)? onBreadcrumbTapped;
+  @override
+  State<PageScaffold> createState() => _PageScaffoldState();
+}
 
-  /// When false, every breadcrumb crumb is tappable — the last crumb is not
-  /// treated as the current page. Use this on pages ([LecturePage],
-  /// [SeriesPage]) that do not append themselves to the breadcrumb list.
-  final bool breadcrumbsIncludeCurrentPage;
-
-  /// Set true on pages that render their own full playback controls
-  /// (currently just [LecturePage] when viewing the current lecture).
-  final bool suppressMiniPlayer;
-
-  final List<Widget>? appBarActions;
+class _PageScaffoldState extends State<PageScaffold> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateHost();
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final playbackState = ref.watch(playbackProvider);
-    final notifier = ref.read(playbackProvider.notifier);
-    final showMiniPlayer =
-        !suppressMiniPlayer && playbackState.currentLecture != null;
+  void didUpdateWidget(PageScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateHost();
+  }
 
-    return AppScaffold(
-      key: TestKeys.page(pageId.name),
-      breadcrumbs: breadcrumbs,
-      breadcrumbsIncludeCurrentPage: breadcrumbsIncludeCurrentPage,
-      currentNavIndex: pageId.navIndex,
-      onNavIndexChanged: (i) => _onNavTap(context, i),
-      onBreadcrumbTapped: onBreadcrumbTapped,
-      appBarActions: appBarActions,
-      body: body,
-      bottomBar: showMiniPlayer
-          ? MiniPlayer(
-              key: TestKeys.miniPlayer,
-              title: playbackState.currentLecture!.title,
-              subtitle: playbackState.currentLecture!.subtitle,
-              isPlaying: playbackState.isPlaying,
-              isLoading: playbackState.isLoading,
-              position: playbackState.position,
-              duration: playbackState.duration,
-              speed: playbackState.speed,
-              onPlayPause: () => playbackState.isPlaying
-                  ? notifier.pause()
-                  : notifier.play(),
-              onTap: () => context.go(
-                '/lecture/${playbackState.currentLecture!.id}',
-              ),
-              onStop: notifier.stop,
-              onSkipForward: notifier.skipForward,
-              onSkipBackward: notifier.skipBackward,
-              onSeek: notifier.seek,
-              onSetSpeed: notifier.setSpeed,
-            )
-          : null,
+  void _updateHost() {
+    PageScaffoldHost.of(context).update(
+      PageScaffoldData(
+        pageId: widget.pageId,
+        breadcrumbs: widget.breadcrumbs,
+        onBreadcrumbTapped: widget.onBreadcrumbTapped,
+        breadcrumbsIncludeCurrentPage: widget.breadcrumbsIncludeCurrentPage,
+        suppressMiniPlayer: widget.suppressMiniPlayer,
+        appBarActions: widget.appBarActions,
+      ),
     );
   }
 
-  void _onNavTap(BuildContext context, int index) {
-    final dest = NavDestination.fromIndex(index);
-    if (dest == null) return;
-    // Already on this tab's root — don't re-navigate.
-    if (pageId.destination == dest && pageId.isTabRoot) return;
-    context.go(dest.route);
+  @override
+  Widget build(BuildContext context) {
+    return KeyedSubtree(
+      key: TestKeys.page(widget.pageId.name),
+      child: widget.body,
+    );
   }
 }
 
@@ -116,7 +243,8 @@ enum PageId {
   navigation(NavDestination.home, isTabRoot: false),
   metaTag(NavDestination.home, isTabRoot: false),
   lecture(NavDestination.home, isTabRoot: false),
-  series(NavDestination.home, isTabRoot: false);
+  series(NavDestination.home, isTabRoot: false),
+  downloads(NavDestination.home, isTabRoot: false);
 
   const PageId(this.destination, {required this.isTabRoot});
   final NavDestination destination;

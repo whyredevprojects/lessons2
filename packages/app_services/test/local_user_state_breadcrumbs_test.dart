@@ -35,8 +35,7 @@ void main() {
       }
       favoritesBox = await Hive.openBox<FavoriteItem>('favorites_t');
       recentsBox = await Hive.openBox<RecentItem>('recents_t');
-      positionsBox =
-          await Hive.openBox<PlaybackPositionItem>('positions_t');
+      positionsBox = await Hive.openBox<PlaybackPositionItem>('positions_t');
       preferencesBox = await Hive.openBox<bool>('preferences_t');
       source = LocalUserStateDataSource.fromBoxes(
         favoritesBox: favoritesBox,
@@ -123,19 +122,29 @@ void main() {
       expect(favorites.single.breadcrumbs, isEmpty);
     });
 
-    test('recording the same recent with a new trail replaces the old trail',
-        () async {
-      const target = UserTarget.lecture('lec1');
-      await source.recordRecent(target, 'L', breadcrumbs: [
-        const BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: 'a'),
-      ]);
-      await source.recordRecent(target, 'L', breadcrumbs: [
-        const BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: 'b'),
-        const BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: 'c'),
-      ]);
-      final recents = await source.getRecentItems();
-      expect(recents.single.breadcrumbs.map((r) => r.id), ['b', 'c']);
-    });
+    test(
+      'recording the same recent with a new trail replaces the old trail',
+      () async {
+        const target = UserTarget.lecture('lec1');
+        await source.recordRecent(
+          target,
+          'L',
+          breadcrumbs: [
+            const BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: 'a'),
+          ],
+        );
+        await source.recordRecent(
+          target,
+          'L',
+          breadcrumbs: [
+            const BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: 'b'),
+            const BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: 'c'),
+          ],
+        );
+        final recents = await source.getRecentItems();
+        expect(recents.single.breadcrumbs.map((r) => r.id), ['b', 'c']);
+      },
+    );
   });
 
   group('BreadcrumbRef conversions', () {

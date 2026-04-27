@@ -40,7 +40,7 @@ class LecturePage extends ConsumerWidget {
 
     final notifier = ref.read(playbackProvider.notifier);
 
-    return MainScaffold(
+    return PageScaffold(
       pageId: PageId.lecture,
       breadcrumbs: breadcrumbsAsync?.value ?? [],
       breadcrumbsIncludeCurrentPage: false,

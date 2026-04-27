@@ -32,7 +32,7 @@ class SeriesPage extends ConsumerWidget {
             ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
             : null;
 
-    return MainScaffold(
+    return PageScaffold(
       pageId: PageId.series,
       breadcrumbs: breadcrumbsAsync?.value ?? [],
       breadcrumbsIncludeCurrentPage: false,
@@ -43,38 +43,42 @@ class SeriesPage extends ConsumerWidget {
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (series) => lecturesAsync.when(
-          loading: () => const ContentLoadingIndicator(),
-          error: (e, _) => ContentErrorWidget(error: e),
-          data: (lectures) => SeriesScreen(
-            series: series,
-            lectures: lectures,
-            isFavorited: favAsync.value,
-            onLectureTapped: (lecture) {
-              final segs = [
-                ...breadcrumbTargets.map(breadcrumbSegmentFor),
-                breadcrumbSegmentFor(UserTarget.series(seriesId)),
-              ];
-              context.go('/nav/${segs.join("/")}/lecture/${lecture.id}');
-            },
-            onToggleFavorite: () {
-              if (favAsync.isLoading) return;
-              final target = UserTarget.series(seriesId);
-              final favNotifier = ref.read(
-                favoritesProvider.notifier,
-              );
-              if (favAsync.value ?? false) {
-                favNotifier.remove(target);
-              } else {
-                favNotifier.add(
-                  target,
-                  series.title,
-                  breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
-                );
-              }
-            },
-          ),
-        ),
+        data:
+            (series) => lecturesAsync.when(
+              loading: () => const ContentLoadingIndicator(),
+              error: (e, _) => ContentErrorWidget(error: e),
+              data:
+                  (lectures) => SeriesScreen(
+                    series: series,
+                    lectures: lectures,
+                    isFavorited: favAsync.value,
+                    onLectureTapped: (lecture) {
+                      final segs = [
+                        ...breadcrumbTargets.map(breadcrumbSegmentFor),
+                        breadcrumbSegmentFor(UserTarget.series(seriesId)),
+                      ];
+                      context.push(
+                        '/nav/${segs.join("/")}/lecture/${lecture.id}',
+                      );
+                    },
+                    onToggleFavorite: () {
+                      if (favAsync.isLoading) return;
+                      final target = UserTarget.series(seriesId);
+                      final favNotifier = ref.read(favoritesProvider.notifier);
+                      if (favAsync.value ?? false) {
+                        favNotifier.remove(target);
+                      } else {
+                        favNotifier.add(
+                          target,
+                          series.title,
+                          breadcrumbs: BreadcrumbRef.fromTargets(
+                            breadcrumbTargets,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+            ),
       ),
     );
   }

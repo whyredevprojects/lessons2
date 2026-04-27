@@ -45,10 +45,7 @@ void main() {
     final harness = await pumpApp(tester);
     addTearDown(harness.tearDown);
 
-    await tapAndSettle(
-      tester,
-      find.byKey(TestKeys.topLevelTile('top_torah')),
-    );
+    await tapAndSettle(tester, find.byKey(TestKeys.topLevelTile('top_torah')));
     await tapAndSettle(
       tester,
       find.byKey(TestKeys.navigationChildTile('nav:genesis')),
@@ -72,32 +69,28 @@ void main() {
     );
   });
 
-  testWidgets(
-    'playback error shown via PlaybackErrorListener SnackBar',
-    (tester) async {
-      final harness = await pumpApp(tester);
-      addTearDown(harness.tearDown);
+  testWidgets('playback error shown via PlaybackErrorListener SnackBar', (
+    tester,
+  ) async {
+    final harness = await pumpApp(tester);
+    addTearDown(harness.tearDown);
 
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.topLevelTile('top_torah')),
-      );
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.navigationChildTile('nav:genesis')),
-      );
-      await tapAndSettle(
-        tester,
-        find.byKey(TestKeys.navigationChildTile('lecture:lec1')),
-      );
-      await tapAndSettle(tester, find.byKey(TestKeys.playPause));
-      await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(TestKeys.topLevelTile('top_torah')));
+    await tapAndSettle(
+      tester,
+      find.byKey(TestKeys.navigationChildTile('nav:genesis')),
+    );
+    await tapAndSettle(
+      tester,
+      find.byKey(TestKeys.navigationChildTile('lecture:lec1')),
+    );
+    await tapAndSettle(tester, find.byKey(TestKeys.playPause));
+    await tester.pumpAndSettle();
 
-      harness.audioPort.emitError('network drop');
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+    harness.audioPort.emitError('network drop');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.byType(SnackBar), findsOneWidget);
-    },
-  );
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 }

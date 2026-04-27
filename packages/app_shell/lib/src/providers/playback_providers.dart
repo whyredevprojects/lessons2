@@ -106,13 +106,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             ref
                 .read(userStateDataSourceProvider)
                 .clearPlaybackPosition(finishedLecture.id);
-            _maybeAutoplayNext(finishedLecture).then((didAutoplay) {
-              _autoplayInFlight = false;
-              if (!didAutoplay) _parkAtEnd();
-            }).catchError((Object _, StackTrace __) {
-              _autoplayInFlight = false;
-              _parkAtEnd();
-            });
+            _maybeAutoplayNext(finishedLecture)
+                .then((didAutoplay) {
+                  _autoplayInFlight = false;
+                  if (!didAutoplay) _parkAtEnd();
+                })
+                .catchError((Object _, StackTrace __) {
+                  _autoplayInFlight = false;
+                  _parkAtEnd();
+                });
           }
         }
       }),
@@ -157,10 +159,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     if (last != null && now.difference(last) < _positionSaveInterval) return;
     _lastSavedAt = now;
     _userStateDS.savePlaybackPosition(
-          lecture.id,
-          pos,
-          duration: _cachedDuration,
-        );
+      lecture.id,
+      pos,
+      duration: _cachedDuration,
+    );
   }
 
   void _saveCurrentPosition() {
@@ -170,10 +172,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     if (pos <= Duration.zero) return;
     _lastSavedAt = DateTime.now();
     _userStateDS.savePlaybackPosition(
-          lecture.id,
-          pos,
-          duration: _cachedDuration,
-        );
+      lecture.id,
+      pos,
+      duration: _cachedDuration,
+    );
   }
 
   void _disposeSubscriptions() {
@@ -220,7 +222,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             .read(userStateDataSourceProvider)
             .getPlaybackPosition(lecture.id);
         final effectiveDuration = saved?.duration ?? _port.duration;
-        final tooCloseToEnd = saved != null &&
+        final tooCloseToEnd =
+            saved != null &&
             effectiveDuration != null &&
             (effectiveDuration - saved.position) < _endOfLectureSlack;
         final shouldResume =
@@ -234,7 +237,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
       }
 
-      ref.read(recentsProvider.notifier).record(
+      ref
+          .read(recentsProvider.notifier)
+          .record(
             UserTarget.lecture(lecture.id),
             lecture.title,
             breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),

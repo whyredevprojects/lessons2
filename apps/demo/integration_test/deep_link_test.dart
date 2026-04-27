@@ -24,33 +24,31 @@ void main() {
     },
   );
 
-  testWidgets(
-    'deep-link /nav/torah/exodus/series:series1 lands on series',
-    (tester) async {
-      final harness = await pumpApp(tester);
-      addTearDown(harness.tearDown);
+  testWidgets('deep-link /nav/torah/exodus/series:series1 lands on series', (
+    tester,
+  ) async {
+    final harness = await pumpApp(tester);
+    addTearDown(harness.tearDown);
 
-      final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
-      // ignore: use_build_context_synchronously
-      ctx.go('/nav/torah/exodus/series:series1');
-      await tester.pumpAndSettle();
+    final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
+    // ignore: use_build_context_synchronously
+    ctx.go('/nav/torah/exodus/series:series1');
+    await tester.pumpAndSettle();
 
-      expectOnPage('series');
-    },
-  );
+    expectOnPage('series');
+  });
 
-  testWidgets(
-    'deep-link /nav/meta:speaker_cohen lands on meta tag',
-    (tester) async {
-      final harness = await pumpApp(tester);
-      addTearDown(harness.tearDown);
+  testWidgets('deep-link /nav/meta:speaker_cohen lands on meta tag', (
+    tester,
+  ) async {
+    final harness = await pumpApp(tester);
+    addTearDown(harness.tearDown);
 
-      final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
-      // ignore: use_build_context_synchronously
-      ctx.go('/nav/meta:speaker_cohen');
-      await tester.pumpAndSettle();
+    final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
+    // ignore: use_build_context_synchronously
+    ctx.go('/nav/meta:speaker_cohen');
+    await tester.pumpAndSettle();
 
-      expectOnPage('metaTag');
-    },
-  );
+    expectOnPage('metaTag');
+  });
 }
