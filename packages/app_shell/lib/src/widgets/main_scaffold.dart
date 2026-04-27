@@ -211,9 +211,12 @@ class _PageScaffoldState extends State<PageScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    return KeyedSubtree(
-      key: TestKeys.page(widget.pageId.name),
-      child: widget.body,
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: KeyedSubtree(
+        key: TestKeys.page(widget.pageId.name),
+        child: widget.body,
+      ),
     );
   }
 }
