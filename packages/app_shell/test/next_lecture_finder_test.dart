@@ -176,7 +176,7 @@ void main() {
       expect(next, isNull);
     });
 
-    test('cycle defence: self-referential nav tag terminates', () async {
+    test('cycle defence: pure tag cycle terminates with null', () async {
       final source = _Fixture.cyclic();
       final finder = NextLectureFinder(source);
 
@@ -185,15 +185,12 @@ void main() {
             source.lecture('lecCyc1'),
             const [
               UserTarget.navigationTag('root'),
-              UserTarget.navigationTag('tagCyc'),
+              UserTarget.navigationTag('tagA'),
             ],
           )
           .timeout(const Duration(seconds: 2));
 
-      // Either null or a valid lecture — must not loop forever.
-      if (result != null) {
-        expect(result, isA<Lecture>());
-      }
+      expect(result, isNull);
     });
 
     test('empty series in path is skipped', () async {
@@ -206,6 +203,28 @@ void main() {
       );
 
       expect(next?.id, 'lecAfter');
+    });
+
+    test('returns next lecture even when its representations are empty',
+        () async {
+      // Documents the contract: NextLectureFinder does not filter by
+      // playability. PlaybackNotifier._maybeAutoplayNext aborts autoplay
+      // when the returned lecture has no representations rather than
+      // skipping forward to a later lecture in the trail.
+      final source = _Fixture.standard();
+      final finder = NextLectureFinder(source);
+
+      final next = await finder.findNext(
+        source.lecture('lecS1a'),
+        const [
+          UserTarget.navigationTag('root'),
+          UserTarget.navigationTag('tagA'),
+          UserTarget.series('seriesS1'),
+        ],
+      );
+
+      expect(next?.id, 'lecS1b');
+      expect(next!.representations, isEmpty);
     });
 
     test('empty sub-tag in path is skipped', () async {
@@ -419,19 +438,26 @@ class _Fixture implements ContentDataSource {
         Lecture(id: id, title: id, durationSeconds: 1000);
 
     final lectures = <String, Lecture>{'lecCyc1': lec('lecCyc1')};
-    final tagCyc = const NavigationTag(id: 'tagCyc', title: 'Cyc');
+    final tagA = const NavigationTag(id: 'tagA', title: 'A');
+    final tagB = const NavigationTag(id: 'tagB', title: 'B');
+    final tagC = const NavigationTag(id: 'tagC', title: 'C');
 
     return _Fixture._(
       lectures: lectures,
       series: const {},
       navChildren: {
         'root': [
-          NavigationChild.subTag(tagCyc),
+          NavigationChild.subTag(tagA),
         ],
-        // tagCyc lists itself as a child — malformed.
-        'tagCyc': [
+        'tagA': [
           NavigationChild.lecture(lectures['lecCyc1']!),
-          NavigationChild.subTag(tagCyc),
+          NavigationChild.subTag(tagB),
+        ],
+        'tagB': [
+          NavigationChild.subTag(tagC),
+        ],
+        'tagC': [
+          NavigationChild.subTag(tagB),
         ],
       },
       metaChildren: const {},

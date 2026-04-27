@@ -1,13 +1,13 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
 
 class LectureScreen extends StatelessWidget {
   final Lecture lecture;
+
   /// null while the favorite state is loading (shows disabled neutral icon).
   final bool? isFavorited;
   final bool isPlaying;
@@ -198,7 +198,10 @@ class _LectureInfo extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Text(_formatDuration(lecture.durationSeconds), style: theme.textTheme.bodySmall),
+        Text(
+          _formatDuration(lecture.durationSeconds),
+          style: theme.textTheme.bodySmall,
+        ),
         const SizedBox(height: 24),
         Row(
           children: [
@@ -219,7 +222,9 @@ class _LectureInfo extends StatelessWidget {
               key: TestKeys.favoriteToggle,
               onPressed: isFavorited == null ? null : onToggleFavorite,
               icon: Icon(
-                (isFavorited ?? false) ? Icons.favorite : Icons.favorite_outline,
+                (isFavorited ?? false)
+                    ? Icons.favorite
+                    : Icons.favorite_outline,
                 color: (isFavorited ?? false) ? theme.colorScheme.error : null,
               ),
             ),
@@ -305,11 +310,9 @@ class _FullPlayerControls extends StatelessWidget {
           data: SliderTheme.of(context).copyWith(trackHeight: 4),
           child: Slider(
             value: progress.clamp(0.0, 1.0),
-            onChanged:
-                onSeek != null && total > 0
-                    ? (v) =>
-                        onSeek!(Duration(milliseconds: (v * total).round()))
-                    : null,
+            onChanged: onSeek != null && total > 0
+                ? (v) => onSeek!(Duration(milliseconds: (v * total).round()))
+                : null,
           ),
         ),
         // Position / duration labels
@@ -349,8 +352,10 @@ class _FullPlayerControls extends StatelessWidget {
             if (onToggleAutoplay != null)
               IconButton(
                 icon: Icon(
-                  Symbols.autoplay,
-                  fill: autoplayNext ? 1.0 : 0.0,
+                  Icons.queue_play_next,
+                  color: autoplayNext
+                      ? Theme.of(context).colorScheme.primary
+                      : Colors.grey,
                 ),
                 onPressed: onToggleAutoplay,
                 tooltip: autoplayNext ? 'Autoplay on' : 'Autoplay off',
@@ -387,23 +392,21 @@ class _SpeedChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label =
-        speed == speed.truncateToDouble()
-            ? '${speed.toInt()}×'
-            : '${speed}×';
+    final label = speed == speed.truncateToDouble()
+        ? '${speed.toInt()}×'
+        : '${speed}×';
     return PopupMenuButton<double>(
       initialValue: speed,
       onSelected: onSetSpeed,
       tooltip: 'Playback speed',
       child: Chip(label: Text(label)),
-      itemBuilder:
-          (_) => const [
-            PopupMenuItem(value: 0.75, child: Text('0.75×')),
-            PopupMenuItem(value: 1.0, child: Text('1×')),
-            PopupMenuItem(value: 1.25, child: Text('1.25×')),
-            PopupMenuItem(value: 1.5, child: Text('1.5×')),
-            PopupMenuItem(value: 2.0, child: Text('2×')),
-          ],
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: 0.75, child: Text('0.75×')),
+        PopupMenuItem(value: 1.0, child: Text('1×')),
+        PopupMenuItem(value: 1.25, child: Text('1.25×')),
+        PopupMenuItem(value: 1.5, child: Text('1.5×')),
+        PopupMenuItem(value: 2.0, child: Text('2×')),
+      ],
     );
   }
 }
@@ -412,7 +415,10 @@ class _ResourcesPanel extends StatelessWidget {
   final Lecture lecture;
   final ValueChanged<Resource> onResourceTapped;
 
-  const _ResourcesPanel({required this.lecture, required this.onResourceTapped});
+  const _ResourcesPanel({
+    required this.lecture,
+    required this.onResourceTapped,
+  });
 
   @override
   Widget build(BuildContext context) {

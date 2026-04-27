@@ -53,6 +53,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Duration _cachedPosition = Duration.zero;
   Duration? _cachedDuration;
   List<UserTarget> _currentBreadcrumbTargets = const [];
+  bool _autoplayInFlight = false;
 
   @override
   PlaybackState build() {
@@ -98,21 +99,20 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
         if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
-          if (finishedLecture != null) {
+          if (finishedLecture == null) {
+            _parkAtEnd();
+          } else if (!_autoplayInFlight) {
+            _autoplayInFlight = true;
             ref
                 .read(userStateDataSourceProvider)
                 .clearPlaybackPosition(finishedLecture.id);
             _maybeAutoplayNext(finishedLecture).then((didAutoplay) {
-              if (!didAutoplay) {
-                state = state.copyWith(isPlaying: false);
-                _port.seek(Duration.zero);
-                _port.pause();
-              }
+              _autoplayInFlight = false;
+              if (!didAutoplay) _parkAtEnd();
+            }).catchError((Object _, StackTrace __) {
+              _autoplayInFlight = false;
+              _parkAtEnd();
             });
-          } else {
-            state = state.copyWith(isPlaying: false);
-            _port.seek(Duration.zero);
-            _port.pause();
           }
         }
       }),
@@ -245,6 +245,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         error: 'Playback failed. Please try again.',
       );
     }
+  }
+
+  void _parkAtEnd() {
+    state = state.copyWith(isPlaying: false);
+    _port.seek(Duration.zero);
+    _port.pause();
   }
 
   Future<bool> _maybeAutoplayNext(Lecture finished) async {

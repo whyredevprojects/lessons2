@@ -132,7 +132,7 @@ class LecturePage extends ConsumerWidget {
             onSeek: notifier.seek,
             onSetSpeed: notifier.setSpeed,
             downloadButton: downloadButton,
-            autoplayNext: autoplayAsync.value ?? false,
+            autoplayNext: autoplayAsync.value ?? true,
             onToggleAutoplay:
                 () => ref.read(autoplayNextProvider.notifier).toggle(),
           );
