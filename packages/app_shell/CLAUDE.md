@@ -67,6 +67,16 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
   `DownloadService` via `createDownloadService(...)` and calls `init()`.
 - `lectureDownload(lectureId)` / `allDownloads` stream providers.
 
+### `playback/next_lecture_finder.dart`
+`NextLectureFinder` is a plain-Dart helper (no Riverpod, no Flutter) that
+walks a breadcrumb trail to find the next playable lecture after a finished
+one. It traverses each parent in the trail from inner to outer; for each, it
+scans later siblings of the current cursor and descends into the first that
+contains a playable lecture. When a parent has no later siblings the cursor
+pops up a level. Series boundaries, nav-tag boundaries, and meta-tag
+boundaries are crossed transparently. Unit tests live in
+`test/next_lecture_finder_test.dart`.
+
 ### `playback_providers.dart` + `playback_state.dart`
 - `PlaybackState` is a Freezed object with the current lecture, media, play
   status, position, duration, speed, a loading flag, and a nullable `error`
@@ -106,7 +116,18 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
   while playing, and immediately on pause, stop, and provider dispose. On
   `ProcessingState.completed` it calls
   `UserStateDataSource.clearPlaybackPosition(lecture.id)` so a finished
-  lecture does not resume at its tail on next load.
+  lecture does not resume at its tail on next load. The notifier caches the
+  most recent `breadcrumbTargets` passed to `load()` so completion handlers
+  can hand them to `NextLectureFinder` for autoplay-next.
+- `load()` accepts a `forcePlay` flag. When set, the saved-position-resume
+  branch is bypassed and playback starts at zero with `play()` called
+  unconditionally. `_maybeAutoplayNext` uses this on `completed` so the next
+  lecture begins playing immediately even if the user has a partial
+  saved position for it. Only when autoplay finds nothing does the player
+  fall back to the "park at zero, paused" behaviour.
+- `autoplayNextProvider` (`AutoplayNextNotifier`) exposes the
+  `autoplayNext` preference as a `Stream<bool>` and has a `toggle()` method.
+  `LecturePage` watches it and renders a toggle in `LectureScreen`.
 
 ### `src/widgets/playback_error_listener.dart`
 `PlaybackErrorListener` — `ConsumerWidget` that uses `ref.listen` on

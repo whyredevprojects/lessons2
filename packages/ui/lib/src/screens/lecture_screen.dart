@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -25,6 +26,8 @@ class LectureScreen extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
   final Widget? downloadButton;
+  final bool autoplayNext;
+  final VoidCallback? onToggleAutoplay;
 
   const LectureScreen({
     super.key,
@@ -45,6 +48,8 @@ class LectureScreen extends StatelessWidget {
     this.onSeek,
     this.onSetSpeed,
     this.downloadButton,
+    this.autoplayNext = false,
+    this.onToggleAutoplay,
   });
 
   @override
@@ -78,6 +83,8 @@ class LectureScreen extends StatelessWidget {
                   onSeek: onSeek,
                   onSetSpeed: onSetSpeed,
                   downloadButton: downloadButton,
+                  autoplayNext: autoplayNext,
+                  onToggleAutoplay: onToggleAutoplay,
                 ),
               ),
               const SizedBox(width: 32),
@@ -116,6 +123,8 @@ class LectureScreen extends StatelessWidget {
             onSeek: onSeek,
             onSetSpeed: onSetSpeed,
             downloadButton: downloadButton,
+            autoplayNext: autoplayNext,
+            onToggleAutoplay: onToggleAutoplay,
           ),
           if (lecture.resources.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -147,6 +156,8 @@ class _LectureInfo extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
   final Widget? downloadButton;
+  final bool autoplayNext;
+  final VoidCallback? onToggleAutoplay;
 
   const _LectureInfo({
     required this.lecture,
@@ -165,6 +176,8 @@ class _LectureInfo extends StatelessWidget {
     this.onSeek,
     this.onSetSpeed,
     this.downloadButton,
+    this.autoplayNext = false,
+    this.onToggleAutoplay,
   });
 
   @override
@@ -228,6 +241,8 @@ class _LectureInfo extends StatelessWidget {
             onSkipForward: onSkipForward,
             onStop: onStop,
             onSetSpeed: onSetSpeed,
+            autoplayNext: autoplayNext,
+            onToggleAutoplay: onToggleAutoplay,
           ),
         ],
         if (lecture.description != null) ...[
@@ -260,6 +275,8 @@ class _FullPlayerControls extends StatelessWidget {
   final VoidCallback? onStop;
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
+  final bool autoplayNext;
+  final VoidCallback? onToggleAutoplay;
 
   const _FullPlayerControls({
     required this.position,
@@ -270,6 +287,8 @@ class _FullPlayerControls extends StatelessWidget {
     this.onStop,
     this.onSeek,
     this.onSetSpeed,
+    this.autoplayNext = false,
+    this.onToggleAutoplay,
   });
 
   @override
@@ -327,6 +346,15 @@ class _FullPlayerControls extends StatelessWidget {
               const SizedBox(width: 4),
               _SpeedChip(speed: speed, onSetSpeed: onSetSpeed!),
             ],
+            if (onToggleAutoplay != null)
+              IconButton(
+                icon: Icon(
+                  Symbols.autoplay,
+                  fill: autoplayNext ? 1.0 : 0.0,
+                ),
+                onPressed: onToggleAutoplay,
+                tooltip: autoplayNext ? 'Autoplay on' : 'Autoplay off',
+              ),
             const Spacer(),
             if (onStop != null)
               TextButton.icon(

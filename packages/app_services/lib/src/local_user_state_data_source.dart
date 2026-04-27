@@ -9,11 +9,14 @@ class LocalUserStateDataSource implements UserStateDataSource {
   static const _favoritesBoxName = 'favorites';
   static const _recentsBoxName = 'recents';
   static const _positionsBoxName = 'playback_positions';
+  static const _preferencesBoxName = 'preferences';
+  static const _autoplayNextKey = 'autoplayNext';
   static const _recentsCapacity = 30;
 
   late final Box<FavoriteItem> _favoritesBox;
   late final Box<RecentItem> _recentsBox;
   late final Box<PlaybackPositionItem> _positionsBox;
+  late final Box<bool> _preferencesBox;
 
   LocalUserStateDataSource._();
 
@@ -47,6 +50,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
     instance._recentsBox = await Hive.openBox<RecentItem>(_recentsBoxName);
     instance._positionsBox =
         await Hive.openBox<PlaybackPositionItem>(_positionsBoxName);
+    instance._preferencesBox = await Hive.openBox<bool>(_preferencesBoxName);
     return instance;
   }
 
@@ -55,6 +59,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _favoritesBox.close();
     await _recentsBox.close();
     await _positionsBox.close();
+    await _preferencesBox.close();
   }
 
   @visibleForTesting
@@ -62,11 +67,13 @@ class LocalUserStateDataSource implements UserStateDataSource {
     required Box<FavoriteItem> favoritesBox,
     required Box<RecentItem> recentsBox,
     required Box<PlaybackPositionItem> positionsBox,
+    required Box<bool> preferencesBox,
   }) {
     final instance = LocalUserStateDataSource._();
     instance._favoritesBox = favoritesBox;
     instance._recentsBox = recentsBox;
     instance._positionsBox = positionsBox;
+    instance._preferencesBox = preferencesBox;
     return instance;
   }
 
@@ -198,5 +205,25 @@ class LocalUserStateDataSource implements UserStateDataSource {
   @override
   Future<void> clearPlaybackPosition(String lectureId) async {
     await _positionsBox.delete(lectureId);
+  }
+
+  // --- Preferences ---
+
+  @override
+  Future<bool> getAutoplayNext() async {
+    return _preferencesBox.get(_autoplayNextKey, defaultValue: true) ?? true;
+  }
+
+  @override
+  Future<void> setAutoplayNext(bool value) async {
+    await _preferencesBox.put(_autoplayNextKey, value);
+  }
+
+  @override
+  Stream<bool> watchAutoplayNext() async* {
+    yield _preferencesBox.get(_autoplayNextKey, defaultValue: true) ?? true;
+    yield* _preferencesBox.watch(key: _autoplayNextKey).map(
+          (event) => event.deleted ? true : (event.value as bool? ?? true),
+        );
   }
 }

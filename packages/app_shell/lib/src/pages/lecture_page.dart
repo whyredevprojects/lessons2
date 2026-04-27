@@ -29,6 +29,7 @@ class LecturePage extends ConsumerWidget {
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
     final playbackState = ref.watch(playbackProvider);
+    final autoplayAsync = ref.watch(autoplayNextProvider);
     final breadcrumbsAsync =
         breadcrumbTargets.isNotEmpty
             ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
@@ -131,6 +132,9 @@ class LecturePage extends ConsumerWidget {
             onSeek: notifier.seek,
             onSetSpeed: notifier.setSpeed,
             downloadButton: downloadButton,
+            autoplayNext: autoplayAsync.value ?? false,
+            onToggleAutoplay:
+                () => ref.read(autoplayNextProvider.notifier).toggle(),
           );
         },
       ),

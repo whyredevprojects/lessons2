@@ -129,7 +129,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'95ec4f9047c6a4f8c9598cd8c4a4897b25848401';
+String _$playbackNotifierHash() => r'179284d5b96fd87a1f5eedff6217213c12ddf307';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();
@@ -142,6 +142,51 @@ abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
             as $ClassProviderElement<
               AnyNotifier<PlaybackState, PlaybackState>,
               PlaybackState,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(AutoplayNextNotifier)
+final autoplayNextProvider = AutoplayNextNotifierProvider._();
+
+final class AutoplayNextNotifierProvider
+    extends $StreamNotifierProvider<AutoplayNextNotifier, bool> {
+  AutoplayNextNotifierProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'autoplayNextProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$autoplayNextNotifierHash();
+
+  @$internal
+  @override
+  AutoplayNextNotifier create() => AutoplayNextNotifier();
+}
+
+String _$autoplayNextNotifierHash() =>
+    r'7de60281220ebf41fb5772f20512f64d4e3f174a';
+
+abstract class _$AutoplayNextNotifier extends $StreamNotifier<bool> {
+  Stream<bool> build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<bool>, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<bool>, bool>,
+              AsyncValue<bool>,
               Object?,
               Object?
             >;

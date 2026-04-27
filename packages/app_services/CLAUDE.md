@@ -47,16 +47,19 @@ The constructor accepts an optional `clock` parameter for deterministic tests.
 ## User-state layer
 
 ### `UserStateDataSource` (interface)
-Favorites + recents + playback positions. Watchers use Hive's `box.watch()`
-stream mapped to `toList()` with `.distinct()` to avoid redundant emissions.
-Per-lecture position watchers use `box.watch(key: lectureId)` so consumers
-only receive events for a single lecture.
+Favorites + recents + playback positions + scalar preferences. Watchers use
+Hive's `box.watch()` stream mapped to `toList()` with `.distinct()` to avoid
+redundant emissions. Per-lecture position watchers use
+`box.watch(key: lectureId)` so consumers only receive events for a single
+lecture. The `autoplayNext` preference (default `true`) is stored alongside
+other scalar preferences and watched the same way.
 
 ### `LocalUserStateDataSource`
 - Private constructor; always instantiate via `LocalUserStateDataSource.init()`
   (async). That method calls `Hive.initFlutter()`, registers the generated
-  adapters, and opens the `'favorites'`, `'recents'`, and
-  `'playback_positions'` boxes.
+  adapters, and opens the `'favorites'`, `'recents'`, `'playback_positions'`,
+  and `'preferences'` boxes. The `'preferences'` box is a `Box<bool>` and
+  currently stores the `autoplayNext` flag (no Hive type adapter required).
 - A `@visibleForTesting` factory `LocalUserStateDataSource.fromBoxes(...)`
   lets tests inject pre-opened boxes without going through
   `Hive.initFlutter()`.

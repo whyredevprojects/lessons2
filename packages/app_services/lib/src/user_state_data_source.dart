@@ -26,4 +26,7 @@ abstract interface class UserStateDataSource {
     Duration? duration,
   });
   Future<void> clearPlaybackPosition(String lectureId);
+  Future<bool> getAutoplayNext();
+  Future<void> setAutoplayNext(bool value);
+  Stream<bool> watchAutoplayNext();
 }
