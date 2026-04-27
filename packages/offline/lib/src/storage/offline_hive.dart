@@ -19,5 +19,4 @@ Future<void> initOfflineHive() async {
 Box<DownloadedLecture> get downloadsBox =>
     Hive.box<DownloadedLecture>(_downloadsBoxName);
 
-Box<String> get offlineSettingsBox =>
-    Hive.box<String>(_settingsBoxName);
+Box<String> get offlineSettingsBox => Hive.box<String>(_settingsBoxName);

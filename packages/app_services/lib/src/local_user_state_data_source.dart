@@ -45,11 +45,13 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   static Future<LocalUserStateDataSource> _openBoxes() async {
     final instance = LocalUserStateDataSource._();
-    instance._favoritesBox =
-        await Hive.openBox<FavoriteItem>(_favoritesBoxName);
+    instance._favoritesBox = await Hive.openBox<FavoriteItem>(
+      _favoritesBoxName,
+    );
     instance._recentsBox = await Hive.openBox<RecentItem>(_recentsBoxName);
-    instance._positionsBox =
-        await Hive.openBox<PlaybackPositionItem>(_positionsBoxName);
+    instance._positionsBox = await Hive.openBox<PlaybackPositionItem>(
+      _positionsBoxName,
+    );
     instance._preferencesBox = await Hive.openBox<bool>(_preferencesBoxName);
     return instance;
   }
@@ -180,9 +182,10 @@ class LocalUserStateDataSource implements UserStateDataSource {
     yield _positionsBox.get(lectureId);
     yield* _positionsBox
         .watch(key: lectureId)
-        .map((event) => event.deleted
-            ? null
-            : event.value as PlaybackPositionItem?);
+        .map(
+          (event) =>
+              event.deleted ? null : event.value as PlaybackPositionItem?,
+        );
   }
 
   @override
@@ -222,8 +225,8 @@ class LocalUserStateDataSource implements UserStateDataSource {
   @override
   Stream<bool> watchAutoplayNext() async* {
     yield _preferencesBox.get(_autoplayNextKey, defaultValue: true) ?? true;
-    yield* _preferencesBox.watch(key: _autoplayNextKey).map(
-          (event) => event.deleted ? true : (event.value as bool? ?? true),
-        );
+    yield* _preferencesBox
+        .watch(key: _autoplayNextKey)
+        .map((event) => event.deleted ? true : (event.value as bool? ?? true));
   }
 }

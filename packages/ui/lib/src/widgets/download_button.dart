@@ -27,30 +27,30 @@ class DownloadButton extends StatelessWidget {
       height: size,
       child: switch (status) {
         DownloadStatus.notDownloaded => IconButton(
-            padding: EdgeInsets.zero,
-            icon: const Icon(Icons.download_outlined),
-            onPressed: onDownload,
-          ),
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.download_outlined),
+          onPressed: onDownload,
+        ),
         DownloadStatus.downloading => GestureDetector(
-            onTap: onCancel,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CircularProgressIndicator(value: progress, strokeWidth: 2.5),
-                Icon(Icons.close, size: size * 0.4),
-              ],
-            ),
+          onTap: onCancel,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CircularProgressIndicator(value: progress, strokeWidth: 2.5),
+              Icon(Icons.close, size: size * 0.4),
+            ],
           ),
+        ),
         DownloadStatus.downloaded => IconButton(
-            padding: EdgeInsets.zero,
-            icon: const Icon(Icons.download_done),
-            onPressed: onDelete,
-          ),
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.download_done),
+          onPressed: onDelete,
+        ),
         DownloadStatus.error => IconButton(
-            padding: EdgeInsets.zero,
-            icon: const Icon(Icons.error_outline),
-            onPressed: onDownload,
-          ),
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.error_outline),
+          onPressed: onDownload,
+        ),
       },
     );
   }

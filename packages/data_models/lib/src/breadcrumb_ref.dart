@@ -25,16 +25,22 @@ abstract class BreadcrumbRef with _$BreadcrumbRef {
   const BreadcrumbRef._();
 
   factory BreadcrumbRef.fromTarget(UserTarget target) => switch (target) {
-        NavigationTagUserTarget(:final id) =>
-          BreadcrumbRef(type: BreadcrumbRefType.navigationTag, id: id),
-        MetaTagUserTarget(:final id) =>
-          BreadcrumbRef(type: BreadcrumbRefType.metaTag, id: id),
-        SeriesUserTarget(:final id) =>
-          BreadcrumbRef(type: BreadcrumbRefType.series, id: id),
-        LectureUserTarget() => throw ArgumentError(
-            'Lectures are leaves, not breadcrumbs — got ${target.key}',
-          ),
-      };
+    NavigationTagUserTarget(:final id) => BreadcrumbRef(
+      type: BreadcrumbRefType.navigationTag,
+      id: id,
+    ),
+    MetaTagUserTarget(:final id) => BreadcrumbRef(
+      type: BreadcrumbRefType.metaTag,
+      id: id,
+    ),
+    SeriesUserTarget(:final id) => BreadcrumbRef(
+      type: BreadcrumbRefType.series,
+      id: id,
+    ),
+    LectureUserTarget() => throw ArgumentError(
+      'Lectures are leaves, not breadcrumbs — got ${target.key}',
+    ),
+  };
 
   static List<BreadcrumbRef> fromTargets(List<UserTarget> targets) =>
       targets.map(BreadcrumbRef.fromTarget).toList(growable: false);
@@ -43,8 +49,8 @@ abstract class BreadcrumbRef with _$BreadcrumbRef {
       refs.map((r) => r.toTarget()).toList(growable: false);
 
   UserTarget toTarget() => switch (type) {
-        BreadcrumbRefType.navigationTag => UserTarget.navigationTag(id),
-        BreadcrumbRefType.metaTag => UserTarget.metaTag(id),
-        BreadcrumbRefType.series => UserTarget.series(id),
-      };
+    BreadcrumbRefType.navigationTag => UserTarget.navigationTag(id),
+    BreadcrumbRefType.metaTag => UserTarget.metaTag(id),
+    BreadcrumbRefType.series => UserTarget.series(id),
+  };
 }

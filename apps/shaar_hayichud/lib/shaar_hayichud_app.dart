@@ -10,10 +10,7 @@ class ShaarHayichudApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
       title: 'Shaar HaYichud',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.deepPurple,
-      ),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.deepPurple),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>

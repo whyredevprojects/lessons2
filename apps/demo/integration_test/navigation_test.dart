@@ -63,7 +63,10 @@ void main() {
       expect(find.byKey(TestKeys.seriesLectureTile('lec5')), findsOneWidget);
       expect(find.byKey(TestKeys.seriesLectureTile('lec6')), findsOneWidget);
 
-      await tapAndSettle(tester, find.byKey(TestKeys.seriesLectureTile('lec4')));
+      await tapAndSettle(
+        tester,
+        find.byKey(TestKeys.seriesLectureTile('lec4')),
+      );
       expectOnPage('lecture');
     },
   );

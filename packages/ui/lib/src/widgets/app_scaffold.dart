@@ -52,21 +52,23 @@ class AppScaffold extends StatelessWidget {
     final appBar = AppBar(
       title: breadcrumbs.isEmpty ? const Text('Lectures') : null,
       actions: appBarActions,
-      bottom:
-          breadcrumbs.isNotEmpty
-              ? PreferredSize(
-                preferredSize: const Size.fromHeight(40),
-                child: _BreadcrumbBar(
-                  breadcrumbs: breadcrumbs,
-                  includeCurrentPage: breadcrumbsIncludeCurrentPage,
-                  onTapped: onBreadcrumbTapped,
-                ),
-              )
-              : null,
+      bottom: breadcrumbs.isNotEmpty
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(40),
+              child: _BreadcrumbBar(
+                breadcrumbs: breadcrumbs,
+                includeCurrentPage: breadcrumbsIncludeCurrentPage,
+                onTapped: onBreadcrumbTapped,
+              ),
+            )
+          : null,
     );
 
     final contentColumn = Column(
-      children: [Expanded(child: body), if (bottomBar != null) bottomBar!],
+      children: [
+        Expanded(child: body),
+        if (bottomBar != null) bottomBar!,
+      ],
     );
 
     if (isCompact) {
@@ -134,11 +136,10 @@ class _BreadcrumbBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: breadcrumbs.length,
-        separatorBuilder:
-            (_, __) => const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(Icons.chevron_right, size: 18),
-            ),
+        separatorBuilder: (_, __) => const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: Icon(Icons.chevron_right, size: 18),
+        ),
         itemBuilder: (context, index) {
           final crumb = breadcrumbs[index];
           final isCurrent =
@@ -150,12 +151,10 @@ class _BreadcrumbBar extends StatelessWidget {
               child: Text(
                 crumb.title,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color:
-                      isCurrent
-                          ? theme.colorScheme.onSurface
-                          : theme.colorScheme.primary,
-                  fontWeight:
-                      isCurrent ? FontWeight.bold : FontWeight.normal,
+                  color: isCurrent
+                      ? theme.colorScheme.onSurface
+                      : theme.colorScheme.primary,
+                  fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
             ),

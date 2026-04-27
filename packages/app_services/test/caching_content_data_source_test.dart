@@ -204,7 +204,8 @@ class _CountingDataSource implements ContentDataSource {
   }
 
   @override
-  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) async => [];
+  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) async =>
+      [];
 
   @override
   Future<Series> getSeries(String seriesId) async => throw UnimplementedError();

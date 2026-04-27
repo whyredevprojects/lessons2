@@ -29,8 +29,7 @@ void main() {
       }
       favoritesBox = await Hive.openBox<FavoriteItem>('favorites_t');
       recentsBox = await Hive.openBox<RecentItem>('recents_t');
-      positionsBox =
-          await Hive.openBox<PlaybackPositionItem>('positions_t');
+      positionsBox = await Hive.openBox<PlaybackPositionItem>('positions_t');
       preferencesBox = await Hive.openBox<bool>('preferences_t');
       source = LocalUserStateDataSource.fromBoxes(
         favoritesBox: favoritesBox,
@@ -66,16 +65,17 @@ void main() {
       expect(result.duration, const Duration(minutes: 10));
     });
 
-    test('savePlaybackPosition overwrites existing entry for the same lecture',
-        () async {
-      await source.savePlaybackPosition('lec1', const Duration(seconds: 10));
-      await source.savePlaybackPosition('lec1', const Duration(seconds: 30));
-      final result = await source.getPlaybackPosition('lec1');
-      expect(result!.position, const Duration(seconds: 30));
-    });
+    test(
+      'savePlaybackPosition overwrites existing entry for the same lecture',
+      () async {
+        await source.savePlaybackPosition('lec1', const Duration(seconds: 10));
+        await source.savePlaybackPosition('lec1', const Duration(seconds: 30));
+        final result = await source.getPlaybackPosition('lec1');
+        expect(result!.position, const Duration(seconds: 30));
+      },
+    );
 
-    test('positions for different lectures are stored independently',
-        () async {
+    test('positions for different lectures are stored independently', () async {
       await source.savePlaybackPosition('lec1', const Duration(seconds: 5));
       await source.savePlaybackPosition('lec2', const Duration(seconds: 50));
       expect(

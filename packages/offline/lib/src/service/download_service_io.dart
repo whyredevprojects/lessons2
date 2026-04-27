@@ -28,7 +28,9 @@ void _ensureRelayActive() {
       _updatesRelay.add,
       onError: _updatesRelay.addError,
       // Don't close the broadcast relay — just allow re-subscription next time.
-      onDone: () { _updatesRelaySource = null; },
+      onDone: () {
+        _updatesRelaySource = null;
+      },
     );
   }
 }
@@ -99,14 +101,16 @@ class IoDownloadService implements DownloadService {
       );
     }
 
-    await downloadRepository.save(DownloadedLecture(
-      lectureId: lecture.id,
-      title: lecture.title,
-      filePath: '',
-      downloadedAt: DateTime.now(),
-      taskId: task.taskId,
-      progress: 0.0,
-    ));
+    await downloadRepository.save(
+      DownloadedLecture(
+        lectureId: lecture.id,
+        title: lecture.title,
+        filePath: '',
+        downloadedAt: DateTime.now(),
+        taskId: task.taskId,
+        progress: 0.0,
+      ),
+    );
 
     await FileDownloader().enqueue(task);
   }
@@ -159,11 +163,9 @@ class IoDownloadService implements DownloadService {
       switch (update.status) {
         case TaskStatus.complete:
           final path = await update.task.filePath();
-          await downloadRepository.save(e.copyWith(
-            filePath: path,
-            taskId: null,
-            progress: null,
-          ));
+          await downloadRepository.save(
+            e.copyWith(filePath: path, taskId: null, progress: null),
+          );
         case TaskStatus.failed:
         case TaskStatus.canceled:
         case TaskStatus.notFound:

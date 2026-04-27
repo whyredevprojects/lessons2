@@ -17,9 +17,11 @@ ResultDart<UserTarget, FormatException> parseBreadcrumbSegment(String segment) {
         parsed is SeriesUserTarget) {
       return Success(parsed);
     }
-    return Failure(FormatException(
-      'Breadcrumb segments must be nav, meta, or series — got "$segment"',
-    ));
+    return Failure(
+      FormatException(
+        'Breadcrumb segments must be nav, meta, or series — got "$segment"',
+      ),
+    );
   } on FormatException catch (e) {
     return Failure(e);
   }
@@ -62,13 +64,13 @@ void navigateToChild(
   final parentPath = parents.map(breadcrumbSegmentFor).join('/');
   switch (child) {
     case SubTagChild(:final tag):
-      context.go('/nav/$parentPath/tag/${tag.id}');
+      context.push('/nav/$parentPath/tag/${tag.id}');
     case LectureChild(:final lecture):
-      context.go('/nav/$parentPath/lecture/${lecture.id}');
+      context.push('/nav/$parentPath/lecture/${lecture.id}');
     case SeriesChild(:final series):
-      context.go('/nav/$parentPath/series:${series.id}');
+      context.push('/nav/$parentPath/series:${series.id}');
     case MetaTagChild(:final tag):
-      context.go('/nav/$parentPath/meta/${tag.id}');
+      context.push('/nav/$parentPath/meta/${tag.id}');
   }
 }
 
@@ -76,13 +78,13 @@ void navigateToChild(
 void navigateToTarget(BuildContext context, UserTarget target) {
   switch (target) {
     case LectureUserTarget(:final id):
-      context.go('/lecture/$id');
+      context.push('/lecture/$id');
     case SeriesUserTarget(:final id):
-      context.go('/series/$id');
+      context.push('/series/$id');
     case NavigationTagUserTarget(:final id):
-      context.go('/nav/$id');
+      context.push('/nav/$id');
     case MetaTagUserTarget(:final id):
-      context.go('/nav/meta:$id');
+      context.push('/nav/meta:$id');
   }
 }
 
@@ -101,12 +103,12 @@ void navigateToTargetWithBreadcrumbs(
   final crumbPath = breadcrumbs.map(breadcrumbSegmentFor).join('/');
   switch (target) {
     case LectureUserTarget(:final id):
-      context.go('/nav/$crumbPath/lecture/$id');
+      context.push('/nav/$crumbPath/lecture/$id');
     case NavigationTagUserTarget(:final id):
-      context.go('/nav/$crumbPath/tag/$id');
+      context.push('/nav/$crumbPath/tag/$id');
     case MetaTagUserTarget(:final id):
-      context.go('/nav/$crumbPath/meta/$id');
+      context.push('/nav/$crumbPath/meta/$id');
     case SeriesUserTarget(:final id):
-      context.go('/nav/$crumbPath/series:$id');
+      context.push('/nav/$crumbPath/series:$id');
   }
 }

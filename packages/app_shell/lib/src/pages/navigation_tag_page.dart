@@ -16,10 +16,7 @@ class NavigationTagPage extends ConsumerWidget {
     super.key,
     required this.tagId,
     this.breadcrumbTargets = const [],
-  }) : _allTargets = [
-         ...breadcrumbTargets,
-         UserTarget.navigationTag(tagId),
-       ];
+  }) : _allTargets = [...breadcrumbTargets, UserTarget.navigationTag(tagId)];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,21 +25,21 @@ class NavigationTagPage extends ConsumerWidget {
     );
     final breadcrumbsAsync = ref.watch(breadcrumbsProvider(_allTargets));
 
-    return MainScaffold(
+    return PageScaffold(
       pageId: PageId.navigation,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) =>
-          navigateToBreadcrumb(context, _allTargets, index),
+      onBreadcrumbTapped:
+          (index) => navigateToBreadcrumb(context, _allTargets, index),
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (children) => NavigationTagScreen(
-          children: children,
-          onChildTapped: (child) =>
-              navigateToChild(context, _allTargets, child),
-        ),
+        data:
+            (children) => NavigationTagScreen(
+              children: children,
+              onChildTapped:
+                  (child) => navigateToChild(context, _allTargets, child),
+            ),
       ),
     );
   }
-
 }

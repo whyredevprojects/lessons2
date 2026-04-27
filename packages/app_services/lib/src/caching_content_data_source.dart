@@ -17,10 +17,7 @@ class CacheOptions {
   /// background fetch refreshes the cache (stale-while-revalidate pattern).
   final bool refreshWithStale;
 
-  const CacheOptions({
-    required this.expiration,
-    this.refreshWithStale = false,
-  });
+  const CacheOptions({required this.expiration, this.refreshWithStale = false});
 }
 
 /// A [ContentDataSource] decorator that caches results via a [CacheStorage].
@@ -57,8 +54,8 @@ class CachingContentDataSource implements ContentDataSource {
     required this.options,
     // Overridable for testing.
     DateTime Function()? clock,
-  })  : _storage = storage,
-        _now = clock ?? DateTime.now;
+  }) : _storage = storage,
+       _now = clock ?? DateTime.now;
 
   // ---------------------------------------------------------------------------
   // Core caching logic
@@ -87,7 +84,9 @@ class CachingContentDataSource implements ContentDataSource {
 
     final value = await fetch();
     await _storage.write(
-        key, CacheRecord(serialized: encode(value), cachedAt: now));
+      key,
+      CacheRecord(serialized: encode(value), cachedAt: now),
+    );
     return value;
   }
 
@@ -98,7 +97,9 @@ class CachingContentDataSource implements ContentDataSource {
   ) async {
     final value = await fetch();
     await _storage.write(
-        key, CacheRecord(serialized: encode(value), cachedAt: _now()));
+      key,
+      CacheRecord(serialized: encode(value), cachedAt: _now()),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -117,24 +118,25 @@ class CachingContentDataSource implements ContentDataSource {
 
   @override
   Future<HomeData> getHomeData() => _cached(
-        'getHomeData',
-        _delegate.getHomeData,
-        (v) => jsonEncode(v.toJson()),
-        (s) => HomeData.fromJson(jsonDecode(s) as Map<String, dynamic>),
-      );
+    'getHomeData',
+    _delegate.getHomeData,
+    (v) => jsonEncode(v.toJson()),
+    (s) => HomeData.fromJson(jsonDecode(s) as Map<String, dynamic>),
+  );
 
   @override
   Future<List<NavigationChild>> getChildren(UserTarget target) => _cached(
-        'getChildren:${target.key}',
-        () => _delegate.getChildren(target),
-        (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
-        (s) => (jsonDecode(s) as List)
-            .map((e) => NavigationChild.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    'getChildren:${target.key}',
+    () => _delegate.getChildren(target),
+    (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
+    (s) => (jsonDecode(s) as List)
+        .map((e) => NavigationChild.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 
   @override
-  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) => _cached(
+  Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) =>
+      _cached(
         'resolveTags:${targets.map((t) => t.key).join(',')}',
         () => _delegate.resolveTags(targets),
         (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
@@ -145,27 +147,27 @@ class CachingContentDataSource implements ContentDataSource {
 
   @override
   Future<Lecture> getLecture(String lectureId) => _cached(
-        'getLecture:$lectureId',
-        () => _delegate.getLecture(lectureId),
-        (v) => jsonEncode(v.toJson()),
-        (s) => Lecture.fromJson(jsonDecode(s) as Map<String, dynamic>),
-      );
+    'getLecture:$lectureId',
+    () => _delegate.getLecture(lectureId),
+    (v) => jsonEncode(v.toJson()),
+    (s) => Lecture.fromJson(jsonDecode(s) as Map<String, dynamic>),
+  );
 
   @override
   Future<Series> getSeries(String seriesId) => _cached(
-        'getSeries:$seriesId',
-        () => _delegate.getSeries(seriesId),
-        (v) => jsonEncode(v.toJson()),
-        (s) => Series.fromJson(jsonDecode(s) as Map<String, dynamic>),
-      );
+    'getSeries:$seriesId',
+    () => _delegate.getSeries(seriesId),
+    (v) => jsonEncode(v.toJson()),
+    (s) => Series.fromJson(jsonDecode(s) as Map<String, dynamic>),
+  );
 
   @override
   Future<List<Lecture>> getSeriesLectures(String seriesId) => _cached(
-        'getSeriesLectures:$seriesId',
-        () => _delegate.getSeriesLectures(seriesId),
-        (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
-        (s) => (jsonDecode(s) as List)
-            .map((e) => Lecture.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    'getSeriesLectures:$seriesId',
+    () => _delegate.getSeriesLectures(seriesId),
+    (v) => jsonEncode(v.map((e) => e.toJson()).toList()),
+    (s) => (jsonDecode(s) as List)
+        .map((e) => Lecture.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }

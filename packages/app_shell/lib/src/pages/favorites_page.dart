@@ -14,19 +14,21 @@ class FavoritesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final favoritesAsync = ref.watch(favoritesProvider);
 
-    return MainScaffold(
+    return PageScaffold(
       pageId: PageId.favorites,
       body: favoritesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (favorites) => FavoritesScreen(
-          favorites: favorites,
-          onItemTapped: (item) => navigateToTargetWithBreadcrumbs(
-            context,
-            item.target,
-            BreadcrumbRef.toTargets(item.breadcrumbs),
-          ),
-        ),
+        data:
+            (favorites) => FavoritesScreen(
+              favorites: favorites,
+              onItemTapped:
+                  (item) => navigateToTargetWithBreadcrumbs(
+                    context,
+                    item.target,
+                    BreadcrumbRef.toTargets(item.breadcrumbs),
+                  ),
+            ),
       ),
     );
   }

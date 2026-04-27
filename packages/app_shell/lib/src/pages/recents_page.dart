@@ -14,19 +14,21 @@ class RecentsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recentsAsync = ref.watch(recentsProvider);
 
-    return MainScaffold(
+    return PageScaffold(
       pageId: PageId.recents,
       body: recentsAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (recents) => RecentsScreen(
-          recents: recents,
-          onItemTapped: (item) => navigateToTargetWithBreadcrumbs(
-            context,
-            item.target,
-            BreadcrumbRef.toTargets(item.breadcrumbs),
-          ),
-        ),
+        data:
+            (recents) => RecentsScreen(
+              recents: recents,
+              onItemTapped:
+                  (item) => navigateToTargetWithBreadcrumbs(
+                    context,
+                    item.target,
+                    BreadcrumbRef.toTargets(item.breadcrumbs),
+                  ),
+            ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/offline_providers.dart';
+import '../widgets/main_scaffold.dart';
 
 class DownloadSettingsPage extends ConsumerWidget {
   const DownloadSettingsPage({super.key});
@@ -17,10 +18,10 @@ class DownloadSettingsPage extends ConsumerWidget {
     final service = ref.watch(downloadServiceProvider);
     final locationUri = settingsRepo.getLocationUri();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Downloads'),
-        leading: IconButton(
+    return PageScaffold(
+      pageId: PageId.downloads,
+      appBarActions: [
+        IconButton(
           icon: const Icon(Icons.close),
           tooltip: 'Close',
           onPressed: () {
@@ -31,16 +32,14 @@ class DownloadSettingsPage extends ConsumerWidget {
             }
           },
         ),
-      ),
+      ],
       body: ListView(
         children: [
           _sectionHeader(context, 'Download location'),
           ListTile(
             leading: const Icon(Icons.folder_outlined),
             title: Text(_displayLocation(locationUri)),
-            subtitle: const Text(
-              'Changes apply to future downloads only',
-            ),
+            subtitle: const Text('Changes apply to future downloads only'),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -76,14 +75,16 @@ class DownloadSettingsPage extends ConsumerWidget {
           const Divider(height: 32),
           _sectionHeader(context, 'Downloaded content'),
           downloadsAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (e, _) => Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Error: $e'),
-            ),
+            loading:
+                () => const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+            error:
+                (e, _) => Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text('Error: $e'),
+                ),
             data: (downloads) {
               final completed =
                   downloads.where((d) => d.taskId == null).toList();
@@ -137,19 +138,14 @@ class DownloadSettingsPage extends ConsumerWidget {
   Widget _sectionHeader(BuildContext context, String label) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
+      child: Text(label, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 
   String _displayLocation(String? uri) {
     if (uri == null) return 'App storage (default)';
     final decoded = Uri.tryParse(uri);
-    final segments = decoded?.pathSegments
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final segments = decoded?.pathSegments.where((s) => s.isNotEmpty).toList();
     if (segments == null || segments.isEmpty) return uri;
     return '…/${segments.last}';
   }
