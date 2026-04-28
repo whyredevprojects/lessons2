@@ -210,6 +210,31 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _positionsBox.delete(lectureId);
   }
 
+  // --- Sync helpers (used by SyncingUserStateDataSource) ---
+
+  /// Writes [item] directly into the favorites box, preserving its original
+  /// [FavoriteItem.savedAt] timestamp. Used during pull-merge on sign-in.
+  Future<void> addFavoriteRaw(FavoriteItem item) async {
+    await _favoritesBox.put(item.targetKey, item);
+  }
+
+  /// Writes [item] directly into the recents box, preserving its original
+  /// [RecentItem.playedAt] timestamp. Used during pull-merge on sign-in.
+  Future<void> recordRecentRaw(RecentItem item) async {
+    await _recentsBox.put(item.targetKey, item);
+  }
+
+  /// Writes [item] directly into the positions box, preserving the original
+  /// [PlaybackPositionItem.updatedAt]. Used during pull-merge on sign-in.
+  Future<void> savePlaybackPositionRaw(PlaybackPositionItem item) async {
+    await _positionsBox.put(item.lectureId, item);
+  }
+
+  /// Returns all persisted playback positions. Used during push-on-sign-in.
+  Future<List<PlaybackPositionItem>> getAllPlaybackPositions() async {
+    return _positionsBox.values.toList();
+  }
+
   // --- Preferences ---
 
   @override

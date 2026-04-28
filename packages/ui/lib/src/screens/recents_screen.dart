@@ -8,16 +8,22 @@ import '../test_keys.dart';
 class RecentsScreen extends StatelessWidget {
   final List<RecentItem> recents;
   final ValueChanged<RecentItem> onItemTapped;
+  final bool showCloudBackupBanner;
+  final VoidCallback? onBannerDismissed;
+  final VoidCallback? onBannerLoginTapped;
 
   const RecentsScreen({
     super.key,
     required this.recents,
     required this.onItemTapped,
+    this.showCloudBackupBanner = false,
+    this.onBannerDismissed,
+    this.onBannerLoginTapped,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (recents.isEmpty) {
+    if (recents.isEmpty && !showCloudBackupBanner) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,11 +48,19 @@ class RecentsScreen extends StatelessWidget {
       );
     }
 
+    final bannerCount = showCloudBackupBanner ? 1 : 0;
     return ContentConstraint(
       child: ListView.builder(
-        itemCount: recents.length,
+        itemCount: recents.length + bannerCount,
         itemBuilder: (context, index) {
-          final item = recents[index];
+          if (showCloudBackupBanner && index == 0) {
+            return _CloudBackupBanner(
+              onDismissed: onBannerDismissed,
+              onLoginTapped: onBannerLoginTapped,
+              message: 'Sign in to back up your listening history to the cloud.',
+            );
+          }
+          final item = recents[index - bannerCount];
           return ListTile(
             key: TestKeys.recentsItemTile(item.targetKey),
             leading: const Icon(Icons.history),
@@ -58,6 +72,61 @@ class RecentsScreen extends StatelessWidget {
             onTap: () => onItemTapped(item),
           );
         },
+      ),
+    );
+  }
+}
+
+class _CloudBackupBanner extends StatelessWidget {
+  final String message;
+  final VoidCallback? onDismissed;
+  final VoidCallback? onLoginTapped;
+
+  const _CloudBackupBanner({
+    required this.message,
+    this.onDismissed,
+    this.onLoginTapped,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.all(12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Row(
+          children: [
+            Icon(
+              Icons.cloud_upload_outlined,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(message, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 4),
+                  TextButton(
+                    onPressed: onLoginTapped,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('Sign in'),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.close),
+              onPressed: onDismissed,
+              tooltip: 'Dismiss',
+            ),
+          ],
+        ),
       ),
     );
   }

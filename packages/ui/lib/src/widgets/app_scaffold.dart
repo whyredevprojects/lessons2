@@ -19,6 +19,13 @@ class AppScaffold extends StatelessWidget {
   final Widget? bottomBar;
   final List<Widget>? appBarActions;
 
+  /// Content for the navigation drawer shown on compact screens.
+  ///
+  /// On compact layout this is wrapped in a [Drawer] and Flutter
+  /// auto-inserts the hamburger icon. On medium/expanded it is ignored;
+  /// use [appBarActions] for equivalent actions.
+  final Widget? drawerContent;
+
   const AppScaffold({
     super.key,
     required this.body,
@@ -29,6 +36,7 @@ class AppScaffold extends StatelessWidget {
     this.onBreadcrumbTapped,
     this.bottomBar,
     this.appBarActions,
+    this.drawerContent,
   });
 
   static const _railDestinations = [
@@ -82,6 +90,7 @@ class AppScaffold extends StatelessWidget {
     if (isCompact) {
       return Scaffold(
         appBar: appBar,
+        drawer: drawerContent != null ? Drawer(child: drawerContent!) : null,
         body: contentColumn,
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentNavIndex,

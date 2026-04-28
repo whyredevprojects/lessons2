@@ -2,8 +2,10 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ui/ui.dart';
 
+import '../providers/auth_providers.dart';
 import '../providers/playback_providers.dart';
 
 /// Immutable carrier of per-page shell metadata.
@@ -103,12 +105,77 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
   Widget build(BuildContext context) {
     final playbackState = ref.watch(playbackProvider);
     final notifier = ref.read(playbackProvider.notifier);
+    final user = ref.watch(currentUserProvider);
 
     return ValueListenableBuilder<PageScaffoldData>(
       valueListenable: _activePage,
       builder: (context, data, _) {
         final showMiniPlayer =
             !data.suppressMiniPlayer && playbackState.currentLecture != null;
+
+        final screenSize = screenSizeOf(context);
+        final isCompact = screenSize == ScreenSize.compact;
+
+        // Drawer content for compact layout
+        final drawerContent = AppDrawer(
+          isAuthenticated: user != null,
+          userEmail: user?.email,
+          onLoginTapped: () => context.push('/login'),
+          onLogoutTapped: () {
+            try {
+              Supabase.instance.client.auth.signOut();
+            } catch (_) {}
+          },
+          onDownloadSettingsTapped: () => context.push('/settings/downloads'),
+        );
+
+        // Auth + settings actions for medium/expanded layout
+        final authActions = isCompact
+            ? null
+            : <Widget>[
+                if (user != null)
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.account_circle),
+                    tooltip: user.email ?? 'Account',
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        enabled: false,
+                        child: Text(
+                          user.email ?? '',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      const PopupMenuDivider(),
+                      const PopupMenuItem(
+                        value: 'signout',
+                        child: Text('Sign out'),
+                      ),
+                    ],
+                    onSelected: (value) {
+                      if (value == 'signout') {
+                        try {
+                          Supabase.instance.client.auth.signOut();
+                        } catch (_) {}
+                      }
+                    },
+                  )
+                else
+                  IconButton(
+                    icon: const Icon(Icons.login),
+                    tooltip: 'Sign in',
+                    onPressed: () => context.push('/login'),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.settings_outlined),
+                  tooltip: 'Download Settings',
+                  onPressed: () => context.push('/settings/downloads'),
+                ),
+              ];
+
+        final mergedActions = [
+          ...?authActions,
+          ...?data.appBarActions,
+        ];
 
         return AppScaffold(
           breadcrumbs: data.breadcrumbs,
@@ -120,7 +187,8 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
                 initialLocation: i == widget.navigationShell.currentIndex,
               ),
           onBreadcrumbTapped: data.onBreadcrumbTapped,
-          appBarActions: data.appBarActions,
+          appBarActions: mergedActions.isEmpty ? null : mergedActions,
+          drawerContent: isCompact ? drawerContent : null,
           bottomBar:
               showMiniPlayer
                   ? MiniPlayer(

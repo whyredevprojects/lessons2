@@ -1,0 +1,14 @@
+name: data_supabase
+publish_to: none
+environment:
+  sdk: ^3.7.0
+  flutter: ^3.38.4
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  app_services:
+    path: ../app_services
+  data_models:
+    path: ../data_models
+  supabase_flutter: ^2.8.0

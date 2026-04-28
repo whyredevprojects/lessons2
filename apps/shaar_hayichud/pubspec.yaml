@@ -37,11 +37,14 @@ dependencies:
     path: ../../packages/app_services
   app_shell:
     path: ../../packages/app_shell
+  data_supabase:
+    path: ../../packages/data_supabase
   offline:
     path: ../../packages/offline
   flutter_riverpod: ^3.3.1
   just_audio_background: ^0.0.1-beta.17
   audio_session: ^0.2.3
+  supabase_flutter: ^2.8.0
 
 dev_dependencies:
   flutter_test:

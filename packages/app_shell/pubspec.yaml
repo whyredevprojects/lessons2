@@ -13,6 +13,8 @@ dependencies:
     path: ../ui
   offline:
     path: ../offline
+  data_supabase:
+    path: ../data_supabase
   background_downloader: ^9.0.0
   flutter:
     sdk: flutter
@@ -25,6 +27,8 @@ dependencies:
   audio_session: ^0.2.3
   url_launcher: ^6.3.2
   result_dart: ^2.2.0
+  supabase_flutter: ^2.8.0
+  hive_ce_flutter: ^2.3.4
 dev_dependencies:
   build_runner: ^2.13.1
   riverpod_generator: ^4.0.3

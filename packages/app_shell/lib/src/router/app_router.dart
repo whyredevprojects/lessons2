@@ -8,6 +8,7 @@ import '../pages/download_settings_page.dart';
 import '../pages/favorites_page.dart';
 import '../pages/home_page.dart';
 import '../pages/lecture_page.dart';
+import '../pages/login_page.dart';
 import '../pages/meta_tag_page.dart';
 import '../pages/navigation_tag_page.dart';
 import '../pages/recents_page.dart';
@@ -22,6 +23,10 @@ GoRouter appRouter(Ref ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder:
             (context, state, navigationShell) =>
