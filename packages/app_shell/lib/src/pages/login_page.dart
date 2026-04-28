@@ -15,7 +15,10 @@ class LoginPage extends StatelessWidget {
           child: Column(
             children: [
               SupaEmailAuth(
-                onSuccess: (response) {
+                onSignInComplete: (response) {
+                  context.go('/');
+                },
+                onSignUpComplete: (response) {
                   context.go('/');
                 },
               ),

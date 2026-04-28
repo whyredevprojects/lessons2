@@ -6,17 +6,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'supabase_core.g.dart';
 
 @Riverpod(keepAlive: true)
-SupabaseClient supabaseClient(SupabaseClientRef ref) {
+SupabaseClient supabaseClient(Ref ref) {
   return Supabase.instance.client;
 }
 
 @Riverpod(keepAlive: true)
-Stream<AuthState> authStateChanges(AuthStateChangesRef ref) {
+Stream<AuthState> authStateChanges(Ref ref) {
   return ref.watch(supabaseClientProvider).auth.onAuthStateChange;
 }
 
 @Riverpod(keepAlive: true)
-User? currentUser(CurrentUserRef ref) {
+User? currentUser(Ref ref) {
   final authState = ref.watch(authStateChangesProvider).value;
   return authState?.session?.user ??
       ref.watch(supabaseClientProvider).auth.currentUser;
