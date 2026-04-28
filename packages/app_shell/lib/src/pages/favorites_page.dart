@@ -18,7 +18,7 @@ class FavoritesPage extends ConsumerWidget {
     final favoritesAsync = ref.watch(favoritesProvider);
     final user = ref.watch(currentUserProvider);
     final bannerDismissedAsync = ref.watch(cloudBannerDismissedProvider);
-    final bannerDismissed = bannerDismissedAsync.valueOrNull ?? false;
+    final bannerDismissed = bannerDismissedAsync.value ?? false;
     final showBanner = user == null && !bannerDismissed;
 
     return PageScaffold(
@@ -26,17 +26,19 @@ class FavoritesPage extends ConsumerWidget {
       body: favoritesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (favorites) => FavoritesScreen(
-          favorites: favorites,
-          showCloudBackupBanner: showBanner,
-          onBannerDismissed: () => dismissCloudBanner(),
-          onBannerLoginTapped: () => context.push('/login'),
-          onItemTapped: (item) => navigateToTargetWithBreadcrumbs(
-            context,
-            item.target,
-            BreadcrumbRef.toTargets(item.breadcrumbs),
-          ),
-        ),
+        data:
+            (favorites) => FavoritesScreen(
+              favorites: favorites,
+              showCloudBackupBanner: showBanner,
+              onBannerDismissed: () => dismissCloudBanner(),
+              onBannerLoginTapped: () => context.push('/login'),
+              onItemTapped:
+                  (item) => navigateToTargetWithBreadcrumbs(
+                    context,
+                    item.target,
+                    BreadcrumbRef.toTargets(item.breadcrumbs),
+                  ),
+            ),
       ),
     );
   }

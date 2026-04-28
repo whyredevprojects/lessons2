@@ -27,6 +27,12 @@ class SyncingUserStateDataSource implements UserStateDataSource {
        _supabase = supabase,
        _appId = appId {
     _authSub = _supabase.auth.onAuthStateChange.listen(_handleAuthChange);
+
+    // Trigger initial sync if already signed in (e.g. on app restart)
+    final user = _supabase.auth.currentUser;
+    if (user != null) {
+      unawaited(_pullMergeAndPush(user.id));
+    }
   }
 
   void dispose() {
@@ -46,135 +52,144 @@ class SyncingUserStateDataSource implements UserStateDataSource {
 
   Future<void> _pullMergeAndPush(String userId) async {
     try {
-      await _pullFavorites(userId);
-      await _pullRecents(userId);
-      await _pullPositions(userId);
-      await _pushLocalFavorites(userId);
-      await _pushLocalRecents(userId);
-      await _pushLocalPositions(userId);
+      final remoteFavKeys = await _pullFavorites(userId);
+      final remoteRecentKeys = await _pullRecents(userId);
+      final remotePositionIds = await _pullPositions(userId);
+
+      await _pushLocalFavorites(userId, remoteFavKeys);
+      await _pushLocalRecents(userId, remoteRecentKeys);
+      await _pushLocalPositions(userId, remotePositionIds);
     } catch (e) {
       logSupabaseError('SyncingUserStateDataSource._pullMergeAndPush', e);
     }
   }
 
-  Future<void> _pullFavorites(String userId) async {
+  Future<Set<String>> _pullFavorites(String userId) async {
     final rows = await _supabase
         .from('favorites')
         .select()
         .eq('user_id', userId)
         .eq('app_id', _appId);
-    for (final row in rows) {
-      final item = favoriteFromRow(row);
-      await _local.addFavoriteRaw(item);
-    }
+    final items = rows.map(favoriteFromRow).toList();
+    await _local.addFavoritesRaw(items);
+    return items.map((i) => i.targetKey).toSet();
   }
 
-  Future<void> _pullRecents(String userId) async {
+  Future<Set<String>> _pullRecents(String userId) async {
     final rows = await _supabase
         .from('recents')
         .select()
         .eq('user_id', userId)
         .eq('app_id', _appId);
-    for (final row in rows) {
-      final item = recentFromRow(row);
-      await _local.recordRecentRaw(item);
-    }
+    final items = rows.map(recentFromRow).toList();
+    await _local.recordRecentsRaw(items);
+    return items.map((i) => i.targetKey).toSet();
   }
 
-  Future<void> _pullPositions(String userId) async {
+  Future<Set<String>> _pullPositions(String userId) async {
     final rows = await _supabase
         .from('playback_positions')
         .select()
         .eq('user_id', userId)
         .eq('app_id', _appId);
-    for (final row in rows) {
-      final item = playbackPositionFromRow(row);
-      final existing = await _local.getPlaybackPosition(item.lectureId);
+    final items = rows.map(playbackPositionFromRow).toList();
+    final localPositions = await _local.getAllPlaybackPositions();
+    final localMap = {for (final p in localPositions) p.lectureId: p};
+
+    final toUpdate = <PlaybackPositionItem>[];
+
+    for (final item in items) {
+      final existing = localMap[item.lectureId];
       if (existing == null || item.updatedAt.isAfter(existing.updatedAt)) {
-        await _local.savePlaybackPositionRaw(item);
+        toUpdate.add(item);
       }
     }
+
+    if (toUpdate.isNotEmpty) {
+      await _local.savePlaybackPositionsRaw(toUpdate);
+    }
+    return items.map((i) => i.lectureId).toSet();
   }
 
   // --- Push local-only rows after pull ---
 
-  Future<void> _pushLocalFavorites(String userId) async {
-    final remoteRows = await _supabase
-        .from('favorites')
-        .select('target_key')
-        .eq('user_id', userId)
-        .eq('app_id', _appId);
-    final remoteKeys = {
-      for (final r in remoteRows) r['target_key'] as String,
-    };
+  Future<void> _pushLocalFavorites(
+    String userId,
+    Set<String> remoteKeys,
+  ) async {
     final localFavs = await _local.getFavorites();
-    for (final fav in localFavs) {
-      if (!remoteKeys.contains(fav.targetKey)) {
-        await _supabase.from('favorites').upsert({
-          'user_id': userId,
-          'app_id': _appId,
-          'target_key': fav.targetKey,
-          'title': fav.title,
-          'saved_at': fav.savedAt.toUtc().toIso8601String(),
-          'breadcrumbs': fav.breadcrumbs.map(breadcrumbToJson).toList(),
-        });
-      }
+    final toPush =
+        localFavs
+            .where((f) => !remoteKeys.contains(f.targetKey))
+            .map(
+              (f) => {
+                'user_id': userId,
+                'app_id': _appId,
+                'target_key': f.targetKey,
+                'title': f.title,
+                'saved_at': f.savedAt.toUtc().toIso8601String(),
+                'breadcrumbs': f.breadcrumbs.map(breadcrumbToJson).toList(),
+              },
+            )
+            .toList();
+
+    if (toPush.isNotEmpty) {
+      await _supabase.from('favorites').upsert(toPush);
     }
   }
 
-  Future<void> _pushLocalRecents(String userId) async {
-    final remoteRows = await _supabase
-        .from('recents')
-        .select('target_key')
-        .eq('user_id', userId)
-        .eq('app_id', _appId);
-    final remoteKeys = {
-      for (final r in remoteRows) r['target_key'] as String,
-    };
+  Future<void> _pushLocalRecents(String userId, Set<String> remoteKeys) async {
     final localRecents = await _local.getRecentItems();
-    for (final recent in localRecents) {
-      if (!remoteKeys.contains(recent.targetKey)) {
-        await _supabase.from('recents').upsert({
-          'user_id': userId,
-          'app_id': _appId,
-          'target_key': recent.targetKey,
-          'title': recent.title,
-          'played_at': recent.playedAt.toUtc().toIso8601String(),
-          'breadcrumbs': recent.breadcrumbs.map(breadcrumbToJson).toList(),
-        });
-      }
+    final toPush =
+        localRecents
+            .where((r) => !remoteKeys.contains(r.targetKey))
+            .map(
+              (r) => {
+                'user_id': userId,
+                'app_id': _appId,
+                'target_key': r.targetKey,
+                'title': r.title,
+                'played_at': r.playedAt.toUtc().toIso8601String(),
+                'breadcrumbs': r.breadcrumbs.map(breadcrumbToJson).toList(),
+              },
+            )
+            .toList();
+
+    if (toPush.isNotEmpty) {
+      await _supabase.from('recents').upsert(toPush);
     }
   }
 
-  Future<void> _pushLocalPositions(String userId) async {
-    final remoteRows = await _supabase
-        .from('playback_positions')
-        .select('lecture_id')
-        .eq('user_id', userId)
-        .eq('app_id', _appId);
-    final remoteLectureIds = {
-      for (final r in remoteRows) r['lecture_id'] as String,
-    };
+  Future<void> _pushLocalPositions(String userId, Set<String> remoteIds) async {
     final localPositions = await _local.getAllPlaybackPositions();
-    for (final pos in localPositions) {
-      if (!remoteLectureIds.contains(pos.lectureId)) {
-        await _supabase.from('playback_positions').upsert({
-          'user_id': userId,
-          'app_id': _appId,
-          'lecture_id': pos.lectureId,
-          'position_ms': pos.position.inMilliseconds,
-          'duration_ms': pos.duration?.inMilliseconds,
-          'updated_at': pos.updatedAt.toUtc().toIso8601String(),
-        });
-      }
+    final toPush =
+        localPositions
+            .where((p) => !remoteIds.contains(p.lectureId))
+            .map(
+              (p) => {
+                'user_id': userId,
+                'app_id': _appId,
+                'lecture_id': p.lectureId,
+                'position_ms': p.position.inMilliseconds,
+                'duration_ms': p.duration?.inMilliseconds,
+                'updated_at': p.updatedAt.toUtc().toIso8601String(),
+              },
+            )
+            .toList();
+
+    if (toPush.isNotEmpty) {
+      await _supabase.from('playback_positions').upsert(toPush);
     }
   }
 
   // --- Background upsert helpers ---
 
-  Future<void> _bgUpsertFavorite(UserTarget target, String title,
-      {required List<BreadcrumbRef> breadcrumbs,
-      required DateTime savedAt}) async {
+  Future<void> _bgUpsertFavorite(
+    UserTarget target,
+    String title, {
+    required List<BreadcrumbRef> breadcrumbs,
+    required DateTime savedAt,
+  }) async {
     final uid = _userId;
     if (uid == null) return;
     try {
@@ -206,9 +221,12 @@ class SyncingUserStateDataSource implements UserStateDataSource {
     }
   }
 
-  Future<void> _bgUpsertRecent(UserTarget target, String title,
-      {required List<BreadcrumbRef> breadcrumbs,
-      required DateTime playedAt}) async {
+  Future<void> _bgUpsertRecent(
+    UserTarget target,
+    String title, {
+    required List<BreadcrumbRef> breadcrumbs,
+    required DateTime playedAt,
+  }) async {
     final uid = _userId;
     if (uid == null) return;
     try {
@@ -225,8 +243,12 @@ class SyncingUserStateDataSource implements UserStateDataSource {
     }
   }
 
-  Future<void> _bgUpsertPosition(String lectureId, Duration position,
-      Duration? duration, DateTime updatedAt) async {
+  Future<void> _bgUpsertPosition(
+    String lectureId,
+    Duration position,
+    Duration? duration,
+    DateTime updatedAt,
+  ) async {
     final uid = _userId;
     if (uid == null) return;
     try {
@@ -267,8 +289,7 @@ class SyncingUserStateDataSource implements UserStateDataSource {
   Stream<List<FavoriteItem>> watchFavorites() => _local.watchFavorites();
 
   @override
-  Stream<bool> watchFavorite(UserTarget target) =>
-      _local.watchFavorite(target);
+  Stream<bool> watchFavorite(UserTarget target) => _local.watchFavorite(target);
 
   @override
   Future<void> addFavorite(

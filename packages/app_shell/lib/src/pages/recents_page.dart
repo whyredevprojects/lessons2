@@ -18,7 +18,7 @@ class RecentsPage extends ConsumerWidget {
     final recentsAsync = ref.watch(recentsProvider);
     final user = ref.watch(currentUserProvider);
     final bannerDismissedAsync = ref.watch(cloudBannerDismissedProvider);
-    final bannerDismissed = bannerDismissedAsync.valueOrNull ?? false;
+    final bannerDismissed = bannerDismissedAsync.value ?? false;
     final showBanner = user == null && !bannerDismissed;
 
     return PageScaffold(
@@ -26,17 +26,19 @@ class RecentsPage extends ConsumerWidget {
       body: recentsAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (recents) => RecentsScreen(
-          recents: recents,
-          showCloudBackupBanner: showBanner,
-          onBannerDismissed: () => dismissCloudBanner(),
-          onBannerLoginTapped: () => context.push('/login'),
-          onItemTapped: (item) => navigateToTargetWithBreadcrumbs(
-            context,
-            item.target,
-            BreadcrumbRef.toTargets(item.breadcrumbs),
-          ),
-        ),
+        data:
+            (recents) => RecentsScreen(
+              recents: recents,
+              showCloudBackupBanner: showBanner,
+              onBannerDismissed: () => dismissCloudBanner(),
+              onBannerLoginTapped: () => context.push('/login'),
+              onItemTapped:
+                  (item) => navigateToTargetWithBreadcrumbs(
+                    context,
+                    item.target,
+                    BreadcrumbRef.toTargets(item.breadcrumbs),
+                  ),
+            ),
       ),
     );
   }

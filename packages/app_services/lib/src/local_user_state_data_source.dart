@@ -218,16 +218,36 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _favoritesBox.put(item.targetKey, item);
   }
 
+  /// Bulk writes [items] directly into the favorites box.
+  Future<void> addFavoritesRaw(Iterable<FavoriteItem> items) async {
+    final map = {for (final item in items) item.targetKey: item};
+    await _favoritesBox.putAll(map);
+  }
+
   /// Writes [item] directly into the recents box, preserving its original
   /// [RecentItem.playedAt] timestamp. Used during pull-merge on sign-in.
   Future<void> recordRecentRaw(RecentItem item) async {
     await _recentsBox.put(item.targetKey, item);
   }
 
+  /// Bulk writes [items] directly into the recents box.
+  Future<void> recordRecentsRaw(Iterable<RecentItem> items) async {
+    final map = {for (final item in items) item.targetKey: item};
+    await _recentsBox.putAll(map);
+  }
+
   /// Writes [item] directly into the positions box, preserving the original
   /// [PlaybackPositionItem.updatedAt]. Used during pull-merge on sign-in.
   Future<void> savePlaybackPositionRaw(PlaybackPositionItem item) async {
     await _positionsBox.put(item.lectureId, item);
+  }
+
+  /// Bulk writes [items] directly into the positions box.
+  Future<void> savePlaybackPositionsRaw(
+    Iterable<PlaybackPositionItem> items,
+  ) async {
+    final map = {for (final item in items) item.lectureId: item};
+    await _positionsBox.putAll(map);
   }
 
   /// Returns all persisted playback positions. Used during push-on-sign-in.
