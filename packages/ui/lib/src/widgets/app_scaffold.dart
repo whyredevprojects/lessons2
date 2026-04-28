@@ -17,6 +17,7 @@ class AppScaffold extends StatelessWidget {
   final ValueChanged<int> onNavIndexChanged;
   final void Function(int index)? onBreadcrumbTapped;
   final Widget? bottomBar;
+  final Widget? drawer;
   final List<Widget>? appBarActions;
 
   const AppScaffold({
@@ -28,6 +29,7 @@ class AppScaffold extends StatelessWidget {
     required this.onNavIndexChanged,
     this.onBreadcrumbTapped,
     this.bottomBar,
+    this.drawer,
     this.appBarActions,
   });
 
@@ -82,6 +84,7 @@ class AppScaffold extends StatelessWidget {
     if (isCompact) {
       return Scaffold(
         appBar: appBar,
+        drawer: drawer,
         body: contentColumn,
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentNavIndex,
@@ -107,6 +110,7 @@ class AppScaffold extends StatelessWidget {
     // Medium / Expanded — NavigationRail beside content
     return Scaffold(
       appBar: appBar,
+      drawer: drawer,
       body: Row(
         children: [
           NavigationRail(

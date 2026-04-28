@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
+import 'package:supabase_core/supabase_core.dart';
 
 import 'shaar_hayichud_app.dart';
 import 'src/data_txt_parser.dart';
@@ -18,6 +19,8 @@ Future<void> bootstrapShaarHayichud() async {
     androidNotificationChannelName: 'Shaar HaYichud Audio',
     androidNotificationOngoing: true,
   );
+
+  await initSupabase();
 
   final rawData = await rootBundle.loadString('assets/data.txt');
   final parsed = DataTxtParser().parse(rawData.split('\n'));

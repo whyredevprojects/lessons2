@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
+import 'package:supabase_core/supabase_core.dart';
 
 import 'demo_app.dart';
 
@@ -33,6 +34,8 @@ Future<void> bootstrapDemoApp({
       androidNotificationOngoing: true,
     );
   }
+
+  await initSupabase();
 
   final userState = hivePath != null
       ? await LocalUserStateDataSource.initWithPath(hivePath)

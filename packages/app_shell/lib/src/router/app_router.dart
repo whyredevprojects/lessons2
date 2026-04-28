@@ -8,6 +8,7 @@ import '../pages/download_settings_page.dart';
 import '../pages/favorites_page.dart';
 import '../pages/home_page.dart';
 import '../pages/lecture_page.dart';
+import '../pages/login_page.dart';
 import '../pages/meta_tag_page.dart';
 import '../pages/navigation_tag_page.dart';
 import '../pages/recents_page.dart';
@@ -22,10 +23,10 @@ GoRouter appRouter(Ref ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
       StatefulShellRoute.indexedStack(
-        builder:
-            (context, state, navigationShell) =>
-                AppShellWrapper(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            AppShellWrapper(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -64,11 +65,10 @@ GoRouter appRouter(Ref ref) {
                   ),
                   GoRoute(
                     path: 'nav/:rest(.*)',
-                    pageBuilder:
-                        (context, state) => MaterialPage(
-                          key: ValueKey(state.uri.toString()),
-                          child: _NavDispatcher(state: state),
-                        ),
+                    pageBuilder: (context, state) => MaterialPage(
+                      key: ValueKey(state.uri.toString()),
+                      child: _NavDispatcher(state: state),
+                    ),
                   ),
                 ],
               ),
@@ -111,16 +111,16 @@ class _NavDispatcher extends StatelessWidget {
       if (leafResult.isError()) {
         return const Scaffold(body: Center(child: Text('Page not found')));
       }
-      final breadcrumbResults =
-          segments
-              .sublist(0, segments.length - 1)
-              .map(parseBreadcrumbSegment)
-              .toList();
+      final breadcrumbResults = segments
+          .sublist(0, segments.length - 1)
+          .map(parseBreadcrumbSegment)
+          .toList();
       if (breadcrumbResults.any((r) => r.isError())) {
         return const Scaffold(body: Center(child: Text('Page not found')));
       }
-      final breadcrumbTargets =
-          breadcrumbResults.map((r) => r.getOrNull()!).toList();
+      final breadcrumbTargets = breadcrumbResults
+          .map((r) => r.getOrNull()!)
+          .toList();
       final leafTarget = leafResult.getOrNull()!;
       return switch (leafTarget) {
         SeriesUserTarget(:final id) => SeriesPage(
@@ -139,15 +139,15 @@ class _NavDispatcher extends StatelessWidget {
     if (segments.length >= 2) {
       final leafType = segments[segments.length - 2];
       final leafId = lastSeg;
-      final breadcrumbResults =
-          segments
-              .sublist(0, segments.length - 2)
-              .map(parseBreadcrumbSegment)
-              .toList();
+      final breadcrumbResults = segments
+          .sublist(0, segments.length - 2)
+          .map(parseBreadcrumbSegment)
+          .toList();
 
       if (!breadcrumbResults.any((r) => r.isError())) {
-        final breadcrumbTargets =
-            breadcrumbResults.map((r) => r.getOrNull()!).toList();
+        final breadcrumbTargets = breadcrumbResults
+            .map((r) => r.getOrNull()!)
+            .toList();
 
         switch (leafType) {
           case 'lecture':
@@ -175,16 +175,16 @@ class _NavDispatcher extends StatelessWidget {
     if (leafResult.isSuccess()) {
       final leafTarget = leafResult.getOrNull()!;
       if (leafTarget is NavigationTagUserTarget) {
-        final breadcrumbResults =
-            segments
-                .sublist(0, segments.length - 1)
-                .map(parseBreadcrumbSegment)
-                .toList();
+        final breadcrumbResults = segments
+            .sublist(0, segments.length - 1)
+            .map(parseBreadcrumbSegment)
+            .toList();
         if (!breadcrumbResults.any((r) => r.isError())) {
           return NavigationTagPage(
             tagId: leafTarget.id,
-            breadcrumbTargets:
-                breadcrumbResults.map((r) => r.getOrNull()!).toList(),
+            breadcrumbTargets: breadcrumbResults
+                .map((r) => r.getOrNull()!)
+                .toList(),
           );
         }
       }
