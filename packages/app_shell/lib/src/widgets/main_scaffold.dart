@@ -6,6 +6,11 @@ import 'package:ui/ui.dart';
 
 import '../providers/playback_providers.dart';
 
+/// RouteObserver attached to each StatefulShellBranch's nested Navigator so
+/// PageScaffold instances can refresh the shared PageScaffoldHost when a
+/// pushed child route pops back to them.
+final pageRouteObserver = RouteObserver<ModalRoute<void>>();
+
 /// Immutable carrier of per-page shell metadata.
 class PageScaffoldData {
   final PageId pageId;
@@ -183,10 +188,20 @@ class PageScaffold extends StatefulWidget {
   State<PageScaffold> createState() => _PageScaffoldState();
 }
 
-class _PageScaffoldState extends State<PageScaffold> {
+class _PageScaffoldState extends State<PageScaffold> with RouteAware {
+  ModalRoute<void>? _subscribedRoute;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is ModalRoute<void> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        pageRouteObserver.unsubscribe(this);
+      }
+      pageRouteObserver.subscribe(this, route);
+      _subscribedRoute = route;
+    }
     _updateHost();
   }
 
@@ -194,6 +209,19 @@ class _PageScaffoldState extends State<PageScaffold> {
   void didUpdateWidget(PageScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
     _updateHost();
+  }
+
+  @override
+  void didPopNext() {
+    _updateHost();
+  }
+
+  @override
+  void dispose() {
+    if (_subscribedRoute != null) {
+      pageRouteObserver.unsubscribe(this);
+    }
+    super.dispose();
   }
 
   void _updateHost() {
