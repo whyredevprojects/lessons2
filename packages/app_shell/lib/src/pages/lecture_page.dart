@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +8,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
+import '../providers/infrastructure_providers.dart';
 import '../providers/navigation_providers.dart';
 import '../providers/offline_providers.dart';
+import '../providers/playback_position_providers.dart';
 import '../providers/playback_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
@@ -29,6 +33,7 @@ class LecturePage extends ConsumerWidget {
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
     final playbackState = ref.watch(playbackProvider);
+    final savedPosAsync = ref.watch(playbackPositionProvider(lectureId));
     final autoplayAsync = ref.watch(autoplayNextProvider);
     final breadcrumbsAsync =
         breadcrumbTargets.isNotEmpty
@@ -86,14 +91,76 @@ class LecturePage extends ConsumerWidget {
                 ),
           );
 
+          final Duration position;
+          final Duration? duration;
+          final VoidCallback? onStop;
+          final VoidCallback? onSkipForward;
+          final VoidCallback? onSkipBackward;
+          final ValueChanged<Duration>? onSeek;
+          final ValueChanged<double>? onSetSpeed;
+
+          if (isCurrentLecture) {
+            position = playbackState.position;
+            duration = playbackState.duration;
+            onStop = notifier.stop;
+            onSkipForward = notifier.skipForward;
+            onSkipBackward = notifier.skipBackward;
+            onSeek = notifier.seek;
+            onSetSpeed = notifier.setSpeed;
+          } else {
+            final saved = savedPosAsync.value;
+            position = saved?.position ?? Duration.zero;
+            duration = saved?.duration;
+            onStop = null;
+            onSetSpeed = null;
+
+            if (saved != null &&
+                saved.duration != null &&
+                saved.duration! > Duration.zero) {
+              final total = saved.duration!;
+              final userState = ref.read(userStateDataSourceProvider);
+
+              onSeek =
+                  (newPos) => userState.savePlaybackPosition(
+                    lectureId,
+                    newPos,
+                    duration: total,
+                  );
+              onSkipForward =
+                  () => onSeek!(
+                    Duration(
+                      milliseconds: min(
+                        position.inMilliseconds +
+                            PlaybackNotifier.skipAmount.inMilliseconds,
+                        total.inMilliseconds,
+                      ),
+                    ),
+                  );
+              onSkipBackward =
+                  () => onSeek!(
+                    Duration(
+                      milliseconds: max(
+                        0,
+                        position.inMilliseconds -
+                            PlaybackNotifier.skipAmount.inMilliseconds,
+                      ),
+                    ),
+                  );
+            } else {
+              onSeek = null;
+              onSkipForward = null;
+              onSkipBackward = null;
+            }
+          }
+
           return LectureScreen(
             lecture: lecture,
             isFavorited: favAsync.value,
             isPlaying: isCurrentlyPlaying,
             isLoading: isCurrentLecture && playbackState.isLoading,
             isCurrentLecture: isCurrentLecture,
-            position: isCurrentLecture ? playbackState.position : null,
-            duration: isCurrentLecture ? playbackState.duration : null,
+            position: position,
+            duration: duration,
             speed: playbackState.speed,
             onPlayPause: () {
               if (isCurrentLecture) {
@@ -126,11 +193,11 @@ class LecturePage extends ConsumerWidget {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
               }
             },
-            onStop: notifier.stop,
-            onSkipForward: notifier.skipForward,
-            onSkipBackward: notifier.skipBackward,
-            onSeek: notifier.seek,
-            onSetSpeed: notifier.setSpeed,
+            onStop: onStop,
+            onSkipForward: onSkipForward,
+            onSkipBackward: onSkipBackward,
+            onSeek: onSeek,
+            onSetSpeed: onSetSpeed,
             downloadButton: downloadButton,
             autoplayNext: autoplayAsync.value ?? true,
             onToggleAutoplay:
