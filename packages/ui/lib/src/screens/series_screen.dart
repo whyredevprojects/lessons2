@@ -13,6 +13,7 @@ class SeriesScreen extends StatelessWidget {
   /// null while the favorite state is loading (shows disabled neutral icon).
   final bool? isFavorited;
   final ValueChanged<Lecture> onLectureTapped;
+  final ValueChanged<Lecture>? onPlayLectureTapped;
   final VoidCallback onToggleFavorite;
 
   const SeriesScreen({
@@ -21,6 +22,7 @@ class SeriesScreen extends StatelessWidget {
     required this.lectures,
     this.isFavorited,
     required this.onLectureTapped,
+    this.onPlayLectureTapped,
     required this.onToggleFavorite,
   });
 
@@ -88,7 +90,12 @@ class SeriesScreen extends StatelessWidget {
               subtitle: lecture.durationSeconds > 0
                   ? Text(formatDuration(lecture.durationSeconds))
                   : null,
-              trailing: const Icon(Icons.play_circle_outline),
+              trailing: onPlayLectureTapped != null
+                  ? IconButton(
+                      icon: const Icon(Icons.play_circle_outline),
+                      onPressed: () => onPlayLectureTapped!(lecture),
+                    )
+                  : const Icon(Icons.play_circle_outline),
               onTap: () => onLectureTapped(lecture),
               contentPadding: EdgeInsets.zero,
             );

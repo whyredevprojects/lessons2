@@ -30,10 +30,9 @@ class LecturePage extends ConsumerWidget {
     );
     final playbackState = ref.watch(playbackProvider);
     final autoplayAsync = ref.watch(autoplayNextProvider);
-    final breadcrumbsAsync =
-        breadcrumbTargets.isNotEmpty
-            ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
-            : null;
+    final breadcrumbsAsync = breadcrumbTargets.isNotEmpty
+        ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
+        : null;
 
     final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
     final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
@@ -79,11 +78,10 @@ class LecturePage extends ConsumerWidget {
               );
             },
             loading: () => const SizedBox(width: 36, height: 36),
-            error:
-                (_, __) => DownloadButton(
-                  status: DownloadStatus.error,
-                  onDownload: () => downloadService.download(lecture),
-                ),
+            error: (_, __) => DownloadButton(
+              status: DownloadStatus.error,
+              onDownload: () => downloadService.download(lecture),
+            ),
           );
 
           return LectureScreen(
@@ -98,12 +96,8 @@ class LecturePage extends ConsumerWidget {
             onPlayPause: () {
               if (isCurrentLecture) {
                 playbackState.isPlaying ? notifier.pause() : notifier.play();
-              } else if (lecture.representations.isNotEmpty) {
-                notifier.load(
-                  lecture,
-                  lecture.representations.first,
-                  breadcrumbTargets: breadcrumbTargets,
-                );
+              } else {
+                playLecture(ref, lecture, breadcrumbTargets);
               }
             },
             onToggleFavorite: () {
@@ -133,8 +127,8 @@ class LecturePage extends ConsumerWidget {
             onSetSpeed: notifier.setSpeed,
             downloadButton: downloadButton,
             autoplayNext: autoplayAsync.value ?? true,
-            onToggleAutoplay:
-                () => ref.read(autoplayNextProvider.notifier).toggle(),
+            onToggleAutoplay: () =>
+                ref.read(autoplayNextProvider.notifier).toggle(),
           );
         },
       ),
