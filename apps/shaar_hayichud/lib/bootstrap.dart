@@ -20,7 +20,7 @@ Future<void> bootstrapShaarHayichud() async {
   );
 
   final rawData = await rootBundle.loadString('assets/data.txt');
-  final parsed = DataTxtParser().parse(rawData.split('\n'));
+  final parsed = DataTxtParser().parseContent(rawData.split('\n'));
   final dataSource = ShaarHayichudContentDataSource(parsed);
 
   final userState = await LocalUserStateDataSource.init();

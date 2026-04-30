@@ -14,7 +14,7 @@ abstract class Lecture with _$Lecture {
     required String title,
     String? subtitle,
     String? description,
-    required int durationSeconds,
+    required double durationSeconds,
     @Default([]) List<MediaRepresentation> representations,
     @Default([]) List<Resource> resources,
     @Default([]) List<ParentRef> navigationTags,

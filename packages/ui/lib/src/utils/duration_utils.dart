@@ -1,4 +1,4 @@
-String formatDuration(int seconds) {
+String formatDuration(double seconds) {
   if (seconds == 0) return '';
   final minutes = seconds ~/ 60;
   if (minutes >= 60) {

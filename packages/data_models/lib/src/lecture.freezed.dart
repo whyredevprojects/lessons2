@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Lecture {
 
- String get id; String get title; String? get subtitle; String? get description; int get durationSeconds; List<MediaRepresentation> get representations; List<Resource> get resources; List<ParentRef> get navigationTags; List<String> get metaTagIds;
+ String get id; String get title; String? get subtitle; String? get description; double get durationSeconds; List<MediaRepresentation> get representations; List<Resource> get resources; List<ParentRef> get navigationTags; List<String> get metaTagIds;
 /// Create a copy of Lecture
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $LectureCopyWith<$Res>  {
   factory $LectureCopyWith(Lecture value, $Res Function(Lecture) _then) = _$LectureCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, int durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, List<ParentRef> navigationTags, List<String> metaTagIds
+ String id, String title, String? subtitle, String? description, double durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, List<ParentRef> navigationTags, List<String> metaTagIds
 });
 
 
@@ -72,7 +72,7 @@ as String,title: null == title ? _self.title : title // ignore: cast_nullable_to
 as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
-as int,representations: null == representations ? _self.representations : representations // ignore: cast_nullable_to_non_nullable
+as double,representations: null == representations ? _self.representations : representations // ignore: cast_nullable_to_non_nullable
 as List<MediaRepresentation>,resources: null == resources ? _self.resources : resources // ignore: cast_nullable_to_non_nullable
 as List<Resource>,navigationTags: null == navigationTags ? _self.navigationTags : navigationTags // ignore: cast_nullable_to_non_nullable
 as List<ParentRef>,metaTagIds: null == metaTagIds ? _self.metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
@@ -161,7 +161,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  int durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Lecture() when $default != null:
 return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.navigationTags,_that.metaTagIds);case _:
@@ -182,7 +182,7 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.dura
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  int durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)  $default,) {final _that = this;
 switch (_that) {
 case _Lecture():
 return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.navigationTags,_that.metaTagIds);case _:
@@ -202,7 +202,7 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.dura
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  int durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,) {final _that = this;
 switch (_that) {
 case _Lecture() when $default != null:
 return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.navigationTags,_that.metaTagIds);case _:
@@ -224,7 +224,7 @@ class _Lecture implements Lecture {
 @override final  String title;
 @override final  String? subtitle;
 @override final  String? description;
-@override final  int durationSeconds;
+@override final  double durationSeconds;
  final  List<MediaRepresentation> _representations;
 @override@JsonKey() List<MediaRepresentation> get representations {
   if (_representations is EqualUnmodifiableListView) return _representations;
@@ -287,7 +287,7 @@ abstract mixin class _$LectureCopyWith<$Res> implements $LectureCopyWith<$Res> {
   factory _$LectureCopyWith(_Lecture value, $Res Function(_Lecture) _then) = __$LectureCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, int durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, List<ParentRef> navigationTags, List<String> metaTagIds
+ String id, String title, String? subtitle, String? description, double durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, List<ParentRef> navigationTags, List<String> metaTagIds
 });
 
 
@@ -311,7 +311,7 @@ as String,title: null == title ? _self.title : title // ignore: cast_nullable_to
 as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
-as int,representations: null == representations ? _self._representations : representations // ignore: cast_nullable_to_non_nullable
+as double,representations: null == representations ? _self._representations : representations // ignore: cast_nullable_to_non_nullable
 as List<MediaRepresentation>,resources: null == resources ? _self._resources : resources // ignore: cast_nullable_to_non_nullable
 as List<Resource>,navigationTags: null == navigationTags ? _self._navigationTags : navigationTags // ignore: cast_nullable_to_non_nullable
 as List<ParentRef>,metaTagIds: null == metaTagIds ? _self._metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable

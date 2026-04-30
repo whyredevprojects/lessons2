@@ -6,6 +6,8 @@ import 'package:data_models/data_models.dart';
 // downloaded-lecture references. Acceptable for a static bundled asset that
 // changes rarely, but worth noting if the file ever gets edited.
 
+typedef OnLecture = void Function(Lecture lecture, List<String> lines, int index);
+
 class ParsedContent {
   const ParsedContent({
     required this.navTags,
@@ -30,7 +32,13 @@ class DataTxtParser {
 
   final String urlBase;
 
-  ParsedContent parse(Iterable<String> lines) {
+  ParsedContent parseContent(Iterable<String> fileLines) => parse(fileLines).$1;
+
+  (ParsedContent, List<String>) parse(
+    Iterable<String> fileLines, {
+    OnLecture? onLecture,
+  }) {
+    final lines = fileLines.toList();
     final ids = _IDGenerator();
 
     final navTags = <String, NavigationTag>{};
@@ -62,7 +70,7 @@ class DataTxtParser {
       }
     }
 
-    void addLecture(String filename) {
+    void addLecture(String filename, double duration, int rawIndex) {
       final title = pendingTitle ?? 'Part ${(lectures.length + 1)}';
       pendingTitle = null;
 
@@ -71,12 +79,14 @@ class DataTxtParser {
 
       final id = ids.next('lec');
 
+      late Lecture lecture;
+
       if (currentSeries != null) {
         // Inside a ### block: belongs to the series, no navigationTags
-        final lecture = Lecture(
+        lecture = Lecture(
           id: id,
           title: title,
-          durationSeconds: 0,
+          durationSeconds: duration,
           representations: [
             MediaRepresentation(id: '${id}_audio', url: url, type: 'audio'),
           ],
@@ -93,10 +103,10 @@ class DataTxtParser {
         final parentId = subTag?.id ?? topTag?.id;
         if (parentId == null) return; // orphan, skip
         final order = nextOrder(parentId);
-        final lecture = Lecture(
+        lecture = Lecture(
           id: id,
           title: title,
-          durationSeconds: 0,
+          durationSeconds: duration,
           representations: [
             MediaRepresentation(id: '${id}_audio', url: url, type: 'audio'),
           ],
@@ -104,9 +114,11 @@ class DataTxtParser {
         );
         lectures[id] = lecture;
       }
+
+      onLecture?.call(lecture, lines, rawIndex);
     }
 
-    for (final rawLine in lines) {
+    for (final (index, rawLine) in lines.indexed) {
       final line = rawLine.trim();
 
       if (line.isEmpty || line.startsWith('//')) continue;
@@ -210,21 +222,39 @@ class DataTxtParser {
         continue;
       }
 
-      // --- mp3 line ---
-      if (line.endsWith('.mp3') || line.endsWith('.m4a')) {
-        addLecture(line);
-        continue;
+      // --- mp3/m4a line (with optional :duration suffix) ---
+      {
+        final colonIdx = line.lastIndexOf(':');
+        String filename = line;
+        double duration = 0;
+        if (colonIdx > 0) {
+          final base = line.substring(0, colonIdx);
+          final tail = line.substring(colonIdx + 1);
+          final parsed = double.tryParse(tail);
+          if (parsed != null &&
+              (base.endsWith('.mp3') || base.endsWith('.m4a'))) {
+            filename = base;
+            duration = parsed;
+          }
+        }
+        if (filename.endsWith('.mp3') || filename.endsWith('.m4a')) {
+          addLecture(filename, duration, index);
+          continue;
+        }
       }
     }
 
     // Flush any trailing open series
     flushSeries();
 
-    return ParsedContent(
-      navTags: navTags,
-      series: seriesMap,
-      lectures: lectures,
-      topLevelItems: topLevelItems,
+    return (
+      ParsedContent(
+        navTags: navTags,
+        series: seriesMap,
+        lectures: lectures,
+        topLevelItems: topLevelItems,
+      ),
+      lines,
     );
   }
 }
