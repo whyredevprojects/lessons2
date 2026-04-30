@@ -53,6 +53,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Duration _cachedPosition = Duration.zero;
   Duration? _cachedDuration;
   List<UserTarget> _currentBreadcrumbTargets = const [];
+  List<UserTarget> get currentBreadcrumbTargets => _currentBreadcrumbTargets;
   bool _autoplayInFlight = false;
 
   @override

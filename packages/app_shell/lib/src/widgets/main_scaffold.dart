@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/playback_providers.dart';
+import '../router/navigation_utils.dart';
 
 /// Immutable carrier of per-page shell metadata.
 class PageScaffoldData {
@@ -58,8 +59,8 @@ class PageScaffoldHost extends InheritedWidget {
   });
 
   static PageScaffoldHost of(BuildContext context) {
-    final result =
-        context.dependOnInheritedWidgetOfExactType<PageScaffoldHost>();
+    final result = context
+        .dependOnInheritedWidgetOfExactType<PageScaffoldHost>();
     assert(result != null, 'No PageScaffoldHost found in context');
     return result!;
   }
@@ -114,40 +115,37 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           breadcrumbs: data.breadcrumbs,
           breadcrumbsIncludeCurrentPage: data.breadcrumbsIncludeCurrentPage,
           currentNavIndex: widget.navigationShell.currentIndex,
-          onNavIndexChanged:
-              (i) => widget.navigationShell.goBranch(
-                i,
-                initialLocation: i == widget.navigationShell.currentIndex,
-              ),
+          onNavIndexChanged: (i) => widget.navigationShell.goBranch(
+            i,
+            initialLocation: i == widget.navigationShell.currentIndex,
+          ),
           onBreadcrumbTapped: data.onBreadcrumbTapped,
           appBarActions: data.appBarActions,
-          bottomBar:
-              showMiniPlayer
-                  ? MiniPlayer(
-                    key: TestKeys.miniPlayer,
-                    title: playbackState.currentLecture!.title,
-                    subtitle: playbackState.currentLecture!.subtitle,
-                    isPlaying: playbackState.isPlaying,
-                    isLoading: playbackState.isLoading,
-                    position: playbackState.position,
-                    duration: playbackState.duration,
-                    speed: playbackState.speed,
-                    onPlayPause:
-                        () =>
-                            playbackState.isPlaying
-                                ? notifier.pause()
-                                : notifier.play(),
-                    onTap:
-                        () => context.push(
-                          '/lecture/${playbackState.currentLecture!.id}',
-                        ),
-                    onStop: notifier.stop,
-                    onSkipForward: notifier.skipForward,
-                    onSkipBackward: notifier.skipBackward,
-                    onSeek: notifier.seek,
-                    onSetSpeed: notifier.setSpeed,
-                  )
-                  : null,
+          bottomBar: showMiniPlayer
+              ? MiniPlayer(
+                  key: TestKeys.miniPlayer,
+                  title: playbackState.currentLecture!.title,
+                  subtitle: playbackState.currentLecture!.subtitle,
+                  isPlaying: playbackState.isPlaying,
+                  isLoading: playbackState.isLoading,
+                  position: playbackState.position,
+                  duration: playbackState.duration,
+                  speed: playbackState.speed,
+                  onPlayPause: () => playbackState.isPlaying
+                      ? notifier.pause()
+                      : notifier.play(),
+                  onTap: () => navigateToTargetWithBreadcrumbs(
+                    context,
+                    UserTarget.lecture(playbackState.currentLecture!.id),
+                    notifier.currentBreadcrumbTargets,
+                  ),
+                  onStop: notifier.stop,
+                  onSkipForward: notifier.skipForward,
+                  onSkipBackward: notifier.skipBackward,
+                  onSeek: notifier.seek,
+                  onSetSpeed: notifier.setSpeed,
+                )
+              : null,
           body: PageScaffoldHost(
             notifier: _activePage,
             child: widget.navigationShell,
