@@ -28,17 +28,18 @@ class NavigationTagPage extends ConsumerWidget {
     return PageScaffold(
       pageId: PageId.navigation,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped:
-          (index) => navigateToBreadcrumb(context, _allTargets, index),
+      onBreadcrumbTapped: (index) =>
+          navigateToBreadcrumb(context, _allTargets, index),
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (children) => NavigationTagScreen(
-              children: children,
-              onChildTapped:
-                  (child) => navigateToChild(context, _allTargets, child),
-            ),
+        data: (children) => NavigationTagScreen(
+          children: children,
+          onChildTapped: (child) =>
+              navigateToChild(context, _allTargets, child),
+          onPlayTapped: (child) =>
+              openAndPlayLecture(context, ref, child.lecture, _allTargets),
+        ),
       ),
     );
   }

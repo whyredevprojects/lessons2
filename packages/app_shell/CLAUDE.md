@@ -105,9 +105,8 @@ boundaries are crossed transparently. Unit tests live in
      `just_audio_background` can drive the lock-screen controls.
   3. Looks up any saved `PlaybackPositionItem` via
      `UserStateDataSource.getPlaybackPosition(lecture.id)`. If one exists
-     and is not within 2 s of the end, the player seeks to it and stays
-     paused — the user must tap play to resume. Otherwise playback starts
-     automatically from zero.
+     and is not within 2 s of the end, the player seeks to it. Playback
+     starts automatically from either the saved offset or zero.
   4. Records a `RecentItem` via `RecentsNotifier.record`.
   5. Sets `isLoading: true` / clears `error` at entry; populates `error`
      from the `catch` block. A subscription on `playbackEventStream`'s
@@ -120,11 +119,11 @@ boundaries are crossed transparently. Unit tests live in
   most recent `breadcrumbTargets` passed to `load()` so completion handlers
   can hand them to `NextLectureFinder` for autoplay-next.
 - `load()` accepts a `forcePlay` flag. When set, the saved-position-resume
-  branch is bypassed and playback starts at zero with `play()` called
-  unconditionally. `_maybeAutoplayNext` uses this on `completed` so the next
-  lecture begins playing immediately even if the user has a partial
-  saved position for it. Only when autoplay finds nothing does the player
-  fall back to the "park at zero, paused" behaviour.
+  branch is bypassed and playback starts at zero. `_maybeAutoplayNext`
+  uses this on `completed` so the next lecture begins playing immediately
+  even if the user has a partial saved position for it. Only when
+  autoplay finds nothing does the player fall back to the "park at zero,
+  paused" behaviour.
 - `autoplayNextProvider` (`AutoplayNextNotifier`) exposes the
   `autoplayNext` preference as a `Stream<bool>` and has a `toggle()` method.
   `LecturePage` watches it and renders a toggle in `LectureScreen`.

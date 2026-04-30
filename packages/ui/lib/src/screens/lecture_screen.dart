@@ -238,21 +238,19 @@ class _LectureInfo extends StatelessWidget {
           ],
         ),
         // Full player controls shown when this lecture is loaded
-        if (isCurrentLecture) ...[
-          const SizedBox(height: 20),
-          _FullPlayerControls(
-            position: position ?? Duration.zero,
-            duration: duration,
-            speed: speed,
-            onSeek: onSeek,
-            onSkipBackward: onSkipBackward,
-            onSkipForward: onSkipForward,
-            onStop: onStop,
-            onSetSpeed: onSetSpeed,
-            autoplayNext: autoplayNext,
-            onToggleAutoplay: onToggleAutoplay,
-          ),
-        ],
+        const SizedBox(height: 20),
+        _FullPlayerControls(
+          position: position ?? Duration.zero,
+          duration: duration,
+          speed: speed,
+          onSeek: onSeek,
+          onSkipBackward: onSkipBackward,
+          onSkipForward: onSkipForward,
+          onStop: onStop,
+          onSetSpeed: onSetSpeed,
+          autoplayNext: autoplayNext,
+          onToggleAutoplay: onToggleAutoplay,
+        ),
         if (lecture.description != null) ...[
           const SizedBox(height: 24),
           Text('About', style: theme.textTheme.titleSmall),
@@ -315,8 +313,7 @@ class _FullPlayerControls extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(_fmt(position), style: theme.textTheme.labelSmall),
-              if (duration != null)
-                Text(_fmt(duration!), style: theme.textTheme.labelSmall),
+              Text(_fmt(duration), style: theme.textTheme.labelSmall),
             ],
           ),
         ),
@@ -324,52 +321,52 @@ class _FullPlayerControls extends StatelessWidget {
         // Transport controls
         Row(
           children: [
-            if (onSkipBackward != null)
-              IconButton(
-                key: TestKeys.skipBackward,
-                icon: const Icon(Icons.replay_10),
-                onPressed: onSkipBackward,
-                tooltip: 'Back 10s',
-              ),
-            if (onSkipForward != null)
-              IconButton(
-                key: TestKeys.skipForward,
-                icon: const Icon(Icons.forward_10),
-                onPressed: onSkipForward,
-                tooltip: 'Forward 10s',
-              ),
+            IconButton(
+              key: TestKeys.skipBackward,
+              icon: const Icon(Icons.replay_10),
+              onPressed: onSkipBackward,
+              tooltip: 'Back 10s',
+            ),
+            IconButton(
+              key: TestKeys.skipForward,
+              icon: const Icon(Icons.forward_10),
+              onPressed: onSkipForward,
+              tooltip: 'Forward 10s',
+            ),
             if (onSetSpeed != null) ...[
               const SizedBox(width: 4),
               _SpeedChip(speed: speed, onSetSpeed: onSetSpeed!),
+            ] else ...[
+              const SizedBox(width: 4),
+              _SpeedChip(speed: speed, onSetSpeed: null),
             ],
-            if (onToggleAutoplay != null)
-              IconButton(
-                icon: Icon(
-                  Icons.queue_play_next,
-                  color: autoplayNext
-                      ? Theme.of(context).colorScheme.primary
-                      : Colors.grey,
-                ),
-                onPressed: onToggleAutoplay,
-                tooltip: autoplayNext ? 'Autoplay on' : 'Autoplay off',
+            IconButton(
+              icon: Icon(
+                Icons.queue_play_next,
+                color: autoplayNext
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.grey,
               ),
+              onPressed: onToggleAutoplay,
+              tooltip: autoplayNext ? 'Autoplay on' : 'Autoplay off',
+            ),
             const Spacer(),
-            if (onStop != null)
-              TextButton.icon(
-                onPressed: onStop,
-                icon: const Icon(Icons.stop, size: 18),
-                label: const Text('Stop'),
-                style: TextButton.styleFrom(
-                  foregroundColor: theme.colorScheme.onSurfaceVariant,
-                ),
+            TextButton.icon(
+              onPressed: onStop,
+              icon: const Icon(Icons.stop, size: 18),
+              label: const Text('Stop'),
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurfaceVariant,
               ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  String _fmt(Duration d) {
+  String _fmt(Duration? d) {
+    if (d == null) return '--:--';
     final h = d.inHours;
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -379,7 +376,7 @@ class _FullPlayerControls extends StatelessWidget {
 
 class _SpeedChip extends StatelessWidget {
   final double speed;
-  final ValueChanged<double> onSetSpeed;
+  final ValueChanged<double>? onSetSpeed;
 
   const _SpeedChip({required this.speed, required this.onSetSpeed});
 
@@ -391,6 +388,7 @@ class _SpeedChip extends StatelessWidget {
     return PopupMenuButton<double>(
       initialValue: speed,
       onSelected: onSetSpeed,
+      enabled: onSetSpeed != null,
       tooltip: 'Playback speed',
       child: Chip(label: Text(label)),
       itemBuilder: (_) => const [
@@ -446,6 +444,24 @@ Widget previewLectureScreenDefault() => LectureScreen(
         'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
     durationSeconds: 2700,
   ),
+  onPlayPause: () {},
+  onToggleFavorite: () {},
+  onResourceTapped: (_) {},
+);
+
+@Preview(name: 'LectureScreen - idle')
+Widget previewLectureScreenIdle() => LectureScreen(
+  lecture: const Lecture(
+    id: 'lec1',
+    title: 'In the Beginning',
+    subtitle: 'Creation and its meaning',
+    description:
+        'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+    durationSeconds: 2700,
+  ),
+  isCurrentLecture: false,
+  position: Duration.zero,
+  duration: null,
   onPlayPause: () {},
   onToggleFavorite: () {},
   onResourceTapped: (_) {},
