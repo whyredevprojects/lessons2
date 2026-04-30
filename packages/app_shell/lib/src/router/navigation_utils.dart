@@ -1,7 +1,10 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:result_dart/result_dart.dart';
+
+import '../providers/playback_providers.dart';
 
 /// Parses a URL breadcrumb segment into a [UserTarget].
 /// Bare segments (no colon) default to [NavigationTagUserTarget].
@@ -111,4 +114,37 @@ void navigateToTargetWithBreadcrumbs(
     case SeriesUserTarget(:final id):
       context.push('/nav/$crumbPath/series:$id');
   }
+}
+
+/// Start (or resume) playback of [lecture]. Mirrors the first-play branch in
+/// `LecturePage.onPlayPause`: calls `PlaybackNotifier.load`, which honours
+/// saved positions and downloads.
+void playLecture(
+  WidgetRef ref,
+  Lecture lecture,
+  List<UserTarget> breadcrumbTargets,
+) {
+  if (lecture.representations.isEmpty) return;
+  ref.read(playbackProvider.notifier).load(
+        lecture,
+        lecture.representations.first,
+        breadcrumbTargets: breadcrumbTargets,
+      );
+}
+
+/// Navigate to [lecture]'s page (preserving [breadcrumbTargets]) and kick off
+/// playback in the same gesture, so audio is already loading by the time the
+/// page renders.
+void openAndPlayLecture(
+  BuildContext context,
+  WidgetRef ref,
+  Lecture lecture,
+  List<UserTarget> breadcrumbTargets,
+) {
+  navigateToTargetWithBreadcrumbs(
+    context,
+    UserTarget.lecture(lecture.id),
+    breadcrumbTargets,
+  );
+  playLecture(ref, lecture, breadcrumbTargets);
 }

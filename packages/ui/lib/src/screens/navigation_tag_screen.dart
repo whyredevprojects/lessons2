@@ -9,11 +9,13 @@ import '../test_keys.dart';
 class NavigationTagScreen extends StatelessWidget {
   final List<NavigationChild> children;
   final ValueChanged<NavigationChild> onChildTapped;
+  final ValueChanged<LectureChild>? onPlayTapped;
 
   const NavigationTagScreen({
     super.key,
     required this.children,
     required this.onChildTapped,
+    this.onPlayTapped,
   });
 
   @override
@@ -33,6 +35,10 @@ class NavigationTagScreen extends StatelessWidget {
               itemBuilder: (context, index) => _NavigationChildTile(
                 child: children[index],
                 onTap: () => onChildTapped(children[index]),
+                onPlayTapped:
+                    onPlayTapped != null && children[index] is LectureChild
+                    ? () => onPlayTapped!(children[index] as LectureChild)
+                    : null,
               ),
             )
           : GridView.builder(
@@ -47,6 +53,10 @@ class NavigationTagScreen extends StatelessWidget {
               itemBuilder: (context, index) => _NavigationChildTile(
                 child: children[index],
                 onTap: () => onChildTapped(children[index]),
+                onPlayTapped:
+                    onPlayTapped != null && children[index] is LectureChild
+                    ? () => onPlayTapped!(children[index] as LectureChild)
+                    : null,
               ),
             ),
     );
@@ -56,8 +66,13 @@ class NavigationTagScreen extends StatelessWidget {
 class _NavigationChildTile extends StatelessWidget {
   final NavigationChild child;
   final VoidCallback onTap;
+  final VoidCallback? onPlayTapped;
 
-  const _NavigationChildTile({required this.child, required this.onTap});
+  const _NavigationChildTile({
+    required this.child,
+    required this.onTap,
+    this.onPlayTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +107,12 @@ class _NavigationChildTile extends StatelessWidget {
       ),
       LectureChild(:final lecture) => ListTile(
         key: tileKey,
-        leading: const Icon(Icons.play_circle_outline),
+        leading: onPlayTapped != null
+            ? IconButton(
+                icon: const Icon(Icons.play_circle_outline),
+                onPressed: onPlayTapped,
+              )
+            : const Icon(Icons.play_circle_outline),
         title: Text(lecture.title),
         subtitle: lecture.durationSeconds > 0
             ? Text(formatDuration(lecture.durationSeconds))

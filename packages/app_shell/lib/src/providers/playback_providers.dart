@@ -53,6 +53,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Duration _cachedPosition = Duration.zero;
   Duration? _cachedDuration;
   List<UserTarget> _currentBreadcrumbTargets = const [];
+  List<UserTarget> get currentBreadcrumbTargets => _currentBreadcrumbTargets;
   bool _autoplayInFlight = false;
 
   @override
@@ -215,9 +216,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         album: lecture.subtitle,
       );
 
-      if (forcePlay) {
-        await _port.play();
-      } else {
+      if (!forcePlay) {
         final saved = await ref
             .read(userStateDataSourceProvider)
             .getPlaybackPosition(lecture.id);
@@ -231,11 +230,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
         if (shouldResume) {
           await _port.seek(saved.position);
-          // Leave paused — user must tap play to resume from the saved offset.
-        } else {
-          await _port.play();
         }
       }
+
+      await _port.play();
 
       ref
           .read(recentsProvider.notifier)
