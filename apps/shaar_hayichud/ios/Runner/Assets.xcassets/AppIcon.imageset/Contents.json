@@ -1,17 +1,14 @@
 {
   "images" : [
     {
-      "filename" : "shaar.jpg",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "shaar@2x.jpg",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "shaar@3x.jpg",
       "idiom" : "universal",
       "scale" : "3x"
     }
