@@ -7,7 +7,7 @@ Future<void> main() async {
   final dataFile = File('assets/data.txt');
   final rawLines = await dataFile.readAsLines();
 
-  final futures = <Future<void>>[];
+  final tasks = <Future<void> Function()>[];
   final parser = DataTxtParser();
 
   final (_, lines) = parser.parse(rawLines, onLecture: (lecture, lines, index) {
@@ -17,7 +17,7 @@ Future<void> main() async {
     final filename = Uri.decodeFull(url.split('/').last);
     final destFile = File('build/media/$filename');
 
-    futures.add(() async {
+    tasks.add(() async {
       if (!destFile.existsSync()) {
         destFile.parent.createSync(recursive: true);
         final client = HttpClient();
@@ -46,10 +46,14 @@ Future<void> main() async {
       } else {
         print('Warning: could not parse duration for $filename: $durationStr');
       }
-    }());
+    });
   });
 
-  await Future.wait(futures);
+  const batchSize = 20;
+  for (var i = 0; i < tasks.length; i += batchSize) {
+    final batch = tasks.skip(i).take(batchSize);
+    await Future.wait(batch.map((t) => t()));
+  }
 
   await dataFile.writeAsString(lines.join('\n'));
   print('Done. data.txt updated.');
