@@ -192,7 +192,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
   Future<void> savePlaybackPosition(
     String lectureId,
     Duration position, {
-    Duration? duration,
+    required Duration duration,
   }) async {
     await _positionsBox.put(
       lectureId,

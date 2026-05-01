@@ -23,7 +23,7 @@ abstract interface class UserStateDataSource {
   Future<void> savePlaybackPosition(
     String lectureId,
     Duration position, {
-    Duration? duration,
+    required Duration duration,
   });
   Future<void> clearPlaybackPosition(String lectureId);
   Future<bool> getAutoplayNext();

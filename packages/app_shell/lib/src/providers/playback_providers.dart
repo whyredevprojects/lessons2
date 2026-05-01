@@ -162,7 +162,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _userStateDS.savePlaybackPosition(
       lecture.id,
       pos,
-      duration: _cachedDuration,
+      duration: _cachedDuration ?? Duration(seconds: lecture.durationSeconds.round()),
     );
   }
 
@@ -175,7 +175,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _userStateDS.savePlaybackPosition(
       lecture.id,
       pos,
-      duration: _cachedDuration,
+      duration: _cachedDuration ?? Duration(seconds: lecture.durationSeconds.round()),
     );
   }
 
@@ -220,11 +220,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         final saved = await ref
             .read(userStateDataSourceProvider)
             .getPlaybackPosition(lecture.id);
-        final effectiveDuration = saved?.duration ?? _port.duration;
         final tooCloseToEnd =
             saved != null &&
-            effectiveDuration != null &&
-            (effectiveDuration - saved.position) < _endOfLectureSlack;
+            (saved.duration - saved.position) < _endOfLectureSlack;
         final shouldResume =
             saved != null && saved.position > Duration.zero && !tooCloseToEnd;
 

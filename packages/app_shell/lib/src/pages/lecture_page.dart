@@ -112,10 +112,8 @@ class LecturePage extends ConsumerWidget {
             onStop = null;
             onSetSpeed = null;
 
-            if (saved != null &&
-                saved.duration != null &&
-                saved.duration! > Duration.zero) {
-              final total = saved.duration!;
+            if (saved != null) {
+              final total = saved.duration;
               final userState = ref.read(userStateDataSourceProvider);
 
               onSeek =

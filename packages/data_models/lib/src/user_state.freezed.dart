@@ -558,7 +558,7 @@ as List<BreadcrumbRef>,
 /// @nodoc
 mixin _$PlaybackPositionItem {
 
- String get lectureId; Duration get position; Duration? get duration; DateTime get updatedAt;
+ String get lectureId; Duration get position; Duration get duration; DateTime get updatedAt;
 /// Create a copy of PlaybackPositionItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -589,7 +589,7 @@ abstract mixin class $PlaybackPositionItemCopyWith<$Res>  {
   factory $PlaybackPositionItemCopyWith(PlaybackPositionItem value, $Res Function(PlaybackPositionItem) _then) = _$PlaybackPositionItemCopyWithImpl;
 @useResult
 $Res call({
- String lectureId, Duration position, Duration? duration, DateTime updatedAt
+ String lectureId, Duration position, Duration duration, DateTime updatedAt
 });
 
 
@@ -606,12 +606,12 @@ class _$PlaybackPositionItemCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackPositionItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? position = null,Object? duration = freezed,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? position = null,Object? duration = null,Object? updatedAt = null,}) {
   return _then(_self.copyWith(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
-as Duration,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
-as Duration?,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as Duration,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as Duration,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }
@@ -697,7 +697,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  Duration position,  Duration? duration,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  Duration position,  Duration duration,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaybackPositionItem() when $default != null:
 return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);case _:
@@ -718,7 +718,7 @@ return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  Duration position,  Duration? duration,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  Duration position,  Duration duration,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackPositionItem():
 return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);case _:
@@ -738,7 +738,7 @@ return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  Duration position,  Duration? duration,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  Duration position,  Duration duration,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackPositionItem() when $default != null:
 return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);case _:
@@ -753,12 +753,12 @@ return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);c
 
 
 class _PlaybackPositionItem extends PlaybackPositionItem {
-  const _PlaybackPositionItem({required this.lectureId, required this.position, this.duration, required this.updatedAt}): super._();
+  const _PlaybackPositionItem({required this.lectureId, required this.position, required this.duration, required this.updatedAt}): super._();
   
 
 @override final  String lectureId;
 @override final  Duration position;
-@override final  Duration? duration;
+@override final  Duration duration;
 @override final  DateTime updatedAt;
 
 /// Create a copy of PlaybackPositionItem
@@ -791,7 +791,7 @@ abstract mixin class _$PlaybackPositionItemCopyWith<$Res> implements $PlaybackPo
   factory _$PlaybackPositionItemCopyWith(_PlaybackPositionItem value, $Res Function(_PlaybackPositionItem) _then) = __$PlaybackPositionItemCopyWithImpl;
 @override @useResult
 $Res call({
- String lectureId, Duration position, Duration? duration, DateTime updatedAt
+ String lectureId, Duration position, Duration duration, DateTime updatedAt
 });
 
 
@@ -808,12 +808,12 @@ class __$PlaybackPositionItemCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackPositionItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? position = null,Object? duration = freezed,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? position = null,Object? duration = null,Object? updatedAt = null,}) {
   return _then(_PlaybackPositionItem(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
-as Duration,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
-as Duration?,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as Duration,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as Duration,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }

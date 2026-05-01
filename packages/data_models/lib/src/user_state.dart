@@ -62,7 +62,7 @@ abstract class PlaybackPositionItem with _$PlaybackPositionItem {
   const factory PlaybackPositionItem({
     required String lectureId,
     required Duration position,
-    Duration? duration,
+    required Duration duration,
     required DateTime updatedAt,
   }) = _PlaybackPositionItem;
 
