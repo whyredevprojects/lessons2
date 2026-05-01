@@ -16,7 +16,7 @@ class LectureScreen extends StatelessWidget {
   // Set when this lecture is the currently loaded one
   final bool isCurrentLecture;
   final Duration? position;
-  final Duration? duration;
+  final Duration duration;
   final double speed;
   final VoidCallback onPlayPause;
   final VoidCallback onToggleFavorite;
@@ -38,7 +38,7 @@ class LectureScreen extends StatelessWidget {
     this.isLoading = false,
     this.isCurrentLecture = false,
     this.position,
-    this.duration,
+    this.duration = Duration.zero,
     this.speed = 1.0,
     required this.onPlayPause,
     required this.onToggleFavorite,
@@ -147,7 +147,7 @@ class _LectureInfo extends StatelessWidget {
   final bool isLoading;
   final bool isCurrentLecture;
   final Duration? position;
-  final Duration? duration;
+  final Duration duration;
   final double speed;
   final VoidCallback onPlayPause;
   final VoidCallback onToggleFavorite;
@@ -199,13 +199,11 @@ class _LectureInfo extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        if (lecture.durationSeconds > 0) ...[
-          Text(
-            formatDuration(lecture.durationSeconds),
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 24),
-        ],
+        Text(
+          formatDuration(lecture.durationSeconds),
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 24),
         Row(
           children: [
             FilledButton.icon(
@@ -264,7 +262,7 @@ class _LectureInfo extends StatelessWidget {
 
 class _FullPlayerControls extends StatelessWidget {
   final Duration position;
-  final Duration? duration;
+  final Duration duration;
   final double speed;
   final VoidCallback? onSkipBackward;
   final VoidCallback? onSkipForward;
@@ -290,7 +288,7 @@ class _FullPlayerControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final total = duration?.inMilliseconds ?? 0;
+    final total = duration.inMilliseconds;
     final progress = total > 0 ? position.inMilliseconds / total : 0.0;
 
     return Column(
@@ -365,8 +363,7 @@ class _FullPlayerControls extends StatelessWidget {
     );
   }
 
-  String _fmt(Duration? d) {
-    if (d == null) return '--:--';
+  String _fmt(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -461,7 +458,6 @@ Widget previewLectureScreenIdle() => LectureScreen(
   ),
   isCurrentLecture: false,
   position: Duration.zero,
-  duration: null,
   onPlayPause: () {},
   onToggleFavorite: () {},
   onResourceTapped: (_) {},

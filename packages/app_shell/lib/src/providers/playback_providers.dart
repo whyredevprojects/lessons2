@@ -51,7 +51,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   late UserStateDataSource _userStateDS;
   Lecture? _cachedLecture;
   Duration _cachedPosition = Duration.zero;
-  Duration? _cachedDuration;
+  Duration _cachedDuration = Duration.zero;
   List<UserTarget> _currentBreadcrumbTargets = const [];
   List<UserTarget> get currentBreadcrumbTargets => _currentBreadcrumbTargets;
   bool _autoplayInFlight = false;
@@ -86,6 +86,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
     _subscriptions.add(
       _port.durationStream.listen((dur) {
+        if (dur == null) return;
         _cachedDuration = dur;
         state = state.copyWith(duration: dur);
       }),
@@ -162,7 +163,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _userStateDS.savePlaybackPosition(
       lecture.id,
       pos,
-      duration: _cachedDuration ?? Duration(seconds: lecture.durationSeconds.round()),
+      duration: _cachedDuration,
     );
   }
 
@@ -175,7 +176,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _userStateDS.savePlaybackPosition(
       lecture.id,
       pos,
-      duration: _cachedDuration ?? Duration(seconds: lecture.durationSeconds.round()),
+      duration: _cachedDuration,
     );
   }
 
@@ -194,11 +195,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }) async {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
-    _cachedDuration = null;
+    _cachedDuration = Duration(seconds: lecture.durationSeconds.round());
     _currentBreadcrumbTargets = breadcrumbTargets;
     state = state.copyWith(
       currentLecture: lecture,
       currentMedia: media,
+      duration: Duration(seconds: lecture.durationSeconds.round()),
       isLoading: true,
       error: null,
     );
@@ -278,7 +280,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _lastSavedAt = null;
     _cachedLecture = null;
     _cachedPosition = Duration.zero;
-    _cachedDuration = null;
+    _cachedDuration = Duration.zero;
     _currentBreadcrumbTargets = const [];
     state = const PlaybackState();
   }
@@ -290,7 +292,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> skipForward() async {
     final newPos = state.position + skipAmount;
     final dur = state.duration;
-    await _port.seek(dur != null && newPos > dur ? dur : newPos);
+    await _port.seek(newPos > dur ? dur : newPos);
   }
 
   Future<void> skipBackward() async {

@@ -90,7 +90,7 @@ class LecturePage extends ConsumerWidget {
           );
 
           final Duration position;
-          final Duration? duration;
+          final Duration duration;
           final VoidCallback? onStop;
           final VoidCallback? onSkipForward;
           final VoidCallback? onSkipBackward;
@@ -108,45 +108,40 @@ class LecturePage extends ConsumerWidget {
           } else {
             final saved = savedPosAsync.value;
             position = saved?.position ?? Duration.zero;
-            duration = saved?.duration;
+            final total =
+                saved?.duration ??
+                Duration(seconds: lecture.durationSeconds.round());
+            duration = total;
             onStop = null;
             onSetSpeed = null;
+            final userState = ref.read(userStateDataSourceProvider);
 
-            if (saved != null) {
-              final total = saved.duration;
-              final userState = ref.read(userStateDataSourceProvider);
-
-              onSeek =
-                  (newPos) => userState.savePlaybackPosition(
-                    lectureId,
-                    newPos,
-                    duration: total,
-                  );
-              onSkipForward =
-                  () => onSeek!(
-                    Duration(
-                      milliseconds: min(
-                        position.inMilliseconds +
-                            PlaybackNotifier.skipAmount.inMilliseconds,
-                        total.inMilliseconds,
-                      ),
+            onSeek =
+                (newPos) => userState.savePlaybackPosition(
+                  lectureId,
+                  newPos,
+                  duration: total,
+                );
+            onSkipForward =
+                () => onSeek!(
+                  Duration(
+                    milliseconds: min(
+                      position.inMilliseconds +
+                          PlaybackNotifier.skipAmount.inMilliseconds,
+                      total.inMilliseconds,
                     ),
-                  );
-              onSkipBackward =
-                  () => onSeek!(
-                    Duration(
-                      milliseconds: max(
-                        0,
-                        position.inMilliseconds -
-                            PlaybackNotifier.skipAmount.inMilliseconds,
-                      ),
+                  ),
+                );
+            onSkipBackward =
+                () => onSeek!(
+                  Duration(
+                    milliseconds: max(
+                      0,
+                      position.inMilliseconds -
+                          PlaybackNotifier.skipAmount.inMilliseconds,
                     ),
-                  );
-            } else {
-              onSeek = null;
-              onSkipForward = null;
-              onSkipBackward = null;
-            }
+                  ),
+                );
           }
 
           return LectureScreen(

@@ -10,7 +10,7 @@ abstract class PlaybackState with _$PlaybackState {
     MediaRepresentation? currentMedia,
     @Default(false) bool isPlaying,
     @Default(Duration.zero) Duration position,
-    Duration? duration,
+    @Default(Duration.zero) Duration duration,
     @Default(1.0) double speed,
     @Default(false) bool isLoading,
     String? error,
