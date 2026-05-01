@@ -45,7 +45,9 @@ Simple read-through providers: `lecture(id)`, `series(id)`,
 `homeData` — thin wrapper around `getHomeData()`.
 
 ### `navigation_providers.dart`
-`navigationChildren(UserTarget target)`, `breadcrumbs(List<UserTarget> targets)`.
+`navigationChildren(UserTarget target)`, `breadcrumbs(UserTarget destination)`.
+`breadcrumbs` derives the trail by walking the destination's `parentId` chain
+recursively — breadcrumbs are not stored in favorites/recents.
 
 ### `favorites_providers.dart`
 `FavoritesNotifier` (stream over `watchFavorites()`, `add` / `remove` methods)
@@ -69,12 +71,12 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
 
 ### `playback/next_lecture_finder.dart`
 `NextLectureFinder` is a plain-Dart helper (no Riverpod, no Flutter) that
-walks a breadcrumb trail to find the next playable lecture after a finished
-one. It traverses each parent in the trail from inner to outer; for each, it
-scans later siblings of the current cursor and descends into the first that
-contains a playable lecture. When a parent has no later siblings the cursor
-pops up a level. Series boundaries, nav-tag boundaries, and meta-tag
-boundaries are crossed transparently. Unit tests live in
+walks the single-parent tree to find the next playable lecture after a
+finished one. API: `findNext(Lecture finished, {String? seriesId})` returns
+`(Lecture, String?)?` where the second element is the series id if the next
+lecture lives inside a series. It scans later siblings of the cursor within
+the parent tag, descending into series/sub-tags as needed; when a level is
+exhausted the cursor pops up via `parentId`. Unit tests live in
 `test/next_lecture_finder_test.dart`.
 
 ### `playback_providers.dart` + `playback_state.dart`
@@ -115,9 +117,10 @@ boundaries are crossed transparently. Unit tests live in
   while playing, and immediately on pause, stop, and provider dispose. On
   `ProcessingState.completed` it calls
   `UserStateDataSource.clearPlaybackPosition(lecture.id)` so a finished
-  lecture does not resume at its tail on next load. The notifier caches the
-  most recent `breadcrumbTargets` passed to `load()` so completion handlers
-  can hand them to `NextLectureFinder` for autoplay-next.
+  lecture does not resume at its tail on next load. On
+  `ProcessingState.completed`, `_maybeAutoplayNext` calls
+  `NextLectureFinder.findNext` with the finished lecture and its `seriesId`
+  (if any) to locate the next lecture.
 - `load()` accepts a `forcePlay` flag. When set, the saved-position-resume
   branch is bypassed and playback starts at zero. `_maybeAutoplayNext`
   uses this on `completed` so the next lecture begins playing immediately
@@ -160,27 +163,20 @@ they are already on at its root page, preventing a redundant rebuild.
 
 ## Router (`lib/src/router/app_router.dart`)
 
-`appRouterProvider` returns a `GoRouter`. Standard routes cover home, favorites,
-recents, download settings, and direct lecture/series access. The `/nav/:rest(.*)`
-route is the workhorse for breadcrumbed navigation. It parses the final segment
-with three tiers, in order:
+`appRouterProvider` returns a `GoRouter` with flat, typed routes:
 
-1. **Colon-form single-segment leaf** (`series:id`, `meta:id`) — parsed via
-   `parseBreadcrumbSegment`; dispatches to `SeriesPage` or `MetaTagPage`.
-   All preceding segments are the breadcrumb targets.
-2. **Two-segment `<type>/<id>` leaf** (`lecture/<id>`, `tag/<id>`, `meta/<id>`) —
-   dispatches to `LecturePage`, `NavigationTagPage`, or `MetaTagPage`.
-3. **Bare nav-tag fallback** — the last segment is a bare nav-tag id (e.g.
-   `torah`, `exodus`). Dispatches to `NavigationTagPage`. Handles root tags
-   (single segment) and mid-trail tags reached by tapping a breadcrumb.
+- `/` — `HomePage`
+- `/recents`, `/settings/downloads` — utility pages
+- `/lecture/:lectureId` — `LecturePage`
+- `/series/:seriesId` — `SeriesPage`
+- `/nav/:tagId` — `NavigationTagPage`
+- `/meta/:metaId` — `MetaTagPage`
+- `/favorites` — `FavoritesPage`
 
-URL shape: bare segments = `NavigationTag`; `series:id` = `Series`;
-`meta:id` = `MetaTag`. See `lib/src/router/navigation_utils.dart` for the
-helpers that build and parse these URLs.
-
-> The `/lecture/:lectureId` route is intentionally disabled on web (`if
-> (!kIsWeb)`) so web users are forced through the navigation stack and don't
-> hit a lecture page with no breadcrumbs.
+Breadcrumbs are derived from the destination's `parentId` chain by
+`breadcrumbsProvider`, so URLs are simple and stateless. See
+`lib/src/router/navigation_utils.dart` for the helpers that build URLs and
+invoke `GoRouter.push`.
 
 ## Audio ports (`lib/src/audio/`)
 
@@ -210,8 +206,9 @@ One page per route. Each page is a `ConsumerWidget` that:
 `LecturePage` sets `suppressMiniPlayer: true` on `MainScaffold` when the
 current playback is *for this same lecture* (it already has full controls).
 
-`NavigationTagPage`, `LecturePage`, and `SeriesPage` accept
-`breadcrumbTargets: List<UserTarget>` (previously `breadcrumbTagIds: List<String>`).
+`NavigationTagPage`, `LecturePage`, and `SeriesPage` derive breadcrumbs
+from the destination's `parentId` chain via `breadcrumbsProvider` — no
+breadcrumb state is threaded through navigation.
 `MetaTagPage` (`lib/src/pages/meta_tag_page.dart`) is structurally identical to
 `NavigationTagPage` but uses `UserTarget.metaTag(metaTagId)` for its provider
 call and `PageId.metaTag`. Both pages reuse `NavigationTagScreen` from `ui`.

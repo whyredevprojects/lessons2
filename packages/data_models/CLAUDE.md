@@ -28,15 +28,13 @@ Content types:
 - `Lecture` — single audio lecture, with `representations` (playable media)
   and `resources` (PDF / web links).
 - `Series` — an ordered collection of lectures (`lectureRefs` are lecture IDs).
-- `NavigationTag` — a navigable category; may point at one or more parents
-  via `parentRefs` (`ParentRef { parentId, displayOrder }`), so the tag graph
-  is a DAG rather than a tree.
+- `NavigationTag` — a navigable category; has a single optional `parentId`
+  and an `int displayOrder` that positions it among its siblings. The content
+  graph is a tree, not a DAG.
 - `MetaTag` — non-navigational metadata (speaker, topic, …).
 - `MediaRepresentation` — `{ id, url, type }` pairing an audio/video source
   with a media type string (`'audio'`, `'video'`, …).
 - `Resource` — `{ id, title, url }` downloadable/linkable companion material.
-- `ParentRef` — `{ parentId, displayOrder }`, used wherever a child needs to
-  be positioned under a parent tag.
 - `NavigationChild` — sealed union of `SubTagChild | LectureChild |
   SeriesChild | MetaTagChild`; what `ContentDataSource.getChildren(target)` returns.
 - `NavigationCrumb` — `{ title, target: NavigationChild }`, used to render
@@ -50,18 +48,13 @@ User state types (stored in Hive by `app_services`):
   The `key` getter returns a stable `"<prefix>:<id>"` string (`"lecture:lec1"`);
   `UserTarget.parseKey` inverts that. This is the Hive key for favorites and
   recents.
-- `FavoriteItem` — `{ targetKey, title, savedAt, breadcrumbs }`. The convenience
-  `FavoriteItem.of(target: ..., title: ..., savedAt: ..., breadcrumbs: ...)`
-  encodes the target via its `key`; the `target` getter decodes it back. The
-  `breadcrumbs` field captures the navigation trail the user took to reach
-  this item so it can be re-rendered when the favorite is tapped.
+- `FavoriteItem` — `{ targetKey, title, savedAt }`. The convenience
+  `FavoriteItem.of(target: ..., title: ..., savedAt: ...)`
+  encodes the target via its `key`; the `target` getter decodes it back.
+  Breadcrumbs are derived at display time by walking the `parentId` chain —
+  they are not persisted.
 - `RecentItem` — same shape as `FavoriteItem` with `playedAt` instead of
   `savedAt`.
-- `BreadcrumbRef` — flat `{ type, id }` pair (plus a `BreadcrumbRefType` enum
-  covering `navigationTag`, `metaTag`, `series`). Persisted alongside
-  favorites and recents to remember the trail. Deliberately kept separate
-  from the `UserTarget` sealed union so the on-disk shape does not depend on
-  that union. `BreadcrumbRef.fromTarget` / `toTarget` bridge the two.
 - `PlaybackPositionItem` — `{ lectureId, position, duration?, updatedAt }`.
   Per-lecture resume position, keyed by plain `lectureId` (not `UserTarget.key`)
   since only lectures have playback positions.
@@ -80,7 +73,7 @@ most also have a `*.g.dart` (for JSON). When you add a field or a new model,
 re-run `melos run build_runner` from the repo root.
 
 `user_state.dart` intentionally only has a `.freezed.dart` (no `.g.dart`)
-because `FavoriteItem` / `RecentItem` / `PlaybackPositionItem` are persisted
+because `FavoriteItem`, `RecentItem`, and `PlaybackPositionItem` are persisted
 directly as Hive objects — JSON serialisation lives one layer up in
 `app_services`.
 

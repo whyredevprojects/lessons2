@@ -85,8 +85,6 @@ other scalar preferences and watched the same way.
   AdapterSpec<FavoriteItem>(),
   AdapterSpec<RecentItem>(),
   AdapterSpec<PlaybackPositionItem>(),
-  AdapterSpec<BreadcrumbRef>(),
-  AdapterSpec<BreadcrumbRefType>(),
 ], firstTypeId: 0)
 ```
 

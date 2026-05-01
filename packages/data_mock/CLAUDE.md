@@ -11,9 +11,10 @@ tests / development when a real backend isn't available.
   - `getHomeData()` — five top-level tiles: Torah, Philosophy, and Holidays
     (with images) plus Genesis and Shabbat (text-only, no imageUrl), plus a
     hero image URL.
-  - `getChildren(UserTarget target)` — dispatches on target type: nav tags resolve
-    `parentRefs` ordered by `displayOrder`; meta tags scan all lectures/series
-    whose `metaTagIds` contains the id, sorted by title.
+  - `getChildren(UserTarget target)` — dispatches on target type: nav tags return
+    children whose `parentId` matches the tag id, ordered by `displayOrder`;
+    meta tags scan all lectures/series whose `metaTagIds` contains the id,
+    sorted by title.
   - `resolveTags(List<UserTarget> targets)` — returns `NavigationCrumb`s for nav
     tag, meta tag, and series targets; wraps the result as `SubTagChild`,
     `MetaTagChild`, or `SeriesChild` respectively (throws `ArgumentError` on
@@ -73,8 +74,8 @@ The demo app wires this up via a Riverpod override — see
 
 Edit the `_navTags`, `_metaTags`, `_lectures`, and `_series` maps in
 `mock_content_data_source.dart`. To add a lecture under an existing tag,
-add an entry to `_lectures` with a `ParentRef(parentId: '<tagId>',
-displayOrder: N)` in its `navigationTags`.
+add an entry to `_lectures` with `parentId: '<tagId>'` and
+`displayOrder: N`.
 
 ## Do not
 
