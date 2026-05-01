@@ -13,8 +13,6 @@ types:
         index: 5
       targetKey:
         index: 6
-      breadcrumbs:
-        index: 7
   RecentItem:
     typeId: 1
     nextIndex: 8
@@ -25,8 +23,6 @@ types:
         index: 5
       targetKey:
         index: 6
-      breadcrumbs:
-        index: 7
   PlaybackPositionItem:
     typeId: 2
     nextIndex: 4
@@ -39,21 +35,3 @@ types:
         index: 2
       updatedAt:
         index: 3
-  BreadcrumbRef:
-    typeId: 3
-    nextIndex: 2
-    fields:
-      type:
-        index: 0
-      id:
-        index: 1
-  BreadcrumbRefType:
-    typeId: 4
-    nextIndex: 3
-    fields:
-      navigationTag:
-        index: 0
-      metaTag:
-        index: 1
-      series:
-        index: 2

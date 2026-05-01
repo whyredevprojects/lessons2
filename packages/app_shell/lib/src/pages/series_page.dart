@@ -12,13 +12,8 @@ import '../widgets/main_scaffold.dart';
 
 class SeriesPage extends ConsumerWidget {
   final String seriesId;
-  final List<UserTarget> breadcrumbTargets;
 
-  const SeriesPage({
-    super.key,
-    required this.seriesId,
-    this.breadcrumbTargets = const [],
-  });
+  const SeriesPage({super.key, required this.seriesId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,17 +22,18 @@ class SeriesPage extends ConsumerWidget {
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.series(seriesId)),
     );
-    final breadcrumbsAsync = breadcrumbTargets.isNotEmpty
-        ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
-        : null;
+    final breadcrumbsAsync = ref.watch(
+      breadcrumbsProvider(UserTarget.series(seriesId)),
+    );
 
     return PageScaffold(
       pageId: PageId.series,
-      breadcrumbs: breadcrumbsAsync?.value ?? [],
+      breadcrumbs: breadcrumbsAsync.value ?? [],
       breadcrumbsIncludeCurrentPage: false,
       onBreadcrumbTapped: (index) {
-        if (breadcrumbTargets.isEmpty) return;
-        navigateToBreadcrumb(context, breadcrumbTargets, index);
+        final crumbs = breadcrumbsAsync.value;
+        if (crumbs == null || index >= crumbs.length) return;
+        goBreadcrumb(context, crumbs[index].target);
       },
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),
@@ -49,19 +45,10 @@ class SeriesPage extends ConsumerWidget {
             series: series,
             lectures: lectures,
             isFavorited: favAsync.value,
-            onLectureTapped: (lecture) {
-              final segs = [
-                ...breadcrumbTargets.map(breadcrumbSegmentFor),
-                breadcrumbSegmentFor(UserTarget.series(seriesId)),
-              ];
-              context.push('/nav/${segs.join("/")}/lecture/${lecture.id}');
-            },
-            onPlayLectureTapped: (lecture) {
-              openAndPlayLecture(context, ref, lecture, [
-                ...breadcrumbTargets,
-                UserTarget.series(seriesId),
-              ]);
-            },
+            onLectureTapped: (lecture) =>
+                context.push('/lecture/${lecture.id}'),
+            onPlayLectureTapped: (lecture) =>
+                openAndPlayLecture(context, ref, lecture, seriesId: seriesId),
             onToggleFavorite: () {
               if (favAsync.isLoading) return;
               final target = UserTarget.series(seriesId);
@@ -69,11 +56,7 @@ class SeriesPage extends ConsumerWidget {
               if (favAsync.value ?? false) {
                 favNotifier.remove(target);
               } else {
-                favNotifier.add(
-                  target,
-                  series.title,
-                  breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
-                );
+                favNotifier.add(target, series.title);
               }
             },
           ),

@@ -9,36 +9,34 @@ import '../widgets/main_scaffold.dart';
 
 class MetaTagPage extends ConsumerWidget {
   final String metaTagId;
-  final List<UserTarget> breadcrumbTargets;
-  final List<UserTarget> _allTargets;
 
-  MetaTagPage({
-    super.key,
-    required this.metaTagId,
-    this.breadcrumbTargets = const [],
-  }) : _allTargets = [...breadcrumbTargets, UserTarget.metaTag(metaTagId)];
+  const MetaTagPage({super.key, required this.metaTagId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final childrenAsync = ref.watch(
       navigationChildrenProvider(UserTarget.metaTag(metaTagId)),
     );
-    final breadcrumbsAsync = ref.watch(breadcrumbsProvider(_allTargets));
+    final breadcrumbsAsync = ref.watch(
+      breadcrumbsProvider(UserTarget.metaTag(metaTagId)),
+    );
 
     return PageScaffold(
       pageId: PageId.metaTag,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) =>
-          navigateToBreadcrumb(context, _allTargets, index),
+      onBreadcrumbTapped: (index) {
+        final crumbs = breadcrumbsAsync.value;
+        if (crumbs == null || index >= crumbs.length) return;
+        goBreadcrumb(context, crumbs[index].target);
+      },
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
         data: (children) => NavigationTagScreen(
           children: children,
-          onChildTapped: (child) =>
-              navigateToChild(context, _allTargets, child),
+          onChildTapped: (child) => navigateToChild(context, child),
           onPlayTapped: (child) =>
-              openAndPlayLecture(context, ref, child.lecture, _allTargets),
+              openAndPlayLecture(context, ref, child.lecture),
         ),
       ),
     );

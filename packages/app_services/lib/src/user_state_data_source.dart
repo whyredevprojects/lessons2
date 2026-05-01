@@ -4,20 +4,12 @@ abstract interface class UserStateDataSource {
   Future<List<FavoriteItem>> getFavorites();
   Stream<List<FavoriteItem>> watchFavorites();
   Stream<bool> watchFavorite(UserTarget target);
-  Future<void> addFavorite(
-    UserTarget target,
-    String displayTitle, {
-    List<BreadcrumbRef> breadcrumbs = const [],
-  });
+  Future<void> addFavorite(UserTarget target, String displayTitle);
   Future<void> removeFavorite(UserTarget target);
   Future<bool> isFavorited(UserTarget target);
   Future<List<RecentItem>> getRecentItems();
   Stream<List<RecentItem>> watchRecents();
-  Future<void> recordRecent(
-    UserTarget target,
-    String displayTitle, {
-    List<BreadcrumbRef> breadcrumbs = const [],
-  });
+  Future<void> recordRecent(UserTarget target, String displayTitle);
   Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId);
   Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId);
   Future<void> savePlaybackPosition(

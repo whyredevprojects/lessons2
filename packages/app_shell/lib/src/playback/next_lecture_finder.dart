@@ -1,165 +1,121 @@
 import 'package:data_models/data_models.dart';
 
-/// Locates the next playable [Lecture] following a finished one, using the
-/// breadcrumb trail the user took to reach it as the traversal scaffold.
-///
-/// The algorithm walks each breadcrumb parent from inner to outer; for each,
-/// it scans later siblings of the current cursor and descends into the first
-/// one that contains a playable lecture. When no later sibling exists, it
-/// pops up to the next breadcrumb and resumes the walk relative to that
-/// parent's children.
+/// Locates the next playable [Lecture] after a finished one by walking the
+/// single-parent tree. Returns `(lecture, seriesId)` where `seriesId` is
+/// non-null when the next lecture lives inside a series.
 class NextLectureFinder {
   final ContentDataSource _source;
 
   NextLectureFinder(this._source);
 
-  /// Returns the lecture that should play after [finished], or `null` if
-  /// none can be found within the breadcrumb chain.
-  Future<Lecture?> findNext(
+  Future<(Lecture, String?)?> findNext(
+    Lecture finished, {
+    String? seriesId,
+  }) async {
+    if (seriesId != null) {
+      return _findNextInSeries(finished, seriesId);
+    }
+    return _findNextInNavTree(finished.id, finished.parentId);
+  }
+
+  Future<(Lecture, String?)?> _findNextInSeries(
     Lecture finished,
-    List<UserTarget> breadcrumbs,
+    String seriesId,
   ) async {
-    if (breadcrumbs.isEmpty) return null;
+    final series = await _source.getSeries(seriesId);
+    final idx = series.lectureRefs.indexOf(finished.id);
+    if (idx < 0) return null;
 
-    String cursorId = finished.id;
-    _CursorKind cursorKind = _CursorKind.lecture;
-    final visitedTagIds = <String>{};
-
-    for (final parent in breadcrumbs.reversed) {
-      final siblings = await _childrenOf(parent);
-      final idx = _indexOf(siblings, cursorId, cursorKind);
-      if (idx < 0) return null;
-
-      for (final sib in siblings.sublist(idx + 1)) {
-        final found = await _firstPlayableLectureIn(sib, visitedTagIds);
-        if (found != null) return found;
-      }
-
-      cursorId = _idOf(parent);
-      cursorKind = _kindOf(parent);
+    if (idx + 1 < series.lectureRefs.length) {
+      final next = await _source.getLecture(series.lectureRefs[idx + 1]);
+      return (next, seriesId);
     }
 
-    return null;
+    // Last in series — continue from the series' position in its parent tag.
+    return _findNextInNavTree(seriesId, series.parentId, isSeriesCursor: true);
   }
 
-  Future<List<_Sibling>> _childrenOf(UserTarget parent) async {
-    switch (parent) {
-      case SeriesUserTarget(:final id):
-        final lectures = await _source.getSeriesLectures(id);
-        return lectures.map((l) => _Sibling.lecture(l)).toList();
-      case NavigationTagUserTarget():
-      case MetaTagUserTarget():
-        final children = await _source.getChildren(parent);
-        return children.map(_navChildToSibling).toList();
-      case LectureUserTarget():
-        return const [];
+  Future<(Lecture, String?)?> _findNextInNavTree(
+    String cursorId,
+    String? parentId, {
+    bool isSeriesCursor = false,
+  }) async {
+    if (parentId == null) return null;
+
+    final children = await _source.getChildren(
+      UserTarget.navigationTag(parentId),
+    );
+    final idx = _indexOfCursor(children, cursorId, isSeriesCursor);
+    if (idx < 0) return null;
+
+    for (final sibling in children.sublist(idx + 1)) {
+      final found = await _firstPlayableIn(sibling);
+      if (found != null) return found;
     }
+
+    // Nothing after cursor in this tag — walk up one level.
+    final grandParentId = await _getTagParentId(parentId);
+    return _findNextInNavTree(parentId, grandParentId);
   }
 
-  int _indexOf(List<_Sibling> siblings, String id, _CursorKind kind) {
-    for (var i = 0; i < siblings.length; i++) {
-      final s = siblings[i];
-      switch (s) {
-        case _LectureSibling(:final lecture):
-          if (kind == _CursorKind.lecture && lecture.id == id) return i;
-        case _SeriesSibling(:final series):
-          if (kind == _CursorKind.series && series.id == id) return i;
-        case _NavTagSibling(:final tag):
-          if (kind == _CursorKind.navTag && tag.id == id) return i;
-        case _MetaTagSibling(:final tag):
-          if (kind == _CursorKind.metaTag && tag.id == id) return i;
+  int _indexOfCursor(
+    List<NavigationChild> children,
+    String cursorId,
+    bool isSeriesCursor,
+  ) {
+    for (var i = 0; i < children.length; i++) {
+      final child = children[i];
+      if (isSeriesCursor) {
+        if (child case SeriesChild(:final series) when series.id == cursorId) {
+          return i;
+        }
+      } else {
+        // Cursor can be a lecture (first call) or a sub-tag (recursive popup).
+        if (child case LectureChild(:final lecture) when lecture.id == cursorId) {
+          return i;
+        }
+        if (child case SubTagChild(:final tag) when tag.id == cursorId) {
+          return i;
+        }
       }
     }
     return -1;
   }
 
-  Future<Lecture?> _firstPlayableLectureIn(
-    _Sibling sibling,
-    Set<String> visitedTagIds,
-  ) async {
-    switch (sibling) {
-      case _LectureSibling(:final lecture):
-        return lecture;
-      case _SeriesSibling(:final series):
-        final lectures = await _source.getSeriesLectures(series.id);
-        return lectures.isEmpty ? null : lectures.first;
-      case _NavTagSibling(:final tag):
-        if (!visitedTagIds.add('nav:${tag.id}')) return null;
-        final children = await _source.getChildren(
-          UserTarget.navigationTag(tag.id),
-        );
-        for (final c in children) {
-          final found = await _firstPlayableLectureIn(
-            _navChildToSibling(c),
-            visitedTagIds,
-          );
-          if (found != null) return found;
-        }
-        return null;
-      case _MetaTagSibling(:final tag):
-        if (!visitedTagIds.add('meta:${tag.id}')) return null;
-        final children = await _source.getChildren(UserTarget.metaTag(tag.id));
-        for (final c in children) {
-          final found = await _firstPlayableLectureIn(
-            _navChildToSibling(c),
-            visitedTagIds,
-          );
-          if (found != null) return found;
-        }
-        return null;
-    }
-  }
-
-  static _Sibling _navChildToSibling(NavigationChild child) {
+  Future<(Lecture, String?)?> _firstPlayableIn(NavigationChild child) async {
     return switch (child) {
-      LectureChild(:final lecture) => _Sibling.lecture(lecture),
-      SeriesChild(:final series) => _Sibling.series(series),
-      SubTagChild(:final tag) => _Sibling.navTag(tag),
-      MetaTagChild(:final tag) => _Sibling.metaTag(tag),
+      LectureChild(:final lecture) when lecture.representations.isNotEmpty =>
+        (lecture, null),
+      LectureChild() => null,
+      SeriesChild(:final series) => _firstInSeries(series),
+      SubTagChild(:final tag) => _firstInTag(tag.id),
+      MetaTagChild() => null,
     };
   }
 
-  static String _idOf(UserTarget target) => switch (target) {
-    LectureUserTarget(:final id) => id,
-    SeriesUserTarget(:final id) => id,
-    NavigationTagUserTarget(:final id) => id,
-    MetaTagUserTarget(:final id) => id,
-  };
+  Future<(Lecture, String?)?> _firstInSeries(Series series) async {
+    if (series.lectureRefs.isEmpty) return null;
+    final lecture = await _source.getLecture(series.lectureRefs.first);
+    return lecture.representations.isEmpty ? null : (lecture, series.id);
+  }
 
-  static _CursorKind _kindOf(UserTarget target) => switch (target) {
-    LectureUserTarget() => _CursorKind.lecture,
-    SeriesUserTarget() => _CursorKind.series,
-    NavigationTagUserTarget() => _CursorKind.navTag,
-    MetaTagUserTarget() => _CursorKind.metaTag,
-  };
-}
+  Future<(Lecture, String?)?> _firstInTag(String tagId) async {
+    final children = await _source.getChildren(
+      UserTarget.navigationTag(tagId),
+    );
+    for (final child in children) {
+      final found = await _firstPlayableIn(child);
+      if (found != null) return found;
+    }
+    return null;
+  }
 
-enum _CursorKind { lecture, series, navTag, metaTag }
-
-sealed class _Sibling {
-  const _Sibling();
-  factory _Sibling.lecture(Lecture lecture) = _LectureSibling;
-  factory _Sibling.series(Series series) = _SeriesSibling;
-  factory _Sibling.navTag(NavigationTag tag) = _NavTagSibling;
-  factory _Sibling.metaTag(MetaTag tag) = _MetaTagSibling;
-}
-
-final class _LectureSibling extends _Sibling {
-  final Lecture lecture;
-  const _LectureSibling(this.lecture);
-}
-
-final class _SeriesSibling extends _Sibling {
-  final Series series;
-  const _SeriesSibling(this.series);
-}
-
-final class _NavTagSibling extends _Sibling {
-  final NavigationTag tag;
-  const _NavTagSibling(this.tag);
-}
-
-final class _MetaTagSibling extends _Sibling {
-  final MetaTag tag;
-  const _MetaTagSibling(this.tag);
+  Future<String?> _getTagParentId(String tagId) async {
+    final crumbs = await _source.resolveTags([UserTarget.navigationTag(tagId)]);
+    if (crumbs.isEmpty) return null;
+    return switch (crumbs.first.target) {
+      SubTagChild(:final tag) => tag.parentId,
+      _ => null,
+    };
+  }
 }

@@ -33,7 +33,7 @@ final class RecentsNotifierProvider
   RecentsNotifier create() => RecentsNotifier();
 }
 
-String _$recentsNotifierHash() => r'38adef988179b1b64d72df3ea0796f95b4666170';
+String _$recentsNotifierHash() => r'd93e7234b310aa182ffc8ca0f832a7f0793dd322';
 
 abstract class _$RecentsNotifier extends $StreamNotifier<List<RecentItem>> {
   Stream<List<RecentItem>> build();

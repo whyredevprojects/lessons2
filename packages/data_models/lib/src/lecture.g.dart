@@ -22,11 +22,8 @@ _Lecture _$LectureFromJson(Map<String, dynamic> json) => _Lecture(
           ?.map((e) => Resource.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
-  navigationTags:
-      (json['navigationTags'] as List<dynamic>?)
-          ?.map((e) => ParentRef.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
+  parentId: json['parentId'] as String?,
+  displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
   metaTagIds:
       (json['metaTagIds'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -42,6 +39,7 @@ Map<String, dynamic> _$LectureToJson(_Lecture instance) => <String, dynamic>{
   'durationSeconds': instance.durationSeconds,
   'representations': instance.representations,
   'resources': instance.resources,
-  'navigationTags': instance.navigationTags,
+  'parentId': instance.parentId,
+  'displayOrder': instance.displayOrder,
   'metaTagIds': instance.metaTagIds,
 };

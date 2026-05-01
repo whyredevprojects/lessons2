@@ -52,8 +52,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Lecture? _cachedLecture;
   Duration _cachedPosition = Duration.zero;
   Duration _cachedDuration = Duration.zero;
-  List<UserTarget> _currentBreadcrumbTargets = const [];
-  List<UserTarget> get currentBreadcrumbTargets => _currentBreadcrumbTargets;
+  String? _currentSeriesId;
   bool _autoplayInFlight = false;
 
   @override
@@ -190,13 +189,13 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> load(
     Lecture lecture,
     MediaRepresentation media, {
-    List<UserTarget> breadcrumbTargets = const [],
+    String? seriesId,
     bool forcePlay = false,
   }) async {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
     _cachedDuration = Duration(seconds: lecture.durationSeconds.round());
-    _currentBreadcrumbTargets = breadcrumbTargets;
+    _currentSeriesId = seriesId;
     state = state.copyWith(
       currentLecture: lecture,
       currentMedia: media,
@@ -237,11 +236,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
       ref
           .read(recentsProvider.notifier)
-          .record(
-            UserTarget.lecture(lecture.id),
-            lecture.title,
-            breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
-          );
+          .record(UserTarget.lecture(lecture.id), lecture.title);
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
@@ -260,12 +255,14 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final on = await ref.read(userStateDataSourceProvider).getAutoplayNext();
     if (!on) return false;
     final finder = NextLectureFinder(ref.read(contentDataSourceProvider));
-    final next = await finder.findNext(finished, _currentBreadcrumbTargets);
-    if (next == null || next.representations.isEmpty) return false;
+    final next = await finder.findNext(finished, seriesId: _currentSeriesId);
+    if (next == null) return false;
+    final (nextLecture, nextSeriesId) = next;
+    if (nextLecture.representations.isEmpty) return false;
     await load(
-      next,
-      next.representations.first,
-      breadcrumbTargets: _currentBreadcrumbTargets,
+      nextLecture,
+      nextLecture.representations.first,
+      seriesId: nextSeriesId,
       forcePlay: true,
     );
     return true;
@@ -281,7 +278,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _cachedLecture = null;
     _cachedPosition = Duration.zero;
     _cachedDuration = Duration.zero;
-    _currentBreadcrumbTargets = const [];
+    _currentSeriesId = null;
     state = const PlaybackState();
   }
 

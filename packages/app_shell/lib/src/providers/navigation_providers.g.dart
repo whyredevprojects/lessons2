@@ -103,7 +103,7 @@ final class BreadcrumbsProvider
         $FutureProvider<List<NavigationCrumb>> {
   BreadcrumbsProvider._({
     required BreadcrumbsFamily super.from,
-    required List<UserTarget> super.argument,
+    required UserTarget super.argument,
   }) : super(
          retry: null,
          name: r'breadcrumbsProvider',
@@ -130,7 +130,7 @@ final class BreadcrumbsProvider
 
   @override
   FutureOr<List<NavigationCrumb>> create(Ref ref) {
-    final argument = this.argument as List<UserTarget>;
+    final argument = this.argument as UserTarget;
     return breadcrumbs(ref, argument);
   }
 
@@ -145,14 +145,11 @@ final class BreadcrumbsProvider
   }
 }
 
-String _$breadcrumbsHash() => r'd1e7367a178d53ac2236adce7a939a3ae79f09c5';
+String _$breadcrumbsHash() => r'dd7558933ab7d3985e236809bc3666d7db551ae0';
 
 final class BreadcrumbsFamily extends $Family
     with
-        $FunctionalFamilyOverride<
-          FutureOr<List<NavigationCrumb>>,
-          List<UserTarget>
-        > {
+        $FunctionalFamilyOverride<FutureOr<List<NavigationCrumb>>, UserTarget> {
   BreadcrumbsFamily._()
     : super(
         retry: null,
@@ -162,8 +159,8 @@ final class BreadcrumbsFamily extends $Family
         isAutoDispose: true,
       );
 
-  BreadcrumbsProvider call(List<UserTarget> targets) =>
-      BreadcrumbsProvider._(argument: targets, from: this);
+  BreadcrumbsProvider call(UserTarget destination) =>
+      BreadcrumbsProvider._(argument: destination, from: this);
 
   @override
   String toString() => r'breadcrumbsProvider';

@@ -1,6 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'breadcrumb_ref.dart';
 import 'user_target.dart';
 
 part 'user_state.freezed.dart';
@@ -11,7 +10,6 @@ abstract class FavoriteItem with _$FavoriteItem {
     required String targetKey,
     required String title,
     required DateTime savedAt,
-    @Default(<BreadcrumbRef>[]) List<BreadcrumbRef> breadcrumbs,
   }) = _FavoriteItem;
 
   const FavoriteItem._();
@@ -20,12 +18,10 @@ abstract class FavoriteItem with _$FavoriteItem {
     required UserTarget target,
     required String title,
     required DateTime savedAt,
-    List<BreadcrumbRef> breadcrumbs = const [],
   }) => FavoriteItem(
     targetKey: target.key,
     title: title,
     savedAt: savedAt,
-    breadcrumbs: breadcrumbs,
   );
 
   UserTarget get target => UserTarget.parseKey(targetKey);
@@ -37,7 +33,6 @@ abstract class RecentItem with _$RecentItem {
     required String targetKey,
     required String title,
     required DateTime playedAt,
-    @Default(<BreadcrumbRef>[]) List<BreadcrumbRef> breadcrumbs,
   }) = _RecentItem;
 
   const RecentItem._();
@@ -46,12 +41,10 @@ abstract class RecentItem with _$RecentItem {
     required UserTarget target,
     required String title,
     required DateTime playedAt,
-    List<BreadcrumbRef> breadcrumbs = const [],
   }) => RecentItem(
     targetKey: target.key,
     title: title,
     playedAt: playedAt,
-    breadcrumbs: breadcrumbs,
   );
 
   UserTarget get target => UserTarget.parseKey(targetKey);

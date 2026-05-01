@@ -1,7 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'parent_ref.dart';
-
 part 'series.freezed.dart';
 part 'series.g.dart';
 
@@ -13,7 +11,8 @@ abstract class Series with _$Series {
     String? subtitle,
     String? description,
     @Default([]) List<String> lectureRefs,
-    @Default([]) List<ParentRef> navigationTags,
+    String? parentId,
+    @Default(0) int displayOrder,
     @Default([]) List<String> metaTagIds,
   }) = _Series;
 

@@ -12,11 +12,8 @@ _NavigationTag _$NavigationTagFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       subtitle: json['subtitle'] as String?,
       description: json['description'] as String?,
-      parentRefs:
-          (json['parentRefs'] as List<dynamic>?)
-              ?.map((e) => ParentRef.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
+      parentId: json['parentId'] as String?,
+      displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$NavigationTagToJson(_NavigationTag instance) =>
@@ -25,5 +22,6 @@ Map<String, dynamic> _$NavigationTagToJson(_NavigationTag instance) =>
       'title': instance.title,
       'subtitle': instance.subtitle,
       'description': instance.description,
-      'parentRefs': instance.parentRefs,
+      'parentId': instance.parentId,
+      'displayOrder': instance.displayOrder,
     };

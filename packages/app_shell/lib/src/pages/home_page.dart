@@ -43,15 +43,10 @@ class HomePage extends ConsumerWidget {
                 case NavigationTagTarget(:final tagId):
                   context.push('/nav/$tagId');
                 case MetaTagTarget(:final tagId):
-                  context.push('/nav/meta:$tagId');
+                  context.push('/meta/$tagId');
               }
             },
-            onRecentItemTapped:
-                (item) => navigateToTargetWithBreadcrumbs(
-                  context,
-                  item.target,
-                  BreadcrumbRef.toTargets(item.breadcrumbs),
-                ),
+            onRecentItemTapped: (item) => navigateToTarget(context, item.target),
             onViewAllRecents: () => context.push('/recents'),
           );
         },

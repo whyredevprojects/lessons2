@@ -139,10 +139,9 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
                   onPlayPause: () => playbackState.isPlaying
                       ? notifier.pause()
                       : notifier.play(),
-                  onTap: () => navigateToTargetWithBreadcrumbs(
+                  onTap: () => navigateToTarget(
                     context,
                     UserTarget.lecture(playbackState.currentLecture!.id),
-                    notifier.currentBreadcrumbTargets,
                   ),
                   onStop: notifier.stop,
                   onSkipForward: notifier.skipForward,

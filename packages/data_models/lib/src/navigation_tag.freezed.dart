@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NavigationTag {
 
- String get id; String get title; String? get subtitle; String? get description; List<ParentRef> get parentRefs;
+ String get id; String get title; String? get subtitle; String? get description; String? get parentId; int get displayOrder;
 /// Create a copy of NavigationTag
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $NavigationTagCopyWith<NavigationTag> get copyWith => _$NavigationTagCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.parentRefs, parentRefs));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(parentRefs));
+int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,parentId,displayOrder);
 
 @override
 String toString() {
-  return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentRefs: $parentRefs)';
+  return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentId: $parentId, displayOrder: $displayOrder)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $NavigationTagCopyWith<$Res>  {
   factory $NavigationTagCopyWith(NavigationTag value, $Res Function(NavigationTag) _then) = _$NavigationTagCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, List<ParentRef> parentRefs
+ String id, String title, String? subtitle, String? description, String? parentId, int displayOrder
 });
 
 
@@ -65,14 +65,15 @@ class _$NavigationTagCopyWithImpl<$Res>
 
 /// Create a copy of NavigationTag
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? parentRefs = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? parentId = freezed,Object? displayOrder = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,parentRefs: null == parentRefs ? _self.parentRefs : parentRefs // ignore: cast_nullable_to_non_nullable
-as List<ParentRef>,
+as String?,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as String?,displayOrder: null == displayOrder ? _self.displayOrder : displayOrder // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<ParentRef> parentRefs)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  String? parentId,  int displayOrder)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NavigationTag() when $default != null:
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.parentRefs);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.parentId,_that.displayOrder);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.pare
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<ParentRef> parentRefs)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  String? parentId,  int displayOrder)  $default,) {final _that = this;
 switch (_that) {
 case _NavigationTag():
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.parentRefs);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.parentId,_that.displayOrder);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.pare
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  List<ParentRef> parentRefs)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  String? parentId,  int displayOrder)?  $default,) {final _that = this;
 switch (_that) {
 case _NavigationTag() when $default != null:
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.parentRefs);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.parentId,_that.displayOrder);case _:
   return null;
 
 }
@@ -213,20 +214,15 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.pare
 @JsonSerializable()
 
 class _NavigationTag implements NavigationTag {
-  const _NavigationTag({required this.id, required this.title, this.subtitle, this.description, final  List<ParentRef> parentRefs = const []}): _parentRefs = parentRefs;
+  const _NavigationTag({required this.id, required this.title, this.subtitle, this.description, this.parentId, this.displayOrder = 0});
   factory _NavigationTag.fromJson(Map<String, dynamic> json) => _$NavigationTagFromJson(json);
 
 @override final  String id;
 @override final  String title;
 @override final  String? subtitle;
 @override final  String? description;
- final  List<ParentRef> _parentRefs;
-@override@JsonKey() List<ParentRef> get parentRefs {
-  if (_parentRefs is EqualUnmodifiableListView) return _parentRefs;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_parentRefs);
-}
-
+@override final  String? parentId;
+@override@JsonKey() final  int displayOrder;
 
 /// Create a copy of NavigationTag
 /// with the given fields replaced by the non-null parameter values.
@@ -241,16 +237,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other._parentRefs, _parentRefs));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(_parentRefs));
+int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,parentId,displayOrder);
 
 @override
 String toString() {
-  return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentRefs: $parentRefs)';
+  return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentId: $parentId, displayOrder: $displayOrder)';
 }
 
 
@@ -261,7 +257,7 @@ abstract mixin class _$NavigationTagCopyWith<$Res> implements $NavigationTagCopy
   factory _$NavigationTagCopyWith(_NavigationTag value, $Res Function(_NavigationTag) _then) = __$NavigationTagCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, List<ParentRef> parentRefs
+ String id, String title, String? subtitle, String? description, String? parentId, int displayOrder
 });
 
 
@@ -278,14 +274,15 @@ class __$NavigationTagCopyWithImpl<$Res>
 
 /// Create a copy of NavigationTag
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? parentRefs = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? parentId = freezed,Object? displayOrder = null,}) {
   return _then(_NavigationTag(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,parentRefs: null == parentRefs ? _self._parentRefs : parentRefs // ignore: cast_nullable_to_non_nullable
-as List<ParentRef>,
+as String?,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as String?,displayOrder: null == displayOrder ? _self.displayOrder : displayOrder // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

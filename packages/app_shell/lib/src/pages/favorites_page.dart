@@ -1,4 +1,3 @@
-import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
@@ -19,16 +18,10 @@ class FavoritesPage extends ConsumerWidget {
       body: favoritesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (favorites) => FavoritesScreen(
-              favorites: favorites,
-              onItemTapped:
-                  (item) => navigateToTargetWithBreadcrumbs(
-                    context,
-                    item.target,
-                    BreadcrumbRef.toTargets(item.breadcrumbs),
-                  ),
-            ),
+        data: (favorites) => FavoritesScreen(
+          favorites: favorites,
+          onItemTapped: (item) => navigateToTarget(context, item.target),
+        ),
       ),
     );
   }

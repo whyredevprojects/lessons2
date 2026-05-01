@@ -18,13 +18,8 @@ import '../widgets/main_scaffold.dart';
 
 class LecturePage extends ConsumerWidget {
   final String lectureId;
-  final List<UserTarget> breadcrumbTargets;
 
-  const LecturePage({
-    super.key,
-    required this.lectureId,
-    this.breadcrumbTargets = const [],
-  });
+  const LecturePage({super.key, required this.lectureId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,9 +30,9 @@ class LecturePage extends ConsumerWidget {
     final playbackState = ref.watch(playbackProvider);
     final savedPosAsync = ref.watch(playbackPositionProvider(lectureId));
     final autoplayAsync = ref.watch(autoplayNextProvider);
-    final breadcrumbsAsync = breadcrumbTargets.isNotEmpty
-        ? ref.watch(breadcrumbsProvider(breadcrumbTargets))
-        : null;
+    final breadcrumbsAsync = ref.watch(
+      breadcrumbsProvider(UserTarget.lecture(lectureId)),
+    );
 
     final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
     final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
@@ -46,11 +41,12 @@ class LecturePage extends ConsumerWidget {
 
     return PageScaffold(
       pageId: PageId.lecture,
-      breadcrumbs: breadcrumbsAsync?.value ?? [],
+      breadcrumbs: breadcrumbsAsync.value ?? [],
       breadcrumbsIncludeCurrentPage: false,
       onBreadcrumbTapped: (index) {
-        if (breadcrumbTargets.isEmpty) return;
-        navigateToBreadcrumb(context, breadcrumbTargets, index);
+        final crumbs = breadcrumbsAsync.value;
+        if (crumbs == null || index >= crumbs.length) return;
+        goBreadcrumb(context, crumbs[index].target);
       },
       suppressMiniPlayer: isCurrentLecture,
       body: lectureAsync.when(
@@ -157,7 +153,7 @@ class LecturePage extends ConsumerWidget {
               if (isCurrentLecture) {
                 playbackState.isPlaying ? notifier.pause() : notifier.play();
               } else {
-                playLecture(ref, lecture, breadcrumbTargets);
+                playLecture(ref, lecture);
               }
             },
             onToggleFavorite: () {
@@ -167,11 +163,7 @@ class LecturePage extends ConsumerWidget {
               if (favAsync.value ?? false) {
                 favNotifier.remove(target);
               } else {
-                favNotifier.add(
-                  target,
-                  lecture.title,
-                  breadcrumbs: BreadcrumbRef.fromTargets(breadcrumbTargets),
-                );
+                favNotifier.add(target, lecture.title);
               }
             },
             onResourceTapped: (resource) async {

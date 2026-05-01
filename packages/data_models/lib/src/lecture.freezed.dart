@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Lecture {
 
- String get id; String get title; String? get subtitle; String? get description; double get durationSeconds; List<MediaRepresentation> get representations; List<Resource> get resources; List<ParentRef> get navigationTags; List<String> get metaTagIds;
+ String get id; String get title; String? get subtitle; String? get description; double get durationSeconds; List<MediaRepresentation> get representations; List<Resource> get resources; String? get parentId; int get displayOrder; List<String> get metaTagIds;
 /// Create a copy of Lecture
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $LectureCopyWith<Lecture> get copyWith => _$LectureCopyWithImpl<Lecture>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Lecture&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&const DeepCollectionEquality().equals(other.representations, representations)&&const DeepCollectionEquality().equals(other.resources, resources)&&const DeepCollectionEquality().equals(other.navigationTags, navigationTags)&&const DeepCollectionEquality().equals(other.metaTagIds, metaTagIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Lecture&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&const DeepCollectionEquality().equals(other.representations, representations)&&const DeepCollectionEquality().equals(other.resources, resources)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, metaTagIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,durationSeconds,const DeepCollectionEquality().hash(representations),const DeepCollectionEquality().hash(resources),const DeepCollectionEquality().hash(navigationTags),const DeepCollectionEquality().hash(metaTagIds));
+int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,durationSeconds,const DeepCollectionEquality().hash(representations),const DeepCollectionEquality().hash(resources),parentId,displayOrder,const DeepCollectionEquality().hash(metaTagIds));
 
 @override
 String toString() {
-  return 'Lecture(id: $id, title: $title, subtitle: $subtitle, description: $description, durationSeconds: $durationSeconds, representations: $representations, resources: $resources, navigationTags: $navigationTags, metaTagIds: $metaTagIds)';
+  return 'Lecture(id: $id, title: $title, subtitle: $subtitle, description: $description, durationSeconds: $durationSeconds, representations: $representations, resources: $resources, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $LectureCopyWith<$Res>  {
   factory $LectureCopyWith(Lecture value, $Res Function(Lecture) _then) = _$LectureCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, double durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, List<ParentRef> navigationTags, List<String> metaTagIds
+ String id, String title, String? subtitle, String? description, double durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, String? parentId, int displayOrder, List<String> metaTagIds
 });
 
 
@@ -65,7 +65,7 @@ class _$LectureCopyWithImpl<$Res>
 
 /// Create a copy of Lecture
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? durationSeconds = null,Object? representations = null,Object? resources = null,Object? navigationTags = null,Object? metaTagIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? durationSeconds = null,Object? representations = null,Object? resources = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -74,8 +74,9 @@ as String?,description: freezed == description ? _self.description : description
 as String?,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
 as double,representations: null == representations ? _self.representations : representations // ignore: cast_nullable_to_non_nullable
 as List<MediaRepresentation>,resources: null == resources ? _self.resources : resources // ignore: cast_nullable_to_non_nullable
-as List<Resource>,navigationTags: null == navigationTags ? _self.navigationTags : navigationTags // ignore: cast_nullable_to_non_nullable
-as List<ParentRef>,metaTagIds: null == metaTagIds ? _self.metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
+as List<Resource>,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as String?,displayOrder: null == displayOrder ? _self.displayOrder : displayOrder // ignore: cast_nullable_to_non_nullable
+as int,metaTagIds: null == metaTagIds ? _self.metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  String? parentId,  int displayOrder,  List<String> metaTagIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Lecture() when $default != null:
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.navigationTags,_that.metaTagIds);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.parentId,_that.displayOrder,_that.metaTagIds);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.dura
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  String? parentId,  int displayOrder,  List<String> metaTagIds)  $default,) {final _that = this;
 switch (_that) {
 case _Lecture():
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.navigationTags,_that.metaTagIds);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.parentId,_that.displayOrder,_that.metaTagIds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.dura
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  List<ParentRef> navigationTags,  List<String> metaTagIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  double durationSeconds,  List<MediaRepresentation> representations,  List<Resource> resources,  String? parentId,  int displayOrder,  List<String> metaTagIds)?  $default,) {final _that = this;
 switch (_that) {
 case _Lecture() when $default != null:
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.navigationTags,_that.metaTagIds);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.durationSeconds,_that.representations,_that.resources,_that.parentId,_that.displayOrder,_that.metaTagIds);case _:
   return null;
 
 }
@@ -217,7 +218,7 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.dura
 @JsonSerializable()
 
 class _Lecture implements Lecture {
-  const _Lecture({required this.id, required this.title, this.subtitle, this.description, required this.durationSeconds, final  List<MediaRepresentation> representations = const [], final  List<Resource> resources = const [], final  List<ParentRef> navigationTags = const [], final  List<String> metaTagIds = const []}): _representations = representations,_resources = resources,_navigationTags = navigationTags,_metaTagIds = metaTagIds;
+  const _Lecture({required this.id, required this.title, this.subtitle, this.description, required this.durationSeconds, final  List<MediaRepresentation> representations = const [], final  List<Resource> resources = const [], this.parentId, this.displayOrder = 0, final  List<String> metaTagIds = const []}): _representations = representations,_resources = resources,_metaTagIds = metaTagIds;
   factory _Lecture.fromJson(Map<String, dynamic> json) => _$LectureFromJson(json);
 
 @override final  String id;
@@ -239,13 +240,8 @@ class _Lecture implements Lecture {
   return EqualUnmodifiableListView(_resources);
 }
 
- final  List<ParentRef> _navigationTags;
-@override@JsonKey() List<ParentRef> get navigationTags {
-  if (_navigationTags is EqualUnmodifiableListView) return _navigationTags;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_navigationTags);
-}
-
+@override final  String? parentId;
+@override@JsonKey() final  int displayOrder;
  final  List<String> _metaTagIds;
 @override@JsonKey() List<String> get metaTagIds {
   if (_metaTagIds is EqualUnmodifiableListView) return _metaTagIds;
@@ -267,16 +263,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Lecture&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&const DeepCollectionEquality().equals(other._representations, _representations)&&const DeepCollectionEquality().equals(other._resources, _resources)&&const DeepCollectionEquality().equals(other._navigationTags, _navigationTags)&&const DeepCollectionEquality().equals(other._metaTagIds, _metaTagIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Lecture&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds)&&const DeepCollectionEquality().equals(other._representations, _representations)&&const DeepCollectionEquality().equals(other._resources, _resources)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other._metaTagIds, _metaTagIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,durationSeconds,const DeepCollectionEquality().hash(_representations),const DeepCollectionEquality().hash(_resources),const DeepCollectionEquality().hash(_navigationTags),const DeepCollectionEquality().hash(_metaTagIds));
+int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,durationSeconds,const DeepCollectionEquality().hash(_representations),const DeepCollectionEquality().hash(_resources),parentId,displayOrder,const DeepCollectionEquality().hash(_metaTagIds));
 
 @override
 String toString() {
-  return 'Lecture(id: $id, title: $title, subtitle: $subtitle, description: $description, durationSeconds: $durationSeconds, representations: $representations, resources: $resources, navigationTags: $navigationTags, metaTagIds: $metaTagIds)';
+  return 'Lecture(id: $id, title: $title, subtitle: $subtitle, description: $description, durationSeconds: $durationSeconds, representations: $representations, resources: $resources, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds)';
 }
 
 
@@ -287,7 +283,7 @@ abstract mixin class _$LectureCopyWith<$Res> implements $LectureCopyWith<$Res> {
   factory _$LectureCopyWith(_Lecture value, $Res Function(_Lecture) _then) = __$LectureCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, double durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, List<ParentRef> navigationTags, List<String> metaTagIds
+ String id, String title, String? subtitle, String? description, double durationSeconds, List<MediaRepresentation> representations, List<Resource> resources, String? parentId, int displayOrder, List<String> metaTagIds
 });
 
 
@@ -304,7 +300,7 @@ class __$LectureCopyWithImpl<$Res>
 
 /// Create a copy of Lecture
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? durationSeconds = null,Object? representations = null,Object? resources = null,Object? navigationTags = null,Object? metaTagIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? durationSeconds = null,Object? representations = null,Object? resources = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,}) {
   return _then(_Lecture(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -313,8 +309,9 @@ as String?,description: freezed == description ? _self.description : description
 as String?,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
 as double,representations: null == representations ? _self._representations : representations // ignore: cast_nullable_to_non_nullable
 as List<MediaRepresentation>,resources: null == resources ? _self._resources : resources // ignore: cast_nullable_to_non_nullable
-as List<Resource>,navigationTags: null == navigationTags ? _self._navigationTags : navigationTags // ignore: cast_nullable_to_non_nullable
-as List<ParentRef>,metaTagIds: null == metaTagIds ? _self._metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
+as List<Resource>,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as String?,displayOrder: null == displayOrder ? _self.displayOrder : displayOrder // ignore: cast_nullable_to_non_nullable
+as int,metaTagIds: null == metaTagIds ? _self._metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }

@@ -12,11 +12,6 @@ class RecentsNotifier extends _$RecentsNotifier {
     return ref.watch(userStateDataSourceProvider).watchRecents();
   }
 
-  Future<void> record(
-    UserTarget target,
-    String title, {
-    List<BreadcrumbRef> breadcrumbs = const [],
-  }) => ref
-      .read(userStateDataSourceProvider)
-      .recordRecent(target, title, breadcrumbs: breadcrumbs);
+  Future<void> record(UserTarget target, String title) =>
+      ref.read(userStateDataSourceProvider).recordRecent(target, title);
 }

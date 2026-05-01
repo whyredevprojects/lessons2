@@ -96,7 +96,8 @@ class DataTxtParser {
           id: currentSeries!.id,
           title: currentSeries!.title,
           lectureRefs: [...currentSeries!.lectureRefs, id],
-          navigationTags: currentSeries!.navigationTags,
+          parentId: currentSeries!.parentId,
+          displayOrder: currentSeries!.displayOrder,
         );
       } else {
         // Loose lecture — tag it to the current sub/top tag
@@ -110,7 +111,8 @@ class DataTxtParser {
           representations: [
             MediaRepresentation(id: '${id}_audio', url: url, type: 'audio'),
           ],
-          navigationTags: [ParentRef(parentId: parentId, displayOrder: order)],
+          parentId: parentId,
+          displayOrder: order,
         );
         lectures[id] = lecture;
       }
@@ -162,7 +164,8 @@ class DataTxtParser {
         final tag = NavigationTag(
           id: id,
           title: title,
-          parentRefs: [ParentRef(parentId: topTag.id, displayOrder: order)],
+          parentId: topTag.id,
+          displayOrder: order,
         );
         navTags[id] = tag;
         subTag = tag;
@@ -196,9 +199,8 @@ class DataTxtParser {
           id: seriesId,
           title: title,
           lectureRefs: const [],
-          navigationTags: [
-            ParentRef(parentId: parentTag.id, displayOrder: order),
-          ],
+          parentId: parentTag.id,
+          displayOrder: order,
         );
         continue;
       }

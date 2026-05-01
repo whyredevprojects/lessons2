@@ -3,65 +3,45 @@ import 'package:data_models/data_models.dart';
 import 'data_txt_parser.dart';
 
 class ShaarHayichudContentDataSource implements ContentDataSource {
-  ShaarHayichudContentDataSource(this._parsed);
+  ShaarHayichudContentDataSource(this._parsed)
+      : _childIndex = _buildChildIndex(_parsed);
 
   final ParsedContent _parsed;
+  final Map<String, List<NavigationChild>> _childIndex;
 
-  List<NavigationChild> _childrenOf(String tagId) {
-    final children = <NavigationChild>[];
+  static Map<String, List<NavigationChild>> _buildChildIndex(
+    ParsedContent parsed,
+  ) {
+    final index = <String, List<NavigationChild>>{};
 
-    for (final tag in _parsed.navTags.values) {
-      for (final ref in tag.parentRefs) {
-        if (ref.parentId == tagId) {
-          children.add(NavigationChild.subTag(tag));
-        }
+    for (final tag in parsed.navTags.values) {
+      if (tag.parentId != null) {
+        (index[tag.parentId!] ??= []).add(NavigationChild.subTag(tag));
+      }
+    }
+    for (final lec in parsed.lectures.values) {
+      if (lec.parentId != null) {
+        (index[lec.parentId!] ??= []).add(NavigationChild.lecture(lec));
+      }
+    }
+    for (final s in parsed.series.values) {
+      if (s.parentId != null) {
+        (index[s.parentId!] ??= []).add(NavigationChild.series(s));
       }
     }
 
-    for (final lec in _parsed.lectures.values) {
-      for (final ref in lec.navigationTags) {
-        if (ref.parentId == tagId) {
-          children.add(NavigationChild.lecture(lec));
-        }
-      }
+    for (final children in index.values) {
+      children.sort((a, b) => _orderOf(a).compareTo(_orderOf(b)));
     }
-
-    for (final s in _parsed.series.values) {
-      for (final ref in s.navigationTags) {
-        if (ref.parentId == tagId) {
-          children.add(NavigationChild.series(s));
-        }
-      }
-    }
-
-    children.sort((a, b) {
-      final aOrder = _displayOrder(a, tagId);
-      final bOrder = _displayOrder(b, tagId);
-      return aOrder.compareTo(bOrder);
-    });
-
-    return children;
+    return index;
   }
 
-  int _displayOrder(NavigationChild child, String parentTagId) {
-    return switch (child) {
-      SubTagChild(:final tag) =>
-        tag.parentRefs
-            .firstWhere((r) => r.parentId == parentTagId)
-            .displayOrder,
-      LectureChild(:final lecture) =>
-        lecture.navigationTags
-            .firstWhere((r) => r.parentId == parentTagId)
-            .displayOrder,
-      SeriesChild(:final series) =>
-        series.navigationTags
-            .firstWhere((r) => r.parentId == parentTagId)
-            .displayOrder,
-      MetaTagChild() => throw UnsupportedError(
-        'MetaTag children are sorted by title, not parent order',
-      ),
-    };
-  }
+  static int _orderOf(NavigationChild child) => switch (child) {
+    SubTagChild(:final tag) => tag.displayOrder,
+    LectureChild(:final lecture) => lecture.displayOrder,
+    SeriesChild(:final series) => series.displayOrder,
+    MetaTagChild() => 0,
+  };
 
   @override
   Future<HomeData> getHomeData() async {
@@ -72,7 +52,7 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
   Future<List<NavigationChild>> getChildren(UserTarget target) async {
     switch (target) {
       case NavigationTagUserTarget(:final id):
-        return _childrenOf(id);
+        return _childIndex[id] ?? [];
       case MetaTagUserTarget():
         throw ArgumentError('Meta tags are not used in this data source');
       default:

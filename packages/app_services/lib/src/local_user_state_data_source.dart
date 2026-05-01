@@ -6,8 +6,8 @@ import '../hive/hive_registrar.g.dart';
 import 'user_state_data_source.dart';
 
 class LocalUserStateDataSource implements UserStateDataSource {
-  static const _favoritesBoxName = 'favorites';
-  static const _recentsBoxName = 'recents';
+  static const _favoritesBoxName = 'favorites_v2';
+  static const _recentsBoxName = 'recents_v2';
   static const _positionsBoxName = 'playback_positions';
   static const _preferencesBoxName = 'preferences';
   static const _autoplayNextKey = 'autoplayNext';
@@ -100,18 +100,13 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
-  Future<void> addFavorite(
-    UserTarget target,
-    String displayTitle, {
-    List<BreadcrumbRef> breadcrumbs = const [],
-  }) async {
+  Future<void> addFavorite(UserTarget target, String displayTitle) async {
     await _favoritesBox.put(
       target.key,
       FavoriteItem.of(
         target: target,
         title: displayTitle,
         savedAt: DateTime.now(),
-        breadcrumbs: breadcrumbs,
       ),
     );
   }
@@ -145,11 +140,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
-  Future<void> recordRecent(
-    UserTarget target,
-    String displayTitle, {
-    List<BreadcrumbRef> breadcrumbs = const [],
-  }) async {
+  Future<void> recordRecent(UserTarget target, String displayTitle) async {
     await _recentsBox.delete(target.key);
     await _recentsBox.put(
       target.key,
@@ -157,7 +148,6 @@ class LocalUserStateDataSource implements UserStateDataSource {
         target: target,
         title: displayTitle,
         playedAt: DateTime.now(),
-        breadcrumbs: breadcrumbs,
       ),
     );
     if (_recentsBox.length > _recentsCapacity) {

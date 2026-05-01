@@ -22,25 +22,29 @@ class MockContentDataSource implements ContentDataSource {
       id: 'genesis',
       title: 'Genesis',
       description: 'The book of beginnings',
-      parentRefs: [ParentRef(parentId: 'torah', displayOrder: 0)],
+      parentId: 'torah',
+      displayOrder: 0,
     ),
     'exodus': const NavigationTag(
       id: 'exodus',
       title: 'Exodus',
       description: 'From slavery to freedom',
-      parentRefs: [ParentRef(parentId: 'torah', displayOrder: 1)],
+      parentId: 'torah',
+      displayOrder: 1,
     ),
     'shabbat': const NavigationTag(
       id: 'shabbat',
       title: 'Shabbat',
       description: 'The weekly day of rest',
-      parentRefs: [ParentRef(parentId: 'holidays', displayOrder: 0)],
+      parentId: 'holidays',
+      displayOrder: 0,
     ),
     'passover': const NavigationTag(
       id: 'passover',
       title: 'Passover',
       description: 'Festival of freedom',
-      parentRefs: [ParentRef(parentId: 'holidays', displayOrder: 1)],
+      parentId: 'holidays',
+      displayOrder: 1,
     ),
   };
 
@@ -93,7 +97,8 @@ class MockContentDataSource implements ContentDataSource {
               'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'genesis', displayOrder: 0)],
+      parentId: 'genesis',
+      displayOrder: 0,
       metaTagIds: ['speaker_cohen'],
     ),
     'lec2': const Lecture(
@@ -111,7 +116,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'genesis', displayOrder: 1)],
+      parentId: 'genesis',
+      displayOrder: 1,
       metaTagIds: ['speaker_cohen'],
     ),
     'lec3': const Lecture(
@@ -129,7 +135,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'genesis', displayOrder: 2)],
+      parentId: 'genesis',
+      displayOrder: 2,
       metaTagIds: ['speaker_levi'],
     ),
     'lec4': const Lecture(
@@ -147,7 +154,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'exodus', displayOrder: 0)],
+      parentId: 'exodus',
+      displayOrder: 0,
       metaTagIds: ['speaker_cohen'],
     ),
     'lec5': const Lecture(
@@ -165,7 +173,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'exodus', displayOrder: 1)],
+      parentId: 'exodus',
+      displayOrder: 1,
       metaTagIds: ['speaker_cohen'],
     ),
     'lec6': const Lecture(
@@ -183,7 +192,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'exodus', displayOrder: 2)],
+      parentId: 'exodus',
+      displayOrder: 2,
       metaTagIds: ['speaker_levi', 'topic_ethics'],
     ),
     'lec7': const Lecture(
@@ -201,10 +211,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [
-        ParentRef(parentId: 'shabbat', displayOrder: 0),
-        ParentRef(parentId: 'philosophy', displayOrder: 1),
-      ],
+      parentId: 'shabbat',
+      displayOrder: 0,
       metaTagIds: ['speaker_levi', 'topic_prayer'],
     ),
     'lec8': const Lecture(
@@ -222,7 +230,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'shabbat', displayOrder: 1)],
+      parentId: 'shabbat',
+      displayOrder: 1,
       metaTagIds: ['speaker_cohen', 'topic_prayer'],
     ),
     'lec9': const Lecture(
@@ -240,7 +249,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'passover', displayOrder: 0)],
+      parentId: 'passover',
+      displayOrder: 0,
       metaTagIds: ['speaker_levi'],
     ),
     'lec10': const Lecture(
@@ -258,7 +268,8 @@ class MockContentDataSource implements ContentDataSource {
           type: 'audio',
         ),
       ],
-      navigationTags: [ParentRef(parentId: 'philosophy', displayOrder: 0)],
+      parentId: 'philosophy',
+      displayOrder: 0,
       metaTagIds: ['speaker_cohen', 'topic_ethics'],
     ),
   };
@@ -272,72 +283,51 @@ class MockContentDataSource implements ContentDataSource {
       description:
           'An in-depth series examining all ten commandments and their relevance today.',
       lectureRefs: ['lec4', 'lec5', 'lec6'],
-      navigationTags: [ParentRef(parentId: 'exodus', displayOrder: 3)],
+      parentId: 'exodus',
+      displayOrder: 3,
       metaTagIds: ['speaker_cohen', 'topic_ethics'],
     ),
   };
 
-  // --- Child lookup: tagId -> children ---
+  // --- Pre-built child index: tagId -> sorted children ---
 
-  List<NavigationChild> _childrenOf(String tagId) {
-    final children = <NavigationChild>[];
+  static final _childIndex = _buildChildIndex();
 
-    // Sub-tags
+  static Map<String, List<NavigationChild>> _buildChildIndex() {
+    final index = <String, List<NavigationChild>>{};
+
+    void add(String parentId, NavigationChild child, int order) {
+      (index[parentId] ??= []).add(child);
+    }
+
     for (final tag in _navTags.values) {
-      for (final ref in tag.parentRefs) {
-        if (ref.parentId == tagId) {
-          children.add(NavigationChild.subTag(tag));
-        }
+      if (tag.parentId != null) {
+        add(tag.parentId!, NavigationChild.subTag(tag), tag.displayOrder);
       }
     }
-
-    // Lectures
     for (final lec in _lectures.values) {
-      for (final ref in lec.navigationTags) {
-        if (ref.parentId == tagId) {
-          children.add(NavigationChild.lecture(lec));
-        }
+      if (lec.parentId != null) {
+        add(lec.parentId!, NavigationChild.lecture(lec), lec.displayOrder);
       }
     }
-
-    // Series
     for (final s in _series.values) {
-      for (final ref in s.navigationTags) {
-        if (ref.parentId == tagId) {
-          children.add(NavigationChild.series(s));
-        }
+      if (s.parentId != null) {
+        add(s.parentId!, NavigationChild.series(s), s.displayOrder);
       }
     }
 
-    // Sort by displayOrder
-    children.sort((a, b) {
-      final aOrder = _displayOrder(a, tagId);
-      final bOrder = _displayOrder(b, tagId);
-      return aOrder.compareTo(bOrder);
-    });
-
-    return children;
+    for (final children in index.values) {
+      children.sort((a, b) => _orderOf(a).compareTo(_orderOf(b)));
+    }
+    return index;
   }
 
-  int _displayOrder(NavigationChild child, String parentTagId) {
-    return switch (child) {
-      SubTagChild(:final tag) =>
-        tag.parentRefs
-            .firstWhere((r) => r.parentId == parentTagId)
-            .displayOrder,
-      LectureChild(:final lecture) =>
-        lecture.navigationTags
-            .firstWhere((r) => r.parentId == parentTagId)
-            .displayOrder,
-      SeriesChild(:final series) =>
-        series.navigationTags
-            .firstWhere((r) => r.parentId == parentTagId)
-            .displayOrder,
-      MetaTagChild() => throw UnsupportedError(
-        'MetaTag children are sorted by title, not parent order',
-      ),
-    };
-  }
+  static int _orderOf(NavigationChild child) => switch (child) {
+    SubTagChild(:final tag) => tag.displayOrder,
+    LectureChild(:final lecture) => lecture.displayOrder,
+    SeriesChild(:final series) => series.displayOrder,
+    MetaTagChild() => 0,
+  };
 
   List<NavigationChild> _metaTagChildrenOf(String metaTagId) {
     final results = <NavigationChild>[];
@@ -409,7 +399,7 @@ class MockContentDataSource implements ContentDataSource {
   Future<List<NavigationChild>> getChildren(UserTarget target) async {
     switch (target) {
       case NavigationTagUserTarget(:final id):
-        return _childrenOf(id);
+        return _childIndex[id] ?? [];
       case MetaTagUserTarget(:final id):
         return _metaTagChildrenOf(id);
       default:
