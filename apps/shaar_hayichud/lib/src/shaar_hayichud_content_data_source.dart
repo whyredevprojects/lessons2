@@ -105,4 +105,16 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
     final s = await getSeries(seriesId);
     return s.lectureRefs.map((id) => _parsed.lectures[id]!).toList();
   }
+
+  @override
+  Future<NavigationTag> getNavigationTag(String id) async {
+    final tag = _parsed.navTags[id];
+    if (tag == null) throw ArgumentError('Unknown nav tag: $id');
+    return tag;
+  }
+
+  @override
+  Future<MetaTag> getMetaTag(String id) async {
+    throw ArgumentError('Meta tags are not used in this data source');
+  }
 }

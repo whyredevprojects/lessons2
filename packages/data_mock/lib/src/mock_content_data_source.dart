@@ -461,4 +461,18 @@ class MockContentDataSource implements ContentDataSource {
     final series = await getSeries(seriesId);
     return series.lectureRefs.map((id) => _lectures[id]!).toList();
   }
+
+  @override
+  Future<NavigationTag> getNavigationTag(String id) async {
+    final tag = _navTags[id];
+    if (tag == null) throw ArgumentError('Unknown nav tag: $id');
+    return tag;
+  }
+
+  @override
+  Future<MetaTag> getMetaTag(String id) async {
+    final tag = _metaTags[id];
+    if (tag == null) throw ArgumentError('Unknown meta tag: $id');
+    return tag;
+  }
 }

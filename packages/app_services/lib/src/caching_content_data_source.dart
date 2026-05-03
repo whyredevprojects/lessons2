@@ -170,4 +170,20 @@ class CachingContentDataSource implements ContentDataSource {
         .map((e) => Lecture.fromJson(e as Map<String, dynamic>))
         .toList(),
   );
+
+  @override
+  Future<NavigationTag> getNavigationTag(String id) => _cached(
+    'getNavigationTag:$id',
+    () => _delegate.getNavigationTag(id),
+    (v) => jsonEncode(v.toJson()),
+    (s) => NavigationTag.fromJson(jsonDecode(s) as Map<String, dynamic>),
+  );
+
+  @override
+  Future<MetaTag> getMetaTag(String id) => _cached(
+    'getMetaTag:$id',
+    () => _delegate.getMetaTag(id),
+    (v) => jsonEncode(v.toJson()),
+    (s) => MetaTag.fromJson(jsonDecode(s) as Map<String, dynamic>),
+  );
 }

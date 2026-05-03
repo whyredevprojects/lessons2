@@ -212,4 +212,11 @@ class _CountingDataSource implements ContentDataSource {
 
   @override
   Future<List<Lecture>> getSeriesLectures(String seriesId) async => [];
+
+  @override
+  Future<NavigationTag> getNavigationTag(String id) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<MetaTag> getMetaTag(String id) async => throw UnimplementedError();
 }

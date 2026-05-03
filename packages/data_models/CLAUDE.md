@@ -62,9 +62,10 @@ User state types (stored in Hive by `app_services`):
 Interface:
 
 - `ContentDataSource` — abstract interface with `getHomeData`, `getChildren(UserTarget)`,
-  `resolveTags(List<UserTarget>)`, `getLecture`, `getSeries`, `getSeriesLectures`. Implemented
-  by `MockContentDataSource` (in `data_mock`) and decorated by
-  `CachingContentDataSource` (in `app_services`).
+  `resolveTags(List<UserTarget>)`, `getLecture`, `getSeries`, `getSeriesLectures`,
+  `getNavigationTag`, `getMetaTag`. Implemented by `MockContentDataSource`
+  (in `data_mock`) and decorated by `CachingContentDataSource` (in
+  `app_services`).
 
 ## Code generation
 

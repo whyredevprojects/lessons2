@@ -15,7 +15,11 @@ class NextLectureFinder {
     if (seriesId != null) {
       return _findNextInSeries(finished, seriesId);
     }
-    return _findNextInNavTree(finished.id, finished.parentId);
+    return _findNextInNavTree(
+      finished.id,
+      finished.parentId,
+      visited: <String>{},
+    );
   }
 
   Future<(Lecture, String?)?> _findNextInSeries(
@@ -32,15 +36,22 @@ class NextLectureFinder {
     }
 
     // Last in series — continue from the series' position in its parent tag.
-    return _findNextInNavTree(seriesId, series.parentId, isSeriesCursor: true);
+    return _findNextInNavTree(
+      seriesId,
+      series.parentId,
+      isSeriesCursor: true,
+      visited: <String>{},
+    );
   }
 
   Future<(Lecture, String?)?> _findNextInNavTree(
     String cursorId,
     String? parentId, {
     bool isSeriesCursor = false,
+    required Set<String> visited,
   }) async {
     if (parentId == null) return null;
+    if (!visited.add(parentId)) return null;
 
     final children = await _source.getChildren(
       UserTarget.navigationTag(parentId),
@@ -55,7 +66,7 @@ class NextLectureFinder {
 
     // Nothing after cursor in this tag — walk up one level.
     final grandParentId = await _getTagParentId(parentId);
-    return _findNextInNavTree(parentId, grandParentId);
+    return _findNextInNavTree(parentId, grandParentId, visited: visited);
   }
 
   int _indexOfCursor(
@@ -111,11 +122,7 @@ class NextLectureFinder {
   }
 
   Future<String?> _getTagParentId(String tagId) async {
-    final crumbs = await _source.resolveTags([UserTarget.navigationTag(tagId)]);
-    if (crumbs.isEmpty) return null;
-    return switch (crumbs.first.target) {
-      SubTagChild(:final tag) => tag.parentId,
-      _ => null,
-    };
+    final tag = await _source.getNavigationTag(tagId);
+    return tag.parentId;
   }
 }

@@ -154,6 +154,17 @@ void main() {
 
       expect(next?.$1.id, 'lecAfter');
     });
+
+    test('parent-chain cycle terminates with null', () async {
+      final source = _Fixture.cyclicParentChain();
+      final finder = NextLectureFinder(source);
+
+      final result = await finder
+          .findNext(source.lecture('lecCyc'))
+          .timeout(const Duration(seconds: 2));
+
+      expect(result, isNull);
+    });
   });
 }
 
@@ -182,6 +193,11 @@ class _Fixture implements ContentDataSource {
           result[tag.id] = tag;
         }
       }
+    }
+    // Synthesize root-level tags (keys that own children but were never
+    // listed as someone's sub-tag) with no parent.
+    for (final id in navChildren.keys) {
+      result.putIfAbsent(id, () => NavigationTag(id: id, title: id));
     }
     return result;
   }
@@ -415,6 +431,37 @@ class _Fixture implements ContentDataSource {
     );
   }
 
+  factory _Fixture.cyclicParentChain() {
+    const rep = MediaRepresentation(
+      id: 'r',
+      url: 'https://example.com/audio.mp3',
+      type: 'audio',
+    );
+    final lectures = <String, Lecture>{
+      'lecCyc': Lecture(
+        id: 'lecCyc',
+        title: 'lecCyc',
+        durationSeconds: 1000,
+        parentId: 'tagA',
+        representations: const [rep],
+      ),
+    };
+    // Self-loop: tagA's parent is tagA itself — minimal cycle that exercises
+    // the visited-set guard in _findNextInNavTree.
+    const tagA = NavigationTag(id: 'tagA', title: 'A', parentId: 'tagA');
+
+    return _Fixture._(
+      lectures: lectures,
+      series: const {},
+      navChildren: {
+        'tagA': [
+          const NavigationChild.subTag(tagA),
+          NavigationChild.lecture(lectures['lecCyc']!),
+        ],
+      },
+    );
+  }
+
   @override
   Future<List<NavigationChild>> getChildren(UserTarget target) async {
     return switch (target) {
@@ -450,4 +497,13 @@ class _Fixture implements ContentDataSource {
       return const <NavigationCrumb>[];
     }).toList();
   }
+
+  @override
+  Future<NavigationTag> getNavigationTag(String id) async =>
+      _navigationTags[id] ??
+      (throw ArgumentError('Unknown nav tag in fixture: $id'));
+
+  @override
+  Future<MetaTag> getMetaTag(String id) async =>
+      throw UnimplementedError('Fixture does not provide meta tags');
 }

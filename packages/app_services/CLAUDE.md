@@ -57,8 +57,11 @@ other scalar preferences and watched the same way.
 ### `LocalUserStateDataSource`
 - Private constructor; always instantiate via `LocalUserStateDataSource.init()`
   (async). That method calls `Hive.initFlutter()`, registers the generated
-  adapters, and opens the `'favorites'`, `'recents'`, `'playback_positions'`,
-  and `'preferences'` boxes. The `'preferences'` box is a `Box<bool>` and
+  adapters, and opens the `'favorites_v2'`, `'recents_v2'`,
+  `'playback_positions'`, and `'preferences'` boxes. The `_v2` suffix on
+  favorites/recents marks the post-breadcrumb-removal schema; the original
+  `'favorites'` / `'recents'` boxes are abandoned (see the `TODO(migration)`
+  note in the source). The `'preferences'` box is a `Box<bool>` and
   currently stores the `autoplayNext` flag (no Hive type adapter required).
 - A `@visibleForTesting` factory `LocalUserStateDataSource.fromBoxes(...)`
   lets tests inject pre-opened boxes without going through
