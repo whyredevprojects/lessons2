@@ -8,10 +8,13 @@ import 'package:ui/ui.dart';
 import '../providers/playback_providers.dart';
 import '../router/navigation_utils.dart';
 
-/// RouteObserver attached to each StatefulShellBranch's nested Navigator so
-/// PageScaffold instances can refresh the shared PageScaffoldHost when a
-/// pushed child route pops back to them.
-final pageRouteObserver = RouteObserver<ModalRoute<void>>();
+final _branchObservers = <int, RouteObserver<ModalRoute<void>>>{};
+
+/// Returns a branch-specific RouteObserver for the given nav branch index.
+/// Each StatefulShellBranch Navigator must have its own observer instance;
+/// sharing one across multiple Navigators triggers an assertion failure.
+RouteObserver<ModalRoute<void>> getBranchObserver(int navIndex) =>
+    _branchObservers.putIfAbsent(navIndex, RouteObserver<ModalRoute<void>>.new);
 
 /// Immutable carrier of per-page shell metadata.
 class PageScaffoldData {
@@ -187,9 +190,9 @@ class _PageScaffoldState extends State<PageScaffold> with RouteAware {
     final route = ModalRoute.of(context);
     if (route is ModalRoute<void> && route != _subscribedRoute) {
       if (_subscribedRoute != null) {
-        pageRouteObserver.unsubscribe(this);
+        getBranchObserver(widget.pageId.navIndex).unsubscribe(this);
       }
-      pageRouteObserver.subscribe(this, route);
+      getBranchObserver(widget.pageId.navIndex).subscribe(this, route);
       _subscribedRoute = route;
     }
     _updateHost();
@@ -209,7 +212,7 @@ class _PageScaffoldState extends State<PageScaffold> with RouteAware {
   @override
   void dispose() {
     if (_subscribedRoute != null) {
-      pageRouteObserver.unsubscribe(this);
+      getBranchObserver(widget.pageId.navIndex).unsubscribe(this);
     }
     super.dispose();
   }

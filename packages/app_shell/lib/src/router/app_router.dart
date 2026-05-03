@@ -24,7 +24,7 @@ GoRouter appRouter(Ref ref) {
                 AppShellWrapper(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
-            observers: [pageRouteObserver],
+            observers: [getBranchObserver(NavDestination.home.navIndex)],
             routes: [
               GoRoute(
                 path: '/',
@@ -67,7 +67,7 @@ GoRouter appRouter(Ref ref) {
             ],
           ),
           StatefulShellBranch(
-            observers: [pageRouteObserver],
+            observers: [getBranchObserver(NavDestination.favorites.navIndex)],
             routes: [
               GoRoute(
                 path: '/favorites',
