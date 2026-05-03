@@ -220,8 +220,8 @@ return metaTag(_that.tag);case _:
 /// @nodoc
 @JsonSerializable()
 
-class SubTagChild implements NavigationChild {
-  const SubTagChild(this.tag, {final  String? $type}): $type = $type ?? 'subTag';
+class SubTagChild extends NavigationChild {
+  const SubTagChild(this.tag, {final  String? $type}): $type = $type ?? 'subTag',super._();
   factory SubTagChild.fromJson(Map<String, dynamic> json) => _$SubTagChildFromJson(json);
 
  final  NavigationTag tag;
@@ -302,8 +302,8 @@ $NavigationTagCopyWith<$Res> get tag {
 /// @nodoc
 @JsonSerializable()
 
-class LectureChild implements NavigationChild {
-  const LectureChild(this.lecture, {final  String? $type}): $type = $type ?? 'lecture';
+class LectureChild extends NavigationChild {
+  const LectureChild(this.lecture, {final  String? $type}): $type = $type ?? 'lecture',super._();
   factory LectureChild.fromJson(Map<String, dynamic> json) => _$LectureChildFromJson(json);
 
  final  Lecture lecture;
@@ -384,8 +384,8 @@ $LectureCopyWith<$Res> get lecture {
 /// @nodoc
 @JsonSerializable()
 
-class SeriesChild implements NavigationChild {
-  const SeriesChild(this.series, {final  String? $type}): $type = $type ?? 'series';
+class SeriesChild extends NavigationChild {
+  const SeriesChild(this.series, {final  String? $type}): $type = $type ?? 'series',super._();
   factory SeriesChild.fromJson(Map<String, dynamic> json) => _$SeriesChildFromJson(json);
 
  final  Series series;
@@ -466,8 +466,8 @@ $SeriesCopyWith<$Res> get series {
 /// @nodoc
 @JsonSerializable()
 
-class MetaTagChild implements NavigationChild {
-  const MetaTagChild(this.tag, {final  String? $type}): $type = $type ?? 'metaTag';
+class MetaTagChild extends NavigationChild {
+  const MetaTagChild(this.tag, {final  String? $type}): $type = $type ?? 'metaTag',super._();
   factory MetaTagChild.fromJson(Map<String, dynamic> json) => _$MetaTagChildFromJson(json);
 
  final  MetaTag tag;

@@ -29,11 +29,10 @@ class SeriesPage extends ConsumerWidget {
     return PageScaffold(
       pageId: PageId.series,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      breadcrumbsIncludeCurrentPage: false,
       onBreadcrumbTapped: (index) {
         final crumbs = breadcrumbsAsync.value;
         if (crumbs == null || index >= crumbs.length) return;
-        goBreadcrumb(context, crumbs[index].target);
+        navigateTo(context, crumbs[index].target, replace: true);
       },
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),

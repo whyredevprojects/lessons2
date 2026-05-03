@@ -8,7 +8,6 @@ part 'navigation_crumb.g.dart';
 @freezed
 abstract class NavigationCrumb with _$NavigationCrumb {
   const factory NavigationCrumb({
-    required String title,
     required NavigationChild target,
   }) = _NavigationCrumb;
 

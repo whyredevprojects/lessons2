@@ -10,6 +10,8 @@ part 'navigation_child.g.dart';
 
 @freezed
 sealed class NavigationChild with _$NavigationChild {
+  const NavigationChild._();
+
   const factory NavigationChild.subTag(NavigationTag tag) = SubTagChild;
   const factory NavigationChild.lecture(Lecture lecture) = LectureChild;
   const factory NavigationChild.series(Series series) = SeriesChild;
@@ -17,4 +19,11 @@ sealed class NavigationChild with _$NavigationChild {
 
   factory NavigationChild.fromJson(Map<String, dynamic> json) =>
       _$NavigationChildFromJson(json);
+
+  String get title => switch (this) {
+    SubTagChild(:final tag) => tag.title,
+    LectureChild(:final lecture) => lecture.title,
+    SeriesChild(:final series) => series.title,
+    MetaTagChild(:final tag) => tag.title,
+  };
 }

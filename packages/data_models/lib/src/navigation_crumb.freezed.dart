@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NavigationCrumb {
 
- String get title; NavigationChild get target;
+ NavigationChild get target;
 /// Create a copy of NavigationCrumb
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $NavigationCrumbCopyWith<NavigationCrumb> get copyWith => _$NavigationCrumbCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,target);
+int get hashCode => Object.hash(runtimeType,target);
 
 @override
 String toString() {
-  return 'NavigationCrumb(title: $title, target: $target)';
+  return 'NavigationCrumb(target: $target)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $NavigationCrumbCopyWith<$Res>  {
   factory $NavigationCrumbCopyWith(NavigationCrumb value, $Res Function(NavigationCrumb) _then) = _$NavigationCrumbCopyWithImpl;
 @useResult
 $Res call({
- String title, NavigationChild target
+ NavigationChild target
 });
 
 
@@ -65,10 +65,9 @@ class _$NavigationCrumbCopyWithImpl<$Res>
 
 /// Create a copy of NavigationCrumb
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? target = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? target = null,}) {
   return _then(_self.copyWith(
-title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as NavigationChild,
   ));
 }
@@ -163,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  NavigationChild target)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( NavigationChild target)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NavigationCrumb() when $default != null:
-return $default(_that.title,_that.target);case _:
+return $default(_that.target);case _:
   return orElse();
 
 }
@@ -184,10 +183,10 @@ return $default(_that.title,_that.target);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  NavigationChild target)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( NavigationChild target)  $default,) {final _that = this;
 switch (_that) {
 case _NavigationCrumb():
-return $default(_that.title,_that.target);case _:
+return $default(_that.target);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +203,10 @@ return $default(_that.title,_that.target);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  NavigationChild target)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( NavigationChild target)?  $default,) {final _that = this;
 switch (_that) {
 case _NavigationCrumb() when $default != null:
-return $default(_that.title,_that.target);case _:
+return $default(_that.target);case _:
   return null;
 
 }
@@ -219,10 +218,9 @@ return $default(_that.title,_that.target);case _:
 @JsonSerializable()
 
 class _NavigationCrumb implements NavigationCrumb {
-  const _NavigationCrumb({required this.title, required this.target});
+  const _NavigationCrumb({required this.target});
   factory _NavigationCrumb.fromJson(Map<String, dynamic> json) => _$NavigationCrumbFromJson(json);
 
-@override final  String title;
 @override final  NavigationChild target;
 
 /// Create a copy of NavigationCrumb
@@ -238,16 +236,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.title, title) || other.title == title)&&(identical(other.target, target) || other.target == target));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,target);
+int get hashCode => Object.hash(runtimeType,target);
 
 @override
 String toString() {
-  return 'NavigationCrumb(title: $title, target: $target)';
+  return 'NavigationCrumb(target: $target)';
 }
 
 
@@ -258,7 +256,7 @@ abstract mixin class _$NavigationCrumbCopyWith<$Res> implements $NavigationCrumb
   factory _$NavigationCrumbCopyWith(_NavigationCrumb value, $Res Function(_NavigationCrumb) _then) = __$NavigationCrumbCopyWithImpl;
 @override @useResult
 $Res call({
- String title, NavigationChild target
+ NavigationChild target
 });
 
 
@@ -275,10 +273,9 @@ class __$NavigationCrumbCopyWithImpl<$Res>
 
 /// Create a copy of NavigationCrumb
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? target = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? target = null,}) {
   return _then(_NavigationCrumb(
-title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as NavigationChild,
   ));
 }

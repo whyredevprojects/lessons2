@@ -8,11 +8,6 @@ import '../test_keys.dart';
 class AppScaffold extends StatelessWidget {
   final Widget body;
   final List<NavigationCrumb> breadcrumbs;
-
-  /// When true (default), the last crumb is treated as the current page —
-  /// rendered bold and non-tappable. Set to false on pages that do not append
-  /// themselves to the breadcrumb list (e.g. [LecturePage], [SeriesPage]).
-  final bool breadcrumbsIncludeCurrentPage;
   final int currentNavIndex;
   final ValueChanged<int> onNavIndexChanged;
   final void Function(int index)? onBreadcrumbTapped;
@@ -23,7 +18,6 @@ class AppScaffold extends StatelessWidget {
     super.key,
     required this.body,
     this.breadcrumbs = const [],
-    this.breadcrumbsIncludeCurrentPage = true,
     required this.currentNavIndex,
     required this.onNavIndexChanged,
     this.onBreadcrumbTapped,
@@ -59,7 +53,6 @@ class AppScaffold extends StatelessWidget {
               preferredSize: const Size.fromHeight(40),
               child: _BreadcrumbBar(
                 breadcrumbs: breadcrumbs,
-                includeCurrentPage: breadcrumbsIncludeCurrentPage,
                 onTapped: onBreadcrumbTapped,
               ),
             )
@@ -71,7 +64,6 @@ class AppScaffold extends StatelessWidget {
         if (!isCompact && breadcrumbs.isNotEmpty)
           _BreadcrumbBar(
             breadcrumbs: breadcrumbs,
-            includeCurrentPage: breadcrumbsIncludeCurrentPage,
             onTapped: onBreadcrumbTapped,
           ),
         Expanded(child: body),
@@ -126,12 +118,10 @@ class AppScaffold extends StatelessWidget {
 
 class _BreadcrumbBar extends StatelessWidget {
   final List<NavigationCrumb> breadcrumbs;
-  final bool includeCurrentPage;
   final void Function(int index)? onTapped;
 
   const _BreadcrumbBar({
     required this.breadcrumbs,
-    this.includeCurrentPage = true,
     this.onTapped,
   });
 
@@ -150,14 +140,13 @@ class _BreadcrumbBar extends StatelessWidget {
         ),
         itemBuilder: (context, index) {
           final crumb = breadcrumbs[index];
-          final isCurrent =
-              includeCurrentPage && index == breadcrumbs.length - 1;
+          final isCurrent = index == breadcrumbs.length - 1;
           return GestureDetector(
             key: TestKeys.breadcrumbItem(index),
             onTap: isCurrent ? null : () => onTapped?.call(index),
             child: Center(
               child: Text(
-                crumb.title,
+                crumb.target.title,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: isCurrent
                       ? theme.colorScheme.onSurface
@@ -194,13 +183,11 @@ Widget previewAppScaffoldBreadcrumbs() => AppScaffold(
   onNavIndexChanged: (_) {},
   breadcrumbs: const [
     NavigationCrumb(
-      title: 'Torah Study',
       target: NavigationChild.subTag(
         NavigationTag(id: 'torah', title: 'Torah Study'),
       ),
     ),
     NavigationCrumb(
-      title: 'Genesis',
       target: NavigationChild.subTag(
         NavigationTag(id: 'genesis', title: 'Genesis'),
       ),

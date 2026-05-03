@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,6 @@ class PageScaffoldData {
   final PageId pageId;
   final List<NavigationCrumb> breadcrumbs;
   final void Function(int index)? onBreadcrumbTapped;
-  final bool breadcrumbsIncludeCurrentPage;
   final bool suppressMiniPlayer;
   final List<Widget>? appBarActions;
 
@@ -25,7 +25,6 @@ class PageScaffoldData {
     required this.pageId,
     this.breadcrumbs = const [],
     this.onBreadcrumbTapped,
-    this.breadcrumbsIncludeCurrentPage = true,
     this.suppressMiniPlayer = false,
     this.appBarActions,
   });
@@ -36,19 +35,16 @@ class PageScaffoldData {
       other is PageScaffoldData &&
           runtimeType == other.runtimeType &&
           pageId == other.pageId &&
-          breadcrumbs == other.breadcrumbs &&
+          listEquals(breadcrumbs, other.breadcrumbs) &&
           onBreadcrumbTapped == other.onBreadcrumbTapped &&
-          breadcrumbsIncludeCurrentPage ==
-              other.breadcrumbsIncludeCurrentPage &&
           suppressMiniPlayer == other.suppressMiniPlayer &&
           appBarActions == other.appBarActions;
 
   @override
   int get hashCode =>
       pageId.hashCode ^
-      breadcrumbs.hashCode ^
+      Object.hashAll(breadcrumbs) ^
       onBreadcrumbTapped.hashCode ^
-      breadcrumbsIncludeCurrentPage.hashCode ^
       suppressMiniPlayer.hashCode ^
       appBarActions.hashCode;
 }
@@ -118,7 +114,6 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
         return AppScaffold(
           breadcrumbs: data.breadcrumbs,
-          breadcrumbsIncludeCurrentPage: data.breadcrumbsIncludeCurrentPage,
           currentNavIndex: widget.navigationShell.currentIndex,
           onNavIndexChanged: (i) => widget.navigationShell.goBranch(
             i,
@@ -166,7 +161,6 @@ class PageScaffold extends StatefulWidget {
   final Widget body;
   final List<NavigationCrumb> breadcrumbs;
   final void Function(int index)? onBreadcrumbTapped;
-  final bool breadcrumbsIncludeCurrentPage;
   final bool suppressMiniPlayer;
   final List<Widget>? appBarActions;
 
@@ -176,7 +170,6 @@ class PageScaffold extends StatefulWidget {
     required this.body,
     this.breadcrumbs = const [],
     this.onBreadcrumbTapped,
-    this.breadcrumbsIncludeCurrentPage = true,
     this.suppressMiniPlayer = false,
     this.appBarActions,
   });
@@ -227,7 +220,6 @@ class _PageScaffoldState extends State<PageScaffold> with RouteAware {
         pageId: widget.pageId,
         breadcrumbs: widget.breadcrumbs,
         onBreadcrumbTapped: widget.onBreadcrumbTapped,
-        breadcrumbsIncludeCurrentPage: widget.breadcrumbsIncludeCurrentPage,
         suppressMiniPlayer: widget.suppressMiniPlayer,
         appBarActions: widget.appBarActions,
       ),

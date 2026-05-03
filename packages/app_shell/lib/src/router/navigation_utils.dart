@@ -5,31 +5,27 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/playback_providers.dart';
 
-/// Pushes into a child node using flat routes.
-void navigateToChild(BuildContext context, NavigationChild child) {
+/// Navigates to [child]. Pushes by default; pass [replace] true to go (replace stack).
+void navigateTo(
+  BuildContext context,
+  NavigationChild child, {
+  bool replace = false,
+}) {
+  final String path;
   switch (child) {
     case SubTagChild(:final tag):
-      context.push('/nav/${tag.id}');
+      path = '/nav/${tag.id}';
     case LectureChild(:final lecture):
-      context.push('/lecture/${lecture.id}');
+      path = '/lecture/${lecture.id}';
     case SeriesChild(:final series):
-      context.push('/series/${series.id}');
+      path = '/series/${series.id}';
     case MetaTagChild(:final tag):
-      context.push('/meta/${tag.id}');
+      path = '/meta/${tag.id}';
   }
-}
-
-/// Navigates to a breadcrumb entry, replacing the current stack (context.go).
-void goBreadcrumb(BuildContext context, NavigationChild child) {
-  switch (child) {
-    case SubTagChild(:final tag):
-      context.go('/nav/${tag.id}');
-    case LectureChild(:final lecture):
-      context.go('/lecture/${lecture.id}');
-    case SeriesChild(:final series):
-      context.go('/series/${series.id}');
-    case MetaTagChild(:final tag):
-      context.go('/meta/${tag.id}');
+  if (replace) {
+    context.go(path);
+  } else {
+    context.push(path);
   }
 }
 

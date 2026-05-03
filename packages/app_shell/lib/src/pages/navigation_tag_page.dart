@@ -27,14 +27,14 @@ class NavigationTagPage extends ConsumerWidget {
       onBreadcrumbTapped: (index) {
         final crumbs = breadcrumbsAsync.value;
         if (crumbs == null || index >= crumbs.length) return;
-        goBreadcrumb(context, crumbs[index].target);
+        navigateTo(context, crumbs[index].target, replace: true);
       },
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
         data: (children) => NavigationTagScreen(
           children: children,
-          onChildTapped: (child) => navigateToChild(context, child),
+          onChildTapped: (child) => navigateTo(context, child),
           onPlayTapped: (child) =>
               openAndPlayLecture(context, ref, child.lecture),
         ),

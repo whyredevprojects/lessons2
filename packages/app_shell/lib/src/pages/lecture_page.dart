@@ -42,11 +42,10 @@ class LecturePage extends ConsumerWidget {
     return PageScaffold(
       pageId: PageId.lecture,
       breadcrumbs: breadcrumbsAsync.value ?? [],
-      breadcrumbsIncludeCurrentPage: false,
       onBreadcrumbTapped: (index) {
         final crumbs = breadcrumbsAsync.value;
         if (crumbs == null || index >= crumbs.length) return;
-        goBreadcrumb(context, crumbs[index].target);
+        navigateTo(context, crumbs[index].target, replace: true);
       },
       suppressMiniPlayer: isCurrentLecture,
       body: lectureAsync.when(

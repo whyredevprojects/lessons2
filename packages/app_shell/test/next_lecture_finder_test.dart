@@ -492,7 +492,7 @@ class _Fixture implements ContentDataSource {
       if (target case NavigationTagUserTarget(:final id)) {
         final tag = _navigationTags[id];
         if (tag == null || tag.parentId == null) return const <NavigationCrumb>[];
-        return [NavigationCrumb(title: tag.title, target: NavigationChild.subTag(tag))];
+        return [NavigationCrumb(target: NavigationChild.subTag(tag))];
       }
       return const <NavigationCrumb>[];
     }).toList();

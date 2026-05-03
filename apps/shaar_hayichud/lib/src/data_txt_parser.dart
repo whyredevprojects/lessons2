@@ -82,7 +82,7 @@ class DataTxtParser {
       late Lecture lecture;
 
       if (currentSeries != null) {
-        // Inside a ### block: belongs to the series, no navigationTags
+        // Inside a ### block: belongs to the series
         lecture = Lecture(
           id: id,
           title: title,
@@ -90,6 +90,7 @@ class DataTxtParser {
           representations: [
             MediaRepresentation(id: '${id}_audio', url: url, type: 'audio'),
           ],
+          parentId: currentSeries!.id,
         );
         lectures[id] = lecture;
         currentSeries = Series(

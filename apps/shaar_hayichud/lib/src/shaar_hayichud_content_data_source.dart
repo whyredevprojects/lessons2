@@ -68,14 +68,12 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
           final tag = _parsed.navTags[id];
           if (tag == null) throw ArgumentError('Unknown nav tag: $id');
           return NavigationCrumb(
-            title: tag.title,
             target: NavigationChild.subTag(tag),
           );
         case SeriesUserTarget(:final id):
           final s = _parsed.series[id];
           if (s == null) throw ArgumentError('Unknown series: $id');
           return NavigationCrumb(
-            title: s.title,
             target: NavigationChild.series(s),
           );
         default:
