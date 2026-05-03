@@ -61,3 +61,9 @@ abstract class PlaybackPositionItem with _$PlaybackPositionItem {
 
   const PlaybackPositionItem._();
 }
+
+class CompletionItem {
+  CompletionItem({required this.lectureId, required this.completedAt});
+  final String lectureId;
+  final DateTime completedAt;
+}

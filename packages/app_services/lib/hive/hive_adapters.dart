@@ -5,5 +5,6 @@ import 'package:data_models/data_models.dart';
   AdapterSpec<FavoriteItem>(),
   AdapterSpec<RecentItem>(),
   AdapterSpec<PlaybackPositionItem>(),
+  AdapterSpec<CompletionItem>(),
 ], firstTypeId: 0)
 part 'hive_adapters.g.dart';

@@ -13,6 +13,7 @@ void main() {
     late Box<RecentItem> recentsBox;
     late Box<PlaybackPositionItem> positionsBox;
     late Box<bool> preferencesBox;
+    late Box<CompletionItem> completionsBox;
     late LocalUserStateDataSource source;
 
     setUp(() async {
@@ -27,15 +28,20 @@ void main() {
       if (!Hive.isAdapterRegistered(2)) {
         Hive.registerAdapter(PlaybackPositionItemAdapter());
       }
+      if (!Hive.isAdapterRegistered(CompletionItemAdapter().typeId)) {
+        Hive.registerAdapter(CompletionItemAdapter());
+      }
       favoritesBox = await Hive.openBox<FavoriteItem>('favorites_t');
       recentsBox = await Hive.openBox<RecentItem>('recents_t');
       positionsBox = await Hive.openBox<PlaybackPositionItem>('positions_t');
       preferencesBox = await Hive.openBox<bool>('preferences_t');
+      completionsBox = await Hive.openBox<CompletionItem>('completions_t');
       source = LocalUserStateDataSource.fromBoxes(
         favoritesBox: favoritesBox,
         recentsBox: recentsBox,
         positionsBox: positionsBox,
         preferencesBox: preferencesBox,
+        completionsBox: completionsBox,
       );
     });
 
@@ -44,6 +50,7 @@ void main() {
       await recentsBox.close();
       await positionsBox.close();
       await preferencesBox.close();
+      await completionsBox.close();
       await tmpDir.delete(recursive: true);
     });
 

@@ -107,6 +107,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             ref
                 .read(userStateDataSourceProvider)
                 .clearPlaybackPosition(finishedLecture.id);
+            ref
+                .read(userStateDataSourceProvider)
+                .markCompleted(finishedLecture.id);
             _maybeAutoplayNext(finishedLecture)
                 .then((didAutoplay) {
                   _autoplayInFlight = false;
