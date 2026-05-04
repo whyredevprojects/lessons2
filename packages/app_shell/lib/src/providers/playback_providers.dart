@@ -206,6 +206,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _lastSavedAt = null;
 
     try {
+      await ref.read(audioSessionPortProvider).setActive(true);
+
       final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
       final uri =
           localPath != null ? Uri.file(localPath) : Uri.parse(media.url);
@@ -237,7 +239,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       ref
           .read(recentsProvider.notifier)
           .record(UserTarget.lecture(lecture.id), lecture.title);
-    } catch (_) {
+    } catch (e, st) {
+      // ignore: avoid_print
+      print('PlaybackNotifier.load failed: $e\n$st');
       state = state.copyWith(
         isLoading: false,
         error: 'Playback failed. Please try again.',
@@ -268,12 +272,17 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     return true;
   }
 
-  Future<void> play() async => _port.play();
+  Future<void> play() async {
+    await ref.read(audioSessionPortProvider).setActive(true);
+    await _port.play();
+  }
+
   Future<void> pause() async => _port.pause();
 
   Future<void> stop() async {
     _saveCurrentPosition();
     await _port.stop();
+    await ref.read(audioSessionPortProvider).setActive(false);
     _lastSavedAt = null;
     _cachedLecture = null;
     _cachedPosition = Duration.zero;

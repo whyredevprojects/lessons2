@@ -20,6 +20,9 @@ class FakeAudioSessionPort implements AudioSessionPort {
   Future<void> configure() async {}
 
   @override
+  Future<void> setActive(bool active) async {}
+
+  @override
   Future<void> dispose() async {
     await _interruptions.close();
     await _noisy.close();

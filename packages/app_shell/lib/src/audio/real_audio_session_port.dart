@@ -19,6 +19,7 @@ class RealAudioSessionPort implements AudioSessionPort {
   @override
   Future<void> configure() async {
     final session = await AudioSession.instance;
+    await session.configure(const AudioSessionConfiguration.speech());
     _interruptionSub = session.interruptionEventStream.listen((e) {
       if (e.begin) {
         _interruptions.add(AudioInterruption.begin);
@@ -36,6 +37,12 @@ class RealAudioSessionPort implements AudioSessionPort {
     _noisySub = session.becomingNoisyEventStream.listen((_) {
       _becomingNoisy.add(null);
     });
+  }
+
+  @override
+  Future<void> setActive(bool active) async {
+    final session = await AudioSession.instance;
+    await session.setActive(active);
   }
 
   @override

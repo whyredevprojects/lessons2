@@ -9,5 +9,6 @@ abstract interface class AudioSessionPort {
   Stream<void> get becomingNoisyStream;
 
   Future<void> configure();
+  Future<void> setActive(bool active);
   Future<void> dispose();
 }
