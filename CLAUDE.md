@@ -6,6 +6,8 @@ architecture from scratch every time.
 
 Always use Context7 when I need library/API documentation, code generation, setup or configuration steps without me having to explicitly ask.
 
+Never use the ask tool or similar to ask me to choose, just print out any questions and stop.
+
 ## Documentation maintenance policy
 
 **`CLAUDE.md` files give direction — where to look, what the package is for,
