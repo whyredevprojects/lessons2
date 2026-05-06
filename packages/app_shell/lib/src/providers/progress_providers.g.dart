@@ -8,9 +8,18 @@ part of 'progress_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The single Hive watch on the completions box. Every other completion-
+/// derived provider in this file is computed from this one so the UI never
+/// opens more than one box.watch() subscription regardless of how many
+/// progress widgets are mounted.
 
 @ProviderFor(completionsList)
 final completionsListProvider = CompletionsListProvider._();
+
+/// The single Hive watch on the completions box. Every other completion-
+/// derived provider in this file is computed from this one so the UI never
+/// opens more than one box.watch() subscription regardless of how many
+/// progress widgets are mounted.
 
 final class CompletionsListProvider
     extends
@@ -22,6 +31,10 @@ final class CompletionsListProvider
     with
         $FutureModifier<List<CompletionItem>>,
         $StreamProvider<List<CompletionItem>> {
+  /// The single Hive watch on the completions box. Every other completion-
+  /// derived provider in this file is computed from this one so the UI never
+  /// opens more than one box.watch() subscription regardless of how many
+  /// progress widgets are mounted.
   CompletionsListProvider._()
     : super(
         from: null,
@@ -58,9 +71,9 @@ final class CompletedLectureIdsProvider
         $FunctionalProvider<
           AsyncValue<Set<String>>,
           Set<String>,
-          Stream<Set<String>>
+          FutureOr<Set<String>>
         >
-    with $FutureModifier<Set<String>>, $StreamProvider<Set<String>> {
+    with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
   CompletedLectureIdsProvider._()
     : super(
         from: null,
@@ -77,25 +90,25 @@ final class CompletedLectureIdsProvider
 
   @$internal
   @override
-  $StreamProviderElement<Set<String>> $createElement(
+  $FutureProviderElement<Set<String>> $createElement(
     $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  ) => $FutureProviderElement(pointer);
 
   @override
-  Stream<Set<String>> create(Ref ref) {
+  FutureOr<Set<String>> create(Ref ref) {
     return completedLectureIds(ref);
   }
 }
 
 String _$completedLectureIdsHash() =>
-    r'1be8acc73b16f852d194aca5902bbe6e41f4e587';
+    r'dea7d30c04e6320140971e1fd217661e7e0d8112';
 
 @ProviderFor(isLectureCompleted)
 final isLectureCompletedProvider = IsLectureCompletedFamily._();
 
 final class IsLectureCompletedProvider
-    extends $FunctionalProvider<bool, bool, bool>
-    with $Provider<bool> {
+    extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
+    with $FutureModifier<bool>, $StreamProvider<bool> {
   IsLectureCompletedProvider._({
     required IsLectureCompletedFamily super.from,
     required String super.argument,
@@ -119,21 +132,13 @@ final class IsLectureCompletedProvider
 
   @$internal
   @override
-  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $StreamProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
 
   @override
-  bool create(Ref ref) {
+  Stream<bool> create(Ref ref) {
     final argument = this.argument as String;
     return isLectureCompleted(ref, argument);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
   }
 
   @override
@@ -148,10 +153,10 @@ final class IsLectureCompletedProvider
 }
 
 String _$isLectureCompletedHash() =>
-    r'16b25dd68d67803d16fa38e5fa3fdf1febd6d822';
+    r'54e9895fd8aac8c4caa89d6f99905c4210eb61ee';
 
 final class IsLectureCompletedFamily extends $Family
-    with $FunctionalFamilyOverride<bool, String> {
+    with $FunctionalFamilyOverride<Stream<bool>, String> {
   IsLectureCompletedFamily._()
     : super(
         retry: null,

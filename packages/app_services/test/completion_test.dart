@@ -82,7 +82,10 @@ void main() {
       await source.markCompleted('lec1', durationSeconds: 0);
       await source.markCompleted('lec2', durationSeconds: 0);
       final completions = await source.getCompletions();
-      expect(completions.map((c) => c.lectureId), containsAll(['lec1', 'lec2']));
+      expect(
+        completions.map((c) => c.lectureId),
+        containsAll(['lec1', 'lec2']),
+      );
     });
 
     test('resetCompletions deletes only listed IDs', () async {
@@ -95,44 +98,35 @@ void main() {
       expect(await source.isCompleted('lec3'), isTrue);
     });
 
-    test('watchCompleted emits initial state then updates on mark/unmark',
-        () async {
-      final emissions = <bool>[];
-      final sub = source.watchCompleted('lec1').listen(emissions.add);
-
-      await Future<void>.delayed(Duration.zero);
-      expect(emissions.length, 1);
-      expect(emissions.first, isFalse);
-
-      await source.markCompleted('lec1', durationSeconds: 0);
-      await Future<void>.delayed(Duration.zero);
-      expect(emissions.last, isTrue);
-
-      await source.markUncompleted('lec1');
-      await Future<void>.delayed(Duration.zero);
-      expect(emissions.last, isFalse);
-
-      await sub.cancel();
+    test('watchCompleted emits initial state then updates on mark/unmark', () {
+      final stream = source.watchCompleted('lec1');
+      expectLater(stream, emitsInOrder([isFalse, isTrue, isFalse]));
+      // expectLater attaches the listener synchronously; mutations trigger the
+      // remaining emissions.
+      Future(() async {
+        await source.markCompleted('lec1', durationSeconds: 0);
+        await source.markUncompleted('lec1');
+      });
     });
 
     test('watchCompletions emits list, updates on mark, and updates on unmark',
-        () async {
-      final emissions = <List<CompletionItem>>[];
-      final sub = source.watchCompletions().listen(emissions.add);
-
-      await Future<void>.delayed(Duration.zero);
-      expect(emissions.length, 1);
-      expect(emissions.first, isEmpty);
-
-      await source.markCompleted('lec1', durationSeconds: 0);
-      await Future<void>.delayed(Duration.zero);
-      expect(emissions.last.map((c) => c.lectureId), contains('lec1'));
-
-      await source.markUncompleted('lec1');
-      await Future<void>.delayed(Duration.zero);
-      expect(emissions.last, isEmpty);
-
-      await sub.cancel();
+        () {
+      final stream = source.watchCompletions();
+      expectLater(
+        stream,
+        emitsInOrder([
+          isEmpty,
+          predicate<List<CompletionItem>>(
+            (items) => items.length == 1 && items.first.lectureId == 'lec1',
+            'has only lec1',
+          ),
+          isEmpty,
+        ]),
+      );
+      Future(() async {
+        await source.markCompleted('lec1', durationSeconds: 0);
+        await source.markUncompleted('lec1');
+      });
     });
   });
 
@@ -182,6 +176,47 @@ void main() {
       expect(
         CompletionEngine.totalListenedDuration(items),
         const Duration(seconds: 900),
+      );
+    });
+
+    test('nextUnplayed returns first lecture not in completed set', () {
+      final lectures = [
+        const Lecture(id: 'a', title: 'A', durationSeconds: 0),
+        const Lecture(id: 'b', title: 'B', durationSeconds: 0),
+        const Lecture(id: 'c', title: 'C', durationSeconds: 0),
+      ];
+      expect(
+        CompletionEngine.nextUnplayed(lectures, {'a'})?.id,
+        'b',
+      );
+    });
+
+    test('nextUnplayed returns null when all completed', () {
+      final lectures = [
+        const Lecture(id: 'a', title: 'A', durationSeconds: 0),
+        const Lecture(id: 'b', title: 'B', durationSeconds: 0),
+      ];
+      expect(
+        CompletionEngine.nextUnplayed(lectures, {'a', 'b'}),
+        isNull,
+      );
+    });
+
+    test('nextUnplayed returns null for empty list', () {
+      expect(
+        CompletionEngine.nextUnplayed(const [], const {}),
+        isNull,
+      );
+    });
+
+    test('nextUnplayed returns first lecture when nothing completed', () {
+      final lectures = [
+        const Lecture(id: 'a', title: 'A', durationSeconds: 0),
+        const Lecture(id: 'b', title: 'B', durationSeconds: 0),
+      ];
+      expect(
+        CompletionEngine.nextUnplayed(lectures, const {})?.id,
+        'a',
       );
     });
   });

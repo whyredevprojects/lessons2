@@ -28,8 +28,4 @@ abstract interface class UserStateDataSource {
   Future<List<CompletionItem>> getCompletions();
   Stream<List<CompletionItem>> watchCompletions();
   Future<void> resetCompletions(List<String> lectureIds);
-  Future<void> onLectureFinished(
-    String lectureId, {
-    required int durationSeconds,
-  });
 }

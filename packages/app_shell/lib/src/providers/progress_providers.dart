@@ -11,23 +11,23 @@ part 'progress_providers.g.dart';
 // defensive against sub-tags that might be surfaced on the home screen.
 bool _isModule(NavigationTag tag) => tag.parentId == null;
 
+/// The single Hive watch on the completions box. Every other completion-
+/// derived provider in this file is computed from this one so the UI never
+/// opens more than one box.watch() subscription regardless of how many
+/// progress widgets are mounted.
 @riverpod
 Stream<List<CompletionItem>> completionsList(Ref ref) =>
     ref.watch(userStateDataSourceProvider).watchCompletions();
 
 @riverpod
-Stream<Set<String>> completedLectureIds(Ref ref) {
-  final uds = ref.watch(userStateDataSourceProvider);
-  return uds
-      .watchCompletions()
-      .map((items) => items.map((i) => i.lectureId).toSet());
+Future<Set<String>> completedLectureIds(Ref ref) async {
+  final completions = await ref.watch(completionsListProvider.future);
+  return completions.map((i) => i.lectureId).toSet();
 }
 
 @riverpod
-bool isLectureCompleted(Ref ref, String lectureId) {
-  final asyncIds = ref.watch(completedLectureIdsProvider);
-  return asyncIds.value?.contains(lectureId) ?? false;
-}
+Stream<bool> isLectureCompleted(Ref ref, String lectureId) =>
+    ref.watch(userStateDataSourceProvider).watchCompleted(lectureId);
 
 @riverpod
 Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
@@ -42,6 +42,16 @@ Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
   return tags.where(_isModule).toList();
 }
 
+// Progress denominator policy: a lecture counts toward a tag's denominator
+// only if it is reachable through the navigation tree (sub-tags / series /
+// direct lecture children). MetaTagChild is intentionally skipped — meta
+// tags are cross-cutting filters (speaker, topic, …), and counting them
+// would let one lecture inflate the denominators of every meta-tagged
+// dimension it belongs to. A meta-only lecture (one not reachable through
+// any navigation tag) is silently excluded from progress; if it should
+// count, surface it through the navigation tree as well. See
+// `packages/app_shell/CLAUDE.md` ("Progress denominators") for the
+// product rationale.
 @riverpod
 Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
   final ds = ref.watch(contentDataSourceProvider);
@@ -58,8 +68,6 @@ Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
         case SubTagChild(:final tag):
           await walk(UserTarget.navigationTag(tag.id));
         case MetaTagChild():
-          // MetaTagChild resolves by tag semantics, not the lecture tree;
-          // intentionally excluded from progress denominators.
           break;
       }
     }

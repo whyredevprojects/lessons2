@@ -284,13 +284,4 @@ class LocalUserStateDataSource implements UserStateDataSource {
   @override
   Future<void> resetCompletions(List<String> lectureIds) =>
       _completionsBox.deleteAll(lectureIds);
-
-  @override
-  Future<void> onLectureFinished(
-    String lectureId, {
-    required int durationSeconds,
-  }) async {
-    await clearPlaybackPosition(lectureId);
-    await markCompleted(lectureId, durationSeconds: durationSeconds);
-  }
 }

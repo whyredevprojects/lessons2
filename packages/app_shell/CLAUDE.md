@@ -63,6 +63,33 @@ mutation.
 `PlaybackPositionItem?` for a single lecture. UI surfaces that want to show
 a saved resume offset can watch this without blocking on `PlaybackNotifier`.
 
+### `progress_providers.dart` + `progress_types.dart`
+Riverpod surface for completion / progress tracking. `completionsList` is the
+single Hive watch on the completions box — every other completion-derived
+provider (`completedLectureIds`, `progressSummary`, `tagProgress`,
+`nextUpForSeries`) is computed from it so the UI never opens more than one
+`box.watch()` subscription regardless of how many progress widgets are
+mounted. `isLectureCompleted(lectureId)` is a per-lecture stream wired
+directly to `UserStateDataSource.watchCompleted` so consumers see
+`AsyncValue` loading/error states instead of a silent `false`.
+
+**Progress denominators (product decision).** `lectureIdsUnderTag` walks
+the navigation tree (sub-tags, series, direct lecture children) but
+intentionally skips `MetaTagChild`. Meta tags are cross-cutting filters
+(speaker, topic, …) — counting them would let one lecture inflate the
+denominators of every meta dimension it appears in, and a lecture that
+lives only behind a meta tag would have no obvious "home" tag for its
+progress. Net effect:
+- A lecture reachable through any navigation tag counts toward that tag's
+  progress (and toward `progressSummary` if completed).
+- A lecture reachable *only* through a meta tag is silently excluded from
+  every per-tag denominator. If such a lecture should count, surface it
+  through the navigation tree as well.
+
+The fixture test
+`packages/app_shell/test/progress_providers_test.dart`
+("MetaTagChild lectures are excluded from denominators") pins this rule.
+
 ### `offline_providers.dart`
 - `downloadRepositoryProvider`, `downloadSettingsRepositoryProvider` (keepAlive)
 - `downloadServiceProvider` (keepAlive) — constructs the platform-appropriate

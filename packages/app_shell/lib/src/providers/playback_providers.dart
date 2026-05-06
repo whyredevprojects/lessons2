@@ -104,12 +104,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             _parkAtEnd();
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
-            unawaited(
-              ref.read(userStateDataSourceProvider).onLectureFinished(
-                finishedLecture.id,
-                durationSeconds: _cachedDuration.inSeconds,
-              ),
-            );
+            unawaited(_recordLectureFinished(finishedLecture));
             _maybeAutoplayNext(finishedLecture)
                 .then((didAutoplay) {
                   _autoplayInFlight = false;
@@ -246,6 +241,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         error: 'Playback failed. Please try again.',
       );
     }
+  }
+
+  Future<void> _recordLectureFinished(Lecture finished) async {
+    final ds = ref.read(userStateDataSourceProvider);
+    await ds.clearPlaybackPosition(finished.id);
+    await ds.markCompleted(
+      finished.id,
+      durationSeconds: _cachedDuration.inSeconds,
+    );
   }
 
   void _parkAtEnd() {
