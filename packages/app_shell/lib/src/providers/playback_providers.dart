@@ -104,12 +104,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             _parkAtEnd();
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
-            ref
-                .read(userStateDataSourceProvider)
-                .clearPlaybackPosition(finishedLecture.id);
-            ref
-                .read(userStateDataSourceProvider)
-                .markCompleted(finishedLecture.id);
+            unawaited(
+              ref.read(userStateDataSourceProvider).onLectureFinished(
+                finishedLecture.id,
+                durationSeconds: _cachedDuration.inSeconds,
+              ),
+            );
             _maybeAutoplayNext(finishedLecture)
                 .then((didAutoplay) {
                   _autoplayInFlight = false;

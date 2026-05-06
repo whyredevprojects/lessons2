@@ -7,7 +7,13 @@ import 'progress_types.dart';
 
 part 'progress_providers.g.dart';
 
+// Home items are always top-level (parentId == null); this filter is
+// defensive against sub-tags that might be surfaced on the home screen.
 bool _isModule(NavigationTag tag) => tag.parentId == null;
+
+@riverpod
+Stream<List<CompletionItem>> completionsList(Ref ref) =>
+    ref.watch(userStateDataSourceProvider).watchCompletions();
 
 @riverpod
 Stream<Set<String>> completedLectureIds(Ref ref) {
@@ -18,8 +24,10 @@ Stream<Set<String>> completedLectureIds(Ref ref) {
 }
 
 @riverpod
-Stream<bool> isLectureCompleted(Ref ref, String lectureId) =>
-    ref.watch(userStateDataSourceProvider).watchCompleted(lectureId);
+bool isLectureCompleted(Ref ref, String lectureId) {
+  final asyncIds = ref.watch(completedLectureIdsProvider);
+  return asyncIds.value?.contains(lectureId) ?? false;
+}
 
 @riverpod
 Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
@@ -37,7 +45,7 @@ Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
 @riverpod
 Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
   final ds = ref.watch(contentDataSourceProvider);
-  final result = <String>[];
+  final result = <String>{};
   Future<void> walk(UserTarget target) async {
     final children = await ds.getChildren(target);
     for (final child in children) {
@@ -50,41 +58,41 @@ Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
         case SubTagChild(:final tag):
           await walk(UserTarget.navigationTag(tag.id));
         case MetaTagChild():
+          // MetaTagChild resolves by tag semantics, not the lecture tree;
+          // intentionally excluded from progress denominators.
           break;
       }
     }
   }
 
   await walk(UserTarget.navigationTag(tagId));
-  return result;
+  return result.toList();
 }
 
 @riverpod
 Future<TagProgressStats> tagProgress(Ref ref, String tagId) async {
-  final lectureIds =
-      await ref.watch(lectureIdsUnderTagProvider(tagId).future);
-  final completed = await ref.watch(completedLectureIdsProvider.future);
-  final completedInScope =
-      lectureIds.where(completed.contains).toList();
-  final ds = ref.watch(contentDataSourceProvider);
-  final lectures = await Future.wait(completedInScope.map(ds.getLecture));
+  final lectureIds = await ref.watch(lectureIdsUnderTagProvider(tagId).future);
+  final completedIds = await ref.watch(completedLectureIdsProvider.future);
+  final completions = await ref.watch(completionsListProvider.future);
+  final completedInScope = lectureIds.where(completedIds.contains).toSet();
+  final totalListened = CompletionEngine.totalListenedDuration(
+    completions.where((c) => completedInScope.contains(c.lectureId)),
+  );
   return TagProgressStats(
     tagId: tagId,
     totalLectures: lectureIds.length,
     completedCount: completedInScope.length,
-    percent: CompletionEngine.completionPercent(lectureIds, completed),
-    totalListened: CompletionEngine.totalListenedDuration(lectures),
+    percent: CompletionEngine.completionPercent(lectureIds, completedIds),
+    totalListened: totalListened,
   );
 }
 
 @riverpod
 Future<ProgressSummary> progressSummary(Ref ref) async {
-  final completedIds = await ref.watch(completedLectureIdsProvider.future);
-  final ds = ref.watch(contentDataSourceProvider);
-  final lectures = await Future.wait(completedIds.map(ds.getLecture));
+  final completions = await ref.watch(completionsListProvider.future);
   return ProgressSummary(
-    totalCompleted: completedIds.length,
-    totalListened: CompletionEngine.totalListenedDuration(lectures),
+    totalCompleted: completions.length,
+    totalListened: CompletionEngine.totalListenedDuration(completions),
   );
 }
 

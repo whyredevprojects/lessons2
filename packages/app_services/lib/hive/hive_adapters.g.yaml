@@ -37,9 +37,11 @@ types:
         index: 3
   CompletionItem:
     typeId: 5
-    nextIndex: 2
+    nextIndex: 3
     fields:
       lectureId:
         index: 0
       completedAt:
         index: 1
+      durationSeconds:
+        index: 2

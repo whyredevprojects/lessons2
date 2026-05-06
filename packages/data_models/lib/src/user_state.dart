@@ -62,8 +62,11 @@ abstract class PlaybackPositionItem with _$PlaybackPositionItem {
   const PlaybackPositionItem._();
 }
 
-class CompletionItem {
-  CompletionItem({required this.lectureId, required this.completedAt});
-  final String lectureId;
-  final DateTime completedAt;
+@freezed
+abstract class CompletionItem with _$CompletionItem {
+  const factory CompletionItem({
+    required String lectureId,
+    required DateTime completedAt,
+    @Default(0) int durationSeconds,
+  }) = _CompletionItem;
 }

@@ -12,12 +12,13 @@ class CompletionEngine {
     return completedInScope / allLectureIds.length;
   }
 
-  /// Sum of [Lecture.durationSeconds] across completed lectures.
-  static Duration totalListenedDuration(List<Lecture> completedLectures) =>
-      completedLectures.fold(
-        Duration.zero,
-        (total, l) => total + Duration(seconds: l.durationSeconds.round()),
-      );
+  /// Sum of [CompletionItem.durationSeconds] across the given completions.
+  static Duration totalListenedDuration(
+    Iterable<CompletionItem> completedItems,
+  ) => completedItems.fold(
+    Duration.zero,
+    (total, c) => total + Duration(seconds: c.durationSeconds),
+  );
 
   /// First lecture in [orderedLectures] not in [completedIds]. Null if all
   /// are complete or list is empty.

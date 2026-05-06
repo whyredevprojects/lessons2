@@ -9,6 +9,47 @@ part of 'progress_providers.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(completionsList)
+final completionsListProvider = CompletionsListProvider._();
+
+final class CompletionsListProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CompletionItem>>,
+          List<CompletionItem>,
+          Stream<List<CompletionItem>>
+        >
+    with
+        $FutureModifier<List<CompletionItem>>,
+        $StreamProvider<List<CompletionItem>> {
+  CompletionsListProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'completionsListProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$completionsListHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<CompletionItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<CompletionItem>> create(Ref ref) {
+    return completionsList(ref);
+  }
+}
+
+String _$completionsListHash() => r'80efc70d68e89c769cf99c6f374f80431c41c1e5';
+
 @ProviderFor(completedLectureIds)
 final completedLectureIdsProvider = CompletedLectureIdsProvider._();
 
@@ -53,8 +94,8 @@ String _$completedLectureIdsHash() =>
 final isLectureCompletedProvider = IsLectureCompletedFamily._();
 
 final class IsLectureCompletedProvider
-    extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
-    with $FutureModifier<bool>, $StreamProvider<bool> {
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
   IsLectureCompletedProvider._({
     required IsLectureCompletedFamily super.from,
     required String super.argument,
@@ -78,13 +119,21 @@ final class IsLectureCompletedProvider
 
   @$internal
   @override
-  $StreamProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  Stream<bool> create(Ref ref) {
+  bool create(Ref ref) {
     final argument = this.argument as String;
     return isLectureCompleted(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
   }
 
   @override
@@ -99,10 +148,10 @@ final class IsLectureCompletedProvider
 }
 
 String _$isLectureCompletedHash() =>
-    r'54e9895fd8aac8c4caa89d6f99905c4210eb61ee';
+    r'16b25dd68d67803d16fa38e5fa3fdf1febd6d822';
 
 final class IsLectureCompletedFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<bool>, String> {
+    with $FunctionalFamilyOverride<bool, String> {
   IsLectureCompletedFamily._()
     : super(
         retry: null,
@@ -217,7 +266,7 @@ final class LectureIdsUnderTagProvider
 }
 
 String _$lectureIdsUnderTagHash() =>
-    r'18719ffc7e5a61acccccee4f3daa465b75dd497f';
+    r'478efb8d42f9e918802b456847afea612a558856';
 
 final class LectureIdsUnderTagFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<String>>, String> {
@@ -292,7 +341,7 @@ final class TagProgressProvider
   }
 }
 
-String _$tagProgressHash() => r'e58abe3bf9d7c8ffe90b2e78d25862e747c9aaf4';
+String _$tagProgressHash() => r'586d111937e1483ee7627c67b2dfa85daab1bf5d';
 
 final class TagProgressFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<TagProgressStats>, String> {
@@ -349,7 +398,7 @@ final class ProgressSummaryProvider
   }
 }
 
-String _$progressSummaryHash() => r'8d4f2b9bcc9fa7a396ee7fbf72c19e8252ae955c';
+String _$progressSummaryHash() => r'138c4d1dee181f724205c0bf1c356788067583d5';
 
 @ProviderFor(nextUpForSeries)
 final nextUpForSeriesProvider = NextUpForSeriesFamily._();

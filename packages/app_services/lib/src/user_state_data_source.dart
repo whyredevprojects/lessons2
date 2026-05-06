@@ -21,11 +21,15 @@ abstract interface class UserStateDataSource {
   Future<bool> getAutoplayNext();
   Future<void> setAutoplayNext(bool value);
   Stream<bool> watchAutoplayNext();
-  Future<void> markCompleted(String lectureId);
+  Future<void> markCompleted(String lectureId, {required int durationSeconds});
   Future<void> markUncompleted(String lectureId);
   Future<bool> isCompleted(String lectureId);
   Stream<bool> watchCompleted(String lectureId);
   Future<List<CompletionItem>> getCompletions();
   Stream<List<CompletionItem>> watchCompletions();
   Future<void> resetCompletions(List<String> lectureIds);
+  Future<void> onLectureFinished(
+    String lectureId, {
+    required int durationSeconds,
+  });
 }

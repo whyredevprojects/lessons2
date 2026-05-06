@@ -59,27 +59,36 @@ void main() {
     });
 
     test('markCompleted then isCompleted returns true', () async {
-      await source.markCompleted('lec1');
+      await source.markCompleted('lec1', durationSeconds: 300);
       expect(await source.isCompleted('lec1'), isTrue);
     });
 
+    test('markCompleted is idempotent — second call is a no-op', () async {
+      await source.markCompleted('lec1', durationSeconds: 300);
+      final first = (await source.getCompletions()).first;
+      await source.markCompleted('lec1', durationSeconds: 9999);
+      final after = (await source.getCompletions()).first;
+      expect(after.completedAt, equals(first.completedAt));
+      expect(after.durationSeconds, equals(300));
+    });
+
     test('markUncompleted removes the entry', () async {
-      await source.markCompleted('lec1');
+      await source.markCompleted('lec1', durationSeconds: 0);
       await source.markUncompleted('lec1');
       expect(await source.isCompleted('lec1'), isFalse);
     });
 
     test('getCompletions returns all completed lectures', () async {
-      await source.markCompleted('lec1');
-      await source.markCompleted('lec2');
+      await source.markCompleted('lec1', durationSeconds: 0);
+      await source.markCompleted('lec2', durationSeconds: 0);
       final completions = await source.getCompletions();
       expect(completions.map((c) => c.lectureId), containsAll(['lec1', 'lec2']));
     });
 
     test('resetCompletions deletes only listed IDs', () async {
-      await source.markCompleted('lec1');
-      await source.markCompleted('lec2');
-      await source.markCompleted('lec3');
+      await source.markCompleted('lec1', durationSeconds: 0);
+      await source.markCompleted('lec2', durationSeconds: 0);
+      await source.markCompleted('lec3', durationSeconds: 0);
       await source.resetCompletions(['lec1', 'lec2']);
       expect(await source.isCompleted('lec1'), isFalse);
       expect(await source.isCompleted('lec2'), isFalse);
@@ -95,7 +104,7 @@ void main() {
       expect(emissions.length, 1);
       expect(emissions.first, isFalse);
 
-      await source.markCompleted('lec1');
+      await source.markCompleted('lec1', durationSeconds: 0);
       await Future<void>.delayed(Duration.zero);
       expect(emissions.last, isTrue);
 
@@ -106,7 +115,8 @@ void main() {
       await sub.cancel();
     });
 
-    test('watchCompletions emits list and updates on changes', () async {
+    test('watchCompletions emits list, updates on mark, and updates on unmark',
+        () async {
       final emissions = <List<CompletionItem>>[];
       final sub = source.watchCompletions().listen(emissions.add);
 
@@ -114,9 +124,13 @@ void main() {
       expect(emissions.length, 1);
       expect(emissions.first, isEmpty);
 
-      await source.markCompleted('lec1');
+      await source.markCompleted('lec1', durationSeconds: 0);
       await Future<void>.delayed(Duration.zero);
       expect(emissions.last.map((c) => c.lectureId), contains('lec1'));
+
+      await source.markUncompleted('lec1');
+      await Future<void>.delayed(Duration.zero);
+      expect(emissions.last, isEmpty);
 
       await sub.cancel();
     });
@@ -150,6 +164,25 @@ void main() {
 
     test('totalListenedDuration returns zero for empty list', () {
       expect(CompletionEngine.totalListenedDuration([]), Duration.zero);
+    });
+
+    test('totalListenedDuration sums durationSeconds across items', () {
+      final items = [
+        CompletionItem(
+          lectureId: 'a',
+          completedAt: DateTime(2025),
+          durationSeconds: 300,
+        ),
+        CompletionItem(
+          lectureId: 'b',
+          completedAt: DateTime(2025),
+          durationSeconds: 600,
+        ),
+      ];
+      expect(
+        CompletionEngine.totalListenedDuration(items),
+        const Duration(seconds: 900),
+      );
     });
   });
 }

@@ -231,11 +231,20 @@ class LocalUserStateDataSource implements UserStateDataSource {
   // --- Completions ---
 
   @override
-  Future<void> markCompleted(String lectureId) =>
-      _completionsBox.put(
-        lectureId,
-        CompletionItem(lectureId: lectureId, completedAt: DateTime.now()),
-      );
+  Future<void> markCompleted(
+    String lectureId, {
+    required int durationSeconds,
+  }) async {
+    if (_completionsBox.containsKey(lectureId)) return;
+    await _completionsBox.put(
+      lectureId,
+      CompletionItem(
+        lectureId: lectureId,
+        completedAt: DateTime.now(),
+        durationSeconds: durationSeconds,
+      ),
+    );
+  }
 
   @override
   Future<void> markUncompleted(String lectureId) =>
@@ -263,10 +272,25 @@ class LocalUserStateDataSource implements UserStateDataSource {
     yield _completionsBox.values.toList();
     yield* _completionsBox
         .watch()
-        .map((_) => _completionsBox.values.toList());
+        .map((_) => _completionsBox.values.toList())
+        .distinct(
+          (a, b) =>
+              a.length == b.length &&
+              a.map((e) => e.lectureId).toSet() ==
+                  b.map((e) => e.lectureId).toSet(),
+        );
   }
 
   @override
   Future<void> resetCompletions(List<String> lectureIds) =>
       _completionsBox.deleteAll(lectureIds);
+
+  @override
+  Future<void> onLectureFinished(
+    String lectureId, {
+    required int durationSeconds,
+  }) async {
+    await clearPlaybackPosition(lectureId);
+    await markCompleted(lectureId, durationSeconds: durationSeconds);
+  }
 }

@@ -142,17 +142,20 @@ class CompletionItemAdapter extends TypeAdapter<CompletionItem> {
     return CompletionItem(
       lectureId: fields[0] as String,
       completedAt: fields[1] as DateTime,
+      durationSeconds: fields[2] == null ? 0 : (fields[2] as num).toInt(),
     );
   }
 
   @override
   void write(BinaryWriter writer, CompletionItem obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(3)
       ..writeByte(0)
       ..write(obj.lectureId)
       ..writeByte(1)
-      ..write(obj.completedAt);
+      ..write(obj.completedAt)
+      ..writeByte(2)
+      ..write(obj.durationSeconds);
   }
 
   @override
