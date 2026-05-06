@@ -474,3 +474,74 @@ final class NextUpForSeriesFamily extends $Family
   @override
   String toString() => r'nextUpForSeriesProvider';
 }
+
+@ProviderFor(nextUpLectureForTag)
+final nextUpLectureForTagProvider = NextUpLectureForTagFamily._();
+
+final class NextUpLectureForTagProvider
+    extends
+        $FunctionalProvider<AsyncValue<Lecture?>, Lecture?, FutureOr<Lecture?>>
+    with $FutureModifier<Lecture?>, $FutureProvider<Lecture?> {
+  NextUpLectureForTagProvider._({
+    required NextUpLectureForTagFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'nextUpLectureForTagProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$nextUpLectureForTagHash();
+
+  @override
+  String toString() {
+    return r'nextUpLectureForTagProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Lecture?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Lecture?> create(Ref ref) {
+    final argument = this.argument as String;
+    return nextUpLectureForTag(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is NextUpLectureForTagProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$nextUpLectureForTagHash() =>
+    r'182d87400e2fe5f30c0067721cd5022411545cda';
+
+final class NextUpLectureForTagFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Lecture?>, String> {
+  NextUpLectureForTagFamily._()
+    : super(
+        retry: null,
+        name: r'nextUpLectureForTagProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  NextUpLectureForTagProvider call(String tagId) =>
+      NextUpLectureForTagProvider._(argument: tagId, from: this);
+
+  @override
+  String toString() => r'nextUpLectureForTagProvider';
+}

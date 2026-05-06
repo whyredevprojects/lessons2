@@ -1,0 +1,84 @@
+import 'package:data_models/data_models.dart';
+import 'package:flutter/material.dart';
+
+import '../utils/duration_utils.dart';
+
+class LectureTileView extends StatelessWidget {
+  final Lecture lecture;
+  final bool isCompleted;
+
+  /// Non-null means the lecture was partially played; renders a progress bar.
+  final Duration? position;
+  final VoidCallback? onTap;
+  final VoidCallback? onPlayTapped;
+
+  const LectureTileView({
+    super.key,
+    required this.lecture,
+    this.isCompleted = false,
+    this.position,
+    this.onTap,
+    this.onPlayTapped,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final totalMs = lecture.durationSeconds * 1000;
+    final posMs = position?.inMilliseconds ?? 0;
+    final fraction =
+        totalMs > 0 && posMs > 0 ? (posMs / totalMs).clamp(0.0, 1.0) : null;
+
+    final leading = _buildLeading(theme);
+
+    final tile = ListTile(
+      leading: leading,
+      title: Text(lecture.title),
+      subtitle: lecture.durationSeconds > 0
+          ? Text(formatDuration(lecture.durationSeconds))
+          : null,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+
+    if (fraction == null) return tile;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        tile,
+        LinearProgressIndicator(value: fraction, minHeight: 2),
+      ],
+    );
+  }
+
+  Widget _buildLeading(ThemeData theme) {
+    final playIcon = onPlayTapped != null
+        ? IconButton(
+            icon: const Icon(Icons.play_circle_outline),
+            onPressed: onPlayTapped,
+          )
+        : const Padding(
+            padding: EdgeInsets.all(8),
+            child: Icon(Icons.play_circle_outline),
+          );
+
+    if (!isCompleted) return playIcon;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        playIcon,
+        Positioned(
+          right: 2,
+          bottom: 2,
+          child: CircleAvatar(
+            radius: 7,
+            backgroundColor: theme.colorScheme.surface,
+            child: Icon(Icons.check_circle, size: 12, color: theme.colorScheme.primary),
+          ),
+        ),
+      ],
+    );
+  }
+}

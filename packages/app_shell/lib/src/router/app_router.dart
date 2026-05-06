@@ -7,6 +7,7 @@ import '../pages/home_page.dart';
 import '../pages/lecture_page.dart';
 import '../pages/meta_tag_page.dart';
 import '../pages/navigation_tag_page.dart';
+import '../pages/progress_page.dart';
 import '../pages/recents_page.dart';
 import '../pages/series_page.dart';
 import '../widgets/main_scaffold.dart';
@@ -61,6 +62,10 @@ GoRouter appRouter(Ref ref) {
                     builder: (context, state) => MetaTagPage(
                       metaTagId: state.pathParameters['metaId']!,
                     ),
+                  ),
+                  GoRoute(
+                    path: 'progress',
+                    builder: (context, state) => const ProgressPage(),
                   ),
                 ],
               ),

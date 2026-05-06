@@ -267,7 +267,8 @@ enum PageId {
   metaTag(NavDestination.home, isTabRoot: false),
   lecture(NavDestination.home, isTabRoot: false),
   series(NavDestination.home, isTabRoot: false),
-  downloads(NavDestination.home, isTabRoot: false);
+  downloads(NavDestination.home, isTabRoot: false),
+  progress(NavDestination.home, isTabRoot: false);
 
   const PageId(this.destination, {required this.isTabRoot});
   final NavDestination destination;

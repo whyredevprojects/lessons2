@@ -8,11 +8,13 @@ import '../test_keys.dart';
 class FavoritesScreen extends StatelessWidget {
   final List<FavoriteItem> favorites;
   final ValueChanged<FavoriteItem> onItemTapped;
+  final VoidCallback? onExplorePressed;
 
   const FavoritesScreen({
     super.key,
     required this.favorites,
     required this.onItemTapped,
+    this.onExplorePressed,
   });
 
   @override
@@ -38,6 +40,13 @@ class FavoritesScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
+            if (onExplorePressed != null) ...[
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onExplorePressed,
+                child: const Text('Explore Library'),
+              ),
+            ],
           ],
         ),
       );

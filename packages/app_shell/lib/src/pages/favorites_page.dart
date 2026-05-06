@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/favorites_providers.dart';
@@ -21,6 +22,7 @@ class FavoritesPage extends ConsumerWidget {
         data: (favorites) => FavoritesScreen(
           favorites: favorites,
           onItemTapped: (item) => navigateToTarget(context, item.target),
+          onExplorePressed: () => context.go('/'),
         ),
       ),
     );

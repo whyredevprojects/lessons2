@@ -111,3 +111,30 @@ Future<Lecture?> nextUpForSeries(Ref ref, String seriesId) async {
       await ref.watch(contentDataSourceProvider).getSeriesLectures(seriesId);
   return CompletionEngine.nextUnplayed(lectures, completed);
 }
+
+@riverpod
+Future<Lecture?> nextUpLectureForTag(Ref ref, String tagId) async {
+  final ds = ref.watch(contentDataSourceProvider);
+  final completed = await ref.watch(completedLectureIdsProvider.future);
+  final lectures = <Lecture>[];
+
+  Future<void> walk(UserTarget target) async {
+    final children = await ds.getChildren(target);
+    for (final child in children) {
+      switch (child) {
+        case LectureChild(:final lecture):
+          lectures.add(lecture);
+        case SeriesChild(:final series):
+          final seriesLectures = await ds.getSeriesLectures(series.id);
+          lectures.addAll(seriesLectures);
+        case SubTagChild(:final tag):
+          await walk(UserTarget.navigationTag(tag.id));
+        case MetaTagChild():
+          break;
+      }
+    }
+  }
+
+  await walk(UserTarget.navigationTag(tagId));
+  return CompletionEngine.nextUnplayed(lectures, completed);
+}

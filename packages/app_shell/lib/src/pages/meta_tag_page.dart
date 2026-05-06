@@ -5,6 +5,7 @@ import 'package:ui/ui.dart';
 
 import '../providers/navigation_providers.dart';
 import '../router/navigation_utils.dart';
+import '../widgets/lecture_tile.dart';
 import '../widgets/main_scaffold.dart';
 
 class MetaTagPage extends ConsumerWidget {
@@ -37,6 +38,11 @@ class MetaTagPage extends ConsumerWidget {
           onChildTapped: (child) => navigateTo(context, child),
           onPlayTapped: (child) =>
               openAndPlayLecture(context, ref, child.lecture),
+          lectureTileBuilder: (ctx, lecture) => LectureTile(
+            lecture: lecture,
+            onTap: () => navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
+            onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+          ),
         ),
       ),
     );

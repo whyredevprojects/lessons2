@@ -13,6 +13,7 @@ import '../providers/navigation_providers.dart';
 import '../providers/offline_providers.dart';
 import '../providers/playback_position_providers.dart';
 import '../providers/playback_providers.dart';
+import '../providers/progress_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 
@@ -27,6 +28,7 @@ class LecturePage extends ConsumerWidget {
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
+    final isCompletedAsync = ref.watch(isLectureCompletedProvider(lectureId));
     final playbackState = ref.watch(playbackProvider);
     final savedPosAsync = ref.watch(playbackPositionProvider(lectureId));
     final autoplayAsync = ref.watch(autoplayNextProvider);
@@ -180,6 +182,16 @@ class LecturePage extends ConsumerWidget {
             autoplayNext: autoplayAsync.value ?? true,
             onToggleAutoplay: () =>
                 ref.read(autoplayNextProvider.notifier).toggle(),
+            isCompleted: isCompletedAsync.value,
+            onToggleCompleted: () {
+              final userState = ref.read(userStateDataSourceProvider);
+              if (isCompletedAsync.value ?? false) {
+                userState.markUncompleted(lectureId);
+              } else {
+                final durationSec = lecture.durationSeconds.round();
+                userState.markCompleted(lectureId, durationSeconds: durationSec);
+              }
+            },
           );
         },
       ),
