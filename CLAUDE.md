@@ -4,6 +4,8 @@ This file gives Claude (and other contributors) a quick, opinionated map of the
 `lecture_app` monorepo so changes can be made confidently without re-deriving the
 architecture from scratch every time.
 
+Always use Context7 when I need library/API documentation, code generation, setup or configuration steps without me having to explicitly ask.
+
 ## Documentation maintenance policy
 
 **`CLAUDE.md` files give direction — where to look, what the package is for,
