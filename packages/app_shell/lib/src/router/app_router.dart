@@ -67,11 +67,16 @@ GoRouter appRouter(Ref ref) {
                           metaTagId: state.pathParameters['metaId']!,
                         ),
                   ),
-                  GoRoute(
-                    path: 'progress',
-                    builder: (context, state) => const ProgressPage(),
-                  ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            observers: [getBranchObserver(NavDestination.progress.navIndex)],
+            routes: [
+              GoRoute(
+                path: '/progress',
+                builder: (context, state) => const ProgressPage(),
               ),
             ],
           ),

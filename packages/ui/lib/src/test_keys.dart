@@ -43,6 +43,7 @@ abstract class TestKeys {
 
   // Bottom nav / NavigationRail destinations
   static const navHome = Key('nav_home');
+  static const navProgress = Key('nav_progress');
   static const navFavorites = Key('nav_favorites');
 
   // AppBar actions

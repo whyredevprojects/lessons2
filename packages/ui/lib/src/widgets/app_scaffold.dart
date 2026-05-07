@@ -32,6 +32,11 @@ class AppScaffold extends StatelessWidget {
       label: Text('Home'),
     ),
     NavigationRailDestination(
+      icon: Icon(Icons.trending_up_outlined),
+      selectedIcon: Icon(Icons.trending_up),
+      label: Text('Progress'),
+    ),
+    NavigationRailDestination(
       icon: Icon(Icons.favorite_outline),
       selectedIcon: Icon(Icons.favorite),
       label: Text('Favorites'),
@@ -84,6 +89,12 @@ class AppScaffold extends StatelessWidget {
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
               label: 'Home',
+            ),
+            NavigationDestination(
+              key: TestKeys.navProgress,
+              icon: Icon(Icons.trending_up_outlined),
+              selectedIcon: Icon(Icons.trending_up),
+              label: 'Progress',
             ),
             NavigationDestination(
               key: TestKeys.navFavorites,
@@ -166,10 +177,17 @@ Widget previewAppScaffoldHome() => AppScaffold(
   onNavIndexChanged: (_) {},
 );
 
+@Preview(name: 'AppScaffold - progress tab')
+Widget previewAppScaffoldProgress() => AppScaffold(
+  body: const Center(child: Text('Progress content')),
+  currentNavIndex: 1,
+  onNavIndexChanged: (_) {},
+);
+
 @Preview(name: 'AppScaffold - favorites tab')
 Widget previewAppScaffoldFavorites() => AppScaffold(
   body: const Center(child: Text('Favorites content')),
-  currentNavIndex: 1,
+  currentNavIndex: 2,
   onNavIndexChanged: (_) {},
 );
 

@@ -248,7 +248,8 @@ class _PageScaffoldState extends State<PageScaffold> with RouteAware {
 
 enum NavDestination {
   home(0, '/'),
-  favorites(1, '/favorites');
+  progress(1, '/progress'),
+  favorites(2, '/favorites');
 
   const NavDestination(this.navIndex, this.route);
   final int navIndex;
@@ -266,14 +267,14 @@ enum NavDestination {
 /// the active page unambiguously) and to derive the bottom nav selection.
 enum PageId {
   home(NavDestination.home, isTabRoot: true),
+  progress(NavDestination.progress, isTabRoot: true),
   favorites(NavDestination.favorites, isTabRoot: true),
   recents(NavDestination.home, isTabRoot: false),
   navigation(NavDestination.home, isTabRoot: false),
   metaTag(NavDestination.home, isTabRoot: false),
   lecture(NavDestination.home, isTabRoot: false),
   series(NavDestination.home, isTabRoot: false),
-  downloads(NavDestination.home, isTabRoot: false),
-  progress(NavDestination.home, isTabRoot: false);
+  downloads(NavDestination.home, isTabRoot: false);
 
   const PageId(this.destination, {required this.isTabRoot});
   final NavDestination destination;
