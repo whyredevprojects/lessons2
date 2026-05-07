@@ -75,9 +75,20 @@ mounted. `isLectureCompleted(lectureId)` is a per-lecture stream wired directly 
 completion via `completedLectureIdsProvider.select(...)` to preserve the
 single-watcher invariant.
 
-**Progress denominators (product decision).** `lectureIdsUnderTag` walks
-the navigation tree (sub-tags, series, direct lecture children) but
-intentionally skips `MetaTagChild`. Meta tags are cross-cutting filters
+**Index-based progress (performance).** `progressIndexProvider` (keepAlive)
+walks all progress-tracked modules once on first access and builds a
+`ProgressIndex` that maps each module tag id to its ordered list of lectures
+and provides a reverse `lectureId → moduleId` lookup. All per-module
+providers (`tagProgress`, `nextUpLectureForTag`, `lectureIdsUnderTag`) read
+from this index instead of re-walking the nav tree. `startedModuleIdsProvider`
+derives the set of modules the user has at least one completion in by crossing
+`completionsList` with the reverse map — cheap derived work, no tree walk.
+The Progress page drives its per-module fanout from `startedModuleIdsProvider`
+so un-started modules never trigger any per-module provider evaluation.
+
+**Progress denominators (product decision).** The index walk (and therefore
+`lectureIdsUnderTag`) traverses sub-tags, series, and direct lecture children
+but intentionally skips `MetaTagChild`. Meta tags are cross-cutting filters
 (speaker, topic, …) — counting them would let one lecture inflate the
 denominators of every meta dimension it appears in, and a lecture that
 lives only behind a meta tag would have no obvious "home" tag for its

@@ -215,80 +215,88 @@ final class ProgressTrackedTagsProvider
 String _$progressTrackedTagsHash() =>
     r'142f8fe379882c926982ae98976d81715ec3fdd8';
 
-@ProviderFor(_lecturesUnderTag)
-final _lecturesUnderTagProvider = _LecturesUnderTagFamily._();
+@ProviderFor(progressIndex)
+final progressIndexProvider = ProgressIndexProvider._();
 
-final class _LecturesUnderTagProvider
+final class ProgressIndexProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<Lecture>>,
-          List<Lecture>,
-          FutureOr<List<Lecture>>
+          AsyncValue<ProgressIndex>,
+          ProgressIndex,
+          FutureOr<ProgressIndex>
         >
-    with $FutureModifier<List<Lecture>>, $FutureProvider<List<Lecture>> {
-  _LecturesUnderTagProvider._({
-    required _LecturesUnderTagFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'_lecturesUnderTagProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+    with $FutureModifier<ProgressIndex>, $FutureProvider<ProgressIndex> {
+  ProgressIndexProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'progressIndexProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
-  String debugGetCreateSourceHash() => _$_lecturesUnderTagHash();
-
-  @override
-  String toString() {
-    return r'_lecturesUnderTagProvider'
-        ''
-        '($argument)';
-  }
+  String debugGetCreateSourceHash() => _$progressIndexHash();
 
   @$internal
   @override
-  $FutureProviderElement<List<Lecture>> $createElement(
+  $FutureProviderElement<ProgressIndex> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<List<Lecture>> create(Ref ref) {
-    final argument = this.argument as String;
-    return _lecturesUnderTag(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is _LecturesUnderTagProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
+  FutureOr<ProgressIndex> create(Ref ref) {
+    return progressIndex(ref);
   }
 }
 
-String _$_lecturesUnderTagHash() => r'5fe317d9d9cd6dfefbfb3a9111754be1d4cf64eb';
+String _$progressIndexHash() => r'f6a5dd41f84eee3deebf805580f6d2e264e06742';
 
-final class _LecturesUnderTagFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<Lecture>>, String> {
-  _LecturesUnderTagFamily._()
+/// Set of module tag IDs that the user has at least one completion in.
+
+@ProviderFor(startedModuleIds)
+final startedModuleIdsProvider = StartedModuleIdsProvider._();
+
+/// Set of module tag IDs that the user has at least one completion in.
+
+final class StartedModuleIdsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Set<String>>,
+          Set<String>,
+          FutureOr<Set<String>>
+        >
+    with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
+  /// Set of module tag IDs that the user has at least one completion in.
+  StartedModuleIdsProvider._()
     : super(
+        from: null,
+        argument: null,
         retry: null,
-        name: r'_lecturesUnderTagProvider',
+        name: r'startedModuleIdsProvider',
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
       );
 
-  _LecturesUnderTagProvider call(String tagId) =>
-      _LecturesUnderTagProvider._(argument: tagId, from: this);
+  @override
+  String debugGetCreateSourceHash() => _$startedModuleIdsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Set<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
-  String toString() => r'_lecturesUnderTagProvider';
+  FutureOr<Set<String>> create(Ref ref) {
+    return startedModuleIds(ref);
+  }
 }
+
+String _$startedModuleIdsHash() => r'08c973c64db0b7176f56525f6bd947fd25163865';
 
 @ProviderFor(lectureIdsUnderTag)
 final lectureIdsUnderTagProvider = LectureIdsUnderTagFamily._();
@@ -346,7 +354,7 @@ final class LectureIdsUnderTagProvider
 }
 
 String _$lectureIdsUnderTagHash() =>
-    r'2345502397efc09b2f87526a69bceee5576f53be';
+    r'b6c726b0166d847b85b229cfe18d48ebbcd3767f';
 
 final class LectureIdsUnderTagFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<String>>, String> {
@@ -421,7 +429,7 @@ final class TagProgressProvider
   }
 }
 
-String _$tagProgressHash() => r'32c73ea59f078c08dff870db747f2ac18c5730b5';
+String _$tagProgressHash() => r'220eacac4c257c5379b45bf02a30a1cb89060812';
 
 final class TagProgressFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<TagProgressStats>, String> {
@@ -601,7 +609,7 @@ final class NextUpLectureForTagProvider
 }
 
 String _$nextUpLectureForTagHash() =>
-    r'52b2e30d0c9dbf9b01eb581947a407967863ec86';
+    r'd7935c8713d1d8b579c8c8df3266c43f5dd769ee';
 
 final class NextUpLectureForTagFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Lecture?>, String> {

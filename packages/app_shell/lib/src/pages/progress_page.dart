@@ -15,6 +15,7 @@ class ProgressPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(progressSummaryProvider);
     final tagsAsync = ref.watch(progressTrackedTagsProvider);
+    final startedAsync = ref.watch(startedModuleIdsProvider);
 
     return PageScaffold(
       pageId: PageId.progress,
@@ -28,11 +29,20 @@ class ProgressPage extends ConsumerWidget {
           if (summaryAsync.hasError) {
             return ContentErrorWidget(error: summaryAsync.error!);
           }
+          if (startedAsync.isLoading && !startedAsync.hasValue) {
+            return const ContentLoadingIndicator();
+          }
+
+          final startedIds = startedAsync.value ?? const {};
+          final startedTags =
+              tags.where((t) => startedIds.contains(t.id)).toList();
 
           final tagProgressAsyncList =
-              tags.map((t) => ref.watch(tagProgressProvider(t.id))).toList();
+              startedTags
+                  .map((t) => ref.watch(tagProgressProvider(t.id)))
+                  .toList();
           final nextUpAsyncList =
-              tags
+              startedTags
                   .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
                   .toList();
 
@@ -42,8 +52,8 @@ class ProgressPage extends ConsumerWidget {
           if (anyLoading) return const ContentLoadingIndicator();
 
           final blocks = <TagProgressBlock>[];
-          for (var i = 0; i < tags.length; i++) {
-            final tag = tags[i];
+          for (var i = 0; i < startedTags.length; i++) {
+            final tag = startedTags[i];
             final tagProgressAsync = tagProgressAsyncList[i];
             if (tagProgressAsync.hasError) {
               blocks.add(
@@ -58,8 +68,7 @@ class ProgressPage extends ConsumerWidget {
                 ),
               );
             } else {
-              final stats = tagProgressAsync.value;
-              if (stats == null || stats.completedCount == 0) continue;
+              final stats = tagProgressAsync.value!;
               blocks.add(
                 TagProgressBlock(
                   tagId: tag.id,
