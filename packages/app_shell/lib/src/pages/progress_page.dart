@@ -59,7 +59,7 @@ class ProgressPage extends ConsumerWidget {
               );
             } else {
               final stats = tagProgressAsync.value;
-              if (stats == null) continue;
+              if (stats == null || stats.completedCount == 0) continue;
               blocks.add(
                 TagProgressBlock(
                   tagId: tag.id,
