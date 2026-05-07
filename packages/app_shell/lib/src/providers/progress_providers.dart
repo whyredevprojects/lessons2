@@ -69,7 +69,10 @@ class ProgressIndex {
   /// Ordered list of lectures reachable under each module tag id.
   final Map<String, List<Lecture>> lecturesByModule;
 
-  /// Reverse map: lectureId → the first module tag whose tree reaches it.
+  /// Reverse map: lectureId → module tag id. If a lecture is reachable from
+  /// more than one module, the first module in `progressTrackedTags` order
+  /// wins. Modules are disjoint in current data; this rule is only relevant
+  /// if that ever changes.
   final Map<String, String> moduleByLecture;
 }
 
@@ -106,6 +109,8 @@ Future<ProgressIndex> progressIndex(Ref ref) async {
     }
   }
 
+  // Sequential: first-reachable-module wins for moduleByLecture.
+  // Parallelizing with Future.wait would race on putIfAbsent.
   for (final module in modules) {
     final seen = LinkedHashMap<String, Lecture>();
     await walk(module.id, UserTarget.navigationTag(module.id), seen);
@@ -139,9 +144,7 @@ Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
 
 @riverpod
 Future<TagProgressStats> tagProgress(Ref ref, String tagId) async {
-  final index = await ref.watch(progressIndexProvider.future);
-  final lectures = index.lecturesByModule[tagId] ?? const [];
-  final lectureIds = lectures.map((l) => l.id).toList();
+  final lectureIds = await ref.watch(lectureIdsUnderTagProvider(tagId).future);
   final completions = await ref.watch(completionsListProvider.future);
   final completedIds = completions.map((c) => c.lectureId).toSet();
   final completedInScope = lectureIds.where(completedIds.contains).toSet();

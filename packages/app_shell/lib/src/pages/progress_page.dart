@@ -32,8 +32,11 @@ class ProgressPage extends ConsumerWidget {
           if (startedAsync.isLoading && !startedAsync.hasValue) {
             return const ContentLoadingIndicator();
           }
+          if (startedAsync.hasError) {
+            return ContentErrorWidget(error: startedAsync.error!);
+          }
 
-          final startedIds = startedAsync.value ?? const {};
+          final startedIds = startedAsync.value!;
           final startedTags =
               tags.where((t) => startedIds.contains(t.id)).toList();
 

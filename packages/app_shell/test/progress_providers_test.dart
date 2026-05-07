@@ -88,7 +88,7 @@ void main() {
 
   group('progressIndex', () {
     test(
-      'getChildren called once per module root, not again after warmup',
+      'data source is not queried again after index warmup',
       () async {
         // Two modules: tagA (started) and tagB (not started).
         // After the index is warmed up, reading tagProgress(tagA) must not
