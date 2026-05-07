@@ -82,7 +82,9 @@ class NextLectureFinder {
         }
       } else {
         // Cursor can be a lecture (first call) or a sub-tag (recursive popup).
-        if (child case LectureChild(:final lecture) when lecture.id == cursorId) {
+        if (child case LectureChild(
+          :final lecture,
+        ) when lecture.id == cursorId) {
           return i;
         }
         if (child case SubTagChild(:final tag) when tag.id == cursorId) {
@@ -95,8 +97,10 @@ class NextLectureFinder {
 
   Future<(Lecture, String?)?> _firstPlayableIn(NavigationChild child) async {
     return switch (child) {
-      LectureChild(:final lecture) when lecture.representations.isNotEmpty =>
-        (lecture, null),
+      LectureChild(:final lecture) when lecture.representations.isNotEmpty => (
+        lecture,
+        null,
+      ),
       LectureChild() => null,
       SeriesChild(:final series) => _firstInSeries(series),
       SubTagChild(:final tag) => _firstInTag(tag.id),
@@ -111,9 +115,7 @@ class NextLectureFinder {
   }
 
   Future<(Lecture, String?)?> _firstInTag(String tagId) async {
-    final children = await _source.getChildren(
-      UserTarget.navigationTag(tagId),
-    );
+    final children = await _source.getChildren(UserTarget.navigationTag(tagId));
     for (final child in children) {
       final found = await _firstPlayableIn(child);
       if (found != null) return found;

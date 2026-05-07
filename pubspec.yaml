@@ -9,6 +9,8 @@ dev_dependencies:
   melos: ^7.5.1
 melos:
   scripts:
+    test:
+      run: melos exec -c 1 -- flutter test
     analyze:
       run: melos exec -- dart analyze .
     format:

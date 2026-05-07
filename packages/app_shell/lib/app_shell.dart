@@ -9,6 +9,8 @@ export 'src/providers/offline_providers.dart';
 export 'src/providers/playback_position_providers.dart';
 export 'src/providers/playback_providers.dart';
 export 'src/providers/playback_state.dart';
+export 'src/providers/progress_providers.dart';
+export 'src/providers/progress_types.dart';
 export 'src/providers/recents_providers.dart';
 export 'src/router/app_router.dart';
 export 'src/widgets/playback_error_listener.dart';

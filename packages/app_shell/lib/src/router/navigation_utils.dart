@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/playback_providers.dart';
 
-/// Navigates to [child]. Pushes by default; pass [replace] true to go (replace stack).
+/// Navigates to [child]. Uses [context.go] by default to ensure URL updates.
 void navigateTo(
   BuildContext context,
   NavigationChild child, {
@@ -22,39 +22,29 @@ void navigateTo(
     case MetaTagChild(:final tag):
       path = '/meta/${tag.id}';
   }
-  if (replace) {
-    context.go(path);
-  } else {
-    context.push(path);
-  }
+  // We use .go() for everything now to ensure the URL bar updates correctly
+  // especially on Web. GoRouter will still maintain a proper back stack
+  // because these routes are nested under '/'.
+  context.go(path);
 }
 
 /// Navigates to a [UserTarget] using the canonical flat route for each variant.
 void navigateToTarget(BuildContext context, UserTarget target) {
-  switch (target) {
-    case LectureUserTarget(:final id):
-      context.push('/lecture/$id');
-    case SeriesUserTarget(:final id):
-      context.push('/series/$id');
-    case NavigationTagUserTarget(:final id):
-      context.push('/nav/$id');
-    case MetaTagUserTarget(:final id):
-      context.push('/meta/$id');
-  }
+  final String path = switch (target) {
+    LectureUserTarget(:final id) => '/lecture/$id',
+    SeriesUserTarget(:final id) => '/series/$id',
+    NavigationTagUserTarget(:final id) => '/nav/$id',
+    MetaTagUserTarget(:final id) => '/meta/$id',
+  };
+  context.go(path);
 }
 
 /// Start (or resume) playback of [lecture].
-void playLecture(
-  WidgetRef ref,
-  Lecture lecture, {
-  String? seriesId,
-}) {
+void playLecture(WidgetRef ref, Lecture lecture, {String? seriesId}) {
   if (lecture.representations.isEmpty) return;
-  ref.read(playbackProvider.notifier).load(
-        lecture,
-        lecture.representations.first,
-        seriesId: seriesId,
-      );
+  ref
+      .read(playbackProvider.notifier)
+      .load(lecture, lecture.representations.first, seriesId: seriesId);
 }
 
 /// Navigate to [lecture]'s page and kick off playback in the same gesture,
@@ -65,6 +55,6 @@ void openAndPlayLecture(
   Lecture lecture, {
   String? seriesId,
 }) {
-  context.push('/lecture/${lecture.id}');
+  context.go('/lecture/${lecture.id}');
   playLecture(ref, lecture, seriesId: seriesId);
 }

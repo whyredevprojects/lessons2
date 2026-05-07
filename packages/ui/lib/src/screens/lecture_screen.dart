@@ -30,6 +30,10 @@ class LectureScreen extends StatelessWidget {
   final bool autoplayNext;
   final VoidCallback? onToggleAutoplay;
 
+  /// null while the completion state is loading (shows disabled icon).
+  final bool? isCompleted;
+  final VoidCallback? onToggleCompleted;
+
   const LectureScreen({
     super.key,
     required this.lecture,
@@ -51,6 +55,8 @@ class LectureScreen extends StatelessWidget {
     this.downloadButton,
     this.autoplayNext = false,
     this.onToggleAutoplay,
+    this.isCompleted,
+    this.onToggleCompleted,
   });
 
   @override
@@ -86,6 +92,8 @@ class LectureScreen extends StatelessWidget {
                   downloadButton: downloadButton,
                   autoplayNext: autoplayNext,
                   onToggleAutoplay: onToggleAutoplay,
+                  isCompleted: isCompleted,
+                  onToggleCompleted: onToggleCompleted,
                 ),
               ),
               const SizedBox(width: 32),
@@ -126,6 +134,8 @@ class LectureScreen extends StatelessWidget {
             downloadButton: downloadButton,
             autoplayNext: autoplayNext,
             onToggleAutoplay: onToggleAutoplay,
+            isCompleted: isCompleted,
+            onToggleCompleted: onToggleCompleted,
           ),
           if (lecture.resources.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -159,6 +169,8 @@ class _LectureInfo extends StatelessWidget {
   final Widget? downloadButton;
   final bool autoplayNext;
   final VoidCallback? onToggleAutoplay;
+  final bool? isCompleted;
+  final VoidCallback? onToggleCompleted;
 
   const _LectureInfo({
     required this.lecture,
@@ -179,6 +191,8 @@ class _LectureInfo extends StatelessWidget {
     this.downloadButton,
     this.autoplayNext = false,
     this.onToggleAutoplay,
+    this.isCompleted,
+    this.onToggleCompleted,
   });
 
   @override
@@ -228,6 +242,21 @@ class _LectureInfo extends StatelessWidget {
                     : Icons.favorite_outline,
                 color: (isFavorited ?? false) ? theme.colorScheme.error : null,
               ),
+            ),
+            const SizedBox(width: 12),
+            IconButton.outlined(
+              onPressed: isCompleted == null ? null : onToggleCompleted,
+              icon: Icon(
+                (isCompleted ?? false)
+                    ? Icons.check_circle
+                    : Icons.check_circle_outline,
+                color: (isCompleted ?? false)
+                    ? theme.colorScheme.primary
+                    : null,
+              ),
+              tooltip: isCompleted == null
+                  ? 'Loading completion state'
+                  : (isCompleted! ? 'Mark incomplete' : 'Mark complete'),
             ),
             if (downloadButton != null) ...[
               const SizedBox(width: 12),

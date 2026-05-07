@@ -5,6 +5,7 @@ import 'package:ui/ui.dart';
 
 import '../providers/navigation_providers.dart';
 import '../router/navigation_utils.dart';
+import '../widgets/lecture_tile.dart';
 import '../widgets/main_scaffold.dart';
 
 class NavigationTagPage extends ConsumerWidget {
@@ -32,12 +33,23 @@ class NavigationTagPage extends ConsumerWidget {
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (children) => NavigationTagScreen(
-          children: children,
-          onChildTapped: (child) => navigateTo(context, child),
-          onPlayTapped: (child) =>
-              openAndPlayLecture(context, ref, child.lecture),
-        ),
+        data:
+            (children) => NavigationTagScreen(
+              children: children,
+              onChildTapped: (child) => navigateTo(context, child),
+              onPlayTapped:
+                  (child) => openAndPlayLecture(context, ref, child.lecture),
+              lectureTileBuilder:
+                  (ctx, lecture) => LectureTile(
+                    lecture: lecture,
+                    onTap:
+                        () => navigateToTarget(
+                          ctx,
+                          UserTarget.lecture(lecture.id),
+                        ),
+                    onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+                  ),
+            ),
       ),
     );
   }

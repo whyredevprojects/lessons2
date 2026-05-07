@@ -11,11 +11,16 @@ class NavigationTagScreen extends StatelessWidget {
   final ValueChanged<NavigationChild> onChildTapped;
   final ValueChanged<LectureChild>? onPlayTapped;
 
+  /// When provided, replaces the default ListTile for lecture children.
+  /// The returned widget is responsible for its own tap and play handling.
+  final Widget Function(BuildContext, Lecture)? lectureTileBuilder;
+
   const NavigationTagScreen({
     super.key,
     required this.children,
     required this.onChildTapped,
     this.onPlayTapped,
+    this.lectureTileBuilder,
   });
 
   @override
@@ -39,6 +44,7 @@ class NavigationTagScreen extends StatelessWidget {
                     onPlayTapped != null && children[index] is LectureChild
                     ? () => onPlayTapped!(children[index] as LectureChild)
                     : null,
+                lectureTileBuilder: lectureTileBuilder,
               ),
             )
           : GridView.builder(
@@ -57,6 +63,7 @@ class NavigationTagScreen extends StatelessWidget {
                     onPlayTapped != null && children[index] is LectureChild
                     ? () => onPlayTapped!(children[index] as LectureChild)
                     : null,
+                lectureTileBuilder: lectureTileBuilder,
               ),
             ),
     );
@@ -67,11 +74,13 @@ class _NavigationChildTile extends StatelessWidget {
   final NavigationChild child;
   final VoidCallback onTap;
   final VoidCallback? onPlayTapped;
+  final Widget Function(BuildContext, Lecture)? lectureTileBuilder;
 
   const _NavigationChildTile({
     required this.child,
     required this.onTap,
     this.onPlayTapped,
+    this.lectureTileBuilder,
   });
 
   @override
@@ -105,21 +114,27 @@ class _NavigationChildTile extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
-      LectureChild(:final lecture) => ListTile(
-        key: tileKey,
-        leading: onPlayTapped != null
-            ? IconButton(
-                icon: const Icon(Icons.play_circle_outline),
-                onPressed: onPlayTapped,
+      LectureChild(:final lecture) =>
+        lectureTileBuilder != null
+            ? KeyedSubtree(
+                key: tileKey,
+                child: lectureTileBuilder!(context, lecture),
               )
-            : const Icon(Icons.play_circle_outline),
-        title: Text(lecture.title),
-        subtitle: lecture.durationSeconds > 0
-            ? Text(formatDuration(lecture.durationSeconds))
-            : null,
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
+            : ListTile(
+                key: tileKey,
+                leading: onPlayTapped != null
+                    ? IconButton(
+                        icon: const Icon(Icons.play_circle_outline),
+                        onPressed: onPlayTapped,
+                      )
+                    : const Icon(Icons.play_circle_outline),
+                title: Text(lecture.title),
+                subtitle: lecture.durationSeconds > 0
+                    ? Text(formatDuration(lecture.durationSeconds))
+                    : null,
+                trailing: const Icon(Icons.chevron_right),
+                onTap: onTap,
+              ),
       SeriesChild(:final series) => ListTile(
         key: tileKey,
         leading: const Icon(Icons.playlist_play),

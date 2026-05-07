@@ -7,9 +7,8 @@ part 'navigation_crumb.g.dart';
 
 @freezed
 abstract class NavigationCrumb with _$NavigationCrumb {
-  const factory NavigationCrumb({
-    required NavigationChild target,
-  }) = _NavigationCrumb;
+  const factory NavigationCrumb({required NavigationChild target}) =
+      _NavigationCrumb;
 
   factory NavigationCrumb.fromJson(Map<String, dynamic> json) =>
       _$NavigationCrumbFromJson(json);

@@ -18,11 +18,7 @@ abstract class FavoriteItem with _$FavoriteItem {
     required UserTarget target,
     required String title,
     required DateTime savedAt,
-  }) => FavoriteItem(
-    targetKey: target.key,
-    title: title,
-    savedAt: savedAt,
-  );
+  }) => FavoriteItem(targetKey: target.key, title: title, savedAt: savedAt);
 
   UserTarget get target => UserTarget.parseKey(targetKey);
 }
@@ -41,11 +37,7 @@ abstract class RecentItem with _$RecentItem {
     required UserTarget target,
     required String title,
     required DateTime playedAt,
-  }) => RecentItem(
-    targetKey: target.key,
-    title: title,
-    playedAt: playedAt,
-  );
+  }) => RecentItem(targetKey: target.key, title: title, playedAt: playedAt);
 
   UserTarget get target => UserTarget.parseKey(targetKey);
 }
@@ -60,4 +52,15 @@ abstract class PlaybackPositionItem with _$PlaybackPositionItem {
   }) = _PlaybackPositionItem;
 
   const PlaybackPositionItem._();
+}
+
+@freezed
+abstract class CompletionItem with _$CompletionItem {
+  const factory CompletionItem({
+    required String lectureId,
+    required DateTime completedAt,
+
+    /// The lecture's total length (seconds) at the time of completion — not seconds actually listened.
+    @Default(0) int durationSeconds,
+  }) = _CompletionItem;
 }

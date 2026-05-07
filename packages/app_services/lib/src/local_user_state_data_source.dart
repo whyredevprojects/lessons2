@@ -10,6 +10,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
   static const _recentsBoxName = 'recents_v2';
   static const _positionsBoxName = 'playback_positions';
   static const _preferencesBoxName = 'preferences';
+  static const _completionsBoxName = 'completions';
   static const _autoplayNextKey = 'autoplayNext';
   static const _recentsCapacity = 30;
 
@@ -17,6 +18,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
   late final Box<RecentItem> _recentsBox;
   late final Box<PlaybackPositionItem> _positionsBox;
   late final Box<bool> _preferencesBox;
+  late final Box<CompletionItem> _completionsBox;
 
   LocalUserStateDataSource._();
 
@@ -53,6 +55,9 @@ class LocalUserStateDataSource implements UserStateDataSource {
       _positionsBoxName,
     );
     instance._preferencesBox = await Hive.openBox<bool>(_preferencesBoxName);
+    instance._completionsBox = await Hive.openBox<CompletionItem>(
+      _completionsBoxName,
+    );
     return instance;
   }
 
@@ -62,6 +67,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _recentsBox.close();
     await _positionsBox.close();
     await _preferencesBox.close();
+    await _completionsBox.close();
   }
 
   @visibleForTesting
@@ -70,12 +76,14 @@ class LocalUserStateDataSource implements UserStateDataSource {
     required Box<RecentItem> recentsBox,
     required Box<PlaybackPositionItem> positionsBox,
     required Box<bool> preferencesBox,
+    required Box<CompletionItem> completionsBox,
   }) {
     final instance = LocalUserStateDataSource._();
     instance._favoritesBox = favoritesBox;
     instance._recentsBox = recentsBox;
     instance._positionsBox = positionsBox;
     instance._preferencesBox = preferencesBox;
+    instance._completionsBox = completionsBox;
     return instance;
   }
 
@@ -219,4 +227,61 @@ class LocalUserStateDataSource implements UserStateDataSource {
         .watch(key: _autoplayNextKey)
         .map((event) => event.deleted ? true : (event.value as bool? ?? true));
   }
+
+  // --- Completions ---
+
+  @override
+  Future<void> markCompleted(
+    String lectureId, {
+    required int durationSeconds,
+  }) async {
+    if (_completionsBox.containsKey(lectureId)) return;
+    await _completionsBox.put(
+      lectureId,
+      CompletionItem(
+        lectureId: lectureId,
+        completedAt: DateTime.now(),
+        durationSeconds: durationSeconds,
+      ),
+    );
+  }
+
+  @override
+  Future<void> markUncompleted(String lectureId) =>
+      _completionsBox.delete(lectureId);
+
+  @override
+  Future<bool> isCompleted(String lectureId) async =>
+      _completionsBox.containsKey(lectureId);
+
+  @override
+  Stream<bool> watchCompleted(String lectureId) async* {
+    yield _completionsBox.containsKey(lectureId);
+    yield* _completionsBox
+        .watch(key: lectureId)
+        .map((_) => _completionsBox.containsKey(lectureId))
+        .distinct();
+  }
+
+  @override
+  Future<List<CompletionItem>> getCompletions() async =>
+      _completionsBox.values.toList();
+
+  @override
+  Stream<List<CompletionItem>> watchCompletions() async* {
+    yield _completionsBox.values.toList();
+    yield* _completionsBox
+        .watch()
+        .map((_) => _completionsBox.values.toList())
+        .distinct(
+          (a, b) =>
+              a.length == b.length &&
+              a.map((e) => e.lectureId).toSet() ==
+                  b.map((e) => e.lectureId).toSet(),
+        );
+  }
+
+  @override
+  Future<void> resetCompletions(List<String> lectureIds) =>
+      _completionsBox.deleteAll(lectureIds);
 }

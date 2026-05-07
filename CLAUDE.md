@@ -4,6 +4,10 @@ This file gives Claude (and other contributors) a quick, opinionated map of the
 `lecture_app` monorepo so changes can be made confidently without re-deriving the
 architecture from scratch every time.
 
+Always use Context7 mcp server to fetch library/API documentation, code-generation guidance, or setup/configuration steps — even without an explicit request, and even for well-known libraries.
+
+Never use the ask tool or similar to ask me to choose, just print out any questions and stop.
+
 ## Documentation maintenance policy
 
 **`CLAUDE.md` files give direction — where to look, what the package is for,
