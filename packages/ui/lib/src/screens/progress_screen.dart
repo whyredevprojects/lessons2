@@ -74,7 +74,7 @@ class ProgressScreen extends StatelessWidget {
           if (blocks.isEmpty)
             Center(
               child: Text(
-                'No modules tracked yet.',
+                'No modules tracked yet. Start learning to track progress.',
                 style: theme.textTheme.bodyMedium,
               ),
             )
