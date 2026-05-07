@@ -252,7 +252,9 @@ class _LectureInfo extends StatelessWidget {
                     : Icons.check_circle_outline,
                 color: (isCompleted ?? false) ? theme.colorScheme.primary : null,
               ),
-              tooltip: (isCompleted ?? false) ? 'Mark incomplete' : 'Mark complete',
+              tooltip: isCompleted == null
+                  ? 'Loading completion state'
+                  : (isCompleted! ? 'Mark incomplete' : 'Mark complete'),
             ),
             if (downloadButton != null) ...[
               const SizedBox(width: 12),

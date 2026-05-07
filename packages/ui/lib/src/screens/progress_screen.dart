@@ -10,7 +10,10 @@ class TagProgressBlock {
   final int totalLectures;
   final int completedCount;
   final double percent;
-  final Duration totalListened;
+  final Duration totalCompletedLength;
+
+  /// Non-null when the provider for this tag errored; renders an error card.
+  final String? error;
 
   /// First uncompleted lecture under this tag; null when all done or unknown.
   final Lecture? nextUpLecture;
@@ -21,14 +24,15 @@ class TagProgressBlock {
     required this.totalLectures,
     required this.completedCount,
     required this.percent,
-    required this.totalListened,
+    required this.totalCompletedLength,
+    this.error,
     this.nextUpLecture,
   });
 }
 
 class ProgressScreen extends StatelessWidget {
   final int totalCompleted;
-  final Duration totalListened;
+  final Duration totalCompletedLength;
   final List<TagProgressBlock> blocks;
   final void Function(String tagId) onResetTag;
   final void Function(String lectureId) onTapNextUp;
@@ -36,7 +40,7 @@ class ProgressScreen extends StatelessWidget {
   const ProgressScreen({
     super.key,
     required this.totalCompleted,
-    required this.totalListened,
+    required this.totalCompletedLength,
     required this.blocks,
     required this.onResetTag,
     required this.onTapNextUp,
@@ -60,9 +64,9 @@ class ProgressScreen extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               _StatCard(
-                label: 'Listened',
-                value: _fmtDuration(totalListened),
-                subtitle: '',
+                label: 'Total Length',
+                value: _fmtDuration(totalCompletedLength),
+                subtitle: 'completed',
               ),
             ],
           ),
@@ -152,6 +156,28 @@ class _TagCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    if (block.error != null) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(block.tagTitle, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                block.error!,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.error),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final pct = (block.percent * 100).round();
     return Card(
       margin: const EdgeInsets.only(bottom: 12),

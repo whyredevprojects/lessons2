@@ -12,8 +12,8 @@ class CompletionEngine {
     return completedInScope / allLectureIds.length;
   }
 
-  /// Sum of [CompletionItem.durationSeconds] across the given completions.
-  static Duration totalListenedDuration(
+  /// Sum of [CompletionItem.durationSeconds] (total lecture length) across the given completions.
+  static Duration totalCompletedLectureLength(
     Iterable<CompletionItem> completedItems,
   ) => completedItems.fold(
     Duration.zero,

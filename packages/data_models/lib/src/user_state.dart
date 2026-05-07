@@ -67,6 +67,7 @@ abstract class CompletionItem with _$CompletionItem {
   const factory CompletionItem({
     required String lectureId,
     required DateTime completedAt,
+    /// The lecture's total length (seconds) at the time of completion — not seconds actually listened.
     @Default(0) int durationSeconds,
   }) = _CompletionItem;
 }

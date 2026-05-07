@@ -22,45 +22,58 @@ class ProgressPage extends ConsumerWidget {
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
         data: (tags) {
-          if (summaryAsync.isLoading) return const ContentLoadingIndicator();
+          if (summaryAsync.isLoading && !summaryAsync.hasValue) {
+            return const ContentLoadingIndicator();
+          }
           if (summaryAsync.hasError) {
             return ContentErrorWidget(error: summaryAsync.error!);
           }
 
           final tagProgressAsyncList =
               tags.map((t) => ref.watch(tagProgressProvider(t.id))).toList();
-          final nextUpAsyncList =
-              tags
-                  .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
-                  .toList();
+          final nextUpAsyncList = tags
+              .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
+              .toList();
 
           final anyLoading =
-              tagProgressAsyncList.any((a) => a.isLoading) ||
-              nextUpAsyncList.any((a) => a.isLoading);
+              tagProgressAsyncList.any((a) => a.isLoading && !a.hasValue) ||
+              nextUpAsyncList.any((a) => a.isLoading && !a.hasValue);
           if (anyLoading) return const ContentLoadingIndicator();
 
           final blocks = <TagProgressBlock>[];
           for (var i = 0; i < tags.length; i++) {
             final tag = tags[i];
-            final stats = tagProgressAsyncList[i].value;
-            final nextUp = nextUpAsyncList[i].value;
-            if (stats == null) continue;
-            blocks.add(TagProgressBlock(
-              tagId: tag.id,
-              tagTitle: tag.title,
-              totalLectures: stats.totalLectures,
-              completedCount: stats.completedCount,
-              percent: stats.percent,
-              totalListened: stats.totalListened,
-              nextUpLecture: nextUp,
-            ));
+            final tagProgressAsync = tagProgressAsyncList[i];
+            if (tagProgressAsync.hasError) {
+              blocks.add(TagProgressBlock(
+                tagId: tag.id,
+                tagTitle: tag.title,
+                totalLectures: 0,
+                completedCount: 0,
+                percent: 0,
+                totalCompletedLength: Duration.zero,
+                error: tagProgressAsync.error.toString(),
+              ));
+            } else {
+              final stats = tagProgressAsync.value;
+              if (stats == null) continue;
+              blocks.add(TagProgressBlock(
+                tagId: tag.id,
+                tagTitle: tag.title,
+                totalLectures: stats.totalLectures,
+                completedCount: stats.completedCount,
+                percent: stats.percent,
+                totalCompletedLength: stats.totalCompletedLength,
+                nextUpLecture: nextUpAsyncList[i].value,
+              ));
+            }
           }
 
           final summary = summaryAsync.value!;
 
           return ProgressScreen(
             totalCompleted: summary.totalCompleted,
-            totalListened: summary.totalListened,
+            totalCompletedLength: summary.totalCompletedLength,
             blocks: blocks,
             onResetTag: (tagId) => _confirmReset(context, ref, tagId),
             onTapNextUp: (lectureId) =>
@@ -95,9 +108,18 @@ class ProgressPage extends ConsumerWidget {
         ],
       ),
     );
+    if (!context.mounted) return;
     if (confirmed != true) return;
     final lectureIds =
         await ref.read(lectureIdsUnderTagProvider(tagId).future);
-    ref.read(userStateDataSourceProvider).resetCompletions(lectureIds);
+    if (!context.mounted) return;
+    try {
+      await ref.read(userStateDataSourceProvider).resetCompletions(lectureIds);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Reset failed: $e')),
+      );
+    }
   }
 }

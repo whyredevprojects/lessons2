@@ -21,6 +21,8 @@ abstract interface class UserStateDataSource {
   Future<bool> getAutoplayNext();
   Future<void> setAutoplayNext(bool value);
   Stream<bool> watchAutoplayNext();
+  /// Idempotent: if [lectureId] is already completed, the existing
+  /// [completedAt] and [durationSeconds] are kept (later calls are no-ops).
   Future<void> markCompleted(String lectureId, {required int durationSeconds});
   Future<void> markUncompleted(String lectureId);
   Future<bool> isCompleted(String lectureId);

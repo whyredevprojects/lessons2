@@ -20,12 +20,16 @@ class LectureTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isCompletedAsync = ref.watch(isLectureCompletedProvider(lecture.id));
+    final isCompleted = ref.watch(
+      completedLectureIdsProvider.select(
+        (async) => async.value?.contains(lecture.id) ?? false,
+      ),
+    );
     final positionAsync = ref.watch(playbackPositionProvider(lecture.id));
 
     return LectureTileView(
       lecture: lecture,
-      isCompleted: isCompletedAsync.value ?? false,
+      isCompleted: isCompleted,
       position: positionAsync.value?.position,
       onTap: onTap,
       onPlayTapped: onPlayTapped,

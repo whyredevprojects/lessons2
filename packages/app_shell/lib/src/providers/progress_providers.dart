@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -7,8 +9,9 @@ import 'progress_types.dart';
 
 part 'progress_providers.g.dart';
 
-// Home items are always top-level (parentId == null); this filter is
-// defensive against sub-tags that might be surfaced on the home screen.
+// No-op today — `progressTrackedTags` already pulls only top-level items
+// (home-screen nav tags). Kept as the natural seam for future per-module
+// rules (e.g., must have nav children, must be tagged as a "module").
 bool _isModule(NavigationTag tag) => tag.parentId == null;
 
 /// The single Hive watch on the completions box. Every other completion-
@@ -53,18 +56,18 @@ Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
 // `packages/app_shell/CLAUDE.md` ("Progress denominators") for the
 // product rationale.
 @riverpod
-Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
+Future<List<Lecture>> _lecturesUnderTag(Ref ref, String tagId) async {
   final ds = ref.watch(contentDataSourceProvider);
-  final result = <String>{};
+  final seen = LinkedHashMap<String, Lecture>();
   Future<void> walk(UserTarget target) async {
     final children = await ds.getChildren(target);
     for (final child in children) {
       switch (child) {
         case LectureChild(:final lecture):
-          result.add(lecture.id);
+          seen.putIfAbsent(lecture.id, () => lecture);
         case SeriesChild(:final series):
           final lectures = await ds.getSeriesLectures(series.id);
-          result.addAll(lectures.map((l) => l.id));
+          for (final l in lectures) seen.putIfAbsent(l.id, () => l);
         case SubTagChild(:final tag):
           await walk(UserTarget.navigationTag(tag.id));
         case MetaTagChild():
@@ -74,16 +77,22 @@ Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async {
   }
 
   await walk(UserTarget.navigationTag(tagId));
-  return result.toList();
+  return seen.values.toList();
 }
+
+@riverpod
+Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async =>
+    (await ref.watch(_lecturesUnderTagProvider(tagId).future))
+        .map((l) => l.id)
+        .toList();
 
 @riverpod
 Future<TagProgressStats> tagProgress(Ref ref, String tagId) async {
   final lectureIds = await ref.watch(lectureIdsUnderTagProvider(tagId).future);
-  final completedIds = await ref.watch(completedLectureIdsProvider.future);
   final completions = await ref.watch(completionsListProvider.future);
+  final completedIds = completions.map((c) => c.lectureId).toSet();
   final completedInScope = lectureIds.where(completedIds.contains).toSet();
-  final totalListened = CompletionEngine.totalListenedDuration(
+  final totalCompletedLength = CompletionEngine.totalCompletedLectureLength(
     completions.where((c) => completedInScope.contains(c.lectureId)),
   );
   return TagProgressStats(
@@ -91,7 +100,7 @@ Future<TagProgressStats> tagProgress(Ref ref, String tagId) async {
     totalLectures: lectureIds.length,
     completedCount: completedInScope.length,
     percent: CompletionEngine.completionPercent(lectureIds, completedIds),
-    totalListened: totalListened,
+    totalCompletedLength: totalCompletedLength,
   );
 }
 
@@ -100,7 +109,8 @@ Future<ProgressSummary> progressSummary(Ref ref) async {
   final completions = await ref.watch(completionsListProvider.future);
   return ProgressSummary(
     totalCompleted: completions.length,
-    totalListened: CompletionEngine.totalListenedDuration(completions),
+    totalCompletedLength:
+        CompletionEngine.totalCompletedLectureLength(completions),
   );
 }
 
@@ -114,27 +124,8 @@ Future<Lecture?> nextUpForSeries(Ref ref, String seriesId) async {
 
 @riverpod
 Future<Lecture?> nextUpLectureForTag(Ref ref, String tagId) async {
-  final ds = ref.watch(contentDataSourceProvider);
+  final lectures =
+      await ref.watch(_lecturesUnderTagProvider(tagId).future);
   final completed = await ref.watch(completedLectureIdsProvider.future);
-  final lectures = <Lecture>[];
-
-  Future<void> walk(UserTarget target) async {
-    final children = await ds.getChildren(target);
-    for (final child in children) {
-      switch (child) {
-        case LectureChild(:final lecture):
-          lectures.add(lecture);
-        case SeriesChild(:final series):
-          final seriesLectures = await ds.getSeriesLectures(series.id);
-          lectures.addAll(seriesLectures);
-        case SubTagChild(:final tag):
-          await walk(UserTarget.navigationTag(tag.id));
-        case MetaTagChild():
-          break;
-      }
-    }
-  }
-
-  await walk(UserTarget.navigationTag(tagId));
   return CompletionEngine.nextUnplayed(lectures, completed);
 }

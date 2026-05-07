@@ -69,9 +69,11 @@ single Hive watch on the completions box — every other completion-derived
 provider (`completedLectureIds`, `progressSummary`, `tagProgress`,
 `nextUpForSeries`) is computed from it so the UI never opens more than one
 `box.watch()` subscription regardless of how many progress widgets are
-mounted. `isLectureCompleted(lectureId)` is a per-lecture stream wired
-directly to `UserStateDataSource.watchCompleted` so consumers see
-`AsyncValue` loading/error states instead of a silent `false`.
+mounted. `isLectureCompleted(lectureId)` is a per-lecture stream wired directly to
+`UserStateDataSource.watchCompleted`; use it on single-lecture pages where
+`AsyncValue` loading/error states matter. Lists and tiles must derive
+completion via `completedLectureIdsProvider.select(...)` to preserve the
+single-watcher invariant.
 
 **Progress denominators (product decision).** `lectureIdsUnderTag` walks
 the navigation tree (sub-tags, series, direct lecture children) but

@@ -98,35 +98,37 @@ void main() {
       expect(await source.isCompleted('lec3'), isTrue);
     });
 
-    test('watchCompleted emits initial state then updates on mark/unmark', () {
-      final stream = source.watchCompleted('lec1');
-      expectLater(stream, emitsInOrder([isFalse, isTrue, isFalse]));
-      // expectLater attaches the listener synchronously; mutations trigger the
-      // remaining emissions.
-      Future(() async {
-        await source.markCompleted('lec1', durationSeconds: 0);
-        await source.markUncompleted('lec1');
-      });
+    test('watchCompleted emits initial state then updates on mark/unmark',
+        () async {
+      final emissions = <bool>[];
+      final sub = source.watchCompleted('lec1').listen(emissions.add);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      await source.markCompleted('lec1', durationSeconds: 0);
+      await pumpEventQueue();
+      await source.markUncompleted('lec1');
+      await pumpEventQueue();
+      expect(emissions, [false, true, false]);
     });
 
     test('watchCompletions emits list, updates on mark, and updates on unmark',
-        () {
-      final stream = source.watchCompletions();
-      expectLater(
-        stream,
-        emitsInOrder([
-          isEmpty,
-          predicate<List<CompletionItem>>(
-            (items) => items.length == 1 && items.first.lectureId == 'lec1',
-            'has only lec1',
-          ),
-          isEmpty,
-        ]),
-      );
-      Future(() async {
-        await source.markCompleted('lec1', durationSeconds: 0);
-        await source.markUncompleted('lec1');
-      });
+        () async {
+      final emissions = <List<CompletionItem>>[];
+      final sub = source.watchCompletions().listen(emissions.add);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      await source.markCompleted('lec1', durationSeconds: 0);
+      await pumpEventQueue();
+      await source.markUncompleted('lec1');
+      await pumpEventQueue();
+      expect(emissions, [
+        isEmpty,
+        predicate<List<CompletionItem>>(
+          (items) => items.length == 1 && items.first.lectureId == 'lec1',
+          'has only lec1',
+        ),
+        isEmpty,
+      ]);
     });
   });
 
@@ -156,11 +158,11 @@ void main() {
       );
     });
 
-    test('totalListenedDuration returns zero for empty list', () {
-      expect(CompletionEngine.totalListenedDuration([]), Duration.zero);
+    test('totalCompletedLectureLength returns zero for empty list', () {
+      expect(CompletionEngine.totalCompletedLectureLength([]), Duration.zero);
     });
 
-    test('totalListenedDuration sums durationSeconds across items', () {
+    test('totalCompletedLectureLength sums durationSeconds across items', () {
       final items = [
         CompletionItem(
           lectureId: 'a',
@@ -174,7 +176,7 @@ void main() {
         ),
       ];
       expect(
-        CompletionEngine.totalListenedDuration(items),
+        CompletionEngine.totalCompletedLectureLength(items),
         const Duration(seconds: 900),
       );
     });

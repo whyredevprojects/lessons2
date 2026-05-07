@@ -806,7 +806,8 @@ as DateTime,
 /// @nodoc
 mixin _$CompletionItem {
 
- String get lectureId; DateTime get completedAt; int get durationSeconds;
+ String get lectureId; DateTime get completedAt;/// The lecture's total length (seconds) at the time of completion — not seconds actually listened.
+ int get durationSeconds;
 /// Create a copy of CompletionItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1005,6 +1006,7 @@ class _CompletionItem implements CompletionItem {
 
 @override final  String lectureId;
 @override final  DateTime completedAt;
+/// The lecture's total length (seconds) at the time of completion — not seconds actually listened.
 @override@JsonKey() final  int durationSeconds;
 
 /// Create a copy of CompletionItem

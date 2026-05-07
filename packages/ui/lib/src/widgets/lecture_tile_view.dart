@@ -43,11 +43,15 @@ class LectureTileView extends StatelessWidget {
 
     if (fraction == null) return tile;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return Stack(
       children: [
         tile,
-        LinearProgressIndicator(value: fraction, minHeight: 2),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: LinearProgressIndicator(value: fraction, minHeight: 2),
+        ),
       ],
     );
   }

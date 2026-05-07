@@ -9,7 +9,7 @@ abstract class TagProgressStats with _$TagProgressStats {
     required int totalLectures,
     required int completedCount,
     required double percent,
-    required Duration totalListened,
+    required Duration totalCompletedLength,
   }) = _TagProgressStats;
 }
 
@@ -17,6 +17,6 @@ abstract class TagProgressStats with _$TagProgressStats {
 abstract class ProgressSummary with _$ProgressSummary {
   const factory ProgressSummary({
     required int totalCompleted,
-    required Duration totalListened,
+    required Duration totalCompletedLength,
   }) = _ProgressSummary;
 }

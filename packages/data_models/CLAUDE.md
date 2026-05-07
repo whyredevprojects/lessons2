@@ -27,6 +27,7 @@ Content types:
 
 - `Lecture` — single audio lecture, with `representations` (playable media)
   and `resources` (PDF / web links).
+  - **`durationSeconds` is always populated** (non-zero) for valid content. Code may rely on this — never null/zero in real data; tests use 0 only as a placeholder.
 - `Series` — an ordered collection of lectures (`lectureRefs` are lecture IDs).
 - `NavigationTag` — a navigable category; has a single optional `parentId`
   and an `int displayOrder` that positions it among its siblings. The content

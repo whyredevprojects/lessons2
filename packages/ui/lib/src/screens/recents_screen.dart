@@ -64,6 +64,8 @@ class RecentsScreen extends StatelessWidget {
   }
 }
 
+// Labels are computed at build time; they refresh only when the screen
+// rebuilds for another reason — "Just now" / "2m ago" do not tick.
 String _relativeTime(DateTime playedAt) {
   final diff = DateTime.now().difference(playedAt);
   if (diff.inMinutes < 1) return 'Just now';
