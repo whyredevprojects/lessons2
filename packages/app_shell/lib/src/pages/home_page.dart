@@ -26,7 +26,7 @@ class HomePage extends ConsumerWidget {
             key: TestKeys.downloadsAction,
             icon: const Icon(Icons.download_outlined),
             tooltip: 'Downloads',
-            onPressed: () => context.push('/settings/downloads'),
+            onPressed: () => context.go('/settings/downloads'),
           ),
       ],
       body: homeAsync.when(
@@ -41,13 +41,14 @@ class HomePage extends ConsumerWidget {
             onTopLevelItemTapped: (item) {
               switch (item.target) {
                 case NavigationTagTarget(:final tagId):
-                  context.push('/nav/$tagId');
+                  context.go('/nav/$tagId');
                 case MetaTagTarget(:final tagId):
-                  context.push('/meta/$tagId');
+                  context.go('/meta/$tagId');
               }
             },
-            onRecentItemTapped: (item) => navigateToTarget(context, item.target),
-            onViewAllRecents: () => context.push('/recents'),
+            onRecentItemTapped:
+                (item) => navigateToTarget(context, item.target),
+            onViewAllRecents: () => context.go('/recents'),
           );
         },
       ),

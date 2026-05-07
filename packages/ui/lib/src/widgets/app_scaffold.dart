@@ -120,10 +120,7 @@ class _BreadcrumbBar extends StatelessWidget {
   final List<NavigationCrumb> breadcrumbs;
   final void Function(int index)? onTapped;
 
-  const _BreadcrumbBar({
-    required this.breadcrumbs,
-    this.onTapped,
-  });
+  const _BreadcrumbBar({required this.breadcrumbs, this.onTapped});
 
   @override
   Widget build(BuildContext context) {

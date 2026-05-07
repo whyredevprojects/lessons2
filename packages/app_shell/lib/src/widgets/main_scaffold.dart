@@ -63,8 +63,8 @@ class PageScaffoldHost extends InheritedWidget {
   });
 
   static PageScaffoldHost of(BuildContext context) {
-    final result = context
-        .dependOnInheritedWidgetOfExactType<PageScaffoldHost>();
+    final result =
+        context.dependOnInheritedWidgetOfExactType<PageScaffoldHost>();
     assert(result != null, 'No PageScaffoldHost found in context');
     return result!;
   }
@@ -118,36 +118,41 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         return AppScaffold(
           breadcrumbs: data.breadcrumbs,
           currentNavIndex: widget.navigationShell.currentIndex,
-          onNavIndexChanged: (i) => widget.navigationShell.goBranch(
-            i,
-            initialLocation: i == widget.navigationShell.currentIndex,
-          ),
+          onNavIndexChanged:
+              (i) => widget.navigationShell.goBranch(
+                i,
+                initialLocation: i == widget.navigationShell.currentIndex,
+              ),
           onBreadcrumbTapped: data.onBreadcrumbTapped,
           appBarActions: data.appBarActions,
-          bottomBar: showMiniPlayer
-              ? MiniPlayer(
-                  key: TestKeys.miniPlayer,
-                  title: playbackState.currentLecture!.title,
-                  subtitle: playbackState.currentLecture!.subtitle,
-                  isPlaying: playbackState.isPlaying,
-                  isLoading: playbackState.isLoading,
-                  position: playbackState.position,
-                  duration: playbackState.duration,
-                  speed: playbackState.speed,
-                  onPlayPause: () => playbackState.isPlaying
-                      ? notifier.pause()
-                      : notifier.play(),
-                  onTap: () => navigateToTarget(
-                    context,
-                    UserTarget.lecture(playbackState.currentLecture!.id),
-                  ),
-                  onStop: notifier.stop,
-                  onSkipForward: notifier.skipForward,
-                  onSkipBackward: notifier.skipBackward,
-                  onSeek: notifier.seek,
-                  onSetSpeed: notifier.setSpeed,
-                )
-              : null,
+          bottomBar:
+              showMiniPlayer
+                  ? MiniPlayer(
+                    key: TestKeys.miniPlayer,
+                    title: playbackState.currentLecture!.title,
+                    subtitle: playbackState.currentLecture!.subtitle,
+                    isPlaying: playbackState.isPlaying,
+                    isLoading: playbackState.isLoading,
+                    position: playbackState.position,
+                    duration: playbackState.duration,
+                    speed: playbackState.speed,
+                    onPlayPause:
+                        () =>
+                            playbackState.isPlaying
+                                ? notifier.pause()
+                                : notifier.play(),
+                    onTap:
+                        () => navigateToTarget(
+                          context,
+                          UserTarget.lecture(playbackState.currentLecture!.id),
+                        ),
+                    onStop: notifier.stop,
+                    onSkipForward: notifier.skipForward,
+                    onSkipBackward: notifier.skipBackward,
+                    onSeek: notifier.seek,
+                    onSetSpeed: notifier.setSpeed,
+                  )
+                  : null,
           body: PageScaffoldHost(
             notifier: _activePage,
             child: widget.navigationShell,

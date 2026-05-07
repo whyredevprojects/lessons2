@@ -80,10 +80,11 @@ class LecturePage extends ConsumerWidget {
               );
             },
             loading: () => const SizedBox(width: 36, height: 36),
-            error: (_, __) => DownloadButton(
-              status: DownloadStatus.error,
-              onDownload: () => downloadService.download(lecture),
-            ),
+            error:
+                (_, __) => DownloadButton(
+                  status: DownloadStatus.error,
+                  onDownload: () => downloadService.download(lecture),
+                ),
           );
 
           final Duration position;
@@ -180,8 +181,8 @@ class LecturePage extends ConsumerWidget {
             onSetSpeed: onSetSpeed,
             downloadButton: downloadButton,
             autoplayNext: autoplayAsync.value ?? true,
-            onToggleAutoplay: () =>
-                ref.read(autoplayNextProvider.notifier).toggle(),
+            onToggleAutoplay:
+                () => ref.read(autoplayNextProvider.notifier).toggle(),
             isCompleted: isCompletedAsync.value,
             onToggleCompleted: () {
               final userState = ref.read(userStateDataSourceProvider);
@@ -189,7 +190,10 @@ class LecturePage extends ConsumerWidget {
                 userState.markUncompleted(lectureId);
               } else {
                 final durationSec = lecture.durationSeconds.round();
-                userState.markCompleted(lectureId, durationSeconds: durationSec);
+                userState.markCompleted(
+                  lectureId,
+                  durationSeconds: durationSec,
+                );
               }
             },
           );

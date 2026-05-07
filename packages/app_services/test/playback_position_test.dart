@@ -75,16 +75,32 @@ void main() {
     test(
       'savePlaybackPosition overwrites existing entry for the same lecture',
       () async {
-        await source.savePlaybackPosition('lec1', const Duration(seconds: 10), duration: const Duration(minutes: 10));
-        await source.savePlaybackPosition('lec1', const Duration(seconds: 30), duration: const Duration(minutes: 10));
+        await source.savePlaybackPosition(
+          'lec1',
+          const Duration(seconds: 10),
+          duration: const Duration(minutes: 10),
+        );
+        await source.savePlaybackPosition(
+          'lec1',
+          const Duration(seconds: 30),
+          duration: const Duration(minutes: 10),
+        );
         final result = await source.getPlaybackPosition('lec1');
         expect(result!.position, const Duration(seconds: 30));
       },
     );
 
     test('positions for different lectures are stored independently', () async {
-      await source.savePlaybackPosition('lec1', const Duration(seconds: 5), duration: const Duration(minutes: 10));
-      await source.savePlaybackPosition('lec2', const Duration(seconds: 50), duration: const Duration(minutes: 10));
+      await source.savePlaybackPosition(
+        'lec1',
+        const Duration(seconds: 5),
+        duration: const Duration(minutes: 10),
+      );
+      await source.savePlaybackPosition(
+        'lec2',
+        const Duration(seconds: 50),
+        duration: const Duration(minutes: 10),
+      );
       expect(
         (await source.getPlaybackPosition('lec1'))!.position,
         const Duration(seconds: 5),
@@ -96,13 +112,21 @@ void main() {
     });
 
     test('clearPlaybackPosition removes the entry', () async {
-      await source.savePlaybackPosition('lec1', const Duration(seconds: 12), duration: const Duration(minutes: 10));
+      await source.savePlaybackPosition(
+        'lec1',
+        const Duration(seconds: 12),
+        duration: const Duration(minutes: 10),
+      );
       await source.clearPlaybackPosition('lec1');
       expect(await source.getPlaybackPosition('lec1'), isNull);
     });
 
     test('watchPlaybackPosition emits current value then updates', () async {
-      await source.savePlaybackPosition('lec1', const Duration(seconds: 7), duration: const Duration(minutes: 10));
+      await source.savePlaybackPosition(
+        'lec1',
+        const Duration(seconds: 7),
+        duration: const Duration(minutes: 10),
+      );
 
       final emissions = <PlaybackPositionItem?>[];
       final sub = source.watchPlaybackPosition('lec1').listen(emissions.add);
@@ -112,7 +136,11 @@ void main() {
       expect(emissions.length, 1);
       expect(emissions.first?.position, const Duration(seconds: 7));
 
-      await source.savePlaybackPosition('lec1', const Duration(seconds: 19), duration: const Duration(minutes: 10));
+      await source.savePlaybackPosition(
+        'lec1',
+        const Duration(seconds: 19),
+        duration: const Duration(minutes: 10),
+      );
       await Future<void>.delayed(Duration.zero);
       expect(emissions.last?.position, const Duration(seconds: 19));
 

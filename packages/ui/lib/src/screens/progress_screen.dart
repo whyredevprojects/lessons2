@@ -169,8 +169,9 @@ class _TagCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 block.error!,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
               ),
             ],
           ),
@@ -221,9 +222,7 @@ class _TagCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                ),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
               ),
             ],
           ],

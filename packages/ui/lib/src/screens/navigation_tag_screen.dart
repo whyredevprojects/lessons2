@@ -114,26 +114,27 @@ class _NavigationChildTile extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
-      LectureChild(:final lecture) => lectureTileBuilder != null
-          ? KeyedSubtree(
-              key: tileKey,
-              child: lectureTileBuilder!(context, lecture),
-            )
-          : ListTile(
-              key: tileKey,
-              leading: onPlayTapped != null
-                  ? IconButton(
-                      icon: const Icon(Icons.play_circle_outline),
-                      onPressed: onPlayTapped,
-                    )
-                  : const Icon(Icons.play_circle_outline),
-              title: Text(lecture.title),
-              subtitle: lecture.durationSeconds > 0
-                  ? Text(formatDuration(lecture.durationSeconds))
-                  : null,
-              trailing: const Icon(Icons.chevron_right),
-              onTap: onTap,
-            ),
+      LectureChild(:final lecture) =>
+        lectureTileBuilder != null
+            ? KeyedSubtree(
+                key: tileKey,
+                child: lectureTileBuilder!(context, lecture),
+              )
+            : ListTile(
+                key: tileKey,
+                leading: onPlayTapped != null
+                    ? IconButton(
+                        icon: const Icon(Icons.play_circle_outline),
+                        onPressed: onPlayTapped,
+                      )
+                    : const Icon(Icons.play_circle_outline),
+                title: Text(lecture.title),
+                subtitle: lecture.durationSeconds > 0
+                    ? Text(formatDuration(lecture.durationSeconds))
+                    : null,
+                trailing: const Icon(Icons.chevron_right),
+                onTap: onTap,
+              ),
       SeriesChild(:final series) => ListTile(
         key: tileKey,
         leading: const Icon(Icons.playlist_play),

@@ -98,38 +98,42 @@ void main() {
       expect(await source.isCompleted('lec3'), isTrue);
     });
 
-    test('watchCompleted emits initial state then updates on mark/unmark',
-        () async {
-      final emissions = <bool>[];
-      final sub = source.watchCompleted('lec1').listen(emissions.add);
-      addTearDown(sub.cancel);
-      await pumpEventQueue();
-      await source.markCompleted('lec1', durationSeconds: 0);
-      await pumpEventQueue();
-      await source.markUncompleted('lec1');
-      await pumpEventQueue();
-      expect(emissions, [false, true, false]);
-    });
+    test(
+      'watchCompleted emits initial state then updates on mark/unmark',
+      () async {
+        final emissions = <bool>[];
+        final sub = source.watchCompleted('lec1').listen(emissions.add);
+        addTearDown(sub.cancel);
+        await pumpEventQueue();
+        await source.markCompleted('lec1', durationSeconds: 0);
+        await pumpEventQueue();
+        await source.markUncompleted('lec1');
+        await pumpEventQueue();
+        expect(emissions, [false, true, false]);
+      },
+    );
 
-    test('watchCompletions emits list, updates on mark, and updates on unmark',
-        () async {
-      final emissions = <List<CompletionItem>>[];
-      final sub = source.watchCompletions().listen(emissions.add);
-      addTearDown(sub.cancel);
-      await pumpEventQueue();
-      await source.markCompleted('lec1', durationSeconds: 0);
-      await pumpEventQueue();
-      await source.markUncompleted('lec1');
-      await pumpEventQueue();
-      expect(emissions, [
-        isEmpty,
-        predicate<List<CompletionItem>>(
-          (items) => items.length == 1 && items.first.lectureId == 'lec1',
-          'has only lec1',
-        ),
-        isEmpty,
-      ]);
-    });
+    test(
+      'watchCompletions emits list, updates on mark, and updates on unmark',
+      () async {
+        final emissions = <List<CompletionItem>>[];
+        final sub = source.watchCompletions().listen(emissions.add);
+        addTearDown(sub.cancel);
+        await pumpEventQueue();
+        await source.markCompleted('lec1', durationSeconds: 0);
+        await pumpEventQueue();
+        await source.markUncompleted('lec1');
+        await pumpEventQueue();
+        expect(emissions, [
+          isEmpty,
+          predicate<List<CompletionItem>>(
+            (items) => items.length == 1 && items.first.lectureId == 'lec1',
+            'has only lec1',
+          ),
+          isEmpty,
+        ]);
+      },
+    );
   });
 
   group('CompletionEngine', () {
@@ -152,10 +156,7 @@ void main() {
     });
 
     test('completionPercent ignores completed IDs not in allLectureIds', () {
-      expect(
-        CompletionEngine.completionPercent(['a'], {'b', 'c'}),
-        0.0,
-      );
+      expect(CompletionEngine.completionPercent(['a'], {'b', 'c'}), 0.0);
     });
 
     test('totalCompletedLectureLength returns zero for empty list', () {
@@ -187,10 +188,7 @@ void main() {
         const Lecture(id: 'b', title: 'B', durationSeconds: 0),
         const Lecture(id: 'c', title: 'C', durationSeconds: 0),
       ];
-      expect(
-        CompletionEngine.nextUnplayed(lectures, {'a'})?.id,
-        'b',
-      );
+      expect(CompletionEngine.nextUnplayed(lectures, {'a'})?.id, 'b');
     });
 
     test('nextUnplayed returns null when all completed', () {
@@ -198,17 +196,11 @@ void main() {
         const Lecture(id: 'a', title: 'A', durationSeconds: 0),
         const Lecture(id: 'b', title: 'B', durationSeconds: 0),
       ];
-      expect(
-        CompletionEngine.nextUnplayed(lectures, {'a', 'b'}),
-        isNull,
-      );
+      expect(CompletionEngine.nextUnplayed(lectures, {'a', 'b'}), isNull);
     });
 
     test('nextUnplayed returns null for empty list', () {
-      expect(
-        CompletionEngine.nextUnplayed(const [], const {}),
-        isNull,
-      );
+      expect(CompletionEngine.nextUnplayed(const [], const {}), isNull);
     });
 
     test('nextUnplayed returns first lecture when nothing completed', () {
@@ -216,10 +208,7 @@ void main() {
         const Lecture(id: 'a', title: 'A', durationSeconds: 0),
         const Lecture(id: 'b', title: 'B', durationSeconds: 0),
       ];
-      expect(
-        CompletionEngine.nextUnplayed(lectures, const {})?.id,
-        'a',
-      );
+      expect(CompletionEngine.nextUnplayed(lectures, const {})?.id, 'a');
     });
   });
 }

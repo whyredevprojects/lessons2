@@ -37,29 +37,36 @@ class SeriesPage extends ConsumerWidget {
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (series) => lecturesAsync.when(
-          loading: () => const ContentLoadingIndicator(),
-          error: (e, _) => ContentErrorWidget(error: e),
-          data: (lectures) => SeriesScreen(
-            series: series,
-            lectures: lectures,
-            isFavorited: favAsync.value,
-            onLectureTapped: (lecture) =>
-                context.push('/lecture/${lecture.id}'),
-            onPlayLectureTapped: (lecture) =>
-                openAndPlayLecture(context, ref, lecture, seriesId: seriesId),
-            onToggleFavorite: () {
-              if (favAsync.isLoading) return;
-              final target = UserTarget.series(seriesId);
-              final favNotifier = ref.read(favoritesProvider.notifier);
-              if (favAsync.value ?? false) {
-                favNotifier.remove(target);
-              } else {
-                favNotifier.add(target, series.title);
-              }
-            },
-          ),
-        ),
+        data:
+            (series) => lecturesAsync.when(
+              loading: () => const ContentLoadingIndicator(),
+              error: (e, _) => ContentErrorWidget(error: e),
+              data:
+                  (lectures) => SeriesScreen(
+                    series: series,
+                    lectures: lectures,
+                    isFavorited: favAsync.value,
+                    onLectureTapped:
+                        (lecture) => context.go('/lecture/${lecture.id}'),
+                    onPlayLectureTapped:
+                        (lecture) => openAndPlayLecture(
+                          context,
+                          ref,
+                          lecture,
+                          seriesId: seriesId,
+                        ),
+                    onToggleFavorite: () {
+                      if (favAsync.isLoading) return;
+                      final target = UserTarget.series(seriesId);
+                      final favNotifier = ref.read(favoritesProvider.notifier);
+                      if (favAsync.value ?? false) {
+                        favNotifier.remove(target);
+                      } else {
+                        favNotifier.add(target, series.title);
+                      }
+                    },
+                  ),
+            ),
       ),
     );
   }

@@ -7,8 +7,7 @@ class CompletionEngine {
     Set<String> completedIds,
   ) {
     if (allLectureIds.isEmpty) return 0.0;
-    final completedInScope =
-        allLectureIds.where(completedIds.contains).length;
+    final completedInScope = allLectureIds.where(completedIds.contains).length;
     return completedInScope / allLectureIds.length;
   }
 

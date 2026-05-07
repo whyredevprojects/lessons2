@@ -4,7 +4,7 @@ import 'data_txt_parser.dart';
 
 class ShaarHayichudContentDataSource implements ContentDataSource {
   ShaarHayichudContentDataSource(this._parsed)
-      : _childIndex = _buildChildIndex(_parsed);
+    : _childIndex = _buildChildIndex(_parsed);
 
   final ParsedContent _parsed;
   final Map<String, List<NavigationChild>> _childIndex;
@@ -67,15 +67,11 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
         case NavigationTagUserTarget(:final id):
           final tag = _parsed.navTags[id];
           if (tag == null) throw ArgumentError('Unknown nav tag: $id');
-          return NavigationCrumb(
-            target: NavigationChild.subTag(tag),
-          );
+          return NavigationCrumb(target: NavigationChild.subTag(tag));
         case SeriesUserTarget(:final id):
           final s = _parsed.series[id];
           if (s == null) throw ArgumentError('Unknown series: $id');
-          return NavigationCrumb(
-            target: NavigationChild.series(s),
-          );
+          return NavigationCrumb(target: NavigationChild.series(s));
         default:
           throw ArgumentError(
             'resolveTags only accepts navigationTag or series targets',

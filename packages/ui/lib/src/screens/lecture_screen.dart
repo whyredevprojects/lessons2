@@ -250,7 +250,9 @@ class _LectureInfo extends StatelessWidget {
                 (isCompleted ?? false)
                     ? Icons.check_circle
                     : Icons.check_circle_outline,
-                color: (isCompleted ?? false) ? theme.colorScheme.primary : null,
+                color: (isCompleted ?? false)
+                    ? theme.colorScheme.primary
+                    : null,
               ),
               tooltip: isCompleted == null
                   ? 'Loading completion state'

@@ -26,8 +26,9 @@ class LectureTileView extends StatelessWidget {
     final theme = Theme.of(context);
     final totalMs = lecture.durationSeconds * 1000;
     final posMs = position?.inMilliseconds ?? 0;
-    final fraction =
-        totalMs > 0 && posMs > 0 ? (posMs / totalMs).clamp(0.0, 1.0) : null;
+    final fraction = totalMs > 0 && posMs > 0
+        ? (posMs / totalMs).clamp(0.0, 1.0)
+        : null;
 
     final leading = _buildLeading(theme);
 
@@ -79,7 +80,11 @@ class LectureTileView extends StatelessWidget {
           child: CircleAvatar(
             radius: 7,
             backgroundColor: theme.colorScheme.surface,
-            child: Icon(Icons.check_circle, size: 12, color: theme.colorScheme.primary),
+            child: Icon(
+              Icons.check_circle,
+              size: 12,
+              color: theme.colorScheme.primary,
+            ),
           ),
         ),
       ],

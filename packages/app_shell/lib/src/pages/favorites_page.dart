@@ -19,11 +19,12 @@ class FavoritesPage extends ConsumerWidget {
       body: favoritesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (favorites) => FavoritesScreen(
-          favorites: favorites,
-          onItemTapped: (item) => navigateToTarget(context, item.target),
-          onExplorePressed: () => context.go('/'),
-        ),
+        data:
+            (favorites) => FavoritesScreen(
+              favorites: favorites,
+              onItemTapped: (item) => navigateToTarget(context, item.target),
+              onExplorePressed: () => context.go('/'),
+            ),
       ),
     );
   }

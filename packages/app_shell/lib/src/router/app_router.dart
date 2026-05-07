@@ -41,27 +41,31 @@ GoRouter appRouter(Ref ref) {
                   ),
                   GoRoute(
                     path: 'lecture/:lectureId',
-                    builder: (context, state) => LecturePage(
-                      lectureId: state.pathParameters['lectureId']!,
-                    ),
+                    builder:
+                        (context, state) => LecturePage(
+                          lectureId: state.pathParameters['lectureId']!,
+                        ),
                   ),
                   GoRoute(
                     path: 'series/:seriesId',
-                    builder: (context, state) => SeriesPage(
-                      seriesId: state.pathParameters['seriesId']!,
-                    ),
+                    builder:
+                        (context, state) => SeriesPage(
+                          seriesId: state.pathParameters['seriesId']!,
+                        ),
                   ),
                   GoRoute(
                     path: 'nav/:tagId',
-                    builder: (context, state) => NavigationTagPage(
-                      tagId: state.pathParameters['tagId']!,
-                    ),
+                    builder:
+                        (context, state) => NavigationTagPage(
+                          tagId: state.pathParameters['tagId']!,
+                        ),
                   ),
                   GoRoute(
                     path: 'meta/:metaId',
-                    builder: (context, state) => MetaTagPage(
-                      metaTagId: state.pathParameters['metaId']!,
-                    ),
+                    builder:
+                        (context, state) => MetaTagPage(
+                          metaTagId: state.pathParameters['metaId']!,
+                        ),
                   ),
                   GoRoute(
                     path: 'progress',

@@ -31,9 +31,10 @@ class ProgressPage extends ConsumerWidget {
 
           final tagProgressAsyncList =
               tags.map((t) => ref.watch(tagProgressProvider(t.id))).toList();
-          final nextUpAsyncList = tags
-              .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
-              .toList();
+          final nextUpAsyncList =
+              tags
+                  .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
+                  .toList();
 
           final anyLoading =
               tagProgressAsyncList.any((a) => a.isLoading && !a.hasValue) ||
@@ -45,27 +46,31 @@ class ProgressPage extends ConsumerWidget {
             final tag = tags[i];
             final tagProgressAsync = tagProgressAsyncList[i];
             if (tagProgressAsync.hasError) {
-              blocks.add(TagProgressBlock(
-                tagId: tag.id,
-                tagTitle: tag.title,
-                totalLectures: 0,
-                completedCount: 0,
-                percent: 0,
-                totalCompletedLength: Duration.zero,
-                error: tagProgressAsync.error.toString(),
-              ));
+              blocks.add(
+                TagProgressBlock(
+                  tagId: tag.id,
+                  tagTitle: tag.title,
+                  totalLectures: 0,
+                  completedCount: 0,
+                  percent: 0,
+                  totalCompletedLength: Duration.zero,
+                  error: tagProgressAsync.error.toString(),
+                ),
+              );
             } else {
               final stats = tagProgressAsync.value;
               if (stats == null) continue;
-              blocks.add(TagProgressBlock(
-                tagId: tag.id,
-                tagTitle: tag.title,
-                totalLectures: stats.totalLectures,
-                completedCount: stats.completedCount,
-                percent: stats.percent,
-                totalCompletedLength: stats.totalCompletedLength,
-                nextUpLecture: nextUpAsyncList[i].value,
-              ));
+              blocks.add(
+                TagProgressBlock(
+                  tagId: tag.id,
+                  tagTitle: tag.title,
+                  totalLectures: stats.totalLectures,
+                  completedCount: stats.completedCount,
+                  percent: stats.percent,
+                  totalCompletedLength: stats.totalCompletedLength,
+                  nextUpLecture: nextUpAsyncList[i].value,
+                ),
+              );
             }
           }
 
@@ -76,8 +81,9 @@ class ProgressPage extends ConsumerWidget {
             totalCompletedLength: summary.totalCompletedLength,
             blocks: blocks,
             onResetTag: (tagId) => _confirmReset(context, ref, tagId),
-            onTapNextUp: (lectureId) =>
-                navigateToTarget(context, UserTarget.lecture(lectureId)),
+            onTapNextUp:
+                (lectureId) =>
+                    navigateToTarget(context, UserTarget.lecture(lectureId)),
           );
         },
       ),
@@ -91,35 +97,35 @@ class ProgressPage extends ConsumerWidget {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Reset progress?'),
-        content: const Text(
-          'This will mark all lectures in this module as not completed.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Reset progress?'),
+            content: const Text(
+              'This will mark all lectures in this module as not completed.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Reset'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Reset'),
-          ),
-        ],
-      ),
     );
     if (!context.mounted) return;
     if (confirmed != true) return;
-    final lectureIds =
-        await ref.read(lectureIdsUnderTagProvider(tagId).future);
+    final lectureIds = await ref.read(lectureIdsUnderTagProvider(tagId).future);
     if (!context.mounted) return;
     try {
       await ref.read(userStateDataSourceProvider).resetCompletions(lectureIds);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Reset failed: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Reset failed: $e')));
     }
   }
 }

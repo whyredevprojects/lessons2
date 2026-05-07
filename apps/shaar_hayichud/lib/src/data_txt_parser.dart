@@ -6,7 +6,8 @@ import 'package:data_models/data_models.dart';
 // downloaded-lecture references. Acceptable for a static bundled asset that
 // changes rarely, but worth noting if the file ever gets edited.
 
-typedef OnLecture = void Function(Lecture lecture, List<String> lines, int index);
+typedef OnLecture =
+    void Function(Lecture lecture, List<String> lines, int index);
 
 class ParsedContent {
   const ParsedContent({

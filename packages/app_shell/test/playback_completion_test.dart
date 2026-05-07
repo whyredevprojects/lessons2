@@ -9,58 +9,55 @@ import 'package:offline/offline.dart';
 
 void main() {
   group('PlaybackNotifier on lecture finished', () {
-    test(
-      'clears saved position then marks completed (in that order) '
-      'with the cached duration',
-      () async {
-        final fakePlayer = FakeAudioPlayerPort();
-        final fakeSession = FakeAudioSessionPort();
-        final fakeUserState = _RecordingUserStateDataSource();
-        final fakeDownload = _NoopDownloadService();
+    test('clears saved position then marks completed (in that order) '
+        'with the cached duration', () async {
+      final fakePlayer = FakeAudioPlayerPort();
+      final fakeSession = FakeAudioSessionPort();
+      final fakeUserState = _RecordingUserStateDataSource();
+      final fakeDownload = _NoopDownloadService();
 
-        final container = ProviderContainer(
-          overrides: [
-            audioPlayerPortProvider.overrideWithValue(fakePlayer),
-            audioSessionPortProvider.overrideWithValue(fakeSession),
-            userStateDataSourceProvider.overrideWithValue(fakeUserState),
-            downloadServiceProvider.overrideWithValue(fakeDownload),
-            contentDataSourceProvider.overrideWithValue(
-              _UnusedContentDataSource(),
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          audioPlayerPortProvider.overrideWithValue(fakePlayer),
+          audioSessionPortProvider.overrideWithValue(fakeSession),
+          userStateDataSourceProvider.overrideWithValue(fakeUserState),
+          downloadServiceProvider.overrideWithValue(fakeDownload),
+          contentDataSourceProvider.overrideWithValue(
+            _UnusedContentDataSource(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
 
-        // Triggers build() and subscribes the listeners on the fake streams.
-        final notifier = container.read(playbackProvider.notifier);
+      // Triggers build() and subscribes the listeners on the fake streams.
+      final notifier = container.read(playbackProvider.notifier);
 
-        const lecture = Lecture(
-          id: 'lec1',
-          title: 'Test Lecture',
-          durationSeconds: 100,
-          representations: [
-            MediaRepresentation(
-              id: 'r',
-              url: 'https://example.com/a.mp3',
-              type: 'audio',
-            ),
-          ],
-        );
-        await notifier.load(lecture, lecture.representations.first);
+      const lecture = Lecture(
+        id: 'lec1',
+        title: 'Test Lecture',
+        durationSeconds: 100,
+        representations: [
+          MediaRepresentation(
+            id: 'r',
+            url: 'https://example.com/a.mp3',
+            type: 'audio',
+          ),
+        ],
+      );
+      await notifier.load(lecture, lecture.representations.first);
 
-        fakePlayer.emitProcessingState(AudioProcessingState.completed);
+      fakePlayer.emitProcessingState(AudioProcessingState.completed);
 
-        // Drain the unawaited orchestration future and the autoplay-off
-        // fall-through.
-        await pumpEventQueue();
+      // Drain the unawaited orchestration future and the autoplay-off
+      // fall-through.
+      await pumpEventQueue();
 
-        expect(
-          fakeUserState.callOrder,
-          ['clearPlaybackPosition:lec1', 'markCompleted:lec1@100'],
-          reason: 'clear must precede mark, and mark must use cached duration',
-        );
-      },
-    );
+      expect(
+        fakeUserState.callOrder,
+        ['clearPlaybackPosition:lec1', 'markCompleted:lec1@100'],
+        reason: 'clear must precede mark, and mark must use cached duration',
+      );
+    });
   });
 }
 
@@ -132,8 +129,7 @@ class _RecordingUserStateDataSource implements UserStateDataSource {
   @override
   Future<List<CompletionItem>> getCompletions() => throw UnimplementedError();
   @override
-  Stream<List<CompletionItem>> watchCompletions() =>
-      throw UnimplementedError();
+  Stream<List<CompletionItem>> watchCompletions() => throw UnimplementedError();
   @override
   Future<void> resetCompletions(List<String> lectureIds) =>
       throw UnimplementedError();

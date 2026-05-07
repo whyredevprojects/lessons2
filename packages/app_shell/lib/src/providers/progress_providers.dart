@@ -36,11 +36,12 @@ Stream<bool> isLectureCompleted(Ref ref, String lectureId) =>
 Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
   final ds = ref.watch(contentDataSourceProvider);
   final home = await ds.getHomeData();
-  final navTagIds = home.topLevelItems
-      .map((i) => i.target)
-      .whereType<NavigationTagTarget>()
-      .map((t) => t.tagId)
-      .toList();
+  final navTagIds =
+      home.topLevelItems
+          .map((i) => i.target)
+          .whereType<NavigationTagTarget>()
+          .map((t) => t.tagId)
+          .toList();
   final tags = await Future.wait(navTagIds.map(ds.getNavigationTag));
   return tags.where(_isModule).toList();
 }
@@ -82,9 +83,9 @@ Future<List<Lecture>> _lecturesUnderTag(Ref ref, String tagId) async {
 
 @riverpod
 Future<List<String>> lectureIdsUnderTag(Ref ref, String tagId) async =>
-    (await ref.watch(_lecturesUnderTagProvider(tagId).future))
-        .map((l) => l.id)
-        .toList();
+    (await ref.watch(
+      _lecturesUnderTagProvider(tagId).future,
+    )).map((l) => l.id).toList();
 
 @riverpod
 Future<TagProgressStats> tagProgress(Ref ref, String tagId) async {
@@ -109,23 +110,24 @@ Future<ProgressSummary> progressSummary(Ref ref) async {
   final completions = await ref.watch(completionsListProvider.future);
   return ProgressSummary(
     totalCompleted: completions.length,
-    totalCompletedLength:
-        CompletionEngine.totalCompletedLectureLength(completions),
+    totalCompletedLength: CompletionEngine.totalCompletedLectureLength(
+      completions,
+    ),
   );
 }
 
 @riverpod
 Future<Lecture?> nextUpForSeries(Ref ref, String seriesId) async {
   final completed = await ref.watch(completedLectureIdsProvider.future);
-  final lectures =
-      await ref.watch(contentDataSourceProvider).getSeriesLectures(seriesId);
+  final lectures = await ref
+      .watch(contentDataSourceProvider)
+      .getSeriesLectures(seriesId);
   return CompletionEngine.nextUnplayed(lectures, completed);
 }
 
 @riverpod
 Future<Lecture?> nextUpLectureForTag(Ref ref, String tagId) async {
-  final lectures =
-      await ref.watch(_lecturesUnderTagProvider(tagId).future);
+  final lectures = await ref.watch(_lecturesUnderTagProvider(tagId).future);
   final completed = await ref.watch(completedLectureIdsProvider.future);
   return CompletionEngine.nextUnplayed(lectures, completed);
 }
