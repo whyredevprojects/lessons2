@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -24,6 +25,14 @@ class LecturePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(playbackProvider, (previous, next) {
+      final wasCurrentLecture = previous?.currentLecture?.id == lectureId;
+      final newLectureId = next.currentLecture?.id;
+      if (wasCurrentLecture && newLectureId != null && newLectureId != lectureId) {
+        context.go('/lecture/$newLectureId');
+      }
+    });
+
     final lectureAsync = ref.watch(lectureProvider(lectureId));
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.lecture(lectureId)),
