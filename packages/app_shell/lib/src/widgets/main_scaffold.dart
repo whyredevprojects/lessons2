@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import '../providers/app_settings_provider.dart';
 import '../providers/playback_providers.dart';
 import '../router/navigation_utils.dart';
 
@@ -104,6 +105,44 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     super.dispose();
   }
 
+  String _tabDisplayName(int index) => switch (index) {
+    0 => 'Home',
+    1 => 'Progress',
+    2 => 'Favorites',
+    _ => 'Home',
+  };
+
+  NavDestination _tabDestination(int index) =>
+      NavDestination.fromIndex(index) ?? NavDestination.home;
+
+  Future<void> _onNavLongPress(BuildContext context, int index) async {
+    final destination = _tabDestination(index);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Set start screen'),
+        content: Text(
+          'Open the app to ${_tabDisplayName(index)} by default?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Set'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref
+          .read(appSettingsProvider.notifier)
+          .setStartDestination(destination.name);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final playbackState = ref.watch(playbackProvider);
@@ -123,6 +162,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
                 i,
                 initialLocation: i == widget.navigationShell.currentIndex,
               ),
+          onNavLongPress: (i) => _onNavLongPress(context, i),
           onBreadcrumbTapped: data.onBreadcrumbTapped,
           appBarActions: data.appBarActions,
           bottomBar:

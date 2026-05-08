@@ -18,9 +18,9 @@ abstract interface class UserStateDataSource {
     required Duration duration,
   });
   Future<void> clearPlaybackPosition(String lectureId);
-  Future<bool> getAutoplayNext();
-  Future<void> setAutoplayNext(bool value);
-  Stream<bool> watchAutoplayNext();
+  AppSettings get appSettings;
+  Future<void> updateAppSettings(AppSettings settings);
+  Stream<AppSettings> watchAppSettings();
 
   /// Idempotent: if [lectureId] is already completed, the existing
   /// [completedAt] and [durationSeconds] are kept (later calls are no-ops).

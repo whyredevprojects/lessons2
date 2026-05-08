@@ -40,7 +40,7 @@ class LecturePage extends ConsumerWidget {
     final isCompletedAsync = ref.watch(isLectureCompletedProvider(lectureId));
     final playbackState = ref.watch(playbackProvider);
     final savedPosAsync = ref.watch(playbackPositionProvider(lectureId));
-    final autoplayAsync = ref.watch(autoplayNextProvider);
+    final autoplayNext = ref.watch(autoplayNextProvider);
     final breadcrumbsAsync = ref.watch(
       breadcrumbsProvider(UserTarget.lecture(lectureId)),
     );
@@ -189,7 +189,7 @@ class LecturePage extends ConsumerWidget {
             onSeek: onSeek,
             onSetSpeed: onSetSpeed,
             downloadButton: downloadButton,
-            autoplayNext: autoplayAsync.value ?? true,
+            autoplayNext: autoplayNext,
             onToggleAutoplay:
                 () => ref.read(autoplayNextProvider.notifier).toggle(),
             isCompleted: isCompletedAsync.value,

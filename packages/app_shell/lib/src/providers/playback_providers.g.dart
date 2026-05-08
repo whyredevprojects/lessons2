@@ -129,7 +129,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'306409b8e9b629663b00d1fc39cecad9d275ff91';
+String _$playbackNotifierHash() => r'5decef12b5c929ef51f48ac630fe9c7c2252749d';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();
@@ -153,7 +153,7 @@ abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
 final autoplayNextProvider = AutoplayNextNotifierProvider._();
 
 final class AutoplayNextNotifierProvider
-    extends $StreamNotifierProvider<AutoplayNextNotifier, bool> {
+    extends $NotifierProvider<AutoplayNextNotifier, bool> {
   AutoplayNextNotifierProvider._()
     : super(
         from: null,
@@ -171,22 +171,30 @@ final class AutoplayNextNotifierProvider
   @$internal
   @override
   AutoplayNextNotifier create() => AutoplayNextNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
 }
 
 String _$autoplayNextNotifierHash() =>
-    r'7de60281220ebf41fb5772f20512f64d4e3f174a';
+    r'286dfa6b49c1a67cb2ce0dbf925ac55de6e0a11b';
 
-abstract class _$AutoplayNextNotifier extends $StreamNotifier<bool> {
-  Stream<bool> build();
+abstract class _$AutoplayNextNotifier extends $Notifier<bool> {
+  bool build();
   @$mustCallSuper
   @override
   void runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<bool>, bool>;
+    final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<bool>, bool>,
-              AsyncValue<bool>,
+              AnyNotifier<bool, bool>,
+              bool,
               Object?,
               Object?
             >;

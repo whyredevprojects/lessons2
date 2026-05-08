@@ -9,15 +9,16 @@ class LocalUserStateDataSource implements UserStateDataSource {
   static const _favoritesBoxName = 'favorites_v2';
   static const _recentsBoxName = 'recents_v2';
   static const _positionsBoxName = 'playback_positions';
-  static const _preferencesBoxName = 'preferences';
+  static const _appSettingsBoxName = 'app_settings';
+  static const _appSettingsKey = 'current';
+  static const _legacyPreferencesBoxName = 'preferences';
   static const _completionsBoxName = 'completions';
-  static const _autoplayNextKey = 'autoplayNext';
   static const _recentsCapacity = 30;
 
   late final Box<FavoriteItem> _favoritesBox;
   late final Box<RecentItem> _recentsBox;
   late final Box<PlaybackPositionItem> _positionsBox;
-  late final Box<bool> _preferencesBox;
+  late final Box<AppSettings> _appSettingsBox;
   late final Box<CompletionItem> _completionsBox;
 
   LocalUserStateDataSource._();
@@ -54,7 +55,10 @@ class LocalUserStateDataSource implements UserStateDataSource {
     instance._positionsBox = await Hive.openBox<PlaybackPositionItem>(
       _positionsBoxName,
     );
-    instance._preferencesBox = await Hive.openBox<bool>(_preferencesBoxName);
+    await Hive.deleteBoxFromDisk(_legacyPreferencesBoxName);
+    instance._appSettingsBox = await Hive.openBox<AppSettings>(
+      _appSettingsBoxName,
+    );
     instance._completionsBox = await Hive.openBox<CompletionItem>(
       _completionsBoxName,
     );
@@ -66,7 +70,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _favoritesBox.close();
     await _recentsBox.close();
     await _positionsBox.close();
-    await _preferencesBox.close();
+    await _appSettingsBox.close();
     await _completionsBox.close();
   }
 
@@ -75,14 +79,14 @@ class LocalUserStateDataSource implements UserStateDataSource {
     required Box<FavoriteItem> favoritesBox,
     required Box<RecentItem> recentsBox,
     required Box<PlaybackPositionItem> positionsBox,
-    required Box<bool> preferencesBox,
+    required Box<AppSettings> appSettingsBox,
     required Box<CompletionItem> completionsBox,
   }) {
     final instance = LocalUserStateDataSource._();
     instance._favoritesBox = favoritesBox;
     instance._recentsBox = recentsBox;
     instance._positionsBox = positionsBox;
-    instance._preferencesBox = preferencesBox;
+    instance._appSettingsBox = appSettingsBox;
     instance._completionsBox = completionsBox;
     return instance;
   }
@@ -208,24 +212,22 @@ class LocalUserStateDataSource implements UserStateDataSource {
     await _positionsBox.delete(lectureId);
   }
 
-  // --- Preferences ---
+  // --- App Settings ---
 
   @override
-  Future<bool> getAutoplayNext() async {
-    return _preferencesBox.get(_autoplayNextKey, defaultValue: true) ?? true;
-  }
+  AppSettings get appSettings =>
+      _appSettingsBox.get(_appSettingsKey) ?? const AppSettings();
 
   @override
-  Future<void> setAutoplayNext(bool value) async {
-    await _preferencesBox.put(_autoplayNextKey, value);
-  }
+  Future<void> updateAppSettings(AppSettings settings) =>
+      _appSettingsBox.put(_appSettingsKey, settings);
 
   @override
-  Stream<bool> watchAutoplayNext() async* {
-    yield _preferencesBox.get(_autoplayNextKey, defaultValue: true) ?? true;
-    yield* _preferencesBox
-        .watch(key: _autoplayNextKey)
-        .map((event) => event.deleted ? true : (event.value as bool? ?? true));
+  Stream<AppSettings> watchAppSettings() async* {
+    yield appSettings;
+    yield* _appSettingsBox
+        .watch(key: _appSettingsKey)
+        .map((_) => appSettings);
   }
 
   // --- Completions ---

@@ -168,3 +168,32 @@ class CompletionItemAdapter extends TypeAdapter<CompletionItem> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+class AppSettingsAdapter extends TypeAdapter<AppSettings> {
+  @override
+  final typeId = 6;
+
+  @override
+  AppSettings read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return AppSettings();
+  }
+
+  @override
+  void write(BinaryWriter writer, AppSettings obj) {
+    writer.writeByte(0);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppSettingsAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

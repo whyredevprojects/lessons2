@@ -1,5 +1,6 @@
 library data_models;
 
+export 'src/app_settings.dart';
 export 'src/content_data_source.dart';
 export 'src/lecture.dart';
 export 'src/media_representation.dart';

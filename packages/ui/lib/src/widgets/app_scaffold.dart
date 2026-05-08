@@ -10,6 +10,7 @@ class AppScaffold extends StatelessWidget {
   final List<NavigationCrumb> breadcrumbs;
   final int currentNavIndex;
   final ValueChanged<int> onNavIndexChanged;
+  final void Function(int index)? onNavLongPress;
   final void Function(int index)? onBreadcrumbTapped;
   final Widget? bottomBar;
   final List<Widget>? appBarActions;
@@ -20,26 +21,27 @@ class AppScaffold extends StatelessWidget {
     this.breadcrumbs = const [],
     required this.currentNavIndex,
     required this.onNavIndexChanged,
+    this.onNavLongPress,
     this.onBreadcrumbTapped,
     this.bottomBar,
     this.appBarActions,
   });
 
-  static const _railDestinations = [
-    NavigationRailDestination(
+  static const _railItems = [
+    (
       icon: Icon(Icons.home_outlined),
       selectedIcon: Icon(Icons.home),
-      label: Text('Home'),
+      label: 'Home',
     ),
-    NavigationRailDestination(
+    (
       icon: Icon(Icons.trending_up_outlined),
       selectedIcon: Icon(Icons.trending_up),
-      label: Text('Progress'),
+      label: 'Progress',
     ),
-    NavigationRailDestination(
+    (
       icon: Icon(Icons.favorite_outline),
       selectedIcon: Icon(Icons.favorite),
-      label: Text('Favorites'),
+      label: 'Favorites',
     ),
   ];
 
@@ -83,24 +85,33 @@ class AppScaffold extends StatelessWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentNavIndex,
           onDestinationSelected: onNavIndexChanged,
-          destinations: const [
-            NavigationDestination(
-              key: TestKeys.navHome,
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home',
+          destinations: [
+            GestureDetector(
+              onLongPress: () => onNavLongPress?.call(0),
+              child: const NavigationDestination(
+                key: TestKeys.navHome,
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
             ),
-            NavigationDestination(
-              key: TestKeys.navProgress,
-              icon: Icon(Icons.trending_up_outlined),
-              selectedIcon: Icon(Icons.trending_up),
-              label: 'Progress',
+            GestureDetector(
+              onLongPress: () => onNavLongPress?.call(1),
+              child: const NavigationDestination(
+                key: TestKeys.navProgress,
+                icon: Icon(Icons.trending_up_outlined),
+                selectedIcon: Icon(Icons.trending_up),
+                label: 'Progress',
+              ),
             ),
-            NavigationDestination(
-              key: TestKeys.navFavorites,
-              icon: Icon(Icons.favorite_outline),
-              selectedIcon: Icon(Icons.favorite),
-              label: 'Favorites',
+            GestureDetector(
+              onLongPress: () => onNavLongPress?.call(2),
+              child: const NavigationDestination(
+                key: TestKeys.navFavorites,
+                icon: Icon(Icons.favorite_outline),
+                selectedIcon: Icon(Icons.favorite),
+                label: 'Favorites',
+              ),
             ),
           ],
         ),
@@ -117,7 +128,20 @@ class AppScaffold extends StatelessWidget {
             minExtendedWidth: 180,
             selectedIndex: currentNavIndex,
             onDestinationSelected: onNavIndexChanged,
-            destinations: _railDestinations,
+            destinations: [
+              for (var i = 0; i < _railItems.length; i++)
+                NavigationRailDestination(
+                  icon: GestureDetector(
+                    onLongPress: () => onNavLongPress?.call(i),
+                    child: _railItems[i].icon,
+                  ),
+                  selectedIcon: GestureDetector(
+                    onLongPress: () => onNavLongPress?.call(i),
+                    child: _railItems[i].selectedIcon,
+                  ),
+                  label: Text(_railItems[i].label),
+                ),
+            ],
           ),
           const VerticalDivider(width: 1, thickness: 1),
           Expanded(child: contentColumn),

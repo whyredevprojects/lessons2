@@ -1,5 +1,6 @@
 library app_shell;
 
+export 'src/providers/app_settings_provider.dart';
 export 'src/providers/content_providers.dart';
 export 'src/providers/favorites_providers.dart';
 export 'src/providers/home_providers.dart';

@@ -305,11 +305,12 @@ class _FakeUserStateDataSource implements UserStateDataSource {
       throw UnimplementedError();
 
   @override
-  Future<bool> getAutoplayNext() => throw UnimplementedError();
+  AppSettings get appSettings => const AppSettings();
 
   @override
-  Future<void> setAutoplayNext(bool value) => throw UnimplementedError();
+  Future<void> updateAppSettings(AppSettings settings) =>
+      throw UnimplementedError();
 
   @override
-  Stream<bool> watchAutoplayNext() => throw UnimplementedError();
+  Stream<AppSettings> watchAppSettings() => throw UnimplementedError();
 }

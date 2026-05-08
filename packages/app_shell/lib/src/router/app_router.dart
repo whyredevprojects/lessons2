@@ -10,14 +10,25 @@ import '../pages/navigation_tag_page.dart';
 import '../pages/progress_page.dart';
 import '../pages/recents_page.dart';
 import '../pages/series_page.dart';
+import '../providers/app_settings_provider.dart';
 import '../widgets/main_scaffold.dart';
 
 part 'app_router.g.dart';
 
 @riverpod
 GoRouter appRouter(Ref ref) {
+  var initialRedirectDone = false;
   return GoRouter(
     initialLocation: '/',
+    redirect: (context, state) {
+      if (state.matchedLocation != '/' || initialRedirectDone) return null;
+      initialRedirectDone = true;
+      return switch (ref.read(startDestinationProvider)) {
+        'progress' => '/progress',
+        'favorites' => '/favorites',
+        _ => null,
+      };
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder:

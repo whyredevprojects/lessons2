@@ -89,7 +89,13 @@ class _RecordingUserStateDataSource implements UserStateDataSource {
   }) async {}
 
   @override
-  Future<bool> getAutoplayNext() async => false;
+  AppSettings get appSettings => const AppSettings();
+
+  @override
+  Future<void> updateAppSettings(AppSettings settings) async {}
+
+  @override
+  Stream<AppSettings> watchAppSettings() => Stream.value(const AppSettings());
 
   @override
   Future<void> recordRecent(UserTarget target, String displayTitle) async {}
@@ -116,10 +122,6 @@ class _RecordingUserStateDataSource implements UserStateDataSource {
   @override
   Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId) =>
       throw UnimplementedError();
-  @override
-  Future<void> setAutoplayNext(bool value) => throw UnimplementedError();
-  @override
-  Stream<bool> watchAutoplayNext() => throw UnimplementedError();
   @override
   Future<void> markUncompleted(String lectureId) => throw UnimplementedError();
   @override

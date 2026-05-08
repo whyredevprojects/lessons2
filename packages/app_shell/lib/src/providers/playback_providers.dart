@@ -9,6 +9,7 @@ import '../audio/audio_session_port.dart';
 import '../audio/just_audio_port.dart';
 import '../audio/real_audio_session_port.dart';
 import '../playback/next_lecture_finder.dart';
+import 'app_settings_provider.dart';
 import 'infrastructure_providers.dart';
 import 'offline_providers.dart';
 import 'playback_state.dart';
@@ -263,7 +264,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }
 
   Future<bool> _maybeAutoplayNext(Lecture finished) async {
-    final on = await ref.read(userStateDataSourceProvider).getAutoplayNext();
+    final on = ref.read(appSettingsProvider).autoplayNext;
     if (!on) return false;
     final finder = NextLectureFinder(ref.read(contentDataSourceProvider));
     final next = await finder.findNext(finished, seriesId: _currentSeriesId);
@@ -322,12 +323,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 @Riverpod(keepAlive: true)
 class AutoplayNextNotifier extends _$AutoplayNextNotifier {
   @override
-  Stream<bool> build() =>
-      ref.watch(userStateDataSourceProvider).watchAutoplayNext();
+  bool build() => ref.watch(appSettingsProvider).autoplayNext;
 
   Future<void> toggle() async {
-    final ds = ref.read(userStateDataSourceProvider);
-    final current = await ds.getAutoplayNext();
-    await ds.setAutoplayNext(!current);
+    await ref
+        .read(appSettingsProvider.notifier)
+        .setAutoplayNext(!state);
   }
 }

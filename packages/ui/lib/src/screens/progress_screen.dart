@@ -73,9 +73,20 @@ class ProgressScreen extends StatelessWidget {
           const SizedBox(height: 24),
           if (blocks.isEmpty)
             Center(
-              child: Text(
-                'No modules tracked yet. Start learning to track progress.',
-                style: theme.textTheme.bodyMedium,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Nothing in progress yet',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Start a lecture and pick up where you left off here.',
+                    style: theme.textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             )
           else ...[

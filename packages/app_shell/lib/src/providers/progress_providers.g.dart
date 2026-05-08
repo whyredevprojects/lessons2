@@ -429,7 +429,7 @@ final class TagProgressProvider
   }
 }
 
-String _$tagProgressHash() => r'220eacac4c257c5379b45bf02a30a1cb89060812';
+String _$tagProgressHash() => r'32c73ea59f078c08dff870db747f2ac18c5730b5';
 
 final class TagProgressFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<TagProgressStats>, String> {
