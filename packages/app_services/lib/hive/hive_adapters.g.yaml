@@ -47,5 +47,9 @@ types:
         index: 2
   AppSettings:
     typeId: 6
-    nextIndex: 0
-    fields: {}
+    nextIndex: 2
+    fields:
+      startDestination:
+        index: 0
+      autoplayNext:
+        index: 1

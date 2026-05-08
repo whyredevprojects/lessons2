@@ -179,12 +179,20 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return AppSettings();
+    return AppSettings(
+      startDestination: fields[0] == null ? 'home' : fields[0] as String,
+      autoplayNext: fields[1] == null ? true : fields[1] as bool,
+    );
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
-    writer.writeByte(0);
+    writer
+      ..writeByte(2)
+      ..writeByte(0)
+      ..write(obj.startDestination)
+      ..writeByte(1)
+      ..write(obj.autoplayNext);
   }
 
   @override
