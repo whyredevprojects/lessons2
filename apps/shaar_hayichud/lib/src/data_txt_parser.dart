@@ -1,11 +1,6 @@
 // ignore_for_file: avoid_print
 import 'package:data_models/data_models.dart';
 
-// IDs are assigned monotonically as lines are parsed. This means reordering
-// lines in data.txt shifts IDs, which would break persisted favorites and
-// downloaded-lecture references. Acceptable for a static bundled asset that
-// changes rarely, but worth noting if the file ever gets edited.
-
 typedef OnLecture =
     void Function(Lecture lecture, List<String> lines, int index);
 
@@ -26,6 +21,22 @@ class ParsedContent {
 class _IDGenerator {
   int _next = 0;
   String next(String prefix) => '$prefix${_next++}';
+}
+
+/// Splits "Title Text:42" into ("Title Text", "42").
+/// Falls back to [fallback] if no integer ID suffix is present.
+(String title, String id) _parseTitleAndId(
+  String text,
+  String Function() fallback,
+) {
+  final colonIdx = text.lastIndexOf(':');
+  if (colonIdx > 0) {
+    final maybeId = text.substring(colonIdx + 1).trim();
+    if (int.tryParse(maybeId) != null) {
+      return (text.substring(0, colonIdx).trim(), maybeId);
+    }
+  }
+  return (text, fallback());
 }
 
 class DataTxtParser {
@@ -135,8 +146,10 @@ class DataTxtParser {
         subTag = null;
         pendingTitle = null;
 
-        final title = line.substring(2).trim();
-        final id = ids.next('nav');
+        final (title, id) = _parseTitleAndId(
+          line.substring(2).trim(),
+          () => ids.next('nav'),
+        );
         final tag = NavigationTag(id: id, title: title);
         navTags[id] = tag;
         topTag = tag;
@@ -156,15 +169,15 @@ class DataTxtParser {
         flushSeries();
         pendingTitle = null;
 
-        final title = line.substring(3).trim();
-        if (title.isEmpty) {
+        final raw = line.substring(3).trim();
+        if (raw.isEmpty) {
           subTag = null;
           continue;
         }
         if (topTag == null) continue;
 
+        final (title, id) = _parseTitleAndId(raw, () => ids.next('nav'));
         final order = nextOrder(topTag.id);
-        final id = ids.next('nav');
         final tag = NavigationTag(
           id: id,
           title: title,
@@ -189,16 +202,16 @@ class DataTxtParser {
         flushSeries();
         pendingTitle = null;
 
-        final title = line.substring(4).trim();
-        if (title.isEmpty) {
+        final raw = line.substring(4).trim();
+        if (raw.isEmpty) {
           continue;
         }
 
         final parentTag = subTag ?? topTag;
         if (parentTag == null) continue;
 
+        final (title, seriesId) = _parseTitleAndId(raw, () => ids.next('series'));
         final order = nextOrder(parentTag.id);
-        final seriesId = ids.next('series');
         currentSeries = Series(
           id: seriesId,
           title: title,

@@ -535,39 +535,8 @@
 233 Tape58-Side2 Ch54--.mp3:1738.584
 234 Tape59-Side1 Ch54 end.mp3:1718.856
 
-# Walters Shaar HaYichud Recordings 2020:73
-> Walters Shaar HaYichud Recordings 2020
-
-- Maamar Keitz Sam LaChoshech
-Maamar Keitz Sam LaChoshech.mp3:5843.990125
-
-### On The Essence of Chassidus:74
-- ch 01 and 02
-On The Essence of Chassidus ch 01 and 02.mp3:2079.990125
-- ch 03
-On The Essence of Chassidus ch 03.mp3:1608.990125
-- ch 04 and 05
-On The Essence of Chassidus ch 04 and 05.mp3:1840.06
-- ch 06 07 and 08
-On The Essence of Chassidus ch 06 07 and 08.mp3:1172.990125
-- ch 09 and 10
-On The Essence of Chassidus ch 09 and 10.mp3:1499.990125
-- ch 11 and 12
-On The Essence of Chassidus ch 11 and 12.mp3:1687.990125
-- ch 13 and 14
-On The Essence of Chassidus ch 13 and 14.mp3:2173.990125
-- ch 15
-On The Essence of Chassidus ch 15.mp3:1561.990125
-- ch 16 and 17
-On The Essence of Chassidus ch 16 and 17.mp3:2126.99
-- ch 18 and 19
-On The Essence of Chassidus ch 18 and 19.mp3:1562.990125
-- ch 20 and 21
-On The Essence of Chassidus ch 20 and 21.mp3:1539.05
-
-## Shaar HaYichud:75
-
-### Ch 1-2:76
+# Rabbi Benyamin Walters New Class (2020):75
+## Ch 1-2:76
 - Shaar HaYichud 001
 Shaar HaYichud 001.m4a:2183.744
 - Shaar HaYichud 002
@@ -643,7 +612,7 @@ Shaar HaYichud 034.m4a:1596.992
 - Shaar HaYichud 035
 Shaar HaYichud 035.m4a:2128.416
 
-### Reb Hillel - Ch 3:77
+## Reb Hillel - Ch 3:77
 - 036 pg 336
 Shaar HaYichud 036 Reb Hillel ch 3 pg 336.mp3:1702.990125
 - 037 pg 337
@@ -661,19 +630,19 @@ Shaar HaYichud 042 Reb Hillel ch 3 pg 340.mp3:1955.990125
 - 043 pg 341
 Shaar HaYichud 043 Reb Hillel ch 3 pg 341.mp3:2945.010125
 
-### Ch 4:78
+## Ch 4:78
 - 044 part 1
 Shaar HaYichud 044 ch 4 part 1.mp3:1879.070125
 - 045 part 2
 Shaar HaYichud 045 ch 4 part 2.mp3:1788.990125
 
-### Ch 5:79
+## Ch 5:79
 - 046 part 1
 Shaar HaYichud 046 ch 5 part 1.mp3:1171.990125
 - 047 part 2
 Shaar HaYichud 047 ch 5 part 2.mp3:2758.990125
 
-### Ch 6:80
+## Ch 6:80
 - 048 part 1
 Shaar HaYichud 048 ch 6 part 1.mp3:2035.990125
 - 049 part 2
@@ -683,23 +652,23 @@ Shaar HaYichud 050 ch 6 part 3.mp3:1784.990125
 - 051 part 4
 Shaar HaYichud 051 ch 6 part 4.mp3:1231.990125
 
-### Ch 7:81
+## Ch 7:81
 - 052 part 1
 Shaar HaYichud 052 ch 7 part 1.mp3:1424.039184
 - 053 part 2
 Shaar HaYichud 053 ch 7 part 2.mp3:2183.709025
 
-### Ch 8:82
+## Ch 8:82
 - 054 part 1
 Shaar HaYichud 054 ch 8 part 1.mp3:1504.221497
 - 055 part 2
 Shaar HaYichud 055 ch 8 part 2.mp3:1333.893515
 
-### Ch 9:83
+## Ch 9:83
 - 056
 Shaar HaYichud 056 ch 9.mp3:1593.499864
 
-### Ch 10:84
+## Ch 10:84
 - 057 intro recap
 Shaar HaYichud 057 ch 10 intro recap.mp3:376.256145
 - 058 part 1
@@ -710,3 +679,32 @@ Shaar HaYichud 059 ch 10 part 2.mp3:1566.418889
 Shaar HaYichud 060 ch 10 part 3.mp3:2268.244785
 - 061 recap and extension
 Shaar HaYichud 061 ch 10 recap and extension.mp3:1080.792789
+
+# Rabbi Benyamin Walters Other Classes:73
+> Walters Shaar HaYichud Recordings 2020
+- Maamar Keitz Sam LaChoshech
+Maamar Keitz Sam LaChoshech.mp3:5843.990125
+
+## On The Essence of Chassidus:74
+- ch 01 and 02
+On The Essence of Chassidus ch 01 and 02.mp3:2079.990125
+- ch 03
+On The Essence of Chassidus ch 03.mp3:1608.990125
+- ch 04 and 05
+On The Essence of Chassidus ch 04 and 05.mp3:1840.06
+- ch 06 07 and 08
+On The Essence of Chassidus ch 06 07 and 08.mp3:1172.990125
+- ch 09 and 10
+On The Essence of Chassidus ch 09 and 10.mp3:1499.990125
+- ch 11 and 12
+On The Essence of Chassidus ch 11 and 12.mp3:1687.990125
+- ch 13 and 14
+On The Essence of Chassidus ch 13 and 14.mp3:2173.990125
+- ch 15
+On The Essence of Chassidus ch 15.mp3:1561.990125
+- ch 16 and 17
+On The Essence of Chassidus ch 16 and 17.mp3:2126.99
+- ch 18 and 19
+On The Essence of Chassidus ch 18 and 19.mp3:1562.990125
+- ch 20 and 21
+On The Essence of Chassidus ch 20 and 21.mp3:1539.05

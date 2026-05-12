@@ -22,11 +22,11 @@ stack as `apps/demo`, but instead of `MockContentDataSource` it uses a
 - `lib/shaar_hayichud_app.dart` — `MaterialApp.router` with a deep-purple
   color seed so it looks distinct from the demo app.
 
-## ID stability caveat
+## ID stability
 
-IDs are assigned monotonically during parsing. Reordering lines in `data.txt`
-shifts IDs, which would invalidate persisted favorites and download references.
-`data.txt` is a static bundled asset, so this is acceptable.
+Section IDs (`#`, `##`, `###`) are hardcoded in `data.txt` as a `:N` suffix on
+each heading line (e.g. `### Introduction:1`). Lecture IDs are the filename.
+Both are stable across reordering of the file.
 
 ## Platform scaffolding
 
