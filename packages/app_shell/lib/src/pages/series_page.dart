@@ -7,8 +7,10 @@ import 'package:ui/ui.dart';
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
 import '../providers/navigation_providers.dart';
+import '../providers/recents_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
+import 'missing_content_actions.dart';
 
 class SeriesPage extends ConsumerWidget {
   final String seriesId;
@@ -21,6 +23,9 @@ class SeriesPage extends ConsumerWidget {
     final lecturesAsync = ref.watch(seriesLecturesProvider(seriesId));
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.series(seriesId)),
+    );
+    final isRecentAsync = ref.watch(
+      isRecentProvider(UserTarget.series(seriesId)),
     );
     final breadcrumbsAsync = ref.watch(
       breadcrumbsProvider(UserTarget.series(seriesId)),
@@ -36,11 +41,28 @@ class SeriesPage extends ConsumerWidget {
       },
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),
-        error: (e, _) => ContentErrorWidget(error: e),
+        error:
+            (e, _) => ContentErrorWidget(
+              error: e,
+              onRetry: () => ref.invalidate(seriesProvider(seriesId)),
+              actions: missingContentActions(
+                context: context,
+                ref: ref,
+                error: e,
+                target: UserTarget.series(seriesId),
+                isFavorited: favAsync.value ?? false,
+                isRecent: isRecentAsync.value ?? false,
+              ),
+            ),
         data:
             (series) => lecturesAsync.when(
               loading: () => const ContentLoadingIndicator(),
-              error: (e, _) => ContentErrorWidget(error: e),
+              error:
+                  (e, _) => ContentErrorWidget(
+                    error: e,
+                    onRetry:
+                        () => ref.invalidate(seriesLecturesProvider(seriesId)),
+                  ),
               data:
                   (lectures) => SeriesScreen(
                     series: series,

@@ -36,7 +36,10 @@ likes.
   for the mini player), and customisable AppBar actions. Ships with
   `@Preview`s so you can inspect it in widget-preview tooling.
 - `ContentErrorWidget`, `ContentLoadingIndicator` — conventional loading /
-  error states used across screens.
+  error states used across screens. `ContentErrorWidget` takes an optional
+  `onRetry` plus a generic `actions: List<Widget>` so callers can append
+  context-specific remediation buttons without the widget knowing about
+  favorites/recents/etc.
 - `DownloadButton` — a button that reflects download state (not started /
   in progress / complete) and emits tap events.
 - `MiniPlayer` — compact persistent playback bar (title, progress, play /

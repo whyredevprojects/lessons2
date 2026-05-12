@@ -66,7 +66,12 @@ Interface:
   `resolveTags(List<UserTarget>)`, `getLecture`, `getSeries`, `getSeriesLectures`,
   `getNavigationTag`, `getMetaTag`. Implemented by `MockContentDataSource`
   (in `data_mock`) and decorated by `CachingContentDataSource` (in
-  `app_services`).
+  `app_services`). Id-based lookups throw `ContentNotFoundException` when
+  the id does not resolve — UI surfaces match on this to offer prune
+  actions for stale favorites/recents.
+
+- `ContentNotFoundException` — thrown by every `ContentDataSource`
+  implementation when an id-based lookup misses. Carries `{ kind, id }`.
 
 ## Code generation
 

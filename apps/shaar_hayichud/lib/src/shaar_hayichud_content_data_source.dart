@@ -83,14 +83,16 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
   @override
   Future<Lecture> getLecture(String lectureId) async {
     final lecture = _parsed.lectures[lectureId];
-    if (lecture == null) throw ArgumentError('Unknown lecture: $lectureId');
+    if (lecture == null) {
+      throw ContentNotFoundException(kind: 'lecture', id: lectureId);
+    }
     return lecture;
   }
 
   @override
   Future<Series> getSeries(String seriesId) async {
     final s = _parsed.series[seriesId];
-    if (s == null) throw ArgumentError('Unknown series: $seriesId');
+    if (s == null) throw ContentNotFoundException(kind: 'series', id: seriesId);
     return s;
   }
 
@@ -103,7 +105,9 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
   @override
   Future<NavigationTag> getNavigationTag(String id) async {
     final tag = _parsed.navTags[id];
-    if (tag == null) throw ArgumentError('Unknown nav tag: $id');
+    if (tag == null) {
+      throw ContentNotFoundException(kind: 'navigationTag', id: id);
+    }
     return tag;
   }
 

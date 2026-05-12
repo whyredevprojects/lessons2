@@ -54,8 +54,10 @@ recursively — breadcrumbs are not stored in favorites/recents.
 and `isFavorited(target)` stream.
 
 ### `recents_providers.dart`
-`RecentsNotifier` — stream over `watchRecents()` and a `record(target, title)`
-mutation.
+`RecentsNotifier` — stream over `watchRecents()` with `record(target, title)`
+and `remove(target)` mutations. `isRecent(target)` is a per-target boolean
+stream that forwards to `UserStateDataSource.watchRecent` (mirrors the
+`isFavorited` / `watchFavorite` split for favorites).
 
 ### `playback_position_providers.dart`
 `playbackPosition(lectureId)` — thin stream provider over

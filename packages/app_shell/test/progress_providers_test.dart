@@ -279,8 +279,14 @@ class _FakeUserStateDataSource implements UserStateDataSource {
   Stream<List<RecentItem>> watchRecents() => throw UnimplementedError();
 
   @override
+  Stream<bool> watchRecent(UserTarget target) => throw UnimplementedError();
+
+  @override
   Future<void> recordRecent(UserTarget target, String displayTitle) =>
       throw UnimplementedError();
+
+  @override
+  Future<void> removeRecent(UserTarget target) => throw UnimplementedError();
 
   @override
   Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) =>

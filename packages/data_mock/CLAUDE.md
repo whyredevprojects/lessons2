@@ -19,7 +19,9 @@ tests / development when a real backend isn't available.
     tag, meta tag, and series targets; wraps the result as `SubTagChild`,
     `MetaTagChild`, or `SeriesChild` respectively (throws `ArgumentError` on
     unknown ids or invalid target types).
-  - `getLecture(id)` / `getSeries(id)` — lookup by id, throws on miss.
+  - `getLecture(id)` / `getSeries(id)` / `getNavigationTag(id)` /
+    `getMetaTag(id)` — lookup by id, throws `ContentNotFoundException` on
+    miss.
   - `getSeriesLectures(seriesId)` — resolves the series' `lectureRefs` to
     `Lecture` objects.
 

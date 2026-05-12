@@ -150,6 +150,13 @@ class LocalUserStateDataSource implements UserStateDataSource {
   }
 
   @override
+  Stream<bool> watchRecent(UserTarget target) {
+    return watchRecents()
+        .map((list) => list.any((r) => r.target.key == target.key))
+        .distinct();
+  }
+
+  @override
   Future<void> recordRecent(UserTarget target, String displayTitle) async {
     await _recentsBox.delete(target.key);
     await _recentsBox.put(
@@ -163,6 +170,11 @@ class LocalUserStateDataSource implements UserStateDataSource {
     if (_recentsBox.length > _recentsCapacity) {
       await _recentsBox.deleteAt(0);
     }
+  }
+
+  @override
+  Future<void> removeRecent(UserTarget target) async {
+    await _recentsBox.delete(target.key);
   }
 
   List<RecentItem> _getAllRecents() {

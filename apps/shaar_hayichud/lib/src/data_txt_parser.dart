@@ -210,7 +210,10 @@ class DataTxtParser {
         final parentTag = subTag ?? topTag;
         if (parentTag == null) continue;
 
-        final (title, seriesId) = _parseTitleAndId(raw, () => ids.next('series'));
+        final (title, seriesId) = _parseTitleAndId(
+          raw,
+          () => ids.next('series'),
+        );
         final order = nextOrder(parentTag.id);
         currentSeries = Series(
           id: seriesId,

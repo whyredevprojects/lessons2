@@ -7,10 +7,29 @@ class ContentErrorWidget extends StatelessWidget {
   final Object error;
   final VoidCallback? onRetry;
 
-  const ContentErrorWidget({super.key, required this.error, this.onRetry});
+  /// Extra actions rendered below the retry button. Pages can use this to
+  /// offer remediation specific to the error (e.g. "Remove from favorites"
+  /// when the lecture no longer exists).
+  final List<Widget> actions;
+
+  const ContentErrorWidget({
+    super.key,
+    required this.error,
+    this.onRetry,
+    this.actions = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
+    final retryButton = onRetry == null
+        ? null
+        : FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          );
+    final buttons = <Widget>[if (retryButton != null) retryButton, ...actions];
+
     return Center(
       key: TestKeys.contentError,
       child: Padding(
@@ -34,13 +53,9 @@ class ContentErrorWidget extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
+            for (var i = 0; i < buttons.length; i++) ...[
+              SizedBox(height: i == 0 ? 16 : 8),
+              buttons[i],
             ],
           ],
         ),
@@ -56,3 +71,21 @@ Widget previewContentErrorWithRetry() =>
 @Preview(name: 'Error - no retry')
 Widget previewContentErrorNoRetry() =>
     const ContentErrorWidget(error: 'Something went wrong');
+
+@Preview(name: 'Error - with actions')
+Widget previewContentErrorWithActions() => ContentErrorWidget(
+  error: 'Unknown lecture: lec_missing',
+  onRetry: () {},
+  actions: [
+    OutlinedButton.icon(
+      onPressed: () {},
+      icon: const Icon(Icons.favorite_border),
+      label: const Text('Remove from favorites'),
+    ),
+    OutlinedButton.icon(
+      onPressed: () {},
+      icon: const Icon(Icons.history),
+      label: const Text('Remove from recents'),
+    ),
+  ],
+);

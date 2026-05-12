@@ -9,7 +9,9 @@ abstract interface class UserStateDataSource {
   Future<bool> isFavorited(UserTarget target);
   Future<List<RecentItem>> getRecentItems();
   Stream<List<RecentItem>> watchRecents();
+  Stream<bool> watchRecent(UserTarget target);
   Future<void> recordRecent(UserTarget target, String displayTitle);
+  Future<void> removeRecent(UserTarget target);
   Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId);
   Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId);
   Future<void> savePlaybackPosition(

@@ -436,14 +436,18 @@ class MockContentDataSource implements ContentDataSource {
   @override
   Future<Lecture> getLecture(String lectureId) async {
     final lecture = _lectures[lectureId];
-    if (lecture == null) throw ArgumentError('Unknown lecture: $lectureId');
+    if (lecture == null) {
+      throw ContentNotFoundException(kind: 'lecture', id: lectureId);
+    }
     return lecture;
   }
 
   @override
   Future<Series> getSeries(String seriesId) async {
     final series = _series[seriesId];
-    if (series == null) throw ArgumentError('Unknown series: $seriesId');
+    if (series == null) {
+      throw ContentNotFoundException(kind: 'series', id: seriesId);
+    }
     return series;
   }
 
@@ -456,14 +460,16 @@ class MockContentDataSource implements ContentDataSource {
   @override
   Future<NavigationTag> getNavigationTag(String id) async {
     final tag = _navTags[id];
-    if (tag == null) throw ArgumentError('Unknown nav tag: $id');
+    if (tag == null) {
+      throw ContentNotFoundException(kind: 'navigationTag', id: id);
+    }
     return tag;
   }
 
   @override
   Future<MetaTag> getMetaTag(String id) async {
     final tag = _metaTags[id];
-    if (tag == null) throw ArgumentError('Unknown meta tag: $id');
+    if (tag == null) throw ContentNotFoundException(kind: 'metaTag', id: id);
     return tag;
   }
 }

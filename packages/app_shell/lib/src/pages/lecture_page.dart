@@ -15,8 +15,10 @@ import '../providers/offline_providers.dart';
 import '../providers/playback_position_providers.dart';
 import '../providers/playback_providers.dart';
 import '../providers/progress_providers.dart';
+import '../providers/recents_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
+import 'missing_content_actions.dart';
 
 class LecturePage extends ConsumerWidget {
   final String lectureId;
@@ -38,6 +40,9 @@ class LecturePage extends ConsumerWidget {
     final lectureAsync = ref.watch(lectureProvider(lectureId));
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.lecture(lectureId)),
+    );
+    final isRecentAsync = ref.watch(
+      isRecentProvider(UserTarget.lecture(lectureId)),
     );
     final isCompletedAsync = ref.watch(isLectureCompletedProvider(lectureId));
     final playbackState = ref.watch(playbackProvider);
@@ -63,7 +68,19 @@ class LecturePage extends ConsumerWidget {
       suppressMiniPlayer: isCurrentLecture,
       body: lectureAsync.when(
         loading: () => const ContentLoadingIndicator(),
-        error: (e, _) => ContentErrorWidget(error: e),
+        error:
+            (e, _) => ContentErrorWidget(
+              error: e,
+              onRetry: () => ref.invalidate(lectureProvider(lectureId)),
+              actions: missingContentActions(
+                context: context,
+                ref: ref,
+                error: e,
+                target: UserTarget.lecture(lectureId),
+                isFavorited: favAsync.value ?? false,
+                isRecent: isRecentAsync.value ?? false,
+              ),
+            ),
         data: (lecture) {
           final downloadAsync = ref.watch(lectureDownloadProvider(lectureId));
           final downloadService = ref.watch(downloadServiceProvider);

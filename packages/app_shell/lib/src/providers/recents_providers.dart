@@ -14,4 +14,12 @@ class RecentsNotifier extends _$RecentsNotifier {
 
   Future<void> record(UserTarget target, String title) =>
       ref.read(userStateDataSourceProvider).recordRecent(target, title);
+
+  Future<void> remove(UserTarget target) =>
+      ref.read(userStateDataSourceProvider).removeRecent(target);
+}
+
+@riverpod
+Stream<bool> isRecent(Ref ref, UserTarget target) {
+  return ref.watch(userStateDataSourceProvider).watchRecent(target);
 }

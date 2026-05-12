@@ -101,7 +101,13 @@ class _RecordingUserStateDataSource implements UserStateDataSource {
   Future<void> recordRecent(UserTarget target, String displayTitle) async {}
 
   @override
+  Future<void> removeRecent(UserTarget target) async {}
+
+  @override
   Stream<List<RecentItem>> watchRecents() => const Stream.empty();
+
+  @override
+  Stream<bool> watchRecent(UserTarget target) => const Stream.empty();
 
   // --- Unused by this test path ---
   @override

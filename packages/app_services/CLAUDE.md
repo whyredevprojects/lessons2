@@ -49,7 +49,9 @@ The constructor accepts an optional `clock` parameter for deterministic tests.
 ### `UserStateDataSource` (interface)
 Favorites + recents + playback positions + app settings. Watchers use
 Hive's `box.watch()` stream mapped to `toList()` with `.distinct()` to avoid
-redundant emissions. Per-lecture position watchers use
+redundant emissions. Per-target boolean watchers (`watchFavorite(target)`,
+`watchRecent(target)`) layer `.distinct()` on top of the list watcher so a
+write to an unrelated entry never re-emits. Per-lecture position watchers use
 `box.watch(key: lectureId)` so consumers only receive events for a single
 lecture. App-wide settings (start destination, `autoplayNext`) are exposed
 as a single `AppSettings` value with `appSettings` (sync read),
