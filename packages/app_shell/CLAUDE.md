@@ -20,6 +20,10 @@ Exports:
 - `PlaybackState`
 - `appRouterProvider` from `src/router/app_router.dart`
 - `PlaybackErrorListener` from `src/widgets/playback_error_listener.dart`
+- `appRetry` from `src/retry_policy.dart` — pass to the root
+  `ProviderScope.retry` so the default Riverpod 3 exponential backoff doesn't
+  turn a `ContentNotFoundException` (permanent miss) into a 10–30 s "loading"
+  hang.
 
 ## Providers (`lib/src/providers/`)
 

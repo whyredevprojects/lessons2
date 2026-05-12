@@ -28,6 +28,7 @@ Future<void> bootstrapShaarHayichud() async {
 
   runApp(
     ProviderScope(
+      retry: appRetry,
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),

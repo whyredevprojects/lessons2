@@ -47,6 +47,7 @@ Future<void> bootstrapDemoApp({
 
   runApp(
     ProviderScope(
+      retry: appRetry,
       overrides: [
         contentDataSourceProvider.overrideWithValue(MockContentDataSource()),
         userStateDataSourceProvider.overrideWithValue(userState),
