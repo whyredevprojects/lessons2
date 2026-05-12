@@ -78,7 +78,9 @@ class DataTxtParser {
       final url =
           '$urlBase/${Uri.encodeComponent(currentUrlBase)}/${Uri.encodeComponent(filename)}';
 
-      final id = ids.next('lec');
+      // Use filename as ID. This allows us to move things around. IDs of sections etc could change, but those are less
+      // likely to be favorited etc.
+      final id = filename;
 
       late Lecture lecture;
 
