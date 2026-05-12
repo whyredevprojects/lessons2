@@ -8,14 +8,7 @@ import 'package:ui/ui.dart';
 /// from `NavDestination.values`; the router uses `byName` to resolve the
 /// persisted start-destination string back to a route.
 enum NavDestination {
-  home(
-    0,
-    '/',
-    'Home',
-    Icons.home_outlined,
-    Icons.home,
-    TestKeys.navHome,
-  ),
+  home(0, '/', 'Home', Icons.home_outlined, Icons.home, TestKeys.navHome),
   progress(
     1,
     '/progress',

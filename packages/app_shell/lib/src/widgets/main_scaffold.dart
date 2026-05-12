@@ -112,22 +112,23 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     final destination = NavDestination.fromIndex(index) ?? NavDestination.home;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Set start screen'),
-        content: Text(
-          'Open the app to ${destination.displayName} by default?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Set start screen'),
+            content: Text(
+              'Open the app to ${destination.displayName} by default?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Set'),
+              ),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Set'),
-          ),
-        ],
-      ),
     );
     if (confirmed == true) {
       await ref

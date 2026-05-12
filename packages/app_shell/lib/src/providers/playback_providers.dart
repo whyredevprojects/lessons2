@@ -326,8 +326,6 @@ class AutoplayNextNotifier extends _$AutoplayNextNotifier {
   bool build() => ref.watch(appSettingsProvider).autoplayNext;
 
   Future<void> toggle() async {
-    await ref
-        .read(appSettingsProvider.notifier)
-        .setAutoplayNext(!state);
+    await ref.read(appSettingsProvider.notifier).setAutoplayNext(!state);
   }
 }

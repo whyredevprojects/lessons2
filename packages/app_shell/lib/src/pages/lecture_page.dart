@@ -28,7 +28,9 @@ class LecturePage extends ConsumerWidget {
     ref.listen(playbackProvider, (previous, next) {
       final wasCurrentLecture = previous?.currentLecture?.id == lectureId;
       final newLectureId = next.currentLecture?.id;
-      if (wasCurrentLecture && newLectureId != null && newLectureId != lectureId) {
+      if (wasCurrentLecture &&
+          newLectureId != null &&
+          newLectureId != lectureId) {
         context.go('/lecture/$newLectureId');
       }
     });

@@ -87,44 +87,41 @@ void main() {
   });
 
   group('progressIndex', () {
-    test(
-      'data source is not queried again after index warmup',
-      () async {
-        // Two modules: tagA (started) and tagB (not started).
-        // After the index is warmed up, reading tagProgress(tagA) must not
-        // trigger any additional getChildren calls.
-        final ds = _FixtureContentDataSource(
-          moduleTagIds: const ['tagA', 'tagB'],
-          navChildren: {
-            'tagA': [NavigationChild.lecture(_lec('lecA'))],
-            'tagB': [NavigationChild.lecture(_lec('lecB'))],
-          },
-          seriesLectures: const {},
-        );
+    test('data source is not queried again after index warmup', () async {
+      // Two modules: tagA (started) and tagB (not started).
+      // After the index is warmed up, reading tagProgress(tagA) must not
+      // trigger any additional getChildren calls.
+      final ds = _FixtureContentDataSource(
+        moduleTagIds: const ['tagA', 'tagB'],
+        navChildren: {
+          'tagA': [NavigationChild.lecture(_lec('lecA'))],
+          'tagB': [NavigationChild.lecture(_lec('lecB'))],
+        },
+        seriesLectures: const {},
+      );
 
-        final fakeUserState = _FakeUserStateDataSource(completions: const []);
+      final fakeUserState = _FakeUserStateDataSource(completions: const []);
 
-        final container = ProviderContainer(
-          overrides: [
-            contentDataSourceProvider.overrideWithValue(ds),
-            userStateDataSourceProvider.overrideWithValue(fakeUserState),
-          ],
-        );
-        addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          contentDataSourceProvider.overrideWithValue(ds),
+          userStateDataSourceProvider.overrideWithValue(fakeUserState),
+        ],
+      );
+      addTearDown(container.dispose);
 
-        // Warm up the index.
-        await container.read(progressIndexProvider.future);
-        final callsAfterWarmup = ds.getChildrenCallCount;
+      // Warm up the index.
+      await container.read(progressIndexProvider.future);
+      final callsAfterWarmup = ds.getChildrenCallCount;
 
-        // Reading tagProgress should not call getChildren again.
-        await container.read(tagProgressProvider('tagA').future);
-        expect(
-          ds.getChildrenCallCount,
-          equals(callsAfterWarmup),
-          reason: 'tagProgress reads from the index, not the data source',
-        );
-      },
-    );
+      // Reading tagProgress should not call getChildren again.
+      await container.read(tagProgressProvider('tagA').future);
+      expect(
+        ds.getChildrenCallCount,
+        equals(callsAfterWarmup),
+        reason: 'tagProgress reads from the index, not the data source',
+      );
+    });
 
     test('startedModuleIds returns only modules with completions', () async {
       final ds = _FixtureContentDataSource(
@@ -176,15 +173,16 @@ class _FixtureContentDataSource implements ContentDataSource {
 
   @override
   Future<HomeData> getHomeData() async => HomeData(
-    topLevelItems: _moduleTagIds
-        .map(
-          (id) => TopLevelItem(
-            id: id,
-            title: id,
-            target: TopLevelTarget.navigationTag(id),
-          ),
-        )
-        .toList(),
+    topLevelItems:
+        _moduleTagIds
+            .map(
+              (id) => TopLevelItem(
+                id: id,
+                title: id,
+                target: TopLevelTarget.navigationTag(id),
+              ),
+            )
+            .toList(),
   );
 
   @override
@@ -224,13 +222,12 @@ class _FixtureContentDataSource implements ContentDataSource {
 
 class _FakeUserStateDataSource implements UserStateDataSource {
   _FakeUserStateDataSource({required List<CompletionItem> completions})
-      : _completions = completions;
+    : _completions = completions;
 
   final List<CompletionItem> _completions;
 
   @override
-  Stream<List<CompletionItem>> watchCompletions() =>
-      Stream.value(_completions);
+  Stream<List<CompletionItem>> watchCompletions() => Stream.value(_completions);
 
   @override
   Stream<bool> watchCompleted(String lectureId) =>

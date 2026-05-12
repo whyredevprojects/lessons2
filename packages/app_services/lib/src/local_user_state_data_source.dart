@@ -223,9 +223,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
   @override
   Stream<AppSettings> watchAppSettings() async* {
     yield appSettings;
-    yield* _appSettingsBox
-        .watch(key: _appSettingsKey)
-        .map((_) => appSettings);
+    yield* _appSettingsBox.watch(key: _appSettingsKey).map((_) => appSettings);
   }
 
   // --- Completions ---
