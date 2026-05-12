@@ -5,9 +5,48 @@ import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
 
+/// Visual configuration for a single top-level navigation tab. Production
+/// callers materialise this from a domain enum (e.g. `NavDestination` in
+/// `app_shell`) so icons, labels, and test keys live in one place.
+class NavTab {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final Key? destinationKey;
+
+  const NavTab({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    this.destinationKey,
+  });
+}
+
+const _previewTabs = <NavTab>[
+  NavTab(
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    label: 'Home',
+    destinationKey: TestKeys.navHome,
+  ),
+  NavTab(
+    icon: Icons.trending_up_outlined,
+    selectedIcon: Icons.trending_up,
+    label: 'Progress',
+    destinationKey: TestKeys.navProgress,
+  ),
+  NavTab(
+    icon: Icons.favorite_outline,
+    selectedIcon: Icons.favorite,
+    label: 'Favorites',
+    destinationKey: TestKeys.navFavorites,
+  ),
+];
+
 class AppScaffold extends StatelessWidget {
   final Widget body;
   final List<NavigationCrumb> breadcrumbs;
+  final List<NavTab> tabs;
   final int currentNavIndex;
   final ValueChanged<int> onNavIndexChanged;
   final void Function(int index)? onNavLongPress;
@@ -19,6 +58,7 @@ class AppScaffold extends StatelessWidget {
     super.key,
     required this.body,
     this.breadcrumbs = const [],
+    this.tabs = _previewTabs,
     required this.currentNavIndex,
     required this.onNavIndexChanged,
     this.onNavLongPress,
@@ -26,24 +66,6 @@ class AppScaffold extends StatelessWidget {
     this.bottomBar,
     this.appBarActions,
   });
-
-  static const _railItems = [
-    (
-      icon: Icon(Icons.home_outlined),
-      selectedIcon: Icon(Icons.home),
-      label: 'Home',
-    ),
-    (
-      icon: Icon(Icons.trending_up_outlined),
-      selectedIcon: Icon(Icons.trending_up),
-      label: 'Progress',
-    ),
-    (
-      icon: Icon(Icons.favorite_outline),
-      selectedIcon: Icon(Icons.favorite),
-      label: 'Favorites',
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -86,33 +108,16 @@ class AppScaffold extends StatelessWidget {
           selectedIndex: currentNavIndex,
           onDestinationSelected: onNavIndexChanged,
           destinations: [
-            GestureDetector(
-              onLongPress: () => onNavLongPress?.call(0),
-              child: const NavigationDestination(
-                key: TestKeys.navHome,
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
+            for (var i = 0; i < tabs.length; i++)
+              GestureDetector(
+                onLongPress: () => onNavLongPress?.call(i),
+                child: NavigationDestination(
+                  key: tabs[i].destinationKey,
+                  icon: Icon(tabs[i].icon),
+                  selectedIcon: Icon(tabs[i].selectedIcon),
+                  label: tabs[i].label,
+                ),
               ),
-            ),
-            GestureDetector(
-              onLongPress: () => onNavLongPress?.call(1),
-              child: const NavigationDestination(
-                key: TestKeys.navProgress,
-                icon: Icon(Icons.trending_up_outlined),
-                selectedIcon: Icon(Icons.trending_up),
-                label: 'Progress',
-              ),
-            ),
-            GestureDetector(
-              onLongPress: () => onNavLongPress?.call(2),
-              child: const NavigationDestination(
-                key: TestKeys.navFavorites,
-                icon: Icon(Icons.favorite_outline),
-                selectedIcon: Icon(Icons.favorite),
-                label: 'Favorites',
-              ),
-            ),
           ],
         ),
       );
@@ -129,17 +134,17 @@ class AppScaffold extends StatelessWidget {
             selectedIndex: currentNavIndex,
             onDestinationSelected: onNavIndexChanged,
             destinations: [
-              for (var i = 0; i < _railItems.length; i++)
+              for (var i = 0; i < tabs.length; i++)
                 NavigationRailDestination(
                   icon: GestureDetector(
                     onLongPress: () => onNavLongPress?.call(i),
-                    child: _railItems[i].icon,
+                    child: Icon(tabs[i].icon),
                   ),
                   selectedIcon: GestureDetector(
                     onLongPress: () => onNavLongPress?.call(i),
-                    child: _railItems[i].selectedIcon,
+                    child: Icon(tabs[i].selectedIcon),
                   ),
-                  label: Text(_railItems[i].label),
+                  label: Text(tabs[i].label),
                 ),
             ],
           ),

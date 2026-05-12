@@ -8,6 +8,9 @@ import 'package:ui/ui.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/playback_providers.dart';
 import '../router/navigation_utils.dart';
+import 'nav_destination.dart';
+
+export 'nav_destination.dart' show NavDestination;
 
 final _branchObservers = <int, RouteObserver<ModalRoute<void>>>{};
 
@@ -105,24 +108,14 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     super.dispose();
   }
 
-  String _tabDisplayName(int index) => switch (index) {
-    0 => 'Home',
-    1 => 'Progress',
-    2 => 'Favorites',
-    _ => 'Home',
-  };
-
-  NavDestination _tabDestination(int index) =>
-      NavDestination.fromIndex(index) ?? NavDestination.home;
-
   Future<void> _onNavLongPress(BuildContext context, int index) async {
-    final destination = _tabDestination(index);
+    final destination = NavDestination.fromIndex(index) ?? NavDestination.home;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Set start screen'),
         content: Text(
-          'Open the app to ${_tabDisplayName(index)} by default?',
+          'Open the app to ${destination.displayName} by default?',
         ),
         actions: [
           TextButton(
@@ -139,9 +132,19 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     if (confirmed == true) {
       await ref
           .read(appSettingsProvider.notifier)
-          .setStartDestination(destination.name);
+          .setStartDestination(destination);
     }
   }
+
+  static final _navTabs = List<NavTab>.unmodifiable([
+    for (final d in NavDestination.values)
+      NavTab(
+        icon: d.icon,
+        selectedIcon: d.selectedIcon,
+        label: d.displayName,
+        destinationKey: d.testKey,
+      ),
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +159,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
         return AppScaffold(
           breadcrumbs: data.breadcrumbs,
+          tabs: _navTabs,
           currentNavIndex: widget.navigationShell.currentIndex,
           onNavIndexChanged:
               (i) => widget.navigationShell.goBranch(
@@ -283,23 +287,6 @@ class _PageScaffoldState extends State<PageScaffold> with RouteAware {
         child: widget.body,
       ),
     );
-  }
-}
-
-enum NavDestination {
-  home(0, '/'),
-  progress(1, '/progress'),
-  favorites(2, '/favorites');
-
-  const NavDestination(this.navIndex, this.route);
-  final int navIndex;
-  final String route;
-
-  static NavDestination? fromIndex(int index) {
-    for (final d in values) {
-      if (d.navIndex == index) return d;
-    }
-    return null;
   }
 }
 

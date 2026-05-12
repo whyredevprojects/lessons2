@@ -17,18 +17,8 @@ part 'app_router.g.dart';
 
 @riverpod
 GoRouter appRouter(Ref ref) {
-  var initialRedirectDone = false;
   return GoRouter(
-    initialLocation: '/',
-    redirect: (context, state) {
-      if (state.matchedLocation != '/' || initialRedirectDone) return null;
-      initialRedirectDone = true;
-      return switch (ref.read(startDestinationProvider)) {
-        'progress' => '/progress',
-        'favorites' => '/favorites',
-        _ => null,
-      };
-    },
+    initialLocation: ref.read(startDestinationProvider).route,
     routes: [
       StatefulShellRoute.indexedStack(
         builder:

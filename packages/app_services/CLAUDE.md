@@ -47,22 +47,23 @@ The constructor accepts an optional `clock` parameter for deterministic tests.
 ## User-state layer
 
 ### `UserStateDataSource` (interface)
-Favorites + recents + playback positions + scalar preferences. Watchers use
+Favorites + recents + playback positions + app settings. Watchers use
 Hive's `box.watch()` stream mapped to `toList()` with `.distinct()` to avoid
 redundant emissions. Per-lecture position watchers use
 `box.watch(key: lectureId)` so consumers only receive events for a single
-lecture. The `autoplayNext` preference (default `true`) is stored alongside
-other scalar preferences and watched the same way.
+lecture. App-wide settings (start destination, `autoplayNext`) are exposed
+as a single `AppSettings` value with `appSettings` (sync read),
+`updateAppSettings` (full-record replace), and `watchAppSettings` (stream).
 
 ### `LocalUserStateDataSource`
 - Private constructor; always instantiate via `LocalUserStateDataSource.init()`
   (async). That method calls `Hive.initFlutter()`, registers the generated
   adapters, and opens the `'favorites_v2'`, `'recents_v2'`,
-  `'playback_positions'`, and `'preferences'` boxes. The `_v2` suffix on
-  favorites/recents marks the post-breadcrumb-removal schema; the original
-  `'favorites'` / `'recents'` boxes are abandoned (see the `TODO(migration)`
-  note in the source). The `'preferences'` box is a `Box<bool>` and
-  currently stores the `autoplayNext` flag (no Hive type adapter required).
+  `'playback_positions'`, `'app_settings'`, and `'completions'` boxes. The
+  `_v2` suffix on favorites/recents marks the post-breadcrumb-removal schema;
+  the original `'favorites'` / `'recents'` boxes are abandoned (see the
+  `TODO(migration)` note in the source). The `'app_settings'` box is a
+  `Box<AppSettings>` keyed by a single `'current'` entry.
 - A `@visibleForTesting` factory `LocalUserStateDataSource.fromBoxes(...)`
   lets tests inject pre-opened boxes without going through
   `Hive.initFlutter()`.
@@ -88,6 +89,8 @@ other scalar preferences and watched the same way.
   AdapterSpec<FavoriteItem>(),
   AdapterSpec<RecentItem>(),
   AdapterSpec<PlaybackPositionItem>(),
+  AdapterSpec<CompletionItem>(),
+  AdapterSpec<AppSettings>(),
 ], firstTypeId: 0)
 ```
 

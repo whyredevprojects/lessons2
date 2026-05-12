@@ -11,7 +11,6 @@ class LocalUserStateDataSource implements UserStateDataSource {
   static const _positionsBoxName = 'playback_positions';
   static const _appSettingsBoxName = 'app_settings';
   static const _appSettingsKey = 'current';
-  static const _legacyPreferencesBoxName = 'preferences';
   static const _completionsBoxName = 'completions';
   static const _recentsCapacity = 30;
 
@@ -55,7 +54,6 @@ class LocalUserStateDataSource implements UserStateDataSource {
     instance._positionsBox = await Hive.openBox<PlaybackPositionItem>(
       _positionsBoxName,
     );
-    await Hive.deleteBoxFromDisk(_legacyPreferencesBoxName);
     instance._appSettingsBox = await Hive.openBox<AppSettings>(
       _appSettingsBoxName,
     );

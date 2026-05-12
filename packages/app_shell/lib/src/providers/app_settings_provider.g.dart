@@ -42,7 +42,7 @@ final class AppSettingsNotifierProvider
 }
 
 String _$appSettingsNotifierHash() =>
-    r'8c605bf4dab47158b4852e8afb12b21cae5b4f1a';
+    r'de2734fa786e355d6ae00b5a7b9427f8df823dd9';
 
 abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
   AppSettings build();
@@ -62,12 +62,20 @@ abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
   }
 }
 
+/// Resolves the persisted start destination to a typed [NavDestination].
+/// Unknown values fall back to [NavDestination.home].
+
 @ProviderFor(startDestination)
 final startDestinationProvider = StartDestinationProvider._();
 
+/// Resolves the persisted start destination to a typed [NavDestination].
+/// Unknown values fall back to [NavDestination.home].
+
 final class StartDestinationProvider
-    extends $FunctionalProvider<String, String, String>
-    with $Provider<String> {
+    extends $FunctionalProvider<NavDestination, NavDestination, NavDestination>
+    with $Provider<NavDestination> {
+  /// Resolves the persisted start destination to a typed [NavDestination].
+  /// Unknown values fall back to [NavDestination.home].
   StartDestinationProvider._()
     : super(
         from: null,
@@ -84,21 +92,21 @@ final class StartDestinationProvider
 
   @$internal
   @override
-  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<NavDestination> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  String create(Ref ref) {
+  NavDestination create(Ref ref) {
     return startDestination(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(String value) {
+  Override overrideWithValue(NavDestination value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<String>(value),
+      providerOverride: $SyncValueProvider<NavDestination>(value),
     );
   }
 }
 
-String _$startDestinationHash() => r'a0bc6a035b7010695a1e54d2ae3339c87f10149a';
+String _$startDestinationHash() => r'caca4382bb223e28c555ac17acb0e0feee394d83';

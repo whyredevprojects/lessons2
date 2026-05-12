@@ -9,9 +9,3 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool autoplayNext,
   }) = _AppSettings;
 }
-
-extension AppSettingsX on AppSettings {
-  static const _valid = {'home', 'progress', 'favorites'};
-  String get effectiveStartDestination =>
-      _valid.contains(startDestination) ? startDestination : 'home';
-}

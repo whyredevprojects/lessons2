@@ -167,8 +167,8 @@ exhausted the cursor pops up via `parentId`. Unit tests live in
   even if the user has a partial saved position for it. Only when
   autoplay finds nothing does the player fall back to the "park at zero,
   paused" behaviour.
-- `autoplayNextProvider` (`AutoplayNextNotifier`) exposes the
-  `autoplayNext` preference as a `Stream<bool>` and has a `toggle()` method.
+- `autoplayNextProvider` (`AutoplayNextNotifier`) is a thin `bool` projection
+  over `appSettingsProvider.autoplayNext` with a `toggle()` method.
   `LecturePage` watches it and renders a toggle in `LectureScreen`.
 
 ### `src/widgets/playback_error_listener.dart`
@@ -178,28 +178,29 @@ whenever `PlaybackState.error` transitions to a new non-null value. The demo
 installs it via `MaterialApp.router`'s `builder` so errors surface from any
 route.
 
-### `src/widgets/main_scaffold.dart`
+### `src/widgets/main_scaffold.dart` + `src/widgets/nav_destination.dart`
 `MainScaffold` is the app-wide scaffold every page body sits inside. It owns:
 
-- Bottom-nav destination → route mapping via `NavDestination` enum
-  (`home → '/'`, `favorites → '/favorites'`).
 - Active nav index derivation from the `PageId` provided by each page.
 - `MiniPlayer` wiring — shown when `playbackState.currentLecture` is non-null
   and `suppressMiniPlayer` is false.
+- The long-press handler that opens the "Set start screen" dialog.
 
 Pages wrap their body in `MainScaffold` rather than reading `playbackProvider`
 themselves. `LecturePage` sets `suppressMiniPlayer: true` when the current
 playback is for the same lecture being viewed.
 
+**`NavDestination`** (in `nav_destination.dart`) is the single source of truth
+for top-level nav presentation and routing — it pairs each tab's index,
+route, display name, icon, selected icon, and test key in one enum.
+`MainScaffold` materialises the `AppScaffold.tabs` list from
+`NavDestination.values`; the router uses `NavDestination.byName(...).route`
+to resolve the persisted start-destination string back to a route, falling
+back to `home` for unknown values.
+
 **`PageId`** identifies each route and carries:
 - `destination` — the `NavDestination` for bottom-nav highlighting.
 - `isTabRoot` — whether this page is the root of its tab.
-
-`_onNavTap` uses `isTabRoot` to skip navigation when the user taps the tab
-they are already on at its root page, preventing a redundant rebuild.
-
-**`NavDestination`** pairs a nav-bar index with a route string and exposes
-`fromIndex(int)` for the tap handler.
 
 ## Router (`lib/src/router/app_router.dart`)
 
