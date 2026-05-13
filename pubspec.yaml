@@ -10,12 +10,17 @@ dev_dependencies:
 melos:
   scripts:
     test:
-      run: melos exec -c 1 -- flutter test
+      exec: flutter test
+      no-select: true
+      noSelect: true
+      packageFilters:
+        dir-exists: test
     analyze:
-      run: melos exec -- dart analyze .
+      exec: dart analyze .
     format:
-      run: melos exec -- dart format .
+      exec: dart format .
     build_runner:
-      run: melos exec -- dart run build_runner build --delete-conflicting-outputs
+      exec: dart run build_runner build --delete-conflicting-outputs
+      no-select: true
       packageFilters:
         dependsOn: build_runner
