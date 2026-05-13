@@ -6,11 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/playback_providers.dart';
 
 /// Navigates to [child]. Uses [context.go] by default to ensure URL updates.
-void navigateTo(
-  BuildContext context,
-  NavigationChild child, {
-  bool replace = false,
-}) {
+void navigateTo(BuildContext context, NavigationChild child) {
   final String path;
   switch (child) {
     case SubTagChild(:final tag):
@@ -31,18 +27,23 @@ void navigateTo(
 /// Parses the current [state] to derive a [UserTarget] if the path matches
 /// one of the canonical detail routes.
 UserTarget? deriveTarget(GoRouterState state) {
+  final p = state.pathParameters;
   final path = state.uri.path;
   if (path.startsWith('/lecture/')) {
-    return UserTarget.lecture(state.pathParameters['lectureId']!);
+    final id = p['lectureId'];
+    return id != null ? UserTarget.lecture(id) : null;
   }
   if (path.startsWith('/series/')) {
-    return UserTarget.series(state.pathParameters['seriesId']!);
+    final id = p['seriesId'];
+    return id != null ? UserTarget.series(id) : null;
   }
   if (path.startsWith('/nav/')) {
-    return UserTarget.navigationTag(state.pathParameters['tagId']!);
+    final id = p['tagId'];
+    return id != null ? UserTarget.navigationTag(id) : null;
   }
   if (path.startsWith('/meta/')) {
-    return UserTarget.metaTag(state.pathParameters['metaId']!);
+    final id = p['metaId'];
+    return id != null ? UserTarget.metaTag(id) : null;
   }
   return null;
 }

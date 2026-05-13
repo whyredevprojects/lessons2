@@ -10,7 +10,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
 import '../providers/infrastructure_providers.dart';
-
 import '../providers/offline_providers.dart';
 import '../providers/playback_position_providers.dart';
 import '../providers/playback_providers.dart';

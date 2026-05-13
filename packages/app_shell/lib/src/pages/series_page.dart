@@ -6,7 +6,6 @@ import 'package:ui/ui.dart';
 
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
-
 import '../providers/recents_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';

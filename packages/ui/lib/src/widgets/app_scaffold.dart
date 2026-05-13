@@ -136,13 +136,12 @@ class AppScaffold extends StatelessWidget {
             destinations: [
               for (var i = 0; i < tabs.length; i++)
                 NavigationRailDestination(
+                  key: tabs[i].destinationKey,
                   icon: GestureDetector(
-                    key: tabs[i].destinationKey,
                     onLongPress: () => onNavLongPress?.call(i),
                     child: Icon(tabs[i].icon),
                   ),
                   selectedIcon: GestureDetector(
-                    key: tabs[i].destinationKey,
                     onLongPress: () => onNavLongPress?.call(i),
                     child: Icon(tabs[i].selectedIcon),
                   ),

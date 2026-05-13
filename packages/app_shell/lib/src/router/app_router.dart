@@ -26,7 +26,6 @@ GoRouter appRouter(Ref ref) {
                 AppShellWrapper(navigationShell: navigationShell, state: state),
         branches: [
           StatefulShellBranch(
-            observers: [getBranchObserver(NavDestination.home.navIndex)],
             routes: [
               GoRoute(
                 path: '/',
@@ -73,7 +72,6 @@ GoRouter appRouter(Ref ref) {
             ],
           ),
           StatefulShellBranch(
-            observers: [getBranchObserver(NavDestination.progress.navIndex)],
             routes: [
               GoRoute(
                 path: '/progress',
@@ -82,7 +80,6 @@ GoRouter appRouter(Ref ref) {
             ],
           ),
           StatefulShellBranch(
-            observers: [getBranchObserver(NavDestination.favorites.navIndex)],
             routes: [
               GoRoute(
                 path: '/favorites',

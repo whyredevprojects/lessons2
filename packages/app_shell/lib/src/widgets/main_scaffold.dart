@@ -13,14 +13,6 @@ import 'nav_destination.dart';
 
 export 'nav_destination.dart' show NavDestination;
 
-final _branchObservers = <int, RouteObserver<ModalRoute<void>>>{};
-
-/// Returns a branch-specific RouteObserver for the given nav branch index.
-/// Each StatefulShellBranch Navigator must have its own observer instance;
-/// sharing one across multiple Navigators triggers an assertion failure.
-RouteObserver<ModalRoute<void>> getBranchObserver(int navIndex) =>
-    _branchObservers.putIfAbsent(navIndex, RouteObserver<ModalRoute<void>>.new);
-
 /// The shell wrapper built by [StatefulShellRoute].
 class AppShellWrapper extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -98,7 +90,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
     // Derive AppBar actions based on path
     final List<Widget>? appBarActions;
-    if (path == '/' || path == '/home') {
+    if (path == '/') {
       appBarActions = [
         if (!kIsWeb)
           IconButton(
