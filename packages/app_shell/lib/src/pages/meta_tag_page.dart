@@ -18,18 +18,9 @@ class MetaTagPage extends ConsumerWidget {
     final childrenAsync = ref.watch(
       navigationChildrenProvider(UserTarget.metaTag(metaTagId)),
     );
-    final breadcrumbsAsync = ref.watch(
-      breadcrumbsProvider(UserTarget.metaTag(metaTagId)),
-    );
 
     return PageScaffold(
       pageId: PageId.metaTag,
-      breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) {
-        final crumbs = breadcrumbsAsync.value;
-        if (crumbs == null || index >= crumbs.length) return;
-        navigateTo(context, crumbs[index].target, replace: true);
-      },
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),

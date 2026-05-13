@@ -6,7 +6,7 @@ import 'package:ui/ui.dart';
 
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
-import '../providers/navigation_providers.dart';
+
 import '../providers/recents_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
@@ -27,18 +27,9 @@ class SeriesPage extends ConsumerWidget {
     final isRecentAsync = ref.watch(
       isRecentProvider(UserTarget.series(seriesId)),
     );
-    final breadcrumbsAsync = ref.watch(
-      breadcrumbsProvider(UserTarget.series(seriesId)),
-    );
 
     return PageScaffold(
       pageId: PageId.series,
-      breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) {
-        final crumbs = breadcrumbsAsync.value;
-        if (crumbs == null || index >= crumbs.length) return;
-        navigateTo(context, crumbs[index].target, replace: true);
-      },
       body: seriesAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error:

@@ -23,7 +23,7 @@ GoRouter appRouter(Ref ref) {
       StatefulShellRoute.indexedStack(
         builder:
             (context, state, navigationShell) =>
-                AppShellWrapper(navigationShell: navigationShell),
+                AppShellWrapper(navigationShell: navigationShell, state: state),
         branches: [
           StatefulShellBranch(
             observers: [getBranchObserver(NavDestination.home.navIndex)],

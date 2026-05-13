@@ -28,6 +28,25 @@ void navigateTo(
   context.go(path);
 }
 
+/// Parses the current [state] to derive a [UserTarget] if the path matches
+/// one of the canonical detail routes.
+UserTarget? deriveTarget(GoRouterState state) {
+  final path = state.uri.path;
+  if (path.startsWith('/lecture/')) {
+    return UserTarget.lecture(state.pathParameters['lectureId']!);
+  }
+  if (path.startsWith('/series/')) {
+    return UserTarget.series(state.pathParameters['seriesId']!);
+  }
+  if (path.startsWith('/nav/')) {
+    return UserTarget.navigationTag(state.pathParameters['tagId']!);
+  }
+  if (path.startsWith('/meta/')) {
+    return UserTarget.metaTag(state.pathParameters['metaId']!);
+  }
+  return null;
+}
+
 /// Navigates to a [UserTarget] using the canonical flat route for each variant.
 void navigateToTarget(BuildContext context, UserTarget target) {
   final String path = switch (target) {
