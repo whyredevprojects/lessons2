@@ -11,8 +11,6 @@ melos:
   scripts:
     test:
       exec: flutter test
-      no-select: true
-      noSelect: true
       packageFilters:
         dir-exists: test
     analyze:
@@ -21,6 +19,5 @@ melos:
       exec: dart format .
     build_runner:
       exec: dart run build_runner build --delete-conflicting-outputs
-      no-select: true
       packageFilters:
         dependsOn: build_runner
