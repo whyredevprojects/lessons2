@@ -12,7 +12,7 @@ melos:
     test:
       exec: flutter test
       packageFilters:
-        dir-exists: test
+        dirExists: test
     analyze:
       exec: dart analyze .
     format:
