@@ -25,14 +25,19 @@ class PageScaffoldData {
   final PageId pageId;
   final List<NavigationCrumb> breadcrumbs;
   final void Function(int index)? onBreadcrumbTapped;
-  final bool suppressMiniPlayer;
+
+  /// When set, identifies the lecture this page is showing. The shell uses
+  /// it to suppress the mini player when the currently-playing lecture is
+  /// already on screen — checked against [PlaybackState.currentLecture] in
+  /// the same build pass so the two inputs can never disagree by a frame.
+  final String? viewingLectureId;
   final List<Widget>? appBarActions;
 
   const PageScaffoldData({
     required this.pageId,
     this.breadcrumbs = const [],
     this.onBreadcrumbTapped,
-    this.suppressMiniPlayer = false,
+    this.viewingLectureId,
     this.appBarActions,
   });
 
@@ -44,7 +49,7 @@ class PageScaffoldData {
           pageId == other.pageId &&
           listEquals(breadcrumbs, other.breadcrumbs) &&
           onBreadcrumbTapped == other.onBreadcrumbTapped &&
-          suppressMiniPlayer == other.suppressMiniPlayer &&
+          viewingLectureId == other.viewingLectureId &&
           appBarActions == other.appBarActions;
 
   @override
@@ -52,7 +57,7 @@ class PageScaffoldData {
       pageId.hashCode ^
       Object.hashAll(breadcrumbs) ^
       onBreadcrumbTapped.hashCode ^
-      suppressMiniPlayer.hashCode ^
+      viewingLectureId.hashCode ^
       appBarActions.hashCode;
 }
 
@@ -155,8 +160,16 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     return ValueListenableBuilder<PageScaffoldData>(
       valueListenable: _activePage,
       builder: (context, data, _) {
-        final showMiniPlayer =
-            !data.suppressMiniPlayer && playbackState.currentLecture != null;
+        // Compute suppression from playback state + the page's own
+        // viewingLectureId, both read in the same build pass. Going through
+        // playbackProvider directly (rather than a deferred suppress boolean
+        // pushed up from the page) keeps the inputs frame-consistent, so
+        // the mini player can't flicker during route transitions.
+        final currentLectureId = playbackState.currentLecture?.id;
+        final suppress =
+            data.viewingLectureId != null &&
+            data.viewingLectureId == currentLectureId;
+        final showMiniPlayer = !suppress && currentLectureId != null;
 
         return AppScaffold(
           breadcrumbs: data.breadcrumbs,
@@ -214,7 +227,11 @@ class PageScaffold extends StatefulWidget {
   final Widget body;
   final List<NavigationCrumb> breadcrumbs;
   final void Function(int index)? onBreadcrumbTapped;
-  final bool suppressMiniPlayer;
+
+  /// Identifies the lecture this page is showing, if any. The shell uses
+  /// it to hide the mini player when the playing lecture is already
+  /// on screen.
+  final String? viewingLectureId;
   final List<Widget>? appBarActions;
 
   const PageScaffold({
@@ -223,7 +240,7 @@ class PageScaffold extends StatefulWidget {
     required this.body,
     this.breadcrumbs = const [],
     this.onBreadcrumbTapped,
-    this.suppressMiniPlayer = false,
+    this.viewingLectureId,
     this.appBarActions,
   });
 
@@ -273,7 +290,7 @@ class _PageScaffoldState extends State<PageScaffold> with RouteAware {
         pageId: widget.pageId,
         breadcrumbs: widget.breadcrumbs,
         onBreadcrumbTapped: widget.onBreadcrumbTapped,
-        suppressMiniPlayer: widget.suppressMiniPlayer,
+        viewingLectureId: widget.viewingLectureId,
         appBarActions: widget.appBarActions,
       ),
     );

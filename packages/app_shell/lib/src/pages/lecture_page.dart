@@ -65,7 +65,7 @@ class LecturePage extends ConsumerWidget {
         if (crumbs == null || index >= crumbs.length) return;
         navigateTo(context, crumbs[index].target, replace: true);
       },
-      suppressMiniPlayer: isCurrentLecture,
+      viewingLectureId: lectureId,
       body: lectureAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error:
