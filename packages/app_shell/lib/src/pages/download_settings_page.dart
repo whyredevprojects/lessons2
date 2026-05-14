@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../providers/offline_providers.dart';
 import '../widgets/main_scaffold.dart';
@@ -20,19 +19,6 @@ class DownloadSettingsPage extends ConsumerWidget {
 
     return PageScaffold(
       pageId: PageId.downloads,
-      appBarActions: [
-        IconButton(
-          icon: const Icon(Icons.close),
-          tooltip: 'Close',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
-        ),
-      ],
       body: ListView(
         children: [
           _sectionHeader(context, 'Download location'),

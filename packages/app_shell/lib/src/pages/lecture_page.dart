@@ -10,7 +10,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/content_providers.dart';
 import '../providers/favorites_providers.dart';
 import '../providers/infrastructure_providers.dart';
-import '../providers/navigation_providers.dart';
 import '../providers/offline_providers.dart';
 import '../providers/playback_position_providers.dart';
 import '../providers/playback_providers.dart';
@@ -48,9 +47,6 @@ class LecturePage extends ConsumerWidget {
     final playbackState = ref.watch(playbackProvider);
     final savedPosAsync = ref.watch(playbackPositionProvider(lectureId));
     final autoplayNext = ref.watch(autoplayNextProvider);
-    final breadcrumbsAsync = ref.watch(
-      breadcrumbsProvider(UserTarget.lecture(lectureId)),
-    );
 
     final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
     final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
@@ -59,13 +55,6 @@ class LecturePage extends ConsumerWidget {
 
     return PageScaffold(
       pageId: PageId.lecture,
-      breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) {
-        final crumbs = breadcrumbsAsync.value;
-        if (crumbs == null || index >= crumbs.length) return;
-        navigateTo(context, crumbs[index].target, replace: true);
-      },
-      suppressMiniPlayer: isCurrentLecture,
       body: lectureAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error:

@@ -18,18 +18,9 @@ class NavigationTagPage extends ConsumerWidget {
     final childrenAsync = ref.watch(
       navigationChildrenProvider(UserTarget.navigationTag(tagId)),
     );
-    final breadcrumbsAsync = ref.watch(
-      breadcrumbsProvider(UserTarget.navigationTag(tagId)),
-    );
 
     return PageScaffold(
       pageId: PageId.navigation,
-      breadcrumbs: breadcrumbsAsync.value ?? [],
-      onBreadcrumbTapped: (index) {
-        final crumbs = breadcrumbsAsync.value;
-        if (crumbs == null || index >= crumbs.length) return;
-        navigateTo(context, crumbs[index].target, replace: true);
-      },
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),

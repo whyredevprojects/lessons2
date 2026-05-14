@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,15 +20,6 @@ class HomePage extends ConsumerWidget {
 
     return PageScaffold(
       pageId: PageId.home,
-      appBarActions: [
-        if (!kIsWeb)
-          IconButton(
-            key: TestKeys.downloadsAction,
-            icon: const Icon(Icons.download_outlined),
-            tooltip: 'Downloads',
-            onPressed: () => context.go('/settings/downloads'),
-          ),
-      ],
       body: homeAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
