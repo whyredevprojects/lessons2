@@ -13,6 +13,10 @@ melos:
       exec: flutter test
       packageFilters:
         dirExists: test
+    e2e:
+      exec: flutter test integration_test
+      packageFilters:
+        dirExists: integration_test
     analyze:
       exec: dart analyze .
     format:
