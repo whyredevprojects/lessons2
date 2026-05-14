@@ -1,0 +1,95 @@
+workflows:
+  default-workflow:
+    name: Default Workflow
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        BUNDLE_ID: "org.yrappdev.shaarhayichud" # TODO: confirm matches Info.plist / applicationId
+        GOOGLE_PLAY_TRACK: production
+      android_signing:
+        - shaar-hayichud-key # TODO: confirm this matches the "Reference name" of the keystore in
+          # Codemagic UI → Team/Personal settings → Code signing identities → Android keystores.
+          # The filename was shaar-hayichud-key.keystore; the reference name may differ.
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: $BUNDLE_ID
+
+    integrations:
+      app_store_connect: admin # the API key named "admin" (Key ID QRGW6YMGHJ)
+
+    triggering:
+      events:
+        - tag
+      branch_patterns:
+        - pattern: "*"
+          include: true
+          source: true
+      tag_patterns:
+        - pattern: "v*"
+          include: true
+        - pattern: "*-dev"
+          include: false
+
+    scripts:
+      - name: Set up local.properties
+        script: |
+          echo "flutter.sdk=$HOME/programs/flutter" > "$CM_BUILD_DIR/apps/shaar_hayichud/android/local.properties"
+
+      - name: Get Flutter packages
+        working_directory: apps/shaar_hayichud
+        script: flutter packages pub get
+
+      - name: Pod install
+        working_directory: apps/shaar_hayichud/ios
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+
+      - name: Set up code signing settings on Xcode project
+        working_directory: apps/shaar_hayichud
+        script: xcode-project use-profiles
+
+      - name: Build Android (AAB)
+        working_directory: apps/shaar_hayichud
+        script: |
+          flutter build appbundle --release \
+            --build-number=$(($BUILD_NUMBER + 20))
+
+      - name: Build iOS (IPA)
+        working_directory: apps/shaar_hayichud
+        script: |
+          flutter build ipa --release \
+            --build-number=$(($BUILD_NUMBER + 20)) \
+            --export-options-plist=/Users/builder/export_options.plist
+
+    artifacts:
+      - apps/shaar_hayichud/build/**/outputs/**/*.aab
+      - apps/shaar_hayichud/build/**/outputs/**/mapping.txt
+      - apps/shaar_hayichud/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_drive.log
+
+    publishing:
+      email:
+        recipients:
+          - ybringler@gmail.com # TODO: confirm — UI showed Email [enabled] but recipients were off-screen
+        notify:
+          success: true
+          failure: true
+
+      google_play:
+        # Option A (preferred): reference an env var holding the JSON contents.
+        # Open the existing "api-69855...json" entry in Codemagic UI under Environment variables,
+        # note its variable name (likely GCLOUD_SERVICE_ACCOUNT_CREDENTIALS), and reference it here.
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: $GOOGLE_PLAY_TRACK
+        rollout_fraction: 0.25
+
+      app_store_connect:
+        # Uses the integration declared above. No key material in YAML.
+        submit_to_testflight: false
+        submit_to_app_store: false
