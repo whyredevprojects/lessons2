@@ -8,6 +8,10 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
+      groups:
+        - google_play_credentials # TODO: must match the group name you created in
+          # Team/Personal settings → Environment variables.
+          # Must contain GCLOUD_SERVICE_ACCOUNT_CREDENTIALS.
       vars:
         BUNDLE_ID: "org.yrappdev.shaarhayichud" # TODO: confirm matches Info.plist / applicationId
         GOOGLE_PLAY_TRACK: production
