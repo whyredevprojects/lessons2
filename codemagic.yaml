@@ -90,6 +90,6 @@ workflows:
         rollout_fraction: 0.25
 
       app_store_connect:
-        # Uses the integration declared above. No key material in YAML.
+        auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
