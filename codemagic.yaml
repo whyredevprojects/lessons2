@@ -16,9 +16,9 @@ workflows:
         BUNDLE_ID: "org.yrappdev.shaarhayichud" # TODO: confirm matches Info.plist / applicationId
         GOOGLE_PLAY_TRACK: production
       android_signing:
-        - shaar-hayichud-key # TODO: confirm this matches the "Reference name" of the keystore in
-          # Codemagic UI → Team/Personal settings → Code signing identities → Android keystores.
-          # The filename was shaar-hayichud-key.keystore; the reference name may differ.
+        - shaar_hayichud_upload # Reference name set when uploading the keystore in
+          # Team/Personal settings → Code signing identities → Android keystores.
+          # Change if you used a different reference name.
       ios_signing:
         distribution_type: app_store
         bundle_identifier: $BUNDLE_ID
