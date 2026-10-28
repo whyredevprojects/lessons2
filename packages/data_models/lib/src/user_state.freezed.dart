@@ -540,7 +540,9 @@ as DateTime,
 /// @nodoc
 mixin _$PlaybackPositionItem {
 
- String get lectureId; Duration get position; Duration get duration; DateTime get updatedAt;
+ String get lectureId; Duration get position;/// The lecture's total length; [Duration.zero] when unknown. Records saved
+/// while this field was nullable have no value and read back as zero.
+ Duration get duration; DateTime get updatedAt;
 /// Create a copy of PlaybackPositionItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -735,12 +737,14 @@ return $default(_that.lectureId,_that.position,_that.duration,_that.updatedAt);c
 
 
 class _PlaybackPositionItem extends PlaybackPositionItem {
-  const _PlaybackPositionItem({required this.lectureId, required this.position, required this.duration, required this.updatedAt}): super._();
+  const _PlaybackPositionItem({required this.lectureId, required this.position, this.duration = Duration.zero, required this.updatedAt}): super._();
   
 
 @override final  String lectureId;
 @override final  Duration position;
-@override final  Duration duration;
+/// The lecture's total length; [Duration.zero] when unknown. Records saved
+/// while this field was nullable have no value and read back as zero.
+@override@JsonKey() final  Duration duration;
 @override final  DateTime updatedAt;
 
 /// Create a copy of PlaybackPositionItem

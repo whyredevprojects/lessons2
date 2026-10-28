@@ -224,6 +224,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             .getPlaybackPosition(lecture.id);
         final tooCloseToEnd =
             saved != null &&
+            saved.duration > Duration.zero &&
             (saved.duration - saved.position) < _endOfLectureSlack;
         final shouldResume =
             saved != null && saved.position > Duration.zero && !tooCloseToEnd;

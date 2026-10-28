@@ -99,7 +99,7 @@ class PlaybackPositionItemAdapter extends TypeAdapter<PlaybackPositionItem> {
     return PlaybackPositionItem(
       lectureId: fields[0] as String,
       position: fields[1] as Duration,
-      duration: fields[2] as Duration,
+      duration: fields[2] == null ? Duration.zero : fields[2] as Duration,
       updatedAt: fields[3] as DateTime,
     );
   }
