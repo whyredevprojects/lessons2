@@ -33,6 +33,9 @@ All pages, providers, and the router itself live in `packages/app_shell`.
 - `pubspec.yaml` — depends on `data_models`, `data_mock`, `app_services`,
   `offline`, `app_shell`, plus `flutter_riverpod`, `just_audio_background`,
   and `audio_session`.
+- `assets/sample_audio/` — synthetic sine tones that `MockContentDataSource`
+  lecture URLs point at (`asset:///...`). Asset URLs play everywhere but
+  can't be downloaded by the `offline` package.
 - `android/`, `ios/`, `macos/`, `linux/`, `windows/`, `web/` — standard
   Flutter platform folders.
 

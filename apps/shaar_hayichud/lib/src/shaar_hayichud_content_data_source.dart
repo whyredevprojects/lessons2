@@ -1,16 +1,16 @@
 import 'package:data_models/data_models.dart';
 
-import 'data_txt_parser.dart';
+import 'shaar_hayichud_content.dart';
 
 class ShaarHayichudContentDataSource implements ContentDataSource {
   ShaarHayichudContentDataSource(this._parsed)
     : _childIndex = _buildChildIndex(_parsed);
 
-  final ParsedContent _parsed;
+  final ShaarHayichudContent _parsed;
   final Map<String, List<NavigationChild>> _childIndex;
 
   static Map<String, List<NavigationChild>> _buildChildIndex(
-    ParsedContent parsed,
+    ShaarHayichudContent parsed,
   ) {
     final index = <String, List<NavigationChild>>{};
 

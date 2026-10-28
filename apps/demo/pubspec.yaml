@@ -32,3 +32,6 @@ dev_dependencies:
   ui: any
 flutter:
   uses-material-design: true
+  assets:
+    # Synthetic sine tones the mock catalog in packages/data_mock points at.
+    - assets/sample_audio/

@@ -31,7 +31,7 @@ ProviderScope(
 - Three top-level navigation tiles: **Torah Study**, **Jewish Philosophy**,
   **Holidays & Shabbat**.
 - Sub-tags beneath them (Genesis, Exodus, Shabbat, Passover).
-- Ten lectures with real audio URLs, one series ("The Ten Commandments") that
+- Ten lectures with sample audio (synthetic tones bundled by `apps/demo`), one series ("The Ten Commandments") that
   groups three of them.
 
 Edit `lib/src/mock_content_data_source.dart` to change the dataset.
