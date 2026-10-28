@@ -53,9 +53,11 @@ Rabbi Cohen    (top-level meta: speaker_cohen) → lec1, lec2, lec4, lec5, lec8,
 MetaTag `speaker_cohen` is wired onto lectures via `metaTagIds` and exposed as a
 top-level tile so the `MetaTagPage` feature is exercisable in the demo.
 
-Lecture audio URLs point at real `shaarhayichudresources.com` MP3s so the
-demo actually plays audio. The Genesis lecture references a public dummy PDF
-as its sole resource.
+Lecture audio URLs are `asset:///assets/sample_audio/...` synthetic sine tones
+that the host app bundles (`apps/demo/assets/sample_audio/`), so the demo plays
+sound offline. Keep mock data clearly fake: real catalog content lives in
+shaar-hayichud-sections and is consumed only by `apps/shaar_hayichud`. The Genesis lecture references a
+public dummy PDF as its sole resource.
 
 ## Usage
 

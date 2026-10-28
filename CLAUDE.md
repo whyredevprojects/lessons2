@@ -28,7 +28,7 @@ This is a Melos-managed Dart/Flutter workspace.
 lessons2/
 ├── apps/
 │   ├── demo/                  # Flutter app entry point (runnable demo)
-│   └── shaar_hayichud/        # Second app — real CDN audio, parsed from data.txt
+│   └── shaar_hayichud/        # Second app — real CDN audio, from the published catalog
 ├── packages/
 │   ├── data_models/           # Freezed/JSON models + ContentDataSource interface
 │   ├── data_mock/             # In-memory mock ContentDataSource implementation
@@ -73,9 +73,15 @@ demo (apps/demo)
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
-- **`shaar_hayichud`** parses a bundled `assets/data.txt` into a
-  `ShaarHayichudContentDataSource` and runs the same `app_shell` stack against
-  real CDN audio. No `data_mock` dependency.
+- **`shaar_hayichud`** builds a `ShaarHayichudContentDataSource` from the
+  catalog published by
+  [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
+  (the source of truth for class content, durations and chapter text) and runs
+  the same `app_shell` stack against real CDN audio. It depends on that repo's
+  `shaar_hayichud_data` Dart package via a pinned git ref, ships a bundled
+  catalog snapshot, and refreshes it from the network in the background.
+  Content edits happen in shaar-hayichud-sections, not here. No `data_mock`
+  dependency.
 
 ## Common workflows
 

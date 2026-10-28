@@ -1,10 +1,10 @@
 // Regression guard for persisted IDs.
 //
 // fixtures/legacy_ids.json is a frozen dump of every ID (and the CDN object
-// each lecture pointed at) produced by the retired data.txt parser, at the
-// last commit that shipped it. Favorites, recents, playback positions and
-// downloads are stored against these IDs, so every one of them must still be
-// produced, byte-identical, from the bundled catalog snapshot.
+// each lecture pointed at) produced by the retired data.txt parser on the
+// data.txt shipped in commit d592abd. Favorites, recents, playback positions
+// and downloads are stored against these IDs, so every one of them must still
+// be produced, byte-identical, from the bundled catalog snapshot.
 //
 // Adding content is fine. Removing or renaming an entry here breaks users'
 // saved state; only do it deliberately. If a file legitimately moves on the

@@ -1,6 +1,12 @@
 import 'package:data_models/data_models.dart';
 
 class MockContentDataSource implements ContentDataSource {
+  /// Sample audio is synthetic sine tones bundled by the host app (see
+  /// `apps/demo/assets/sample_audio/`), so the mock never points at real
+  /// lecture recordings. Hosts that use this data source must ship those
+  /// assets for playback to work.
+  static const _sampleAudio = 'asset:///assets/sample_audio/';
+
   // --- Navigation Tags ---
   static final _navTags = <String, NavigationTag>{
     'torah': const NavigationTag(
@@ -84,8 +90,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec1_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/89%20-%20Tips%20to%20Understand%20the%20Book.mp3',
+          url: '${_sampleAudio}sample_tone_a.mp3',
           type: 'audio',
         ),
       ],
@@ -111,8 +116,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec2_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/90%20-%20Davening%20and%20Hisbonenus.mp3',
+          url: '${_sampleAudio}sample_tone_b.mp3',
           type: 'audio',
         ),
       ],
@@ -130,8 +134,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec3_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/91%20-%20Easy%20Maamor.mp3',
+          url: '${_sampleAudio}sample_tone_c.mp3',
           type: 'audio',
         ),
       ],
@@ -149,8 +152,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec4_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/92%20-%20Talmud%20or%20Maaseh.mp3',
+          url: '${_sampleAudio}sample_tone_a.mp3',
           type: 'audio',
         ),
       ],
@@ -168,8 +170,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec5_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/93%20-%20Dvar%20Malchus%20Sichos.mp3',
+          url: '${_sampleAudio}sample_tone_b.mp3',
           type: 'audio',
         ),
       ],
@@ -187,8 +188,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec6_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/94%20-%20Heyuli%20T-Shirt.mp3',
+          url: '${_sampleAudio}sample_tone_c.mp3',
           type: 'audio',
         ),
       ],
@@ -206,8 +206,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec7_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/95%20-%20Stupid%20Questions.mp3',
+          url: '${_sampleAudio}sample_tone_a.mp3',
           type: 'audio',
         ),
       ],
@@ -225,8 +224,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec8_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/96%20-%20Ancient%20Philosophies.mp3',
+          url: '${_sampleAudio}sample_tone_b.mp3',
           type: 'audio',
         ),
       ],
@@ -244,8 +242,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec9_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/97%20-%20Why%20bad%20things%20happen.mp3',
+          url: '${_sampleAudio}sample_tone_c.mp3',
           type: 'audio',
         ),
       ],
@@ -263,8 +260,7 @@ class MockContentDataSource implements ContentDataSource {
       representations: [
         MediaRepresentation(
           id: 'lec10_audio',
-          url:
-              'https://media.shaarhayichudresources.com/Walters%20original%201%20compact/98%20-%20Does%20G-d%20Have%202%20Be%20G-d.mp3',
+          url: '${_sampleAudio}sample_tone_a.mp3',
           type: 'audio',
         ),
       ],

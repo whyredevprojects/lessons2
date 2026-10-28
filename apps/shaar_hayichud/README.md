@@ -1,39 +1,30 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# shaar_hayichud
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
+Flutter app for the Shaar HaYichud audio classes. It reuses the workspace's
+`app_shell` UI and plays recordings from the Shaar HaYichud CDN.
 
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
+Class content (series, sections, lecture titles, durations, CDN folders) is
+maintained in
+[shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
+and published as `https://www.shaarhayichudresources.com/data/v1/catalog.json`.
+The app:
 
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+- ships a snapshot of that catalog in `assets/catalog.json`, so it works on
+  first launch and offline;
+- fetches the live catalog in the background on each launch and uses it from
+  the next launch on;
+- reads it through the `shaar_hayichud_data` Dart package from the same repo,
+  pinned by git commit in `pubspec.yaml`.
 
-## Features
+To change class content, edit `data/classes.txt` in shaar-hayichud-sections.
+To ship it inside the app, copy that repo's built `data/dist/v1/catalog.json`
+over `assets/catalog.json`.
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+## Development
 
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
-
-```dart
-const like = 'sample';
+```sh
+cd apps/shaar_hayichud
+flutter run
+flutter test
+flutter build web --release --wasm
 ```
-
-## Additional information
-
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.

@@ -1,46 +1,65 @@
 # CLAUDE.md — apps/shaar_hayichud
 
-A second runnable Flutter app in the monorepo. Plays real audio from the
-`shaarhayichud` CDN by parsing a bundled `assets/data.txt` into the shared
-data model at startup.
+A second runnable Flutter app in the monorepo. Plays real Shaar HaYichud class
+audio from the `media.shaarhayichudresources.com` CDN, using the class catalog
+published by
+[shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections).
 
 ## Purpose
 
 `apps/shaar_hayichud` wires the same `app_shell` / `app_services` / `offline`
 stack as `apps/demo`, but instead of `MockContentDataSource` it uses a
-`ShaarHayichudContentDataSource` built from a parsed `data.txt`.
+`ShaarHayichudContentDataSource` built from the published v1 catalog
+(`/data/v1/catalog.json`).
+
+## Where content comes from
+
+- **Source of truth is shaar-hayichud-sections** (`data/classes.txt` there).
+  Titles, ordering, folders and durations are edited and validated in that
+  repo, not here. This app has no parser or duration tooling of its own.
+- The app depends on that repo's pure Dart package `shaar_hayichud_data`
+  (models + loader) through a git dependency pinned to a commit `ref` in
+  `pubspec.yaml`. Bump the ref deliberately to pick up schema/loader changes.
+- `assets/catalog.json` is a bundled snapshot of the sections build output
+  (`data/dist/v1/catalog.json`). Refresh it when cutting a release so first
+  launch and offline use show current content.
+
+## Startup and refresh
+
+Startup never waits on the network. `lib/bootstrap.dart` builds content from
+the last cached network copy (a Hive box) if it is valid, otherwise from the
+bundled snapshot, then fetches the live catalog in the background and caches
+it for the **next** launch. Content is not swapped mid-session, so open pages
+and the play queue never change under the user. A 404 (e.g. before the
+endpoint is deployed), offline, timeout or invalid body is ignored.
 
 ## Key files
 
-- `lib/src/data_txt_parser.dart` — parses `data.txt` into `ParsedContent`
-  (nav tags, series, lectures, top-level items). Pure Dart, no Flutter.
-- `lib/src/shaar_hayichud_content_data_source.dart` — implements
-  `ContentDataSource` backed by `ParsedContent`.
-- `lib/bootstrap.dart` — loads the asset, runs the parser, inits Hive,
-  and calls `runApp` with a `ProviderScope` override.
-- `lib/main.dart` — thin entry point calling `bootstrapShaarHayichud()`.
-- `lib/shaar_hayichud_app.dart` — `MaterialApp.router` with a deep-purple
-  color seed so it looks distinct from the demo app.
+- `lib/src/shaar_hayichud_content.dart` — maps a catalog to nav tags, series,
+  lectures and top-level items.
+- `lib/src/catalog_loader.dart` — cache-or-bundled load plus background
+  refresh.
+- `lib/src/shaar_hayichud_content_data_source.dart` — `ContentDataSource`
+  over the mapped content.
+- `lib/bootstrap.dart` — inits Hive, loads content, calls `runApp`.
 
-## ID stability
+## ID stability (do not break)
 
-Section IDs (`#`, `##`, `###`) are hardcoded in `data.txt` as a `:N` suffix on
-each heading line (e.g. `### Introduction:1`). Lecture IDs are the filename.
-Both are stable across reordering of the file.
+Favorites, recents, playback positions and downloads are persisted against
+IDs. Catalog `#`/`##`/`###` section IDs become nav tag / series IDs as-is,
+top-level items are `top_<id>`, and lecture IDs are the catalog lecture ID
+(the filename unless the catalog gives an explicit `@` ID). The mapping must
+never derive or rewrite IDs.
 
-## Platform scaffolding
-
-The app was created as a Flutter package template with no platform folders.
-Before `flutter run`, generate them once:
-
-```sh
-cd apps/shaar_hayichud
-flutter create . --project-name shaar_hayichud --platforms=windows,android,web
-```
+`test/legacy_id_parity_test.dart` checks the bundled snapshot against
+`test/fixtures/legacy_ids.json`, a frozen dump of every ID the retired
+`data.txt` parser produced. Adding content is fine; a failing check means
+saved user state would be orphaned.
 
 ## Running
 
 ```sh
 cd apps/shaar_hayichud
-flutter run
+flutter run            # or: flutter build web --release --wasm
+flutter test
 ```
