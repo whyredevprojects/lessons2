@@ -923,11 +923,11 @@ packages:
     dependency: transitive
     description:
       path: "packages/dart"
-      ref: d5a120ede796eb559f4ad97b26851908a4acdbf3
-      resolved-ref: d5a120ede796eb559f4ad97b26851908a4acdbf3
+      ref: b56e7ef17e5a2a60c843ab16755a2d298baeaacd
+      resolved-ref: b56e7ef17e5a2a60c843ab16755a2d298baeaacd
       url: "https://github.com/yringler/shaar-hayichud-sections"
     source: git
-    version: "1.0.0"
+    version: "1.1.0"
   shelf:
     dependency: transitive
     description:
