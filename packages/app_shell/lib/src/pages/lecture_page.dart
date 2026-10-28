@@ -123,9 +123,11 @@ class LecturePage extends ConsumerWidget {
           } else {
             final saved = savedPosAsync.value;
             position = saved?.position ?? Duration.zero;
+            final savedDuration = saved?.duration ?? Duration.zero;
             final total =
-                saved?.duration ??
-                Duration(seconds: lecture.durationSeconds.round());
+                savedDuration > Duration.zero
+                    ? savedDuration
+                    : Duration(seconds: lecture.durationSeconds.round());
             duration = total;
             onStop = null;
             onSetSpeed = null;

@@ -47,20 +47,34 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   static Future<LocalUserStateDataSource> _openBoxes() async {
     final instance = LocalUserStateDataSource._();
-    instance._favoritesBox = await Hive.openBox<FavoriteItem>(
-      _favoritesBoxName,
-    );
-    instance._recentsBox = await Hive.openBox<RecentItem>(_recentsBoxName);
-    instance._positionsBox = await Hive.openBox<PlaybackPositionItem>(
+    instance._favoritesBox = await _openBox<FavoriteItem>(_favoritesBoxName);
+    instance._recentsBox = await _openBox<RecentItem>(_recentsBoxName);
+    instance._positionsBox = await _openBox<PlaybackPositionItem>(
       _positionsBoxName,
     );
-    instance._appSettingsBox = await Hive.openBox<AppSettings>(
-      _appSettingsBoxName,
-    );
-    instance._completionsBox = await Hive.openBox<CompletionItem>(
+    instance._appSettingsBox = await _openBox<AppSettings>(_appSettingsBoxName);
+    instance._completionsBox = await _openBox<CompletionItem>(
       _completionsBoxName,
     );
     return instance;
+  }
+
+  /// Opens [name], deleting and recreating it if its stored records can't be
+  /// read (e.g. written under an incompatible schema). A plain [Box] decodes
+  /// every record on open, so one bad record would otherwise stop the app from
+  /// starting; losing that box's local state is the lesser harm.
+  static Future<Box<T>> _openBox<T>(String name) async {
+    try {
+      return await Hive.openBox<T>(name);
+    } catch (e, st) {
+      debugPrint('Hive box "$name" is unreadable; resetting it. $e\n$st');
+      // openBox closes the failed box without awaiting it; on IO that close
+      // races this delete for the lock file, so retry once.
+      await Hive.deleteBoxFromDisk(
+        name,
+      ).catchError((Object _) => Hive.deleteBoxFromDisk(name));
+      return Hive.openBox<T>(name);
+    }
   }
 
   /// Close all Hive boxes. Call before [Hive.close] in test teardown.

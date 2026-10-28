@@ -47,7 +47,10 @@ abstract class PlaybackPositionItem with _$PlaybackPositionItem {
   const factory PlaybackPositionItem({
     required String lectureId,
     required Duration position,
-    required Duration duration,
+
+    /// The lecture's total length; [Duration.zero] when unknown. Records saved
+    /// while this field was nullable have no value and read back as zero.
+    @Default(Duration.zero) Duration duration,
     required DateTime updatedAt,
   }) = _PlaybackPositionItem;
 
