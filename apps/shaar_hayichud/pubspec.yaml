@@ -42,6 +42,16 @@ dependencies:
   flutter_riverpod: ^3.3.1
   just_audio_background: ^0.0.1-beta.17
   audio_session: ^0.2.3
+  hive_ce: ^2.19.3
+  http: ^1.2.0
+  # Catalog models + loader for the published /data/v1 catalog. Pinned to a
+  # commit so app builds are reproducible; bump the ref to pick up schema or
+  # loader changes.
+  shaar_hayichud_data:
+    git:
+      url: https://github.com/yringler/shaar-hayichud-sections
+      path: packages/dart
+      ref: 9b16fb4ebac26dc40721e45d099cef5282edc588
 
 dev_dependencies:
   flutter_test:
@@ -66,7 +76,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/data.txt
+    - assets/catalog.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
