@@ -9,6 +9,11 @@
 // Adding content is fine. Removing or renaming an entry here breaks users'
 // saved state; only do it deliberately. If a file legitimately moves on the
 // CDN, update its path in the fixture in the same change.
+//
+// One substitution is allowed without touching the fixture: the sections
+// repo's back-channel editor uploads `<stem> (edited).mp3` next to the
+// original (same duration, so saved positions and alignment times hold) and
+// points the same lecture ID at it.
 import 'dart:convert';
 import 'dart:io';
 
@@ -52,7 +57,16 @@ void main() {
       expect(media.id, '${id}_audio');
       // Encoding may differ (the old parser encoded "/" in folders as %2F),
       // but the decoded path must name the same object.
-      expect(Uri.decodeComponent(Uri.parse(media.url).path), path, reason: id);
+      final actual = Uri.decodeComponent(Uri.parse(media.url).path);
+      expect(actual, anyOf(path, _edited(path)), reason: id);
     }
   });
+}
+
+/// [path] with ` (edited)` before its extension: `a/b.mp3` -> `a/b (edited).mp3`.
+String _edited(String path) {
+  final dot = path.lastIndexOf('.');
+  return dot < 0
+      ? '$path (edited)'
+      : '${path.substring(0, dot)} (edited)${path.substring(dot)}';
 }
