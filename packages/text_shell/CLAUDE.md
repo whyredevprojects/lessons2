@@ -37,6 +37,11 @@ reason `app_core` was split out.
   it behind an overridable provider interface (query in, results out): other
   apps would back search with a server or other APIs, so the shell must not
   assume an in-memory index over its own text.
+- **Getting back fast.** The app opens on the saved start screen
+  (long-press a tab; app_core's `AppSettings.startDestination`), Text by
+  default, and Text opens at the last place read. On start it asks app_core
+  to restore the last class, paused where it stopped. A saved `home` (the
+  lecture shell's default, indistinguishable from "never chose") opens Text.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
 - Same layering as the rest of the workspace: pure widgets take data and

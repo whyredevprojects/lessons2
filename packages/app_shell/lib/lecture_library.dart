@@ -9,4 +9,4 @@ export 'src/pages/progress_page.dart';
 export 'src/router/lecture_library_route.dart';
 export 'src/router/navigation_utils.dart';
 export 'src/widgets/main_scaffold.dart'
-    show PlaybackMiniPlayer, lectureLibraryAppBarActions;
+    show PlaybackMiniPlayer, confirmStartScreen, lectureLibraryAppBarActions;

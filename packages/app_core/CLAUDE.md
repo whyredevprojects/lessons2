@@ -178,6 +178,10 @@ changing the player.
   `ProcessingState.completed`, `_maybeAutoplayNext` calls
   `nextLectureResolverProvider`'s `findNext` with the finished lecture and its `seriesId`
   (if any) to locate the next lecture.
+- `load()` accepts `startPlaying` (default true): false loads the class
+  paused, without activating the audio session or recording a recent.
+  `restoreLast()` uses it on app start to bring back the most recently
+  played class, paused at its saved position (shells call it once).
 - `load()` accepts `startAt`: when given, playback starts there instead of
   at the saved position (the text shell plays a class from a tapped line).
 - `load()` accepts a `forcePlay` flag. When set, the saved-position-resume

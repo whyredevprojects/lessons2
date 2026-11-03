@@ -199,6 +199,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     String? seriesId,
     bool forcePlay = false,
     Duration? startAt,
+    bool startPlaying = true,
   }) async {
     // A later load supersedes this one: after each await, a superseded load
     // stops without touching the player or the state (no seek into the
@@ -219,7 +220,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _lastSavedAt = null;
 
     try {
-      await ref.read(audioSessionPortProvider).setActive(true);
+      // A paused load (startPlaying: false) leaves the audio session alone,
+      // so it never interrupts other apps' audio; play() activates it.
+      if (startPlaying)
+        await ref.read(audioSessionPortProvider).setActive(true);
       if (superseded()) return;
 
       final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
@@ -253,6 +257,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
       }
       if (superseded()) return;
+      if (!startPlaying) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
 
       await _port.play();
 
@@ -301,6 +309,37 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       forcePlay: true,
     );
     return true;
+  }
+
+  bool _restoreTried = false;
+
+  /// On app start: loads the class played most recently, paused at its saved
+  /// position, so pressing play continues where the listener stopped. Does
+  /// nothing when something is already loaded, when that class was finished
+  /// (no saved position) or is no longer in the catalog, or on later calls.
+  Future<void> restoreLast() async {
+    if (_restoreTried || state.currentLecture != null) return;
+    _restoreTried = true;
+    try {
+      final ds = ref.read(userStateDataSourceProvider);
+      final recents = [
+        for (final r in await ds.getRecentItems())
+          if (r.target case LectureUserTarget(:final id))
+            (id: id, at: r.playedAt),
+      ]..sort((a, b) => b.at.compareTo(a.at));
+      final last = recents.firstOrNull;
+      if (last == null) return;
+      if (await ds.getPlaybackPosition(last.id) == null) return;
+      final lecture = await ref
+          .read(contentDataSourceProvider)
+          .getLecture(last.id);
+      if (lecture.representations.isEmpty) return;
+      // The listener may have started something meanwhile.
+      if (state.currentLecture != null) return;
+      await load(lecture, lecture.representations.first, startPlaying: false);
+    } on Object {
+      // Nothing to restore (missing class, storage error): start empty.
+    }
   }
 
   Future<void> play() async {

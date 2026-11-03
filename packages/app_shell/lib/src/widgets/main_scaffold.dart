@@ -27,29 +27,17 @@ class AppShellWrapper extends ConsumerStatefulWidget {
 }
 
 class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(playbackProvider.notifier).restoreLast();
+    });
+  }
+
   Future<void> _onNavLongPress(BuildContext context, int index) async {
     final destination = NavDestination.fromIndex(index) ?? NavDestination.home;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Set start screen'),
-            content: Text(
-              'Open the app to ${destination.displayName} by default?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Set'),
-              ),
-            ],
-          ),
-    );
-    if (confirmed == true) {
+    if (await confirmStartScreen(context, destination.displayName)) {
       await ref
           .read(appSettingsProvider.notifier)
           .setStartDestination(destination.name);
@@ -116,6 +104,30 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
       body: widget.navigationShell,
     );
   }
+}
+
+/// Asks whether the app should open on the tab [label] (long-press on a
+/// tab). True when confirmed.
+Future<bool> confirmStartScreen(BuildContext context, String label) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder:
+        (ctx) => AlertDialog(
+          title: const Text('Set start screen'),
+          content: Text('Open the app to $label by default?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Set'),
+            ),
+          ],
+        ),
+  );
+  return confirmed ?? false;
 }
 
 /// App bar actions of the lecture library's own pages: a Downloads button on

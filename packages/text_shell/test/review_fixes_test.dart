@@ -35,6 +35,7 @@ class _Playback extends PlaybackNotifier {
     String? seriesId,
     bool forcePlay = false,
     Duration? startAt,
+    bool startPlaying = true,
   }) async {
     loads.add((lecture.id, startAt));
     state = state.copyWith(currentLecture: lecture, isPlaying: true);

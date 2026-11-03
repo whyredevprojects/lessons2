@@ -14,7 +14,8 @@ series → class. The providers, playback and persistence it uses live in
 
 The persisted start destination (`AppSettings.startDestination`) is a
 `NavDestination` name; the router resolves it with `NavDestination.byName`,
-falling back to `home`.
+falling back to `home`. The scaffold asks app_core to restore the last
+class (paused) on start.
 
 ## Widgets
 

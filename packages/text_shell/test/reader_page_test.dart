@@ -101,6 +101,7 @@ class _FakePlayback extends PlaybackNotifier {
     String? seriesId,
     bool forcePlay = false,
     Duration? startAt,
+    bool startPlaying = true,
   }) async {
     state = PlaybackState(
       currentLecture: lecture,

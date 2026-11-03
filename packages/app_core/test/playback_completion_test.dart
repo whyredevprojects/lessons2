@@ -10,6 +10,7 @@ import 'package:offline/offline.dart';
 
 void main() {
   _supersededLoadTests();
+  _restoreTests();
   group('PlaybackNotifier on lecture finished', () {
     test('clears saved position then marks completed (in that order) '
         'with the cached duration', () async {
@@ -135,6 +136,105 @@ void _supersededLoadTests() {
     expect(port.seekCalls, [const Duration(seconds: 20)]);
     expect(port.playCount, 1);
     expect(container.read(playbackProvider).currentLecture?.id, 'b');
+  });
+}
+
+class _RestoreUserState extends _RecordingUserStateDataSource {
+  _RestoreUserState({this.recents = const [], this.positions = const {}});
+  final List<RecentItem> recents;
+  final Map<String, Duration> positions;
+
+  @override
+  Future<List<RecentItem>> getRecentItems() async => recents;
+
+  @override
+  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async {
+    final p = positions[lectureId];
+    return p == null
+        ? null
+        : PlaybackPositionItem(
+          lectureId: lectureId,
+          position: p,
+          duration: const Duration(seconds: 100),
+          updatedAt: DateTime(2026),
+        );
+  }
+}
+
+class _Catalog extends _UnusedContentDataSource {
+  @override
+  Future<Lecture> getLecture(String lectureId) async => _lec(lectureId);
+}
+
+void _restoreTests() {
+  group('restoreLast', () {
+    (ProviderContainer, FakeAudioPlayerPort, FakeAudioSessionPort) make(
+      _RestoreUserState userState,
+    ) {
+      final port = FakeAudioPlayerPort();
+      final session = FakeAudioSessionPort();
+      final c = ProviderContainer(
+        overrides: [
+          audioPlayerPortProvider.overrideWithValue(port),
+          audioSessionPortProvider.overrideWithValue(session),
+          userStateDataSourceProvider.overrideWithValue(userState),
+          downloadServiceProvider.overrideWithValue(_NoopDownloadService()),
+          contentDataSourceProvider.overrideWithValue(_Catalog()),
+        ],
+      );
+      addTearDown(c.dispose);
+      return (c, port, session);
+    }
+
+    RecentItem recent(String key, int minute) => RecentItem(
+      targetKey: key,
+      title: key,
+      playedAt: DateTime(2026, 1, 1, 0, minute),
+    );
+
+    test('loads the latest class paused at its saved position', () async {
+      final (c, port, _) = make(
+        _RestoreUserState(
+          recents: [
+            recent('lecture:old', 1),
+            recent('series:s', 9),
+            recent('lecture:new', 5),
+          ],
+          positions: {'new': const Duration(seconds: 42)},
+        ),
+      );
+      await c.read(playbackProvider.notifier).restoreLast();
+      expect(c.read(playbackProvider).currentLecture?.id, 'new');
+      expect(c.read(playbackProvider).isLoading, isFalse);
+      expect(port.seekCalls, [const Duration(seconds: 42)]);
+      expect(port.playCount, 0);
+    });
+
+    test('a finished class (no saved position) is not restored', () async {
+      final (c, port, _) = make(
+        _RestoreUserState(recents: [recent('lecture:new', 5)]),
+      );
+      await c.read(playbackProvider.notifier).restoreLast();
+      expect(c.read(playbackProvider).currentLecture, isNull);
+      expect(port.setSourceCalls, isEmpty);
+    });
+
+    test(
+      'nothing happens once something is loaded, or a second time',
+      () async {
+        final user = _RestoreUserState(
+          recents: [recent('lecture:new', 5)],
+          positions: {'new': const Duration(seconds: 42)},
+        );
+        final (c, port, _) = make(user);
+        final n = c.read(playbackProvider.notifier);
+        final other = _lec('other');
+        await n.load(other, other.representations.first);
+        await n.restoreLast();
+        expect(c.read(playbackProvider).currentLecture?.id, 'other');
+        expect(port.setSourceCalls, hasLength(1));
+      },
+    );
   });
 }
 
