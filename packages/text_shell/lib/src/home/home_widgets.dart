@@ -1,0 +1,412 @@
+import 'package:flutter/material.dart';
+
+import 'chapter_outline.dart';
+
+/// "Continue reading": the chapter and place last read. Pure: data in, a
+/// tap out.
+class ContinueReadingCard extends StatelessWidget {
+  const ContinueReadingCard({
+    super.key,
+    required this.chapterNumber,
+    this.section,
+    this.snippet,
+    required this.onTap,
+  });
+
+  final int chapterNumber;
+
+  /// The labelled section around the place, when there is one.
+  final OutlineSection? section;
+
+  /// The line's text, when known.
+  final String? snippet;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final section = this.section;
+    final snippet = this.snippet;
+    return Card.filled(
+      color: scheme.primaryContainer,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Continue reading',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          'Chapter $chapterNumber',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (section != null) ...[
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _Hebrew(
+                              '${section.number}  ${section.label}',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                              ),
+                              align: TextAlign.left,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (snippet != null && snippet.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: double.infinity,
+                        child: _Hebrew(
+                          snippet,
+                          maxLines: 2,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.arrow_forward, color: scheme.onPrimaryContainer),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The class playing and the chapter it is followed in.
+class ListeningCard extends StatelessWidget {
+  const ListeningCard({
+    super.key,
+    required this.lectureTitle,
+    required this.chapterNumber,
+    required this.isPlaying,
+    required this.onTap,
+  });
+
+  final String lectureTitle;
+  final int chapterNumber;
+  final bool isPlaying;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          child: Row(
+            children: [
+              Icon(
+                isPlaying ? Icons.graphic_eq : Icons.headphones_outlined,
+                color: scheme.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${isPlaying ? 'Listening' : 'Paused'} · Chapter $chapterNumber',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.primary,
+                      ),
+                    ),
+                    Text(
+                      lectureTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One chapter in the contents: its number, a one-line Hebrew summary (the
+/// top-level section labels, else the opening words), a quiet indicator of
+/// the classes aligned to it, and, when it has labelled sections, an
+/// expandable outline. Pure: data in, taps out.
+class ChapterContentsTile extends StatelessWidget {
+  const ChapterContentsTile({
+    super.key,
+    required this.number,
+    this.summary,
+    this.sections = const [],
+    this.classes,
+    this.expanded = false,
+    this.onToggle,
+    required this.onOpen,
+    required this.onOpenSection,
+  });
+
+  final int number;
+
+  /// Hebrew; null while the chapter loads (or when it is empty).
+  final String? summary;
+
+  /// Labelled sections; the outline (and its toggle) shows only when any.
+  final List<OutlineSection> sections;
+
+  final ChapterClasses? classes;
+  final bool expanded;
+  final VoidCallback? onToggle;
+  final VoidCallback onOpen;
+  final ValueChanged<OutlineSection> onOpenSection;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final classes = this.classes;
+    final summary = this.summary;
+    final canExpand = sections.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          label: 'Chapter $number',
+          child: InkWell(
+            onTap: onOpen,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
+                child: Row(
+                  children: [
+                    _NumberBadge(number),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: summary == null
+                          ? Text(
+                              'Chapter $number',
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            )
+                          : _Hebrew(
+                              summary,
+                              align: TextAlign.left,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                    ),
+                    if (classes != null) _ClassesIndicator(classes),
+                    if (canExpand)
+                      IconButton(
+                        icon: Icon(
+                          expanded ? Icons.expand_less : Icons.expand_more,
+                        ),
+                        tooltip: expanded ? 'Hide sections' : 'Show sections',
+                        onPressed: onToggle,
+                      )
+                    else
+                      const SizedBox(width: 48),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (canExpand && expanded)
+          _Outline(sections: sections, onOpenSection: onOpenSection),
+      ],
+    );
+  }
+}
+
+class _NumberBadge extends StatelessWidget {
+  const _NumberBadge(this.number);
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 34,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$number',
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSecondaryContainer,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClassesIndicator extends StatelessWidget {
+  const _ClassesIndicator(this.classes);
+
+  final ChapterClasses classes;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Tooltip(
+      message: classes.description,
+      child: Semantics(
+        label: classes.description,
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.headphones_outlined, size: 15, color: color),
+              const SizedBox(width: 3),
+              // Fixed width, so the icons line up down the list.
+              SizedBox(
+                width: 16,
+                child: Text(
+                  '${classes.classes}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Outline extends StatelessWidget {
+  const _Outline({required this.sections, required this.onOpenSection});
+
+  final List<OutlineSection> sections;
+  final ValueChanged<OutlineSection> onOpenSection;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final s in sections)
+              InkWell(
+                onTap: s.firstLineId == null ? null : () => onOpenSection(s),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: 16.0 + 18.0 * s.depth,
+                    end: 16,
+                    top: 8,
+                    bottom: 8,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        s.number,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          s.label,
+                          style: s.depth == 0
+                              ? theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                )
+                              : theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hebrew text: right to left, ellipsised to [maxLines].
+class _Hebrew extends StatelessWidget {
+  const _Hebrew(
+    this.text, {
+    this.style,
+    this.maxLines = 1,
+    this.align = TextAlign.start,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final int maxLines;
+  final TextAlign align;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textDirection: TextDirection.rtl,
+    textAlign: align,
+    maxLines: maxLines,
+    overflow: TextOverflow.ellipsis,
+    style: style,
+  );
+}
