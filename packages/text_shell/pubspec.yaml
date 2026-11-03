@@ -38,3 +38,11 @@ dev_dependencies:
   riverpod_generator: ^4.0.3
   flutter_test:
     sdk: flutter
+
+flutter:
+  # The book's Hebrew text (lib/src/text/hebrew_font.dart). Apps get it with
+  # this package: style it with hebrewStyle, which adds package: text_shell.
+  fonts:
+    - family: Taamey D
+      fonts:
+        - asset: fonts/Taamey_D.ttf

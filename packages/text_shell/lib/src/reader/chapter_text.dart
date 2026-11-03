@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../text/hebrew_font.dart';
 import 'reader_model.dart';
 
 /// The site's discussion accent (side border of the line under discussion,
@@ -63,7 +64,7 @@ class ChapterText extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final size = baseFontSize * fontScale;
-    final textStyle = theme.textTheme.bodyLarge!.copyWith(
+    final textStyle = hebrewStyle(theme.textTheme.bodyLarge).copyWith(
       fontSize: size,
       height: 1.75,
       color: theme.colorScheme.onSurface,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../text/hebrew_font.dart';
 import 'chapter_outline.dart';
 
 /// "Continue reading": the chapter and place last read. Pure: data in, a
@@ -368,11 +369,13 @@ class _Outline extends StatelessWidget {
                       Expanded(
                         child: Text(
                           s.label,
-                          style: s.depth == 0
-                              ? theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                )
-                              : theme.textTheme.bodyMedium,
+                          style: hebrewStyle(
+                            s.depth == 0
+                                ? theme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  )
+                                : theme.textTheme.bodyMedium,
+                          ),
                         ),
                       ),
                     ],
@@ -407,6 +410,6 @@ class _Hebrew extends StatelessWidget {
     textAlign: align,
     maxLines: maxLines,
     overflow: TextOverflow.ellipsis,
-    style: style,
+    style: hebrewStyle(style),
   );
 }
