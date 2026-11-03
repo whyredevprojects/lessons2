@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../pages/chapter_reader_page.dart';
-import '../pages/search_page.dart';
 import '../pages/text_home_page.dart';
 import '../widgets/text_shell_scaffold.dart';
 import 'text_routes.dart';
@@ -35,11 +34,6 @@ GoRouter textRouter(Ref ref) {
                     ),
                   ),
                 ],
-              ),
-              GoRoute(
-                path: TextRoutes.search,
-                builder: (context, state) =>
-                    SearchPage(initialQuery: state.uri.queryParameters['q']),
               ),
             ],
           ),

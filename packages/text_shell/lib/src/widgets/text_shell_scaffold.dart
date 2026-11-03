@@ -61,16 +61,6 @@ class TextShellScaffold extends ConsumerWidget {
     final onCurrentLecturePage =
         target is LectureUserTarget && target.id == currentLecture?.id;
 
-    final List<Widget>? actions = path == TextRoutes.home
-        ? [
-            IconButton(
-              icon: const Icon(Icons.search),
-              tooltip: 'Search the text',
-              onPressed: () => context.go(TextRoutes.search),
-            ),
-          ]
-        : lectureLibraryAppBarActions(context, path);
-
     return AppScaffold(
       title: ref.watch(textShellTitleProvider),
       breadcrumbs: breadcrumbs,
@@ -85,7 +75,7 @@ class TextShellScaffold extends ConsumerWidget {
           navigateTo(context, breadcrumbs[index].target);
         }
       },
-      appBarActions: actions,
+      appBarActions: lectureLibraryAppBarActions(context, path),
       bottomBar: currentLecture == null || onCurrentLecturePage
           ? null
           : PlaybackMiniPlayer(

@@ -4,9 +4,6 @@ abstract final class TextRoutes {
   /// The book: contents and "continue where you left off".
   static const home = '/text';
 
-  /// Search in the text.
-  static const search = '/search';
-
   /// A chapter; [lineId] scrolls to (and marks) that line.
   static String chapter(String key, {String? lineId}) => Uri(
     path: '$home/$key',

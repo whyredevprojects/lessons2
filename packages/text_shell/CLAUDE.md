@@ -23,6 +23,10 @@ reason `app_core` was split out.
 - **Preferences live in the shell's own Hive box** (`text_settings`, plain
   values, no adapters), never in app_core's shared `AppSettings`. Fetched
   files are cached in `text_cache`.
+- **No search, on purpose.** It is not a priority. If it is ever added, put
+  it behind an overridable provider interface (query in, results out): other
+  apps would back search with a server or other APIs, so the shell must not
+  assume an in-memory index over its own text.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
 - Same layering as the rest of the workspace: pure widgets take data and

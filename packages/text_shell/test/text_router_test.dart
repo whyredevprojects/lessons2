@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:text_shell/text_shell.dart';
 
 /// Saved favorites and recents (UserTarget) open through the lecture
-/// library's paths, and the mini player / search open chapter paths. Moving
+/// library's paths, and the mini player opens chapter paths. Moving
 /// the app from app_shell to this shell must keep every one of them routable.
 void main() {
   late ProviderContainer container;
@@ -42,7 +42,6 @@ void main() {
       matched(TextRoutes.chapter('chapter_10', lineId: 'wospio7l')),
       '/text/:chapterKey',
     );
-    expect(matched('${TextRoutes.search}?q=x'), TextRoutes.search);
   });
 
   test('chapter links carry the line', () {
