@@ -41,8 +41,8 @@ Span? readerCurrentSpan(Ref ref, String key) {
 }
 
 /// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. Lines it doesn't
-/// read can't play while it is chosen.
+/// this chapter (an index into its lectures), else null. It plays every line
+/// it reads; other lines play another class.
 @riverpod
 int? readerSelectedClass(Ref ref, String key) {
   final index = ref.watch(chapterFollowIndexProvider(key)).value;

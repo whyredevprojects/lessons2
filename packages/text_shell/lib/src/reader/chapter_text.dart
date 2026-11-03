@@ -22,8 +22,8 @@ class ChapterText extends StatelessWidget {
     required this.current,
     required this.marked,
     this.playableLines = const {},
-    this.otherClassLines = const {},
-    this.otherClassHint = '',
+    this.markedLines = const {},
+    this.markHint = '',
     this.fontScale = 1.0,
     this.onPlayLine,
     this.onTapLine,
@@ -43,10 +43,11 @@ class ChapterText extends StatelessWidget {
   /// Lines that get a play button.
   final Set<String> playableLines;
 
-  /// Playable lines the chosen class doesn't read: they play another class,
-  /// so their button is marked and says so with [otherClassHint].
-  final Set<String> otherClassLines;
-  final String otherClassHint;
+  /// Playable lines that play other than what the reader chose (the chosen
+  /// class, else the teacher): their button is marked and says so with
+  /// [markHint].
+  final Set<String> markedLines;
+  final String markHint;
 
   /// Reader text size, relative to the default.
   final double fontScale;
@@ -98,8 +99,8 @@ class ChapterText extends StatelessWidget {
                 style: textStyle,
                 current: current,
                 marked: marked,
-                otherClassHint: otherClassLines.contains(line.id)
-                    ? otherClassHint
+                markHint: markedLines.contains(line.id)
+                    ? markHint
                     : null,
                 onPlay: playableLines.contains(line.id) && onPlayLine != null
                     ? () => onPlayLine!(line.id)
@@ -180,16 +181,16 @@ class ReaderLineView extends StatelessWidget {
     required this.style,
     required this.current,
     required this.marked,
-    this.otherClassHint,
+    this.markHint,
     this.onPlay,
     this.onTap,
   });
 
   final ReaderLine line;
 
-  /// Set when the chosen class doesn't read this line: the play button is
-  /// marked and its tooltip says this.
-  final String? otherClassHint;
+  /// Set when this line plays other than what the reader chose: the play
+  /// button is marked and its tooltip says this.
+  final String? markHint;
   final TextStyle style;
   final ValueListenable<Set<String>> current;
   final ValueListenable<String?> marked;
@@ -210,7 +211,7 @@ class ReaderLineView extends StatelessWidget {
                 child: LinePlayButton(
                   size: size * 0.95,
                   onPressed: onPlay!,
-                  otherClassHint: otherClassHint,
+                  markHint: markHint,
                 ),
               ),
             ),
@@ -262,26 +263,27 @@ class ReaderLineView extends StatelessWidget {
 
 /// The small round play button before an aligned line (the site's
 /// `.line-play`). Not part of a text selection. Marked (hollow, muted) when
-/// [otherClassHint] is set: the line plays another class than the chosen
-/// one, and the tooltip (long press, hover) says so.
+/// [markHint] is set: the line plays other than what the reader chose (the
+/// chosen class, else the teacher), and the tooltip (long press, hover)
+/// says so.
 class LinePlayButton extends StatelessWidget {
   const LinePlayButton({
     super.key,
     required this.size,
     required this.onPressed,
-    this.otherClassHint,
+    this.markHint,
   });
 
   final double size;
   final VoidCallback onPressed;
-  final String? otherClassHint;
+  final String? markHint;
 
   @override
   Widget build(BuildContext context) {
-    final other = otherClassHint != null;
+    final other = markHint != null;
     return SelectionContainer.disabled(
       child: Tooltip(
-        message: otherClassHint ?? 'Play the class from this line',
+        message: markHint ?? 'Play the class from this line',
         child: Material(
           color: other ? Colors.transparent : const Color(0xFFFFFAF0),
           shape: CircleBorder(
@@ -302,7 +304,7 @@ class LinePlayButton extends StatelessWidget {
                     ? const Color(0xFFB9A47E)
                     : const Color(0xFFA06F1C),
                 semanticLabel: other
-                    ? 'Play from this line ($otherClassHint)'
+                    ? 'Play from this line ($markHint)'
                     : 'Play from this line',
               ),
             ),

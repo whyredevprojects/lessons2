@@ -73,11 +73,47 @@ class TextPlayback {
     return true;
   }
 
+  /// [line]'s refs, best first, for [teacherId] and the chosen class
+  /// [selected] (the package's rule; see [playLine]).
+  List<ChapterAlignmentsRef> _ranked(
+    ChapterAlignments data,
+    ChapterAlignmentsLine line,
+    String? teacherId,
+    int? selected,
+  ) => data.playableRefs(
+    line,
+    RefPreference(seriesId: teacherId, currentLecture: selected),
+    selected,
+  );
+
+  /// Lines whose play button plays something other than what the reader
+  /// chose: with a class chosen ([selected]), lines that class doesn't read;
+  /// else lines [teacher] has no class on. Uses [playLine]'s own ranking, so
+  /// the mark always matches what a tap plays.
+  Set<String> markedLines(
+    ChapterAlignments data, {
+    required int? selected,
+    required ChapterSeries? teacher,
+  }) {
+    if (selected == null && teacher == null) return const {};
+    final marked = <String>{};
+    for (final line in data.lines) {
+      if (line.refs.isEmpty) continue;
+      final best = _ranked(data, line, teacher?.id, selected).firstOrNull;
+      if (best == null) continue;
+      final other = selected != null
+          ? best.lecture != selected
+          : data.lectures[best.lecture].seriesId != teacher!.id;
+      if (other) marked.add(line.lineId);
+    }
+    return marked;
+  }
+
   /// Plays the best class for [lineId] from where it reads that line: the
-  /// chosen teacher's first, then the class already playing, then
-  /// confidence, then catalog order (the site's rule). With a class chosen
-  /// ([selectedClass]) only that class plays. Returns null when no allowed
-  /// class reads the line, or the class is not in the catalog.
+  /// chosen class ([selectedClass]) when it reads the line, else the chosen
+  /// teacher's, then the class already playing, then confidence, then
+  /// catalog order (the site's rule). Returns null when no class reads the
+  /// line, or the class is not in the catalog.
   Future<LinePlayResult?> playLine(
     String chapterKey,
     ChapterAlignments data,
@@ -87,12 +123,7 @@ class TextPlayback {
     if (line == null || line.refs.isEmpty) return null;
     final teacher = teacherFor(data).series;
     final selected = selectedClass(data);
-    // With a class chosen (the one loaded), only its lines play, and only it.
-    final ranked = data.playableRefs(
-      line,
-      RefPreference(seriesId: teacher?.id, currentLecture: selected),
-      selected,
-    );
+    final ranked = _ranked(data, line, teacher?.id, selected);
     if (ranked.isEmpty) return null;
     final best = ranked.first;
     final lectureId = data.lectures[best.lecture].id;

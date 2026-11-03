@@ -20,7 +20,9 @@ reason `app_core` was split out.
   reader's class picker or by playing a line). It plays every line it
   reads; other lines still play, the best other class, with their button
   marked and a note when it switches (the site's rule, from
-  `shaar_hayichud_data`).
+  `shaar_hayichud_data`). With no class chosen, lines the teacher has no
+  class on are marked the same way. Picking another teacher loads their
+  first class on the chapter when a class of another teacher is loaded.
 - **Deliberately small.** The core is the text, the classes on its lines,
   playing from a line and following along. No transcript pane: the book
   already is the written view of the class. Class topics are a property of

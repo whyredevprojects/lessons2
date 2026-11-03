@@ -298,22 +298,22 @@ final class ReaderCurrentSpanFamily extends $Family
 }
 
 /// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. Lines it doesn't
-/// read can't play while it is chosen.
+/// this chapter (an index into its lectures), else null. It plays every line
+/// it reads; other lines play another class.
 
 @ProviderFor(readerSelectedClass)
 final readerSelectedClassProvider = ReaderSelectedClassFamily._();
 
 /// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. Lines it doesn't
-/// read can't play while it is chosen.
+/// this chapter (an index into its lectures), else null. It plays every line
+/// it reads; other lines play another class.
 
 final class ReaderSelectedClassProvider
     extends $FunctionalProvider<int?, int?, int?>
     with $Provider<int?> {
   /// The class chosen on chapter [key]: the one in the player when it reads
-  /// this chapter (an index into its lectures), else null. Lines it doesn't
-  /// read can't play while it is chosen.
+  /// this chapter (an index into its lectures), else null. It plays every line
+  /// it reads; other lines play another class.
   ReaderSelectedClassProvider._({
     required ReaderSelectedClassFamily super.from,
     required String super.argument,
@@ -369,8 +369,8 @@ String _$readerSelectedClassHash() =>
     r'e5b5937abddb444c8707ce2f91bd70e2413da665';
 
 /// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. Lines it doesn't
-/// read can't play while it is chosen.
+/// this chapter (an index into its lectures), else null. It plays every line
+/// it reads; other lines play another class.
 
 final class ReaderSelectedClassFamily extends $Family
     with $FunctionalFamilyOverride<int?, String> {
@@ -384,8 +384,8 @@ final class ReaderSelectedClassFamily extends $Family
       );
 
   /// The class chosen on chapter [key]: the one in the player when it reads
-  /// this chapter (an index into its lectures), else null. Lines it doesn't
-  /// read can't play while it is chosen.
+  /// this chapter (an index into its lectures), else null. It plays every line
+  /// it reads; other lines play another class.
 
   ReaderSelectedClassProvider call(String key) =>
       ReaderSelectedClassProvider._(argument: key, from: this);
