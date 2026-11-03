@@ -49,6 +49,10 @@ reason `app_core` was split out.
   lecture shell's default, indistinguishable from "never chose") opens Text.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
+- **The book's Hebrew is set in Taamey D**, bundled here (`fonts/`, with its
+  GPL-2 license, registered on the licenses page by `textShellOverrides`) so
+  it matches the site. Style the book's text with `hebrewStyle`; the app's
+  chrome keeps the theme font.
 - Same layering as the rest of the workspace: pure widgets take data and
   callbacks; pages bind them to providers.
 
