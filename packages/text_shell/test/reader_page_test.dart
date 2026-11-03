@@ -268,7 +268,10 @@ void main() {
     await tester.pump();
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
-      find.text('Teacher 7 has no class on this line; playing Teacher 0.'),
+      find.text(
+        'Selected class has no lessons on this line; playing Teacher 0: '
+        'Part A.',
+      ),
       findsOneWidget,
     );
   });
@@ -336,14 +339,14 @@ void main() {
 
   /// The hint on line [id]'s button: set when it plays another class.
   String? hintOf(WidgetTester tester, String id) =>
-      tester.widget<LinePlayButton>(playButtonOf(id)).otherClassHint;
+      tester.widget<LinePlayButton>(playButtonOf(id)).markHint;
 
   testWidgets('a chosen class: other lines are marked, play another class '
       'and say so', (tester) async {
     final container = await _pump(tester);
-    // Nothing chosen yet: no line is marked.
+    // No class chosen yet: only the line Teacher 0 has no class on is marked.
     expect(hintOf(tester, 'l1'), isNull);
-    expect(hintOf(tester, 'l3'), isNull);
+    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
     await tester.tap(playButtonOf('l1'));
     await tester.pump();
     await tester.pump();
@@ -366,13 +369,54 @@ void main() {
     expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
   });
 
-  testWidgets('choosing another class switches the player and the marks', (
+  testWidgets('a teacher with no class chosen: lines they have no class on '
+      'are marked', (tester) async {
+    final container = await _pump(tester);
+    await tester.tap(find.byKey(const ValueKey('reader-teacher')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<ChapterSeries>, 'Teacher 7'),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture, isNull);
+    expect(find.text('Any class'), findsOneWidget);
+    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l3'), isNull);
+    // l3 is Teacher 7's: it plays them, with no note.
+    await tester.ensureVisible(playButtonOf('l3'));
+    await tester.tap(playButtonOf('l3'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(find.byType(SnackBar), findsNothing);
+    // Class B is chosen now: the marks follow it.
+    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+  });
+
+  testWidgets('picking another teacher loads their first class', (
     tester,
   ) async {
     final container = await _pump(tester);
     await tester.tap(playButtonOf('l1'));
     await tester.pump();
     await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    await tester.tap(find.byKey(const ValueKey('reader-teacher')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<ChapterSeries>, 'Teacher 7'),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(find.text('Part B'), findsOneWidget); // the class picker
+    expect(hintOf(tester, 'l3'), isNull);
+    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+  });
+
+  testWidgets('choosing a class switches the player and the marks', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
     // Teacher 7's classes are offered once Teacher 7 is the teacher.
     await tester.tap(find.byKey(const ValueKey('reader-teacher')));
     await tester.pumpAndSettle();

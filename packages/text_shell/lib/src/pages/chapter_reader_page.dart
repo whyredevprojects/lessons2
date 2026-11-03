@@ -329,11 +329,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         '${now == null ? 'another class' : '${now.series}: ${now.title}'}.',
       );
     } else if (result.fellBack) {
-      final other =
-          index.lecture(result.lectureId)?.series ?? 'another teacher';
+      final now = index.lecture(result.lectureId);
       note(
-        '${teacher.series?.title ?? 'Your teacher'} has no class on this '
-        'line; playing $other.',
+        'Selected class has no lessons on this line; playing '
+        '${now == null ? 'another teacher' : '${now.series}: ${now.title}'}.',
       );
     } else if (teacher.fellBack) {
       note(
@@ -353,10 +352,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _play(lineId);
   }
 
-  /// Lines the chosen class doesn't read (marked: they play another class)
-  /// and the hint on them; set each build from the chosen class.
-  Set<String> _otherClassLines = const {};
-  String _otherClassHint = '';
+  /// Lines that play other than what the reader chose (the chosen class,
+  /// else the teacher), marked, and the hint on them; set each build.
+  Set<String> _markedLines = const {};
+  String _markHint = '';
 
   void _note(String text) {
     ScaffoldMessenger.maybeOf(context)
@@ -371,6 +370,24 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         .read(textPlaybackProvider)
         .selectClass(widget.chapterKey, lecture.id);
     if (!ok && mounted) _note('That class is not available right now.');
+  }
+
+  /// Makes [series] the teacher. When another teacher's class is chosen,
+  /// loads [series]' first class on this chapter (the site's rule), so the
+  /// lines play the teacher just picked.
+  Future<void> _chooseTeacher(ChapterSeries series) async {
+    await _settings.setPreferredSeries(series.id);
+    final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    if (index == null || !mounted) return;
+    final selected = ref.read(textPlaybackProvider).selectedClass(index.data);
+    if (selected == null ||
+        index.data.lectures[selected].seriesId == series.id) {
+      return;
+    }
+    final first = index.data.lectures
+        .where((l) => l.seriesId == series.id)
+        .firstOrNull;
+    if (first != null) await _chooseClass(first);
   }
 
   // ── Build ──
@@ -401,16 +418,16 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
             for (final l in index.data.lectures)
               if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
           ];
-    _otherClassLines = index == null || selected == null
+    _markedLines = index == null
         ? const <String>{}
-        : {
-            for (final line in index.data.lines)
-              if (line.refs.isNotEmpty && !lineInClass(line.refs, selected))
-                line.lineId,
-          };
-    _otherClassHint = chosen == null
-        ? ''
-        : 'Not in “${chosen.title}”: plays another class';
+        : ref
+              .read(textPlaybackProvider)
+              .markedLines(index.data, selected: selected, teacher: teacher);
+    _markHint = chosen != null
+        ? 'Not in “${chosen.title}”: plays another class'
+        : teacher != null
+        ? 'Selected class has no lessons on this line'
+        : '';
     final theme = Theme.of(context);
 
     return Material(
@@ -423,7 +440,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
               child: ReaderToolbar(
                 series: index?.data.series ?? const [],
                 teacher: teacher,
-                onTeacher: (s) => _settings.setPreferredSeries(s.id),
+                onTeacher: _chooseTeacher,
                 classes: classes,
                 selectedClass: chosen,
                 onClass: _chooseClass,
@@ -500,8 +517,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                         marked: _marked,
                         fontScale: fontScale,
                         playableLines: index?.playableLines ?? const {},
-                        otherClassLines: _otherClassLines,
-                        otherClassHint: _otherClassHint,
+                        markedLines: _markedLines,
+                        markHint: _markHint,
                         onPlayLine: index == null ? null : _play,
                         onTapLine: index != null && follow ? _tapLine : null,
                       ),

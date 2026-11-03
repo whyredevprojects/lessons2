@@ -166,7 +166,7 @@ class ClassPicker extends StatelessWidget {
     }
     return PopupMenuButton<ChapterAlignmentsLecture>(
       key: const ValueKey('reader-class'),
-      tooltip: 'Class: only its lines play',
+      tooltip: 'Class: plays every line it reads',
       initialValue: selected,
       onSelected: onSelected,
       itemBuilder: (_) => [
