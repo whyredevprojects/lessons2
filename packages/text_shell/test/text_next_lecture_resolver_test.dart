@@ -51,12 +51,6 @@ class _Source implements TextSource {
 
   @override
   Future<Chapter> chapter(String key) async => const [];
-
-  @override
-  Future<Outline?> outline(String lectureId) async => null;
-
-  @override
-  Future<Transcript?> transcript(String lectureId) async => null;
 }
 
 class _Content implements ContentDataSource {

@@ -58,14 +58,6 @@ Future<Chapter> chapter(Ref ref, String key) =>
 Future<ChapterAlignments?> chapterAlignments(Ref ref, String key) =>
     ref.watch(textSourceProvider).chapterAlignments(key);
 
-@riverpod
-Future<Transcript?> transcript(Ref ref, String lectureId) =>
-    ref.watch(textSourceProvider).transcript(lectureId);
-
-@riverpod
-Future<Outline?> outline(Ref ref, String lectureId) =>
-    ref.watch(textSourceProvider).outline(lectureId);
-
 /// Every aligned class's chapters, in reading order: lecture id → chapter
 /// keys. A class that reads across a chapter boundary has two.
 @Riverpod(keepAlive: true)

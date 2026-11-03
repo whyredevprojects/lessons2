@@ -1,8 +1,8 @@
 # CLAUDE.md — packages/text_shell
 
 The text-library shell. A book's text is the main screen; classes attach to
-its lines (follow along, tap a line to play the best class, transcript and
-outline); the lecture library (`app_shell`'s pages) is a secondary Classes
+its lines (tap a line to play or continue from it, follow along while a class
+plays); the lecture library (`app_shell`'s pages) is a secondary Classes
 tab. Built on [`app_core`](../app_core/CLAUDE.md) like `app_shell`, and the
 reason `app_core` was split out.
 
@@ -16,13 +16,17 @@ reason `app_core` was split out.
 - **The follow-along rules live in `shaar_hayichud_data`**, not here, so the
   app and the website behave alike (shared test vectors there). Use them;
   don't re-derive which class plays or which line is current.
+- **Deliberately small.** The core is the text, the classes on its lines,
+  playing from a line and following along. Transcripts and topic outlines
+  are left out: the book already is the written view of the class. Weigh any
+  addition against the complexity it brings.
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
 - **Autoplay next stays within the followed chapter** (the site's rule); this
   shell overrides app_core's `nextLectureResolverProvider` to do it.
 - **Preferences live in the shell's own Hive box** (`text_settings`, plain
-  values, no adapters), never in app_core's shared `AppSettings`. Fetched
-  files are cached in `text_cache`.
+  values, no adapters), never in app_core's shared `AppSettings`. Network
+  copies of the book's files are cached in `text_cache`.
 - **No search, on purpose.** It is not a priority. If it is ever added, put
   it behind an overridable provider interface (query in, results out): other
   apps would back search with a server or other APIs, so the shell must not

@@ -51,11 +51,11 @@ typedef BundledFiles = Future<String?> Function(String path);
 ///
 /// The text and the chapter alignment indexes are bundled with the app, so
 /// the book works offline from the first launch; a network copy cached by an
-/// earlier refresh wins over the bundle. Each of those files is refreshed in
-/// the background once per run, for the next time it is read. Transcripts
-/// and outlines are not bundled: they are fetched when first needed and
-/// cached. A missing file (404) or a failed fetch with nothing cached reads
-/// as absent; nothing here throws for network reasons.
+/// earlier refresh wins over the bundle. Each file is refreshed in the
+/// background once per run, for the next time it is read. A file that is
+/// neither cached nor bundled is fetched and cached. A missing file (404) or
+/// a failed fetch with nothing cached reads as absent; nothing here throws
+/// for network reasons.
 class PublishedTextSource implements TextSource {
   PublishedTextSource({
     required this.bundled,
@@ -76,11 +76,7 @@ class PublishedTextSource implements TextSource {
 
   @override
   Future<List<String>> chapterKeys() async {
-    final listing = await _read(
-      'chapters/index.json',
-      parseIndexListing,
-      bundledFirst: true,
-    );
+    final listing = await _read('chapters/index.json', parseIndexListing);
     if (listing == null) {
       throw StateError('chapters/index.json is neither bundled nor reachable');
     }
@@ -92,7 +88,6 @@ class PublishedTextSource implements TextSource {
     final c = await _read(
       'chapters/${encodePathSegment(key)}.json',
       parseChapter,
-      bundledFirst: true,
     );
     if (c == null) throw StateError('No chapter $key');
     return c;
@@ -102,37 +97,14 @@ class PublishedTextSource implements TextSource {
   Future<ChapterAlignments?> chapterAlignments(String key) => _read(
     'alignments/chapters/${encodePathSegment(key)}.json',
     parseChapterAlignments,
-    bundledFirst: true,
   );
-
-  @override
-  Future<Transcript?> transcript(String lectureId) => _read(
-    'transcripts/${encodePathSegment(lectureId)}.json',
-    parseTranscript,
-  );
-
-  @override
-  Future<Outline?> outline(String lectureId) =>
-      _read('outlines/${encodePathSegment(lectureId)}.json', parseOutline);
 
   /// Parses [path] once per run (memoised), from cache, bundle or network.
-  Future<T?> _read<T>(
-    String path,
-    T Function(String) parse, {
-    bool bundledFirst = false,
-  }) {
-    return (_parsed[path] ??= _load<T>(
-      path,
-      parse,
-      bundledFirst,
-    )).then((v) => v as T?);
+  Future<T?> _read<T>(String path, T Function(String) parse) {
+    return (_parsed[path] ??= _load<T>(path, parse)).then((v) => v as T?);
   }
 
-  Future<T?> _load<T>(
-    String path,
-    T Function(String) parse,
-    bool bundledFirst,
-  ) async {
+  Future<T?> _load<T>(String path, T Function(String) parse) async {
     T? tryParse(String? body) {
       if (body == null) return null;
       try {
@@ -142,15 +114,10 @@ class PublishedTextSource implements TextSource {
       }
     }
 
-    final cached = tryParse(cache.read(path));
-    if (bundledFirst) {
-      final value = cached ?? tryParse(await bundled(path));
-      if (value != null) {
-        _refreshInBackground<T>(path, parse);
-        return value;
-      }
-    } else if (cached != null) {
-      return cached;
+    final value = tryParse(cache.read(path)) ?? tryParse(await bundled(path));
+    if (value != null) {
+      _refreshInBackground<T>(path, parse);
+      return value;
     }
     final body = await _fetch(path);
     final fetched = tryParse(body);

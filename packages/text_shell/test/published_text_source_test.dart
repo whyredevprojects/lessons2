@@ -8,8 +8,8 @@ import 'package:text_shell/text_shell.dart';
 const _chapter = '[{"label":"א","children":[{"id":"l1","text":"שורה"}]}]';
 const _index =
     '{"schemaVersion":1,"items":[{"id":"chapter_01","path":"chapters/chapter_01.json","schema":"schema/chapter.schema.json"}]}';
-const _transcript =
-    '{"schemaVersion":1,"lectureId":"a b.mp3","language":"he","segments":[{"startSeconds":0,"endSeconds":4,"text":"x"}]}';
+const _alignments =
+    '{"schemaVersion":1,"chapter":"chapter_02","lectures":[],"lines":[]}';
 
 void main() {
   late Map<String, String> bundle;
@@ -63,20 +63,22 @@ void main() {
     expect(cache.read('chapters/chapter_01.json'), isNull);
   });
 
-  test('transcripts are fetched once, cached, and absent on 404', () async {
-    final s = source({
-      '/data/v1/transcripts/a%20b.mp3.json': http.Response.bytes(
-        utf8.encode(_transcript),
-        200,
-      ),
-    });
-    expect((await s.transcript('a b.mp3'))!.segments.single.text, 'x');
-    expect((await s.transcript('a b.mp3'))!.lectureId, 'a b.mp3');
-    expect(fetched.where((p) => p.contains('transcripts')).length, 1);
-    expect(cache.read('transcripts/a%20b.mp3.json'), _transcript);
-    expect(await s.transcript('missing.mp3'), isNull);
-    expect(await s.chapterAlignments('chapter_99'), isNull);
-  });
+  test(
+    'a file not bundled is fetched once, cached, and absent on 404',
+    () async {
+      final s = source({
+        '/data/v1/alignments/chapters/chapter_02.json': http.Response(
+          _alignments,
+          200,
+        ),
+      });
+      expect((await s.chapterAlignments('chapter_02'))!.chapter, 'chapter_02');
+      expect((await s.chapterAlignments('chapter_02'))!.lines, isEmpty);
+      expect(fetched.where((p) => p.contains('chapter_02')).length, 1);
+      expect(cache.read('alignments/chapters/chapter_02.json'), _alignments);
+      expect(await s.chapterAlignments('chapter_99'), isNull);
+    },
+  );
 
   test('offline with nothing cached reads as absent', () async {
     final s = PublishedTextSource(
@@ -84,7 +86,7 @@ void main() {
       cache: cache,
       client: MockClient((_) => throw Exception('offline')),
     );
-    expect(await s.outline('x.mp3'), isNull);
+    expect(await s.chapterAlignments('chapter_01'), isNull);
     expect(s.chapter('chapter_01'), throwsStateError);
   });
 }
