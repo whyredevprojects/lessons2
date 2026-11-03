@@ -168,8 +168,8 @@ changing the player.
      starts automatically from either the saved offset or zero.
   4. Records a `RecentItem` via `RecentsNotifier.record`.
   5. Sets `isLoading: true` / clears `error` at entry; populates `error`
-     from the `catch` block. A subscription on `playbackEventStream`'s
-     `onError` handler additionally captures runtime playback failures.
+     from the `catch` block. Runtime playback failures (the player's event
+     stream, and a failed start) reach it through the port's `errorStream`.
 - `PlaybackNotifier` persists position to Hive throttled at 5 s intervals
   while playing, and immediately on pause, stop, and provider dispose. On
   `ProcessingState.completed` it calls
@@ -202,7 +202,10 @@ for tests without touching providers.
 - `AudioPlayerPort` (abstract) — interface for play/pause/seek/stream access.
 - `JustAudioPort` — production implementation backed by `just_audio`'s
   `AudioPlayer`. Stores the `playbackEventStream` subscription and cancels it
-  in `dispose()` before disposing the player and error controller.
+  in `dispose()` before disposing the player and error controller. Its
+  `play()` returns once playback is asked to start: just_audio's own `play()`
+  completes only when playback stops, so awaiting it would hold up its
+  callers (`test/just_audio_port_test.dart` runs it on a fake platform).
 - `AudioSessionPort` (abstract) — interface exposing `interruptionStream` and
   `becomingNoisyStream`.
 - `RealAudioSessionPort` — production implementation backed by the
