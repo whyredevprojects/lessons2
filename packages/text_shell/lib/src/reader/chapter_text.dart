@@ -1,0 +1,335 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import 'reader_model.dart';
+
+/// The site's discussion accent (side border of the line under discussion,
+/// play buttons).
+const readerAccent = Color(0xFFC08A2E);
+
+/// A chapter's text: its flattened sections, one widget per line (keyed by
+/// [lineKey], so the page can scroll to, measure and highlight any line).
+///
+/// Pure: the page passes the data and listens to the callbacks. Lines that
+/// change state ([current], [marked]) rebuild alone; the rest of the text
+/// does not.
+class ChapterText extends StatelessWidget {
+  const ChapterText({
+    super.key,
+    required this.sections,
+    required this.lineKey,
+    required this.current,
+    required this.marked,
+    this.playableLines = const {},
+    this.fontScale = 1.0,
+    this.onPlayLine,
+    this.onTapLine,
+  });
+
+  final List<ReaderSection> sections;
+
+  /// The key of each line's widget.
+  final Key Function(String lineId) lineKey;
+
+  /// The lines under discussion (follow along).
+  final ValueListenable<Set<String>> current;
+
+  /// A line briefly marked (opened at it).
+  final ValueListenable<String?> marked;
+
+  /// Lines that get a play button.
+  final Set<String> playableLines;
+
+  /// Reader text size, relative to the default.
+  final double fontScale;
+
+  /// The play button of a playable line.
+  final ValueChanged<String>? onPlayLine;
+
+  /// A tap on a playable line's text (null: the text is not tappable).
+  final ValueChanged<String>? onTapLine;
+
+  /// Hebrew text size at [fontScale] 1.
+  static const baseFontSize = 21.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final size = baseFontSize * fontScale;
+    final textStyle = theme.textTheme.bodyLarge!.copyWith(
+      fontSize: size,
+      height: 1.75,
+      color: theme.colorScheme.onSurface,
+    );
+    final numberStyle = theme.textTheme.labelMedium!.copyWith(
+      fontSize: size * 0.62,
+      color: theme.colorScheme.outline,
+      fontWeight: FontWeight.w400,
+    );
+    final labelStyle = textStyle.copyWith(
+      fontSize: size * 0.9,
+      fontWeight: FontWeight.w700,
+      height: 1.4,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final s in sections)
+            ReaderSectionView(
+              section: s,
+              indent: size * 0.9,
+              textStyle: textStyle,
+              numberStyle: numberStyle,
+              labelStyle: labelStyle,
+              lineBuilder: (line) => ReaderLineView(
+                key: lineKey(line.id),
+                line: line,
+                style: textStyle,
+                current: current,
+                marked: marked,
+                onPlay: playableLines.contains(line.id) && onPlayLine != null
+                    ? () => onPlayLine!(line.id)
+                    : null,
+                onTap: playableLines.contains(line.id) && onTapLine != null
+                    ? () => onTapLine!(line.id)
+                    : null,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One flattened section: its number and label, then its own lines (one
+/// paragraph each when there are several).
+class ReaderSectionView extends StatelessWidget {
+  const ReaderSectionView({
+    super.key,
+    required this.section,
+    required this.indent,
+    required this.textStyle,
+    required this.numberStyle,
+    required this.labelStyle,
+    required this.lineBuilder,
+  });
+
+  final ReaderSection section;
+  final double indent;
+  final TextStyle textStyle;
+  final TextStyle numberStyle;
+  final TextStyle labelStyle;
+  final Widget Function(ReaderLine line) lineBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = (textStyle.fontSize ?? 20) * 0.45;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: indent * (section.depth - 1),
+        top: section.labelOnly ? gap * 2 : gap * 1.6,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: section.number, style: numberStyle),
+                if (section.label != null)
+                  TextSpan(text: '  ${section.label}', style: labelStyle),
+              ],
+            ),
+          ),
+          for (final (i, line) in section.lines.indexed)
+            Padding(
+              padding: EdgeInsets.only(
+                top: i == 0
+                    ? gap * 0.4
+                    : (section.isParagraphs ? gap * 0.6 : 0),
+              ),
+              child: lineBuilder(line),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line of text, with a play button when it can play. Its decoration
+/// (under discussion, marked) rebuilds on its own when [current] or
+/// [marked] changes for this line.
+class ReaderLineView extends StatelessWidget {
+  const ReaderLineView({
+    super.key,
+    required this.line,
+    required this.style,
+    required this.current,
+    required this.marked,
+    this.onPlay,
+    this.onTap,
+  });
+
+  final ReaderLine line;
+  final TextStyle style;
+  final ValueListenable<Set<String>> current;
+  final ValueListenable<String?> marked;
+  final VoidCallback? onPlay;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = style.fontSize ?? 20;
+    final text = Text.rich(
+      TextSpan(
+        children: [
+          if (onPlay != null)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: LinePlayButton(size: size * 0.95, onPressed: onPlay!),
+              ),
+            ),
+          TextSpan(text: line.text),
+        ],
+      ),
+      style: style,
+    );
+    final body = onTap == null
+        ? text
+        : MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(onTap: onTap, child: text),
+          );
+    final scheme = Theme.of(context).colorScheme;
+    return ListenableSelector<(bool, bool)>(
+      listenable: Listenable.merge([current, marked]),
+      select: () => (current.value.contains(line.id), marked.value == line.id),
+      child: body,
+      builder: (context, state, child) {
+        final (isCurrent, isMarked) = state;
+        return Semantics(
+          selected: isCurrent,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: const EdgeInsetsDirectional.only(start: 9, end: 4),
+            decoration: BoxDecoration(
+              color: isMarked
+                  ? scheme.tertiaryContainer.withValues(alpha: 0.7)
+                  : isCurrent
+                  ? readerAccent.withValues(alpha: 0.09)
+                  : readerAccent.withValues(alpha: 0),
+              border: BorderDirectional(
+                start: BorderSide(
+                  color: isCurrent
+                      ? readerAccent
+                      : readerAccent.withValues(alpha: 0),
+                  width: 3,
+                ),
+              ),
+            ),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The small round play button before an aligned line (the site's
+/// `.line-play`). Not part of a text selection.
+class LinePlayButton extends StatelessWidget {
+  const LinePlayButton({
+    super.key,
+    required this.size,
+    required this.onPressed,
+  });
+
+  final double size;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SelectionContainer.disabled(
+      child: Tooltip(
+        message: 'Play the class from this line',
+        child: Material(
+          color: const Color(0xFFFFFAF0),
+          shape: const CircleBorder(side: BorderSide(color: Color(0xFFD9C49C))),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: SizedBox.square(
+              dimension: size,
+              child: Icon(
+                Icons.play_arrow_rounded,
+                size: size * 0.72,
+                color: const Color(0xFFA06F1C),
+                semanticLabel: 'Play from this line',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rebuilds [builder] only when [select]'s result changes as [listenable]
+/// notifies (a `select` for plain listenables).
+class ListenableSelector<T> extends StatefulWidget {
+  const ListenableSelector({
+    super.key,
+    required this.listenable,
+    required this.select,
+    required this.builder,
+    this.child,
+  });
+
+  final Listenable listenable;
+  final T Function() select;
+  final Widget Function(BuildContext context, T value, Widget? child) builder;
+  final Widget? child;
+
+  @override
+  State<ListenableSelector<T>> createState() => _ListenableSelectorState<T>();
+}
+
+class _ListenableSelectorState<T> extends State<ListenableSelector<T>> {
+  late T _value = widget.select();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.listenable.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(ListenableSelector<T> old) {
+    super.didUpdateWidget(old);
+    if (old.listenable != widget.listenable) {
+      old.listenable.removeListener(_changed);
+      widget.listenable.addListener(_changed);
+    }
+    _value = widget.select();
+  }
+
+  @override
+  void dispose() {
+    widget.listenable.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    final v = widget.select();
+    if (v != _value) setState(() => _value = v);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _value, widget.child);
+}
