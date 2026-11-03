@@ -170,6 +170,8 @@ changing the player.
   `ProcessingState.completed`, `_maybeAutoplayNext` calls
   `nextLectureResolverProvider`'s `findNext` with the finished lecture and its `seriesId`
   (if any) to locate the next lecture.
+- `load()` accepts `startAt`: when given, playback starts there instead of
+  at the saved position (the text shell plays a class from a tapped line).
 - `load()` accepts a `forcePlay` flag. When set, the saved-position-resume
   branch is bypassed and playback starts at zero. `_maybeAutoplayNext`
   uses this on `completed` so the next lecture begins playing immediately

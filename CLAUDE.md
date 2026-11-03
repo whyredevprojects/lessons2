@@ -28,7 +28,7 @@ This is a Melos-managed Dart/Flutter workspace.
 lessons2/
 ├── apps/
 │   ├── demo/                  # Flutter app entry point (runnable demo)
-│   └── shaar_hayichud/        # Second app — real CDN audio, from the published catalog
+│   └── shaar_hayichud/        # Shaar HaYichud: the book's text first (text_shell), real CDN audio
 ├── packages/
 │   ├── data_models/           # Freezed/JSON models + ContentDataSource interface
 │   ├── data_mock/             # In-memory mock ContentDataSource implementation
@@ -36,7 +36,8 @@ lessons2/
 │   ├── offline/               # Lecture download management (Hive + background_downloader)
 │   ├── ui/                    # Pure, reusable Flutter widgets and screens
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
-│   └── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
+│   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
+│   └── text_shell/            # Text-library shell: a book's text first, classes on its lines
 ├── pubspec.yaml               # Workspace root — lists packages
 ├── melos.yaml                 # Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
@@ -55,6 +56,12 @@ demo (apps/demo)
               ├── offline
               └── data_models
   └── data_mock ──> data_models
+
+shaar_hayichud (apps/shaar_hayichud)
+  └── text_shell (routes + pages of its own)
+        ├── app_shell's lecture-library pages (the Classes tab)
+        ├── shaar_hayichud_data (the book's format; git dependency)
+        └── app_core, ui
 ```
 
 - **`data_models`** has no dependencies on other workspace packages. It is the
@@ -77,10 +84,13 @@ demo (apps/demo)
   overriding providers.
 - **`app_shell`** is the lecture-library shell (category → series → class):
   `GoRouter` config, the scaffold and the pages that bind `app_core`
-  providers to `ui` screens. It re-exports `app_core`. A shell is chosen per
-  app; another shell (for example one built around a book's text) would sit
-  beside it on the same core, reusing `ui` screens, rather than adding modes
-  to this one.
+  providers to `ui` screens. It re-exports `app_core`, and offers its pages
+  and routes (`lecture_library.dart`) to a shell that shows the catalog as
+  one of its tabs.
+- **`text_shell`** is the text-library shell: a book's text is the main
+  screen and classes attach to its lines. A shell is chosen per app; new
+  kinds of app get a shell beside the others on the same core rather than
+  modes inside an existing one.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
@@ -88,7 +98,7 @@ demo (apps/demo)
   catalog published by
   [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
   (the source of truth for class content, durations and chapter text) and runs
-  the same `app_shell` stack against real CDN audio. It depends on that repo's
+  the text shell against real CDN audio. It depends on that repo's
   `shaar_hayichud_data` Dart package via a pinned git ref, ships a bundled
   catalog snapshot, and refreshes it from the network in the background.
   Content edits happen in shaar-hayichud-sections, not here. No `data_mock`
@@ -104,7 +114,7 @@ dart pub get                         # (workspace-aware in Dart 3.8+)
 dart pub global run melos bootstrap  # optional, when Melos is installed
 
 # Run generators for packages that use build_runner
-# (data_models, app_services, app_core, app_shell, offline all use generated files).
+# (data_models, app_services, app_core, app_shell, text_shell, offline all use generated files).
 melos run build_runner
 
 # Analyze / format everything.
@@ -125,7 +135,7 @@ root before committing.
 - `data_models` — Freezed + `json_serializable`.
 - `offline`, `app_services` — Freezed + Hive CE adapters.
 - `app_core` — Riverpod generator + Freezed (for `PlaybackState`).
-- `app_shell` — Riverpod generator (router).
+- `app_shell`, `text_shell` — Riverpod generator.
 
 ## Testing
 

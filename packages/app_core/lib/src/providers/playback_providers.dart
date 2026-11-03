@@ -197,6 +197,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     MediaRepresentation media, {
     String? seriesId,
     bool forcePlay = false,
+    Duration? startAt,
   }) async {
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
@@ -225,7 +226,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         album: lecture.subtitle,
       );
 
-      if (!forcePlay) {
+      if (startAt != null) {
+        await _port.seek(startAt);
+      } else if (!forcePlay) {
         final saved = await ref
             .read(userStateDataSourceProvider)
             .getPlaybackPosition(lecture.id);

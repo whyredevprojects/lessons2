@@ -7,10 +7,13 @@ published by
 
 ## Purpose
 
-`apps/shaar_hayichud` wires the same `app_shell` / `app_services` / `offline`
-stack as `apps/demo`, but instead of `MockContentDataSource` it uses a
-`ShaarHayichudContentDataSource` built from the published v1 catalog
-(`/data/v1/catalog.json`).
+The app is about the book: it runs on the **text shell**
+([`packages/text_shell`](../../packages/text_shell/CLAUDE.md)), so it opens on
+Shaar HaYichud's text, plays aligned classes from its lines, and keeps the
+whole class catalog (the lecture library from `app_shell`) as a secondary
+Classes tab. Content comes from a `ShaarHayichudContentDataSource` built from
+the published v1 catalog (`/data/v1/catalog.json`) and a
+`PublishedTextSource` over the published chapters and alignments.
 
 ## Where content comes from
 
@@ -20,9 +23,12 @@ stack as `apps/demo`, but instead of `MockContentDataSource` it uses a
 - The app depends on that repo's pure Dart package `shaar_hayichud_data`
   (models + loader) through a git dependency pinned to a commit `ref` in
   `pubspec.yaml`. Bump the ref deliberately to pick up schema/loader changes.
-- `assets/catalog.json` is a bundled snapshot of the sections build output
-  (`data/dist/v1/catalog.json`). Refresh it when cutting a release so first
-  launch and offline use show current content.
+- `assets/catalog.json` and `assets/data/v1/` (chapter text and chapter
+  alignment indexes) are a bundled snapshot of the sections build output
+  (`data/dist/v1/`). Refresh them with `tool/refresh_snapshot.sh` when cutting
+  a release so first launch and offline use show current content.
+- `packages/text_shell` pins the same `shaar_hayichud_data` ref; bump both
+  together (the workspace resolves one version).
 
 ## Startup and refresh
 

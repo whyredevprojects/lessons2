@@ -1,0 +1,40 @@
+# CLAUDE.md — packages/text_shell
+
+The text-library shell. A book's text is the main screen; classes attach to
+its lines (follow along, tap a line to play the best class, transcript and
+outline); the lecture library (`app_shell`'s pages) is a secondary Classes
+tab. Built on [`app_core`](../app_core/CLAUDE.md) like `app_shell`, and the
+reason `app_core` was split out.
+
+## Boundaries
+
+- **The book's format is the shaar-hayichud-sections v1 format**, read through
+  that repo's `shaar_hayichud_data` package (models plus the follow-along
+  logic ported from the site). There is deliberately no generic text model
+  here: a second book publishes the same files. Don't add one until a second
+  book needs something the format lacks.
+- **The follow-along rules live in `shaar_hayichud_data`**, not here, so the
+  app and the website behave alike (shared test vectors there). Use them;
+  don't re-derive which class plays or which line is current.
+- **Only aligned classes take part in the text.** There is no UI for classes
+  without a published alignment beyond the Classes tab.
+- **Autoplay next stays within the followed chapter** (the site's rule); this
+  shell overrides app_core's `nextLectureResolverProvider` to do it.
+- **Preferences live in the shell's own Hive box** (`text_settings`, plain
+  values, no adapters), never in app_core's shared `AppSettings`. Fetched
+  files are cached in `text_cache`.
+- The lecture library is mounted unchanged at `/`, because its pages link to
+  those paths; the shell's own pages live under their own paths.
+- Same layering as the rest of the workspace: pure widgets take data and
+  callbacks; pages bind them to providers.
+
+## Contract with an app
+
+The app overrides app_core's two infrastructure providers plus
+`textShellOverrides(...)` (the `TextSource`, a settings store, the title, the
+autoplay rule) and hands `textRouterProvider` to `MaterialApp.router`. See
+`apps/shaar_hayichud/lib/bootstrap.dart`.
+
+## Code generation
+
+Riverpod generator (`*.g.dart`): `melos run build_runner`.

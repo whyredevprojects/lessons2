@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
+import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
 import 'src/catalog_loader.dart';
@@ -34,12 +35,26 @@ Future<void> bootstrapShaarHayichud() async {
   final dataSource = ShaarHayichudContentDataSource(loader.load());
   unawaited(loader.refresh());
 
+  // The book: bundled text and alignment indexes, network copies cached.
+  final textSource = PublishedTextSource(
+    bundled: (path) => rootBundle
+        .loadString('assets/data/v1/$path')
+        .then<String?>((s) => s, onError: (Object _) => null),
+    cache: await HiveTextCache.open(),
+  );
+  final textSettings = await HiveTextSettingsStore.open();
+
   runApp(
     ProviderScope(
       retry: appRetry,
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),
+        ...textShellOverrides(
+          source: textSource,
+          settings: textSettings,
+          title: 'Shaar HaYichud',
+        ),
       ],
       child: const ShaarHayichudApp(),
     ),

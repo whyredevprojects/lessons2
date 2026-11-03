@@ -1,0 +1,95 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+
+import '../data/text_settings.dart';
+import '../data/text_source.dart';
+
+part 'text_providers.g.dart';
+
+/// The book. Must be overridden by the app (throws otherwise).
+@Riverpod(keepAlive: true)
+TextSource textSource(Ref ref) =>
+    throw UnimplementedError('Override textSourceProvider with a TextSource');
+
+/// Where [TextSettings] persist. Defaults to memory; the app overrides it
+/// with [HiveTextSettingsStore].
+@Riverpod(keepAlive: true)
+TextSettingsStore textSettingsStore(Ref ref) => MemoryTextSettingsStore();
+
+/// The book's title, shown in the app bar.
+@Riverpod(keepAlive: true)
+String textShellTitle(Ref ref) => 'Text';
+
+@Riverpod(keepAlive: true)
+class TextSettingsNotifier extends _$TextSettingsNotifier {
+  @override
+  TextSettings build() => ref.watch(textSettingsStoreProvider).read();
+
+  Future<void> _set(TextSettings s) async {
+    state = s;
+    await ref.read(textSettingsStoreProvider).write(s);
+  }
+
+  Future<void> setPreferredSeries(String? seriesId) =>
+      _set(state.copyWith(preferredSeriesId: () => seriesId));
+
+  Future<void> setFollowAlong(bool on) => _set(state.copyWith(followAlong: on));
+
+  Future<void> setFontScale(double scale) =>
+      _set(state.copyWith(fontScale: scale.clamp(0.7, 2.0)));
+
+  Future<void> setLastRead(ReadingPlace? place) {
+    if (place == state.lastRead) return Future.value();
+    return _set(state.copyWith(lastRead: () => place));
+  }
+}
+
+/// Chapter keys in reading order.
+@Riverpod(keepAlive: true)
+Future<List<String>> chapterKeys(Ref ref) =>
+    ref.watch(textSourceProvider).chapterKeys();
+
+@Riverpod(keepAlive: true)
+Future<Chapter> chapter(Ref ref, String key) =>
+    ref.watch(textSourceProvider).chapter(key);
+
+/// Which classes read which lines of a chapter; null when none is aligned.
+@Riverpod(keepAlive: true)
+Future<ChapterAlignments?> chapterAlignments(Ref ref, String key) =>
+    ref.watch(textSourceProvider).chapterAlignments(key);
+
+@riverpod
+Future<Transcript?> transcript(Ref ref, String lectureId) =>
+    ref.watch(textSourceProvider).transcript(lectureId);
+
+@riverpod
+Future<Outline?> outline(Ref ref, String lectureId) =>
+    ref.watch(textSourceProvider).outline(lectureId);
+
+/// Every aligned class's chapters, in reading order: lecture id → chapter
+/// keys. A class that reads across a chapter boundary has two.
+@Riverpod(keepAlive: true)
+Future<Map<String, List<String>>> lectureChapters(Ref ref) async {
+  final keys = await ref.watch(chapterKeysProvider.future);
+  final out = <String, List<String>>{};
+  for (final key in keys) {
+    final data = await ref.watch(chapterAlignmentsProvider(key).future);
+    if (data == null) continue;
+    for (final l in data.lectures) {
+      (out[l.id] ??= []).add(key);
+    }
+  }
+  return out;
+}
+
+/// The chapter the listener is following along in: set when a class is
+/// played from the text. Autoplay next stays in it, and the mini player
+/// opens it.
+@Riverpod(keepAlive: true)
+class FollowedChapter extends _$FollowedChapter {
+  @override
+  String? build() => null;
+
+  // ignore: use_setters_to_change_properties
+  void set(String? key) => state = key;
+}

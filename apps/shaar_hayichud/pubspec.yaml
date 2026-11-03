@@ -37,6 +37,8 @@ dependencies:
     path: ../../packages/app_services
   app_shell:
     path: ../../packages/app_shell
+  text_shell:
+    path: ../../packages/text_shell
   offline:
     path: ../../packages/offline
   flutter_riverpod: ^3.3.1
@@ -46,7 +48,7 @@ dependencies:
   http: ^1.2.0
   # Catalog models + loader for the published /data/v1 catalog. Pinned to a
   # commit so app builds are reproducible; bump the ref to pick up schema or
-  # loader changes.
+  # loader changes. packages/text_shell pins the same ref: bump both.
   shaar_hayichud_data:
     git:
       url: https://github.com/yringler/shaar-hayichud-sections
@@ -77,6 +79,11 @@ flutter:
 
   assets:
     - assets/catalog.json
+    # The book (chapter text) and its chapter alignment indexes, so the text
+    # works offline from the first launch. Refresh with
+    # tool/refresh_snapshot.sh.
+    - assets/data/v1/chapters/
+    - assets/data/v1/alignments/chapters/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

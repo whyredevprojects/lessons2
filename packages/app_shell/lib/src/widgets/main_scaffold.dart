@@ -68,8 +68,9 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    final playbackState = ref.watch(playbackProvider);
-    final playbackNotifier = ref.read(playbackProvider.notifier);
+    final currentLecture = ref.watch(
+      playbackProvider.select((s) => s.currentLecture),
+    );
 
     final target = deriveTarget(widget.state);
     final breadcrumbsAsync =
@@ -80,41 +81,11 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
     // Mini-player suppression: hide if we are viewing the currently playing lecture.
     final suppressMiniPlayer =
-        target is LectureUserTarget &&
-        target.id == playbackState.currentLecture?.id;
+        target is LectureUserTarget && target.id == currentLecture?.id;
 
-    final showMiniPlayer =
-        !suppressMiniPlayer && playbackState.currentLecture != null;
+    final showMiniPlayer = !suppressMiniPlayer && currentLecture != null;
 
-    // Derive AppBar actions based on path
-    final List<Widget>? appBarActions;
-    if (path == '/') {
-      appBarActions = [
-        if (!kIsWeb)
-          IconButton(
-            key: TestKeys.downloadsAction,
-            icon: const Icon(Icons.download_outlined),
-            tooltip: 'Downloads',
-            onPressed: () => context.go('/settings/downloads'),
-          ),
-      ];
-    } else if (path == '/settings/downloads') {
-      appBarActions = [
-        IconButton(
-          icon: const Icon(Icons.close),
-          tooltip: 'Close',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
-        ),
-      ];
-    } else {
-      appBarActions = null;
-    }
+    final appBarActions = lectureLibraryAppBarActions(context, path);
 
     return AppScaffold(
       breadcrumbs: breadcrumbs,
@@ -134,33 +105,84 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
       appBarActions: appBarActions,
       bottomBar:
           showMiniPlayer
-              ? MiniPlayer(
-                key: TestKeys.miniPlayer,
-                title: playbackState.currentLecture!.title,
-                subtitle: playbackState.currentLecture!.subtitle,
-                isPlaying: playbackState.isPlaying,
-                isLoading: playbackState.isLoading,
-                position: playbackState.position,
-                duration: playbackState.duration,
-                speed: playbackState.speed,
-                onPlayPause:
-                    () =>
-                        playbackState.isPlaying
-                            ? playbackNotifier.pause()
-                            : playbackNotifier.play(),
+              ? PlaybackMiniPlayer(
                 onTap:
                     () => navigateToTarget(
                       context,
-                      UserTarget.lecture(playbackState.currentLecture!.id),
+                      UserTarget.lecture(currentLecture.id),
                     ),
-                onStop: playbackNotifier.stop,
-                onSkipForward: playbackNotifier.skipForward,
-                onSkipBackward: playbackNotifier.skipBackward,
-                onSeek: playbackNotifier.seek,
-                onSetSpeed: playbackNotifier.setSpeed,
               )
               : null,
       body: widget.navigationShell,
+    );
+  }
+}
+
+/// App bar actions of the lecture library's own pages: a Downloads button on
+/// home (not on web) and Close on download settings; none elsewhere.
+List<Widget>? lectureLibraryAppBarActions(BuildContext context, String path) {
+  if (path == '/') {
+    return [
+      if (!kIsWeb)
+        IconButton(
+          key: TestKeys.downloadsAction,
+          icon: const Icon(Icons.download_outlined),
+          tooltip: 'Downloads',
+          onPressed: () => context.go('/settings/downloads'),
+        ),
+    ];
+  }
+  if (path == '/settings/downloads') {
+    return [
+      IconButton(
+        icon: const Icon(Icons.close),
+        tooltip: 'Close',
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/');
+          }
+        },
+      ),
+    ];
+  }
+  return null;
+}
+
+/// [MiniPlayer] bound to [playbackProvider]. [onTap] opens wherever the
+/// shell shows the playing class.
+class PlaybackMiniPlayer extends ConsumerWidget {
+  const PlaybackMiniPlayer({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playbackState = ref.watch(playbackProvider);
+    final playbackNotifier = ref.read(playbackProvider.notifier);
+    final lecture = playbackState.currentLecture;
+    if (lecture == null) return const SizedBox.shrink();
+    return MiniPlayer(
+      key: TestKeys.miniPlayer,
+      title: lecture.title,
+      subtitle: lecture.subtitle,
+      isPlaying: playbackState.isPlaying,
+      isLoading: playbackState.isLoading,
+      position: playbackState.position,
+      duration: playbackState.duration,
+      speed: playbackState.speed,
+      onPlayPause:
+          () =>
+              playbackState.isPlaying
+                  ? playbackNotifier.pause()
+                  : playbackNotifier.play(),
+      onTap: onTap,
+      onStop: playbackNotifier.stop,
+      onSkipForward: playbackNotifier.skipForward,
+      onSkipBackward: playbackNotifier.skipBackward,
+      onSeek: playbackNotifier.seek,
+      onSetSpeed: playbackNotifier.setSpeed,
     );
   }
 }
