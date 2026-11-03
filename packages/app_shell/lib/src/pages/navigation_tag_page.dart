@@ -2,8 +2,8 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
+import 'package:app_core/app_core.dart';
 
-import '../providers/navigation_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/lecture_tile.dart';
 import '../widgets/main_scaffold.dart';

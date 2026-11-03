@@ -5,6 +5,8 @@ environment:
   flutter: ^3.38.4
 resolution: workspace
 dependencies:
+  app_core:
+    path: ../app_core
   data_models:
     path: ../data_models
   app_services:

@@ -1,0 +1,326 @@
+import 'package:app_core/app_core.dart';
+import 'package:data_models/data_models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/src/pages/chapter_reader_page.dart';
+import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/text_shell.dart';
+
+/// A digit-free name for line [i] (digits are stripped from line text).
+String _name(int i) =>
+    'שורה ${String.fromCharCode(0x05D0 + i % 22)}${i >= 22 ? 'ת' : ''}';
+
+/// 30 one-line sections, so the text scrolls.
+final _chapter = <TextNode>[
+  TextNode(
+    label: 'הקדמה',
+    children: [
+      const TextLine(id: 'l0', text: 'שורה ראשונה1 של הפרק'),
+      const TextLine(id: 'l1', text: 'שורה שניה'),
+      for (var i = 2; i < 30; i++)
+        TextNode(
+          children: [TextLine(id: 'l$i', text: _name(i))],
+        ),
+    ],
+  ),
+];
+
+ChapterAlignmentsLecture _lecture(String id, String series) =>
+    ChapterAlignmentsLecture(
+      id: id,
+      url: 'u/$id',
+      title: 'Part $id',
+      seriesId: series,
+      series: 'Teacher $series',
+      part: '',
+      durationSeconds: 1000,
+      alignment: '',
+    );
+
+ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
+    ChapterAlignmentsRef(
+      lecture: lecture,
+      startSeconds: start,
+      endSeconds: end,
+      confidence: 1,
+    );
+
+final _alignments = ChapterAlignments(
+  chapter: 'chapter_01',
+  lectures: [_lecture('A', '0'), _lecture('B', '7')],
+  lines: [
+    ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+    ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 20, 30)]),
+    ChapterAlignmentsLine(lineId: 'l25', refs: [_ref(0, 30, 40)]),
+    ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 5, 9)]),
+  ],
+);
+
+class _Source implements TextSource {
+  _Source({this.aligned = true});
+
+  final bool aligned;
+
+  @override
+  Future<List<String>> chapterKeys() async => ['chapter_01', 'chapter_02'];
+
+  @override
+  Future<Chapter> chapter(String key) async => _chapter;
+
+  @override
+  Future<ChapterAlignments?> chapterAlignments(String key) async =>
+      aligned ? _alignments : null;
+}
+
+class _Content implements ContentDataSource {
+  @override
+  Future<Lecture> getLecture(String id) async => Lecture(
+    id: id,
+    title: id,
+    durationSeconds: 1000,
+    representations: [
+      MediaRepresentation(id: '${id}_a', url: 'u/$id', type: 'audio/mpeg'),
+    ],
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A player that "plays" at once from where it is loaded.
+class _FakePlayback extends PlaybackNotifier {
+  @override
+  PlaybackState build() => const PlaybackState();
+
+  @override
+  Future<void> load(
+    Lecture lecture,
+    MediaRepresentation media, {
+    String? seriesId,
+    bool forcePlay = false,
+    Duration? startAt,
+    bool startPlaying = true,
+  }) async {
+    state = PlaybackState(
+      currentLecture: lecture,
+      currentMedia: media,
+      isPlaying: true,
+      position: startAt ?? Duration.zero,
+    );
+  }
+
+  @override
+  Future<void> seek(Duration position) async =>
+      state = state.copyWith(position: position);
+
+  @override
+  Future<void> play() async => state = state.copyWith(isPlaying: true);
+
+  void at(Duration position) => state = state.copyWith(position: position);
+}
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  bool aligned = true,
+  String? lineId,
+  ReadingPlace? lastRead,
+}) async {
+  final settings = MemoryTextSettingsStore();
+  if (lastRead != null) await settings.write(TextSettings(lastRead: lastRead));
+  tester.view.physicalSize = const Size(420, 860);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: [
+      ...textShellOverrides(
+        source: _Source(aligned: aligned),
+        settings: settings,
+        title: 'T',
+      ),
+      contentDataSourceProvider.overrideWithValue(_Content()),
+      playbackProvider.overrideWith(_FakePlayback.new),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        home: Scaffold(
+          body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+/// Whether line [id] is drawn as under discussion (its side border).
+bool _isCurrent(WidgetTester tester, String id) {
+  final box = tester.widget<AnimatedContainer>(
+    find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is ReaderLineView && w.line.id == id,
+        skipOffstage: false,
+      ),
+      matching: find.byType(AnimatedContainer),
+      skipOffstage: false,
+    ),
+  );
+  final border =
+      (box.decoration! as BoxDecoration).border! as BorderDirectional;
+  return border.start.color == readerAccent;
+}
+
+/// The line whose text ends with [text] (after any play button).
+Finder _lineText(String text) =>
+    find.textContaining(RegExp('${RegExp.escape(text)}\$'), findRichText: true);
+
+void main() {
+  testWidgets('renders numbered sections with digits stripped', (tester) async {
+    await _pump(tester);
+    expect(find.text('Chapter 1'), findsOneWidget);
+    expect(_lineText('שורה ראשונה של הפרק'), findsOneWidget);
+    expect(find.text('1.2', findRichText: true), findsOneWidget);
+    // Play buttons on the aligned lines (l1, l2, l3, l25).
+    expect(find.byType(LinePlayButton), findsNWidgets(4));
+  });
+
+  testWidgets('no alignment: plain text, no play buttons or teacher', (
+    tester,
+  ) async {
+    await _pump(tester, aligned: false);
+    expect(_lineText('שורה שניה'), findsOneWidget);
+    expect(find.byType(LinePlayButton), findsNothing);
+    expect(find.byKey(const ValueKey('reader-follow-along')), findsNothing);
+  });
+
+  testWidgets('play button plays the line, follow along highlights it', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    await tester.tap(find.byType(LinePlayButton).first);
+    await tester.pumpAndSettle();
+    final state = container.read(playbackProvider);
+    expect(state.currentLecture?.id, 'A');
+    expect(state.position, const Duration(seconds: 10));
+    expect(container.read(followedChapterProvider), 'chapter_01');
+    expect(_isCurrent(tester, 'l1'), isTrue);
+    expect(_isCurrent(tester, 'l2'), isFalse);
+
+    // Position moves on: the next line is current, and a far one scrolls in.
+    final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    fake.at(const Duration(seconds: 21));
+    await tester.pumpAndSettle();
+    expect(_isCurrent(tester, 'l1'), isFalse);
+    expect(_isCurrent(tester, 'l2'), isTrue);
+    expect(_lineText(_name(25)).hitTestable(), findsNothing);
+    fake.at(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(_isCurrent(tester, 'l25'), isTrue);
+    expect(_lineText(_name(25)).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('follow along off: no highlight, tapping text does nothing', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+    await tester.pumpAndSettle();
+    await tester.tap(_lineText('שורה שניה'));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture, isNull);
+    await tester.tap(find.byType(LinePlayButton).first);
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(_isCurrent(tester, 'l1'), isFalse);
+  });
+
+  testWidgets('follow along on: tapping an aligned line plays it', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    await tester.tap(_lineText(_name(2)));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 20),
+    );
+  });
+
+  testWidgets('teacher picker saves the choice; fallback is noted', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    await tester.tap(find.byKey(const ValueKey('reader-teacher')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<ChapterSeries>, 'Teacher 7'),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(textSettingsProvider).preferredSeriesId, '7');
+    // Teacher 7 has no class on l1: Teacher 0's plays, with a note.
+    await tester.tap(find.byType(LinePlayButton).first);
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(
+      find.text('Teacher 7 has no class on this line; playing Teacher 0.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('text size buttons change the saved scale', (tester) async {
+    final container = await _pump(tester);
+    await tester.tap(find.byTooltip('Larger text'));
+    await tester.pumpAndSettle();
+    expect(container.read(textSettingsProvider).fontScale, closeTo(1.1, 1e-9));
+    await tester.tap(find.byTooltip('Smaller text'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Smaller text'));
+    await tester.pumpAndSettle();
+    expect(container.read(textSettingsProvider).fontScale, closeTo(0.9, 1e-9));
+  });
+
+  testWidgets('opens at ?line=, marks it and saves the place', (tester) async {
+    final container = await _pump(tester, lineId: 'l27');
+    expect(_lineText(_name(27)).hitTestable(), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01', 'l27'),
+    );
+  });
+
+  testWidgets('opening without a line keeps a precise place in the chapter', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      lastRead: const ReadingPlace('chapter_01', 'l27'),
+    );
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01', 'l27'),
+    );
+  });
+
+  testWidgets('opening another chapter records it', (tester) async {
+    final container = await _pump(
+      tester,
+      lastRead: const ReadingPlace('chapter_09', 'x'),
+    );
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01'),
+    );
+  });
+}

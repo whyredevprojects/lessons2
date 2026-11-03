@@ -1,18 +1,7 @@
+/// The lecture-library shell: router, pages and scaffold over `app_core`.
 library app_shell;
 
-export 'src/providers/app_settings_provider.dart';
-export 'src/providers/content_providers.dart';
-export 'src/providers/favorites_providers.dart';
-export 'src/providers/home_providers.dart';
-export 'src/providers/infrastructure_providers.dart';
-export 'src/providers/navigation_providers.dart';
-export 'src/providers/offline_providers.dart';
-export 'src/providers/playback_position_providers.dart';
-export 'src/providers/playback_providers.dart';
-export 'src/providers/playback_state.dart';
-export 'src/providers/progress_providers.dart';
-export 'src/providers/progress_types.dart';
-export 'src/providers/recents_providers.dart';
-export 'src/retry_policy.dart';
+// Re-exported so apps built on this shell need only this import.
+export 'package:app_core/app_core.dart';
+
 export 'src/router/app_router.dart';
-export 'src/widgets/playback_error_listener.dart';

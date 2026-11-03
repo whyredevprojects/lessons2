@@ -46,6 +46,8 @@ likes.
   pause, skip, speed, tap-to-open). Accepts `isLoading` — when true, the
   play/pause slot renders a `CircularProgressIndicator` in place of the
   icon button.
+  When given the current topic and a show-topics callback it adds a "Now: …"
+  line and a topics button (`TopicList` renders the list).
 
 ### Utilities (`lib/src/utils/`)
 

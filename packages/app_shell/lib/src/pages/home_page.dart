@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
+import 'package:app_core/app_core.dart';
 
-import '../providers/home_providers.dart';
-import '../providers/recents_providers.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 

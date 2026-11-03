@@ -8,6 +8,9 @@ abstract class TestKeys {
   static const skipForward = Key('playback_skip_forward_button');
   static const skipBackward = Key('playback_skip_backward_button');
   static const miniPlayer = Key('mini_player');
+  static const miniPlayerTopic = Key('mini_player_topic');
+  static const showTopics = Key('show_topics');
+  static const topicsSheet = Key('topics_sheet');
 
   // Favorites
   static const favoriteToggle = Key('favorite_toggle_button');

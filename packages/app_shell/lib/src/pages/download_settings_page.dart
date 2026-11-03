@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app_core/app_core.dart';
 
-import '../providers/offline_providers.dart';
 import '../widgets/main_scaffold.dart';
 
 class DownloadSettingsPage extends ConsumerWidget {

@@ -7,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
+import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
 import 'src/catalog_loader.dart';
+import 'src/outline_topics_source.dart';
 import 'src/shaar_hayichud_content_data_source.dart';
 
 Future<void> bootstrapShaarHayichud() async {
@@ -34,12 +36,43 @@ Future<void> bootstrapShaarHayichud() async {
   final dataSource = ShaarHayichudContentDataSource(loader.load());
   unawaited(loader.refresh());
 
+  // The book: bundled text and alignment indexes, network copies cached.
+  final textSource = PublishedTextSource(
+    bundled: (path) async {
+      // Only these folders are bundled (pubspec); asking for anything else
+      // would cost a failed asset request (a 404 on web).
+      if (!path.startsWith('chapters/') &&
+          !path.startsWith('alignments/chapters/')) {
+        return null;
+      }
+      try {
+        return await rootBundle.loadString('assets/data/v1/$path');
+      } on Object {
+        return null;
+      }
+    },
+    cache: await HiveTextCache.open(
+      snapshot: await rootBundle
+          .loadString('assets/data/v1/snapshot.txt')
+          .then<String?>((s) => s.trim(), onError: (Object _) => null),
+    ),
+  );
+  final textSettings = await HiveTextSettingsStore.open();
+
   runApp(
     ProviderScope(
       retry: appRetry,
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),
+        lectureTopicsSourceProvider.overrideWithValue(
+          OutlineTopicsSource(textSource),
+        ),
+        ...textShellOverrides(
+          source: textSource,
+          settings: textSettings,
+          title: 'Shaar HaYichud',
+        ),
       ],
       child: const ShaarHayichudApp(),
     ),

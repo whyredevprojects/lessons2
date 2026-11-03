@@ -54,6 +54,9 @@ class AppScaffold extends StatelessWidget {
   final Widget? bottomBar;
   final List<Widget>? appBarActions;
 
+  /// App bar title (hidden on compact screens while breadcrumbs show).
+  final String title;
+
   const AppScaffold({
     super.key,
     required this.body,
@@ -65,6 +68,7 @@ class AppScaffold extends StatelessWidget {
     this.onBreadcrumbTapped,
     this.bottomBar,
     this.appBarActions,
+    this.title = 'Lectures',
   });
 
   @override
@@ -73,9 +77,7 @@ class AppScaffold extends StatelessWidget {
     final isCompact = screenSize == ScreenSize.compact;
 
     final appBar = AppBar(
-      title: (isCompact && breadcrumbs.isNotEmpty)
-          ? null
-          : const Text('Lectures'),
+      title: (isCompact && breadcrumbs.isNotEmpty) ? null : Text(title),
       actions: appBarActions,
       bottom: (isCompact && breadcrumbs.isNotEmpty)
           ? PreferredSize(
