@@ -13,7 +13,8 @@ pages — those belong to a shell (`app_shell` is the lecture-library shell).
   each shell resolves).
 - A shell changes core behaviour by overriding a provider, not by adding
   branches here. Overridable today: the two infrastructure providers (must be
-  overridden) and `nextLectureResolverProvider` (autoplay's notion of "next").
+  overridden), `nextLectureResolverProvider` (autoplay's notion of "next")
+  and `lectureTopicsSourceProvider` (class topics; none by default).
 - User data persisted through `app_services` / `offline` (Hive boxes, IDs) is
   shared by every app on every shell; never rename boxes or change keys.
 
@@ -108,6 +109,13 @@ progress. Net effect:
 The fixture test
 `packages/app_core/test/progress_providers_test.dart`
 ("MetaTagChild lectures are excluded from denominators") pins this rule.
+
+### `topics_providers.dart`
+Optional class topics (`LectureTopics` in `data_models`): an app that has
+them overrides `lectureTopicsSourceProvider`; `lectureTopics(lectureId)` is
+null when there is no source, no topics, or loading failed. The mini player
+shows "Now: …" and a topic list only when a class has topics, so apps
+without them see no change.
 
 ### `offline_providers.dart`
 - `downloadRepositoryProvider`, `downloadSettingsRepositoryProvider` (keepAlive)

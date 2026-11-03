@@ -110,6 +110,18 @@ class PublishedTextSource implements TextSource {
     );
   }
 
+  /// A class's published topic outline, or null when none is published.
+  /// Not part of [TextSource] (topics belong to the player, not the text);
+  /// an app adapts it to app_core's `LectureTopicsSource`. Only classes in
+  /// the published listing are requested.
+  Future<Outline?> outline(String lectureId) async {
+    final listing = await _read('outlines/index.json', parseIndexListing);
+    if (listing != null && !listing.items.any((i) => i.id == lectureId)) {
+      return null;
+    }
+    return _read('outlines/${encodePathSegment(lectureId)}.json', parseOutline);
+  }
+
   /// Parses [path] once per run (memoised), from cache, bundle or network.
   Future<T?> _read<T>(String path, T Function(String) parse) {
     return (_parsed[path] ??= _load<T>(path, parse)).then((v) => v as T?);

@@ -19,6 +19,13 @@ class MiniPlayer extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
 
+  /// The topic under way, shown under the title ("Now: …"), when the class
+  /// has topics.
+  final String? currentTopic;
+
+  /// Opens the class's topic list; the button shows only when given.
+  final VoidCallback? onShowTopics;
+
   const MiniPlayer({
     super.key,
     required this.title,
@@ -35,6 +42,8 @@ class MiniPlayer extends StatelessWidget {
     this.onSkipBackward,
     this.onSeek,
     this.onSetSpeed,
+    this.currentTopic,
+    this.onShowTopics,
   });
 
   @override
@@ -95,10 +104,29 @@ class MiniPlayer extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                        if (currentTopic != null)
+                          Text(
+                            'Now: $currentTopic',
+                            key: TestKeys.miniPlayerTopic,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                       ],
                     ),
                   ),
                 ),
+                if (onShowTopics != null)
+                  IconButton(
+                    key: TestKeys.showTopics,
+                    icon: const Icon(Icons.format_list_bulleted),
+                    iconSize: 22,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onShowTopics,
+                    tooltip: 'Topics',
+                  ),
                 if (onSkipBackward != null)
                   IconButton(
                     key: TestKeys.skipBackward,

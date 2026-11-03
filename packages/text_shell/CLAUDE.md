@@ -17,9 +17,15 @@ reason `app_core` was split out.
   app and the website behave alike (shared test vectors there). Use them;
   don't re-derive which class plays or which line is current.
 - **Deliberately small.** The core is the text, the classes on its lines,
-  playing from a line and following along. Transcripts and topic outlines
-  are left out: the book already is the written view of the class. Weigh any
-  addition against the complexity it brings.
+  playing from a line and following along. No transcript pane: the book
+  already is the written view of the class. Class topics are a property of
+  a class, not the book, so they live in the white-label player (app_core's
+  optional topics source), not here. Weigh any addition against the
+  complexity it brings.
+- **Section structure is optional.** Labelled, nested, numbered sections are
+  a feature of Shaar HaYichud's text, not of books in general: show them when
+  a chapter has them, and keep a book that is only chapters of lines fully
+  supported (Shaar HaYichud's own later chapters have no labels).
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
 - **Autoplay next stays within the followed chapter** (the site's rule); this

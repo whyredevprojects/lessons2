@@ -11,6 +11,7 @@ import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
 import 'src/catalog_loader.dart';
+import 'src/outline_topics_source.dart';
 import 'src/shaar_hayichud_content_data_source.dart';
 
 Future<void> bootstrapShaarHayichud() async {
@@ -50,6 +51,9 @@ Future<void> bootstrapShaarHayichud() async {
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),
+        lectureTopicsSourceProvider.overrideWithValue(
+          OutlineTopicsSource(textSource),
+        ),
         ...textShellOverrides(
           source: textSource,
           settings: textSettings,

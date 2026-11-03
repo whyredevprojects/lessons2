@@ -163,7 +163,13 @@ class PlaybackMiniPlayer extends ConsumerWidget {
     final playbackNotifier = ref.read(playbackProvider.notifier);
     final lecture = playbackState.currentLecture;
     if (lecture == null) return const SizedBox.shrink();
+    final topics = ref.watch(lectureTopicsProvider(lecture.id)).value;
+    final topicIndex = topics?.indexAt(playbackState.position);
     return MiniPlayer(
+      currentTopic:
+          topicIndex == null ? null : topics!.topics[topicIndex].title,
+      onShowTopics:
+          topics == null ? null : () => _showTopics(context, lecture.id),
       key: TestKeys.miniPlayer,
       title: lecture.title,
       subtitle: lecture.subtitle,
@@ -183,6 +189,56 @@ class PlaybackMiniPlayer extends ConsumerWidget {
       onSkipBackward: playbackNotifier.skipBackward,
       onSeek: playbackNotifier.seek,
       onSetSpeed: playbackNotifier.setSpeed,
+    );
+  }
+
+  Future<void> _showTopics(BuildContext context, String lectureId) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder:
+          (context) => ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+            ),
+            child: _TopicsSheet(lectureId: lectureId),
+          ),
+    );
+  }
+}
+
+/// The playing class's topics, following playback; closes when another
+/// class starts or playback stops.
+class _TopicsSheet extends ConsumerWidget {
+  const _TopicsSheet({required this.lectureId});
+
+  final String lectureId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playing = ref.watch(
+      playbackProvider.select((s) => s.currentLecture?.id),
+    );
+    final topics = ref.watch(lectureTopicsProvider(lectureId)).value;
+    if (playing != lectureId || topics == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Navigator.of(context).maybePop();
+      });
+      return const SizedBox.shrink();
+    }
+    final index = ref.watch(
+      playbackProvider.select((s) => topics.indexAt(s.position)),
+    );
+    return TopicList(
+      key: TestKeys.topicsSheet,
+      topics: topics,
+      currentIndex: index,
+      onSelect: (start) async {
+        final player = ref.read(playbackProvider.notifier);
+        await player.seek(start);
+        if (!ref.read(playbackProvider).isPlaying) await player.play();
+      },
     );
   }
 }

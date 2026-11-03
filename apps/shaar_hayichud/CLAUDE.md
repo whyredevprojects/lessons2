@@ -47,6 +47,8 @@ endpoint is deployed), offline, timeout or invalid body is ignored.
   refresh.
 - `lib/src/shaar_hayichud_content_data_source.dart` — `ContentDataSource`
   over the mapped content.
+- `lib/src/outline_topics_source.dart` — class topics for the player, from
+  the published (auto-generated) outlines.
 - `lib/bootstrap.dart` — inits Hive, loads content, calls `runApp`.
 
 ## ID stability (do not break)

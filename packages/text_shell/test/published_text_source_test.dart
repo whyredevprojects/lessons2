@@ -88,6 +88,21 @@ void main() {
     expect(fetched.where((p) => p.contains('chapter_51')), isEmpty);
   });
 
+  test('outlines: only listed classes are requested', () async {
+    const outline =
+        '{"schemaVersion":1,"lectureId":"a.mp3","generatedBy":"x","topics":[{"title":"T","startSeconds":1.5,"confidence":"HIGH"}]}';
+    final s = source({
+      '/data/v1/outlines/index.json': http.Response(
+        '{"schemaVersion":1,"items":[{"id":"a.mp3","path":"outlines/a.mp3.json","schema":"x"}]}',
+        200,
+      ),
+      '/data/v1/outlines/a.mp3.json': http.Response(outline, 200),
+    });
+    expect((await s.outline('a.mp3'))!.topics.single.title, 'T');
+    expect(await s.outline('b.mp3'), isNull);
+    expect(fetched.where((p) => p.contains('b.mp3')), isEmpty);
+  });
+
   test('offline with nothing cached reads as absent', () async {
     final s = PublishedTextSource(
       bundled: (_) async => null,
