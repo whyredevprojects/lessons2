@@ -78,7 +78,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _settings = ref.read(textSettingsProvider.notifier);
     _pendingLine = widget.lineId;
     _subscribe();
-    _queueSave(ReadingPlace(widget.chapterKey, widget.lineId));
+    _saveOpened();
   }
 
   @override
@@ -94,10 +94,20 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       _subscribe();
       _pendingLine = widget.lineId;
       if (_scroll.hasClients) _scroll.jumpTo(0);
-      _queueSave(ReadingPlace(widget.chapterKey, widget.lineId));
+      _saveOpened();
     } else if (widget.lineId != null && widget.lineId != old.lineId) {
       _pendingLine = widget.lineId;
     }
+  }
+
+  /// Opening a chapter records it as the place read, unless that would only
+  /// blur a more precise place: opened without a line in the chapter the
+  /// reader already left off in (the precise line there stays saved until
+  /// the reader scrolls or plays).
+  void _saveOpened() {
+    final last = ref.read(textSettingsProvider).lastRead;
+    if (widget.lineId == null && last?.chapterKey == widget.chapterKey) return;
+    _queueSave(ReadingPlace(widget.chapterKey, widget.lineId));
   }
 
   void _subscribe() {

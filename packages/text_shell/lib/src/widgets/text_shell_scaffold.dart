@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
+import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../router/text_routes.dart';
 
@@ -90,12 +91,12 @@ class TextShellScaffold extends ConsumerWidget {
     WidgetRef ref,
     String lectureId,
   ) async {
-    final chapters =
-        (await ref.read(lectureChaptersProvider.future))[lectureId] ??
-        const <String>[];
+    final place = await ref.read(textPlaybackProvider).placeOfPlaying();
     if (!context.mounted) return;
-    final followed = ref.read(followedChapterProvider);
-    final key = chapters.contains(followed) ? followed : chapters.firstOrNull;
-    context.go(key == null ? '/lecture/$lectureId' : TextRoutes.chapter(key));
+    context.go(
+      place == null
+          ? '/lecture/$lectureId'
+          : TextRoutes.chapter(place.chapterKey, lineId: place.lineId),
+    );
   }
 }

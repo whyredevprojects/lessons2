@@ -1,6 +1,5 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
-
 export '../text/chapter_layout.dart';
 
 /// A chapter's alignment index prepared for the reader: which lines can

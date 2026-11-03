@@ -9,8 +9,10 @@ part 'topics_providers.g.dart';
 LectureTopicsSource? lectureTopicsSource(Ref ref) => null;
 
 /// The topics of [lectureId], or null when the app has no topics source, the
-/// class has none, or they could not be loaded.
-@Riverpod(keepAlive: true)
+/// class has none, or they could not be loaded. Not kept alive: a class
+/// whose topics could not be loaded (offline) is asked again the next time
+/// it is shown.
+@riverpod
 Future<LectureTopics?> lectureTopics(Ref ref, String lectureId) async {
   final source = ref.watch(lectureTopicsSourceProvider);
   if (source == null) return null;

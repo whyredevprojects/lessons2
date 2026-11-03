@@ -1,8 +1,10 @@
 import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../data/text_settings.dart';
 import 'text_providers.dart';
 
 part 'text_playback.g.dart';
@@ -82,9 +84,13 @@ class TextPlayback {
     Duration start,
   ) async {
     final player = _ref.read(playbackProvider.notifier);
-    final current = _ref.read(playbackProvider).currentLecture;
+    final playback = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);
-    if (current?.id == lectureId) {
+    // Seek only within a class that is actually loaded: one still loading
+    // or one whose load failed is (re)loaded at the new start instead.
+    if (playback.currentLecture?.id == lectureId &&
+        !playback.isLoading &&
+        playback.error == null) {
       await player.seek(start);
       if (!_ref.read(playbackProvider).isPlaying) await player.play();
       return true;
@@ -101,10 +107,52 @@ class TextPlayback {
     await player.load(lecture, lecture.representations.first, startAt: start);
     return true;
   }
+
+  /// Where the playing class is in the text right now: its chapter (see
+  /// [playingChapter]) and the line it is on (the current follow-along line,
+  /// else the last one it reached, else its first). Null when nothing plays
+  /// or the class reads no chapter.
+  Future<ReadingPlace?> placeOfPlaying() async {
+    final ref = _ref;
+    final playback = ref.read(playbackProvider);
+    final lecture = playback.currentLecture;
+    if (lecture == null) return null;
+    final chapters =
+        (await ref.read(lectureChaptersProvider.future))[lecture.id] ??
+        const <String>[];
+    final followed = ref.read(followedChapterProvider);
+    final key = chapters.contains(followed) ? followed : chapters.firstOrNull;
+    if (key == null) return null;
+    final data = await ref.read(chapterAlignmentsProvider(key).future);
+    final index = data?.lectureIndex(lecture.id);
+    if (data == null || index == null) return ReadingPlace(key);
+    final spans = data.lectureSpans(index);
+    if (spans.isEmpty) return ReadingPlace(key);
+    final t = playback.position.inMicroseconds / Duration.microsecondsPerSecond;
+    final span =
+        spanAt(spans, t) ??
+        spans.lastWhere((s) => s.start <= t, orElse: () => spans.first);
+    return ReadingPlace(key, span.keys.firstOrNull);
+  }
 }
 
 @Riverpod(keepAlive: true)
 TextPlayback textPlayback(Ref ref) => TextPlayback(ref);
+
+/// The chapter the playing class is followed in: the followed chapter when
+/// the class reads it, else the class's first aligned chapter; null when
+/// nothing plays or the class reads no chapter.
+@riverpod
+String? playingChapter(Ref ref) {
+  final lectureId = ref.watch(
+    playbackProvider.select((s) => s.currentLecture?.id),
+  );
+  if (lectureId == null) return null;
+  final chapters =
+      ref.watch(lectureChaptersProvider).value?[lectureId] ?? const <String>[];
+  final followed = ref.watch(followedChapterProvider);
+  return chapters.contains(followed) ? followed : chapters.firstOrNull;
+}
 
 /// Autoplay next in the text shell: the same teacher's next class on the
 /// followed chapter, then stop (the site's rule; it never moves on to the

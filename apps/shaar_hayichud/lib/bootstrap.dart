@@ -51,7 +51,11 @@ Future<void> bootstrapShaarHayichud() async {
         return null;
       }
     },
-    cache: await HiveTextCache.open(),
+    cache: await HiveTextCache.open(
+      snapshot: await rootBundle
+          .loadString('assets/data/v1/snapshot.txt')
+          .then<String?>((s) => s.trim(), onError: (Object _) => null),
+    ),
   );
   final textSettings = await HiveTextSettingsStore.open();
 

@@ -65,13 +65,17 @@ String _$lectureTopicsSourceHash() =>
     r'c844c622a67b98d262291cbd76d02e8568067134';
 
 /// The topics of [lectureId], or null when the app has no topics source, the
-/// class has none, or they could not be loaded.
+/// class has none, or they could not be loaded. Not kept alive: a class
+/// whose topics could not be loaded (offline) is asked again the next time
+/// it is shown.
 
 @ProviderFor(lectureTopics)
 final lectureTopicsProvider = LectureTopicsFamily._();
 
 /// The topics of [lectureId], or null when the app has no topics source, the
-/// class has none, or they could not be loaded.
+/// class has none, or they could not be loaded. Not kept alive: a class
+/// whose topics could not be loaded (offline) is asked again the next time
+/// it is shown.
 
 final class LectureTopicsProvider
     extends
@@ -82,14 +86,16 @@ final class LectureTopicsProvider
         >
     with $FutureModifier<LectureTopics?>, $FutureProvider<LectureTopics?> {
   /// The topics of [lectureId], or null when the app has no topics source, the
-  /// class has none, or they could not be loaded.
+  /// class has none, or they could not be loaded. Not kept alive: a class
+  /// whose topics could not be loaded (offline) is asked again the next time
+  /// it is shown.
   LectureTopicsProvider._({
     required LectureTopicsFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
          name: r'lectureTopicsProvider',
-         isAutoDispose: false,
+         isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -127,10 +133,12 @@ final class LectureTopicsProvider
   }
 }
 
-String _$lectureTopicsHash() => r'd4d163ddfc6463e6cdf5e1ad6a0274b4385572ff';
+String _$lectureTopicsHash() => r'f5cf4ffa512422f527702b75ea0f5b5afa12ddd6';
 
 /// The topics of [lectureId], or null when the app has no topics source, the
-/// class has none, or they could not be loaded.
+/// class has none, or they could not be loaded. Not kept alive: a class
+/// whose topics could not be loaded (offline) is asked again the next time
+/// it is shown.
 
 final class LectureTopicsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<LectureTopics?>, String> {
@@ -140,11 +148,13 @@ final class LectureTopicsFamily extends $Family
         name: r'lectureTopicsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: false,
+        isAutoDispose: true,
       );
 
   /// The topics of [lectureId], or null when the app has no topics source, the
-  /// class has none, or they could not be loaded.
+  /// class has none, or they could not be loaded. Not kept alive: a class
+  /// whose topics could not be loaded (offline) is asked again the next time
+  /// it is shown.
 
   LectureTopicsProvider call(String lectureId) =>
       LectureTopicsProvider._(argument: lectureId, from: this);

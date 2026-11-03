@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_services/app_services.dart';
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offline/offline.dart';
 
 void main() {
+  _supersededLoadTests();
   group('PlaybackNotifier on lecture finished', () {
     test('clears saved position then marks completed (in that order) '
         'with the cached duration', () async {
@@ -56,6 +59,82 @@ void main() {
         'markCompleted:lec1@100',
       ], reason: 'clear must precede mark, and mark must use cached duration');
     });
+  });
+}
+
+class _SlowSourcePort extends FakeAudioPlayerPort {
+  final pending = <Completer<void>>[];
+
+  @override
+  Future<void> setSource(
+    Uri uri, {
+    required String mediaId,
+    required String title,
+    String? album,
+  }) async {
+    final c = Completer<void>();
+    pending.add(c);
+    await super.setSource(uri, mediaId: mediaId, title: title, album: album);
+    await c.future;
+  }
+}
+
+Lecture _lec(String id) => Lecture(
+  id: id,
+  title: id,
+  durationSeconds: 100,
+  representations: [
+    MediaRepresentation(
+      id: '${id}_r',
+      url: 'https://x/$id.mp3',
+      type: 'audio/mpeg',
+    ),
+  ],
+);
+
+void _supersededLoadTests() {
+  test('a superseded load neither seeks, plays nor reports an error', () async {
+    final port = _SlowSourcePort();
+    final container = ProviderContainer(
+      overrides: [
+        audioPlayerPortProvider.overrideWithValue(port),
+        audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
+        userStateDataSourceProvider.overrideWithValue(
+          _RecordingUserStateDataSource(),
+        ),
+        downloadServiceProvider.overrideWithValue(_NoopDownloadService()),
+        contentDataSourceProvider.overrideWithValue(_UnusedContentDataSource()),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(playbackProvider.notifier);
+    final a = _lec('a');
+    final b = _lec('b');
+
+    final loadA = notifier.load(
+      a,
+      a.representations.first,
+      startAt: const Duration(seconds: 10),
+    );
+    await pumpEventQueue();
+    final loadB = notifier.load(
+      b,
+      b.representations.first,
+      startAt: const Duration(seconds: 20),
+    );
+    await pumpEventQueue();
+    // A's source finishes (or fails) after B started loading.
+    port.pending[0].completeError(Exception('interrupted'));
+    await loadA;
+    expect(container.read(playbackProvider).error, isNull);
+    expect(port.seekCalls, isEmpty);
+    expect(port.playCount, 0);
+
+    port.pending[1].complete();
+    await loadB;
+    expect(port.seekCalls, [const Duration(seconds: 20)]);
+    expect(port.playCount, 1);
+    expect(container.read(playbackProvider).currentLecture?.id, 'b');
   });
 }
 

@@ -186,7 +186,7 @@ void main() {
     expect(visited, ['/text/chapter_02']);
   });
 
-  testWidgets('listening card opens the followed chapter', (tester) async {
+  testWidgets('listening card names a chapter the class reads', (tester) async {
     await pump(
       tester,
       playback: const PlaybackState(
@@ -198,12 +198,13 @@ void main() {
         ),
         isPlaying: true,
       ),
+      // Followed in chapter 2 earlier, but class a only reads chapter 1.
       followed: 'chapter_02',
     );
-    expect(find.text('Listening · Chapter 2'), findsOneWidget);
+    expect(find.text('Listening · Chapter 1'), findsOneWidget);
     expect(find.text('Class a'), findsOneWidget);
     await tester.tap(find.text('Class a'));
     await tester.pumpAndSettle();
-    expect(visited, ['/text/chapter_02']);
+    expect(visited, ['/text/chapter_01']);
   });
 }

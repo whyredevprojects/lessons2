@@ -124,7 +124,10 @@ Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool aligned = true,
   String? lineId,
+  ReadingPlace? lastRead,
 }) async {
+  final settings = MemoryTextSettingsStore();
+  if (lastRead != null) await settings.write(TextSettings(lastRead: lastRead));
   tester.view.physicalSize = const Size(420, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -132,6 +135,7 @@ Future<ProviderContainer> _pump(
     overrides: [
       ...textShellOverrides(
         source: _Source(aligned: aligned),
+        settings: settings,
         title: 'T',
       ),
       contentDataSourceProvider.overrideWithValue(_Content()),
@@ -288,6 +292,34 @@ void main() {
     expect(
       container.read(textSettingsProvider).lastRead,
       const ReadingPlace('chapter_01', 'l27'),
+    );
+  });
+
+  testWidgets('opening without a line keeps a precise place in the chapter', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      lastRead: const ReadingPlace('chapter_01', 'l27'),
+    );
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01', 'l27'),
+    );
+  });
+
+  testWidgets('opening another chapter records it', (tester) async {
+    final container = await _pump(
+      tester,
+      lastRead: const ReadingPlace('chapter_09', 'x'),
+    );
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01'),
     );
   });
 }

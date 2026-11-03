@@ -33,8 +33,20 @@ class HiveTextCache implements TextCache {
 
   final Box<String> _box;
 
-  static Future<HiveTextCache> open() async =>
-      HiveTextCache._(await Hive.openBox<String>(boxName));
+  static const _snapshotKey = '#snapshot';
+
+  /// Opens the cache for the app's bundled data [snapshot] (an id that
+  /// changes whenever the bundled files are refreshed). Copies cached under
+  /// another snapshot are dropped: they may be older than the new bundle,
+  /// and a cached copy always wins over the bundle.
+  static Future<HiveTextCache> open({String? snapshot}) async {
+    final box = await Hive.openBox<String>(boxName);
+    if (snapshot != null && box.get(_snapshotKey) != snapshot) {
+      await box.clear();
+      await box.put(_snapshotKey, snapshot);
+    }
+    return HiveTextCache._(box);
+  }
 
   @override
   String? read(String path) => _box.get(path);
@@ -122,9 +134,14 @@ class PublishedTextSource implements TextSource {
     return _read('outlines/${encodePathSegment(lectureId)}.json', parseOutline);
   }
 
-  /// Parses [path] once per run (memoised), from cache, bundle or network.
-  Future<T?> _read<T>(String path, T Function(String) parse) {
-    return (_parsed[path] ??= _load<T>(path, parse)).then((v) => v as T?);
+  /// Parses [path] once per run, from cache, bundle or network.
+  ///
+  /// Only found files are memoised: an absent one (offline, 404) is asked
+  /// for again next time, so going online later still finds it.
+  Future<T?> _read<T>(String path, T Function(String) parse) async {
+    final value = await (_parsed[path] ??= _load<T>(path, parse));
+    if (value == null) _parsed.remove(path);
+    return value as T?;
   }
 
   Future<T?> _load<T>(String path, T Function(String) parse) async {

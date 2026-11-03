@@ -30,7 +30,7 @@ dependencies:
     git:
       url: https://github.com/yringler/shaar-hayichud-sections
       path: packages/dart
-      ref: 8fa323cd4ba3c828f548629637fc7c6fa691b45f
+      ref: 9fefccb63dfbe6f90c5c99c9f3acd3d6c83c3553
 dev_dependencies:
   build_runner: ^2.13.1
   riverpod_generator: ^4.0.3

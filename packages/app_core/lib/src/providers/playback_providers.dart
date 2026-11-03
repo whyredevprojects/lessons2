@@ -58,6 +58,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   // updated together in load() and stop().
   late UserStateDataSource _userStateDS;
   Lecture? _cachedLecture;
+  int _loadGeneration = 0;
   Duration _cachedPosition = Duration.zero;
   Duration _cachedDuration = Duration.zero;
   String? _currentSeriesId;
@@ -199,6 +200,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     bool forcePlay = false,
     Duration? startAt,
   }) async {
+    // A later load supersedes this one: after each await, a superseded load
+    // stops without touching the player or the state (no seek into the
+    // newer class, no false error from the interrupted source).
+    final generation = ++_loadGeneration;
+    bool superseded() => generation != _loadGeneration;
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
     _cachedDuration = Duration(seconds: lecture.durationSeconds.round());
@@ -214,6 +220,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
     try {
       await ref.read(audioSessionPortProvider).setActive(true);
+      if (superseded()) return;
 
       final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
       final uri =
@@ -225,6 +232,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         title: lecture.title,
         album: lecture.subtitle,
       );
+      if (superseded()) return;
 
       if (startAt != null) {
         await _port.seek(startAt);
@@ -232,6 +240,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         final saved = await ref
             .read(userStateDataSourceProvider)
             .getPlaybackPosition(lecture.id);
+        if (superseded()) return;
         final tooCloseToEnd =
             saved != null &&
             saved.duration > Duration.zero &&
@@ -243,6 +252,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           await _port.seek(saved.position);
         }
       }
+      if (superseded()) return;
 
       await _port.play();
 
@@ -250,6 +260,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           .read(recentsProvider.notifier)
           .record(UserTarget.lecture(lecture.id), lecture.title);
     } catch (e, st) {
+      if (superseded()) return;
       // ignore: avoid_print
       print('PlaybackNotifier.load failed: $e\n$st');
       state = state.copyWith(
@@ -300,6 +311,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> pause() async => _port.pause();
 
   Future<void> stop() async {
+    _loadGeneration++; // a load still in flight must not start playing
     _saveCurrentPosition();
     await _port.stop();
     await ref.read(audioSessionPortProvider).setActive(false);

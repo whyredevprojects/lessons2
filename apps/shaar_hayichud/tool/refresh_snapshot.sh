@@ -13,4 +13,8 @@ for d in chapters alignments/chapters; do
   mkdir -p "$here/assets/data/v1/$d"
   cp "$src/$d"/*.json "$here/assets/data/v1/$d/"
 done
+# Identifies this snapshot; the app drops network copies cached under an
+# older one (they could be older than the new bundle).
+echo "$(git -C "$1" rev-parse --short HEAD 2>/dev/null || echo unknown) $(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  > "$here/assets/data/v1/snapshot.txt"
 echo "Snapshot refreshed from $src"

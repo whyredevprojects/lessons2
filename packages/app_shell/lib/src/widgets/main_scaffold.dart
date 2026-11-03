@@ -208,24 +208,47 @@ class PlaybackMiniPlayer extends ConsumerWidget {
   }
 }
 
-/// The playing class's topics, following playback; closes when another
-/// class starts or playback stops.
-class _TopicsSheet extends ConsumerWidget {
+/// The playing class's topics, following playback; closes (once) when
+/// another class starts or playback stops.
+class _TopicsSheet extends ConsumerStatefulWidget {
   const _TopicsSheet({required this.lectureId});
 
   final String lectureId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TopicsSheet> createState() => _TopicsSheetState();
+}
+
+class _TopicsSheetState extends ConsumerState<_TopicsSheet> {
+  bool _closing = false;
+
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      // Only pop this sheet, and only while it is the top route.
+      if (route != null && route.isCurrent) Navigator.of(context).pop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final playing = ref.watch(
       playbackProvider.select((s) => s.currentLecture?.id),
     );
-    final topics = ref.watch(lectureTopicsProvider(lectureId)).value;
-    if (playing != lectureId || topics == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) Navigator.of(context).maybePop();
-      });
+    final async = ref.watch(lectureTopicsProvider(widget.lectureId));
+    final topics = async.value;
+    if (playing != widget.lectureId || (async.hasValue && topics == null)) {
+      _close();
       return const SizedBox.shrink();
+    }
+    if (topics == null) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
     final index = ref.watch(
       playbackProvider.select((s) => topics.indexAt(s.position)),

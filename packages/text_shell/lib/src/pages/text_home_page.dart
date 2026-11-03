@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 import '../home/chapter_outline.dart';
 import '../home/home_providers.dart';
 import '../home/home_widgets.dart';
+import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../router/text_routes.dart';
 
@@ -101,7 +102,7 @@ class _ResumeCards extends ConsumerWidget {
     final lastRead = ref.watch(textSettingsProvider.select((s) => s.lastRead));
     final lecture = ref.watch(playbackProvider.select((s) => s.currentLecture));
     final isPlaying = ref.watch(playbackProvider.select((s) => s.isPlaying));
-    final followed = ref.watch(followedChapterProvider);
+    final followed = ref.watch(playingChapterProvider);
 
     final readIndex = lastRead == null ? -1 : keys.indexOf(lastRead.chapterKey);
     final followedIndex = followed == null ? -1 : keys.indexOf(followed);
@@ -118,7 +119,16 @@ class _ResumeCards extends ConsumerWidget {
           lectureTitle: lecture.title,
           chapterNumber: followedIndex + 1,
           isPlaying: isPlaying,
-          onTap: () => context.go(TextRoutes.chapter(followed)),
+          onTap: () async {
+            final place = await ref.read(textPlaybackProvider).placeOfPlaying();
+            if (!context.mounted) return;
+            context.go(
+              TextRoutes.chapter(
+                place?.chapterKey ?? followed,
+                lineId: place?.lineId,
+              ),
+            );
+          },
         ),
     ];
     if (cards.isEmpty) return const SizedBox.shrink();
