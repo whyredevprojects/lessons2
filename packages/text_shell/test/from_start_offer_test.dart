@@ -1,0 +1,273 @@
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:app_services/app_services.dart';
+import 'package:data_models/data_models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/src/widgets/from_start_bar.dart';
+import 'package:text_shell/text_shell.dart';
+import 'package:ui/ui.dart';
+
+/// The "From start of class" offer in the real shell: up in the player area
+/// right after the tap, with no player interaction (the audio never reports
+/// that it is under way here, as just_audio's `play()` doesn't until a
+/// pause), and taken away by the site's rules.
+
+final _chapter = <TextNode>[
+  TextNode(
+    children: [
+      for (var i = 1; i <= 4; i++)
+        TextLine(id: 'l$i', text: 'שורה ${String.fromCharCode(0x05D0 + i)}'),
+    ],
+  ),
+];
+
+ChapterAlignmentsLecture _lecture(String id) => ChapterAlignmentsLecture(
+  id: id,
+  url: 'u/$id',
+  title: 'Part $id',
+  seriesId: '0',
+  series: 'Teacher',
+  part: '',
+  durationSeconds: 1000,
+  alignment: '',
+  chapterStartSeconds: 0,
+);
+
+ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
+    ChapterAlignmentsRef(
+      lecture: lecture,
+      startSeconds: start,
+      endSeconds: end,
+      confidence: 1,
+    );
+
+/// Class A reads l1 after a 64 s intro, then l2; class B reads only l3.
+final _alignments = ChapterAlignments(
+  chapter: 'chapter_01',
+  lectures: [_lecture('A'), _lecture('B')],
+  lines: [
+    ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+    ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 90, 100)]),
+    ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 300, 310)]),
+  ],
+);
+
+class _Source implements TextSource {
+  @override
+  Future<List<String>> chapterKeys() async => ['chapter_01'];
+
+  @override
+  Future<Chapter> chapter(String key) async => _chapter;
+
+  @override
+  Future<ChapterAlignments?> chapterAlignments(String key) async => _alignments;
+}
+
+class _Content implements ContentDataSource {
+  @override
+  Future<Lecture> getLecture(String id) async => Lecture(
+    id: id,
+    title: 'Part $id',
+    subtitle: 'Teacher',
+    durationSeconds: 1000,
+    representations: [
+      MediaRepresentation(id: '${id}_a', url: 'u/$id', type: 'audio/mpeg'),
+    ],
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UserState implements UserStateDataSource {
+  @override
+  AppSettings get appSettings => const AppSettings();
+
+  @override
+  Stream<AppSettings> watchAppSettings() => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A player whose load and play never complete (like just_audio's `play()`,
+/// which completes only on a pause), but whose state follows at once.
+class _HangingPlayback extends PlaybackNotifier {
+  @override
+  PlaybackState build() => const PlaybackState();
+
+  @override
+  Future<void> restoreLast() async {}
+
+  @override
+  Future<void> load(
+    Lecture lecture,
+    MediaRepresentation media, {
+    String? seriesId,
+    bool forcePlay = false,
+    Duration? startAt,
+    bool startPlaying = true,
+  }) {
+    state = PlaybackState(
+      currentLecture: lecture,
+      currentMedia: media,
+      isPlaying: startPlaying,
+      position: startAt ?? Duration.zero,
+      duration: const Duration(seconds: 1000),
+    );
+    return Completer<void>().future;
+  }
+
+  @override
+  Future<void> seek(Duration position) async =>
+      state = state.copyWith(position: position);
+
+  @override
+  Future<void> play() {
+    state = state.copyWith(isPlaying: true);
+    return Completer<void>().future;
+  }
+
+  void at(Duration position) => state = state.copyWith(position: position);
+}
+
+Future<(ProviderContainer, _HangingPlayback)> _pumpShell(
+  WidgetTester tester,
+) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final settings = MemoryTextSettingsStore();
+  await settings.write(
+    const TextSettings(lastRead: ReadingPlace('chapter_01')),
+  );
+  final container = ProviderContainer(
+    overrides: [
+      ...textShellOverrides(source: _Source(), settings: settings, title: 'T'),
+      userStateDataSourceProvider.overrideWithValue(_UserState()),
+      contentDataSourceProvider.overrideWithValue(_Content()),
+      playbackProvider.overrideWith(_HangingPlayback.new),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        routerConfig: container.read(textRouterProvider),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (
+    container,
+    container.read(playbackProvider.notifier) as _HangingPlayback,
+  );
+}
+
+Finder _playButtonOf(String id) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is ReaderLineView && w.line.id == id),
+  matching: find.byType(LinePlayButton),
+);
+
+const _label = 'From start of class (1:04 earlier)';
+
+/// Taps line [id]'s play button and lets the tap's work run, without
+/// settling (the player's futures never complete).
+Future<void> _tapLine(WidgetTester tester, String id) async {
+  await tester.tap(_playButtonOf(id));
+  await tester.pump();
+  await tester.pump();
+}
+
+void main() {
+  setUp(() => WidgetController.hitTestWarningShouldBeFatal = true);
+  tearDown(() => WidgetController.hitTestWarningShouldBeFatal = false);
+
+  testWidgets('the offer is in the player area right after the tap, and '
+      'seeks the class to its start', (tester) async {
+    final (container, _) = await _pumpShell(tester);
+    expect(find.byKey(TestKeys.miniPlayer), findsNothing);
+
+    await _tapLine(tester, 'l1');
+    expect(find.byKey(TestKeys.miniPlayer), findsOneWidget);
+    expect(find.text(_label), findsOneWidget);
+    // Part of the player area, under the player's controls.
+    final player = tester.getRect(find.byKey(TestKeys.miniPlayer));
+    final pill = tester.getRect(find.byKey(FromStartBar.buttonKey));
+    expect(pill.top, greaterThanOrEqualTo(player.bottom));
+    expect(pill.height, lessThanOrEqualTo(40));
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.tap(find.byKey(FromStartBar.buttonKey));
+    await tester.pump();
+    expect(container.read(playbackProvider).position, Duration.zero);
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(find.text(_label), findsNothing);
+  });
+
+  testWidgets('the offer goes once playback is past the line', (tester) async {
+    final (container, fake) = await _pumpShell(tester);
+    await _tapLine(tester, 'l1');
+    expect(find.text(_label), findsOneWidget);
+    fake.at(const Duration(seconds: 73));
+    await tester.pump();
+    expect(find.text(_label), findsOneWidget);
+    fake.at(const Duration(seconds: 75));
+    await tester.pump();
+    expect(find.text(_label), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+  });
+
+  testWidgets('the offer goes when another class is loaded, or on the next '
+      'tap', (tester) async {
+    final (container, fake) = await _pumpShell(tester);
+    await _tapLine(tester, 'l1');
+    expect(find.text(_label), findsOneWidget);
+    await _tapLine(tester, 'l2');
+    expect(container.read(playbackProvider).position.inSeconds, 90);
+    expect(find.text(_label), findsNothing);
+
+    await _tapLine(tester, 'l1');
+    expect(find.text(_label), findsOneWidget);
+    unawaited(
+      fake.load(
+        await container.read(contentDataSourceProvider).getLecture('B'),
+        const MediaRepresentation(id: 'b', url: 'u/B', type: 'audio/mpeg'),
+      ),
+    );
+    await tester.pump();
+    expect(find.text(_label), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+  });
+
+  testWidgets('a note and the offer both show, the note above the player', (
+    tester,
+  ) async {
+    final (container, _) = await _pumpShell(tester);
+    // Class B chosen (played from l3); l1 is not in it, so A plays, noted.
+    await _tapLine(tester, 'l3');
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    await _tapLine(tester, 'l1');
+    await tester.pump(const Duration(milliseconds: 500)); // snack bar in
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(
+      find.text('This line is not in “Part B”; playing Teacher: Part A.'),
+      findsOneWidget,
+    );
+    expect(find.text(_label), findsOneWidget);
+    final note = tester.getRect(find.byType(SnackBar));
+    final player = tester.getRect(find.byKey(TestKeys.miniPlayer));
+    expect(note.bottom, lessThanOrEqualTo(player.top));
+    // The pill stays usable while the note shows.
+    await tester.tap(find.byKey(FromStartBar.buttonKey));
+    await tester.pump();
+    expect(container.read(playbackProvider).position, Duration.zero);
+    await tester.pump(const Duration(seconds: 5));
+  });
+}

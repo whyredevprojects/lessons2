@@ -24,6 +24,8 @@ abstract interface class AudioPlayerPort {
     String? album,
   });
 
+  /// Starts playback; completes once playback is asked to start, never
+  /// waits for it to end (unlike just_audio's `play()`).
   Future<void> play();
   Future<void> pause();
   Future<void> stop();

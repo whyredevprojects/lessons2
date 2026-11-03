@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
@@ -127,13 +130,15 @@ class TextPlayback {
   /// catalog order (the site's rule). On the class's first line on the
   /// chapter, a short lead-in before it is played and a longer one (an
   /// intro) is offered ([LinePlayResult.offerStart]; `playStart`, the site's
-  /// rule). Returns null when no class reads the line, or the class is not
-  /// in the catalog.
+  /// rule) through [fromStartOfferProvider], which takes the previous offer
+  /// away. Returns null when no class reads the line, or the class is not
+  /// in the catalog. Like [playLecture], it does not wait for the audio.
   Future<LinePlayResult?> playLine(
     String chapterKey,
     ChapterAlignments data,
     String lineId,
   ) async {
+    _ref.read(fromStartOfferProvider.notifier).clear();
     final line = data.lines.where((l) => l.lineId == lineId).firstOrNull;
     if (line == null || line.refs.isEmpty) return null;
     final teacher = teacherFor(data).series;
@@ -144,20 +149,35 @@ class TextPlayback {
     final lectureId = data.lectures[best.lecture].id;
     final from = data.playStart(best);
     final start = _duration(from.seekSeconds);
-    final offer = from.offerStartSeconds;
-    final played = await playLecture(chapterKey, lectureId, start);
+    final offerStart = from.offerStartSeconds == null
+        ? null
+        : _duration(from.offerStartSeconds!);
+    final offerUntil = offerStart == null
+        ? null
+        : _duration(
+            best.endSeconds > best.startSeconds + 10
+                ? best.endSeconds
+                : best.startSeconds + 10,
+          );
+    final played = await _play(
+      chapterKey,
+      lectureId,
+      start,
+      offer: offerStart == null
+          ? null
+          : StartOffer(
+              lectureId: lectureId,
+              start: offerStart,
+              lineStart: start,
+              until: offerUntil!,
+            ),
+    );
     if (!played) return null;
     return LinePlayResult(
       lectureId: lectureId,
       start: start,
-      offerStart: offer == null ? null : _duration(offer),
-      offerUntil: offer == null
-          ? null
-          : _duration(
-              best.endSeconds > best.startSeconds + 10
-                  ? best.endSeconds
-                  : best.startSeconds + 10,
-            ),
+      offerStart: offerStart,
+      offerUntil: offerUntil,
       // Only a free choice can fall back; a chosen class is the reader's own.
       fellBack:
           selected == null &&
@@ -168,34 +188,57 @@ class TextPlayback {
 
   /// Plays [lectureId] from [start] (seeking when it is already loaded) and
   /// follows [chapterKey]. False when the class is not in the catalog.
+  /// Returns once the class is found and asked to play, without waiting for
+  /// the audio to load, so what the tap shows comes at once.
   Future<bool> playLecture(
     String chapterKey,
     String lectureId,
     Duration start,
-  ) async {
+  ) => _play(chapterKey, lectureId, start);
+
+  /// [playLecture], putting up [offer] just as the class is asked to play
+  /// (so the offer follows it from its first position).
+  Future<bool> _play(
+    String chapterKey,
+    String lectureId,
+    Duration start, {
+    StartOffer? offer,
+  }) async {
     final player = _ref.read(playbackProvider.notifier);
     final playback = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);
     // Seek only within a class that is actually loaded: one still loading
     // or one whose load failed is (re)loaded at the new start instead.
-    if (playback.currentLecture?.id == lectureId &&
+    final loaded =
+        playback.currentLecture?.id == lectureId &&
         !playback.isLoading &&
-        playback.error == null) {
-      await player.seek(start);
-      if (!_ref.read(playbackProvider).isPlaying) await player.play();
-      return true;
+        playback.error == null;
+    Lecture? lecture;
+    if (!loaded) {
+      try {
+        lecture = await _ref
+            .read(contentDataSourceProvider)
+            .getLecture(lectureId);
+      } on Object {
+        return false;
+      }
+      if (lecture.representations.isEmpty) return false;
     }
-    final Lecture lecture;
-    try {
-      lecture = await _ref
-          .read(contentDataSourceProvider)
-          .getLecture(lectureId);
-    } on Object {
-      return false;
+    if (offer != null) _ref.read(fromStartOfferProvider.notifier).show(offer);
+    if (lecture == null) {
+      unawaited(_seekAndPlay(start));
+    } else {
+      unawaited(
+        player.load(lecture, lecture.representations.first, startAt: start),
+      );
     }
-    if (lecture.representations.isEmpty) return false;
-    await player.load(lecture, lecture.representations.first, startAt: start);
     return true;
+  }
+
+  Future<void> _seekAndPlay(Duration at) async {
+    final player = _ref.read(playbackProvider.notifier);
+    await player.seek(at);
+    if (!_ref.read(playbackProvider).isPlaying) await player.play();
   }
 
   /// Where the playing class is in the text right now: its chapter (see
@@ -231,6 +274,109 @@ Duration _duration(double seconds) =>
 
 @Riverpod(keepAlive: true)
 TextPlayback textPlayback(Ref ref) => TextPlayback(ref);
+
+/// An earlier start offered for the class a line tap played: the class's
+/// first line on the chapter comes well after its part on the chapter
+/// begins (an intro, or the hand-off from the previous chapter).
+@immutable
+final class StartOffer {
+  const StartOffer({
+    required this.lectureId,
+    required this.start,
+    required this.lineStart,
+    required this.until,
+  });
+
+  /// The class the offer is for.
+  final String lectureId;
+
+  /// Where the offer plays from: 0 for the class's start, else the start of
+  /// its part on the chapter.
+  final Duration start;
+
+  /// Where the tapped line plays from.
+  final Duration lineStart;
+
+  /// Until when the offer stands: once playback is past it, it goes.
+  final Duration until;
+
+  /// How much earlier than the line the offer starts.
+  Duration get earlier => lineStart - start;
+
+  /// Whether the offer is the class's very start (else the start of its
+  /// part on the chapter).
+  bool get isClassStart => start == Duration.zero;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StartOffer &&
+      other.lectureId == lectureId &&
+      other.start == start &&
+      other.lineStart == lineStart &&
+      other.until == until;
+
+  @override
+  int get hashCode => Object.hash(lectureId, start, lineStart, until);
+}
+
+/// The [StartOffer] standing, shown as a button in the player area (the
+/// site's "From start of class" button). It goes when taken, on the next
+/// line tap, when another class is loaded, or, once playback has reached
+/// the line, when playback is past [StartOffer.until] or before the offered
+/// start; nothing else times it out.
+@Riverpod(keepAlive: true)
+class FromStartOffer extends _$FromStartOffer {
+  /// Whether playback has reached the line since the offer, so the
+  /// position from before the seek to the line doesn't count.
+  bool _armed = false;
+
+  @override
+  StartOffer? build() {
+    ref.listen(playbackProvider, (_, s) => _follow(s));
+    return null;
+  }
+
+  /// Puts up [offer] (replacing any other) just as its class is asked to
+  /// play from the line.
+  void show(StartOffer offer) {
+    _armed = false;
+    state = offer;
+  }
+
+  void clear() {
+    if (state != null) state = null;
+  }
+
+  /// Plays the offered start (the same class, playing) and takes the offer
+  /// away.
+  Future<void> take() async {
+    final offer = state;
+    if (offer == null) return;
+    clear();
+    if (ref.read(playbackProvider).currentLecture?.id != offer.lectureId) {
+      return;
+    }
+    final player = ref.read(playbackProvider.notifier);
+    await player.seek(offer.start);
+    if (!ref.read(playbackProvider).isPlaying) await player.play();
+  }
+
+  void _follow(PlaybackState s) {
+    final offer = state;
+    if (offer == null) return;
+    if (s.currentLecture?.id != offer.lectureId || s.error != null) {
+      return clear();
+    }
+    final pos = s.position;
+    if (!_armed) {
+      _armed = (pos - offer.lineStart).abs() < const Duration(seconds: 2);
+      return;
+    }
+    if (pos > offer.until || pos < offer.start - const Duration(seconds: 1)) {
+      clear();
+    }
+  }
+}
 
 /// The chapter the playing class is followed in: the followed chapter when
 /// the class reads it, else the class's first aligned chapter; null when
