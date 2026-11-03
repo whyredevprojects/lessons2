@@ -323,4 +323,74 @@ void main() {
       const ReadingPlace('chapter_01'),
     );
   });
+
+  /// The play button of line [id].
+  Finder playButtonOf(String id) => find.descendant(
+    of: find.byWidgetPredicate(
+      (w) => w is ReaderLineView && w.line.id == id,
+      skipOffstage: false,
+    ),
+    matching: find.byType(LinePlayButton),
+    skipOffstage: false,
+  );
+
+  /// The hint on line [id]'s button: set when it plays another class.
+  String? hintOf(WidgetTester tester, String id) =>
+      tester.widget<LinePlayButton>(playButtonOf(id)).otherClassHint;
+
+  testWidgets('a chosen class: other lines are marked, play another class '
+      'and say so', (tester) async {
+    final container = await _pump(tester);
+    // Nothing chosen yet: no line is marked.
+    expect(hintOf(tester, 'l1'), isNull);
+    expect(hintOf(tester, 'l3'), isNull);
+    await tester.tap(playButtonOf('l1'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    // Class A is chosen now: l3 (only class B) is marked, l2 is not.
+    expect(find.text('Part A'), findsOneWidget); // the class picker
+    expect(hintOf(tester, 'l2'), isNull);
+    expect(hintOf(tester, 'l3'), 'Not in “Part A”: plays another class');
+    await tester.ensureVisible(playButtonOf('l3'));
+    await tester.tap(playButtonOf('l3'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(
+      find.text('This line is not in “Part A”; playing Teacher 7: Part B.'),
+      findsOneWidget,
+    );
+    // Now class B is chosen: l1 is the marked one.
+    expect(hintOf(tester, 'l3'), isNull);
+    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+  });
+
+  testWidgets('choosing another class switches the player and the marks', (
+    tester,
+  ) async {
+    final container = await _pump(tester);
+    await tester.tap(playButtonOf('l1'));
+    await tester.pump();
+    await tester.pump();
+    // Teacher 7's classes are offered once Teacher 7 is the teacher.
+    await tester.tap(find.byKey(const ValueKey('reader-teacher')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<ChapterSeries>, 'Teacher 7'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(
+        CheckedPopupMenuItem<ChapterAlignmentsLecture>,
+        'Part B',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(hintOf(tester, 'l3'), isNull);
+    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+  });
 }

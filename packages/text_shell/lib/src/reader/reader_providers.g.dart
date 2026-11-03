@@ -296,3 +296,100 @@ final class ReaderCurrentSpanFamily extends $Family
   @override
   String toString() => r'readerCurrentSpanProvider';
 }
+
+/// The class chosen on chapter [key]: the one in the player when it reads
+/// this chapter (an index into its lectures), else null. Lines it doesn't
+/// read can't play while it is chosen.
+
+@ProviderFor(readerSelectedClass)
+final readerSelectedClassProvider = ReaderSelectedClassFamily._();
+
+/// The class chosen on chapter [key]: the one in the player when it reads
+/// this chapter (an index into its lectures), else null. Lines it doesn't
+/// read can't play while it is chosen.
+
+final class ReaderSelectedClassProvider
+    extends $FunctionalProvider<int?, int?, int?>
+    with $Provider<int?> {
+  /// The class chosen on chapter [key]: the one in the player when it reads
+  /// this chapter (an index into its lectures), else null. Lines it doesn't
+  /// read can't play while it is chosen.
+  ReaderSelectedClassProvider._({
+    required ReaderSelectedClassFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'readerSelectedClassProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerSelectedClassHash();
+
+  @override
+  String toString() {
+    return r'readerSelectedClassProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int? create(Ref ref) {
+    final argument = this.argument as String;
+    return readerSelectedClass(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderSelectedClassProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$readerSelectedClassHash() =>
+    r'e5b5937abddb444c8707ce2f91bd70e2413da665';
+
+/// The class chosen on chapter [key]: the one in the player when it reads
+/// this chapter (an index into its lectures), else null. Lines it doesn't
+/// read can't play while it is chosen.
+
+final class ReaderSelectedClassFamily extends $Family
+    with $FunctionalFamilyOverride<int?, String> {
+  ReaderSelectedClassFamily._()
+    : super(
+        retry: null,
+        name: r'readerSelectedClassProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The class chosen on chapter [key]: the one in the player when it reads
+  /// this chapter (an index into its lectures), else null. Lines it doesn't
+  /// read can't play while it is chosen.
+
+  ReaderSelectedClassProvider call(String key) =>
+      ReaderSelectedClassProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'readerSelectedClassProvider';
+}

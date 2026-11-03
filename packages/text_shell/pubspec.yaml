@@ -30,7 +30,7 @@ dependencies:
     git:
       url: https://github.com/yringler/shaar-hayichud-sections
       path: packages/dart
-      ref: 9fefccb63dfbe6f90c5c99c9f3acd3d6c83c3553
+      ref: 5b94af615a763595ee283b93fd8792bb527722d9
 dev_dependencies:
   app_services:
     path: ../app_services
