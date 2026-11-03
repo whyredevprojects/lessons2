@@ -72,12 +72,6 @@ class _Source implements TextSource {
   @override
   Future<ChapterAlignments?> chapterAlignments(String key) async =>
       aligned ? _alignments : null;
-
-  @override
-  Future<Outline?> outline(String lectureId) async => null;
-
-  @override
-  Future<Transcript?> transcript(String lectureId) async => null;
 }
 
 class _Content implements ContentDataSource {

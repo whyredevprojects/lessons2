@@ -38,9 +38,19 @@ Future<void> bootstrapShaarHayichud() async {
 
   // The book: bundled text and alignment indexes, network copies cached.
   final textSource = PublishedTextSource(
-    bundled: (path) => rootBundle
-        .loadString('assets/data/v1/$path')
-        .then<String?>((s) => s, onError: (Object _) => null),
+    bundled: (path) async {
+      // Only these folders are bundled (pubspec); asking for anything else
+      // would cost a failed asset request (a 404 on web).
+      if (!path.startsWith('chapters/') &&
+          !path.startsWith('alignments/chapters/')) {
+        return null;
+      }
+      try {
+        return await rootBundle.loadString('assets/data/v1/$path');
+      } on Object {
+        return null;
+      }
+    },
     cache: await HiveTextCache.open(),
   );
   final textSettings = await HiveTextSettingsStore.open();

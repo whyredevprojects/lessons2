@@ -1,5 +1,7 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../text/chapter_layout.dart';
+
 /// A labelled section of a chapter, for the contents.
 final class OutlineSection {
   const OutlineSection({
@@ -43,45 +45,43 @@ final class OutlineSection {
 final class ChapterOutline {
   ChapterOutline._(this.sections, this._lines, this._sectionOfLine);
 
+  /// Built from the shared layout ([flattenChapter]), so the numbers are the
+  /// reader's.
   factory ChapterOutline.of(Chapter chapter) {
-    final sections = <OutlineSection>[];
+    final flat = flattenChapter(chapter);
+    final labelled = <({String number, String label})>[];
     final lines = <String, String>{};
     final sectionOfLine = <String, int>{};
-    // Sections still waiting for their first line (label-only ones get the
-    // next line in document order).
-    final pending = <int>[];
     final firstLine = <int, String>{};
-
-    void walk(List<TextNodeChild> nodes, String prefix, int? labelled) {
-      var n = 0;
-      for (final node in nodes) {
-        switch (node) {
-          case TextLine():
-            lines[node.id] = node.text;
-            if (labelled != null) sectionOfLine[node.id] = labelled;
-            for (final i in pending) {
-              firstLine[i] = node.id;
-            }
-            pending.clear();
-          case TextNode():
-            n++;
-            final number = prefix.isEmpty ? '$n' : '$prefix.$n';
-            var inner = labelled;
-            final label = node.label?.trim();
-            if (label != null && label.isNotEmpty) {
-              inner = sections.length;
-              sections.add(OutlineSection(number: number, label: label));
-              pending.add(inner);
-            }
-            walk(node.children, number, inner);
-        }
+    final pending = <int>[];
+    // Innermost labelled section around a section: the last labelled one
+    // whose number is the section's own or an ancestor's.
+    int? labelledAround(String number) {
+      for (var i = labelled.length - 1; i >= 0; i--) {
+        final n = labelled[i].number;
+        if (number == n || number.startsWith('$n.')) return i;
       }
+      return null;
     }
 
-    walk(chapter, '', null);
+    for (final section in flat) {
+      if (section.label != null) {
+        labelled.add((number: section.number, label: section.label!));
+        pending.add(labelled.length - 1);
+      }
+      final around = labelledAround(section.number);
+      for (final line in section.lines) {
+        lines[line.id] = line.text;
+        if (around != null) sectionOfLine[line.id] = around;
+        for (final i in pending) {
+          firstLine[i] = line.id;
+        }
+        pending.clear();
+      }
+    }
     return ChapterOutline._(
       List.unmodifiable([
-        for (final (i, s) in sections.indexed)
+        for (final (i, s) in labelled.indexed)
           OutlineSection(
             number: s.number,
             label: s.label,
@@ -102,7 +102,8 @@ final class ChapterOutline {
   /// The chapter's first line, or null for an empty chapter.
   String? get firstLineId => _lines.keys.firstOrNull;
 
-  /// A line's raw text, or null when [lineId] is not in this chapter.
+  /// A line's display text ([cleanLineText]), or null when [lineId] is not
+  /// in this chapter.
   String? lineText(String lineId) => _lines[lineId];
 
   /// The innermost labelled section containing [lineId], or null when the
@@ -117,17 +118,11 @@ final class ChapterOutline {
       sections.where((s) => s.depth == 0).map((s) => s.label);
 }
 
-final _footnoteDigits = RegExp(r'\d+');
-final _spaces = RegExp(r'\s+');
-
 /// [text] as the site shows it: footnote digit markers stripped, whitespace
 /// collapsed; cut at a word boundary to about [maxChars] characters (with an
 /// ellipsis) when longer.
 String readableSnippet(String text, {int? maxChars}) {
-  final clean = text
-      .replaceAll(_footnoteDigits, '')
-      .replaceAll(_spaces, ' ')
-      .trim();
+  final clean = cleanLineText(text);
   if (maxChars == null || clean.length <= maxChars) return clean;
   final cut = clean.lastIndexOf(' ', maxChars);
   return '${clean.substring(0, cut > 0 ? cut : maxChars)}…';
