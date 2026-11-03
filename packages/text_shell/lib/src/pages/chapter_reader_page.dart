@@ -125,6 +125,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   @override
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
+    _closeOffer(hide: false);
     _spanSub?.close();
     _followSub?.close();
     _markTimer?.cancel();
@@ -314,12 +315,22 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       lineId,
     );
     if (!mounted) return;
+    _closeOffer();
     final messenger = ScaffoldMessenger.maybeOf(context);
-    void note(String text) => messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(text), duration: const Duration(seconds: 4)),
-      );
+    var noted = false;
+    void note(String text) {
+      noted = true;
+      if (result?.offerStart != null) {
+        _showOffer(messenger, result!, text);
+        return;
+      }
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(text), duration: const Duration(seconds: 4)),
+        );
+    }
+
     if (result == null) {
       note('That class is not available right now.');
     } else if (chosen != null && result.lectureId != chosen.id) {
@@ -340,6 +351,88 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         '${teacher.series?.title ?? 'another teacher'}.',
       );
     }
+    if (!noted && result?.offerStart != null) {
+      _showOffer(messenger, result!, null);
+    }
+  }
+
+  // ── "From start of class" ──
+
+  /// The offer shown after a tap on a class's first line on the chapter
+  /// ([LinePlayResult.offerStart]), and the watch that takes it away.
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _offerBar;
+  ProviderSubscription<PlaybackState>? _offerSub;
+
+  void _closeOffer({bool hide = true}) {
+    _offerSub?.close();
+    _offerSub = null;
+    final bar = _offerBar;
+    _offerBar = null;
+    if (hide) bar?.close();
+  }
+
+  /// Offers the start of the class (or of its part on this chapter) while
+  /// the tapped line plays: the snack bar stays until playback is past the
+  /// line's range, leaves for another class, or the reader taps again.
+  void _showOffer(
+    ScaffoldMessengerState? messenger,
+    LinePlayResult result,
+    String? note,
+  ) {
+    if (messenger == null) return;
+    final from = result.offerStart!;
+    final until = result.offerUntil!;
+    final earlier = clockTime(result.start - from);
+    final offer = from == Duration.zero
+        ? 'The class starts $earlier before this line.'
+        : 'The class turns to this chapter $earlier before this line.';
+    final shown = until - result.start;
+    messenger.hideCurrentSnackBar();
+    final bar = messenger.showSnackBar(
+      SnackBar(
+        content: Text(note == null ? offer : '$note\n$offer'),
+        duration:
+            (shown < const Duration(seconds: 10)
+                ? const Duration(seconds: 10)
+                : shown) +
+            const Duration(seconds: 5),
+        persist: false,
+        action: SnackBarAction(
+          label: 'Play from there',
+          onPressed: () {
+            _closeOffer(hide: false);
+            unawaited(_playFrom(result.lectureId, from));
+          },
+        ),
+      ),
+    );
+    _offerBar = bar;
+    unawaited(
+      bar.closed.then((_) {
+        if (identical(_offerBar, bar)) _closeOffer(hide: false);
+      }),
+    );
+    // Armed once playback is at the line, so a position from before the
+    // seek does not count.
+    var armed = false;
+    _offerSub = ref.listenManual(playbackProvider, (_, s) {
+      if (s.currentLecture?.id != result.lectureId) return _closeOffer();
+      final pos = s.position;
+      if (!armed) {
+        armed = (pos - result.start).abs() < const Duration(seconds: 2);
+        return;
+      }
+      if (pos > until || pos < from - const Duration(seconds: 1)) {
+        _closeOffer();
+      }
+    }, fireImmediately: true);
+  }
+
+  Future<void> _playFrom(String lectureId, Duration at) async {
+    final player = ref.read(playbackProvider.notifier);
+    if (ref.read(playbackProvider).currentLecture?.id != lectureId) return;
+    await player.seek(at);
+    if (!ref.read(playbackProvider).isPlaying) await player.play();
   }
 
   void _tapLine(String lineId) {

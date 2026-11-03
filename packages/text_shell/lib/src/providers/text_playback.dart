@@ -15,6 +15,8 @@ final class LinePlayResult {
     required this.lectureId,
     required this.start,
     required this.fellBack,
+    this.offerStart,
+    this.offerUntil,
   });
 
   /// The class that plays.
@@ -22,6 +24,16 @@ final class LinePlayResult {
 
   /// Where it plays from.
   final Duration start;
+
+  /// An earlier start to offer ("From start of class"): the line is the
+  /// class's first on the chapter and its part on the chapter (an intro, the
+  /// hand-off from the previous chapter) begins well before it. Null when
+  /// nothing is offered (`playStart` in `shaar_hayichud_data`).
+  final Duration? offerStart;
+
+  /// Until when the offer stands: the end of the line's range, at least
+  /// 10 s after [start]. Null when nothing is offered.
+  final Duration? offerUntil;
 
   /// True when the chosen teacher has no class on this line, so another
   /// teacher's class plays (worth telling the listener).
@@ -112,8 +124,11 @@ class TextPlayback {
   /// Plays the best class for [lineId] from where it reads that line: the
   /// chosen class ([selectedClass]) when it reads the line, else the chosen
   /// teacher's, then the class already playing, then confidence, then
-  /// catalog order (the site's rule). Returns null when no class reads the
-  /// line, or the class is not in the catalog.
+  /// catalog order (the site's rule). On the class's first line on the
+  /// chapter, a short lead-in before it is played and a longer one (an
+  /// intro) is offered ([LinePlayResult.offerStart]; `playStart`, the site's
+  /// rule). Returns null when no class reads the line, or the class is not
+  /// in the catalog.
   Future<LinePlayResult?> playLine(
     String chapterKey,
     ChapterAlignments data,
@@ -127,15 +142,22 @@ class TextPlayback {
     if (ranked.isEmpty) return null;
     final best = ranked.first;
     final lectureId = data.lectures[best.lecture].id;
-    final start = Duration(
-      microseconds: (best.startSeconds * Duration.microsecondsPerSecond)
-          .round(),
-    );
+    final from = data.playStart(best);
+    final start = _duration(from.seekSeconds);
+    final offer = from.offerStartSeconds;
     final played = await playLecture(chapterKey, lectureId, start);
     if (!played) return null;
     return LinePlayResult(
       lectureId: lectureId,
       start: start,
+      offerStart: offer == null ? null : _duration(offer),
+      offerUntil: offer == null
+          ? null
+          : _duration(
+              best.endSeconds > best.startSeconds + 10
+                  ? best.endSeconds
+                  : best.startSeconds + 10,
+            ),
       // Only a free choice can fall back; a chosen class is the reader's own.
       fellBack:
           selected == null &&
@@ -203,6 +225,9 @@ class TextPlayback {
     return ReadingPlace(key, span.keys.firstOrNull);
   }
 }
+
+Duration _duration(double seconds) =>
+    Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());
 
 @Riverpod(keepAlive: true)
 TextPlayback textPlayback(Ref ref) => TextPlayback(ref);
