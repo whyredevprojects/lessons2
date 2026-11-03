@@ -99,9 +99,7 @@ class ChapterText extends StatelessWidget {
                 style: textStyle,
                 current: current,
                 marked: marked,
-                markHint: markedLines.contains(line.id)
-                    ? markHint
-                    : null,
+                markHint: markedLines.contains(line.id) ? markHint : null,
                 onPlay: playableLines.contains(line.id) && onPlayLine != null
                     ? () => onPlayLine!(line.id)
                     : null,

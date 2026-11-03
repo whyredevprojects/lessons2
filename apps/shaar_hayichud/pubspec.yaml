@@ -53,7 +53,7 @@ dependencies:
     git:
       url: https://github.com/yringler/shaar-hayichud-sections
       path: packages/dart
-      ref: 5b94af615a763595ee283b93fd8792bb527722d9
+      ref: 8c67c84a2b46b4813f25eaed53830e843bf5cb9f
 
 dev_dependencies:
   flutter_test:

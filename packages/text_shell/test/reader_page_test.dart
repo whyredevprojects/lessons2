@@ -58,10 +58,37 @@ final _alignments = ChapterAlignments(
   ],
 );
 
+/// Class A reads its first line (l1) after a 64 s intro; class B's first
+/// line (l3) comes 12 s in.
+final _withIntros = ChapterAlignments(
+  chapter: 'chapter_01',
+  lectures: [_lecture('A', '0').withStart(0), _lecture('B', '0').withStart(0)],
+  lines: [
+    ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+    ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 90, 100)]),
+    ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 12, 20)]),
+  ],
+);
+
+extension on ChapterAlignmentsLecture {
+  ChapterAlignmentsLecture withStart(double start) => ChapterAlignmentsLecture(
+    id: this.id,
+    url: this.url,
+    title: this.title,
+    seriesId: this.seriesId,
+    series: this.series,
+    part: this.part,
+    durationSeconds: this.durationSeconds,
+    alignment: this.alignment,
+    chapterStartSeconds: start,
+  );
+}
+
 class _Source implements TextSource {
-  _Source({this.aligned = true});
+  _Source({this.aligned = true, this.alignments});
 
   final bool aligned;
+  final ChapterAlignments? alignments;
 
   @override
   Future<List<String>> chapterKeys() async => ['chapter_01', 'chapter_02'];
@@ -71,7 +98,7 @@ class _Source implements TextSource {
 
   @override
   Future<ChapterAlignments?> chapterAlignments(String key) async =>
-      aligned ? _alignments : null;
+      aligned ? alignments ?? _alignments : null;
 }
 
 class _Content implements ContentDataSource {
@@ -124,6 +151,7 @@ class _FakePlayback extends PlaybackNotifier {
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool aligned = true,
+  ChapterAlignments? alignments,
   String? lineId,
   ReadingPlace? lastRead,
 }) async {
@@ -135,7 +163,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       ...textShellOverrides(
-        source: _Source(aligned: aligned),
+        source: _Source(aligned: aligned, alignments: alignments),
         settings: settings,
         title: 'T',
       ),
@@ -436,5 +464,60 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(hintOf(tester, 'l3'), isNull);
     expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+  });
+
+  testWidgets('a class\'s first line after an intro plays the line and '
+      'offers the start; the offer goes once playback is past the line', (
+    tester,
+  ) async {
+    final container = await _pump(tester, alignments: _withIntros);
+    final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 64),
+    );
+    expect(
+      find.text('The class starts 1:04 before this line.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Play from there'));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).position, Duration.zero);
+    expect(find.text('The class starts 1:04 before this line.'), findsNothing);
+
+    // Offered again; gone once playback is 10 s past the line's start.
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Play from there'), findsOneWidget);
+    fake.at(const Duration(seconds: 70));
+    await tester.pumpAndSettle();
+    expect(find.text('Play from there'), findsOneWidget);
+    fake.at(const Duration(seconds: 75));
+    await tester.pumpAndSettle();
+    expect(find.text('Play from there'), findsNothing);
+
+    // A later line of the class offers nothing.
+    await tester.tap(playButtonOf('l2'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 90),
+    );
+    expect(find.text('Play from there'), findsNothing);
+  });
+
+  testWidgets('a short lead-in before a class\'s first line is played', (
+    tester,
+  ) async {
+    final container = await _pump(tester, alignments: _withIntros);
+    await tester.ensureVisible(playButtonOf('l3'));
+    await tester.tap(playButtonOf('l3'));
+    await tester.pumpAndSettle();
+    final state = container.read(playbackProvider);
+    expect(state.currentLecture?.id, 'B');
+    expect(state.position, Duration.zero);
+    expect(find.text('Play from there'), findsNothing);
   });
 }

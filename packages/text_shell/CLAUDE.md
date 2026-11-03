@@ -33,6 +33,12 @@ reason `app_core` was split out.
   a feature of Shaar HaYichud's text, not of books in general: show them when
   a chapter has them, and keep a book that is only chapters of lines fully
   supported (Shaar HaYichud's own later chapters have no labels).
+- **Intros.** Many classes talk before reading their first line, and a class
+  that reads two chapters hands over to the second. A tap on a class's first
+  line on a chapter follows `playStart` (from `shaar_hayichud_data`, the
+  site's rule): a short lead-in is played, a longer one is offered in a snack
+  bar ("Play from there") while the line plays from itself, and taken away
+  once playback is past the line. Every other line plays from itself.
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
 - **Autoplay next stays within the followed chapter** (the site's rule); this
