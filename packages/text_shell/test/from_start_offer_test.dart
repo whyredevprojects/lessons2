@@ -26,17 +26,18 @@ final _chapter = <TextNode>[
   ),
 ];
 
-ChapterAlignmentsLecture _lecture(String id) => ChapterAlignmentsLecture(
-  id: id,
-  url: 'u/$id',
-  title: 'Part $id',
-  seriesId: '0',
-  series: 'Teacher',
-  part: '',
-  durationSeconds: 1000,
-  alignment: '',
-  chapterStartSeconds: 0,
-);
+ChapterAlignmentsLecture _lecture(String id, {double chapterStart = 0}) =>
+    ChapterAlignmentsLecture(
+      id: id,
+      url: 'u/$id',
+      title: 'Part $id',
+      seriesId: '0',
+      series: 'Teacher',
+      part: '',
+      durationSeconds: 1000,
+      alignment: '',
+      chapterStartSeconds: chapterStart,
+    );
 
 ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
     ChapterAlignmentsRef(
@@ -46,14 +47,16 @@ ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
       confidence: 1,
     );
 
-/// Class A reads l1 after a 64 s intro, then l2; class B reads only l3.
+/// Class A reads l1 after a 64 s intro, then l2; class B reads only l3;
+/// class C's part on the chapter starts at 40 s and reads l4 from 120 s.
 final _alignments = ChapterAlignments(
   chapter: 'chapter_01',
-  lectures: [_lecture('A'), _lecture('B')],
+  lectures: [_lecture('A'), _lecture('B'), _lecture('C', chapterStart: 40)],
   lines: [
     ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
     ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 90, 100)]),
     ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 300, 310)]),
+    ChapterAlignmentsLine(lineId: 'l4', refs: [_ref(2, 120, 130)]),
   ],
 );
 
@@ -98,6 +101,10 @@ class _UserState implements UserStateDataSource {
 /// A player whose load and play never complete (like just_audio's `play()`,
 /// which completes only on a pause), but whose state follows at once.
 class _HangingPlayback extends PlaybackNotifier {
+  /// Makes [load] keep the previous class's position, as app_core's player
+  /// does until the new source reports one (a stale, pre-seek position).
+  bool staleLoad = false;
+
   @override
   PlaybackState build() => const PlaybackState();
 
@@ -117,7 +124,7 @@ class _HangingPlayback extends PlaybackNotifier {
       currentLecture: lecture,
       currentMedia: media,
       isPlaying: startPlaying,
-      position: startAt ?? Duration.zero,
+      position: staleLoad ? state.position : startAt ?? Duration.zero,
       duration: const Duration(seconds: 1000),
     );
     return Completer<void>().future;
@@ -134,6 +141,13 @@ class _HangingPlayback extends PlaybackNotifier {
   }
 
   void at(Duration position) => state = state.copyWith(position: position);
+
+  /// What app_core's player does when playback fails (a load error, or the
+  /// port's error stream): the class stays, with an error.
+  void fail() => state = state.copyWith(
+    isLoading: false,
+    error: 'Playback failed. Please try again.',
+  );
 }
 
 Future<(ProviderContainer, _HangingPlayback)> _pumpShell(
@@ -241,6 +255,70 @@ void main() {
         const MediaRepresentation(id: 'b', url: 'u/B', type: 'audio/mpeg'),
       ),
     );
+    await tester.pump();
+    expect(find.text(_label), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+  });
+
+  testWidgets('the offer goes on a playback error', (tester) async {
+    final (container, fake) = await _pumpShell(tester);
+    await _tapLine(tester, 'l1');
+    expect(find.text(_label), findsOneWidget);
+    fake.fail();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(find.text(_label), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+  });
+
+  testWidgets('the offer goes once playback is moved back before the '
+      'offered start (more than 1 s)', (tester) async {
+    final (container, fake) = await _pumpShell(tester);
+    await _tapLine(tester, 'l4');
+    const label = 'From start of this chapter in the class (1:20 earlier)';
+    expect(find.text(label), findsOneWidget);
+    final offer = container.read(fromStartOfferProvider)!;
+    expect(offer.start, const Duration(seconds: 40));
+    expect(offer.lineStart, const Duration(seconds: 120));
+    // Back within the chapter's part, and up to 1 s before it: kept.
+    fake.at(const Duration(seconds: 60));
+    await tester.pump();
+    fake.at(const Duration(milliseconds: 39500));
+    await tester.pump();
+    expect(find.text(label), findsOneWidget);
+    // Scrubbed back further, into the previous chapter's part: gone.
+    fake.at(const Duration(seconds: 38));
+    await tester.pump();
+    expect(find.text(label), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+  });
+
+  testWidgets('a stale position from before the seek to the line does not '
+      'take the offer away; once the line is reached, the rules apply', (
+    tester,
+  ) async {
+    final (container, fake) = await _pumpShell(tester);
+    // Class B plays at 300 s; tapping l1 loads A, which still reports B's
+    // position until its own source is under way.
+    await _tapLine(tester, 'l3');
+    fake.staleLoad = true;
+    await _tapLine(tester, 'l1');
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(container.read(playbackProvider).position.inSeconds, 300);
+    expect(find.text(_label), findsOneWidget);
+    // Further stale positions, past `until` (74 s), still don't count.
+    fake.at(const Duration(seconds: 301));
+    await tester.pump();
+    expect(find.text(_label), findsOneWidget);
+    // More than 2 s from the line is not the line yet either.
+    fake.at(const Duration(seconds: 61));
+    await tester.pump();
+    expect(find.text(_label), findsOneWidget);
+    // The seek lands on the line: armed. Then past `until`: gone.
+    fake.at(const Duration(seconds: 64));
+    await tester.pump();
+    expect(find.text(_label), findsOneWidget);
+    fake.at(const Duration(seconds: 75));
     await tester.pump();
     expect(find.text(_label), findsNothing);
     expect(container.read(fromStartOfferProvider), isNull);
