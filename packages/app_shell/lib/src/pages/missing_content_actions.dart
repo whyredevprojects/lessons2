@@ -2,9 +2,7 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../providers/favorites_providers.dart';
-import '../providers/recents_providers.dart';
+import 'package:app_core/app_core.dart';
 
 /// Builds the remediation buttons shown on a lecture/series load error when
 /// the underlying content no longer exists. Returns an empty list for any

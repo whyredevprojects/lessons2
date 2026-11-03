@@ -86,7 +86,7 @@ repositories.
 `firstTypeId: 10`, leaving the 0–9 range to `app_services` to avoid collisions.
 Run `melos run build_runner` after editing the spec or adding fields.
 
-## Wiring (from `app_shell/lib/src/providers/offline_providers.dart`)
+## Wiring (from `app_core/lib/src/providers/offline_providers.dart`)
 
 - `downloadRepositoryProvider` / `downloadSettingsRepositoryProvider` — simple
   factory providers; `keepAlive`.
@@ -95,7 +95,7 @@ Run `melos run build_runner` after editing the spec or adding fields.
 - `lectureDownloadProvider(lectureId)` / `allDownloadsProvider` — stream
   providers used by the UI.
 
-`PlaybackNotifier.load` in `app_shell` reads `downloadServiceProvider.localPath`
+`PlaybackNotifier.load` in `app_core` reads `downloadServiceProvider.localPath`
 to prefer the on-disk copy over the network URL when playing a lecture.
 
 ## Do not

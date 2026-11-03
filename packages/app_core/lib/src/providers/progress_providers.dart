@@ -54,7 +54,7 @@ Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
 // dimension it belongs to. A meta-only lecture (one not reachable through
 // any navigation tag) is silently excluded from progress; if it should
 // count, surface it through the navigation tree as well. See
-// `packages/app_shell/CLAUDE.md` ("Progress denominators") for the
+// `packages/app_core/CLAUDE.md` ("Progress denominators") for the
 // product rationale.
 
 /// In-memory index built once per app session over all progress-tracked

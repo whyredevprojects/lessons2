@@ -1,8 +1,9 @@
 # app_shell
 
-The glue layer for the `lecture_app` workspace. Contains all Riverpod
-providers, the `GoRouter` configuration, the page widgets (one per route),
-and the playback pipeline (just_audio + just_audio_background).
+The lecture-library shell of the `lecture_app` workspace: the `GoRouter`
+configuration, the page widgets (one per route) and the scaffold, built on
+the providers and playback pipeline in `app_core` (re-exported, so apps need
+only `package:app_shell/app_shell.dart`).
 
 Consumers — typically `apps/demo` — install this package, override the two
 infrastructure providers with their chosen data sources, and hand the router

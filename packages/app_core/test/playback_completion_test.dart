@@ -1,7 +1,6 @@
 import 'package:app_services/app_services.dart';
-import 'package:app_shell/app_shell.dart';
-import 'package:app_shell/app_shell_testing.dart';
-import 'package:app_shell/src/audio/audio_player_port.dart';
+import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,11 +51,10 @@ void main() {
       // fall-through.
       await pumpEventQueue();
 
-      expect(
-        fakeUserState.callOrder,
-        ['clearPlaybackPosition:lec1', 'markCompleted:lec1@100'],
-        reason: 'clear must precede mark, and mark must use cached duration',
-      );
+      expect(fakeUserState.callOrder, [
+        'clearPlaybackPosition:lec1',
+        'markCompleted:lec1@100',
+      ], reason: 'clear must precede mark, and mark must use cached duration');
     });
   });
 }

@@ -97,6 +97,62 @@ final class AudioSessionPortProvider
 
 String _$audioSessionPortHash() => r'cce7c902658e351392e1d5ad094d50144d789dc3';
 
+/// Autoplay's notion of "next": by default the catalog tree walk
+/// ([NextLectureFinder]). A shell overrides it to change that rule.
+
+@ProviderFor(nextLectureResolver)
+final nextLectureResolverProvider = NextLectureResolverProvider._();
+
+/// Autoplay's notion of "next": by default the catalog tree walk
+/// ([NextLectureFinder]). A shell overrides it to change that rule.
+
+final class NextLectureResolverProvider
+    extends
+        $FunctionalProvider<
+          NextLectureResolver,
+          NextLectureResolver,
+          NextLectureResolver
+        >
+    with $Provider<NextLectureResolver> {
+  /// Autoplay's notion of "next": by default the catalog tree walk
+  /// ([NextLectureFinder]). A shell overrides it to change that rule.
+  NextLectureResolverProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'nextLectureResolverProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$nextLectureResolverHash();
+
+  @$internal
+  @override
+  $ProviderElement<NextLectureResolver> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  NextLectureResolver create(Ref ref) {
+    return nextLectureResolver(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NextLectureResolver value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NextLectureResolver>(value),
+    );
+  }
+}
+
+String _$nextLectureResolverHash() =>
+    r'9074c0c9a5af9d1f51dd4965569de737b29eb3f2';
+
 @ProviderFor(PlaybackNotifier)
 final playbackProvider = PlaybackNotifierProvider._();
 
@@ -129,7 +185,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'5decef12b5c929ef51f48ac630fe9c7c2252749d';
+String _$playbackNotifierHash() => r'cfe2a3666b80b7141585629ef3ca5c6708aec0c5';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();

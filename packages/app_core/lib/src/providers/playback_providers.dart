@@ -9,6 +9,7 @@ import '../audio/audio_session_port.dart';
 import '../audio/just_audio_port.dart';
 import '../audio/real_audio_session_port.dart';
 import '../playback/next_lecture_finder.dart';
+import '../playback/next_lecture_resolver.dart';
 import 'app_settings_provider.dart';
 import 'infrastructure_providers.dart';
 import 'offline_providers.dart';
@@ -35,6 +36,12 @@ AudioSessionPort audioSessionPort(Ref ref) {
   ref.onDispose(port.dispose);
   return port;
 }
+
+/// Autoplay's notion of "next": by default the catalog tree walk
+/// ([NextLectureFinder]). A shell overrides it to change that rule.
+@Riverpod(keepAlive: true)
+NextLectureResolver nextLectureResolver(Ref ref) =>
+    NextLectureFinder(ref.watch(contentDataSourceProvider));
 
 @Riverpod(keepAlive: true)
 class PlaybackNotifier extends _$PlaybackNotifier {
@@ -267,8 +274,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<bool> _maybeAutoplayNext(Lecture finished) async {
     final on = ref.read(appSettingsProvider).autoplayNext;
     if (!on) return false;
-    final finder = NextLectureFinder(ref.read(contentDataSourceProvider));
-    final next = await finder.findNext(finished, seriesId: _currentSeriesId);
+    final next = await ref
+        .read(nextLectureResolverProvider)
+        .findNext(finished, seriesId: _currentSeriesId);
     if (next == null) return false;
     final (nextLecture, nextSeriesId) = next;
     if (nextLecture.representations.isEmpty) return false;

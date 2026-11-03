@@ -2,8 +2,7 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../providers/playback_providers.dart';
+import 'package:app_core/app_core.dart';
 
 /// Navigates to [child]. Uses [context.go] by default to ensure URL updates.
 void navigateTo(BuildContext context, NavigationChild child) {

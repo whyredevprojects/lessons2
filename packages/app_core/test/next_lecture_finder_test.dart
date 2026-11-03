@@ -1,4 +1,4 @@
-import 'package:app_shell/src/playback/next_lecture_finder.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 

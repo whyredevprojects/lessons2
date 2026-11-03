@@ -1,5 +1,5 @@
 import 'package:app_services/app_services.dart';
-import 'package:app_shell/app_shell.dart';
+import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,7 +54,7 @@ void main() {
       // Product rule: a lecture only counts toward a tag's progress if it
       // is reachable via the navigation tree (sub-tags / series / direct
       // children). MetaTagChild is intentionally skipped — see
-      // packages/app_shell/CLAUDE.md → "Progress denominators".
+      // packages/app_core/CLAUDE.md → "Progress denominators".
       final ds = _FixtureContentDataSource(
         moduleTagIds: const ['tagA'],
         navChildren: {

@@ -72,7 +72,7 @@ final lectures = await source.getSeriesLectures('series1');
 
 The demo app wires this up via a Riverpod override — see
 `apps/demo/lib/main.dart` and
-`packages/app_shell/lib/src/providers/infrastructure_providers.dart`.
+`packages/app_core/lib/src/providers/infrastructure_providers.dart`.
 
 ## Adding content
 

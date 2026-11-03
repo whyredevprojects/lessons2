@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:data_models/data_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../widgets/nav_destination.dart';
 import 'infrastructure_providers.dart';
 
 part 'app_settings_provider.g.dart';
@@ -21,10 +20,12 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
     return dataSource.appSettings;
   }
 
-  Future<void> setStartDestination(NavDestination destination) async {
+  /// Saves the tab the app opens on, by name. Each shell resolves the name
+  /// to one of its own tabs (unknown names fall back to its first tab).
+  Future<void> setStartDestination(String name) async {
     await ref
         .read(userStateDataSourceProvider)
-        .updateAppSettings(state.copyWith(startDestination: destination.name));
+        .updateAppSettings(state.copyWith(startDestination: name));
   }
 
   Future<void> setAutoplayNext(bool value) async {
@@ -33,9 +34,3 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
         .updateAppSettings(state.copyWith(autoplayNext: value));
   }
 }
-
-/// Resolves the persisted start destination to a typed [NavDestination].
-/// Unknown values fall back to [NavDestination.home].
-@riverpod
-NavDestination startDestination(Ref ref) =>
-    NavDestination.byName(ref.watch(appSettingsProvider).startDestination);

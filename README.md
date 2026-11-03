@@ -16,7 +16,8 @@ lessons2/
     ├── app_services/          Caching decorator + Hive-backed user state (favorites, recents, resume positions)
     ├── offline/               On-device lecture download management
     ├── ui/                    Pure Flutter widgets and screens (no Riverpod, no routing)
-    └── app_shell/             Riverpod providers, GoRouter, and pages that wire everything together
+    ├── app_core/              Shell-independent providers: playback, progress, favorites, downloads, settings
+    └── app_shell/             Lecture-library shell: GoRouter, pages and scaffold over app_core
 ```
 
 Each package has its own `README.md` with more detail.
@@ -34,13 +35,17 @@ Each package has its own `README.md` with more detail.
   without a network connection.
 - **`ui`** contains pure, dumb widgets and screens — they take data and
   callbacks and emit events. Easy to preview in isolation.
-- **`app_shell`** is the glue: Riverpod providers, `GoRouter` configuration,
-  and page-level widgets that bind providers to `ui` screens.
+- **`app_core`** holds the state every app needs whatever its navigation:
+  Riverpod providers for content, playback, resume positions, progress,
+  favorites, recents and downloads.
+- **`app_shell`** is the lecture-library shell: `GoRouter` configuration and
+  page-level widgets that bind `app_core` providers to `ui` screens.
 - **`apps/demo`** constructs the concrete data sources (mock content + local
   user state) and runs the app.
 
 The dependency direction flows inward — `apps/demo` depends on `app_shell`,
-which depends on `ui`, `app_services`, `offline`, and `data_models`.
+which depends on `ui` and `app_core`, which depends on `app_services`,
+`offline`, and `data_models`.
 
 ## Getting started
 

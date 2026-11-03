@@ -1,6 +1,6 @@
 # CLAUDE.md — packages/app_services
 
-Cross-cutting services that sit between `data_models` and `app_shell`:
+Cross-cutting services that sit between `data_models` and `app_core`:
 
 1. A caching decorator (`CachingContentDataSource`) for any
    `ContentDataSource`.
@@ -8,7 +8,7 @@ Cross-cutting services that sit between `data_models` and `app_shell`:
    recents, and per-lecture playback positions.
 
 Nothing UI-facing lives here. Providers that wrap these services live in
-`app_shell`.
+`app_core`.
 
 ## Public API (`lib/app_services.dart`)
 
@@ -77,7 +77,7 @@ as a single `AppSettings` value with `appSettings` (sync read),
   is dropped.
 - Playback positions are keyed by plain `lectureId` (no `UserTarget` prefix).
   `savePlaybackPosition` overwrites any existing entry; `clearPlaybackPosition`
-  removes it. `PlaybackNotifier` (in `app_shell`) clears the entry when a
+  removes it. `PlaybackNotifier` (in `app_core`) clears the entry when a
   lecture reaches `ProcessingState.completed`.
 - There is a `TODO(migration)` note: users upgrading from an older
   `Box<String>` JSON format will lose data. Handle before production release.
@@ -117,7 +117,7 @@ implementation is required.
 
 ## Wiring
 
-`app_shell`'s `infrastructure_providers.dart` exposes:
+`app_core`'s `infrastructure_providers.dart` exposes:
 
 - `contentDataSourceProvider` — meant to be overridden with a
   `CachingContentDataSource` (or any `ContentDataSource`) at app startup.

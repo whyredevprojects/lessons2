@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
+import 'package:app_core/app_core.dart';
 
-import '../providers/app_settings_provider.dart';
-import '../providers/navigation_providers.dart';
-import '../providers/playback_providers.dart';
 import '../router/navigation_utils.dart';
 import 'nav_destination.dart';
 
@@ -54,7 +52,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     if (confirmed == true) {
       await ref
           .read(appSettingsProvider.notifier)
-          .setStartDestination(destination);
+          .setStartDestination(destination.name);
     }
   }
 

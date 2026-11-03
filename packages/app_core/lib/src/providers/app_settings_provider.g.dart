@@ -42,7 +42,7 @@ final class AppSettingsNotifierProvider
 }
 
 String _$appSettingsNotifierHash() =>
-    r'de2734fa786e355d6ae00b5a7b9427f8df823dd9';
+    r'a6cdd3d99785083b254ba53fd91a56dae4c38bcf';
 
 abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
   AppSettings build();
@@ -61,52 +61,3 @@ abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
     element.handleCreate(ref, build);
   }
 }
-
-/// Resolves the persisted start destination to a typed [NavDestination].
-/// Unknown values fall back to [NavDestination.home].
-
-@ProviderFor(startDestination)
-final startDestinationProvider = StartDestinationProvider._();
-
-/// Resolves the persisted start destination to a typed [NavDestination].
-/// Unknown values fall back to [NavDestination.home].
-
-final class StartDestinationProvider
-    extends $FunctionalProvider<NavDestination, NavDestination, NavDestination>
-    with $Provider<NavDestination> {
-  /// Resolves the persisted start destination to a typed [NavDestination].
-  /// Unknown values fall back to [NavDestination.home].
-  StartDestinationProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'startDestinationProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$startDestinationHash();
-
-  @$internal
-  @override
-  $ProviderElement<NavDestination> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  NavDestination create(Ref ref) {
-    return startDestination(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(NavDestination value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<NavDestination>(value),
-    );
-  }
-}
-
-String _$startDestinationHash() => r'caca4382bb223e28c555ac17acb0e0feee394d83';

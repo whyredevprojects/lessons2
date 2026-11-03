@@ -1,9 +1,11 @@
 import 'package:data_models/data_models.dart';
 
+import 'next_lecture_resolver.dart';
+
 /// Locates the next playable [Lecture] after a finished one by walking the
 /// single-parent tree. Returns `(lecture, seriesId)` where `seriesId` is
 /// non-null when the next lecture lives inside a series.
-class NextLectureFinder {
+class NextLectureFinder implements NextLectureResolver {
   final ContentDataSource _source;
 
   NextLectureFinder(this._source);

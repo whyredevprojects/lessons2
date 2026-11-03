@@ -39,7 +39,7 @@ await service.init();
 ```
 
 In the workspace this is done via Riverpod — see
-`packages/app_shell/lib/src/providers/offline_providers.dart`.
+`packages/app_core/lib/src/providers/offline_providers.dart`.
 
 ## Usage
 
