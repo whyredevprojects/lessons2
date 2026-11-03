@@ -36,9 +36,13 @@ reason `app_core` was split out.
 - **Intros.** Many classes talk before reading their first line, and a class
   that reads two chapters hands over to the second. A tap on a class's first
   line on a chapter follows `playStart` (from `shaar_hayichud_data`, the
-  site's rule): a short lead-in is played, a longer one is offered in a snack
-  bar ("Play from there") while the line plays from itself, and taken away
-  once playback is past the line. Every other line plays from itself.
+  site's rule): a short lead-in is played; a longer one plays the line and
+  offers the earlier start as a small "From start of class" button attached
+  to the player (the site's button and rules: it goes when taken, on the
+  next tap, in another class, or once playback is past the line; nothing
+  else times it out). The offer is shell state, not the reader's, so it
+  shows on every page with the mini player. Every other line plays from
+  itself.
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
 - **Autoplay next stays within the followed chapter** (the site's rule); this

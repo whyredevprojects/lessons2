@@ -60,8 +60,16 @@ class JustAudioPort implements AudioPlayerPort {
     ),
   );
 
+  /// Starts playback and completes at once. just_audio's own `play()`
+  /// completes only when playback is paused, stopped or completes, so
+  /// awaiting it would hold up everything after it (a caller showing
+  /// something once a class starts saw it only after a pause). Its errors
+  /// go to [errorStream].
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() {
+    unawaited(_player.play().catchError((Object e) => _errorController.add(e)));
+    return Future<void>.value();
+  }
 
   @override
   Future<void> pause() => _player.pause();

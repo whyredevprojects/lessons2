@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/chapter_reader_page.dart';
 import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
 
 /// A digit-free name for line [i] (digits are stripped from line text).
@@ -178,6 +179,7 @@ Future<ProviderContainer> _pump(
       child: MaterialApp(
         home: Scaffold(
           body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
+          bottomNavigationBar: const FromStartBar(),
         ),
       ),
     ),
@@ -472,6 +474,7 @@ void main() {
   ) async {
     final container = await _pump(tester, alignments: _withIntros);
     final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    const label = 'From start of class (1:04 earlier)';
     await tester.tap(playButtonOf('l1'));
     await tester.pumpAndSettle();
     expect(
@@ -479,33 +482,72 @@ void main() {
       const Duration(seconds: 64),
     );
     expect(
-      find.text('The class starts 1:04 before this line.'),
-      findsOneWidget,
+      container.read(fromStartOfferProvider),
+      const StartOffer(
+        lectureId: 'A',
+        start: Duration.zero,
+        lineStart: Duration(seconds: 64),
+        until: Duration(seconds: 74),
+      ),
     );
-    await tester.tap(find.text('Play from there'));
+    expect(find.text(label), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.tap(find.text(label));
     await tester.pumpAndSettle();
     expect(container.read(playbackProvider).position, Duration.zero);
-    expect(find.text('The class starts 1:04 before this line.'), findsNothing);
+    expect(find.text(label), findsNothing);
 
     // Offered again; gone once playback is 10 s past the line's start.
     await tester.tap(playButtonOf('l1'));
     await tester.pumpAndSettle();
-    expect(find.text('Play from there'), findsOneWidget);
+    expect(find.text(label), findsOneWidget);
     fake.at(const Duration(seconds: 70));
     await tester.pumpAndSettle();
-    expect(find.text('Play from there'), findsOneWidget);
+    expect(find.text(label), findsOneWidget);
     fake.at(const Duration(seconds: 75));
     await tester.pumpAndSettle();
-    expect(find.text('Play from there'), findsNothing);
+    expect(find.text(label), findsNothing);
 
-    // A later line of the class offers nothing.
+    // Offered again; the next tap takes it away (a later line of the class
+    // offers nothing).
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    expect(find.text(label), findsOneWidget);
     await tester.tap(playButtonOf('l2'));
     await tester.pumpAndSettle();
     expect(
       container.read(playbackProvider).position,
       const Duration(seconds: 90),
     );
-    expect(find.text('Play from there'), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+    expect(find.text(label), findsNothing);
+  });
+
+  testWidgets('a later chapter\'s part of a class offers its own start', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0').withStart(44)],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+        ],
+      ),
+    );
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('From start of this chapter in the class (0:20 earlier)'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(FromStartBar.buttonKey));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 44),
+    );
   });
 
   testWidgets('a short lead-in before a class\'s first line is played', (
@@ -518,6 +560,7 @@ void main() {
     final state = container.read(playbackProvider);
     expect(state.currentLecture?.id, 'B');
     expect(state.position, Duration.zero);
-    expect(find.text('Play from there'), findsNothing);
+    expect(container.read(fromStartOfferProvider), isNull);
+    expect(find.byKey(FromStartBar.buttonKey), findsNothing);
   });
 }

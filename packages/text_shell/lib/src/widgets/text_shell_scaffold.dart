@@ -10,12 +10,14 @@ import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../router/text_routes.dart';
 import '../router/text_tabs.dart';
+import 'from_start_bar.dart';
 
 final _tabs = [for (final t in TextTab.values) t.navTab];
 
 /// The text shell's scaffold: tabs, breadcrumbs on the lecture library's
 /// pages, and the mini player, which opens the followed chapter when the
-/// playing class reads one (else the class's page).
+/// playing class reads one (else the class's page), with the standing
+/// "From start of class" offer ([FromStartBar]) attached under it.
 class TextShellScaffold extends ConsumerStatefulWidget {
   const TextShellScaffold({
     super.key,
@@ -89,7 +91,16 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
       appBarActions: lectureLibraryAppBarActions(context, path),
       bottomBar: currentLecture == null || onCurrentLecturePage
           ? null
-          : PlaybackMiniPlayer(onTap: () => _openPlaying(currentLecture.id)),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PlaybackMiniPlayer(
+                  onTap: () => _openPlaying(currentLecture.id),
+                ),
+                // The intro offer of a line tap, part of the player area.
+                const FromStartBar(),
+              ],
+            ),
       body: navigationShell,
     );
   }
