@@ -306,6 +306,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _queueSave(ReadingPlace(widget.chapterKey, lineId));
     final playback = ref.read(textPlaybackProvider);
     final teacher = playback.teacherFor(index.data);
+    final selected = playback.selectedClass(index.data);
+    final chosen = selected == null ? null : index.data.lectures[selected];
     final result = await playback.playLine(
       widget.chapterKey,
       index.data,
@@ -320,6 +322,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       );
     if (result == null) {
       note('That class is not available right now.');
+    } else if (chosen != null && result.lectureId != chosen.id) {
+      final now = index.lecture(result.lectureId);
+      note(
+        'This line is not in “${chosen.title}”; playing '
+        '${now == null ? 'another class' : '${now.series}: ${now.title}'}.',
+      );
     } else if (result.fellBack) {
       final other =
           index.lecture(result.lectureId)?.series ?? 'another teacher';
@@ -345,6 +353,26 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _play(lineId);
   }
 
+  /// Lines the chosen class doesn't read (marked: they play another class)
+  /// and the hint on them; set each build from the chosen class.
+  Set<String> _otherClassLines = const {};
+  String _otherClassHint = '';
+
+  void _note(String text) {
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(text), duration: const Duration(seconds: 4)),
+      );
+  }
+
+  Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
+    final ok = await ref
+        .read(textPlaybackProvider)
+        .selectClass(widget.chapterKey, lecture.id);
+    if (!ok && mounted) _note('That class is not available right now.');
+  }
+
   // ── Build ──
 
   @override
@@ -361,6 +389,28 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     final teacher = index == null
         ? null
         : ref.read(textPlaybackProvider).teacherFor(index.data).series;
+    final selected = ref.watch(readerSelectedClassProvider(key));
+    final chosen = index == null || selected == null
+        ? null
+        : index.data.lectures[selected];
+    // The teacher's classes on this chapter, plus the chosen one when it is
+    // another teacher's (played from elsewhere).
+    final classes = index == null
+        ? const <ChapterAlignmentsLecture>[]
+        : [
+            for (final l in index.data.lectures)
+              if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
+          ];
+    _otherClassLines = index == null || selected == null
+        ? const <String>{}
+        : {
+            for (final line in index.data.lines)
+              if (line.refs.isNotEmpty && !lineInClass(line.refs, selected))
+                line.lineId,
+          };
+    _otherClassHint = chosen == null
+        ? ''
+        : 'Not in “${chosen.title}”: plays another class';
     final theme = Theme.of(context);
 
     return Material(
@@ -374,6 +424,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                 series: index?.data.series ?? const [],
                 teacher: teacher,
                 onTeacher: (s) => _settings.setPreferredSeries(s.id),
+                classes: classes,
+                selectedClass: chosen,
+                onClass: _chooseClass,
                 followAlong: follow,
                 onFollowAlong: _settings.setFollowAlong,
                 fontScale: fontScale,
@@ -447,6 +500,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                         marked: _marked,
                         fontScale: fontScale,
                         playableLines: index?.playableLines ?? const {},
+                        otherClassLines: _otherClassLines,
+                        otherClassHint: _otherClassHint,
                         onPlayLine: index == null ? null : _play,
                         onTapLine: index != null && follow ? _tapLine : null,
                       ),

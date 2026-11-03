@@ -16,6 +16,11 @@ reason `app_core` was split out.
 - **The follow-along rules live in `shaar_hayichud_data`**, not here, so the
   app and the website behave alike (shared test vectors there). Use them;
   don't re-derive which class plays or which line is current.
+- **The chosen class** is the one loaded in the player (picked with the
+  reader's class picker or by playing a line). It plays every line it
+  reads; other lines still play, the best other class, with their button
+  marked and a note when it switches (the site's rule, from
+  `shaar_hayichud_data`).
 - **Deliberately small.** The core is the text, the classes on its lines,
   playing from a line and following along. No transcript pane: the book
   already is the written view of the class. Class topics are a property of

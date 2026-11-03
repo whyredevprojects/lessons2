@@ -39,3 +39,13 @@ Span? readerCurrentSpan(Ref ref, String key) {
     playbackProvider.select((s) => spanAt(spans, secondsOf(s.position))),
   );
 }
+
+/// The class chosen on chapter [key]: the one in the player when it reads
+/// this chapter (an index into its lectures), else null. Lines it doesn't
+/// read can't play while it is chosen.
+@riverpod
+int? readerSelectedClass(Ref ref, String key) {
+  final index = ref.watch(chapterFollowIndexProvider(key)).value;
+  final id = ref.watch(playbackProvider.select((s) => s.currentLecture?.id));
+  return index == null || id == null ? null : index.data.lectureIndex(id);
+}

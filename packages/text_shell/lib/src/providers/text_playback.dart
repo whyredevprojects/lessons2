@@ -40,9 +40,43 @@ class TextPlayback {
   ({ChapterSeries? series, bool fellBack}) teacherFor(ChapterAlignments data) =>
       data.chooseSeries(_ref.read(textSettingsProvider).preferredSeriesId);
 
+  /// The class chosen on [data]'s chapter: the one loaded in the player,
+  /// when it reads this chapter (a lecture index), else null (any class).
+  int? selectedClass(ChapterAlignments data) {
+    final current = _ref.read(playbackProvider).currentLecture;
+    return current == null ? null : data.lectureIndex(current.id);
+  }
+
+  /// Chooses [lectureId] as the class on [chapterKey]: loads it at its saved
+  /// position, playing on when something was playing, else paused. False
+  /// when the class is not in the catalog.
+  Future<bool> selectClass(String chapterKey, String lectureId) async {
+    final playback = _ref.read(playbackProvider);
+    _ref.read(followedChapterProvider.notifier).set(chapterKey);
+    if (playback.currentLecture?.id == lectureId) return true;
+    final Lecture lecture;
+    try {
+      lecture = await _ref
+          .read(contentDataSourceProvider)
+          .getLecture(lectureId);
+    } on Object {
+      return false;
+    }
+    if (lecture.representations.isEmpty) return false;
+    await _ref
+        .read(playbackProvider.notifier)
+        .load(
+          lecture,
+          lecture.representations.first,
+          startPlaying: playback.isPlaying,
+        );
+    return true;
+  }
+
   /// Plays the best class for [lineId] from where it reads that line: the
   /// chosen teacher's first, then the class already playing, then
-  /// confidence, then catalog order (the site's rule). Returns null when no
+  /// confidence, then catalog order (the site's rule). With a class chosen
+  /// ([selectedClass]) only that class plays. Returns null when no allowed
   /// class reads the line, or the class is not in the catalog.
   Future<LinePlayResult?> playLine(
     String chapterKey,
@@ -52,14 +86,14 @@ class TextPlayback {
     final line = data.lines.where((l) => l.lineId == lineId).firstOrNull;
     if (line == null || line.refs.isEmpty) return null;
     final teacher = teacherFor(data).series;
-    final current = _ref.read(playbackProvider).currentLecture;
-    final ranked = data.rankRefs(
+    final selected = selectedClass(data);
+    // With a class chosen (the one loaded), only its lines play, and only it.
+    final ranked = data.playableRefs(
       line,
-      RefPreference(
-        seriesId: teacher?.id,
-        currentLecture: current == null ? null : data.lectureIndex(current.id),
-      ),
+      RefPreference(seriesId: teacher?.id, currentLecture: selected),
+      selected,
     );
+    if (ranked.isEmpty) return null;
     final best = ranked.first;
     final lectureId = data.lectures[best.lecture].id;
     final start = Duration(
@@ -71,8 +105,11 @@ class TextPlayback {
     return LinePlayResult(
       lectureId: lectureId,
       start: start,
+      // Only a free choice can fall back; a chosen class is the reader's own.
       fellBack:
-          teacher != null && data.lectures[best.lecture].seriesId != teacher.id,
+          selected == null &&
+          teacher != null &&
+          data.lectures[best.lecture].seriesId != teacher.id,
     );
   }
 

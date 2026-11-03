@@ -21,6 +21,8 @@ class ChapterText extends StatelessWidget {
     required this.current,
     required this.marked,
     this.playableLines = const {},
+    this.otherClassLines = const {},
+    this.otherClassHint = '',
     this.fontScale = 1.0,
     this.onPlayLine,
     this.onTapLine,
@@ -39,6 +41,11 @@ class ChapterText extends StatelessWidget {
 
   /// Lines that get a play button.
   final Set<String> playableLines;
+
+  /// Playable lines the chosen class doesn't read: they play another class,
+  /// so their button is marked and says so with [otherClassHint].
+  final Set<String> otherClassLines;
+  final String otherClassHint;
 
   /// Reader text size, relative to the default.
   final double fontScale;
@@ -90,6 +97,9 @@ class ChapterText extends StatelessWidget {
                 style: textStyle,
                 current: current,
                 marked: marked,
+                otherClassHint: otherClassLines.contains(line.id)
+                    ? otherClassHint
+                    : null,
                 onPlay: playableLines.contains(line.id) && onPlayLine != null
                     ? () => onPlayLine!(line.id)
                     : null,
@@ -169,11 +179,16 @@ class ReaderLineView extends StatelessWidget {
     required this.style,
     required this.current,
     required this.marked,
+    this.otherClassHint,
     this.onPlay,
     this.onTap,
   });
 
   final ReaderLine line;
+
+  /// Set when the chosen class doesn't read this line: the play button is
+  /// marked and its tooltip says this.
+  final String? otherClassHint;
   final TextStyle style;
   final ValueListenable<Set<String>> current;
   final ValueListenable<String?> marked;
@@ -191,7 +206,11 @@ class ReaderLineView extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(end: 6),
-                child: LinePlayButton(size: size * 0.95, onPressed: onPlay!),
+                child: LinePlayButton(
+                  size: size * 0.95,
+                  onPressed: onPlay!,
+                  otherClassHint: otherClassHint,
+                ),
               ),
             ),
           TextSpan(text: line.text),
@@ -241,35 +260,49 @@ class ReaderLineView extends StatelessWidget {
 }
 
 /// The small round play button before an aligned line (the site's
-/// `.line-play`). Not part of a text selection.
+/// `.line-play`). Not part of a text selection. Marked (hollow, muted) when
+/// [otherClassHint] is set: the line plays another class than the chosen
+/// one, and the tooltip (long press, hover) says so.
 class LinePlayButton extends StatelessWidget {
   const LinePlayButton({
     super.key,
     required this.size,
     required this.onPressed,
+    this.otherClassHint,
   });
 
   final double size;
   final VoidCallback onPressed;
+  final String? otherClassHint;
 
   @override
   Widget build(BuildContext context) {
+    final other = otherClassHint != null;
     return SelectionContainer.disabled(
       child: Tooltip(
-        message: 'Play the class from this line',
+        message: otherClassHint ?? 'Play the class from this line',
         child: Material(
-          color: const Color(0xFFFFFAF0),
-          shape: const CircleBorder(side: BorderSide(color: Color(0xFFD9C49C))),
+          color: other ? Colors.transparent : const Color(0xFFFFFAF0),
+          shape: CircleBorder(
+            side: BorderSide(
+              color: other ? const Color(0xFFCDBB98) : const Color(0xFFD9C49C),
+              width: other ? 1.5 : 1,
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,
             child: SizedBox.square(
               dimension: size,
               child: Icon(
-                Icons.play_arrow_rounded,
+                other ? Icons.play_arrow_outlined : Icons.play_arrow_rounded,
                 size: size * 0.72,
-                color: const Color(0xFFA06F1C),
-                semanticLabel: 'Play from this line',
+                color: other
+                    ? const Color(0xFFB9A47E)
+                    : const Color(0xFFA06F1C),
+                semanticLabel: other
+                    ? 'Play from this line ($otherClassHint)'
+                    : 'Play from this line',
               ),
             ),
           ),
