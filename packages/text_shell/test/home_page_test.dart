@@ -59,12 +59,6 @@ class _Source implements TextSource {
           ],
           lines: const [],
         );
-
-  @override
-  Future<Outline?> outline(String lectureId) async => null;
-
-  @override
-  Future<Transcript?> transcript(String lectureId) async => null;
 }
 
 class _Settings implements TextSettingsStore {

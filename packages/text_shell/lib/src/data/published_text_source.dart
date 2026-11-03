@@ -93,11 +93,22 @@ class PublishedTextSource implements TextSource {
     return c;
   }
 
+  /// Null without a request for a chapter the published listing leaves out
+  /// (no class is aligned to it), so those chapters never hit the network.
   @override
-  Future<ChapterAlignments?> chapterAlignments(String key) => _read(
-    'alignments/chapters/${encodePathSegment(key)}.json',
-    parseChapterAlignments,
-  );
+  Future<ChapterAlignments?> chapterAlignments(String key) async {
+    final listing = await _read(
+      'alignments/chapters/index.json',
+      parseIndexListing,
+    );
+    if (listing != null && !listing.items.any((i) => i.id == key)) {
+      return null;
+    }
+    return _read(
+      'alignments/chapters/${encodePathSegment(key)}.json',
+      parseChapterAlignments,
+    );
+  }
 
   /// Parses [path] once per run (memoised), from cache, bundle or network.
   Future<T?> _read<T>(String path, T Function(String) parse) {
