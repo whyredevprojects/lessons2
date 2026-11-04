@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Small (status bar) icon for the media notification: a gate/archway
+  silhouette after the app icon (assets/icon/icon.jpg; "shaar" is "gate").
+  Drawn for this app, not taken from an icon set. Android tints small icons
+  from their alpha only, so it must stay solid white on transparent.
+  Used via JustAudioBackground.init(androidNotificationIcon:) in
+  lib/bootstrap.dart, looked up by name at runtime: res/raw/keep.xml keeps
+  it from being stripped by release resource shrinking.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Lintel and pillars, with the arched doorway cut out (the opening is
+         wound the opposite way, so it is a hole under either fill rule). -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M3,3H21V6H19V21H5V6H3Z M15,21V11A3,3 0,0 0,9 11V21Z" />
+</vector>

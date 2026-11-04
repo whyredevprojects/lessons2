@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Resources looked up by name at runtime (audio_service resolves the
+  notification icon with getIdentifier), which release resource shrinking
+  cannot see.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_gate" />
