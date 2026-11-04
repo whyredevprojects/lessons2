@@ -1029,6 +1029,50 @@ void main() {
     });
   });
 
+  group('fileSize', () {
+    test("is a finished app-storage file's length", () async {
+      writeAppFile('l1'); // 'audio': 5 bytes
+      await repo.save(_finished('l1', appPath('l1')));
+      await service.init();
+      expect(await service.fileSize('l1'), 5);
+    });
+
+    test('follows a stale path to the moved file', () async {
+      writeAppFile('l1');
+      final stale = '${root.path}/old-container/Documents/lectures/l1.mp3';
+      await repo.save(_finished('l1', stale));
+      await service.init();
+      expect(await service.fileSize('l1'), 5);
+    });
+
+    test('is null with no record, in progress, file gone, or a picked '
+        'folder', () async {
+      final task = _task('l2');
+      native.queued.add(task);
+      await repo.save(_inProgress('l2', task.taskId));
+      await repo.save(_finished('l3', appPath('l3')));
+      final picked = writeAppFile('picked');
+      await repo.save(
+        _finished('l4', '').copyWith(fileUri: picked.uri.toString()),
+      );
+      await service.init();
+      expect(await service.fileSize('l1'), isNull);
+      expect(await service.fileSize('l2'), isNull);
+      expect(await service.fileSize('l3'), isNull);
+      expect(await service.fileSize('l4'), isNull);
+    });
+  });
+
+  group('clearLocation', () {
+    test('goes back to app storage', () async {
+      await settings.setLocation('content://tree/Music', name: 'Music');
+      await service.init();
+      await service.clearLocation();
+      expect(settings.getLocationUri(), isNull);
+      expect(settings.getLocationName(), isNull);
+    });
+  });
+
   group('forgetUnplayable', () {
     test('an app-storage download loses its record and its file', () async {
       final file = writeAppFile('l1');

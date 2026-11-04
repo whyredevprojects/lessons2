@@ -457,6 +457,66 @@ void main() {
       expect(find.text('Use app storage'), findsNothing);
     });
 
+    testWidgets('Use app storage clears a stored folder through the '
+        'service and the tile follows', (tester) async {
+      final downloads = _PickingDownloadService();
+      final h = _Harness(downloads: downloads);
+      downloads.locations = h.locations;
+      await h.locations.setLocation('content://music', name: 'My Music');
+      await h.pump(tester, const SizedBox(), width: 600);
+      h.router.push(downloadsPath);
+      await settle(tester);
+      expect(find.text('My Music'), findsOneWidget);
+
+      await tester.tap(find.text('Use app storage'));
+      await settle(tester);
+      expect(downloads.locationClears, 1);
+      expect(find.text('App storage (default)'), findsOneWidget);
+      expect(find.text('My Music'), findsNothing);
+    });
+
+    testWidgets('Cancel all cancels through the service, only downloads in '
+        'progress', (tester) async {
+      final h = _Harness(
+        downloads: FakeDownloadService(
+          initial: [
+            record('a'),
+            record('b', inProgress: true),
+            record('c', inProgress: true),
+          ],
+        ),
+      );
+      await h.pump(tester, const SizedBox());
+      h.router.push(downloadsPath);
+      await settle(tester);
+      await tester.tap(find.text('Cancel all'));
+      await settle(tester);
+      expect(h.downloads.cancelled, ['b', 'c']);
+      expect(h.downloads.deleted, isEmpty);
+      expect(find.text('Downloading (2)'), findsNothing);
+      expect(find.text('1 class'), findsOneWidget);
+    });
+
+    testWidgets("a finished download's size shows in MB; nothing when the "
+        'service has none', (tester) async {
+      final h = _Harness(
+        downloads: FakeDownloadService(
+          initial: [record('a', day: 2), record('b', day: 1)],
+        )..sizes['a'] = 12898468,
+      );
+      await h.pump(tester, const SizedBox());
+      h.router.push(downloadsPath);
+      await settle(tester);
+      expect(find.text('12.3 MB'), findsOneWidget);
+      final tileB = tester.widget<ListTile>(
+        find.widgetWithText(ListTile, 'Class b'),
+      );
+      expect(
+        find.descendant(of: find.byWidget(tileB), matching: find.text('')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a cancelled pick changes nothing', (tester) async {
       final downloads = _PickingDownloadService()..picks = false;
       final h = _Harness(downloads: downloads);
@@ -564,7 +624,6 @@ void main() {
 /// Offers a custom location; [pickLocation] stores "My Music" in
 /// [locations] (as the real service does) unless [picks] is false.
 class _PickingDownloadService extends FakeDownloadService {
-  late FakeDownloadSettingsRepository locations;
   bool picks = true;
 
   @override
@@ -573,7 +632,7 @@ class _PickingDownloadService extends FakeDownloadService {
   @override
   Future<bool> pickLocation() async {
     if (!picks) return false;
-    await locations.setLocation('content://music', name: 'My Music');
+    await locations!.setLocation('content://music', name: 'My Music');
     return true;
   }
 }

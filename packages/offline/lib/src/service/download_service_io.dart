@@ -79,7 +79,7 @@ class IoDownloadService implements DownloadService {
       // until the user picks one again.
       if (_settings.getLocationUri() != null &&
           _settings.getLocationName() == null) {
-        await _settings.clearLocationUri();
+        await _settings.clearLocation();
       }
       await _updatesSubscription?.cancel();
       _ensureRelayActive();
@@ -187,6 +187,24 @@ class IoDownloadService implements DownloadService {
       name: await _files.folderName(uri),
     );
     return true;
+  }
+
+  @override
+  Future<void> clearLocation() => _settings.clearLocation();
+
+  @override
+  Future<int?> fileSize(String lectureId) async {
+    final record = _downloads.get(lectureId);
+    if (record == null || record.isInProgress || record.fileUri != null) {
+      return null;
+    }
+    final path = await _files.existingPath(record);
+    if (path == null) return null;
+    try {
+      return await File(path).length();
+    } on Object {
+      return null;
+    }
   }
 
   @override

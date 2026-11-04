@@ -54,4 +54,13 @@ abstract class DownloadService {
   /// Lets the user pick the folder new downloads are saved to and stores
   /// it. Returns false when they cancel or it can't be used.
   Future<bool> pickLocation();
+
+  /// Goes back to saving new downloads in app storage. A no-op where
+  /// [supportsCustomLocation] is false.
+  Future<void> clearLocation();
+
+  /// The size in bytes of [lectureId]'s finished download in app storage,
+  /// or null when it isn't one or its file is gone (a file in a picked
+  /// folder isn't measured).
+  Future<int?> fileSize(String lectureId);
 }

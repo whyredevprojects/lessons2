@@ -70,6 +70,8 @@ The factory returns the right implementation at compile time.
   a **persisted** permission so the folder still works after a restart. Only
   Android and iOS offer it (`supportsCustomLocation`). A folder stored by an
   older build, picked without that permission, is cleared at `init()`.
+  The location is read and changed only through the service (`pickLocation`,
+  `clearLocation`) and app_core's `downloadLocationProvider`.
 
 ### Automatic downloads (`isAuto` records)
 
@@ -93,8 +95,8 @@ Web cannot use `background_downloader` (dart:isolate). Instead:
 
 - `download(Lecture)` inserts a transient `<a href=... download=...>` into the
   document and clicks it — the browser takes over.
-- `cancel`, `delete`, `init`, `localUri`, `pickLocation` are all no-ops (web
-  has no concept of a managed local file).
+- `cancel`, `delete`, `init`, `localUri`, `pickLocation`, `clearLocation`,
+  `fileSize` are all no-ops (web has no concept of a managed local file).
 
 ## Storage (`lib/src/storage/offline_hive.dart`)
 

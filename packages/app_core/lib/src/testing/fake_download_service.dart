@@ -11,7 +11,10 @@ import 'package:offline/offline.dart';
 /// downloadServiceProvider.overrideWithValue(fake),
 /// ```
 class FakeDownloadService implements DownloadService {
-  FakeDownloadService({Iterable<DownloadedLecture> initial = const []}) {
+  FakeDownloadService({
+    Iterable<DownloadedLecture> initial = const [],
+    this.locations,
+  }) {
     for (final d in initial) {
       _records[d.lectureId] = d;
     }
@@ -147,6 +150,25 @@ class FakeDownloadService implements DownloadService {
   @override
   Future<bool> pickLocation() async => false;
 
+  /// Where [clearLocation] clears the location, as the real service clears
+  /// its settings repository; optional.
+  FakeDownloadSettingsRepository? locations;
+
+  /// How many times [clearLocation] was called.
+  int locationClears = 0;
+
+  @override
+  Future<void> clearLocation() async {
+    locationClears++;
+    await locations?.clearLocation();
+  }
+
+  /// What [fileSize] answers, by lecture id (null when absent).
+  final sizes = <String, int>{};
+
+  @override
+  Future<int?> fileSize(String lectureId) async => sizes[lectureId];
+
   @override
   Future<void> init() async {}
 
@@ -158,6 +180,25 @@ class FakeDownloadService implements DownloadService {
 class FakeDownloadSettingsRepository implements DownloadSettingsRepository {
   String? _uri;
   String? _name;
+  final _changes = StreamController<void>.broadcast(sync: true);
+
+  DownloadLocation get _current => (uri: _uri, name: _name);
+
+  @override
+  Stream<DownloadLocation> watch() {
+    // Listens before adding the current value, like the real one, so no
+    // change is missed.
+    StreamSubscription<void>? sub;
+    late final StreamController<DownloadLocation> out;
+    out = StreamController<DownloadLocation>(
+      onListen: () {
+        sub = _changes.stream.listen((_) => out.add(_current));
+        out.add(_current);
+      },
+      onCancel: () => sub?.cancel(),
+    );
+    return out.stream;
+  }
 
   @override
   String? getLocationUri() => _uri;
@@ -169,8 +210,12 @@ class FakeDownloadSettingsRepository implements DownloadSettingsRepository {
   Future<void> setLocation(String uri, {required String name}) async {
     _uri = uri;
     _name = name;
+    _changes.add(null);
   }
 
   @override
-  Future<void> clearLocationUri() async => _uri = _name = null;
+  Future<void> clearLocation() async {
+    _uri = _name = null;
+    _changes.add(null);
+  }
 }

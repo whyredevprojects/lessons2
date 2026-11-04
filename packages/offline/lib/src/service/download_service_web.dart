@@ -75,4 +75,10 @@ class WebDownloadService implements DownloadService {
 
   @override
   Future<bool> pickLocation() async => false;
+
+  @override
+  Future<void> clearLocation() async {}
+
+  @override
+  Future<int?> fileSize(String lectureId) async => null;
 }

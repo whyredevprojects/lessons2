@@ -39,6 +39,17 @@ class _Recorder<T> {
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
 
+  /// Waits for an event equal to [expected].
+  Future<void> waitForValue(T expected) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (events.isEmpty || events.last != expected) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('expected $expected, got $events');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
   Future<void> cancel() => _sub.cancel();
 }
 
@@ -184,9 +195,46 @@ void main() {
       },
     );
 
-    test('clearLocationUri removes both', () async {
+    test('watch emits the current location, then each change', () async {
+      final watched = _Recorder(settings.watch());
+      await watched.waitFor(1);
+      expect(watched.events.single, (uri: null, name: null));
       await settings.setLocation('content://tree/Music', name: 'Music');
-      await settings.clearLocationUri();
+      await watched.waitForValue((uri: 'content://tree/Music', name: 'Music'));
+      await settings.clearLocation();
+      await watched.waitForValue((uri: null, name: null));
+      await watched.cancel();
+    });
+
+    test('watch reports a change made as soon as the first event arrives '
+        '(it listens to the box before reading)', () async {
+      final first = Completer<void>();
+      final events = <DownloadLocation>[];
+      final sub = settings.watch().listen((e) {
+        events.add(e);
+        if (!first.isCompleted) first.complete();
+      });
+      await first.future;
+      await settings.setLocation('content://tree/Music', name: 'Music');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(events.first, (uri: null, name: null));
+      expect(events.last, (uri: 'content://tree/Music', name: 'Music'));
+      await sub.cancel();
+    });
+
+    test('watch ignores other keys in the settings box', () async {
+      final events = <DownloadLocation>[];
+      final sub = settings.watch().listen(events.add);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await offlineSettingsBox.put('something_else', 'x');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(events, [(uri: null, name: null)]);
+      await sub.cancel();
+    });
+
+    test('clearLocation removes both', () async {
+      await settings.setLocation('content://tree/Music', name: 'Music');
+      await settings.clearLocation();
       expect(settings.getLocationUri(), isNull);
       expect(settings.getLocationName(), isNull);
     });

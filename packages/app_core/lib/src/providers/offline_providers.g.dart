@@ -203,6 +203,142 @@ final class DownloadServiceProvider
 
 String _$downloadServiceHash() => r'91c630b710c6ca6e88b305deb9d3068fe360bf84';
 
+/// Where new downloads are saved, kept current: the picked folder, or both
+/// null for app storage (always, where downloads are not supported or the
+/// service offers no custom location). Read and changed only through here
+/// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
+
+@ProviderFor(downloadLocation)
+final downloadLocationProvider = DownloadLocationProvider._();
+
+/// Where new downloads are saved, kept current: the picked folder, or both
+/// null for app storage (always, where downloads are not supported or the
+/// service offers no custom location). Read and changed only through here
+/// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
+
+final class DownloadLocationProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<DownloadLocation>,
+          DownloadLocation,
+          Stream<DownloadLocation>
+        >
+    with $FutureModifier<DownloadLocation>, $StreamProvider<DownloadLocation> {
+  /// Where new downloads are saved, kept current: the picked folder, or both
+  /// null for app storage (always, where downloads are not supported or the
+  /// service offers no custom location). Read and changed only through here
+  /// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
+  DownloadLocationProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadLocationProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadLocationHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<DownloadLocation> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<DownloadLocation> create(Ref ref) {
+    return downloadLocation(ref);
+  }
+}
+
+String _$downloadLocationHash() => r'826226d9683aed19cf2a4681bb9e799ab4a62de6';
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
+
+@ProviderFor(downloadFileSize)
+final downloadFileSizeProvider = DownloadFileSizeFamily._();
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
+
+final class DownloadFileSizeProvider
+    extends $FunctionalProvider<AsyncValue<int?>, int?, FutureOr<int?>>
+    with $FutureModifier<int?>, $FutureProvider<int?> {
+  /// The size in bytes of [lectureId]'s finished download, or null when it
+  /// can't be measured (see [DownloadService.fileSize]).
+  DownloadFileSizeProvider._({
+    required DownloadFileSizeFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'downloadFileSizeProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadFileSizeHash();
+
+  @override
+  String toString() {
+    return r'downloadFileSizeProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int?> create(Ref ref) {
+    final argument = this.argument as String;
+    return downloadFileSize(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DownloadFileSizeProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$downloadFileSizeHash() => r'e6362617ef4e05a70284d4c21356e809320f4256';
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
+
+final class DownloadFileSizeFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int?>, String> {
+  DownloadFileSizeFamily._()
+    : super(
+        retry: null,
+        name: r'downloadFileSizeProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The size in bytes of [lectureId]'s finished download, or null when it
+  /// can't be measured (see [DownloadService.fileSize]).
+
+  DownloadFileSizeProvider call(String lectureId) =>
+      DownloadFileSizeProvider._(argument: lectureId, from: this);
+
+  @override
+  String toString() => r'downloadFileSizeProvider';
+}
+
 /// **Raw**: every record, automatic downloads included. The UI reads
 /// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
 /// automatic downloads never show. Tests feed download state by overriding

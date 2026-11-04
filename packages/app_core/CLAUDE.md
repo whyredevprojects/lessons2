@@ -135,6 +135,9 @@ without them see no change.
   index. `autoDownloadRecords` is for the automatic-downloads settings only.
   Feed them in tests by overriding `allDownloads` with `FakeDownloadService`
   (`app_core_testing`); no Hive box is needed.
+- `downloadLocation` (the current save location, kept live; app storage
+  where none can be picked) and `downloadFileSize(id)` let pages show both
+  without touching files or the settings repository.
 
 ### `downloads/bulk_download.dart`
 Plain helpers for downloading a group of classes (a section's own classes,

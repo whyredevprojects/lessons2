@@ -33,6 +33,25 @@ DownloadService downloadService(Ref ref) {
   return service;
 }
 
+/// Where new downloads are saved, kept current: the picked folder, or both
+/// null for app storage (always, where downloads are not supported or the
+/// service offers no custom location). Read and changed only through here
+/// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
+@Riverpod(keepAlive: true)
+Stream<DownloadLocation> downloadLocation(Ref ref) {
+  if (!ref.watch(downloadsSupportedProvider) ||
+      !ref.watch(downloadServiceProvider).supportsCustomLocation) {
+    return Stream.value((uri: null, name: null));
+  }
+  return ref.watch(downloadSettingsRepositoryProvider).watch();
+}
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
+@riverpod
+Future<int?> downloadFileSize(Ref ref, String lectureId) =>
+    ref.watch(downloadServiceProvider).fileSize(lectureId);
+
 /// **Raw**: every record, automatic downloads included. The UI reads
 /// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
 /// automatic downloads never show. Tests feed download state by overriding
