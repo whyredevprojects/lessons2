@@ -40,8 +40,12 @@ The factory returns the right implementation at compile time.
   - Otherwise uses `DownloadTask` under `BaseDirectory.applicationDocuments`
     + `directory: 'lectures'`.
   - Persists a `DownloadedLecture` with `taskId` + `progress: 0.0`.
-- `init()` prunes stale in-progress entries whose `taskId` is no longer in the
-  `background_downloader` database.
+- `init()` turns on the downloader's task tracking (`FileDownloader().start`)
+  so tasks survive restarts, then settles records left in progress by an
+  earlier run (kept while queued, finished or dropped from the task's
+  recorded state). Calls that start or stop downloads wait for `init()`.
+- Every record write after an `await` re-reads the record first: another
+  call may have changed or removed it meanwhile.
 - `_handleUpdate` translates `TaskProgressUpdate` and `TaskStatusUpdate` into
   repository writes. On `TaskStatus.complete`, clears the `taskId`, stores
   the final `filePath`; on `failed` / `canceled` / `notFound`, deletes the

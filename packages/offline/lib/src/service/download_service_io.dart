@@ -55,24 +55,61 @@ class IoDownloadService implements DownloadService {
     _updatesSubscription = null;
   }
 
+  /// Completes when [init] has finished: tracking is on and stale records
+  /// are pruned. Calls that start or stop downloads wait for it, so a task
+  /// is never enqueued before the downloader records it.
+  final _ready = Completer<void>();
+
   @override
   Future<void> init() async {
-    await _updatesSubscription?.cancel();
-    _ensureRelayActive();
-    _updatesSubscription = _updatesRelay.stream.listen(_handleUpdate);
-
+    // Records in progress before anything below can add more.
     final inProgress = downloadRepository
         .getAll()
         .where((d) => d.taskId != null)
         .toList();
-    for (final d in inProgress) {
-      final record = await FileDownloader().database.recordForId(d.taskId!);
-      if (record == null) await downloadRepository.delete(d.lectureId);
+    try {
+      await _updatesSubscription?.cancel();
+      _ensureRelayActive();
+      _updatesSubscription = _updatesRelay.stream.listen(_handleUpdate);
+
+      // Record tasks in the downloader's database, so they can be found
+      // after a restart; report tasks whose file arrived while the app was
+      // not running as complete; replay updates held while it was in the
+      // background; reschedule tasks the OS killed. Must follow the listen
+      // above.
+      await FileDownloader().start();
+      // Keep the database bounded. Count only, not age: a queued task can
+      // wait days for Wi-Fi.
+      FileDownloader().database.cleanUp(maxRecordCount: 500);
+
+      final queued = {
+        for (final t in await FileDownloader().allTasks()) t.taskId,
+      };
+      for (final d in inProgress) {
+        await _reconcile(d, queued);
+      }
+    } finally {
+      if (!_ready.isCompleted) _ready.complete();
+    }
+  }
+
+  /// Settles a record left in progress by an earlier run: kept while its
+  /// task is queued or running, finished or dropped by the task's recorded
+  /// final state, dropped when the downloader doesn't know the task.
+  Future<void> _reconcile(DownloadedLecture d, Set<String> queued) async {
+    final taskId = d.taskId!;
+    if (queued.contains(taskId)) return;
+    final record = await FileDownloader().database.recordForId(taskId);
+    if (record == null) {
+      await _deleteIfCurrent(d.lectureId, taskId);
+    } else if (record.status.isFinalState) {
+      await _handleUpdate(TaskStatusUpdate(record.task, record.status));
     }
   }
 
   @override
   Future<void> download(Lecture lecture) async {
+    await _ready.future;
     if (downloadRepository.get(lecture.id) != null) return;
 
     final media = lecture.representations.firstWhere(
@@ -117,6 +154,7 @@ class IoDownloadService implements DownloadService {
 
   @override
   Future<void> cancel(String lectureId) async {
+    await _ready.future;
     final record = downloadRepository.get(lectureId);
     if (record?.taskId != null) {
       await FileDownloader().cancelTaskWithId(record!.taskId!);
