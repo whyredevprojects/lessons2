@@ -2,7 +2,6 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:offline/offline.dart';
 
-
 /// The most classes one bulk action queues. A section or series with more
 /// downloads the first [kBulkDownloadCap] not yet downloaded (in list
 /// order); its action then offers the next ones.
@@ -138,19 +137,13 @@ Future<void> cancelDownloads(
 }
 
 /// Removes the downloads among [ids]: deletes finished files and cancels
-/// those in progress.
+/// those in progress (both through [DownloadService.delete]).
 Future<void> removeDownloads(
   DownloadService service,
   Iterable<String> ids,
   Map<String, DownloadedLecture> index,
 ) async {
   for (final id in ids) {
-    final record = index[id];
-    if (record == null) continue;
-    if (record.isInProgress) {
-      await service.cancel(id);
-    } else {
-      await service.delete(id);
-    }
+    if (index[id] != null) await service.delete(id);
   }
 }

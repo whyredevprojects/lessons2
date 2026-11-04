@@ -61,13 +61,13 @@ The factory returns the right implementation at compile time.
   `content://` file can't be checked up front, so playback reports a file
   that fails to open through `forgetUnplayable`, which drops the record
   (deleting the file only if it is in app storage) so the class streams.
-- `delete(lectureId)` deletes the underlying file (through the downloader's
-  URI utilities for a picked folder) and the record.
+- Removal (`delete`, `cancel`, `removeAuto`, `forgetUnplayable`) goes
+  through one path that drops the record before awaiting anything; `delete`
+  also cancels a download in progress, `cancel` touches only those.
 - Picking a folder goes through the service (`pickLocation`), which asks for
   a **persisted** permission so the folder still works after a restart. Only
   Android and iOS offer it (`supportsCustomLocation`). A folder stored by an
   older build, picked without that permission, is cleared at `init()`.
-- `cancel(lectureId)` cancels the in-flight task and removes the record.
 
 ### Automatic downloads (`isAuto` records)
 

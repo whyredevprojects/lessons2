@@ -124,6 +124,8 @@ class FakeDownloadService implements DownloadService {
     if (_records.remove(lectureId) != null) _changes.add(null);
   }
 
+  /// Like the real service, also removes a download in progress (recorded
+  /// in [deleted], not [cancelled]).
   @override
   Future<void> delete(String lectureId) async {
     deleted.add(lectureId);

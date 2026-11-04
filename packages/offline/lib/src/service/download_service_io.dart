@@ -318,19 +318,43 @@ class IoDownloadService implements DownloadService {
       auto: false,
       wifiOnly: false,
     );
+    await _replaceWaitingTask(
+      fresh,
+      task,
+      (r) => r.copyWith(isAuto: false, downloadedAt: DateTime.now()),
+      status: status,
+    );
+  }
+
+  /// Puts [replacement] in place of [record]'s automatic task while that
+  /// task is still waiting to start: saves [update] of the current record
+  /// with the new task (progress 0), cancels the old task and queues the
+  /// new one. Skips a running task and a record that changed meanwhile.
+  /// [status] is the old task's database status when the caller has read
+  /// it already.
+  Future<void> _replaceWaitingTask(
+    DownloadedLecture record,
+    DownloadTask replacement,
+    DownloadedLecture Function(DownloadedLecture fresh) update, {
+    TaskStatus? status,
+  }) async {
+    final oldTaskId = record.taskId!;
+    status ??= (await FileDownloader().database.recordForId(oldTaskId))?.status;
+    if (status == TaskStatus.running) return;
+    final fresh = _downloads.get(record.lectureId);
+    if (fresh == null || fresh.taskId != oldTaskId || !fresh.isAuto) return;
     // Save the new task first: the old task's "canceled" update then finds
     // no record and is ignored.
     await _downloads.save(
-      fresh.copyWith(
-        isAuto: false,
-        taskId: task.taskId,
-        progress: 0.0,
-        downloadedAt: DateTime.now(),
-      ),
+      update(fresh).copyWith(taskId: replacement.taskId, progress: 0.0),
     );
     await FileDownloader().cancelTaskWithId(oldTaskId);
-    await _enqueue(lecture.id, task);
+    await _enqueue(record.lectureId, replacement);
   }
+
+  /// A fresh task id for [lectureId] (unique per call).
+  static String _newTaskId(String lectureId) =>
+      '${DateTime.now().microsecondsSinceEpoch}-$lectureId';
 
   @override
   List<DownloadedLecture> currentRecords() => _downloads.getAll();
@@ -339,21 +363,10 @@ class IoDownloadService implements DownloadService {
   Future<void> removeAuto(String lectureId) async {
     await _ready.future;
     final record = _downloads.get(lectureId);
+    // Checked and removed before any await: a Download tapped from here on
+    // finds no record and starts the user's own download.
     if (record == null || !record.isAuto) return;
-    // Removed before any await: a Download tapped from here on finds no
-    // record and starts the user's own download.
-    final removed = _downloads.delete(lectureId);
-    if (record.isInProgress) {
-      await FileDownloader().cancelTaskWithId(record.taskId!);
-    } else {
-      try {
-        final path = await _existingPath(record);
-        if (path != null) await File(path).delete();
-      } on Object {
-        // already gone
-      }
-    }
-    await removed;
+    await _remove(record, deleteFile: true);
   }
 
   @override
@@ -364,21 +377,11 @@ class IoDownloadService implements DownloadService {
       if (!record.isAuto || taskId == null) continue;
       final task = await FileDownloader().taskForId(taskId);
       if (task == null || task.requiresWiFi == wifiOnly) continue;
-      final status = (await FileDownloader().database.recordForId(
-        taskId,
-      ))?.status;
-      if (status == TaskStatus.running) continue;
-      final fresh = _downloads.get(record.lectureId);
-      if (fresh == null || fresh.taskId != taskId || !fresh.isAuto) continue;
       final replacement = (task as DownloadTask).copyWith(
-        taskId: '${DateTime.now().microsecondsSinceEpoch}-${record.lectureId}',
+        taskId: _newTaskId(record.lectureId),
         requiresWiFi: wifiOnly,
       );
-      await _downloads.save(
-        fresh.copyWith(taskId: replacement.taskId, progress: 0.0),
-      );
-      await FileDownloader().cancelTaskWithId(taskId);
-      await _enqueue(record.lectureId, replacement);
+      await _replaceWaitingTask(record, replacement, (r) => r);
     }
   }
 
@@ -386,29 +389,46 @@ class IoDownloadService implements DownloadService {
   Future<void> cancel(String lectureId) async {
     await _ready.future;
     final record = _downloads.get(lectureId);
-    if (record?.taskId != null) {
-      await FileDownloader().cancelTaskWithId(record!.taskId!);
-    }
-    await _downloads.delete(lectureId);
+    if (record == null || !record.isInProgress) return;
+    await _remove(record, deleteFile: false);
   }
 
   @override
   Future<void> delete(String lectureId) async {
+    await _ready.future;
     final record = _downloads.get(lectureId);
     if (record == null) return;
-    // Drop the record first: nothing reads it while the file goes.
-    await _downloads.delete(lectureId);
-    if (record.isInProgress) return;
+    await _remove(record, deleteFile: true);
+  }
+
+  /// Removes [record]: drops it before any await (nothing acting on it from
+  /// then on finds it), then cancels its task if it is in progress, or
+  /// else, with [deleteFile], deletes its file. A file in a picked folder
+  /// is left when [keepPickedFolderFile] is set.
+  Future<void> _remove(
+    DownloadedLecture record, {
+    required bool deleteFile,
+    bool keepPickedFolderFile = false,
+  }) async {
+    final removed = _downloads.delete(record.lectureId);
     try {
-      if (record.fileUri != null) {
-        await _activateFolder(record);
-        await FileDownloader().uri.deleteFile(Uri.parse(record.fileUri!));
+      if (record.isInProgress) {
+        await FileDownloader().cancelTaskWithId(record.taskId!);
+      } else if (!deleteFile) {
+        // nothing more to do
+      } else if (record.fileUri != null) {
+        if (!keepPickedFolderFile) {
+          await _activateFolder(record);
+          await FileDownloader().uri.deleteFile(Uri.parse(record.fileUri!));
+        }
       } else {
         final path = await _existingPath(record);
         if (path != null) await File(path).delete();
       }
     } on Object {
       // The file is already gone or out of reach; the record is removed.
+    } finally {
+      await removed;
     }
   }
 
@@ -475,15 +495,10 @@ class IoDownloadService implements DownloadService {
   @override
   Future<void> forgetUnplayable(String lectureId) async {
     final record = _downloads.get(lectureId);
-    if (record == null || record.isInProgress) return;
-    await _downloads.delete(lectureId);
-    if (record.fileUri != null) return; // the user's folder: leave the file
-    try {
-      final path = await _existingPath(record);
-      if (path != null) await File(path).delete();
-    } on Object {
-      // already gone
-    }
+    if (record == null || !record.isFinished) return;
+    // The user's folder: leave the file (it is theirs, and may just be
+    // unreachable).
+    await _remove(record, deleteFile: true, keepPickedFolderFile: true);
   }
 
   /// Regains access to the picked folder [record] was saved into. Needed on
