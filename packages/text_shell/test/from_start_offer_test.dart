@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:app_services/app_services.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,17 +87,6 @@ class _Content implements ContentDataSource {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UserState implements UserStateDataSource {
-  @override
-  AppSettings get appSettings => const AppSettings();
-
-  @override
-  Stream<AppSettings> watchAppSettings() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 /// A player whose load and play never complete (like just_audio's `play()`,
 /// which completes only on a pause), but whose state follows at once.
 class _HangingPlayback extends PlaybackNotifier {
@@ -113,16 +102,13 @@ class _HangingPlayback extends PlaybackNotifier {
 
   @override
   Future<void> load(
-    Lecture lecture,
-    MediaRepresentation media, {
+    Lecture lecture, {
     String? seriesId,
-    bool forcePlay = false,
     Duration? startAt,
     bool startPlaying = true,
   }) {
     state = PlaybackState(
       currentLecture: lecture,
-      currentMedia: media,
       isPlaying: startPlaying,
       position: staleLoad ? state.position : startAt ?? Duration.zero,
       duration: const Duration(seconds: 1000),
@@ -163,7 +149,7 @@ Future<(ProviderContainer, _HangingPlayback)> _pumpShell(
   final container = ProviderContainer(
     overrides: [
       ...textShellOverrides(source: _Source(), settings: settings, title: 'T'),
-      userStateDataSourceProvider.overrideWithValue(_UserState()),
+      userStateDataSourceProvider.overrideWithValue(FakeUserStateDataSource()),
       contentDataSourceProvider.overrideWithValue(_Content()),
       playbackProvider.overrideWith(_HangingPlayback.new),
     ],
@@ -252,7 +238,6 @@ void main() {
     unawaited(
       fake.load(
         await container.read(contentDataSourceProvider).getLecture('B'),
-        const MediaRepresentation(id: 'b', url: 'u/B', type: 'audio/mpeg'),
       ),
     );
     await tester.pump();

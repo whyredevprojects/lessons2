@@ -14,27 +14,29 @@ series → class. The providers, playback and persistence it uses live in
 
 The persisted start destination (`AppSettings.startDestination`) is a
 `NavDestination` name; the router resolves it with `NavDestination.byName`,
-falling back to `home`. The scaffold asks app_core to restore the last
-class (paused) on start.
+falling back to `home`.
 
 ## Widgets
 
 ### `src/widgets/main_scaffold.dart` + `src/widgets/nav_destination.dart`
-`MainScaffold` is the app-wide scaffold every page body sits inside. It owns:
+`AppShellWrapper` is the scaffold the `StatefulShellRoute` builds around
+every tab: bottom-nav routing, breadcrumbs, the Downloads action, the
+long-press "Set start screen" dialog, and the mini player. It hides the
+mini player itself, from the current route, when that route is the playing
+class (which already has full controls). Pages never read
+`playbackProvider` for this; they wrap their body in `PageScaffold`, which
+carries the `PageId` key.
 
-- Active nav index derivation from the `PageId` provided by each page.
-- `MiniPlayer` wiring — shown when `playbackState.currentLecture` is non-null
-  and `suppressMiniPlayer` is false.
-- The long-press handler that opens the "Set start screen" dialog.
-
-Pages wrap their body in `MainScaffold` rather than reading `playbackProvider`
-themselves. `LecturePage` sets `suppressMiniPlayer: true` when the current
-playback is for the same lecture being viewed.
+### `src/widgets/playback_mini_player.dart` + `src/widgets/start_screen_dialog.dart`
+The player chrome every shell shares: `PlaybackMiniPlayer` binds `ui`'s
+`MiniPlayer` to `playbackProvider` and opens the playing class's topics
+sheet. The start-screen confirmation sits in its own small file. Both are
+exported through `lecture_library.dart` for other shells.
 
 **`NavDestination`** (in `nav_destination.dart`) is the single source of truth
 for top-level nav presentation and routing — it pairs each tab's index,
 route, display name, icon, selected icon, and test key in one enum.
-`MainScaffold` materialises the `AppScaffold.tabs` list from
+`AppShellWrapper` materialises the `AppScaffold.tabs` list from
 `NavDestination.values`; the router uses `NavDestination.byName(...).route`
 to resolve the persisted start-destination string back to a route, falling
 back to `home` for unknown values.
@@ -62,8 +64,8 @@ it the same way. Its child route holds the automatic-downloads settings,
 opened from a row at the top of the page; automatic downloads themselves
 never appear on it (app_core hides them).
 
-**Every shell's scaffold keeps app_core's `AutoDownloadController` alive**
-with a lasting `ref.listen`, next to its `restoreLast()` call.
+**Every shell mounts app_core's `PlaybackSessionHost` around its scaffold**
+(it restores the last class and keeps automatic downloads alive).
 
 Breadcrumbs are derived from the destination's `parentId` chain by
 `breadcrumbsProvider`, so URLs are simple and stateless. See
@@ -85,11 +87,11 @@ One page per route. Each page is a `ConsumerWidget` that:
 - Adapts the data into props for the corresponding screen in `ui`.
 - Converts screen callbacks into Riverpod mutations and `GoRouter` navigation
   (`context.go` / `context.push`).
-- Wraps its body in `MainScaffold`, which owns `MiniPlayer` wiring and
-  bottom-nav routing.
+- Wraps its body in `PageScaffold`; the shell's `AppShellWrapper` owns the
+  mini player and bottom-nav routing.
 
-`LecturePage` sets `suppressMiniPlayer: true` on `MainScaffold` when the
-current playback is *for this same lecture* (it already has full controls).
+For a class that is not loaded, its seek and skip controls edit the saved
+position through app_core's `savedPositionsProvider`, never the player.
 
 `NavigationTagPage`, `LecturePage`, and `SeriesPage` derive breadcrumbs
 from the destination's `parentId` chain via `breadcrumbsProvider` — no

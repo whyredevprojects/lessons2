@@ -127,16 +127,13 @@ class _FakePlayback extends PlaybackNotifier {
 
   @override
   Future<void> load(
-    Lecture lecture,
-    MediaRepresentation media, {
+    Lecture lecture, {
     String? seriesId,
-    bool forcePlay = false,
     Duration? startAt,
     bool startPlaying = true,
   }) async {
     state = PlaybackState(
       currentLecture: lecture,
-      currentMedia: media,
       isPlaying: true,
       position: startAt ?? Duration.zero,
     );

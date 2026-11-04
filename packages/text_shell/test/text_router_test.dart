@@ -1,5 +1,5 @@
 import 'package:app_core/app_core.dart';
-import 'package:app_services/app_services.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,27 +9,14 @@ import 'package:text_shell/text_shell.dart';
 /// Saved favorites and recents (UserTarget) open through the lecture
 /// library's paths, and the mini player opens chapter paths. Moving
 /// the app from app_shell to this shell must keep every one of them routable.
-class _UserState implements UserStateDataSource {
-  _UserState(this.startDestination);
-  final String startDestination;
-
-  @override
-  AppSettings get appSettings =>
-      AppSettings(startDestination: startDestination);
-
-  @override
-  Stream<AppSettings> watchAppSettings() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 GoRouter _router(String start, {ReadingPlace? lastRead}) {
   final settings = MemoryTextSettingsStore();
   if (lastRead != null) settings.write(TextSettings(lastRead: lastRead));
   final c = ProviderContainer(
     overrides: [
-      userStateDataSourceProvider.overrideWithValue(_UserState(start)),
+      userStateDataSourceProvider.overrideWithValue(
+        FakeUserStateDataSource(settings: AppSettings(startDestination: start)),
+      ),
       textSettingsStoreProvider.overrideWithValue(settings),
     ],
   );

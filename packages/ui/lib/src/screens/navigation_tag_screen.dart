@@ -152,7 +152,7 @@ class _NavigationChildTile extends StatelessWidget {
                     : const Icon(Icons.play_circle_outline),
                 title: Text(lecture.title),
                 subtitle: lecture.durationSeconds > 0
-                    ? Text(formatDuration(lecture.durationSeconds))
+                    ? Text(formatLength(lecture.durationSeconds))
                     : null,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: onTap,

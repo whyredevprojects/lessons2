@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
-import '../providers/text_playback.dart';
+import '../providers/from_start_offer.dart';
 
 /// [offer]'s label, the site's wording: "From start of class (1:04
 /// earlier)", or "From start of this chapter in the class (0:20 earlier)"

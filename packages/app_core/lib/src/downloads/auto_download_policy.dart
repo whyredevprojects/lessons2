@@ -35,7 +35,7 @@ List<String> idsToEvict({
   DateTime used(DownloadedLecture r) => r.lastUsedAt ?? r.downloadedAt;
   final finished = [
     for (final r in auto)
-      if (r.taskId == null && !protectedIds.contains(r.lectureId)) r,
+      if (r.isFinished && !protectedIds.contains(r.lectureId)) r,
   ]..sort((a, b) {
     final aDone = completedIds.contains(a.lectureId);
     final bDone = completedIds.contains(b.lectureId);
@@ -44,7 +44,7 @@ List<String> idsToEvict({
   });
   final waiting = [
     for (final r in auto)
-      if (r.taskId != null &&
+      if (r.isInProgress &&
           (r.progress ?? 0) <= 0 &&
           !protectedIds.contains(r.lectureId))
         r,

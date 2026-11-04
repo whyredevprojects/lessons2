@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+
+/// The playback speeds offered by [SpeedMenu].
+const playbackSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+
+/// A speed as shown to the listener: `1×`, `1.25×`.
+String formatSpeed(double speed) =>
+    speed == speed.truncateToDouble() ? '${speed.toInt()}×' : '$speed×';
+
+/// A menu of [playbackSpeeds]; [builder] draws the button from the current
+/// speed's label. Disabled when [onSetSpeed] is null.
+class SpeedMenu extends StatelessWidget {
+  const SpeedMenu({
+    super.key,
+    required this.speed,
+    this.onSetSpeed,
+    required this.builder,
+  });
+
+  final double speed;
+  final ValueChanged<double>? onSetSpeed;
+  final Widget Function(String label) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<double>(
+      initialValue: speed,
+      onSelected: onSetSpeed,
+      enabled: onSetSpeed != null,
+      tooltip: 'Playback speed',
+      child: builder(formatSpeed(speed)),
+      itemBuilder: (_) => [
+        for (final s in playbackSpeeds)
+          PopupMenuItem(value: s, child: Text(formatSpeed(s))),
+      ],
+    );
+  }
+}

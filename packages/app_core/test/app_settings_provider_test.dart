@@ -1,31 +1,19 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:app_services/app_services.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Settings held in memory; [updateAppSettings] stores synchronously but
 /// echoes on [watchAppSettings] later, like the Hive store.
-class _Settings implements UserStateDataSource {
-  AppSettings current = const AppSettings();
-  final _changes = StreamController<AppSettings>.broadcast();
-
-  @override
-  AppSettings get appSettings => current;
-
+class _Settings extends FakeUserStateDataSource {
   @override
   Future<void> updateAppSettings(AppSettings settings) async {
     current = settings;
-    scheduleMicrotask(() => _changes.add(settings));
+    scheduleMicrotask(() => super.updateAppSettings(settings));
   }
-
-  @override
-  Stream<AppSettings> watchAppSettings() => _changes.stream;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {

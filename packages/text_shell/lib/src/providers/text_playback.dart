@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 import '../data/text_settings.dart';
+import '../reader/reader_model.dart';
+import 'from_start_offer.dart';
 import 'text_providers.dart';
 
 part 'text_playback.g.dart';
@@ -77,14 +78,10 @@ class TextPlayback {
     } on Object {
       return false;
     }
-    if (lecture.representations.isEmpty) return false;
+    if (lecture.playableMedia == null) return false;
     await _ref
         .read(playbackProvider.notifier)
-        .load(
-          lecture,
-          lecture.representations.first,
-          startPlaying: playback.isPlaying,
-        );
+        .load(lecture, startPlaying: playback.isPlaying);
     return true;
   }
 
@@ -148,13 +145,13 @@ class TextPlayback {
     final best = ranked.first;
     final lectureId = data.lectures[best.lecture].id;
     final from = data.playStart(best);
-    final start = _duration(from.seekSeconds);
+    final start = durationOfSeconds(from.seekSeconds);
     final offerStart = from.offerStartSeconds == null
         ? null
-        : _duration(from.offerStartSeconds!);
+        : durationOfSeconds(from.offerStartSeconds!);
     final offerUntil = offerStart == null
         ? null
-        : _duration(
+        : durationOfSeconds(
             best.endSeconds > best.startSeconds + 10
                 ? best.endSeconds
                 : best.startSeconds + 10,
@@ -213,8 +210,9 @@ class TextPlayback {
         playback.currentLecture?.id == lectureId &&
         !playback.isLoading &&
         playback.error == null;
-    Lecture? lecture;
+    Lecture? toLoad;
     if (!loaded) {
+      final Lecture lecture;
       try {
         lecture = await _ref
             .read(contentDataSourceProvider)
@@ -222,23 +220,16 @@ class TextPlayback {
       } on Object {
         return false;
       }
-      if (lecture.representations.isEmpty) return false;
+      if (lecture.playableMedia == null) return false;
+      toLoad = lecture;
     }
     if (offer != null) _ref.read(fromStartOfferProvider.notifier).show(offer);
-    if (lecture == null) {
-      unawaited(_seekAndPlay(start));
+    if (toLoad != null) {
+      unawaited(player.load(toLoad, startAt: start));
     } else {
-      unawaited(
-        player.load(lecture, lecture.representations.first, startAt: start),
-      );
+      unawaited(player.playFrom(start));
     }
     return true;
-  }
-
-  Future<void> _seekAndPlay(Duration at) async {
-    final player = _ref.read(playbackProvider.notifier);
-    await player.seek(at);
-    if (!_ref.read(playbackProvider).isPlaying) await player.play();
   }
 
   /// Where the playing class is in the text right now: its chapter (see
@@ -250,14 +241,9 @@ class TextPlayback {
     final playback = ref.read(playbackProvider);
     final lecture = playback.currentLecture;
     if (lecture == null) return null;
-    final chapters =
-        (await ref.read(lectureChaptersProvider.future))[lecture.id] ??
-        const <String>[];
-    final followed = ref.read(followedChapterProvider);
-    final key = chapters.contains(followed) ? followed : chapters.firstOrNull;
-    if (key == null) return null;
-    final data = await ref.read(chapterAlignmentsProvider(key).future);
-    final index = data?.lectureIndex(lecture.id);
+    final place = await followedAlignment(ref, lecture.id);
+    if (place == null) return null;
+    final (:key, :data, :index) = place;
     if (data == null || index == null) return ReadingPlace(key);
     final spans = data.lectureSpans(index);
     if (spans.isEmpty) return ReadingPlace(key);
@@ -269,114 +255,8 @@ class TextPlayback {
   }
 }
 
-Duration _duration(double seconds) =>
-    Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());
-
 @Riverpod(keepAlive: true)
 TextPlayback textPlayback(Ref ref) => TextPlayback(ref);
-
-/// An earlier start offered for the class a line tap played: the class's
-/// first line on the chapter comes well after its part on the chapter
-/// begins (an intro, or the hand-off from the previous chapter).
-@immutable
-final class StartOffer {
-  const StartOffer({
-    required this.lectureId,
-    required this.start,
-    required this.lineStart,
-    required this.until,
-  });
-
-  /// The class the offer is for.
-  final String lectureId;
-
-  /// Where the offer plays from: 0 for the class's start, else the start of
-  /// its part on the chapter.
-  final Duration start;
-
-  /// Where the tapped line plays from.
-  final Duration lineStart;
-
-  /// Until when the offer stands: once playback is past it, it goes.
-  final Duration until;
-
-  /// How much earlier than the line the offer starts.
-  Duration get earlier => lineStart - start;
-
-  /// Whether the offer is the class's very start (else the start of its
-  /// part on the chapter).
-  bool get isClassStart => start == Duration.zero;
-
-  @override
-  bool operator ==(Object other) =>
-      other is StartOffer &&
-      other.lectureId == lectureId &&
-      other.start == start &&
-      other.lineStart == lineStart &&
-      other.until == until;
-
-  @override
-  int get hashCode => Object.hash(lectureId, start, lineStart, until);
-}
-
-/// The [StartOffer] standing, shown as a button in the player area (the
-/// site's "From start of class" button). It goes when taken, on the next
-/// line tap, when another class is loaded, or, once playback has reached
-/// the line, when playback is past [StartOffer.until] or before the offered
-/// start; nothing else times it out.
-@Riverpod(keepAlive: true)
-class FromStartOffer extends _$FromStartOffer {
-  /// Whether playback has reached the line since the offer, so the
-  /// position from before the seek to the line doesn't count.
-  bool _armed = false;
-
-  @override
-  StartOffer? build() {
-    ref.listen(playbackProvider, (_, s) => _follow(s));
-    return null;
-  }
-
-  /// Puts up [offer] (replacing any other) just as its class is asked to
-  /// play from the line.
-  void show(StartOffer offer) {
-    _armed = false;
-    state = offer;
-  }
-
-  void clear() {
-    if (state != null) state = null;
-  }
-
-  /// Plays the offered start (the same class, playing) and takes the offer
-  /// away.
-  Future<void> take() async {
-    final offer = state;
-    if (offer == null) return;
-    clear();
-    if (ref.read(playbackProvider).currentLecture?.id != offer.lectureId) {
-      return;
-    }
-    final player = ref.read(playbackProvider.notifier);
-    await player.seek(offer.start);
-    if (!ref.read(playbackProvider).isPlaying) await player.play();
-  }
-
-  void _follow(PlaybackState s) {
-    final offer = state;
-    if (offer == null) return;
-    if (s.currentLecture?.id != offer.lectureId || s.error != null) {
-      return clear();
-    }
-    final pos = s.position;
-    if (!_armed) {
-      _armed = (pos - offer.lineStart).abs() < const Duration(seconds: 2);
-      return;
-    }
-    if (pos > offer.until || pos < offer.start - const Duration(seconds: 1)) {
-      clear();
-    }
-  }
-}
 
 /// The chapter the playing class is followed in: the followed chapter when
 /// the class reads it, else the class's first aligned chapter; null when
@@ -389,42 +269,5 @@ String? playingChapter(Ref ref) {
   if (lectureId == null) return null;
   final chapters =
       ref.watch(lectureChaptersProvider).value?[lectureId] ?? const <String>[];
-  final followed = ref.watch(followedChapterProvider);
-  return chapters.contains(followed) ? followed : chapters.firstOrNull;
-}
-
-/// Autoplay next in the text shell: the same teacher's next class on the
-/// followed chapter, then stop (the site's rule; it never moves on to the
-/// next chapter). A class played from elsewhere falls back to its first
-/// aligned chapter; one with no alignment stops.
-class TextNextLectureResolver implements NextLectureResolver {
-  TextNextLectureResolver(this._ref);
-
-  final Ref _ref;
-
-  @override
-  Future<(Lecture, String?)?> findNext(
-    Lecture finished, {
-    String? seriesId,
-  }) async {
-    final chapters =
-        (await _ref.read(lectureChaptersProvider.future))[finished.id] ??
-        const <String>[];
-    final followed = _ref.read(followedChapterProvider);
-    final key = chapters.contains(followed) ? followed : chapters.firstOrNull;
-    if (key == null) return null;
-    final data = await _ref.read(chapterAlignmentsProvider(key).future);
-    final index = data?.lectureIndex(finished.id);
-    if (data == null || index == null) return null;
-    final next = data.nextInSeries(index);
-    if (next == null) return null;
-    try {
-      final lecture = await _ref
-          .read(contentDataSourceProvider)
-          .getLecture(data.lectures[next].id);
-      return (lecture, null);
-    } on Object {
-      return null;
-    }
-  }
+  return chapterFor(chapters, ref.watch(followedChapterProvider));
 }

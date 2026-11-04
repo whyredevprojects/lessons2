@@ -57,6 +57,8 @@ likes.
   icon button.
   When given the current topic and a show-topics callback it adds a "Now: …"
   line and a topics button (`TopicList` renders the list).
+- `SpeedMenu`, `SeekSlider`, `LectureLengthWithDownloadMark` — player and
+  class-row pieces shared by `MiniPlayer`, `LectureScreen` and the class lists.
 
 ### Utilities (`lib/src/utils/`)
 
@@ -64,8 +66,8 @@ likes.
   `gridColumnsFor(size)`, `ContentConstraint` — breakpoint helpers. Breakpoints
   are `< 600 → compact`, `< 840 → medium`, otherwise `expanded`.
   `ContentConstraint` caps content at 960px wide on expanded screens.
-- `formatDuration(int seconds)` — formats a duration in seconds as e.g. `45 min`
-  or `1h 30m`; returns `''` for 0. Internal only (not exported from `lib/ui.dart`).
+- `formatLength` — the one format for a class's audio length (not byte
+  sizes), exported for the shells; see `duration_utils.dart`.
 
 ## Dependencies
 

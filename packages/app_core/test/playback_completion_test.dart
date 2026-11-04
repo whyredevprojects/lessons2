@@ -1,12 +1,10 @@
 import 'dart:async';
 
-import 'package:app_services/app_services.dart';
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offline/offline.dart';
 
 void main() {
   _supersededLoadTests();
@@ -16,8 +14,8 @@ void main() {
         'with the cached duration', () async {
       final fakePlayer = FakeAudioPlayerPort();
       final fakeSession = FakeAudioSessionPort();
-      final fakeUserState = _RecordingUserStateDataSource();
-      final fakeDownload = _NoopDownloadService();
+      final fakeUserState = FakeUserStateDataSource();
+      final fakeDownload = FakeDownloadService();
 
       final container = ProviderContainer(
         overrides: [
@@ -47,7 +45,7 @@ void main() {
           ),
         ],
       );
-      await notifier.load(lecture, lecture.representations.first);
+      await notifier.load(lecture);
 
       fakePlayer.emitProcessingState(AudioProcessingState.completed);
 
@@ -55,10 +53,13 @@ void main() {
       // fall-through.
       await pumpEventQueue();
 
-      expect(fakeUserState.callOrder, [
-        'clearPlaybackPosition:lec1',
-        'markCompleted:lec1@100',
-      ], reason: 'clear must precede mark, and mark must use cached duration');
+      expect(
+        fakeUserState.calls.where(
+          (c) => c.startsWith('clear') || c.startsWith('mark'),
+        ),
+        ['clearPlaybackPosition:lec1', 'markCompleted:lec1@100'],
+        reason: 'clear must precede mark, and mark must use cached duration',
+      );
     });
   });
 }
@@ -101,9 +102,9 @@ void _supersededLoadTests() {
         audioPlayerPortProvider.overrideWithValue(port),
         audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
         userStateDataSourceProvider.overrideWithValue(
-          _RecordingUserStateDataSource(),
+          FakeUserStateDataSource(),
         ),
-        downloadServiceProvider.overrideWithValue(_NoopDownloadService()),
+        downloadServiceProvider.overrideWithValue(FakeDownloadService()),
         contentDataSourceProvider.overrideWithValue(_UnusedContentDataSource()),
       ],
     );
@@ -112,17 +113,9 @@ void _supersededLoadTests() {
     final a = _lec('a');
     final b = _lec('b');
 
-    final loadA = notifier.load(
-      a,
-      a.representations.first,
-      startAt: const Duration(seconds: 10),
-    );
+    final loadA = notifier.load(a, startAt: const Duration(seconds: 10));
     await pumpEventQueue();
-    final loadB = notifier.load(
-      b,
-      b.representations.first,
-      startAt: const Duration(seconds: 20),
-    );
+    final loadB = notifier.load(b, startAt: const Duration(seconds: 20));
     await pumpEventQueue();
     // A's source finishes (or fails) after B started loading.
     port.pending[0].completeError(Exception('interrupted'));
@@ -139,25 +132,10 @@ void _supersededLoadTests() {
   });
 }
 
-class _RestoreUserState extends _RecordingUserStateDataSource {
-  _RestoreUserState({this.recents = const [], this.positions = const {}});
-  final List<RecentItem> recents;
-  final Map<String, Duration> positions;
-
-  @override
-  Future<List<RecentItem>> getRecentItems() async => recents;
-
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async {
-    final p = positions[lectureId];
-    return p == null
-        ? null
-        : PlaybackPositionItem(
-          lectureId: lectureId,
-          position: p,
-          duration: const Duration(seconds: 100),
-          updatedAt: DateTime(2026),
-        );
+class _RestoreUserState extends FakeUserStateDataSource {
+  _RestoreUserState({super.recents, Map<String, Duration> positions = const {}})
+    : super(savedDuration: const Duration(seconds: 100)) {
+    positions.forEach(savePosition);
   }
 }
 
@@ -178,7 +156,7 @@ void _restoreTests() {
           audioPlayerPortProvider.overrideWithValue(port),
           audioSessionPortProvider.overrideWithValue(session),
           userStateDataSourceProvider.overrideWithValue(userState),
-          downloadServiceProvider.overrideWithValue(_NoopDownloadService()),
+          downloadServiceProvider.overrideWithValue(FakeDownloadService()),
           contentDataSourceProvider.overrideWithValue(_Catalog()),
         ],
       );
@@ -229,133 +207,13 @@ void _restoreTests() {
         final (c, port, _) = make(user);
         final n = c.read(playbackProvider.notifier);
         final other = _lec('other');
-        await n.load(other, other.representations.first);
+        await n.load(other);
         await n.restoreLast();
         expect(c.read(playbackProvider).currentLecture?.id, 'other');
         expect(port.setSourceCalls, hasLength(1));
       },
     );
   });
-}
-
-class _RecordingUserStateDataSource implements UserStateDataSource {
-  final List<String> callOrder = [];
-
-  @override
-  Future<void> clearPlaybackPosition(String lectureId) async {
-    callOrder.add('clearPlaybackPosition:$lectureId');
-  }
-
-  @override
-  Future<void> markCompleted(
-    String lectureId, {
-    required int durationSeconds,
-  }) async {
-    callOrder.add('markCompleted:$lectureId@$durationSeconds');
-  }
-
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      null;
-
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {}
-
-  @override
-  AppSettings get appSettings => const AppSettings();
-
-  @override
-  Future<void> updateAppSettings(AppSettings settings) async {}
-
-  @override
-  Stream<AppSettings> watchAppSettings() => Stream.value(const AppSettings());
-
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-
-  @override
-  Future<void> removeRecent(UserTarget target) async {}
-
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-
-  @override
-  Stream<bool> watchRecent(UserTarget target) => const Stream.empty();
-
-  // --- Unused by this test path ---
-  @override
-  Future<void> addFavorite(UserTarget target, String displayTitle) =>
-      throw UnimplementedError();
-  @override
-  Future<List<FavoriteItem>> getFavorites() => throw UnimplementedError();
-  @override
-  Future<bool> isFavorited(UserTarget target) => throw UnimplementedError();
-  @override
-  Future<void> removeFavorite(UserTarget target) => throw UnimplementedError();
-  @override
-  Stream<List<FavoriteItem>> watchFavorites() => throw UnimplementedError();
-  @override
-  Stream<bool> watchFavorite(UserTarget target) => throw UnimplementedError();
-  @override
-  Future<List<RecentItem>> getRecentItems() => throw UnimplementedError();
-  @override
-  Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId) =>
-      throw UnimplementedError();
-  @override
-  Future<void> markUncompleted(String lectureId) => throw UnimplementedError();
-  @override
-  Future<bool> isCompleted(String lectureId) => throw UnimplementedError();
-  @override
-  Stream<bool> watchCompleted(String lectureId) => throw UnimplementedError();
-  @override
-  Future<List<CompletionItem>> getCompletions() => throw UnimplementedError();
-  @override
-  Stream<List<CompletionItem>> watchCompletions() => throw UnimplementedError();
-  @override
-  Future<void> resetCompletions(List<String> lectureIds) =>
-      throw UnimplementedError();
-}
-
-class _NoopDownloadService implements DownloadService {
-  @override
-  Future<Uri?> localUri(String lectureId) async => null;
-
-  @override
-  Future<void> init() async {}
-  @override
-  Future<void> dispose() async {}
-  @override
-  Future<void> download(
-    Lecture lecture, {
-    bool auto = false,
-    bool wifiOnly = false,
-  }) => throw UnimplementedError();
-  @override
-  List<DownloadedLecture> currentRecords() => const [];
-  @override
-  Future<void> forgetUnplayable(String lectureId) => throw UnimplementedError();
-  @override
-  Future<void> removeAuto(String lectureId) => throw UnimplementedError();
-  @override
-  Future<void> requeueWaitingAuto({required bool wifiOnly}) =>
-      throw UnimplementedError();
-  @override
-  Future<void> cancel(String lectureId) => throw UnimplementedError();
-  @override
-  Future<void> delete(String lectureId) => throw UnimplementedError();
-  @override
-  bool get supportsCustomLocation => false;
-  @override
-  Future<bool> pickLocation() => throw UnimplementedError();
-  @override
-  DownloadRepository get downloadRepository => throw UnimplementedError();
-  @override
-  DownloadSettingsRepository get settingsRepository =>
-      throw UnimplementedError();
 }
 
 class _UnusedContentDataSource implements ContentDataSource {

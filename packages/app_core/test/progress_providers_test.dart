@@ -1,5 +1,5 @@
-import 'package:app_services/app_services.dart';
 import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,7 +100,7 @@ void main() {
         seriesLectures: const {},
       );
 
-      final fakeUserState = _FakeUserStateDataSource(completions: const []);
+      final fakeUserState = FakeUserStateDataSource(completions: const []);
 
       final container = ProviderContainer(
         overrides: [
@@ -133,7 +133,7 @@ void main() {
         seriesLectures: const {},
       );
 
-      final fakeUserState = _FakeUserStateDataSource(
+      final fakeUserState = FakeUserStateDataSource(
         completions: [
           CompletionItem(lectureId: 'lecA', completedAt: DateTime(2024)),
         ],
@@ -218,102 +218,4 @@ class _FixtureContentDataSource implements ContentDataSource {
   @override
   Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) async =>
       const [];
-}
-
-class _FakeUserStateDataSource implements UserStateDataSource {
-  _FakeUserStateDataSource({required List<CompletionItem> completions})
-    : _completions = completions;
-
-  final List<CompletionItem> _completions;
-
-  @override
-  Stream<List<CompletionItem>> watchCompletions() => Stream.value(_completions);
-
-  @override
-  Stream<bool> watchCompleted(String lectureId) =>
-      Stream.value(_completions.any((c) => c.lectureId == lectureId));
-
-  @override
-  Future<List<CompletionItem>> getCompletions() async => _completions;
-
-  @override
-  Future<bool> isCompleted(String lectureId) async =>
-      _completions.any((c) => c.lectureId == lectureId);
-
-  @override
-  Future<void> markCompleted(
-    String lectureId, {
-    required int durationSeconds,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> markUncompleted(String lectureId) => throw UnimplementedError();
-
-  @override
-  Future<void> resetCompletions(List<String> lectureIds) =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<FavoriteItem>> getFavorites() => throw UnimplementedError();
-
-  @override
-  Stream<List<FavoriteItem>> watchFavorites() => throw UnimplementedError();
-
-  @override
-  Stream<bool> watchFavorite(UserTarget target) => throw UnimplementedError();
-
-  @override
-  Future<void> addFavorite(UserTarget target, String displayTitle) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> removeFavorite(UserTarget target) => throw UnimplementedError();
-
-  @override
-  Future<bool> isFavorited(UserTarget target) => throw UnimplementedError();
-
-  @override
-  Future<List<RecentItem>> getRecentItems() => throw UnimplementedError();
-
-  @override
-  Stream<List<RecentItem>> watchRecents() => throw UnimplementedError();
-
-  @override
-  Stream<bool> watchRecent(UserTarget target) => throw UnimplementedError();
-
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> removeRecent(UserTarget target) => throw UnimplementedError();
-
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) =>
-      throw UnimplementedError();
-
-  @override
-  Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> clearPlaybackPosition(String lectureId) =>
-      throw UnimplementedError();
-
-  @override
-  AppSettings get appSettings => const AppSettings();
-
-  @override
-  Future<void> updateAppSettings(AppSettings settings) =>
-      throw UnimplementedError();
-
-  @override
-  Stream<AppSettings> watchAppSettings() => throw UnimplementedError();
 }

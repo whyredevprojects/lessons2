@@ -1,12 +1,8 @@
 import 'package:data_models/data_models.dart';
 import '../models/downloaded_lecture.dart';
-import '../repository/download_repository.dart';
 import 'download_request.dart';
-import '../repository/download_settings_repository.dart';
 
 abstract class DownloadService {
-  DownloadRepository get downloadRepository;
-  DownloadSettingsRepository get settingsRepository;
   Future<void> init();
   Future<void> dispose();
 
@@ -19,7 +15,13 @@ abstract class DownloadService {
     bool auto = false,
     bool wifiOnly = false,
   });
+
+  /// Cancels [lectureId]'s download in progress and drops its record. A
+  /// finished download is left alone.
   Future<void> cancel(String lectureId);
+
+  /// Removes [lectureId]'s download: drops its record, then deletes its
+  /// file, or cancels the download if it is still in progress.
   Future<void> delete(String lectureId);
 
   /// Every download record (the user's and automatic), read now.
@@ -52,4 +54,13 @@ abstract class DownloadService {
   /// Lets the user pick the folder new downloads are saved to and stores
   /// it. Returns false when they cancel or it can't be used.
   Future<bool> pickLocation();
+
+  /// Goes back to saving new downloads in app storage. A no-op where
+  /// [supportsCustomLocation] is false.
+  Future<void> clearLocation();
+
+  /// The size in bytes of [lectureId]'s finished download in app storage,
+  /// or null when it isn't one or its file is gone (a file in a picked
+  /// folder isn't measured).
+  Future<int?> fileSize(String lectureId);
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-enum DownloadStatus { notDownloaded, downloading, downloaded, error }
+enum DownloadStatus { notDownloaded, downloading, downloaded }
 
 /// A class's download control: download, cancel while downloading, and a
 /// "Remove download" menu once downloaded (a downloaded file is never
@@ -79,12 +79,6 @@ class DownloadButton extends StatelessWidget {
                 controller.isOpen ? controller.close() : controller.open(),
           ),
         ),
-        DownloadStatus.error => IconButton(
-          padding: EdgeInsets.zero,
-          tooltip: 'Retry download$of',
-          icon: const Icon(Icons.error_outline),
-          onPressed: onDownload,
-        ),
       },
     );
   }
@@ -122,6 +116,5 @@ Widget previewDownloadButtons() => const Row(
     DownloadButton(status: DownloadStatus.notDownloaded),
     DownloadButton(status: DownloadStatus.downloading, progress: 0.4),
     DownloadButton(status: DownloadStatus.downloaded),
-    DownloadButton(status: DownloadStatus.error),
   ],
 );

@@ -3,6 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:offline/offline.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Shells reach downloads through app_core alone, never `offline` itself.
+export 'package:offline/offline.dart'
+    show
+        DownloadLocation,
+        DownloadService,
+        DownloadedLecture,
+        DownloadedLectureState;
+
 part 'offline_providers.g.dart';
 
 /// Whether this platform manages downloads in the app. False on web, where
@@ -30,12 +38,24 @@ DownloadService downloadService(Ref ref) {
   return service;
 }
 
-/// [lectureId]'s download as the user sees it: null for an automatic one.
+/// Where new downloads are saved, kept current: the picked folder, or both
+/// null for app storage (always, where downloads are not supported or the
+/// service offers no custom location). Read and changed only through here
+/// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
+@Riverpod(keepAlive: true)
+Stream<DownloadLocation> downloadLocation(Ref ref) {
+  if (!ref.watch(downloadsSupportedProvider) ||
+      !ref.watch(downloadServiceProvider).supportsCustomLocation) {
+    return Stream.value((uri: null, name: null));
+  }
+  return ref.watch(downloadSettingsRepositoryProvider).watch();
+}
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
 @riverpod
-Stream<DownloadedLecture?> lectureDownload(Ref ref, String lectureId) => ref
-    .watch(downloadRepositoryProvider)
-    .watch(lectureId)
-    .map((d) => d != null && d.isAuto ? null : d);
+Future<int?> downloadFileSize(Ref ref, String lectureId) =>
+    ref.watch(downloadServiceProvider).fileSize(lectureId);
 
 /// **Raw**: every record, automatic downloads included. The UI reads
 /// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
@@ -93,11 +113,3 @@ int activeDownloadCount(Ref ref) => ref.watch(
     (index) => index.values.where((d) => d.isInProgress).length,
   ),
 );
-
-extension DownloadedLectureState on DownloadedLecture {
-  /// Queued or running: the record has a task and no finished file yet.
-  bool get isInProgress => taskId != null;
-
-  /// Finished: the file is on the device.
-  bool get isFinished => taskId == null;
-}

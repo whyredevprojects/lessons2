@@ -41,7 +41,9 @@ void main() {
     },
   );
 
-  testWidgets('skip forward calls port.seek with +30s offset', (tester) async {
+  testWidgets('skip forward seeks exactly 10 s ahead (100 s to 110 s)', (
+    tester,
+  ) async {
     final harness = await pumpApp(tester);
     addTearDown(harness.tearDown);
 
@@ -63,10 +65,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(TestKeys.skipForward));
 
     expect(harness.audioPort.seekCalls, isNotEmpty);
-    expect(
-      harness.audioPort.seekCalls.last,
-      greaterThan(const Duration(seconds: 100)),
-    );
+    expect(harness.audioPort.seekCalls.last, const Duration(seconds: 110));
   });
 
   testWidgets('playback error shown via PlaybackErrorListener SnackBar', (

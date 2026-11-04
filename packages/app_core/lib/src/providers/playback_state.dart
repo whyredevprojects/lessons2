@@ -7,7 +7,6 @@ part 'playback_state.freezed.dart';
 abstract class PlaybackState with _$PlaybackState {
   const factory PlaybackState({
     Lecture? currentLecture,
-    MediaRepresentation? currentMedia,
     @Default(false) bool isPlaying,
     @Default(Duration.zero) Duration position,
     @Default(Duration.zero) Duration duration,

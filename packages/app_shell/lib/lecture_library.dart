@@ -1,6 +1,9 @@
 /// The lecture library's pages and routes, for a shell that offers a
 /// teacher's catalog as one of its tabs (the text shell's Classes tab).
 ///
+/// It also carries the player and download chrome every shell uses: the
+/// mini player, the download actions and the start-screen dialog.
+///
 /// Mount [lectureLibraryRoute] in one branch: the pages link to its paths.
 /// Mount [downloadsRoute] at the top level, beside the shell route.
 library;
@@ -11,5 +14,5 @@ export 'src/router/downloads_route.dart';
 export 'src/router/lecture_library_route.dart';
 export 'src/router/navigation_utils.dart';
 export 'src/widgets/download_actions.dart';
-export 'src/widgets/main_scaffold.dart'
-    show PlaybackMiniPlayer, confirmStartScreen;
+export 'src/widgets/playback_mini_player.dart' show PlaybackMiniPlayer;
+export 'src/widgets/start_screen_dialog.dart' show confirmStartScreen;

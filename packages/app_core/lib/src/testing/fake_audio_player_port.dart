@@ -16,8 +16,6 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
   final _errors = StreamController<Object>.broadcast();
 
   bool _isPlaying = false;
-  Duration _position_ = Duration.zero;
-  Duration? _duration_;
 
   // Call recordings — tests assert on these.
   final List<Uri> setSourceCalls = [];
@@ -40,25 +38,15 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
 
   @override
   bool get isPlaying => _isPlaying;
-  @override
-  Duration get position => _position_;
-  @override
-  Duration? get duration => _duration_;
 
   void emitPlaying(bool v) {
     _isPlaying = v;
     _playing.add(v);
   }
 
-  void emitPosition(Duration p) {
-    _position_ = p;
-    _position.add(p);
-  }
+  void emitPosition(Duration p) => _position.add(p);
 
-  void emitDuration(Duration? d) {
-    _duration_ = d;
-    _duration.add(d);
-  }
+  void emitDuration(Duration? d) => _duration.add(d);
 
   void emitProcessingState(AudioProcessingState s) => _processing.add(s);
   void emitError(Object e) => _errors.add(e);

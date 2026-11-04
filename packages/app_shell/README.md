@@ -32,9 +32,11 @@ to `MaterialApp.router`.
 - `playbackPositionProvider(lectureId)` — stream of the saved
   `PlaybackPositionItem?` for a lecture, for UI surfaces that want to show
   a resume offset.
-- `MainScaffold` — app-wide scaffold that owns bottom-nav routing and
-  `MiniPlayer` wiring. Pages wrap their body in it; `LecturePage` passes
-  `suppressMiniPlayer: true` when viewing the currently playing lecture.
+- `AppShellWrapper` — the scaffold around every tab: bottom-nav routing,
+  breadcrumbs and the mini player, which it hides when the current route is
+  the playing class. Pages wrap their body in `PageScaffold`.
+- `PlaybackMiniPlayer` — the mini player (with the topics sheet) bound to
+  playback, shared with other shells through `lecture_library.dart`.
 - Page widgets that drive the screens in `ui`.
 
 ## Usage
@@ -95,6 +97,7 @@ Regenerates provider files and the `PlaybackState` Freezed union.
 
 ## Dependencies
 
-Workspace: `data_models`, `app_services`, `ui`, `offline`. External:
+Workspace: `data_models`, `app_services`, `ui`, `app_core` (downloads reach
+`offline` only through it). External:
 `flutter_riverpod`, `riverpod_annotation`, `freezed_annotation`, `go_router`,
 `just_audio`, `just_audio_background`, `audio_session`, `url_launcher`.

@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offline/offline.dart';
 
 DownloadedLecture _rec(String id, {required bool auto, bool done = true}) =>
     DownloadedLecture(
@@ -95,5 +96,57 @@ void main() {
     await removeDownloads(fake, ['auto1', 'mine'], index);
     expect(fake.cancelled, ['mineGoing']);
     expect(fake.deleted, ['mine']);
+  });
+
+  _edgeTests();
+}
+
+void _edgeTests() {
+  test('where downloads are not supported, the index, the automatic '
+      'records and the badge are empty', () async {
+    final fake = FakeDownloadService(
+      initial: [
+        _rec('mine', auto: false),
+        _rec('going', auto: false, done: false),
+        _rec('auto', auto: true),
+      ],
+    );
+    final c = ProviderContainer(
+      overrides: [
+        downloadsSupportedProvider.overrideWithValue(false),
+        allDownloadsProvider.overrideWith((ref) => fake.watchAll()),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(allDownloadsProvider, (_, __) {});
+    c.listen(downloadIndexProvider, (_, __) {});
+    c.listen(autoDownloadRecordsProvider, (_, __) {});
+    c.listen(activeDownloadCountProvider, (_, __) {});
+    await pumpEventQueue();
+    expect(c.read(allDownloadsProvider).value, hasLength(3));
+    expect(c.read(downloadIndexProvider), isEmpty);
+    expect(c.read(autoDownloadRecordsProvider), isEmpty);
+    expect(c.read(activeDownloadCountProvider), 0);
+  });
+
+  test('a failing download stream leaves the index empty and the Downloads '
+      'page in error', () async {
+    final c = ProviderContainer(
+      overrides: [
+        downloadsSupportedProvider.overrideWithValue(true),
+        allDownloadsProvider.overrideWith(
+          (ref) => Stream.error(StateError('box failed')),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(downloadIndexProvider, (_, __) {});
+    c.listen(visibleDownloadsProvider, (_, __) {});
+    c.listen(autoDownloadRecordsProvider, (_, __) {});
+    await pumpEventQueue();
+    expect(c.read(downloadIndexProvider), isEmpty);
+    expect(c.read(autoDownloadRecordsProvider), isEmpty);
+    expect(c.read(activeDownloadCountProvider), 0);
+    expect(c.read(visibleDownloadsProvider), isA<AsyncError<Object?>>());
   });
 }

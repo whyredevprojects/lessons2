@@ -14,8 +14,6 @@ abstract interface class AudioPlayerPort {
   Stream<Object> get errorStream;
 
   bool get isPlaying;
-  Duration get position;
-  Duration? get duration;
 
   Future<void> setSource(
     Uri uri, {

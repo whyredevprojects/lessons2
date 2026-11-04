@@ -30,10 +30,8 @@ class _Playback extends PlaybackNotifier {
 
   @override
   Future<void> load(
-    Lecture lecture,
-    MediaRepresentation media, {
+    Lecture lecture, {
     String? seriesId,
-    bool forcePlay = false,
     Duration? startAt,
     bool startPlaying = true,
   }) async {

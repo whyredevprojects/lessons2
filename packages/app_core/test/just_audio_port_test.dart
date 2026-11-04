@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_core/src/audio/just_audio_port.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart' show AudioPlayer, AudioSource;
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
-import 'package:offline/offline.dart';
 
 /// The real [JustAudioPort] over a fake just_audio platform whose `play()`,
 /// like the real one, completes only when playback pauses or stops. The
@@ -91,12 +89,16 @@ void main() {
   });
 
   group('PlaybackNotifier.load over the real port', () {
-    ProviderContainer container() {
+    ProviderContainer container({DownloadService? downloads}) {
       final c = ProviderContainer(
         overrides: [
           audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
-          userStateDataSourceProvider.overrideWithValue(_UserState()),
-          downloadServiceProvider.overrideWithValue(_NoDownloads()),
+          userStateDataSourceProvider.overrideWithValue(
+            FakeUserStateDataSource(),
+          ),
+          downloadServiceProvider.overrideWithValue(
+            downloads ?? FakeDownloadService(),
+          ),
           contentDataSourceProvider.overrideWithValue(_NoContent()),
         ],
       );
@@ -120,9 +122,7 @@ void main() {
     test('completes once playback is under way', () async {
       final c = container();
       final notifier = c.read(playbackProvider.notifier);
-      await notifier
-          .load(lecture, lecture.representations.first)
-          .timeout(const Duration(seconds: 2));
+      await notifier.load(lecture).timeout(const Duration(seconds: 2));
       // The platform is asked to play just after (through the audio
       // session), and goes on playing.
       await platform.player.playCalled.future.timeout(
@@ -136,13 +136,46 @@ void main() {
       expect(state.error, isNull);
     });
 
+    test('a downloaded file that will not load falls back to the stream, '
+        'and no error shows', () async {
+      platform.failFileLoads = true;
+      final downloads = FakeDownloadService();
+      await downloads.download(lecture);
+      downloads.finish(lecture.id);
+      final c = container(downloads: downloads);
+      await c
+          .read(playbackProvider.notifier)
+          .load(lecture)
+          .timeout(const Duration(seconds: 2));
+      await platform.player.playCalled.future.timeout(
+        const Duration(seconds: 2),
+      );
+      await pumpEventQueue();
+      expect(downloads.forgotten, [lecture.id]);
+      expect(platform.player.loaded.last, 'https://example.com/a.mp3');
+      expect(platform.player.playing, isTrue);
+      expect(c.read(playbackProvider).error, isNull);
+    });
+
+    test('a runtime failure reported by the platform ends as '
+        'PlaybackState.error', () async {
+      final c = container();
+      await c
+          .read(playbackProvider.notifier)
+          .load(lecture)
+          .timeout(const Duration(seconds: 2));
+      await platform.player.playCalled.future;
+      await pumpEventQueue();
+      platform.player.reportError(2, 'network lost');
+      await pumpEventQueue();
+      expect(c.read(playbackProvider).error, isNotNull);
+    });
+
     test('a platform play failure ends as PlaybackState.error', () async {
       platform.failPlay = true;
       final c = container();
       final notifier = c.read(playbackProvider.notifier);
-      await notifier
-          .load(lecture, lecture.representations.first)
-          .timeout(const Duration(seconds: 2));
+      await notifier.load(lecture).timeout(const Duration(seconds: 2));
       await platform.player.playCalled.future;
       await pumpEventQueue();
       expect(c.read(playbackProvider).error, isNotNull);
@@ -154,6 +187,11 @@ void main() {
 class _FakeJustAudio extends JustAudioPlatform {
   /// Makes the players' `play()` fail (after being called).
   bool failPlay = false;
+
+  /// Makes loading an on-device (`file://`) source fail, as a removed or
+  /// unreadable download does: the failure is reported on the event
+  /// stream and `load()` throws.
+  bool failFileLoads = false;
 
   final _players = <String, _FakePlayer>{};
 
@@ -202,7 +240,7 @@ class _FakePlayer extends AudioPlayerPlatform {
   @override
   Stream<PlaybackEventMessage> get playbackEventMessageStream => _events.stream;
 
-  void _broadcast() {
+  void _broadcast({int? errorCode, String? errorMessage}) {
     if (_events.isClosed) return;
     _events.add(
       PlaybackEventMessage(
@@ -214,12 +252,40 @@ class _FakePlayer extends AudioPlayerPlatform {
         icyMetadata: null,
         currentIndex: _duration == null ? null : 0,
         androidAudioSessionId: null,
+        errorCode: errorCode,
+        errorMessage: errorMessage,
       ),
     );
   }
 
+  /// Reports a runtime failure (a network drop, a codec error) the way the
+  /// platforms do: an error code on the event stream.
+  void reportError(int code, String message) {
+    _state = ProcessingStateMessage.idle;
+    _broadcast(errorCode: code, errorMessage: message);
+  }
+
+  static Iterable<String> _uris(AudioSourceMessage m) sync* {
+    if (m is UriAudioSourceMessage) yield m.uri;
+    if (m is ConcatenatingAudioSourceMessage) {
+      for (final c in m.children) {
+        yield* _uris(c);
+      }
+    }
+  }
+
+  /// The uris of every source loaded, in order.
+  final loaded = <String>[];
+
   @override
   Future<LoadResponse> load(LoadRequest request) async {
+    final uris = _uris(request.audioSourceMessage).toList();
+    loaded.addAll(uris);
+    if (_platform.failFileLoads && uris.any((u) => u.startsWith('file:'))) {
+      _state = ProcessingStateMessage.idle;
+      _broadcast(errorCode: 1, errorMessage: 'cannot open file');
+      throw PlatformException(code: '1', message: 'cannot open file');
+    }
     _duration = const Duration(seconds: 100);
     _position = request.initialPosition ?? Duration.zero;
     _state = ProcessingStateMessage.ready;
@@ -292,42 +358,6 @@ class _FakePlayer extends AudioPlayerPlatform {
     await _events.close();
     return DisposeResponse();
   }
-}
-
-class _UserState implements UserStateDataSource {
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      null;
-
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {}
-
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-
-  @override
-  AppSettings get appSettings => const AppSettings();
-
-  @override
-  Stream<AppSettings> watchAppSettings() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _NoDownloads implements DownloadService {
-  @override
-  Future<Uri?> localUri(String lectureId) async => null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _NoContent implements ContentDataSource {

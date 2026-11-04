@@ -5,6 +5,8 @@ import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/seek_slider.dart';
+import '../widgets/speed_menu.dart';
 
 class LectureScreen extends StatelessWidget {
   final Lecture lecture;
@@ -213,10 +215,11 @@ class _LectureInfo extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Text(
-          formatDuration(lecture.durationSeconds),
-          style: theme.textTheme.bodySmall,
-        ),
+        if (lecture.durationSeconds > 0)
+          Text(
+            formatLength(lecture.durationSeconds),
+            style: theme.textTheme.bodySmall,
+          ),
         const SizedBox(height: 24),
         Row(
           children: [
@@ -317,21 +320,16 @@ class _FullPlayerControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final total = duration.inMilliseconds;
-    final progress = total > 0 ? position.inMilliseconds / total : 0.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Seek slider
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(trackHeight: 4),
-          child: Slider(
-            value: progress.clamp(0.0, 1.0),
-            onChanged: onSeek != null && total > 0
-                ? (v) => onSeek!(Duration(milliseconds: (v * total).round()))
-                : null,
-          ),
+        SeekSlider(
+          position: position,
+          duration: duration,
+          onSeek: onSeek,
+          theme: SliderTheme.of(context).copyWith(trackHeight: 4),
         ),
         // Position / duration labels
         Padding(
@@ -360,13 +358,12 @@ class _FullPlayerControls extends StatelessWidget {
               onPressed: onSkipForward,
               tooltip: 'Forward 10s',
             ),
-            if (onSetSpeed != null) ...[
-              const SizedBox(width: 4),
-              _SpeedChip(speed: speed, onSetSpeed: onSetSpeed!),
-            ] else ...[
-              const SizedBox(width: 4),
-              _SpeedChip(speed: speed, onSetSpeed: null),
-            ],
+            const SizedBox(width: 4),
+            SpeedMenu(
+              speed: speed,
+              onSetSpeed: onSetSpeed,
+              builder: (label) => Chip(label: Text(label)),
+            ),
             IconButton(
               icon: Icon(
                 Icons.queue_play_next,
@@ -397,34 +394,6 @@ class _FullPlayerControls extends StatelessWidget {
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return h > 0 ? '$h:$m:$s' : '$m:$s';
-  }
-}
-
-class _SpeedChip extends StatelessWidget {
-  final double speed;
-  final ValueChanged<double>? onSetSpeed;
-
-  const _SpeedChip({required this.speed, required this.onSetSpeed});
-
-  @override
-  Widget build(BuildContext context) {
-    final label = speed == speed.truncateToDouble()
-        ? '${speed.toInt()}×'
-        : '${speed}×';
-    return PopupMenuButton<double>(
-      initialValue: speed,
-      onSelected: onSetSpeed,
-      enabled: onSetSpeed != null,
-      tooltip: 'Playback speed',
-      child: Chip(label: Text(label)),
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 0.75, child: Text('0.75×')),
-        PopupMenuItem(value: 1.0, child: Text('1×')),
-        PopupMenuItem(value: 1.25, child: Text('1.25×')),
-        PopupMenuItem(value: 1.5, child: Text('1.5×')),
-        PopupMenuItem(value: 2.0, child: Text('2×')),
-      ],
-    );
   }
 }
 

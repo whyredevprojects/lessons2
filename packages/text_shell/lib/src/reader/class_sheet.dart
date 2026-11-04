@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:ui/ui.dart';
 
 /// The reader's class list, opened from the class picker: tap a class to
 /// choose it (it plays every line it reads). [trailingFor] adds a control
@@ -64,9 +65,10 @@ class ClassSheet extends StatelessWidget {
                           : Icons.headphones_outlined,
                     ),
                     title: Text(c.title),
-                    subtitle: _length(c.durationSeconds) == null
+                    subtitle:
+                        c.durationSeconds == null || c.durationSeconds! <= 0
                         ? null
-                        : Text(_length(c.durationSeconds)!),
+                        : Text(formatLength(c.durationSeconds!)),
                     trailing: trailingFor?.call(c),
                     onTap: () => onSelect(c),
                   ),
@@ -77,12 +79,4 @@ class ClassSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-String? _length(double? seconds) {
-  if (seconds == null || seconds <= 0) return null;
-  final minutes = (seconds / 60).round();
-  if (minutes < 60) return '$minutes min';
-  final h = minutes ~/ 60, m = minutes % 60;
-  return m == 0 ? '$h h' : '$h h $m min';
 }

@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offline/offline.dart';
 
 Lecture _lecture(String id, {bool media = true}) => Lecture(
   id: id,
@@ -97,15 +96,15 @@ void main() {
       expect(service.deleted, isEmpty);
     });
 
-    test('remove deletes finished files and cancels the rest', () async {
+    test('remove deletes every download, finished or in progress', () async {
       final service = FakeDownloadService();
       await removeDownloads(
         service,
         ['a', 'b', 'c'],
         {'a': _record('a'), 'b': _record('b', done: false)},
       );
-      expect(service.deleted, ['a']);
-      expect(service.cancelled, ['b']);
+      expect(service.deleted, ['a', 'b']);
+      expect(service.cancelled, isEmpty);
     });
   });
 }

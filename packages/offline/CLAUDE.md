@@ -23,6 +23,8 @@ download_service_factory.dart        picks an implementation via:
   import 'download_service_web.dart'
     if (dart.library.io) 'download_service_io.dart' as impl;
 download_service_io.dart             Android / iOS / macOS / Linux / Windows
+download_files_io.dart               IO: where record files are, reaching folders, deleting files
+download_tasks_io.dart               IO: building download tasks (file names, priorities, ids)
 download_service_web.dart            Flutter web
 ```
 
@@ -31,42 +33,29 @@ The factory returns the right implementation at compile time.
 
 ### IO implementation (`IoDownloadService`)
 
-- Uses `FileDownloader().updates` to listen for status and progress events.
-- `download(Lecture)`:
-  - Picks the first `audio` representation (falls back to `representations.first`).
-  - On Android/iOS, if `DownloadSettingsRepository.getLocationUri()` is set,
-    uses `UriDownloadTask` so the file lands in the user-chosen folder, where
-    the user can see it in their files app. Such a record keeps the file's
-    URI (`fileUri`, a `content://` URI on Android) and the folder
-    (`folderUri`) instead of a path.
-  - Otherwise uses `DownloadTask` under `BaseDirectory.applicationDocuments`
-    + `directory: 'lectures'`.
-  - Persists a `DownloadedLecture` with `taskId` + `progress: 0.0`.
-- `init()` turns on the downloader's task tracking (`FileDownloader().start`)
-  so tasks survive restarts, then settles records left in progress by an
-  earlier run (kept while queued, finished or dropped from the task's
-  recorded state). Calls that start or stop downloads wait for `init()`.
-- Every record write after an `await` re-reads the record first: another
+Downloads go through `background_downloader`; its updates become record
+writes. Invariants that hold across the service:
+
+- **`init()` gates every mutating call.** Calls that start, stop or remove
+  downloads wait for it. It settles records left in progress by an earlier
+  run against the downloader's own task records.
+- **Every record write after an `await` re-reads the record first**: another
   call may have changed or removed it meanwhile.
-- `_handleUpdate` translates `TaskProgressUpdate` and `TaskStatusUpdate` into
-  repository writes. On `TaskStatus.complete`, clears the `taskId` and stores
-  where the file is (a path, or for a picked folder the URI the update's task
-  carries — `filePath()` throws for `content://`); on `failed` / `canceled` /
-  `notFound`, deletes the record.
-- `localUri(lectureId)` is what playback uses: the file's URI only when the
-  download is **finished** and, for a `file` URI, the file is still there (a
-  file removed outside the app drops its record, so the class streams). For
-  a picked folder it first re-activates the folder (needed on iOS). A
-  `content://` file can't be checked up front, so playback reports a file
-  that fails to open through `forgetUnplayable`, which drops the record
-  (deleting the file only if it is in app storage) so the class streams.
-- `delete(lectureId)` deletes the underlying file (through the downloader's
-  URI utilities for a picked folder) and the record.
-- Picking a folder goes through the service (`pickLocation`), which asks for
-  a **persisted** permission so the folder still works after a restart. Only
-  Android and iOS offer it (`supportsCustomLocation`). A folder stored by an
-  older build, picked without that permission, is cleared at `init()`.
-- `cancel(lectureId)` cancels the in-flight task and removes the record.
+- **Removal drops the record before awaiting anything** (one path for every
+  kind of removal), so a later write can't bring it back.
+- **Automatic downloads live only in app storage**, never a picked folder
+  (see below).
+- **A picked folder needs a persisted permission**, so it still works after
+  a restart, and on iOS it must be re-activated before its files are
+  touched. Only Android and iOS offer one. The location is read and changed
+  only through the service and app_core's providers.
+- **`localUri` returns a file only for a finished download**, and a record
+  whose file has gone (removed outside the app, or one playback could not
+  open) is forgotten so the class streams instead.
+- **The media rule lives in `data_models`** (`playableMedia`); this package
+  never picks a lecture's audio itself.
+- **File and task helpers live in their own files** (`download_files_io.dart`,
+  `download_tasks_io.dart`); keep the service to bookkeeping.
 
 ### Automatic downloads (`isAuto` records)
 
@@ -90,8 +79,8 @@ Web cannot use `background_downloader` (dart:isolate). Instead:
 
 - `download(Lecture)` inserts a transient `<a href=... download=...>` into the
   document and clicks it — the browser takes over.
-- `cancel`, `delete`, `init`, `localUri`, `pickLocation` are all no-ops (web
-  has no concept of a managed local file).
+- Everything else is a no-op or empty: web has no managed local file, so
+  `localUri` is always null.
 
 ## Storage (`lib/src/storage/offline_hive.dart`)
 
@@ -107,10 +96,8 @@ repositories.
 
 ## Repositories
 
-- `DownloadRepository`
-  - `get(id)`, `getAll()`, `save(entry)`, `delete(id)`
-  - `watch(id)` — emits current value + updates; `watchAll()` — same for the
-    whole box.
+- `DownloadRepository` — the download records, read and watched by the
+  service and app_core.
 - `DownloadSettingsRepository` — the picked download folder; cleared means
   app storage.
 
@@ -126,8 +113,6 @@ Run `melos run build_runner` after editing the spec or adding fields.
   factory providers; `keepAlive`.
 - `downloadServiceProvider` — calls `createDownloadService(...)` and
   `init()` eagerly; `keepAlive`.
-- `lectureDownloadProvider(lectureId)` / `allDownloadsProvider` — stream
-  providers used by the UI.
 
 `PlaybackNotifier.load` in `app_core` reads `downloadServiceProvider.localUri`
 to prefer the on-device copy over the network URL when playing a lecture.

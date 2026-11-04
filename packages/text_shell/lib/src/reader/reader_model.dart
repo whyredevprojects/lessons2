@@ -51,6 +51,11 @@ class ChapterFollowIndex {
 double secondsOf(Duration d) =>
     d.inMicroseconds / Duration.microsecondsPerSecond;
 
+/// [seconds] (the alignment data's unit) as a [Duration]; the inverse of
+/// [secondsOf], to the microsecond.
+Duration durationOfSeconds(double seconds) =>
+    Duration(microseconds: (seconds * Duration.microsecondsPerSecond).round());
+
 /// Remembers when the reader last scrolled by hand, so follow along does not
 /// pull the text away while they are looking elsewhere (the site's 5 s rule).
 class ScrollQuiet {

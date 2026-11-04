@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:app_core/app_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:offline/offline.dart';
 import 'package:ui/ui.dart';
 
 import 'auto_download_settings_page.dart';
@@ -16,21 +13,17 @@ import '../widgets/main_scaffold.dart';
 /// Manage downloads: those in progress (cancel), those on the device
 /// (remove), and where new ones are saved. A full-screen page over the
 /// shell (a root route), opened from the Downloads action on every page.
-class DownloadsPage extends ConsumerStatefulWidget {
+class DownloadsPage extends ConsumerWidget {
   const DownloadsPage({super.key});
 
   @override
-  ConsumerState<DownloadsPage> createState() => _DownloadsPageState();
-}
-
-class _DownloadsPageState extends ConsumerState<DownloadsPage> {
-  @override
-  Widget build(BuildContext context) {
-    final settingsRepo = ref.watch(downloadSettingsRepositoryProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
     final downloadsAsync = ref.watch(visibleDownloadsProvider);
     final service = ref.watch(downloadServiceProvider);
-    final locationUri = settingsRepo.getLocationUri();
-    final locationName = settingsRepo.getLocationName();
+    final location =
+        ref.watch(downloadLocationProvider).value ?? (uri: null, name: null);
+    final locationUri = location.uri;
+    final locationName = location.name;
 
     return Scaffold(
       appBar: AppBar(
@@ -65,7 +58,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                       child: Text('Error: $e'),
                     ),
                   ],
-              data: (downloads) => _lists(context, service, downloads),
+              data: (downloads) => _lists(context, ref, service, downloads),
             ),
             if (service.supportsCustomLocation) ...[
               const Divider(height: 32),
@@ -89,20 +82,13 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                 child: Row(
                   children: [
                     FilledButton(
-                      onPressed: () async {
-                        if (await service.pickLocation() && mounted) {
-                          setState(() {});
-                        }
-                      },
+                      onPressed: service.pickLocation,
                       child: const Text('Change'),
                     ),
                     if (locationUri != null) ...[
                       const SizedBox(width: 12),
                       OutlinedButton(
-                        onPressed: () async {
-                          await settingsRepo.clearLocationUri();
-                          if (mounted) setState(() {});
-                        },
+                        onPressed: service.clearLocation,
                         child: const Text('Use app storage'),
                       ),
                     ],
@@ -118,6 +104,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
 
   List<Widget> _lists(
     BuildContext context,
+    WidgetRef ref,
     DownloadService service,
     List<DownloadedLecture> downloads,
   ) {
@@ -131,11 +118,10 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
           context,
           'Downloading (${active.length})',
           action: TextButton(
-            onPressed: () async {
-              for (final d in active) {
-                await service.cancel(d.lectureId);
-              }
-            },
+            onPressed:
+                () => cancelDownloads(service, [
+                  for (final d in active) d.lectureId,
+                ], ref.read(downloadIndexProvider)),
             child: const Text('Cancel all'),
           ),
         ),
@@ -173,7 +159,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
           ListTile(
             leading: const Icon(Icons.offline_pin_outlined),
             title: Text(d.title),
-            subtitle: Text(_formatSize(d.filePath)),
+            subtitle: _FileSize(d.lectureId),
             trailing: IconButton(
               icon: const Icon(Icons.delete_outline),
               tooltip: 'Remove download',
@@ -191,9 +177,9 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                 if (!await confirmRemoveDownloads(context, completed.length)) {
                   return;
                 }
-                for (final d in completed) {
-                  await service.delete(d.lectureId);
-                }
+                await removeDownloads(service, [
+                  for (final d in completed) d.lectureId,
+                ], ref.read(downloadIndexProvider));
               },
             ),
           ),
@@ -215,16 +201,21 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       ),
     );
   }
+}
 
-  String _formatSize(String filePath) {
-    if (filePath.isEmpty) return '';
-    try {
-      final bytes = File(filePath).statSync().size;
-      if (bytes < 0) return ''; // not found
-      final mb = bytes / (1024 * 1024);
-      return '${mb.toStringAsFixed(1)} MB';
-    } catch (_) {
-      return '';
-    }
+/// A finished download's size, as "12.3 MB"; empty when it can't be read.
+class _FileSize extends ConsumerWidget {
+  const _FileSize(this.lectureId);
+
+  final String lectureId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bytes = ref.watch(downloadFileSizeProvider(lectureId)).value;
+    return Text(bytes == null ? '' : _formatMegabytes(bytes));
   }
 }
+
+/// [bytes] in megabytes to one decimal place ("12.3 MB").
+String _formatMegabytes(int bytes) =>
+    '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';

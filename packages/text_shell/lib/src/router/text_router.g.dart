@@ -9,25 +9,25 @@ part of 'text_router.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-/// favorites and progress. The app opens on the saved start screen (a
-/// long-press on a tab), the text by default; the text opens at the last
-/// place read, else at the contents.
+/// favorites and progress; the Downloads page opens over them. The app
+/// opens on the saved start screen (a long-press on a tab), the text by
+/// default; the text opens at the last place read, else at the contents.
 
 @ProviderFor(textRouter)
 final textRouterProvider = TextRouterProvider._();
 
 /// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-/// favorites and progress. The app opens on the saved start screen (a
-/// long-press on a tab), the text by default; the text opens at the last
-/// place read, else at the contents.
+/// favorites and progress; the Downloads page opens over them. The app
+/// opens on the saved start screen (a long-press on a tab), the text by
+/// default; the text opens at the last place read, else at the contents.
 
 final class TextRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
   /// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-  /// favorites and progress. The app opens on the saved start screen (a
-  /// long-press on a tab), the text by default; the text opens at the last
-  /// place read, else at the contents.
+  /// favorites and progress; the Downloads page opens over them. The app
+  /// opens on the saved start screen (a long-press on a tab), the text by
+  /// default; the text opens at the last place read, else at the contents.
   TextRouterProvider._()
     : super(
         from: null,
@@ -61,4 +61,4 @@ final class TextRouterProvider
   }
 }
 
-String _$textRouterHash() => r'f6172a93b748164f1c20af9fe792d4cbf789f7f3';
+String _$textRouterHash() => r'a6af821cbe05d1abea8b9568d91c02a7a719ce23';

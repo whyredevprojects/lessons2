@@ -3,7 +3,6 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:offline/offline.dart';
 import 'package:ui/ui.dart';
 
 import '../router/downloads_route.dart';
@@ -72,7 +71,7 @@ class LectureDownloadButton extends ConsumerWidget {
           final l =
               lecture ??
               await ref.read(contentDataSourceProvider).getLecture(lectureId);
-          if (l.representations.isEmpty) throw StateError('no media');
+          if (l.playableMedia == null) throw StateError('no media');
           await service.download(l);
         } on Object {
           messenger?.showSnackBar(
@@ -175,7 +174,7 @@ Future<void> startBulkDownload(
                   '${pending.length} classes here aren\'t downloaded yet. '
                       'This downloads the first ${batch.length}; download the '
                       'rest afterwards.',
-                if (seconds > 0) 'About ${_length(seconds)} of audio.',
+                if (seconds > 0) 'About ${formatLength(seconds)} of audio.',
                 if (caveat != null) caveat,
               ].join('\n\n'),
             ),
@@ -241,11 +240,4 @@ Future<bool> confirmRemoveDownloads(BuildContext context, int count) async {
         ),
   );
   return confirmed ?? false;
-}
-
-String _length(num seconds) {
-  final minutes = (seconds / 60).round();
-  if (minutes < 60) return '$minutes min';
-  final h = minutes ~/ 60, m = minutes % 60;
-  return m == 0 ? '$h h' : '$h h $m min';
 }

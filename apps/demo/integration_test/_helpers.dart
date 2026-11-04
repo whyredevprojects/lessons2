@@ -4,6 +4,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/app_shell_testing.dart';
 import 'package:demo/bootstrap.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:ui/ui.dart';
@@ -34,7 +35,13 @@ class TestHarness {
   }
 }
 
-Future<TestHarness> pumpApp(WidgetTester tester) async {
+/// Boots the demo app on a fresh Hive dir with fake audio ports.
+/// [extraOverrides] are added after the fakes (never override a provider
+/// `bootstrapDemoApp` or this helper already overrides: Riverpod asserts).
+Future<TestHarness> pumpApp(
+  WidgetTester tester, {
+  List<Override> extraOverrides = const [],
+}) async {
   final dir = await Directory.systemTemp.createTemp('demo_e2e_');
   final fakePort = FakeAudioPlayerPort();
   final fakeSession = FakeAudioSessionPort();
@@ -45,6 +52,7 @@ Future<TestHarness> pumpApp(WidgetTester tester) async {
     extraOverrides: [
       audioPlayerPortProvider.overrideWithValue(fakePort),
       audioSessionPortProvider.overrideWithValue(fakeSession),
+      ...extraOverrides,
     ],
   );
 

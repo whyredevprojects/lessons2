@@ -95,7 +95,7 @@ final class AudioSessionPortProvider
   }
 }
 
-String _$audioSessionPortHash() => r'cce7c902658e351392e1d5ad094d50144d789dc3';
+String _$audioSessionPortHash() => r'17c2d10994d8960a23c3c17b6f9179ce676945c8';
 
 /// Autoplay's notion of "next": by default the catalog tree walk
 /// ([NextLectureFinder]). A shell overrides it to change that rule.
@@ -185,7 +185,7 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'cb1ac999c864d7f18a3741dcd18f479edd58ed99';
+String _$playbackNotifierHash() => r'dec693716dc5f845cd3565187706d5eb51efbf95';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();

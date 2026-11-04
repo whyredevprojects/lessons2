@@ -99,7 +99,7 @@ class NextLectureFinder implements NextLectureResolver {
 
   Future<(Lecture, String?)?> _firstPlayableIn(NavigationChild child) async {
     return switch (child) {
-      LectureChild(:final lecture) when lecture.representations.isNotEmpty => (
+      LectureChild(:final lecture) when lecture.playableMedia != null => (
         lecture,
         null,
       ),
@@ -113,7 +113,7 @@ class NextLectureFinder implements NextLectureResolver {
   Future<(Lecture, String?)?> _firstInSeries(Series series) async {
     if (series.lectureRefs.isEmpty) return null;
     final lecture = await _source.getLecture(series.lectureRefs.first);
-    return lecture.representations.isEmpty ? null : (lecture, series.id);
+    return lecture.playableMedia == null ? null : (lecture, series.id);
   }
 
   Future<(Lecture, String?)?> _firstInTag(String tagId) async {

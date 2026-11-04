@@ -203,60 +203,108 @@ final class DownloadServiceProvider
 
 String _$downloadServiceHash() => r'91c630b710c6ca6e88b305deb9d3068fe360bf84';
 
-/// [lectureId]'s download as the user sees it: null for an automatic one.
+/// Where new downloads are saved, kept current: the picked folder, or both
+/// null for app storage (always, where downloads are not supported or the
+/// service offers no custom location). Read and changed only through here
+/// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
 
-@ProviderFor(lectureDownload)
-final lectureDownloadProvider = LectureDownloadFamily._();
+@ProviderFor(downloadLocation)
+final downloadLocationProvider = DownloadLocationProvider._();
 
-/// [lectureId]'s download as the user sees it: null for an automatic one.
+/// Where new downloads are saved, kept current: the picked folder, or both
+/// null for app storage (always, where downloads are not supported or the
+/// service offers no custom location). Read and changed only through here
+/// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
 
-final class LectureDownloadProvider
+final class DownloadLocationProvider
     extends
         $FunctionalProvider<
-          AsyncValue<DownloadedLecture?>,
-          DownloadedLecture?,
-          Stream<DownloadedLecture?>
+          AsyncValue<DownloadLocation>,
+          DownloadLocation,
+          Stream<DownloadLocation>
         >
-    with
-        $FutureModifier<DownloadedLecture?>,
-        $StreamProvider<DownloadedLecture?> {
-  /// [lectureId]'s download as the user sees it: null for an automatic one.
-  LectureDownloadProvider._({
-    required LectureDownloadFamily super.from,
+    with $FutureModifier<DownloadLocation>, $StreamProvider<DownloadLocation> {
+  /// Where new downloads are saved, kept current: the picked folder, or both
+  /// null for app storage (always, where downloads are not supported or the
+  /// service offers no custom location). Read and changed only through here
+  /// and [DownloadService.pickLocation] / [DownloadService.clearLocation].
+  DownloadLocationProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadLocationProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadLocationHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<DownloadLocation> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<DownloadLocation> create(Ref ref) {
+    return downloadLocation(ref);
+  }
+}
+
+String _$downloadLocationHash() => r'826226d9683aed19cf2a4681bb9e799ab4a62de6';
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
+
+@ProviderFor(downloadFileSize)
+final downloadFileSizeProvider = DownloadFileSizeFamily._();
+
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
+
+final class DownloadFileSizeProvider
+    extends $FunctionalProvider<AsyncValue<int?>, int?, FutureOr<int?>>
+    with $FutureModifier<int?>, $FutureProvider<int?> {
+  /// The size in bytes of [lectureId]'s finished download, or null when it
+  /// can't be measured (see [DownloadService.fileSize]).
+  DownloadFileSizeProvider._({
+    required DownloadFileSizeFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'lectureDownloadProvider',
+         name: r'downloadFileSizeProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$lectureDownloadHash();
+  String debugGetCreateSourceHash() => _$downloadFileSizeHash();
 
   @override
   String toString() {
-    return r'lectureDownloadProvider'
+    return r'downloadFileSizeProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $StreamProviderElement<DownloadedLecture?> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  $FutureProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
 
   @override
-  Stream<DownloadedLecture?> create(Ref ref) {
+  FutureOr<int?> create(Ref ref) {
     final argument = this.argument as String;
-    return lectureDownload(ref, argument);
+    return downloadFileSize(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is LectureDownloadProvider && other.argument == argument;
+    return other is DownloadFileSizeProvider && other.argument == argument;
   }
 
   @override
@@ -265,28 +313,30 @@ final class LectureDownloadProvider
   }
 }
 
-String _$lectureDownloadHash() => r'680ac51501e8db24f6f043fb00cfb51453d6ddc8';
+String _$downloadFileSizeHash() => r'e6362617ef4e05a70284d4c21356e809320f4256';
 
-/// [lectureId]'s download as the user sees it: null for an automatic one.
+/// The size in bytes of [lectureId]'s finished download, or null when it
+/// can't be measured (see [DownloadService.fileSize]).
 
-final class LectureDownloadFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<DownloadedLecture?>, String> {
-  LectureDownloadFamily._()
+final class DownloadFileSizeFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int?>, String> {
+  DownloadFileSizeFamily._()
     : super(
         retry: null,
-        name: r'lectureDownloadProvider',
+        name: r'downloadFileSizeProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  /// [lectureId]'s download as the user sees it: null for an automatic one.
+  /// The size in bytes of [lectureId]'s finished download, or null when it
+  /// can't be measured (see [DownloadService.fileSize]).
 
-  LectureDownloadProvider call(String lectureId) =>
-      LectureDownloadProvider._(argument: lectureId, from: this);
+  DownloadFileSizeProvider call(String lectureId) =>
+      DownloadFileSizeProvider._(argument: lectureId, from: this);
 
   @override
-  String toString() => r'lectureDownloadProvider';
+  String toString() => r'downloadFileSizeProvider';
 }
 
 /// **Raw**: every record, automatic downloads included. The UI reads
