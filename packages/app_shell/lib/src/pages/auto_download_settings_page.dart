@@ -36,12 +36,10 @@ class AutoDownloadSettingsPage extends ConsumerWidget {
           onMaxKeptChanged: notifier.setAutoDownloadMaxKept,
           onWifiOnlyChanged: notifier.setAutoDownloadWifiOnly,
           onRemoveAll: () async {
-            final ids = [for (final r in autoRecords) r.lectureId];
-            if (!await confirmRemoveDownloads(context, ids.length)) return;
-            final service = ref.read(downloadServiceProvider);
-            for (final id in ids) {
-              await service.removeAuto(id);
+            if (!await confirmRemoveDownloads(context, autoRecords.length)) {
+              return;
             }
+            await ref.read(autoDownloadControllerProvider.notifier).removeAll();
           },
         ),
       ),

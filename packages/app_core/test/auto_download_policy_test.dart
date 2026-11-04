@@ -52,21 +52,45 @@ void main() {
     );
   });
 
-  test('in-progress downloads count but are never removed', () {
+  test('downloads under way count but are never removed', () {
     expect(
       _evict([
-        _r('x', inProgress: true, day: 1),
-        _r('y', inProgress: true, day: 2),
+        _r('x', inProgress: true, day: 1).copyWith(progress: 0.5),
+        _r('y', inProgress: true, day: 2).copyWith(progress: 0.1),
         _r('z', day: 3),
       ]),
       ['z'],
     );
     expect(
       _evict([
-        _r('x', inProgress: true),
-        _r('y', inProgress: true),
+        _r('x', inProgress: true).copyWith(progress: 0.5),
+        _r('y', inProgress: true).copyWith(progress: 0.5),
       ], maxKept: 1),
       isEmpty,
+    );
+  });
+
+  test('downloads still waiting go after finished ones, so waiting for '
+      'Wi-Fi cannot pile up past the limit', () {
+    expect(
+      _evict([
+        _r('w1', inProgress: true, day: 1),
+        _r('w2', inProgress: true, day: 2),
+        _r('f', day: 9),
+        _r('w3', inProgress: true, day: 3),
+      ], maxKept: 1),
+      ['f', 'w1', 'w2'],
+    );
+    expect(
+      _evict(
+        [
+          _r('w1', inProgress: true, day: 1),
+          _r('w2', inProgress: true, day: 2),
+        ],
+        protectedIds: {'w1'},
+        maxKept: 1,
+      ),
+      ['w2'],
     );
   });
 

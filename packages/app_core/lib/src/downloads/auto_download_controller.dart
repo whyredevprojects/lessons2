@@ -40,12 +40,47 @@ class AutoDownloadController extends _$AutoDownloadController {
   /// Bumped on each on/off change: work started before it stops.
   int _generation = 0;
 
-  /// Ids this session downloaded automatically. One that later vanishes
-  /// without the controller removing it (failed, cancelled) is not
-  /// downloaded ahead again this session, so an offline run doesn't retry
-  /// it every class.
-  final _enqueued = <String>{};
+  /// Ids this session downloaded automatically, each with whether it was
+  /// still in progress when last seen. One that vanishes while in progress
+  /// without the controller removing it (it failed) is not downloaded ahead
+  /// again this session, so an offline run doesn't retry it every class. A
+  /// finished one that goes (file deleted, removed in settings) or one the
+  /// user made theirs is simply forgotten.
+  final _enqueued = <String, bool>{};
   final _doNotRetry = <String>{};
+
+  void _refreshEnqueued(List<DownloadedLecture> records) {
+    final byId = {for (final r in records) r.lectureId: r};
+    for (final id in _enqueued.keys.toList()) {
+      final r = byId[id];
+      if (r == null) {
+        if (_enqueued.remove(id)!) _doNotRetry.add(id);
+      } else if (!r.isAuto) {
+        _enqueued.remove(id);
+      } else {
+        _enqueued[id] = r.taskId != null;
+      }
+    }
+  }
+
+  /// Removes every automatic download (finished or not), whether or not
+  /// the feature is on: the settings' "Remove automatic downloads".
+  Future<void> removeAll() {
+    final done = Completer<void>();
+    _queue = _queue
+        .then((_) async {
+          if (!ref.mounted) return;
+          final service = _service;
+          for (final r in service.currentRecords()) {
+            if (!r.isAuto) continue;
+            _enqueued.remove(r.lectureId);
+            await service.removeAuto(r.lectureId);
+          }
+        })
+        .catchError((Object _) {})
+        .whenComplete(done.complete);
+    return done.future;
+  }
 
   @override
   Set<String> build() {
@@ -147,13 +182,7 @@ class AutoDownloadController extends _$AutoDownloadController {
       settings.autoDownloadMaxKept,
     );
 
-    final present = {for (final r in service.currentRecords()) r.lectureId};
-    for (final id in _enqueued.toList()) {
-      if (!present.contains(id)) {
-        _enqueued.remove(id);
-        _doNotRetry.add(id);
-      }
-    }
+    _refreshEnqueued(service.currentRecords());
 
     final window = <Lecture>[current];
     final seen = {current.id};
@@ -193,7 +222,7 @@ class AutoDownloadController extends _$AutoDownloadController {
         auto: true,
         wifiOnly: ref.read(appSettingsProvider).autoDownloadWifiOnly,
       );
-      if (existing.isEmpty) _enqueued.add(lecture.id);
+      if (existing.isEmpty) _enqueued[lecture.id] = true;
     }
   }
 
@@ -205,9 +234,11 @@ class AutoDownloadController extends _$AutoDownloadController {
         await ref.read(userStateDataSourceProvider).getCompletions();
     if (!_stillOn(gen)) return;
     final playing = ref.read(playbackProvider).currentLecture?.id;
+    // Read now, not from a stream: see the class doc.
+    final records = service.currentRecords();
+    _refreshEnqueued(records);
     final ids = idsToEvict(
-      // Read now, not from a stream: see the class doc.
-      records: service.currentRecords(),
+      records: records,
       protectedIds: {...state, if (playing != null) playing},
       completedIds: {for (final c in completions) c.lectureId},
       maxKept: ref.read(appSettingsProvider).autoDownloadMaxKept,

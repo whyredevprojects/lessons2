@@ -365,4 +365,46 @@ void main() {
       expect(h.downloads.requeued, [false]);
     },
   );
+
+  test('after Remove automatic downloads, a later plan downloads the '
+      'classes again', () async {
+    final h = _Harness(lookAhead: 1)..start();
+    addTearDown(h.dispose);
+    await h.listen(_chain[0]);
+    expect(h.autoRequested, ['l1', 'l2']);
+    await h.container.read(autoDownloadControllerProvider.notifier).removeAll();
+    expect(h.recordIds, isEmpty);
+    await h.listen(_chain[2]);
+    await h.listen(_chain[0]);
+    expect(h.autoRequested, ['l1', 'l2', 'l3', 'l4', 'l1', 'l2']);
+  });
+
+  test('Remove automatic downloads works with the feature off and keeps '
+      "the user's", () async {
+    final h = _Harness(
+      enabled: false,
+      initial: [
+        _auto('a'),
+        _auto('b', inProgress: true),
+        _auto('mine').copyWith(isAuto: false),
+      ],
+    )..start();
+    addTearDown(h.dispose);
+    await h.container.read(autoDownloadControllerProvider.notifier).removeAll();
+    expect(h.recordIds, {'mine'});
+  });
+
+  test('downloads waiting for Wi-Fi do not pile up past the limit', () async {
+    final h = _Harness(lookAhead: 1, maxKept: 3)..start();
+    addTearDown(h.dispose);
+    // Nothing finishes (no Wi-Fi): each class heard queues more.
+    await h.listen(_chain[0]); // l1, l2
+    await h.listen(_chain[2]); // l3, l4
+    await h.listen(_chain[4]); // l5, l6
+    expect(
+      h.downloads.records.where((r) => r.isAuto).length,
+      lessThanOrEqualTo(3),
+    );
+    expect(h.recordIds, containsAll(['l5', 'l6']));
+  });
 }

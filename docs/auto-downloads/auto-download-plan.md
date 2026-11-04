@@ -13,7 +13,11 @@ All repo paths are relative to `/home/user/lessons2`. `bd/…` refers to `backgr
 > to `DownloadedLecture` at Hive indices 6–7, so `isAuto` / `lastUsedAt` are at
 > **8–9**; `localPath` became the async `localUri`; the sync records read is
 > `currentRecords()`; `downloadIndex` derives from the raw records directly (not
-> through `visibleDownloads`, see the commit for why).
+> through `visibleDownloads`, see the commit for why); eviction may also cancel
+> automatic downloads still **waiting to start** (after finished ones), since
+> Wi-Fi-only ones on cellular otherwise grow past "keep up to"; "Remove
+> automatic downloads" goes through the controller, and only a download that
+> vanished while in progress is skipped for the rest of the session.
 >
 > **Reviewed.** An independent review is in `auto-download-plan-review.md`. Section **R** (right below) records the
 > corrections adopted from it. **Where R conflicts with a later section, R wins.**
