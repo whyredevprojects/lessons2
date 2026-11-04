@@ -127,8 +127,6 @@ Run `melos run build_runner` after editing the spec or adding fields.
   factory providers; `keepAlive`.
 - `downloadServiceProvider` — calls `createDownloadService(...)` and
   `init()` eagerly; `keepAlive`.
-- `lectureDownloadProvider(lectureId)` / `allDownloadsProvider` — stream
-  providers used by the UI.
 
 `PlaybackNotifier.load` in `app_core` reads `downloadServiceProvider.localUri`
 to prefer the on-device copy over the network URL when playing a lecture.

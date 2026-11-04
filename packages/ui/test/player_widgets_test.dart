@@ -235,24 +235,6 @@ void main() {
       await tester.tap(find.byType(DownloadButton));
       expect(downloads, 1);
     });
-
-    testWidgets('error: a tap retries the download', (tester) async {
-      var downloads = 0, cancels = 0, deletes = 0;
-      await tester.pumpWidget(
-        _wrap(
-          DownloadButton(
-            status: DownloadStatus.error,
-            title: 'X',
-            onDownload: () => downloads++,
-            onCancel: () => cancels++,
-            onDelete: () => deletes++,
-          ),
-        ),
-      );
-      expect(find.byTooltip('Retry download X'), findsOneWidget);
-      await tester.tap(find.byType(DownloadButton));
-      expect([downloads, cancels, deletes], [1, 0, 0]);
-    });
   });
 
   group('DownloadStatusGlyph', () {

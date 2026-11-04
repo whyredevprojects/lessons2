@@ -33,13 +33,6 @@ DownloadService downloadService(Ref ref) {
   return service;
 }
 
-/// [lectureId]'s download as the user sees it: null for an automatic one.
-@riverpod
-Stream<DownloadedLecture?> lectureDownload(Ref ref, String lectureId) => ref
-    .watch(downloadRepositoryProvider)
-    .watch(lectureId)
-    .map((d) => d != null && d.isAuto ? null : d);
-
 /// **Raw**: every record, automatic downloads included. The UI reads
 /// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
 /// automatic downloads never show. Tests feed download state by overriding
