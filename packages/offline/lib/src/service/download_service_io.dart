@@ -180,6 +180,12 @@ class IoDownloadService implements DownloadService {
     if (record == null || record.taskId != null || record.filePath.isEmpty) {
       return null;
     }
+    if (!File(record.filePath).existsSync()) {
+      // Removed outside the app (storage cleared, file deleted): forget the
+      // download so the class streams and shows as not downloaded.
+      unawaited(downloadRepository.delete(lectureId));
+      return null;
+    }
     return record.filePath;
   }
 

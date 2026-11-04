@@ -51,7 +51,9 @@ The factory returns the right implementation at compile time.
   the final `filePath`; on `failed` / `canceled` / `notFound`, deletes the
   record.
 - `localPath(lectureId)` returns the path only when the download is
-  **finished** (`taskId == null && filePath.isNotEmpty`).
+  **finished** (`taskId == null && filePath.isNotEmpty`) and the file is
+  still there; a file removed outside the app drops its record, so the
+  class streams instead.
 - `delete(lectureId)` deletes the underlying file (if any) and the record.
 - `cancel(lectureId)` cancels the in-flight task and removes the record.
 
