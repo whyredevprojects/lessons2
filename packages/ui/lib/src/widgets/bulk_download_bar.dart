@@ -61,8 +61,11 @@ class BulkDownloadBar extends StatelessWidget {
     if (downloaded == total) {
       return total == 1 ? 'Downloaded' : 'All $total downloaded';
     }
-    final length = formatDuration(remainingSeconds.toDouble());
-    if (downloaded == 0) return length.isEmpty ? '' : 'About $length';
+    if (downloaded == 0) {
+      return remainingSeconds <= 0
+          ? ''
+          : 'About ${formatLength(remainingSeconds)}';
+    }
     return '$downloaded of $total downloaded';
   }
 

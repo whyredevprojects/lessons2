@@ -1,11 +1,11 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
 import '../widgets/download_button.dart';
+import '../widgets/lecture_length_with_download_mark.dart';
 
 class SeriesScreen extends StatelessWidget {
   final Series series;
@@ -93,28 +93,15 @@ class SeriesScreen extends StatelessWidget {
           // Lecture list
           ...List.generate(lectures.length, (index) {
             final lecture = lectures[index];
-            final length = lecture.durationSeconds > 0
-                ? formatDuration(lecture.durationSeconds)
-                : null;
             final status = downloadStatusOf?.call(lecture);
-            final marked =
-                status == DownloadStatus.downloaded ||
-                status == DownloadStatus.downloading;
             return ListTile(
               key: TestKeys.seriesLectureTile(lecture.id),
               leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
               title: Text(lecture.title),
-              subtitle: !marked
-                  ? (length == null ? null : Text(length))
-                  : Row(
-                      children: [
-                        DownloadStatusGlyph(status: status),
-                        if (length != null) ...[
-                          const SizedBox(width: 4),
-                          Text(length),
-                        ],
-                      ],
-                    ),
+              subtitle: LectureLengthWithDownloadMark.orNull(
+                durationSeconds: lecture.durationSeconds,
+                status: status,
+              ),
               trailing: onPlayLectureTapped != null
                   ? IconButton(
                       icon: const Icon(Icons.play_circle_outline),

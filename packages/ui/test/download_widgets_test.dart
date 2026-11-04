@@ -36,7 +36,7 @@ void main() {
     ) async {
       var tapped = 0;
       await tester.pumpWidget(_wrap(bar(onDownload: () => tapped++)));
-      expect(find.text('About 1h 0m'), findsOneWidget);
+      expect(find.text('About 1 h'), findsOneWidget);
       expect(
         find.text("Classes in sub-sections and series aren't included."),
         findsOneWidget,

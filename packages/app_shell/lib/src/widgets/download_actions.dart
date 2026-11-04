@@ -175,7 +175,7 @@ Future<void> startBulkDownload(
                   '${pending.length} classes here aren\'t downloaded yet. '
                       'This downloads the first ${batch.length}; download the '
                       'rest afterwards.',
-                if (seconds > 0) 'About ${_length(seconds)} of audio.',
+                if (seconds > 0) 'About ${formatLength(seconds)} of audio.',
                 if (caveat != null) caveat,
               ].join('\n\n'),
             ),
@@ -241,11 +241,4 @@ Future<bool> confirmRemoveDownloads(BuildContext context, int count) async {
         ),
   );
   return confirmed ?? false;
-}
-
-String _length(num seconds) {
-  final minutes = (seconds / 60).round();
-  if (minutes < 60) return '$minutes min';
-  final h = minutes ~/ 60, m = minutes % 60;
-  return m == 0 ? '$h h' : '$h h $m min';
 }

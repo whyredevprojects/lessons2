@@ -1,8 +1,8 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 
-import '../utils/duration_utils.dart';
 import 'download_button.dart';
+import 'lecture_length_with_download_mark.dart';
 
 class LectureTileView extends StatelessWidget {
   final Lecture lecture;
@@ -40,7 +40,10 @@ class LectureTileView extends StatelessWidget {
     final tile = ListTile(
       leading: leading,
       title: Text(lecture.title),
-      subtitle: _subtitle(),
+      subtitle: LectureLengthWithDownloadMark.orNull(
+        durationSeconds: lecture.durationSeconds,
+        status: downloadStatus,
+      ),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
     );
@@ -56,22 +59,6 @@ class LectureTileView extends StatelessWidget {
           bottom: 0,
           child: LinearProgressIndicator(value: fraction, minHeight: 2),
         ),
-      ],
-    );
-  }
-
-  Widget? _subtitle() {
-    final length = lecture.durationSeconds > 0
-        ? formatDuration(lecture.durationSeconds)
-        : null;
-    final marked =
-        downloadStatus == DownloadStatus.downloaded ||
-        downloadStatus == DownloadStatus.downloading;
-    if (!marked) return length == null ? null : Text(length);
-    return Row(
-      children: [
-        DownloadStatusGlyph(status: downloadStatus),
-        if (length != null) ...[const SizedBox(width: 4), Text(length)],
       ],
     );
   }

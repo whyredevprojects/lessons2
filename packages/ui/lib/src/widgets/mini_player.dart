@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 import '../test_keys.dart';
+import 'seek_slider.dart';
+import 'speed_menu.dart';
 
 class MiniPlayer extends StatelessWidget {
   final String title;
@@ -49,8 +51,6 @@ class MiniPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final total = duration?.inMilliseconds ?? 0;
-    final progress = total > 0 ? position.inMilliseconds / total : 0.0;
 
     return Container(
       decoration: BoxDecoration(
@@ -63,17 +63,14 @@ class MiniPlayer extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           // Interactive progress slider
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
+          SeekSlider(
+            position: position,
+            duration: duration,
+            onSeek: onSeek,
+            theme: SliderTheme.of(context).copyWith(
               trackHeight: 2,
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-            ),
-            child: Slider(
-              value: progress.clamp(0.0, 1.0),
-              onChanged: onSeek != null && total > 0
-                  ? (v) => onSeek!(Duration(milliseconds: (v * total).round()))
-                  : null,
             ),
           ),
           Padding(
@@ -161,7 +158,17 @@ class MiniPlayer extends StatelessWidget {
                     tooltip: 'Forward 15s',
                   ),
                 if (onSetSpeed != null)
-                  _SpeedButton(speed: speed, onSetSpeed: onSetSpeed!),
+                  SpeedMenu(
+                    speed: speed,
+                    onSetSpeed: onSetSpeed,
+                    builder: (label) => Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                      child: Text(label, style: theme.textTheme.labelMedium),
+                    ),
+                  ),
                 if (onStop != null)
                   IconButton(
                     icon: const Icon(Icons.stop),
@@ -175,36 +182,6 @@ class MiniPlayer extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SpeedButton extends StatelessWidget {
-  final double speed;
-  final ValueChanged<double> onSetSpeed;
-
-  const _SpeedButton({required this.speed, required this.onSetSpeed});
-
-  @override
-  Widget build(BuildContext context) {
-    final label = speed == speed.truncateToDouble()
-        ? '${speed.toInt()}×'
-        : '${speed}×';
-    return PopupMenuButton<double>(
-      initialValue: speed,
-      onSelected: onSetSpeed,
-      tooltip: 'Playback speed',
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-        child: Text(label, style: Theme.of(context).textTheme.labelMedium),
-      ),
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 0.75, child: Text('0.75×')),
-        PopupMenuItem(value: 1.0, child: Text('1×')),
-        PopupMenuItem(value: 1.25, child: Text('1.25×')),
-        PopupMenuItem(value: 1.5, child: Text('1.5×')),
-        PopupMenuItem(value: 2.0, child: Text('2×')),
-      ],
     );
   }
 }
