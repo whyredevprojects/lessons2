@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:data_models/data_models.dart';
 import 'package:offline/offline.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,21 +63,21 @@ class AutoDownloadController extends _$AutoDownloadController {
 
   /// Removes every automatic download (finished or not), whether or not
   /// the feature is on: the settings' "Remove automatic downloads".
-  Future<void> removeAll() {
-    final done = Completer<void>();
-    _queue = _queue
-        .then((_) async {
-          if (!ref.mounted) return;
-          final service = _service;
-          for (final r in service.currentRecords()) {
-            if (!r.isAuto) continue;
-            _enqueued.remove(r.lectureId);
-            await service.removeAuto(r.lectureId);
-          }
-        })
-        .catchError((Object _) {})
-        .whenComplete(done.complete);
-    return done.future;
+  Future<void> removeAll() => _enqueueJob(
+    () => _removeAutosWhere((r) => r.isAuto),
+    stillValid: () => ref.mounted,
+  );
+
+  /// Removes the automatic downloads [which] selects, one at a time.
+  Future<void> _removeAutosWhere(
+    bool Function(DownloadedLecture r) which,
+  ) async {
+    final service = _service;
+    for (final r in service.currentRecords()) {
+      if (!which(r)) continue;
+      _enqueued.remove(r.lectureId);
+      await service.removeAuto(r.lectureId);
+    }
   }
 
   @override
@@ -140,18 +138,10 @@ class AutoDownloadController extends _$AutoDownloadController {
       // Stop automatic downloads in flight; keep the finished ones (they
       // still play offline, and rotate again if turned back on).
       final gen = _generation;
-      _queue = _queue
-          .then((_) async {
-            if (!ref.mounted || gen != _generation) return;
-            final service = _service;
-            for (final r in service.currentRecords()) {
-              if (r.isAuto && r.isInProgress) {
-                _enqueued.remove(r.lectureId);
-                await service.removeAuto(r.lectureId);
-              }
-            }
-          })
-          .catchError((Object _) {});
+      _enqueueJob(
+        () => _removeAutosWhere((r) => r.isAuto && r.isInProgress),
+        stillValid: () => ref.mounted && gen == _generation,
+      );
     }
   }
 
@@ -164,9 +154,18 @@ class AutoDownloadController extends _$AutoDownloadController {
 
   void _schedule(Future<void> Function(int gen) job) {
     final gen = _generation;
-    _queue = _queue
+    _enqueueJob(() => job(gen), stillValid: () => _stillOn(gen));
+  }
+
+  /// Chains [job] onto the queue; it runs only if [stillValid] holds when
+  /// its turn comes. The returned future completes when this job settles.
+  Future<void> _enqueueJob(
+    Future<void> Function() job, {
+    required bool Function() stillValid,
+  }) {
+    return _queue = _queue
         .then((_) async {
-          if (_stillOn(gen)) await job(gen);
+          if (stillValid()) await job();
         })
         .catchError((Object _) {
           // A failed run (offline, storage error) is retried at the next one.
@@ -209,20 +208,20 @@ class AutoDownloadController extends _$AutoDownloadController {
 
     state = {for (final l in window) l.id};
     final records = service.currentRecords();
-    final incoming =
-        window.where((l) => !records.any((r) => r.lectureId == l.id)).length;
+    final byId = {for (final r in records) r.lectureId: r};
+    final incoming = window.where((l) => !byId.containsKey(l.id)).length;
     await _evict(gen, incoming: incoming);
 
     for (final lecture in window) {
       if (!_stillOn(gen)) return;
       if (lecture.playableMedia == null) continue;
-      final existing = records.where((r) => r.lectureId == lecture.id);
+      final existing = byId[lecture.id];
       await service.download(
         lecture,
         auto: true,
         wifiOnly: ref.read(appSettingsProvider).autoDownloadWifiOnly,
       );
-      if (existing.isEmpty) _enqueued[lecture.id] = true;
+      if (existing == null) _enqueued[lecture.id] = true;
     }
   }
 
