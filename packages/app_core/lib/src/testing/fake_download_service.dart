@@ -150,13 +150,6 @@ class FakeDownloadService implements DownloadService {
 
   @override
   Future<void> dispose() => _changes.close();
-
-  @override
-  DownloadRepository get downloadRepository => throw UnimplementedError();
-
-  @override
-  DownloadSettingsRepository get settingsRepository =>
-      throw UnimplementedError();
 }
 
 /// A [DownloadSettingsRepository] held in memory (no Hive box).

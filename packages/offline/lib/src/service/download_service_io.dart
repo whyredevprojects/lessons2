@@ -40,15 +40,14 @@ void _ensureRelayActive() {
 
 class IoDownloadService implements DownloadService {
   IoDownloadService({
-    required this.downloadRepository,
-    required this.settingsRepository,
-  });
+    required DownloadRepository downloadRepository,
+    required DownloadSettingsRepository settingsRepository,
+  }) : _downloads = downloadRepository,
+       _settings = settingsRepository;
 
-  @override
-  final DownloadRepository downloadRepository;
+  final DownloadRepository _downloads;
 
-  @override
-  final DownloadSettingsRepository settingsRepository;
+  final DownloadSettingsRepository _settings;
 
   StreamSubscription<TaskUpdate>? _updatesSubscription;
 
@@ -66,7 +65,7 @@ class IoDownloadService implements DownloadService {
   @override
   Future<void> init() async {
     // Records in progress before anything below can add more.
-    final inProgress = downloadRepository
+    final inProgress = _downloads
         .getAll()
         .where((d) => d.isInProgress)
         .toList();
@@ -74,9 +73,9 @@ class IoDownloadService implements DownloadService {
       // A folder picked before folders were kept across restarts (no stored
       // name) has lost its permission on Android: go back to app storage
       // until the user picks one again.
-      if (settingsRepository.getLocationUri() != null &&
-          settingsRepository.getLocationName() == null) {
-        await settingsRepository.clearLocationUri();
+      if (_settings.getLocationUri() != null &&
+          _settings.getLocationName() == null) {
+        await _settings.clearLocationUri();
       }
       await _updatesSubscription?.cancel();
       _ensureRelayActive();
@@ -179,10 +178,7 @@ class IoDownloadService implements DownloadService {
       return false;
     }
     if (uri == null) return false;
-    await settingsRepository.setLocation(
-      uri.toString(),
-      name: await _folderName(uri),
-    );
+    await _settings.setLocation(uri.toString(), name: await _folderName(uri));
     return true;
   }
 
@@ -211,14 +207,12 @@ class IoDownloadService implements DownloadService {
     bool wifiOnly = false,
   }) async {
     await _ready.future;
-    final existing = downloadRepository.get(lecture.id);
+    final existing = _downloads.get(lecture.id);
     switch (downloadActionFor(existing, auto: auto)) {
       case DownloadAction.none:
         return;
       case DownloadAction.touch:
-        await downloadRepository.save(
-          existing!.copyWith(lastUsedAt: DateTime.now()),
-        );
+        await _downloads.save(existing!.copyWith(lastUsedAt: DateTime.now()));
         return;
       case DownloadAction.promote:
         await _promote(lecture, existing!);
@@ -232,7 +226,7 @@ class IoDownloadService implements DownloadService {
     // Automatic downloads are a rotating cache: always in app storage.
     final locationUri = auto || !supportsCustomLocation
         ? null
-        : settingsRepository.getLocationUri();
+        : _settings.getLocationUri();
     final task = _taskFor(
       lecture,
       media,
@@ -243,7 +237,7 @@ class IoDownloadService implements DownloadService {
 
     // isAuto is on the first record saved: setting it later would race the
     // task's updates.
-    await downloadRepository.save(
+    await _downloads.save(
       DownloadedLecture(
         lectureId: lecture.id,
         title: lecture.title,
@@ -298,13 +292,13 @@ class IoDownloadService implements DownloadService {
   Future<void> _promote(Lecture lecture, DownloadedLecture record) async {
     final oldTaskId = record.taskId;
     if (oldTaskId == null) {
-      await downloadRepository.save(record.copyWith(isAuto: false));
+      await _downloads.save(record.copyWith(isAuto: false));
       return;
     }
     final status = (await FileDownloader().database.recordForId(
       oldTaskId,
     ))?.status;
-    final fresh = downloadRepository.get(lecture.id);
+    final fresh = _downloads.get(lecture.id);
     if (fresh == null || fresh.taskId != oldTaskId || !fresh.isAuto) {
       // Changed meanwhile (finished, removed, or already promoted): settle
       // from the current record.
@@ -314,7 +308,7 @@ class IoDownloadService implements DownloadService {
     }
     final media = lecture.playableMedia;
     if (status == TaskStatus.running || media == null) {
-      await downloadRepository.save(fresh.copyWith(isAuto: false));
+      await _downloads.save(fresh.copyWith(isAuto: false));
       return;
     }
     final task = _taskFor(
@@ -326,7 +320,7 @@ class IoDownloadService implements DownloadService {
     );
     // Save the new task first: the old task's "canceled" update then finds
     // no record and is ignored.
-    await downloadRepository.save(
+    await _downloads.save(
       fresh.copyWith(
         isAuto: false,
         taskId: task.taskId,
@@ -339,16 +333,16 @@ class IoDownloadService implements DownloadService {
   }
 
   @override
-  List<DownloadedLecture> currentRecords() => downloadRepository.getAll();
+  List<DownloadedLecture> currentRecords() => _downloads.getAll();
 
   @override
   Future<void> removeAuto(String lectureId) async {
     await _ready.future;
-    final record = downloadRepository.get(lectureId);
+    final record = _downloads.get(lectureId);
     if (record == null || !record.isAuto) return;
     // Removed before any await: a Download tapped from here on finds no
     // record and starts the user's own download.
-    final removed = downloadRepository.delete(lectureId);
+    final removed = _downloads.delete(lectureId);
     if (record.isInProgress) {
       await FileDownloader().cancelTaskWithId(record.taskId!);
     } else {
@@ -365,7 +359,7 @@ class IoDownloadService implements DownloadService {
   @override
   Future<void> requeueWaitingAuto({required bool wifiOnly}) async {
     await _ready.future;
-    for (final record in downloadRepository.getAll()) {
+    for (final record in _downloads.getAll()) {
       final taskId = record.taskId;
       if (!record.isAuto || taskId == null) continue;
       final task = await FileDownloader().taskForId(taskId);
@@ -374,13 +368,13 @@ class IoDownloadService implements DownloadService {
         taskId,
       ))?.status;
       if (status == TaskStatus.running) continue;
-      final fresh = downloadRepository.get(record.lectureId);
+      final fresh = _downloads.get(record.lectureId);
       if (fresh == null || fresh.taskId != taskId || !fresh.isAuto) continue;
       final replacement = (task as DownloadTask).copyWith(
         taskId: '${DateTime.now().microsecondsSinceEpoch}-${record.lectureId}',
         requiresWiFi: wifiOnly,
       );
-      await downloadRepository.save(
+      await _downloads.save(
         fresh.copyWith(taskId: replacement.taskId, progress: 0.0),
       );
       await FileDownloader().cancelTaskWithId(taskId);
@@ -391,19 +385,19 @@ class IoDownloadService implements DownloadService {
   @override
   Future<void> cancel(String lectureId) async {
     await _ready.future;
-    final record = downloadRepository.get(lectureId);
+    final record = _downloads.get(lectureId);
     if (record?.taskId != null) {
       await FileDownloader().cancelTaskWithId(record!.taskId!);
     }
-    await downloadRepository.delete(lectureId);
+    await _downloads.delete(lectureId);
   }
 
   @override
   Future<void> delete(String lectureId) async {
-    final record = downloadRepository.get(lectureId);
+    final record = _downloads.get(lectureId);
     if (record == null) return;
     // Drop the record first: nothing reads it while the file goes.
-    await downloadRepository.delete(lectureId);
+    await _downloads.delete(lectureId);
     if (record.isInProgress) return;
     try {
       if (record.fileUri != null) {
@@ -420,7 +414,7 @@ class IoDownloadService implements DownloadService {
 
   @override
   Future<Uri?> localUri(String lectureId) async {
-    final record = downloadRepository.get(lectureId);
+    final record = _downloads.get(lectureId);
     if (record == null || record.isInProgress) return null;
     final Uri uri;
     if (record.fileUri != null) {
@@ -447,8 +441,8 @@ class IoDownloadService implements DownloadService {
   }
 
   Future<void> _dropIfUnchanged(DownloadedLecture record) async {
-    if (downloadRepository.get(record.lectureId) == record) {
-      await downloadRepository.delete(record.lectureId);
+    if (_downloads.get(record.lectureId) == record) {
+      await _downloads.delete(record.lectureId);
     }
   }
 
@@ -468,9 +462,9 @@ class IoDownloadService implements DownloadService {
         directory: 'lectures',
       ).filePath();
       if (moved == stored || !await File(moved).exists()) return null;
-      final fresh = downloadRepository.get(record.lectureId);
+      final fresh = _downloads.get(record.lectureId);
       if (fresh == record) {
-        await downloadRepository.save(fresh!.copyWith(filePath: moved));
+        await _downloads.save(fresh!.copyWith(filePath: moved));
       }
       return moved;
     } on Object {
@@ -480,9 +474,9 @@ class IoDownloadService implements DownloadService {
 
   @override
   Future<void> forgetUnplayable(String lectureId) async {
-    final record = downloadRepository.get(lectureId);
+    final record = _downloads.get(lectureId);
     if (record == null || record.isInProgress) return;
-    await downloadRepository.delete(lectureId);
+    await _downloads.delete(lectureId);
     if (record.fileUri != null) return; // the user's folder: leave the file
     try {
       final path = await _existingPath(record);
@@ -511,7 +505,7 @@ class IoDownloadService implements DownloadService {
 
   Future<void> _handleUpdate(TaskUpdate update) async {
     DownloadedLecture? existing() {
-      for (final d in downloadRepository.getAll()) {
+      for (final d in _downloads.getAll()) {
         if (d.taskId == update.task.taskId) return d;
       }
       return null;
@@ -520,7 +514,7 @@ class IoDownloadService implements DownloadService {
     if (update is TaskProgressUpdate) {
       final e = existing();
       if (e == null) return;
-      await downloadRepository.save(e.copyWith(progress: update.progress));
+      await _downloads.save(e.copyWith(progress: update.progress));
     } else if (update is TaskStatusUpdate) {
       final e = existing();
       if (e == null) {
@@ -535,7 +529,7 @@ class IoDownloadService implements DownloadService {
         case TaskStatus.failed:
         case TaskStatus.canceled:
         case TaskStatus.notFound:
-          await downloadRepository.delete(e.lectureId);
+          await _downloads.delete(e.lectureId);
         default:
           break;
       }
@@ -549,7 +543,7 @@ class IoDownloadService implements DownloadService {
     final name = task.filename;
     if (!name.endsWith('.mp3')) return;
     final lectureId = name.substring(0, name.length - '.mp3'.length);
-    if (downloadRepository.get(lectureId) != null) return;
+    if (_downloads.get(lectureId) != null) return;
     try {
       if (task is UriTask) {
         final uri = (task as UriTask).fileUri;
@@ -581,15 +575,15 @@ class IoDownloadService implements DownloadService {
     // Re-read after the await: the record may have changed meanwhile (or
     // been removed, or given a new task), and saving the earlier copy would
     // undo that change.
-    final fresh = downloadRepository.get(lectureId);
+    final fresh = _downloads.get(lectureId);
     if (fresh == null || fresh.taskId != task.taskId) return;
     if (filePath.isEmpty && fileUri == null) {
       // No usable location: drop the record rather than leave it "in
       // progress" for ever.
-      await downloadRepository.delete(lectureId);
+      await _downloads.delete(lectureId);
       return;
     }
-    await downloadRepository.save(
+    await _downloads.save(
       fresh.copyWith(
         filePath: filePath,
         fileUri: fileUri,
@@ -601,8 +595,8 @@ class IoDownloadService implements DownloadService {
 
   /// Deletes [lectureId]'s record if it still belongs to [taskId].
   Future<void> _deleteIfCurrent(String lectureId, String taskId) async {
-    if (downloadRepository.get(lectureId)?.taskId == taskId) {
-      await downloadRepository.delete(lectureId);
+    if (_downloads.get(lectureId)?.taskId == taskId) {
+      await _downloads.delete(lectureId);
     }
   }
 }

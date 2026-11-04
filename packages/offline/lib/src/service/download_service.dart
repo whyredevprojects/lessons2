@@ -1,12 +1,8 @@
 import 'package:data_models/data_models.dart';
 import '../models/downloaded_lecture.dart';
-import '../repository/download_repository.dart';
 import 'download_request.dart';
-import '../repository/download_settings_repository.dart';
 
 abstract class DownloadService {
-  DownloadRepository get downloadRepository;
-  DownloadSettingsRepository get settingsRepository;
   Future<void> init();
   Future<void> dispose();
 

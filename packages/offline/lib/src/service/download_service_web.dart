@@ -16,16 +16,12 @@ DownloadService createDownloadService({
 /// Web DownloadService that triggers a browser download via an anchor click.
 /// Used on Flutter web, which can't use background_downloader (dart:isolate).
 class WebDownloadService implements DownloadService {
+  /// Takes the repositories so [createDownloadService] has one signature on
+  /// every platform; web keeps no download records, so it ignores them.
   WebDownloadService({
-    required this.downloadRepository,
-    required this.settingsRepository,
+    required DownloadRepository downloadRepository,
+    required DownloadSettingsRepository settingsRepository,
   });
-
-  @override
-  final DownloadRepository downloadRepository;
-
-  @override
-  final DownloadSettingsRepository settingsRepository;
 
   @override
   Future<void> init() async {}
