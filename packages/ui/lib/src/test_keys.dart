@@ -52,6 +52,9 @@ abstract class TestKeys {
   // AppBar actions
   static const downloadsAction = Key('app_bar_downloads_action');
 
+  // Downloads
+  static const bulkDownloadBar = Key('bulk_download_bar');
+
   // Breadcrumbs — indexed
   static Key breadcrumbItem(int index) => Key('breadcrumb_item_$index');
 

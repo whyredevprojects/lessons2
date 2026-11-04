@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import '../pages/favorites_page.dart';
 import '../pages/progress_page.dart';
 import '../widgets/main_scaffold.dart';
+import 'downloads_route.dart';
 import 'lecture_library_route.dart';
 
 part 'app_router.g.dart';
@@ -17,6 +18,7 @@ GoRouter appRouter(Ref ref) {
           ref.read(appSettingsProvider).startDestination,
         ).route,
     routes: [
+      downloadsRoute(),
       StatefulShellRoute.indexedStack(
         builder:
             (context, state, navigationShell) =>

@@ -1,5 +1,4 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +6,7 @@ import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
 import '../router/navigation_utils.dart';
+import 'download_actions.dart';
 import 'nav_destination.dart';
 
 export 'nav_destination.dart' show NavDestination;
@@ -65,15 +65,11 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         target != null ? ref.watch(breadcrumbsProvider(target)) : null;
     final breadcrumbs = breadcrumbsAsync?.value ?? const [];
 
-    final path = widget.state.uri.path;
-
     // Mini-player suppression: hide if we are viewing the currently playing lecture.
     final suppressMiniPlayer =
         target is LectureUserTarget && target.id == currentLecture?.id;
 
     final showMiniPlayer = !suppressMiniPlayer && currentLecture != null;
-
-    final appBarActions = lectureLibraryAppBarActions(context, path);
 
     return AppScaffold(
       breadcrumbs: breadcrumbs,
@@ -90,7 +86,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           navigateTo(context, breadcrumbs[index].target);
         }
       },
-      appBarActions: appBarActions,
+      appBarActions: const [DownloadsAction()],
       bottomBar:
           showMiniPlayer
               ? PlaybackMiniPlayer(
@@ -128,38 +124,6 @@ Future<bool> confirmStartScreen(BuildContext context, String label) async {
         ),
   );
   return confirmed ?? false;
-}
-
-/// App bar actions of the lecture library's own pages: a Downloads button on
-/// home (not on web) and Close on download settings; none elsewhere.
-List<Widget>? lectureLibraryAppBarActions(BuildContext context, String path) {
-  if (path == '/') {
-    return [
-      if (!kIsWeb)
-        IconButton(
-          key: TestKeys.downloadsAction,
-          icon: const Icon(Icons.download_outlined),
-          tooltip: 'Downloads',
-          onPressed: () => context.go('/settings/downloads'),
-        ),
-    ];
-  }
-  if (path == '/settings/downloads') {
-    return [
-      IconButton(
-        icon: const Icon(Icons.close),
-        tooltip: 'Close',
-        onPressed: () {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/');
-          }
-        },
-      ),
-    ];
-  }
-  return null;
 }
 
 /// [MiniPlayer] bound to [playbackProvider]. [onTap] opens wherever the

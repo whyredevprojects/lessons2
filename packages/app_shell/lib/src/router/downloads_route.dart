@@ -1,0 +1,17 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:go_router/go_router.dart';
+
+import '../pages/downloads_page.dart';
+
+/// Where the Downloads page lives.
+const downloadsPath = '/downloads';
+
+/// The Downloads page, a top-level route: mount it beside the shell route
+/// (not in a branch) so it opens over the shell, full screen, and Back
+/// returns to the page and tab it was opened from. Web has no managed
+/// downloads: the path opens the catalog there.
+GoRoute downloadsRoute() => GoRoute(
+  path: downloadsPath,
+  redirect: (context, state) => kIsWeb ? '/' : null,
+  builder: (context, state) => const DownloadsPage(),
+);

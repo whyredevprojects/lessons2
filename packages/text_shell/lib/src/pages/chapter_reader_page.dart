@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:app_shell/lecture_library.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import '../data/text_settings.dart';
 import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../reader/chapter_text.dart';
+import '../reader/class_sheet.dart';
 import '../reader/reader_model.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_toolbar.dart';
@@ -365,6 +367,29 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       );
   }
 
+  /// The class list: choose a class, download classes.
+  void _openClasses() {
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (sheetContext) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
+        ),
+        child: _ClassSheetBinding(
+          chapterKey: widget.chapterKey,
+          onSelect: (lecture) {
+            Navigator.of(sheetContext).pop();
+            _chooseClass(lecture);
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
     final ok = await ref
         .read(textPlaybackProvider)
@@ -401,23 +426,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.fontScale),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    // Rebuild the teacher picker when the choice changes.
-    ref.watch(textSettingsProvider.select((s) => s.preferredSeriesId));
-    final teacher = index == null
-        ? null
-        : ref.read(textPlaybackProvider).teacherFor(index.data).series;
-    final selected = ref.watch(readerSelectedClassProvider(key));
-    final chosen = index == null || selected == null
-        ? null
-        : index.data.lectures[selected];
-    // The teacher's classes on this chapter, plus the chosen one when it is
-    // another teacher's (played from elsewhere).
-    final classes = index == null
-        ? const <ChapterAlignmentsLecture>[]
-        : [
-            for (final l in index.data.lectures)
-              if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
-          ];
+    final (:teacher, :selected, :chosen, :classes) = _watchClassChoice(
+      ref,
+      key,
+    );
+    final chosenDownloaded = ref.watch(
+      downloadIndexProvider.select(
+        (i) => chosen != null && (i[chosen.id]?.isFinished ?? false),
+      ),
+    );
     _markedLines = index == null
         ? const <String>{}
         : ref
@@ -447,7 +464,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   onTeacher: _chooseTeacher,
                   classes: classes,
                   selectedClass: chosen,
-                  onClass: _chooseClass,
+                  selectedDownloaded: chosenDownloaded,
+                  onOpenClasses: _openClasses,
                   followAlong: follow,
                   onFollowAlong: _settings.setFollowAlong,
                   fontScale: fontScale,
@@ -542,6 +560,85 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The reader's teacher, chosen class (an index into the chapter's
+/// lectures, and the lecture) and the classes its class picker offers: the
+/// teacher's on this chapter, plus the chosen one when it is another
+/// teacher's (played from elsewhere).
+({
+  ChapterSeries? teacher,
+  int? selected,
+  ChapterAlignmentsLecture? chosen,
+  List<ChapterAlignmentsLecture> classes,
+})
+_watchClassChoice(WidgetRef ref, String key) {
+  final index = ref.watch(chapterFollowIndexProvider(key)).value;
+  // Rebuild when the teacher choice changes.
+  ref.watch(textSettingsProvider.select((s) => s.preferredSeriesId));
+  final teacher = index == null
+      ? null
+      : ref.read(textPlaybackProvider).teacherFor(index.data).series;
+  final selected = ref.watch(readerSelectedClassProvider(key));
+  final chosen = index == null || selected == null
+      ? null
+      : index.data.lectures[selected];
+  final classes = index == null
+      ? const <ChapterAlignmentsLecture>[]
+      : [
+          for (final l in index.data.lectures)
+            if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
+        ];
+  return (
+    teacher: teacher,
+    selected: selected,
+    chosen: chosen,
+    classes: classes,
+  );
+}
+
+/// [ClassSheet] bound to the reader's choice and the downloads: each class
+/// has its download button, and with two or more classes by the teacher on
+/// the chapter, a bar downloads them all.
+class _ClassSheetBinding extends ConsumerWidget {
+  const _ClassSheetBinding({required this.chapterKey, required this.onSelect});
+
+  final String chapterKey;
+  final ValueChanged<ChapterAlignmentsLecture> onSelect;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (:teacher, selected: _, :chosen, :classes) = _watchClassChoice(
+      ref,
+      chapterKey,
+    );
+    final downloads = ref.watch(downloadsSupportedProvider);
+    final mine = [
+      for (final c in classes)
+        if (c.seriesId == teacher?.id) c,
+    ];
+    final content = ref.read(contentDataSourceProvider);
+    return ClassSheet(
+      classes: classes,
+      selectedId: chosen?.id,
+      onSelect: onSelect,
+      title: teacher?.title,
+      header: downloads && teacher != null && mine.length >= 2
+          ? GroupDownloadBar(
+              title: 'All ${mine.length} classes on this chapter',
+              items: [
+                for (final c in mine)
+                  (id: c.id, durationSeconds: c.durationSeconds ?? 0),
+              ],
+              lectureFor: content.getLecture,
+              // The sheet stays open; the bar shows the progress.
+              announce: false,
+            )
+          : null,
+      trailingFor: (c) =>
+          LectureDownloadButton(lectureId: c.id, title: c.title),
     );
   }
 }

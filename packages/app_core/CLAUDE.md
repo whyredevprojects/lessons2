@@ -122,6 +122,22 @@ without them see no change.
 - `downloadServiceProvider` (keepAlive) — constructs the platform-appropriate
   `DownloadService` via `createDownloadService(...)` and calls `init()`.
 - `lectureDownload(lectureId)` / `allDownloads` stream providers.
+- `downloadsSupported` — false on web (browser downloads, nothing to
+  manage); shells hide download management and bulk actions behind it.
+- `downloadIndex` — every download record by lecture id, the single place
+  lists and bulk actions read download state from (widgets `select` their
+  id); `activeDownloadCount` feeds the Downloads badge. Tests feed it by
+  overriding `allDownloads` (see `FakeDownloadService` in
+  `app_core_testing`), so no Hive box is needed.
+
+### `downloads/bulk_download.dart`
+Plain helpers for downloading a group of classes (a section's own classes,
+a series, a teacher's classes on a chapter): summarise a group against the
+index, queue / cancel / remove its downloads, and the two limits every bulk
+action shares (a confirmation threshold and a per-action cap). A group is
+described by ids and lengths, so the text shell can use it without loading
+each `Lecture`. Bulk downloads cover only the classes given — never a
+section's sub-sections.
 
 ### `playback/next_lecture_finder.dart` + `next_lecture_resolver.dart`
 `NextLectureFinder` is a plain-Dart helper (no Riverpod, no Flutter) that

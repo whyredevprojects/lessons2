@@ -69,7 +69,6 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
     final breadcrumbs = target == null
         ? const <NavigationCrumb>[]
         : ref.watch(breadcrumbsProvider(target)).value ?? const [];
-    final path = state.uri.path;
     final onCurrentLecturePage =
         target is LectureUserTarget && target.id == currentLecture?.id;
 
@@ -88,7 +87,7 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
           navigateTo(context, breadcrumbs[index].target);
         }
       },
-      appBarActions: lectureLibraryAppBarActions(context, path),
+      appBarActions: const [DownloadsAction()],
       bottomBar: currentLecture == null || onCurrentLecturePage
           ? null
           : Column(

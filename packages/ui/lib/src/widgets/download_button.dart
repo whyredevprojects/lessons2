@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 
 enum DownloadStatus { notDownloaded, downloading, downloaded, error }
 
+/// A class's download control: download, cancel while downloading, and a
+/// "Remove download" menu once downloaded (a downloaded file is never
+/// removed on a single tap).
 class DownloadButton extends StatelessWidget {
   const DownloadButton({
     super.key,
@@ -10,7 +14,8 @@ class DownloadButton extends StatelessWidget {
     this.onDownload,
     this.onCancel,
     this.onDelete,
-    this.size = 36.0,
+    this.title,
+    this.size = 48.0,
   });
 
   final DownloadStatus status;
@@ -18,36 +23,65 @@ class DownloadButton extends StatelessWidget {
   final VoidCallback? onDownload;
   final VoidCallback? onCancel;
   final VoidCallback? onDelete;
+
+  /// The class's title, for tooltips and screen readers.
+  final String? title;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final of = title == null ? '' : ' $title';
     return SizedBox(
       width: size,
       height: size,
       child: switch (status) {
         DownloadStatus.notDownloaded => IconButton(
           padding: EdgeInsets.zero,
+          tooltip: 'Download$of',
           icon: const Icon(Icons.download_outlined),
           onPressed: onDownload,
         ),
-        DownloadStatus.downloading => GestureDetector(
-          onTap: onCancel,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CircularProgressIndicator(value: progress, strokeWidth: 2.5),
-              Icon(Icons.close, size: size * 0.4),
-            ],
+        DownloadStatus.downloading => IconButton(
+          padding: EdgeInsets.zero,
+          tooltip: 'Cancel download$of (${(progress * 100).round()}%)',
+          onPressed: onCancel,
+          icon: SizedBox.square(
+            dimension: 28,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CircularProgressIndicator(
+                  // Indeterminate until the first bytes arrive (queued).
+                  value: progress > 0 ? progress : null,
+                  strokeWidth: 2.5,
+                ),
+                const Icon(Icons.close, size: 14),
+              ],
+            ),
           ),
         ),
-        DownloadStatus.downloaded => IconButton(
-          padding: EdgeInsets.zero,
-          icon: const Icon(Icons.download_done),
-          onPressed: onDelete,
+        DownloadStatus.downloaded => MenuAnchor(
+          menuChildren: [
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.delete_outline),
+              onPressed: onDelete,
+              child: const Text('Remove download'),
+            ),
+          ],
+          builder: (context, controller, _) => IconButton(
+            padding: EdgeInsets.zero,
+            tooltip: 'Downloaded$of',
+            icon: Icon(
+              Icons.offline_pin,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            onPressed: () =>
+                controller.isOpen ? controller.close() : controller.open(),
+          ),
         ),
         DownloadStatus.error => IconButton(
           padding: EdgeInsets.zero,
+          tooltip: 'Retry download$of',
           icon: const Icon(Icons.error_outline),
           onPressed: onDownload,
         ),
@@ -55,3 +89,39 @@ class DownloadButton extends StatelessWidget {
     );
   }
 }
+
+/// A small, non-interactive mark of a class's download state, for list rows
+/// (null when not downloaded).
+class DownloadStatusGlyph extends StatelessWidget {
+  const DownloadStatusGlyph({super.key, required this.status, this.size = 14});
+
+  final DownloadStatus? status;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return switch (status) {
+      DownloadStatus.downloaded => Tooltip(
+        message: 'Downloaded',
+        child: Icon(Icons.offline_pin, size: size, color: color),
+      ),
+      DownloadStatus.downloading => Tooltip(
+        message: 'Downloading',
+        child: Icon(Icons.downloading, size: size, color: color),
+      ),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
+@Preview(name: 'DownloadButton - states')
+Widget previewDownloadButtons() => const Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    DownloadButton(status: DownloadStatus.notDownloaded),
+    DownloadButton(status: DownloadStatus.downloading, progress: 0.4),
+    DownloadButton(status: DownloadStatus.downloaded),
+    DownloadButton(status: DownloadStatus.error),
+  ],
+);

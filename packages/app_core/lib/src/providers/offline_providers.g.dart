@@ -8,6 +8,61 @@ part of 'offline_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Whether this platform manages downloads in the app. False on web, where
+/// a download is a browser download the app can't track: every download
+/// control and the Downloads page are hidden there. Pages must not watch
+/// the other download providers when it is false.
+
+@ProviderFor(downloadsSupported)
+final downloadsSupportedProvider = DownloadsSupportedProvider._();
+
+/// Whether this platform manages downloads in the app. False on web, where
+/// a download is a browser download the app can't track: every download
+/// control and the Downloads page are hidden there. Pages must not watch
+/// the other download providers when it is false.
+
+final class DownloadsSupportedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether this platform manages downloads in the app. False on web, where
+  /// a download is a browser download the app can't track: every download
+  /// control and the Downloads page are hidden there. Pages must not watch
+  /// the other download providers when it is false.
+  DownloadsSupportedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadsSupportedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadsSupportedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return downloadsSupported(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$downloadsSupportedHash() =>
+    r'cf2dbb44c2ea40c48b67481b14ed42797f2131e6';
 
 @ProviderFor(downloadRepository)
 final downloadRepositoryProvider = DownloadRepositoryProvider._();
@@ -265,3 +320,113 @@ final class AllDownloadsProvider
 }
 
 String _$allDownloadsHash() => r'ec583265899e7c0a729dab1c9f2041e05cdfa484';
+
+/// Every download record (finished or in progress) by lecture id: the one
+/// place lists and bulk actions read download state from. Widgets `select`
+/// their own id from it. Empty while loading, on error and where downloads
+/// are not supported.
+
+@ProviderFor(downloadIndex)
+final downloadIndexProvider = DownloadIndexProvider._();
+
+/// Every download record (finished or in progress) by lecture id: the one
+/// place lists and bulk actions read download state from. Widgets `select`
+/// their own id from it. Empty while loading, on error and where downloads
+/// are not supported.
+
+final class DownloadIndexProvider
+    extends
+        $FunctionalProvider<
+          Map<String, DownloadedLecture>,
+          Map<String, DownloadedLecture>,
+          Map<String, DownloadedLecture>
+        >
+    with $Provider<Map<String, DownloadedLecture>> {
+  /// Every download record (finished or in progress) by lecture id: the one
+  /// place lists and bulk actions read download state from. Widgets `select`
+  /// their own id from it. Empty while loading, on error and where downloads
+  /// are not supported.
+  DownloadIndexProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadIndexProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadIndexHash();
+
+  @$internal
+  @override
+  $ProviderElement<Map<String, DownloadedLecture>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<String, DownloadedLecture> create(Ref ref) {
+    return downloadIndex(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, DownloadedLecture> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, DownloadedLecture>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$downloadIndexHash() => r'7c6a1ac416f36278f8f09746afb9b6863eaa0b07';
+
+/// How many downloads are queued or running (the Downloads badge).
+
+@ProviderFor(activeDownloadCount)
+final activeDownloadCountProvider = ActiveDownloadCountProvider._();
+
+/// How many downloads are queued or running (the Downloads badge).
+
+final class ActiveDownloadCountProvider
+    extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  /// How many downloads are queued or running (the Downloads badge).
+  ActiveDownloadCountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activeDownloadCountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activeDownloadCountHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return activeDownloadCount(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$activeDownloadCountHash() =>
+    r'e17310d17c5c46df2132aa05ddb6c2e6eeb7dc5e';

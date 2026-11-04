@@ -48,17 +48,29 @@ back to `home` for unknown values.
 `appRouterProvider` returns a `GoRouter` with flat, typed routes:
 
 - `/` — `HomePage`
-- `/recents`, `/settings/downloads` — utility pages
+- `/recents` — utility page (`/settings/downloads` redirects to Downloads)
 - `/lecture/:lectureId` — `LecturePage`
 - `/series/:seriesId` — `SeriesPage`
 - `/nav/:tagId` — `NavigationTagPage`
 - `/meta/:metaId` — `MetaTagPage`
 - `/favorites` — `FavoritesPage`
 
+**Downloads** (`/downloads`, `downloads_route.dart`) is a top-level route
+beside the shell route, not in a branch, so it opens over the tabs full
+screen and Back returns to the page it was opened from. Every shell mounts
+it the same way.
+
 Breadcrumbs are derived from the destination's `parentId` chain by
 `breadcrumbsProvider`, so URLs are simple and stateless. See
 `lib/src/router/navigation_utils.dart` for the helpers that build URLs and
 invoke `GoRouter.push`.
+
+### `src/widgets/download_actions.dart`
+The download bindings every shell shares: the Downloads app-bar action
+(on every page, both shells), the per-class download button, the bar that
+downloads a group of classes (confirming and capping through app_core's
+bulk helpers), and the remove confirmation. Sections offer their direct
+classes only, and say so when they also have sub-sections or series.
 
 ## Pages (`lib/src/pages/`)
 

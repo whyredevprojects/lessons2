@@ -5,6 +5,7 @@ import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/download_button.dart';
 
 class SeriesScreen extends StatelessWidget {
   final Series series;
@@ -16,6 +17,12 @@ class SeriesScreen extends StatelessWidget {
   final ValueChanged<Lecture>? onPlayLectureTapped;
   final VoidCallback onToggleFavorite;
 
+  /// Shown under the "N parts" line (e.g. a [BulkDownloadBar]).
+  final Widget? header;
+
+  /// Each class's download state, marked on its row (null: not shown).
+  final DownloadStatus? Function(Lecture)? downloadStatusOf;
+
   const SeriesScreen({
     super.key,
     required this.series,
@@ -24,6 +31,8 @@ class SeriesScreen extends StatelessWidget {
     required this.onLectureTapped,
     this.onPlayLectureTapped,
     required this.onToggleFavorite,
+    this.header,
+    this.downloadStatusOf,
   });
 
   @override
@@ -77,19 +86,35 @@ class SeriesScreen extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           Text('${lectures.length} parts', style: theme.textTheme.bodySmall),
+          if (header != null) ...[const SizedBox(height: 8), header!],
           const SizedBox(height: 16),
           const Divider(),
 
           // Lecture list
           ...List.generate(lectures.length, (index) {
             final lecture = lectures[index];
+            final length = lecture.durationSeconds > 0
+                ? formatDuration(lecture.durationSeconds)
+                : null;
+            final status = downloadStatusOf?.call(lecture);
+            final marked =
+                status == DownloadStatus.downloaded ||
+                status == DownloadStatus.downloading;
             return ListTile(
               key: TestKeys.seriesLectureTile(lecture.id),
               leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
               title: Text(lecture.title),
-              subtitle: lecture.durationSeconds > 0
-                  ? Text(formatDuration(lecture.durationSeconds))
-                  : null,
+              subtitle: !marked
+                  ? (length == null ? null : Text(length))
+                  : Row(
+                      children: [
+                        DownloadStatusGlyph(status: status),
+                        if (length != null) ...[
+                          const SizedBox(width: 4),
+                          Text(length),
+                        ],
+                      ],
+                    ),
               trailing: onPlayLectureTapped != null
                   ? IconButton(
                       icon: const Icon(Icons.play_circle_outline),

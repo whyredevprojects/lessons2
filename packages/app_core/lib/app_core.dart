@@ -1,6 +1,7 @@
 /// Shell-independent app core: the providers every shell builds on.
 library;
 
+export 'src/downloads/bulk_download.dart';
 export 'src/playback/next_lecture_resolver.dart';
 export 'src/providers/app_settings_provider.dart';
 export 'src/providers/content_providers.dart';

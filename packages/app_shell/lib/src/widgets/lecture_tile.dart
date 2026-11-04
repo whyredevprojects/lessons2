@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
+import 'download_actions.dart';
+
 class LectureTile extends ConsumerWidget {
   final Lecture lecture;
   final VoidCallback? onTap;
@@ -24,6 +26,11 @@ class LectureTile extends ConsumerWidget {
       ),
     );
     final positionAsync = ref.watch(playbackPositionProvider(lecture.id));
+    final download = ref.watch(
+      downloadIndexProvider.select(
+        (index) => downloadMarkOf(index[lecture.id]),
+      ),
+    );
 
     return LectureTileView(
       lecture: lecture,
@@ -31,6 +38,7 @@ class LectureTile extends ConsumerWidget {
       position: positionAsync.value?.position,
       onTap: onTap,
       onPlayTapped: onPlayTapped,
+      downloadStatus: download,
     );
   }
 }

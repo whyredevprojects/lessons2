@@ -24,7 +24,7 @@ Widgets:
 - `AppScaffold` — responsive scaffold with optional breadcrumbs, bottom
   bar (mini-player slot), and nav rail / nav bar.
 - `ContentErrorWidget`, `ContentLoadingIndicator`
-- `DownloadButton`, `MiniPlayer`
+- `DownloadButton`, `DownloadStatusGlyph`, `BulkDownloadBar`, `MiniPlayer`
 
 Utilities:
 
