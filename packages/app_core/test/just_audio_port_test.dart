@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_core/src/audio/just_audio_port.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,9 +94,11 @@ void main() {
       final c = ProviderContainer(
         overrides: [
           audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
-          userStateDataSourceProvider.overrideWithValue(_UserState()),
+          userStateDataSourceProvider.overrideWithValue(
+            FakeUserStateDataSource(),
+          ),
           downloadServiceProvider.overrideWithValue(
-            downloads ?? _NoDownloads(),
+            downloads ?? FakeDownloadService(),
           ),
           contentDataSourceProvider.overrideWithValue(_NoContent()),
         ],
@@ -370,42 +371,6 @@ class _FakePlayer extends AudioPlayerPlatform {
     await _events.close();
     return DisposeResponse();
   }
-}
-
-class _UserState implements UserStateDataSource {
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      null;
-
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {}
-
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-
-  @override
-  AppSettings get appSettings => const AppSettings();
-
-  @override
-  Stream<AppSettings> watchAppSettings() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _NoDownloads implements DownloadService {
-  @override
-  Future<Uri?> localUri(String lectureId) async => null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _NoContent implements ContentDataSource {

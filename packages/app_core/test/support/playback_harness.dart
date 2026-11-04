@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,36 +22,11 @@ Lecture lec(String id, {double durationSeconds = 100, bool media = true}) =>
       ],
     );
 
-/// A [UserStateDataSource] that records what the player asks of it.
-class RecordingUserState implements UserStateDataSource {
-  RecordingUserState({AppSettings settings = const AppSettings()})
-    : current = settings;
-
-  AppSettings current;
-  final _settings = StreamController<AppSettings>.broadcast();
-
-  /// Every call the player makes, as `name:args`.
-  final calls = <String>[];
-
-  /// [savePlaybackPosition] calls.
-  final saves = <({String id, Duration position, Duration duration})>[];
-
-  /// Saved positions returned by [getPlaybackPosition].
-  final positions = <String, PlaybackPositionItem>{};
-
-  /// What [getRecentItems] returns.
-  List<RecentItem> recents = [];
-
-  /// While set, [clearPlaybackPosition] waits for it.
-  Completer<void>? clearGate;
-
-  void savePosition(String id, Duration position, {Duration? duration}) =>
-      positions[id] = PlaybackPositionItem(
-        lectureId: id,
-        position: position,
-        duration: duration ?? const Duration(seconds: 100),
-        updatedAt: DateTime(2026),
-      );
+/// The shared in-memory user state, with filters over its call log and
+/// saved positions 100 s long by default.
+class RecordingUserState extends FakeUserStateDataSource {
+  RecordingUserState({super.settings})
+    : super(savedDuration: const Duration(seconds: 100));
 
   List<String> get completions => [
     for (final c in calls)
@@ -63,62 +37,6 @@ class RecordingUserState implements UserStateDataSource {
     for (final c in calls)
       if (c.startsWith('recordRecent:')) c,
   ];
-
-  @override
-  AppSettings get appSettings => current;
-
-  @override
-  Future<void> updateAppSettings(AppSettings settings) async {
-    current = settings;
-    _settings.add(settings);
-  }
-
-  @override
-  Stream<AppSettings> watchAppSettings() => _settings.stream;
-
-  @override
-  Future<void> clearPlaybackPosition(String lectureId) async {
-    calls.add('clearPlaybackPosition:$lectureId');
-    if (clearGate != null) await clearGate!.future;
-  }
-
-  @override
-  Future<void> markCompleted(
-    String lectureId, {
-    required int durationSeconds,
-  }) async => calls.add('markCompleted:$lectureId@$durationSeconds');
-
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async {
-    calls.add('getPlaybackPosition:$lectureId');
-    return positions[lectureId];
-  }
-
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {
-    calls.add('savePlaybackPosition:$lectureId@${position.inMilliseconds}');
-    saves.add((id: lectureId, position: position, duration: duration));
-  }
-
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async =>
-      calls.add('recordRecent:${target.key}');
-
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-
-  @override
-  Future<List<RecentItem>> getRecentItems() async => recents;
-
-  @override
-  Future<List<CompletionItem>> getCompletions() async => const [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// A session port that records [setActive] calls.

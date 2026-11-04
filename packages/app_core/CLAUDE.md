@@ -22,8 +22,8 @@ pages — those belong to a shell (`app_shell` is the lecture-library shell).
 
 `lib/app_core.dart` (providers, `PlaybackState`, `NextLectureResolver`,
 `appRetry`, `PlaybackErrorListener`) and `lib/app_core_testing.dart`
-(test-only: the audio ports, their fakes, `NextLectureFinder`; never import
-it from production code). `app_shell` re-exports both, so apps on that shell
+(test-only: the audio ports, their fakes, an in-memory user-state fake,
+`NextLectureFinder`; never import it from production code). `app_shell` re-exports both, so apps on that shell
 import only `app_shell`.
 
 ## Providers (`lib/src/providers/`)

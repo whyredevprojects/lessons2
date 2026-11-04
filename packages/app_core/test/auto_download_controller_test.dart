@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,12 +49,9 @@ class _Resolver implements NextLectureResolver {
   }
 }
 
-class _UserState implements UserStateDataSource {
-  _UserState(this.current);
-
-  AppSettings current;
-  final _settings = StreamController<AppSettings>.broadcast();
-  List<CompletionItem> completions = [];
+/// The shared user state, with reading completions holdable and failable.
+class _UserState extends FakeUserStateDataSource {
+  _UserState(AppSettings settings) : super(settings: settings);
 
   /// While set, getCompletions waits for it.
   Completer<void>? completionsGate;
@@ -65,39 +61,12 @@ class _UserState implements UserStateDataSource {
   int completionsCalls = 0;
 
   @override
-  AppSettings get appSettings => current;
-  @override
-  Future<void> updateAppSettings(AppSettings settings) async {
-    current = settings;
-    _settings.add(settings);
-  }
-
-  @override
-  Stream<AppSettings> watchAppSettings() => _settings.stream;
-  @override
   Future<List<CompletionItem>> getCompletions() async {
     completionsCalls++;
     if (completionsError != null) throw completionsError!;
     if (completionsGate != null) await completionsGate!.future;
-    return completions;
+    return super.getCompletions();
   }
-
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      null;
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {}
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 DownloadedLecture _auto(String id, {int day = 1, bool inProgress = false}) =>
@@ -267,7 +236,7 @@ void main() {
       maxKept: 4,
       initial: [_auto('old', day: 1), _auto('done', day: 5)],
     );
-    h.userState.completions = [
+    h.userState.completionItems = [
       CompletionItem(lectureId: 'done', completedAt: DateTime(2025)),
     ];
     h.start();

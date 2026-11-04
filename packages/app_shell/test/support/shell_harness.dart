@@ -1,7 +1,5 @@
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
-import 'package:app_services/app_services.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,94 +81,9 @@ class MapResolver implements NextLectureResolver {
   }
 }
 
-/// A [UserStateDataSource] held in memory, with live settings and saved
-/// positions; records [saves].
-class MemoryUserState implements UserStateDataSource {
-  MemoryUserState({AppSettings settings = const AppSettings()})
-    : current = settings;
-
-  AppSettings current;
-  final _settings = StreamController<AppSettings>.broadcast();
-  final _positionChanges = StreamController<String>.broadcast();
-  final positions = <String, PlaybackPositionItem>{};
-  final saves = <({String id, Duration position, Duration duration})>[];
-
-  void savePosition(String id, Duration position, {Duration? duration}) =>
-      positions[id] = PlaybackPositionItem(
-        lectureId: id,
-        position: position,
-        duration: duration ?? Duration.zero,
-        updatedAt: DateTime(2026),
-      );
-
-  @override
-  AppSettings get appSettings => current;
-
-  @override
-  Future<void> updateAppSettings(AppSettings settings) async {
-    current = settings;
-    _settings.add(settings);
-  }
-
-  @override
-  Stream<AppSettings> watchAppSettings() => _settings.stream;
-
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      positions[lectureId];
-
-  @override
-  Stream<PlaybackPositionItem?> watchPlaybackPosition(String lectureId) async* {
-    yield positions[lectureId];
-    yield* _positionChanges.stream
-        .where((id) => id == lectureId)
-        .map((id) => positions[id]);
-  }
-
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {
-    saves.add((id: lectureId, position: position, duration: duration));
-    savePosition(lectureId, position, duration: duration);
-    _positionChanges.add(lectureId);
-  }
-
-  @override
-  Future<void> clearPlaybackPosition(String lectureId) async {
-    positions.remove(lectureId);
-    _positionChanges.add(lectureId);
-  }
-
-  @override
-  Stream<bool> watchFavorite(UserTarget target) => Stream.value(false);
-  @override
-  Stream<List<FavoriteItem>> watchFavorites() => Stream.value(const []);
-  @override
-  Stream<bool> watchRecent(UserTarget target) => Stream.value(false);
-  @override
-  Stream<List<RecentItem>> watchRecents() => Stream.value(const []);
-  @override
-  Future<List<RecentItem>> getRecentItems() async => const [];
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-  @override
-  Stream<bool> watchCompleted(String lectureId) => Stream.value(false);
-  @override
-  Future<void> markCompleted(
-    String lectureId, {
-    required int durationSeconds,
-  }) async {}
-  @override
-  Future<List<CompletionItem>> getCompletions() async => const [];
-  @override
-  Stream<List<CompletionItem>> watchCompletions() => Stream.value(const []);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+/// The shared in-memory user state (saved positions default to zero
+/// length).
+typedef MemoryUserState = FakeUserStateDataSource;
 
 /// A player that does nothing: for pages that don't play.
 class StubPlayback extends PlaybackNotifier {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,22 +21,6 @@ class _NoLocalFiles extends FakeAudioPlayerPort {
     await super.setSource(uri, mediaId: mediaId, title: title, album: album);
     if (uri.scheme != 'https') throw StateError('cannot open $uri');
   }
-}
-
-class _UserState implements UserStateDataSource {
-  @override
-  AppSettings get appSettings => const AppSettings();
-  @override
-  Stream<AppSettings> watchAppSettings() => const Stream.empty();
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      null;
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 const _lecture = Lecture(
@@ -60,7 +43,9 @@ void main() {
       overrides: [
         audioPlayerPortProvider.overrideWithValue(port),
         audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
-        userStateDataSourceProvider.overrideWithValue(_UserState()),
+        userStateDataSourceProvider.overrideWithValue(
+          FakeUserStateDataSource(),
+        ),
         downloadServiceProvider.overrideWithValue(downloads),
       ],
     );

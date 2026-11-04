@@ -1,6 +1,5 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,17 +30,6 @@ class _Source implements TextSource {
   Future<ChapterAlignments?> chapterAlignments(String key) async => null;
 }
 
-class _UserState implements UserStateDataSource {
-  @override
-  AppSettings get appSettings => const AppSettings();
-
-  @override
-  Stream<AppSettings> watchAppSettings() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 class _Playback extends PlaybackNotifier {
   @override
   PlaybackState build() => const PlaybackState();
@@ -64,7 +52,7 @@ Future<GoRouter> _pumpShell(
   final container = ProviderContainer(
     overrides: [
       ...textShellOverrides(source: _Source(), settings: settings, title: 'T'),
-      userStateDataSourceProvider.overrideWithValue(_UserState()),
+      userStateDataSourceProvider.overrideWithValue(FakeUserStateDataSource()),
       playbackProvider.overrideWith(_Playback.new),
       downloadServiceProvider.overrideWithValue(downloads),
       allDownloadsProvider.overrideWith((ref) => downloads.watchAll()),

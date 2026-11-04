@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
-import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,7 +53,9 @@ class _Source implements TextSource {
 
   @override
   Future<Chapter> chapter(String key) async => [
-    TextNode(children: [const TextLine(id: 'l1', text: 'שורה א')]),
+    TextNode(
+      children: [const TextLine(id: 'l1', text: 'שורה א')],
+    ),
   ];
 
   @override
@@ -87,44 +86,6 @@ class _Content implements ContentDataSource {
     catalogCalls.add(invocation.memberName);
     return super.noSuchMethod(invocation);
   }
-}
-
-class _UserState implements UserStateDataSource {
-  _UserState(this.current);
-
-  AppSettings current;
-  final _settings = StreamController<AppSettings>.broadcast();
-
-  @override
-  AppSettings get appSettings => current;
-  @override
-  Future<void> updateAppSettings(AppSettings settings) async {
-    current = settings;
-    _settings.add(settings);
-  }
-
-  @override
-  Stream<AppSettings> watchAppSettings() => _settings.stream;
-  @override
-  Future<List<CompletionItem>> getCompletions() async => const [];
-  @override
-  Stream<List<CompletionItem>> watchCompletions() => const Stream.empty();
-  @override
-  Future<PlaybackPositionItem?> getPlaybackPosition(String lectureId) async =>
-      null;
-  @override
-  Future<void> savePlaybackPosition(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) async {}
-  @override
-  Future<void> recordRecent(UserTarget target, String displayTitle) async {}
-  @override
-  Stream<List<RecentItem>> watchRecents() => const Stream.empty();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// The real player, counting the shell's restoreLast() calls.
@@ -159,8 +120,8 @@ class _Harness {
         ),
         contentDataSourceProvider.overrideWithValue(content),
         userStateDataSourceProvider.overrideWithValue(
-          _UserState(
-            AppSettings(
+          FakeUserStateDataSource(
+            settings: AppSettings(
               autoDownload: autoDownload,
               autoDownloadLookAhead: 3,
               autoDownloadMaxKept: 10,
