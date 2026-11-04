@@ -194,7 +194,7 @@ abstract class _$TextSettingsNotifier extends $Notifier<TextSettings> {
   TextSettings build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<TextSettings, TextSettings>;
     final element =
         ref.element
@@ -204,7 +204,7 @@ abstract class _$TextSettingsNotifier extends $Notifier<TextSettings> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -508,7 +508,7 @@ abstract class _$FollowedChapter extends $Notifier<String?> {
   String? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
@@ -518,6 +518,6 @@ abstract class _$FollowedChapter extends $Notifier<String?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -265,12 +265,18 @@ void main() {
       File(appPath(lectureId))..writeAsStringSync('audio');
 
   setUpAll(() async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    // background_downloader checks connectivity (via connectivity_plus) as
+    // it initializes; report Wi-Fi.
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('dev.fluttercommunity.plus/connectivity'),
+      (call) async => call.method == 'check' ? <String>['wifi'] : null,
+    );
     // Must be the first FileDownloader() in the isolate.
     FileDownloader(persistentStorage: storage);
     root = await Directory.systemTemp.createTemp('io_download_service_test');
     paths = _FakePathProvider(root);
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       const MethodChannel('com.bbflight.background_downloader'),
       native.handle,
