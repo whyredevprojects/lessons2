@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
@@ -95,5 +97,110 @@ void main() {
     await removeDownloads(fake, ['auto1', 'mine'], index);
     expect(fake.cancelled, ['mineGoing']);
     expect(fake.deleted, ['mine']);
+  });
+
+  _edgeTests();
+}
+
+/// Feeds [watch] from a controller per id; no Hive box.
+class _Repository extends DownloadRepository {
+  final controllers = <String, StreamController<DownloadedLecture?>>{};
+
+  StreamController<DownloadedLecture?> of(String id) =>
+      controllers.putIfAbsent(id, StreamController<DownloadedLecture?>.new);
+
+  @override
+  Stream<DownloadedLecture?> watch(String lectureId) => of(lectureId).stream;
+}
+
+void _edgeTests() {
+  test('where downloads are not supported, the index, the automatic '
+      'records and the badge are empty', () async {
+    final fake = FakeDownloadService(
+      initial: [
+        _rec('mine', auto: false),
+        _rec('going', auto: false, done: false),
+        _rec('auto', auto: true),
+      ],
+    );
+    final c = ProviderContainer(
+      overrides: [
+        downloadsSupportedProvider.overrideWithValue(false),
+        allDownloadsProvider.overrideWith((ref) => fake.watchAll()),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(allDownloadsProvider, (_, __) {});
+    c.listen(downloadIndexProvider, (_, __) {});
+    c.listen(autoDownloadRecordsProvider, (_, __) {});
+    c.listen(activeDownloadCountProvider, (_, __) {});
+    await pumpEventQueue();
+    expect(c.read(allDownloadsProvider).value, hasLength(3));
+    expect(c.read(downloadIndexProvider), isEmpty);
+    expect(c.read(autoDownloadRecordsProvider), isEmpty);
+    expect(c.read(activeDownloadCountProvider), 0);
+  });
+
+  test('lectureDownload hides an automatic record until it is made the '
+      "user's", () async {
+    final repo = _Repository();
+    final c = ProviderContainer(
+      overrides: [downloadRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(c.dispose);
+    final values = <DownloadedLecture?>[];
+    c.listen(
+      lectureDownloadProvider('x'),
+      (_, next) => next.whenData(values.add),
+    );
+    final auto = _rec('x', auto: true);
+    repo.of('x').add(auto);
+    await pumpEventQueue();
+    expect(c.read(lectureDownloadProvider('x')).value, isNull);
+    expect(c.read(lectureDownloadProvider('x')).hasValue, isTrue);
+
+    final mine = auto.copyWith(isAuto: false);
+    repo.of('x').add(mine);
+    await pumpEventQueue();
+    expect(c.read(lectureDownloadProvider('x')).value, mine);
+
+    repo.of('x').add(null);
+    await pumpEventQueue();
+    expect(c.read(lectureDownloadProvider('x')).value, isNull);
+    expect(values, [null, mine, null]);
+  });
+
+  test("lectureDownload shows the user's own record as is", () async {
+    final repo = _Repository();
+    final c = ProviderContainer(
+      overrides: [downloadRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(c.dispose);
+    c.listen(lectureDownloadProvider('y'), (_, __) {});
+    final mine = _rec('y', auto: false, done: false);
+    repo.of('y').add(mine);
+    await pumpEventQueue();
+    expect(c.read(lectureDownloadProvider('y')).value, mine);
+  });
+
+  test('a failing download stream leaves the index empty and the Downloads '
+      'page in error', () async {
+    final c = ProviderContainer(
+      overrides: [
+        downloadsSupportedProvider.overrideWithValue(true),
+        allDownloadsProvider.overrideWith(
+          (ref) => Stream.error(StateError('box failed')),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(downloadIndexProvider, (_, __) {});
+    c.listen(visibleDownloadsProvider, (_, __) {});
+    c.listen(autoDownloadRecordsProvider, (_, __) {});
+    await pumpEventQueue();
+    expect(c.read(downloadIndexProvider), isEmpty);
+    expect(c.read(autoDownloadRecordsProvider), isEmpty);
+    expect(c.read(activeDownloadCountProvider), 0);
+    expect(c.read(visibleDownloadsProvider), isA<AsyncError<Object?>>());
   });
 }

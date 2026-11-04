@@ -26,6 +26,12 @@ class _Resolver implements NextLectureResolver {
   /// While set, findNext waits for it.
   Completer<void>? gate;
 
+  /// findNext throws after these classes.
+  final failAfter = <String>{};
+
+  /// "Next" for these classes, instead of the chain's.
+  final next = <String, Lecture?>{};
+
   @override
   Future<(Lecture, String?)?> findNext(
     Lecture finished, {
@@ -33,6 +39,11 @@ class _Resolver implements NextLectureResolver {
   }) async {
     calls.add((finished.id, seriesId));
     if (gate != null) await gate!.future;
+    if (failAfter.contains(finished.id)) throw StateError('catalog failed');
+    if (next.containsKey(finished.id)) {
+      final n = next[finished.id];
+      return n == null ? null : (n, seriesId);
+    }
     final i = _chain.indexWhere((l) => l.id == finished.id);
     if (i < 0 || i + 1 >= _chain.length) return null;
     return (_chain[i + 1], seriesId);
@@ -49,6 +60,10 @@ class _UserState implements UserStateDataSource {
   /// While set, getCompletions waits for it.
   Completer<void>? completionsGate;
 
+  /// While set, getCompletions throws it.
+  Object? completionsError;
+  int completionsCalls = 0;
+
   @override
   AppSettings get appSettings => current;
   @override
@@ -61,6 +76,8 @@ class _UserState implements UserStateDataSource {
   Stream<AppSettings> watchAppSettings() => _settings.stream;
   @override
   Future<List<CompletionItem>> getCompletions() async {
+    completionsCalls++;
+    if (completionsError != null) throw completionsError!;
     if (completionsGate != null) await completionsGate!.future;
     return completions;
   }
@@ -98,27 +115,35 @@ class _Harness {
     bool enabled = true,
     int lookAhead = 2,
     int maxKept = 10,
+    bool wifiOnly = true,
+    bool supported = true,
     List<DownloadedLecture> initial = const [],
-  }) : downloads = FakeDownloadService(initial: initial),
+    FakeDownloadService? downloads,
+    DownloadService? service,
+  }) : downloads = downloads ?? FakeDownloadService(initial: initial),
        userState = _UserState(
          AppSettings(
            autoDownload: enabled,
            autoDownloadLookAhead: lookAhead,
            autoDownloadMaxKept: maxKept,
+           autoDownloadWifiOnly: wifiOnly,
          ),
        ) {
+    for (final r in initial) {
+      if (downloads != null) downloads.put(r);
+    }
     container = ProviderContainer(
       overrides: [
         audioPlayerPortProvider.overrideWithValue(player),
         audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
         userStateDataSourceProvider.overrideWithValue(userState),
-        downloadServiceProvider.overrideWithValue(downloads),
-        allDownloadsProvider.overrideWith((ref) => downloads.watchAll()),
+        downloadServiceProvider.overrideWithValue(service ?? this.downloads),
+        allDownloadsProvider.overrideWith((ref) => this.downloads.watchAll()),
         nextLectureResolverProvider.overrideWithValue(resolver),
         autoDownloadThresholdProvider.overrideWithValue(
           const Duration(seconds: 1),
         ),
-        downloadsSupportedProvider.overrideWithValue(true),
+        downloadsSupportedProvider.overrideWithValue(supported),
       ],
     );
   }
@@ -406,5 +431,231 @@ void main() {
       lessThanOrEqualTo(3),
     );
     expect(h.recordIds, containsAll(['l5', 'l6']));
+  });
+
+  _failureAndLifecycleTests();
+}
+
+/// Fails [download] for the ids in [failFor] (after recording the call).
+class _FailingDownloads extends FakeDownloadService {
+  final failFor = <String>{};
+
+  @override
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) async {
+    if (failFor.contains(lecture.id)) {
+      downloaded.add(lecture.id);
+      requests.add((id: lecture.id, auto: auto, wifiOnly: wifiOnly));
+      throw StateError('download failed');
+    }
+    return super.download(lecture, auto: auto, wifiOnly: wifiOnly);
+  }
+}
+
+/// Answers only what playback needs (no file); anything else is a test
+/// failure: the controller must not use the service.
+class _UntouchableDownloads implements DownloadService {
+  final touched = <Symbol>[];
+
+  @override
+  Future<Uri?> localUri(String lectureId) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    touched.add(invocation.memberName);
+    throw StateError('download service used: ${invocation.memberName}');
+  }
+}
+
+void _failureAndLifecycleTests() {
+  group('failures', () {
+    test(
+      'a resolver that fails mid-walk still downloads what was found',
+      () async {
+        final h = _Harness(lookAhead: 3)..start();
+        addTearDown(h.dispose);
+        h.resolver.failAfter.add('l2');
+        await h.listen(_chain[0]);
+        expect(h.autoRequested, ['l1', 'l2']);
+      },
+    );
+
+    test('the walk stops at a class without media', () async {
+      final h = _Harness(lookAhead: 3)..start();
+      addTearDown(h.dispose);
+      h.resolver.next['l1'] = _lec('nomedia').copyWith(representations: []);
+      await h.listen(_chain[0]);
+      expect(h.autoRequested, ['l1']);
+    });
+
+    test('the walk stops when "next" cycles back', () async {
+      final h = _Harness(lookAhead: 5)..start();
+      addTearDown(h.dispose);
+      h.resolver.next['l2'] = _chain[0];
+      await h.listen(_chain[0]);
+      expect(h.autoRequested, ['l1', 'l2']);
+      expect(h.resolver.calls, [('l1', null), ('l2', null)]);
+    });
+
+    test('a failed download does not stop later plans', () async {
+      final downloads = _FailingDownloads()..failFor.add('l1');
+      final h = _Harness(lookAhead: 1, downloads: downloads)..start();
+      addTearDown(h.dispose);
+      await h.listen(_chain[0]);
+      expect(h.autoRequested, ['l1']); // the plan stopped at the failure
+      await h.listen(_chain[2]);
+      expect(h.autoRequested, ['l1', 'l3', 'l4']);
+    });
+
+    test('failing to read completions does not stop later plans', () async {
+      final h = _Harness(lookAhead: 1)..start();
+      addTearDown(h.dispose);
+      h.userState.completionsError = StateError('storage');
+      await h.listen(_chain[0]);
+      expect(h.downloads.requests, isEmpty);
+      h.userState.completionsError = null;
+      await h.listen(_chain[2]);
+      expect(h.autoRequested, ['l3', 'l4']);
+    });
+  });
+
+  test('an automatic download already in the window is touched, not counted '
+      'as incoming', () async {
+    final h = _Harness(
+      maxKept: 4,
+      initial: [_auto('x', day: 1), _auto('l2', day: 2)],
+    )..start();
+    addTearDown(h.dispose);
+    h.downloads.now = DateTime(2026, 3, 3);
+    await h.listen(_chain[0]);
+    // 2 kept + 2 incoming (l1, l3) fit in 4: nothing removed.
+    expect(h.downloads.removedAuto, isEmpty);
+    expect(h.recordIds, {'x', 'l1', 'l2', 'l3'});
+    final l2 = h.downloads.records.firstWhere((r) => r.lectureId == 'l2');
+    expect(l2.lastUsedAt, DateTime(2026, 3, 3));
+    expect(l2.taskId, isNull); // still the finished file
+  });
+
+  test('with Wi-Fi only off, plans download on any network', () async {
+    final h = _Harness(wifiOnly: false)..start();
+    addTearDown(h.dispose);
+    await h.listen(_chain[0]);
+    expect(h.autoRequested, ['l1', 'l2', 'l3']);
+    expect(h.downloads.requests.every((r) => !r.wifiOnly), isTrue);
+  });
+
+  test('where downloads are not supported it does nothing and never uses '
+      'the download service', () async {
+    final service = _UntouchableDownloads();
+    final h = _Harness(
+      supported: false,
+      service: service,
+      maxKept: 2,
+      initial: [_auto('a'), _auto('b'), _auto('c')],
+    )..start();
+    addTearDown(h.dispose);
+    await h.listen(_chain[0]);
+    await h.container
+        .read(appSettingsProvider.notifier)
+        .setAutoDownloadMaxKept(2);
+    await h.container
+        .read(appSettingsProvider.notifier)
+        .setAutoDownloadWifiOnly(false);
+    await pumpEventQueue();
+    expect(h.container.read(autoDownloadControllerProvider), isEmpty);
+    expect(service.touched, isEmpty);
+    expect(h.userState.completionsCalls, 0);
+  });
+
+  group('keep-up-to', () {
+    test('raising it removes nothing', () async {
+      final h = _Harness(
+        maxKept: 3,
+        initial: [_auto('a', day: 1), _auto('b', day: 2), _auto('c', day: 3)],
+      )..start();
+      addTearDown(h.dispose);
+      await pumpEventQueue();
+      final calls = h.userState.completionsCalls;
+      await h.container
+          .read(appSettingsProvider.notifier)
+          .setAutoDownloadMaxKept(5);
+      await pumpEventQueue();
+      expect(h.downloads.removedAuto, isEmpty);
+      expect(h.userState.completionsCalls, calls);
+    });
+
+    test('lowering it while off removes nothing', () async {
+      final h = _Harness(
+        enabled: false,
+        maxKept: 5,
+        initial: [_auto('a', day: 1), _auto('b', day: 2), _auto('c', day: 3)],
+      )..start();
+      addTearDown(h.dispose);
+      await h.container
+          .read(appSettingsProvider.notifier)
+          .setAutoDownloadMaxKept(2);
+      await pumpEventQueue();
+      expect(h.downloads.removedAuto, isEmpty);
+      expect(h.recordIds, {'a', 'b', 'c'});
+    });
+  });
+
+  test(
+    'off then quickly on: the cancel from turning it off does not run',
+    () async {
+      final h = _Harness(initial: [_auto('going', inProgress: true)]);
+      addTearDown(h.dispose);
+      // Hold the queue at the startup removal.
+      h.userState.completionsGate = Completer<void>();
+      h.start();
+      await pumpEventQueue();
+      await h.setEnabled(false);
+      await h.setEnabled(true);
+      await h.listen(_chain[0]);
+      h.userState.completionsGate!.complete();
+      await pumpEventQueue();
+      expect(h.downloads.removedAuto, isEmpty);
+      expect(h.recordIds, containsAll(['going', 'l1', 'l2', 'l3']));
+      expect(h.autoRequested, ['l1', 'l2', 'l3']);
+    },
+  );
+
+  test(
+    'disposed while a plan waits on the resolver: nothing more happens',
+    () async {
+      final h = _Harness()..start();
+      h.resolver.gate = Completer<void>();
+      await h.listen(_chain[0]);
+      expect(h.resolver.calls, isNotEmpty);
+      h.dispose();
+      h.resolver.gate!.complete();
+      await pumpEventQueue();
+      expect(h.downloads.requests, isEmpty);
+      expect(h.downloads.removedAuto, isEmpty);
+    },
+  );
+
+  test('the playing class and those due next are kept during a plan even '
+      'when they are the oldest automatic downloads', () async {
+    final h = _Harness(
+      maxKept: 4,
+      initial: [
+        _auto('l1', day: 1),
+        _auto('l2', day: 2),
+        _auto('x', day: 5),
+        _auto('y', day: 6),
+      ],
+    );
+    addTearDown(h.dispose);
+    h.start();
+    await pumpEventQueue();
+    expect(h.downloads.removedAuto, isEmpty); // 4 fit in 4 at startup
+    await h.listen(_chain[0]);
+    // l3 comes in: one must go, and l1 and l2 (the oldest) are protected.
+    expect(h.downloads.removedAuto, ['x']);
+    expect(h.recordIds, containsAll(['l1', 'l2', 'l3']));
   });
 }

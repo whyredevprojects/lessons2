@@ -91,12 +91,14 @@ void main() {
   });
 
   group('PlaybackNotifier.load over the real port', () {
-    ProviderContainer container() {
+    ProviderContainer container({DownloadService? downloads}) {
       final c = ProviderContainer(
         overrides: [
           audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
           userStateDataSourceProvider.overrideWithValue(_UserState()),
-          downloadServiceProvider.overrideWithValue(_NoDownloads()),
+          downloadServiceProvider.overrideWithValue(
+            downloads ?? _NoDownloads(),
+          ),
           contentDataSourceProvider.overrideWithValue(_NoContent()),
         ],
       );
@@ -136,6 +138,49 @@ void main() {
       expect(state.error, isNull);
     });
 
+    test('a downloaded file that will not load falls back to the stream, '
+        'and no error shows', () async {
+      platform.failFileLoads = true;
+      final downloads = FakeDownloadService();
+      await downloads.download(lecture);
+      downloads.finish(lecture.id);
+      final c = container(downloads: downloads);
+      await c
+          .read(playbackProvider.notifier)
+          .load(lecture, lecture.representations.first)
+          .timeout(const Duration(seconds: 2));
+      await platform.player.playCalled.future.timeout(
+        const Duration(seconds: 2),
+      );
+      await pumpEventQueue();
+      expect(downloads.forgotten, [lecture.id]);
+      expect(platform.player.loaded.last, 'https://example.com/a.mp3');
+      expect(platform.player.playing, isTrue);
+      expect(c.read(playbackProvider).error, isNull);
+    });
+
+    test(
+      'a runtime failure reported by the platform ends as '
+      'PlaybackState.error',
+      () async {
+        final c = container();
+        await c
+            .read(playbackProvider.notifier)
+            .load(lecture, lecture.representations.first)
+            .timeout(const Duration(seconds: 2));
+        await platform.player.playCalled.future;
+        await pumpEventQueue();
+        platform.player.reportError(2, 'network lost');
+        await pumpEventQueue();
+        expect(c.read(playbackProvider).error, isNotNull);
+      },
+      skip:
+          'BUG: JustAudioPort listens for errors on playbackEventStream, '
+          'but just_audio 0.10.5 swallows platform stream errors and reports '
+          'failures as an error code (AudioPlayer.errorStream), so runtime '
+          'failures never reach PlaybackState.error.',
+    );
+
     test('a platform play failure ends as PlaybackState.error', () async {
       platform.failPlay = true;
       final c = container();
@@ -154,6 +199,11 @@ void main() {
 class _FakeJustAudio extends JustAudioPlatform {
   /// Makes the players' `play()` fail (after being called).
   bool failPlay = false;
+
+  /// Makes loading an on-device (`file://`) source fail, as a removed or
+  /// unreadable download does: the failure is reported on the event
+  /// stream and `load()` throws.
+  bool failFileLoads = false;
 
   final _players = <String, _FakePlayer>{};
 
@@ -202,7 +252,7 @@ class _FakePlayer extends AudioPlayerPlatform {
   @override
   Stream<PlaybackEventMessage> get playbackEventMessageStream => _events.stream;
 
-  void _broadcast() {
+  void _broadcast({int? errorCode, String? errorMessage}) {
     if (_events.isClosed) return;
     _events.add(
       PlaybackEventMessage(
@@ -214,12 +264,40 @@ class _FakePlayer extends AudioPlayerPlatform {
         icyMetadata: null,
         currentIndex: _duration == null ? null : 0,
         androidAudioSessionId: null,
+        errorCode: errorCode,
+        errorMessage: errorMessage,
       ),
     );
   }
 
+  /// Reports a runtime failure (a network drop, a codec error) the way the
+  /// platforms do: an error code on the event stream.
+  void reportError(int code, String message) {
+    _state = ProcessingStateMessage.idle;
+    _broadcast(errorCode: code, errorMessage: message);
+  }
+
+  static Iterable<String> _uris(AudioSourceMessage m) sync* {
+    if (m is UriAudioSourceMessage) yield m.uri;
+    if (m is ConcatenatingAudioSourceMessage) {
+      for (final c in m.children) {
+        yield* _uris(c);
+      }
+    }
+  }
+
+  /// The uris of every source loaded, in order.
+  final loaded = <String>[];
+
   @override
   Future<LoadResponse> load(LoadRequest request) async {
+    final uris = _uris(request.audioSourceMessage).toList();
+    loaded.addAll(uris);
+    if (_platform.failFileLoads && uris.any((u) => u.startsWith('file:'))) {
+      _state = ProcessingStateMessage.idle;
+      _broadcast(errorCode: 1, errorMessage: 'cannot open file');
+      throw PlatformException(code: '1', message: 'cannot open file');
+    }
     _duration = const Duration(seconds: 100);
     _position = request.initialPosition ?? Duration.zero;
     _state = ProcessingStateMessage.ready;
