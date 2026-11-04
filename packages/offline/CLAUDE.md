@@ -65,6 +65,22 @@ The factory returns the right implementation at compile time.
   older build, picked without that permission, is cleared at `init()`.
 - `cancel(lectureId)` cancels the in-flight task and removes the record.
 
+### Automatic downloads (`isAuto` records)
+
+A record is either the user's or automatic (`isAuto`). The rule for what a
+`download` call does over an existing record lives in one pure function
+(`download_request.dart`) shared with the test fake: the user's Download over
+an automatic record **promotes** it (now theirs: shown, never removed
+automatically; a queued task is re-queued as theirs, a running one carries
+on), an automatic call over an automatic record marks it used, and nothing
+touches the user's records. Automatic downloads always go to app storage
+(never a picked folder), queue behind the user's, and may wait for Wi-Fi.
+The flag is set on the first saved record, never after (that would race
+task updates). Only `removeAuto` removes an automatic download on the
+app's own initiative; it checks the record is still automatic and drops it
+before awaiting, so a promotion can't be undone by a rotation in flight.
+Hiding them from the UI is app_core's job, not this package's.
+
 ### Web implementation (`WebDownloadService`)
 
 Web cannot use `background_downloader` (dart:isolate). Instead:

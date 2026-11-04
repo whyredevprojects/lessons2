@@ -20,12 +20,29 @@ class FakeDownloadService implements DownloadService {
   final _records = <String, DownloadedLecture>{};
   final _changes = StreamController<void>.broadcast();
 
-  /// Ids passed to [download], [cancel] and [delete], in order.
+  /// Ids passed to [download], [cancel], [delete] and [removeAuto], in
+  /// order.
   final downloaded = <String>[];
   final cancelled = <String>[];
   final deleted = <String>[];
+  final removedAuto = <String>[];
+
+  /// Every [download] call with its flags, in order.
+  final requests = <({String id, bool auto, bool wifiOnly})>[];
+
+  /// [requeueWaitingAuto] calls, in order.
+  final requeued = <bool>[];
+
+  /// The time the fake stamps records with; tests may move it.
+  DateTime now = DateTime(2026);
 
   List<DownloadedLecture> get records => List.unmodifiable(_records.values);
+
+  /// Adds or replaces [record] (as if another call changed it).
+  void put(DownloadedLecture record) {
+    _records[record.lectureId] = record;
+    _changes.add(null);
+  }
 
   Stream<List<DownloadedLecture>> watchAll() async* {
     yield records;
@@ -44,20 +61,53 @@ class FakeDownloadService implements DownloadService {
     _changes.add(null);
   }
 
+  /// Follows the same [downloadActionFor] rule as the real service.
   @override
-  Future<void> download(Lecture lecture) async {
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) async {
     downloaded.add(lecture.id);
-    if (_records.containsKey(lecture.id)) return;
-    _records[lecture.id] = DownloadedLecture(
-      lectureId: lecture.id,
-      title: lecture.title,
-      filePath: '',
-      downloadedAt: DateTime(2026),
-      taskId: 'task-${lecture.id}',
-      progress: 0,
-    );
+    requests.add((id: lecture.id, auto: auto, wifiOnly: wifiOnly));
+    final existing = _records[lecture.id];
+    switch (downloadActionFor(existing, auto: auto)) {
+      case DownloadAction.none:
+        return;
+      case DownloadAction.touch:
+        _records[lecture.id] = existing!.copyWith(lastUsedAt: now);
+      case DownloadAction.promote:
+        _records[lecture.id] = existing!.copyWith(isAuto: false);
+      case DownloadAction.create:
+        _records[lecture.id] = DownloadedLecture(
+          lectureId: lecture.id,
+          title: lecture.title,
+          filePath: '',
+          downloadedAt: now,
+          taskId: 'task-${lecture.id}',
+          progress: 0,
+          isAuto: auto,
+          lastUsedAt: auto ? now : null,
+        );
+    }
     _changes.add(null);
   }
+
+  @override
+  List<DownloadedLecture> currentRecords() => records;
+
+  @override
+  Future<void> removeAuto(String lectureId) async {
+    removedAuto.add(lectureId);
+    final r = _records[lectureId];
+    if (r == null || !r.isAuto) return;
+    _records.remove(lectureId);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> requeueWaitingAuto({required bool wifiOnly}) async =>
+      requeued.add(wifiOnly);
 
   @override
   Future<void> cancel(String lectureId) async {

@@ -5,6 +5,7 @@ import 'package:data_models/data_models.dart';
 import '../models/downloaded_lecture.dart';
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
+import 'download_request.dart';
 import 'download_service.dart';
 import 'folder_name.dart';
 
@@ -152,39 +153,48 @@ class IoDownloadService implements DownloadService {
     return segments.isEmpty ? 'Picked folder' : segments.last;
   }
 
-  @override
-  Future<void> download(Lecture lecture) async {
-    await _ready.future;
-    if (downloadRepository.get(lecture.id) != null) return;
+  /// Automatic downloads queue behind the user's (0 is first, 5 the
+  /// default). The package notes priority is honoured unevenly across
+  /// platforms.
+  static const _autoPriority = 8;
 
-    final media = lecture.representations.firstWhere(
-      (m) => m.type == 'audio',
-      orElse: () => lecture.representations.first,
+  @override
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) async {
+    await _ready.future;
+    final existing = downloadRepository.get(lecture.id);
+    switch (downloadActionFor(existing, auto: auto)) {
+      case DownloadAction.none:
+        return;
+      case DownloadAction.touch:
+        await downloadRepository.save(
+          existing!.copyWith(lastUsedAt: DateTime.now()),
+        );
+        return;
+      case DownloadAction.promote:
+        await _promote(lecture, existing!);
+        return;
+      case DownloadAction.create:
+        break;
+    }
+    if (lecture.representations.isEmpty) return;
+
+    // Automatic downloads are a rotating cache: always in app storage.
+    final locationUri = auto || !supportsCustomLocation
+        ? null
+        : settingsRepository.getLocationUri();
+    final task = _taskFor(
+      lecture,
+      locationUri: locationUri,
+      auto: auto,
+      wifiOnly: wifiOnly,
     );
 
-    final locationUri = supportsCustomLocation
-        ? settingsRepository.getLocationUri()
-        : null;
-    final filename = '${lecture.id}.mp3';
-
-    late final DownloadTask task;
-    if (locationUri != null) {
-      task = UriDownloadTask(
-        url: media.url,
-        filename: filename,
-        directoryUri: Uri.parse(locationUri),
-        updates: Updates.statusAndProgress,
-      );
-    } else {
-      task = DownloadTask(
-        url: media.url,
-        filename: filename,
-        baseDirectory: BaseDirectory.applicationDocuments,
-        directory: 'lectures',
-        updates: Updates.statusAndProgress,
-      );
-    }
-
+    // isAuto is on the first record saved: setting it later would race the
+    // task's updates.
     await downloadRepository.save(
       DownloadedLecture(
         lectureId: lecture.id,
@@ -194,10 +204,137 @@ class IoDownloadService implements DownloadService {
         taskId: task.taskId,
         progress: 0.0,
         folderUri: locationUri,
+        isAuto: auto,
+        lastUsedAt: auto ? DateTime.now() : null,
       ),
     );
 
     await FileDownloader().enqueue(task);
+  }
+
+  DownloadTask _taskFor(
+    Lecture lecture, {
+    required String? locationUri,
+    required bool auto,
+    required bool wifiOnly,
+  }) {
+    final media = lecture.representations.firstWhere(
+      (m) => m.type == 'audio',
+      orElse: () => lecture.representations.first,
+    );
+    final filename = '${lecture.id}.mp3';
+    if (locationUri != null) {
+      return UriDownloadTask(
+        url: media.url,
+        filename: filename,
+        directoryUri: Uri.parse(locationUri),
+        updates: Updates.statusAndProgress,
+      );
+    }
+    return DownloadTask(
+      url: media.url,
+      filename: filename,
+      baseDirectory: BaseDirectory.applicationDocuments,
+      directory: 'lectures',
+      updates: Updates.statusAndProgress,
+      requiresWiFi: auto && wifiOnly,
+      priority: auto ? _autoPriority : 5,
+    );
+  }
+
+  /// Makes the automatic download [record] the user's. A finished one just
+  /// changes hands (its file stays in app storage). One still waiting to
+  /// start is queued again as the user's (no Wi-Fi wait, normal priority);
+  /// one already running carries on.
+  Future<void> _promote(Lecture lecture, DownloadedLecture record) async {
+    final oldTaskId = record.taskId;
+    if (oldTaskId == null) {
+      await downloadRepository.save(record.copyWith(isAuto: false));
+      return;
+    }
+    final status = (await FileDownloader().database.recordForId(
+      oldTaskId,
+    ))?.status;
+    final fresh = downloadRepository.get(lecture.id);
+    if (fresh == null || fresh.taskId != oldTaskId || !fresh.isAuto) {
+      // Changed meanwhile (finished, removed, or already promoted): settle
+      // from the current record.
+      if (fresh != null && fresh.isAuto) await _promote(lecture, fresh);
+      if (fresh == null) await download(lecture);
+      return;
+    }
+    if (status == TaskStatus.running || lecture.representations.isEmpty) {
+      await downloadRepository.save(fresh.copyWith(isAuto: false));
+      return;
+    }
+    final task = _taskFor(
+      lecture,
+      locationUri: null,
+      auto: false,
+      wifiOnly: false,
+    );
+    // Save the new task first: the old task's "canceled" update then finds
+    // no record and is ignored.
+    await downloadRepository.save(
+      fresh.copyWith(
+        isAuto: false,
+        taskId: task.taskId,
+        progress: 0.0,
+        downloadedAt: DateTime.now(),
+      ),
+    );
+    await FileDownloader().cancelTaskWithId(oldTaskId);
+    await FileDownloader().enqueue(task);
+  }
+
+  @override
+  List<DownloadedLecture> currentRecords() => downloadRepository.getAll();
+
+  @override
+  Future<void> removeAuto(String lectureId) async {
+    await _ready.future;
+    final record = downloadRepository.get(lectureId);
+    if (record == null || !record.isAuto) return;
+    // Removed before any await: a Download tapped from here on finds no
+    // record and starts the user's own download.
+    final removed = downloadRepository.delete(lectureId);
+    if (record.taskId != null) {
+      await FileDownloader().cancelTaskWithId(record.taskId!);
+    } else if (record.filePath.isNotEmpty) {
+      try {
+        final file = File(record.filePath);
+        if (await file.exists()) await file.delete();
+      } on Object {
+        // already gone
+      }
+    }
+    await removed;
+  }
+
+  @override
+  Future<void> requeueWaitingAuto({required bool wifiOnly}) async {
+    await _ready.future;
+    for (final record in downloadRepository.getAll()) {
+      final taskId = record.taskId;
+      if (!record.isAuto || taskId == null) continue;
+      final task = await FileDownloader().taskForId(taskId);
+      if (task == null || task.requiresWiFi == wifiOnly) continue;
+      final status = (await FileDownloader().database.recordForId(
+        taskId,
+      ))?.status;
+      if (status == TaskStatus.running) continue;
+      final fresh = downloadRepository.get(record.lectureId);
+      if (fresh == null || fresh.taskId != taskId || !fresh.isAuto) continue;
+      final replacement = (task as DownloadTask).copyWith(
+        taskId: '${DateTime.now().microsecondsSinceEpoch}-${record.lectureId}',
+        requiresWiFi: wifiOnly,
+      );
+      await downloadRepository.save(
+        fresh.copyWith(taskId: replacement.taskId, progress: 0.0),
+      );
+      await FileDownloader().cancelTaskWithId(taskId);
+      await FileDownloader().enqueue(replacement);
+    }
   }
 
   @override

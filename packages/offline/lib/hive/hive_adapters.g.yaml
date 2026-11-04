@@ -5,7 +5,7 @@ nextTypeId: 11
 types:
   DownloadedLecture:
     typeId: 10
-    nextIndex: 8
+    nextIndex: 10
     fields:
       lectureId:
         index: 0
@@ -23,3 +23,7 @@ types:
         index: 6
       folderUri:
         index: 7
+      isAuto:
+        index: 8
+      lastUsedAt:
+        index: 9

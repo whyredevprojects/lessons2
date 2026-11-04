@@ -22,5 +22,14 @@ abstract class DownloadedLecture with _$DownloadedLecture {
     /// The picked folder the download was saved into, as stored when picked.
     /// On iOS access to [fileUri] is regained through it.
     String? folderUri,
+
+    /// Downloaded automatically (ahead of listening) rather than by the
+    /// user. Automatic downloads are hidden from the UI, kept up to a limit
+    /// and removed oldest first; a user's Download turns one into theirs.
+    @Default(false) bool isAuto,
+
+    /// When an automatic download was last wanted (listened to, or due up
+    /// next); falls back to [downloadedAt]. Picks which go first.
+    DateTime? lastUsedAt,
   }) = _DownloadedLecture;
 }

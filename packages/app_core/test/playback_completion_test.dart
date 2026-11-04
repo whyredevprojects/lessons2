@@ -329,7 +329,18 @@ class _NoopDownloadService implements DownloadService {
   @override
   Future<void> dispose() async {}
   @override
-  Future<void> download(Lecture lecture) => throw UnimplementedError();
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) => throw UnimplementedError();
+  @override
+  List<DownloadedLecture> currentRecords() => const [];
+  @override
+  Future<void> removeAuto(String lectureId) => throw UnimplementedError();
+  @override
+  Future<void> requeueWaitingAuto({required bool wifiOnly}) =>
+      throw UnimplementedError();
   @override
   Future<void> cancel(String lectureId) => throw UnimplementedError();
   @override
