@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 Lecture _lecture(List<MediaRepresentation> representations) => Lecture(
   id: 'l1',

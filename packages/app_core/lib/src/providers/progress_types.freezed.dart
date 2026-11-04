@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'progress_types.dart';
@@ -9,6 +9,7 @@ part of 'progress_types.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TagProgressStatsCopyWith<TagProgressStats> get copyWith => _$TagProgressStatsCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TagProgressStats&&(identical(other.tagId, tagId) || other.tagId == tagId)&&(identical(other.totalLectures, totalLectures) || other.totalLectures == totalLectures)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.percent, percent) || other.percent == percent)&&(identical(other.totalCompletedLength, totalCompletedLength) || other.totalCompletedLength == totalCompletedLength));
+  final _this = this as TagProgressStats;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TagProgressStats&&(identical(other.tagId, _this.tagId) || other.tagId == _this.tagId)&&(identical(other.totalLectures, _this.totalLectures) || other.totalLectures == _this.totalLectures)&&(identical(other.completedCount, _this.completedCount) || other.completedCount == _this.completedCount)&&(identical(other.percent, _this.percent) || other.percent == _this.percent)&&(identical(other.totalCompletedLength, _this.totalCompletedLength) || other.totalCompletedLength == _this.totalCompletedLength));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,tagId,totalLectures,completedCount,percent,totalCompletedLength);
+int get hashCode {
+  final _this = this as TagProgressStats;
+  return Object.hash(runtimeType,_this.tagId,_this.totalLectures,_this.completedCount,_this.percent,_this.totalCompletedLength);
+}
 
 @override
 String toString() {
-  return 'TagProgressStats(tagId: $tagId, totalLectures: $totalLectures, completedCount: $completedCount, percent: $percent, totalCompletedLength: $totalCompletedLength)';
+  final _this = this as TagProgressStats;
+  return 'TagProgressStats(tagId: ${_this.tagId}, totalLectures: ${_this.totalLectures}, completedCount: ${_this.completedCount}, percent: ${_this.percent}, totalCompletedLength: ${_this.totalCompletedLength})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TagProgressStatsCopyWithImpl<$Res>
 /// Create a copy of TagProgressStats
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? tagId = null,Object? totalLectures = null,Object? completedCount = null,Object? percent = null,Object? totalCompletedLength = null,}) {
-  return _then(_self.copyWith(
+  return _then(TagProgressStats(
 tagId: null == tagId ? _self.tagId : tagId // ignore: cast_nullable_to_non_nullable
 as String,totalLectures: null == totalLectures ? _self.totalLectures : totalLectures // ignore: cast_nullable_to_non_nullable
 as int,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$TagProgressStatsCopyWith<_TagProgressStats> get copyWith => __$TagProgressStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TagProgressStats&&(identical(other.tagId, tagId) || other.tagId == tagId)&&(identical(other.totalLectures, totalLectures) || other.totalLectures == totalLectures)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.percent, percent) || other.percent == percent)&&(identical(other.totalCompletedLength, totalCompletedLength) || other.totalCompletedLength == totalCompletedLength));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TagProgressStats&&(identical(other.tagId, tagId) || other.tagId == tagId)&&(identical(other.totalLectures, totalLectures) || other.totalLectures == totalLectures)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.percent, percent) || other.percent == percent)&&(identical(other.totalCompletedLength, totalCompletedLength) || other.totalCompletedLength == totalCompletedLength));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,tagId,totalLectures,completedCount,percent,totalCompletedLength);
+int get hashCode {
+    return Object.hash(runtimeType,tagId,totalLectures,completedCount,percent,totalCompletedLength);
+}
 
 @override
 String toString() {
-  return 'TagProgressStats(tagId: $tagId, totalLectures: $totalLectures, completedCount: $completedCount, percent: $percent, totalCompletedLength: $totalCompletedLength)';
+    return 'TagProgressStats(tagId: $tagId, totalLectures: $totalLectures, completedCount: $completedCount, percent: $percent, totalCompletedLength: $totalCompletedLength)';
 }
 
 
@@ -294,16 +302,21 @@ $ProgressSummaryCopyWith<ProgressSummary> get copyWith => _$ProgressSummaryCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProgressSummary&&(identical(other.totalCompleted, totalCompleted) || other.totalCompleted == totalCompleted)&&(identical(other.totalCompletedLength, totalCompletedLength) || other.totalCompletedLength == totalCompletedLength));
+  final _this = this as ProgressSummary;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProgressSummary&&(identical(other.totalCompleted, _this.totalCompleted) || other.totalCompleted == _this.totalCompleted)&&(identical(other.totalCompletedLength, _this.totalCompletedLength) || other.totalCompletedLength == _this.totalCompletedLength));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,totalCompleted,totalCompletedLength);
+int get hashCode {
+  final _this = this as ProgressSummary;
+  return Object.hash(runtimeType,_this.totalCompleted,_this.totalCompletedLength);
+}
 
 @override
 String toString() {
-  return 'ProgressSummary(totalCompleted: $totalCompleted, totalCompletedLength: $totalCompletedLength)';
+  final _this = this as ProgressSummary;
+  return 'ProgressSummary(totalCompleted: ${_this.totalCompleted}, totalCompletedLength: ${_this.totalCompletedLength})';
 }
 
 
@@ -332,7 +345,7 @@ class _$ProgressSummaryCopyWithImpl<$Res>
 /// Create a copy of ProgressSummary
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? totalCompleted = null,Object? totalCompletedLength = null,}) {
-  return _then(_self.copyWith(
+  return _then(ProgressSummary(
 totalCompleted: null == totalCompleted ? _self.totalCompleted : totalCompleted // ignore: cast_nullable_to_non_nullable
 as int,totalCompletedLength: null == totalCompletedLength ? _self.totalCompletedLength : totalCompletedLength // ignore: cast_nullable_to_non_nullable
 as Duration,
@@ -492,16 +505,18 @@ _$ProgressSummaryCopyWith<_ProgressSummary> get copyWith => __$ProgressSummaryCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProgressSummary&&(identical(other.totalCompleted, totalCompleted) || other.totalCompleted == totalCompleted)&&(identical(other.totalCompletedLength, totalCompletedLength) || other.totalCompletedLength == totalCompletedLength));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProgressSummary&&(identical(other.totalCompleted, totalCompleted) || other.totalCompleted == totalCompleted)&&(identical(other.totalCompletedLength, totalCompletedLength) || other.totalCompletedLength == totalCompletedLength));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,totalCompleted,totalCompletedLength);
+int get hashCode {
+    return Object.hash(runtimeType,totalCompleted,totalCompletedLength);
+}
 
 @override
 String toString() {
-  return 'ProgressSummary(totalCompleted: $totalCompleted, totalCompletedLength: $totalCompletedLength)';
+    return 'ProgressSummary(totalCompleted: $totalCompleted, totalCompletedLength: $totalCompletedLength)';
 }
 
 

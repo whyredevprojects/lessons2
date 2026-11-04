@@ -19,8 +19,8 @@ dependencies:
     path: ../ui
   flutter:
     sdk: flutter
-  flutter_riverpod: ^3.3.1
-  riverpod_annotation: ^4.0.2
+  flutter_riverpod: ^3.4.3
+  riverpod_annotation: ^4.0.7
   go_router: ^18.1.3
   hive_ce: ^2.19.3
   http: ^1.2.0
@@ -34,8 +34,8 @@ dependencies:
 dev_dependencies:
   app_services:
     path: ../app_services
-  build_runner: ^2.13.1
-  riverpod_generator: ^4.0.3
+  build_runner: ^2.16.2
+  riverpod_generator: ^4.0.9
   flutter_test:
     sdk: flutter
 
