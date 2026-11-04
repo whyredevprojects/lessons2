@@ -7,12 +7,6 @@ workspace:
   - apps/*
 dev_dependencies:
   melos: ^8.10.0
-# melos 8 needs cli_util >=0.5.0, but flutter_launcher_icons 0.14.4 (the
-# latest; dev dependency of apps/shaar_hayichud) still pins cli_util ^0.4.1.
-# It only uses cli_logging (Logger/Progress), which 0.5.x leaves unchanged.
-# Drop this once flutter_launcher_icons allows cli_util 0.5.
-dependency_overrides:
-  cli_util: ^0.5.2
 melos:
   scripts:
     test:
