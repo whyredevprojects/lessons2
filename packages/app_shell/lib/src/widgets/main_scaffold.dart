@@ -236,11 +236,7 @@ class _TopicsSheetState extends ConsumerState<_TopicsSheet> {
       key: TestKeys.topicsSheet,
       topics: topics,
       currentIndex: index,
-      onSelect: (start) async {
-        final player = ref.read(playbackProvider.notifier);
-        await player.seek(start);
-        if (!ref.read(playbackProvider).isPlaying) await player.play();
-      },
+      onSelect: (start) => ref.read(playbackProvider.notifier).playFrom(start),
     );
   }
 }

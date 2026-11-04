@@ -177,7 +177,7 @@ changing the player.
 
 ### `playback_providers.dart` + `playback_state.dart`
 - `PlaybackState` is a Freezed object with the current lecture (and the
-  series it is played in), media, play status, position, duration, speed, a
+  series it is played in), play status, position, duration, speed, a
   loading flag, and a nullable `error` string (set when `load()` or the underlying `playbackEventStream` fails).
 - `audioPlayerPortProvider` (keepAlive) creates a `JustAudioPort` (implements
   `AudioPlayerPort`). Note the `just_audio` `AudioPlayer` constructor args:

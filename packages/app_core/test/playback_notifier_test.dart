@@ -246,6 +246,26 @@ void main() {
       expect(h.player.seekCalls, [Duration.zero]);
     });
 
+    test('playFrom while paused seeks, then plays', () async {
+      final h = harness();
+      await h.load(a, startPlaying: false);
+      await pumpEventQueue();
+      expect(h.state.isPlaying, isFalse);
+      await h.notifier.playFrom(const Duration(seconds: 30));
+      expect(h.player.seekCalls, [const Duration(seconds: 30)]);
+      expect(h.player.playCount, 1);
+      expect(h.player.isPlaying, isTrue);
+    });
+
+    test('playFrom while playing only seeks', () async {
+      final h = await at(const Duration(seconds: 50));
+      expect(h.state.isPlaying, isTrue);
+      final plays = h.player.playCount;
+      await h.notifier.playFrom(const Duration(seconds: 20));
+      expect(h.player.seekCalls, [const Duration(seconds: 20)]);
+      expect(h.player.playCount, plays);
+    });
+
     test('setSpeed sets the player and the state', () async {
       final h = harness();
       await h.notifier.setSpeed(1.5);

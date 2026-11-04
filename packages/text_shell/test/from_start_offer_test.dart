@@ -111,7 +111,6 @@ class _HangingPlayback extends PlaybackNotifier {
   }) {
     state = PlaybackState(
       currentLecture: lecture,
-      currentMedia: media,
       isPlaying: startPlaying,
       position: staleLoad ? state.position : startAt ?? Duration.zero,
       duration: const Duration(seconds: 1000),

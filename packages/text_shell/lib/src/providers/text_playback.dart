@@ -228,15 +228,9 @@ class TextPlayback {
     if (toLoad case (final lecture, final media)) {
       unawaited(player.load(lecture, media, startAt: start));
     } else {
-      unawaited(_seekAndPlay(start));
+      unawaited(player.playFrom(start));
     }
     return true;
-  }
-
-  Future<void> _seekAndPlay(Duration at) async {
-    final player = _ref.read(playbackProvider.notifier);
-    await player.seek(at);
-    if (!_ref.read(playbackProvider).isPlaying) await player.play();
   }
 
   /// Where the playing class is in the text right now: its chapter (see
@@ -354,9 +348,7 @@ class FromStartOffer extends _$FromStartOffer {
     if (ref.read(playbackProvider).currentLecture?.id != offer.lectureId) {
       return;
     }
-    final player = ref.read(playbackProvider.notifier);
-    await player.seek(offer.start);
-    if (!ref.read(playbackProvider).isPlaying) await player.play();
+    await ref.read(playbackProvider.notifier).playFrom(offer.start);
   }
 
   void _follow(PlaybackState s) {

@@ -136,7 +136,6 @@ class _FakePlayback extends PlaybackNotifier {
   }) async {
     state = PlaybackState(
       currentLecture: lecture,
-      currentMedia: media,
       isPlaying: true,
       position: startAt ?? Duration.zero,
     );

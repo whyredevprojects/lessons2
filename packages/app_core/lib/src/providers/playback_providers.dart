@@ -230,7 +230,6 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _currentSeriesId = seriesId;
     state = state.copyWith(
       currentLecture: lecture,
-      currentMedia: media,
       duration: Duration(seconds: lecture.durationSeconds.round()),
       isLoading: true,
       error: null,
@@ -397,6 +396,13 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }
 
   Future<void> seek(Duration position) async => _port.seek(position);
+
+  /// Seeks to [position] and plays from there (a paused class starts; a
+  /// playing one just moves).
+  Future<void> playFrom(Duration position) async {
+    await seek(position);
+    if (!state.isPlaying) await play();
+  }
 
   static const skipAmount = Duration(seconds: 10);
 
