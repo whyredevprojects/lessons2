@@ -1,13 +1,15 @@
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
-import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:offline/offline.dart';
 import 'package:ui/ui.dart';
 
+import 'auto_download_settings_page.dart';
+
+import '../router/downloads_route.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/main_scaffold.dart';
 
@@ -25,9 +27,10 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
   @override
   Widget build(BuildContext context) {
     final settingsRepo = ref.watch(downloadSettingsRepositoryProvider);
-    final downloadsAsync = ref.watch(allDownloadsProvider);
+    final downloadsAsync = ref.watch(visibleDownloadsProvider);
     final service = ref.watch(downloadServiceProvider);
     final locationUri = settingsRepo.getLocationUri();
+    final locationName = settingsRepo.getLocationName();
 
     return Scaffold(
       appBar: AppBar(
@@ -45,6 +48,8 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
         key: TestKeys.page(PageId.downloads.name),
         child: ListView(
           children: [
+            AutoDownloadsEntry(onTap: () => context.push(autoDownloadsPath)),
+            const Divider(height: 1),
             ...downloadsAsync.when(
               loading:
                   () => const [
@@ -62,40 +67,49 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
                   ],
               data: (downloads) => _lists(context, service, downloads),
             ),
-            const Divider(height: 32),
-            _sectionHeader(context, 'Download location'),
-            ListTile(
-              leading: const Icon(Icons.folder_outlined),
-              title: Text(_displayLocation(locationUri)),
-              subtitle: const Text('Changes apply to future downloads only'),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              child: Row(
-                children: [
-                  FilledButton(
-                    onPressed: () async {
-                      final uri = await FileDownloader().uri.pickDirectory();
-                      if (uri != null) {
-                        await settingsRepo.setLocationUri(uri.toString());
-                        if (mounted) setState(() {});
-                      }
-                    },
-                    child: const Text('Change'),
-                  ),
-                  if (locationUri != null) ...[
-                    const SizedBox(width: 12),
-                    OutlinedButton(
-                      onPressed: () async {
-                        await settingsRepo.clearLocationUri();
-                        if (mounted) setState(() {});
-                      },
-                      child: const Text('Remove'),
-                    ),
-                  ],
-                ],
+            if (service.supportsCustomLocation) ...[
+              const Divider(height: 32),
+              _sectionHeader(context, 'Download location'),
+              ListTile(
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(
+                  locationUri == null
+                      ? 'App storage (default)'
+                      : (locationName ?? 'Picked folder'),
+                ),
+                subtitle: Text(
+                  locationUri == null
+                      ? 'Pick a folder to see downloads in your files app. '
+                          'Changes apply to future downloads only.'
+                      : 'Changes apply to future downloads only.',
+                ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: Row(
+                  children: [
+                    FilledButton(
+                      onPressed: () async {
+                        if (await service.pickLocation() && mounted) {
+                          setState(() {});
+                        }
+                      },
+                      child: const Text('Change'),
+                    ),
+                    if (locationUri != null) ...[
+                      const SizedBox(width: 12),
+                      OutlinedButton(
+                        onPressed: () async {
+                          await settingsRepo.clearLocationUri();
+                          if (mounted) setState(() {});
+                        },
+                        child: const Text('Use app storage'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -200,14 +214,6 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
         ],
       ),
     );
-  }
-
-  String _displayLocation(String? uri) {
-    if (uri == null) return 'App storage (default)';
-    final decoded = Uri.tryParse(uri);
-    final segments = decoded?.pathSegments.where((s) => s.isNotEmpty).toList();
-    if (segments == null || segments.isEmpty) return uri;
-    return '…/${segments.last}';
   }
 
   String _formatSize(String filePath) {

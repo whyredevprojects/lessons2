@@ -14,7 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PlaybackState {
 
- Lecture? get currentLecture; MediaRepresentation? get currentMedia; bool get isPlaying; Duration get position; Duration get duration; double get speed; bool get isLoading; String? get error;
+ Lecture? get currentLecture; MediaRepresentation? get currentMedia; bool get isPlaying; Duration get position; Duration get duration; double get speed; bool get isLoading; String? get error;/// The series [currentLecture] is played in, if any (what "next" means
+/// depends on it).
+ String? get seriesId;
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +27,16 @@ $PlaybackStateCopyWith<PlaybackState> get copyWith => _$PlaybackStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackState&&(identical(other.currentLecture, currentLecture) || other.currentLecture == currentLecture)&&(identical(other.currentMedia, currentMedia) || other.currentMedia == currentMedia)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackState&&(identical(other.currentLecture, currentLecture) || other.currentLecture == currentLecture)&&(identical(other.currentMedia, currentMedia) || other.currentMedia == currentMedia)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error)&&(identical(other.seriesId, seriesId) || other.seriesId == seriesId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentLecture,currentMedia,isPlaying,position,duration,speed,isLoading,error);
+int get hashCode => Object.hash(runtimeType,currentLecture,currentMedia,isPlaying,position,duration,speed,isLoading,error,seriesId);
 
 @override
 String toString() {
-  return 'PlaybackState(currentLecture: $currentLecture, currentMedia: $currentMedia, isPlaying: $isPlaying, position: $position, duration: $duration, speed: $speed, isLoading: $isLoading, error: $error)';
+  return 'PlaybackState(currentLecture: $currentLecture, currentMedia: $currentMedia, isPlaying: $isPlaying, position: $position, duration: $duration, speed: $speed, isLoading: $isLoading, error: $error, seriesId: $seriesId)';
 }
 
 
@@ -45,7 +47,7 @@ abstract mixin class $PlaybackStateCopyWith<$Res>  {
   factory $PlaybackStateCopyWith(PlaybackState value, $Res Function(PlaybackState) _then) = _$PlaybackStateCopyWithImpl;
 @useResult
 $Res call({
- Lecture? currentLecture, MediaRepresentation? currentMedia, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error
+ Lecture? currentLecture, MediaRepresentation? currentMedia, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error, String? seriesId
 });
 
 
@@ -62,7 +64,7 @@ class _$PlaybackStateCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currentLecture = freezed,Object? currentMedia = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currentLecture = freezed,Object? currentMedia = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,Object? seriesId = freezed,}) {
   return _then(_self.copyWith(
 currentLecture: freezed == currentLecture ? _self.currentLecture : currentLecture // ignore: cast_nullable_to_non_nullable
 as Lecture?,currentMedia: freezed == currentMedia ? _self.currentMedia : currentMedia // ignore: cast_nullable_to_non_nullable
@@ -72,6 +74,7 @@ as Duration,duration: null == duration ? _self.duration : duration // ignore: ca
 as Duration,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
 as double,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String?,seriesId: freezed == seriesId ? _self.seriesId : seriesId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -181,10 +184,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Lecture? currentLecture,  MediaRepresentation? currentMedia,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Lecture? currentLecture,  MediaRepresentation? currentMedia,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaybackState() when $default != null:
-return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error);case _:
+return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId);case _:
   return orElse();
 
 }
@@ -202,10 +205,10 @@ return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.po
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Lecture? currentLecture,  MediaRepresentation? currentMedia,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Lecture? currentLecture,  MediaRepresentation? currentMedia,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId)  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackState():
-return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error);case _:
+return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -222,10 +225,10 @@ return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.po
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Lecture? currentLecture,  MediaRepresentation? currentMedia,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Lecture? currentLecture,  MediaRepresentation? currentMedia,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackState() when $default != null:
-return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error);case _:
+return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId);case _:
   return null;
 
 }
@@ -237,7 +240,7 @@ return $default(_that.currentLecture,_that.currentMedia,_that.isPlaying,_that.po
 
 
 class _PlaybackState implements PlaybackState {
-  const _PlaybackState({this.currentLecture, this.currentMedia, this.isPlaying = false, this.position = Duration.zero, this.duration = Duration.zero, this.speed = 1.0, this.isLoading = false, this.error});
+  const _PlaybackState({this.currentLecture, this.currentMedia, this.isPlaying = false, this.position = Duration.zero, this.duration = Duration.zero, this.speed = 1.0, this.isLoading = false, this.error, this.seriesId});
   
 
 @override final  Lecture? currentLecture;
@@ -248,6 +251,9 @@ class _PlaybackState implements PlaybackState {
 @override@JsonKey() final  double speed;
 @override@JsonKey() final  bool isLoading;
 @override final  String? error;
+/// The series [currentLecture] is played in, if any (what "next" means
+/// depends on it).
+@override final  String? seriesId;
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
@@ -259,16 +265,16 @@ _$PlaybackStateCopyWith<_PlaybackState> get copyWith => __$PlaybackStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackState&&(identical(other.currentLecture, currentLecture) || other.currentLecture == currentLecture)&&(identical(other.currentMedia, currentMedia) || other.currentMedia == currentMedia)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackState&&(identical(other.currentLecture, currentLecture) || other.currentLecture == currentLecture)&&(identical(other.currentMedia, currentMedia) || other.currentMedia == currentMedia)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error)&&(identical(other.seriesId, seriesId) || other.seriesId == seriesId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentLecture,currentMedia,isPlaying,position,duration,speed,isLoading,error);
+int get hashCode => Object.hash(runtimeType,currentLecture,currentMedia,isPlaying,position,duration,speed,isLoading,error,seriesId);
 
 @override
 String toString() {
-  return 'PlaybackState(currentLecture: $currentLecture, currentMedia: $currentMedia, isPlaying: $isPlaying, position: $position, duration: $duration, speed: $speed, isLoading: $isLoading, error: $error)';
+  return 'PlaybackState(currentLecture: $currentLecture, currentMedia: $currentMedia, isPlaying: $isPlaying, position: $position, duration: $duration, speed: $speed, isLoading: $isLoading, error: $error, seriesId: $seriesId)';
 }
 
 
@@ -279,7 +285,7 @@ abstract mixin class _$PlaybackStateCopyWith<$Res> implements $PlaybackStateCopy
   factory _$PlaybackStateCopyWith(_PlaybackState value, $Res Function(_PlaybackState) _then) = __$PlaybackStateCopyWithImpl;
 @override @useResult
 $Res call({
- Lecture? currentLecture, MediaRepresentation? currentMedia, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error
+ Lecture? currentLecture, MediaRepresentation? currentMedia, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error, String? seriesId
 });
 
 
@@ -296,7 +302,7 @@ class __$PlaybackStateCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currentLecture = freezed,Object? currentMedia = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currentLecture = freezed,Object? currentMedia = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,Object? seriesId = freezed,}) {
   return _then(_PlaybackState(
 currentLecture: freezed == currentLecture ? _self.currentLecture : currentLecture // ignore: cast_nullable_to_non_nullable
 as Lecture?,currentMedia: freezed == currentMedia ? _self.currentMedia : currentMedia // ignore: cast_nullable_to_non_nullable
@@ -306,6 +312,7 @@ as Duration,duration: null == duration ? _self.duration : duration // ignore: ca
 as Duration,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
 as double,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String?,seriesId: freezed == seriesId ? _self.seriesId : seriesId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

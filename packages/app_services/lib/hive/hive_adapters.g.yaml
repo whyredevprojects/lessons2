@@ -47,9 +47,17 @@ types:
         index: 2
   AppSettings:
     typeId: 6
-    nextIndex: 2
+    nextIndex: 6
     fields:
       startDestination:
         index: 0
       autoplayNext:
         index: 1
+      autoDownload:
+        index: 2
+      autoDownloadLookAhead:
+        index: 3
+      autoDownloadMaxKept:
+        index: 4
+      autoDownloadWifiOnly:
+        index: 5

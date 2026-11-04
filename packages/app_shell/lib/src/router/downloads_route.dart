@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 
+import '../pages/auto_download_settings_page.dart';
 import '../pages/downloads_page.dart';
 
 /// Where the Downloads page lives.
 const downloadsPath = '/downloads';
+
+/// The automatic-downloads settings, under the Downloads page.
+const autoDownloadsPath = '$downloadsPath/automatic';
 
 /// The Downloads page, a top-level route: mount it beside the shell route
 /// (not in a branch) so it opens over the shell, full screen, and Back
@@ -14,4 +18,10 @@ GoRoute downloadsRoute() => GoRoute(
   path: downloadsPath,
   redirect: (context, state) => kIsWeb ? '/' : null,
   builder: (context, state) => const DownloadsPage(),
+  routes: [
+    GoRoute(
+      path: 'automatic',
+      builder: (context, state) => const AutoDownloadSettingsPage(),
+    ),
+  ],
 );

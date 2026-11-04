@@ -19,7 +19,7 @@ to `MaterialApp.router`.
 - `PlaybackState` + `PlaybackNotifier` — audio playback orchestrated with
   `just_audio` and `just_audio_background` via `AudioPlayerPort` /
   `AudioSessionPort` abstractions (swappable for tests). Prefers a locally
-  downloaded file when one exists (via `offline`'s `DownloadService.localPath`).
+  downloaded file when one exists (via `offline`'s `DownloadService.localUri`).
   State includes an `isLoading` flag (true while the source is being fetched
   or buffered) and a nullable `error` message set when playback fails.
   Persists per-lecture resume position to Hive (throttled every 5 s while
@@ -76,6 +76,7 @@ See `apps/demo/lib/main.dart` for the full working example.
 | `/favorites` | Favorites |
 | `/recents` | Recents |
 | `/downloads` | Downloads (over the tabs; `/settings/downloads` redirects here) |
+| `/downloads/automatic` | Automatic downloads settings |
 | `/lecture/:lectureId` | Lecture (non-web only) |
 | `/series/:seriesId` | Series |
 | `/nav/:rest(.*)` | Navigation tag / lecture / series with breadcrumbs |
@@ -96,5 +97,4 @@ Regenerates provider files and the `PlaybackState` Freezed union.
 
 Workspace: `data_models`, `app_services`, `ui`, `offline`. External:
 `flutter_riverpod`, `riverpod_annotation`, `freezed_annotation`, `go_router`,
-`just_audio`, `just_audio_background`, `audio_session`, `url_launcher`,
-`background_downloader`.
+`just_audio`, `just_audio_background`, `audio_session`, `url_launcher`.

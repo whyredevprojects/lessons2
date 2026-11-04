@@ -1,5 +1,6 @@
 library ui;
 
+export 'src/screens/auto_download_settings_screen.dart';
 export 'src/screens/favorites_screen.dart';
 export 'src/screens/home_screen.dart';
 export 'src/screens/lecture_screen.dart';

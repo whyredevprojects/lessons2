@@ -22,15 +22,38 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
 
   /// Saves the tab the app opens on, by name. Each shell resolves the name
   /// to one of its own tabs (unknown names fall back to its first tab).
-  Future<void> setStartDestination(String name) async {
-    await ref
-        .read(userStateDataSourceProvider)
-        .updateAppSettings(state.copyWith(startDestination: name));
-  }
+  Future<void> setStartDestination(String name) =>
+      _update((s) => s.copyWith(startDestination: name));
 
-  Future<void> setAutoplayNext(bool value) async {
-    await ref
-        .read(userStateDataSourceProvider)
-        .updateAppSettings(state.copyWith(autoplayNext: value));
+  Future<void> setAutoplayNext(bool value) =>
+      _update((s) => s.copyWith(autoplayNext: value));
+
+  Future<void> setAutoDownload(bool value) =>
+      _update((s) => s.copyWith(autoDownload: value));
+
+  Future<void> setAutoDownloadLookAhead(int value) => _update(
+    (s) => s.copyWith(
+      autoDownloadLookAhead: value.clamp(0, kAutoDownloadLookAheadMax),
+    ),
+  );
+
+  Future<void> setAutoDownloadMaxKept(int value) => _update(
+    (s) => s.copyWith(
+      autoDownloadMaxKept: value.clamp(
+        kAutoDownloadMaxKeptMin,
+        kAutoDownloadMaxKeptMax,
+      ),
+    ),
+  );
+
+  Future<void> setAutoDownloadWifiOnly(bool value) =>
+      _update((s) => s.copyWith(autoDownloadWifiOnly: value));
+
+  /// Applies [change] to the stored settings, read now rather than from
+  /// [state] (which follows the store asynchronously): two quick changes to
+  /// different fields must not lose one.
+  Future<void> _update(AppSettings Function(AppSettings) change) {
+    final dataSource = ref.read(userStateDataSourceProvider);
+    return dataSource.updateAppSettings(change(dataSource.appSettings));
   }
 }

@@ -203,8 +203,12 @@ final class DownloadServiceProvider
 
 String _$downloadServiceHash() => r'91c630b710c6ca6e88b305deb9d3068fe360bf84';
 
+/// [lectureId]'s download as the user sees it: null for an automatic one.
+
 @ProviderFor(lectureDownload)
 final lectureDownloadProvider = LectureDownloadFamily._();
+
+/// [lectureId]'s download as the user sees it: null for an automatic one.
 
 final class LectureDownloadProvider
     extends
@@ -216,6 +220,7 @@ final class LectureDownloadProvider
     with
         $FutureModifier<DownloadedLecture?>,
         $StreamProvider<DownloadedLecture?> {
+  /// [lectureId]'s download as the user sees it: null for an automatic one.
   LectureDownloadProvider._({
     required LectureDownloadFamily super.from,
     required String super.argument,
@@ -260,7 +265,9 @@ final class LectureDownloadProvider
   }
 }
 
-String _$lectureDownloadHash() => r'844ce21c1a810ddf06ffaea1a9f65c70d816626c';
+String _$lectureDownloadHash() => r'680ac51501e8db24f6f043fb00cfb51453d6ddc8';
+
+/// [lectureId]'s download as the user sees it: null for an automatic one.
 
 final class LectureDownloadFamily extends $Family
     with $FunctionalFamilyOverride<Stream<DownloadedLecture?>, String> {
@@ -273,6 +280,8 @@ final class LectureDownloadFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// [lectureId]'s download as the user sees it: null for an automatic one.
+
   LectureDownloadProvider call(String lectureId) =>
       LectureDownloadProvider._(argument: lectureId, from: this);
 
@@ -280,8 +289,18 @@ final class LectureDownloadFamily extends $Family
   String toString() => r'lectureDownloadProvider';
 }
 
+/// **Raw**: every record, automatic downloads included. The UI reads
+/// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
+/// automatic downloads never show. Tests feed download state by overriding
+/// this one.
+
 @ProviderFor(allDownloads)
 final allDownloadsProvider = AllDownloadsProvider._();
+
+/// **Raw**: every record, automatic downloads included. The UI reads
+/// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
+/// automatic downloads never show. Tests feed download state by overriding
+/// this one.
 
 final class AllDownloadsProvider
     extends
@@ -293,6 +312,10 @@ final class AllDownloadsProvider
     with
         $FutureModifier<List<DownloadedLecture>>,
         $StreamProvider<List<DownloadedLecture>> {
+  /// **Raw**: every record, automatic downloads included. The UI reads
+  /// [visibleDownloadsProvider] / [downloadIndexProvider] instead, so
+  /// automatic downloads never show. Tests feed download state by overriding
+  /// this one.
   AllDownloadsProvider._()
     : super(
         from: null,
@@ -321,18 +344,138 @@ final class AllDownloadsProvider
 
 String _$allDownloadsHash() => r'ec583265899e7c0a729dab1c9f2041e05cdfa484';
 
-/// Every download record (finished or in progress) by lecture id: the one
-/// place lists and bulk actions read download state from. Widgets `select`
-/// their own id from it. Empty while loading, on error and where downloads
+/// The user's downloads (finished or in progress), without automatic ones:
+/// what the Downloads page lists.
+
+@ProviderFor(visibleDownloads)
+final visibleDownloadsProvider = VisibleDownloadsProvider._();
+
+/// The user's downloads (finished or in progress), without automatic ones:
+/// what the Downloads page lists.
+
+final class VisibleDownloadsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<DownloadedLecture>>,
+          AsyncValue<List<DownloadedLecture>>,
+          AsyncValue<List<DownloadedLecture>>
+        >
+    with $Provider<AsyncValue<List<DownloadedLecture>>> {
+  /// The user's downloads (finished or in progress), without automatic ones:
+  /// what the Downloads page lists.
+  VisibleDownloadsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'visibleDownloadsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$visibleDownloadsHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<DownloadedLecture>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<DownloadedLecture>> create(Ref ref) {
+    return visibleDownloads(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<DownloadedLecture>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<DownloadedLecture>>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$visibleDownloadsHash() => r'93f06da1ce140fb1270f4036d9d3c1f3027b1371';
+
+/// The automatic downloads (finished or in progress): for the automatic
+/// downloads settings (their count, removing them). Empty where downloads
 /// are not supported.
+
+@ProviderFor(autoDownloadRecords)
+final autoDownloadRecordsProvider = AutoDownloadRecordsProvider._();
+
+/// The automatic downloads (finished or in progress): for the automatic
+/// downloads settings (their count, removing them). Empty where downloads
+/// are not supported.
+
+final class AutoDownloadRecordsProvider
+    extends
+        $FunctionalProvider<
+          List<DownloadedLecture>,
+          List<DownloadedLecture>,
+          List<DownloadedLecture>
+        >
+    with $Provider<List<DownloadedLecture>> {
+  /// The automatic downloads (finished or in progress): for the automatic
+  /// downloads settings (their count, removing them). Empty where downloads
+  /// are not supported.
+  AutoDownloadRecordsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'autoDownloadRecordsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$autoDownloadRecordsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<DownloadedLecture>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<DownloadedLecture> create(Ref ref) {
+    return autoDownloadRecords(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<DownloadedLecture> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<DownloadedLecture>>(value),
+    );
+  }
+}
+
+String _$autoDownloadRecordsHash() =>
+    r'78851d625e9d6e5bddbf5a7130bd28bcddee1674';
+
+/// The user's download records (finished or in progress) by lecture id: the
+/// one place lists and bulk actions read download state from. Widgets
+/// `select` their own id from it. Automatic downloads are left out, so a
+/// class with one shows as not downloaded and its Download makes it the
+/// user's. Empty while loading, on error and where downloads are not
+/// supported.
 
 @ProviderFor(downloadIndex)
 final downloadIndexProvider = DownloadIndexProvider._();
 
-/// Every download record (finished or in progress) by lecture id: the one
-/// place lists and bulk actions read download state from. Widgets `select`
-/// their own id from it. Empty while loading, on error and where downloads
-/// are not supported.
+/// The user's download records (finished or in progress) by lecture id: the
+/// one place lists and bulk actions read download state from. Widgets
+/// `select` their own id from it. Automatic downloads are left out, so a
+/// class with one shows as not downloaded and its Download makes it the
+/// user's. Empty while loading, on error and where downloads are not
+/// supported.
 
 final class DownloadIndexProvider
     extends
@@ -342,10 +485,12 @@ final class DownloadIndexProvider
           Map<String, DownloadedLecture>
         >
     with $Provider<Map<String, DownloadedLecture>> {
-  /// Every download record (finished or in progress) by lecture id: the one
-  /// place lists and bulk actions read download state from. Widgets `select`
-  /// their own id from it. Empty while loading, on error and where downloads
-  /// are not supported.
+  /// The user's download records (finished or in progress) by lecture id: the
+  /// one place lists and bulk actions read download state from. Widgets
+  /// `select` their own id from it. Automatic downloads are left out, so a
+  /// class with one shows as not downloaded and its Download makes it the
+  /// user's. Empty while loading, on error and where downloads are not
+  /// supported.
   DownloadIndexProvider._()
     : super(
         from: null,
@@ -382,7 +527,7 @@ final class DownloadIndexProvider
   }
 }
 
-String _$downloadIndexHash() => r'7c6a1ac416f36278f8f09746afb9b6863eaa0b07';
+String _$downloadIndexHash() => r'20409bf836af4684387592cc59514a279006ddfe';
 
 /// How many downloads are queued or running (the Downloads badge).
 

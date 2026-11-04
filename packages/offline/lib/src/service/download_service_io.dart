@@ -5,7 +5,9 @@ import 'package:data_models/data_models.dart';
 import '../models/downloaded_lecture.dart';
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
+import 'download_request.dart';
 import 'download_service.dart';
+import 'folder_name.dart';
 
 DownloadService createDownloadService({
   required DownloadRepository downloadRepository,
@@ -55,52 +57,189 @@ class IoDownloadService implements DownloadService {
     _updatesSubscription = null;
   }
 
+  /// Completes when [init] has finished: tracking is on and stale records
+  /// are pruned. Calls that start or stop downloads wait for it, so a task
+  /// is never enqueued before the downloader records it.
+  final _ready = Completer<void>();
+
   @override
   Future<void> init() async {
-    await _updatesSubscription?.cancel();
-    _ensureRelayActive();
-    _updatesSubscription = _updatesRelay.stream.listen(_handleUpdate);
-
+    // Records in progress before anything below can add more.
     final inProgress = downloadRepository
         .getAll()
         .where((d) => d.taskId != null)
         .toList();
-    for (final d in inProgress) {
-      final record = await FileDownloader().database.recordForId(d.taskId!);
-      if (record == null) await downloadRepository.delete(d.lectureId);
+    try {
+      // A folder picked before folders were kept across restarts (no stored
+      // name) has lost its permission on Android: go back to app storage
+      // until the user picks one again.
+      if (settingsRepository.getLocationUri() != null &&
+          settingsRepository.getLocationName() == null) {
+        await settingsRepository.clearLocationUri();
+      }
+      await _updatesSubscription?.cancel();
+      _ensureRelayActive();
+      _updatesSubscription = _updatesRelay.stream.listen(_handleUpdate);
+
+      // Record tasks in the downloader's database, so they can be found
+      // after a restart (must follow the listen above). Not with the
+      // package's own "file arrived" check: it asks every unfinished task
+      // for a file path, which throws for a picked folder on iOS and would
+      // stop the rest of start-up; _reconcile does that check instead.
+      await _step(
+        () => FileDownloader().trackTasks(markDownloadedComplete: false),
+      );
+      // Replay updates held while the app was in the background.
+      await _step(FileDownloader().resumeFromBackground);
+      // Reschedule tasks the OS killed, once start-up has settled.
+      Timer(
+        const Duration(seconds: 5),
+        () => _step(FileDownloader().rescheduleKilledTasks),
+      );
+      // Keep the database bounded. Count only, not age: a queued task can
+      // wait days for Wi-Fi.
+      await _step(
+        () async => FileDownloader().database.cleanUp(maxRecordCount: 500),
+      );
+
+      final queued = {
+        for (final t in await FileDownloader().allTasks()) t.taskId,
+      };
+      for (final d in inProgress) {
+        await _reconcile(d, queued);
+      }
+    } finally {
+      if (!_ready.isCompleted) _ready.complete();
     }
   }
 
-  @override
-  Future<void> download(Lecture lecture) async {
-    if (downloadRepository.get(lecture.id) != null) return;
+  /// Settles a record left in progress by an earlier run: kept while its
+  /// task is queued or running, finished or dropped by the task's recorded
+  /// final state, dropped when the downloader doesn't know the task.
+  Future<void> _reconcile(DownloadedLecture d, Set<String> queued) async {
+    final taskId = d.taskId!;
+    final record = await FileDownloader().database.recordForId(taskId);
+    if (record != null && record.status.isFinalState) {
+      await _handleUpdate(TaskStatusUpdate(record.task, record.status));
+      return;
+    }
+    if (record != null && record.task is! UriTask) {
+      // A file in app storage that arrived while the app wasn't running.
+      try {
+        if (await File(await record.task.filePath()).exists()) {
+          await _handleUpdate(
+            TaskStatusUpdate(record.task, TaskStatus.complete),
+          );
+          return;
+        }
+      } on Object {
+        // fall through
+      }
+    }
+    if (queued.contains(taskId)) return;
+    if (record == null) await _deleteIfCurrent(d.lectureId, taskId);
+  }
 
-    final media = lecture.representations.firstWhere(
-      (m) => m.type == 'audio',
-      orElse: () => lecture.representations.first,
+  /// Runs one start-up step; a failing step must not stop the others.
+  Future<void> _step(Future<void> Function() step) async {
+    try {
+      await step();
+    } on Object {
+      // logged by the package; carry on
+    }
+  }
+
+  /// Queues [task] for [lectureId]'s record, dropping the record when the
+  /// downloader refuses it (else it would show as downloading for ever).
+  Future<void> _enqueue(String lectureId, DownloadTask task) async {
+    var queued = false;
+    try {
+      queued = await FileDownloader().enqueue(task);
+    } on Object {
+      queued = false;
+    }
+    if (!queued) await _deleteIfCurrent(lectureId, task.taskId);
+  }
+
+  @override
+  bool get supportsCustomLocation => Platform.isAndroid || Platform.isIOS;
+
+  @override
+  Future<bool> pickLocation() async {
+    if (!supportsCustomLocation) return false;
+    final Uri? uri;
+    try {
+      // A persisted permission keeps the folder usable after a restart
+      // (Android takes a persistable grant; iOS returns a bookmark).
+      uri = await FileDownloader().uri.pickDirectory(
+        persistedUriPermission: true,
+      );
+    } on Object {
+      return false;
+    }
+    if (uri == null) return false;
+    await settingsRepository.setLocation(
+      uri.toString(),
+      name: await _folderName(uri),
+    );
+    return true;
+  }
+
+  /// A short name for a picked folder (iOS bookmarks are resolved first).
+  Future<String> _folderName(Uri uri) async {
+    if (uri.scheme == 'content') return contentFolderName(uri);
+    Uri resolved = uri;
+    try {
+      resolved = await FileDownloader().uri.activate(uri) ?? uri;
+    } on Object {
+      // keep the URI as picked
+    }
+    final segments = resolved.pathSegments.where((s) => s.isNotEmpty);
+    return segments.isEmpty ? 'Picked folder' : segments.last;
+  }
+
+  /// Automatic downloads queue behind the user's (0 is first, 5 the
+  /// default). The package notes priority is honoured unevenly across
+  /// platforms.
+  static const _autoPriority = 8;
+
+  @override
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) async {
+    await _ready.future;
+    final existing = downloadRepository.get(lecture.id);
+    switch (downloadActionFor(existing, auto: auto)) {
+      case DownloadAction.none:
+        return;
+      case DownloadAction.touch:
+        await downloadRepository.save(
+          existing!.copyWith(lastUsedAt: DateTime.now()),
+        );
+        return;
+      case DownloadAction.promote:
+        await _promote(lecture, existing!);
+        return;
+      case DownloadAction.create:
+        break;
+    }
+    if (lecture.representations.isEmpty) return;
+
+    // Automatic downloads are a rotating cache: always in app storage.
+    final locationUri = auto || !supportsCustomLocation
+        ? null
+        : settingsRepository.getLocationUri();
+    final task = _taskFor(
+      lecture,
+      locationUri: locationUri,
+      auto: auto,
+      wifiOnly: wifiOnly,
     );
 
-    final locationUri = settingsRepository.getLocationUri();
-    final filename = '${lecture.id}.mp3';
-
-    late final DownloadTask task;
-    if (locationUri != null && (Platform.isAndroid || Platform.isIOS)) {
-      task = UriDownloadTask(
-        url: media.url,
-        filename: filename,
-        directoryUri: Uri.parse(locationUri),
-        updates: Updates.statusAndProgress,
-      );
-    } else {
-      task = DownloadTask(
-        url: media.url,
-        filename: filename,
-        baseDirectory: BaseDirectory.applicationDocuments,
-        directory: 'lectures',
-        updates: Updates.statusAndProgress,
-      );
-    }
-
+    // isAuto is on the first record saved: setting it later would race the
+    // task's updates.
     await downloadRepository.save(
       DownloadedLecture(
         lectureId: lecture.id,
@@ -109,14 +248,147 @@ class IoDownloadService implements DownloadService {
         downloadedAt: DateTime.now(),
         taskId: task.taskId,
         progress: 0.0,
+        folderUri: locationUri,
+        isAuto: auto,
+        lastUsedAt: auto ? DateTime.now() : null,
       ),
     );
 
-    await FileDownloader().enqueue(task);
+    if (locationUri != null) {
+      // iOS: the picked folder is reachable only while activated.
+      await _activateFolderUri(locationUri);
+    }
+    await _enqueue(lecture.id, task);
+  }
+
+  DownloadTask _taskFor(
+    Lecture lecture, {
+    required String? locationUri,
+    required bool auto,
+    required bool wifiOnly,
+  }) {
+    final media = lecture.representations.firstWhere(
+      (m) => m.type == 'audio',
+      orElse: () => lecture.representations.first,
+    );
+    final filename = '${lecture.id}.mp3';
+    if (locationUri != null) {
+      return UriDownloadTask(
+        url: media.url,
+        filename: filename,
+        directoryUri: Uri.parse(locationUri),
+        updates: Updates.statusAndProgress,
+      );
+    }
+    return DownloadTask(
+      url: media.url,
+      filename: filename,
+      baseDirectory: BaseDirectory.applicationDocuments,
+      directory: 'lectures',
+      updates: Updates.statusAndProgress,
+      requiresWiFi: auto && wifiOnly,
+      priority: auto ? _autoPriority : 5,
+    );
+  }
+
+  /// Makes the automatic download [record] the user's. A finished one just
+  /// changes hands (its file stays in app storage). One still waiting to
+  /// start is queued again as the user's (no Wi-Fi wait, normal priority);
+  /// one already running carries on.
+  Future<void> _promote(Lecture lecture, DownloadedLecture record) async {
+    final oldTaskId = record.taskId;
+    if (oldTaskId == null) {
+      await downloadRepository.save(record.copyWith(isAuto: false));
+      return;
+    }
+    final status = (await FileDownloader().database.recordForId(
+      oldTaskId,
+    ))?.status;
+    final fresh = downloadRepository.get(lecture.id);
+    if (fresh == null || fresh.taskId != oldTaskId || !fresh.isAuto) {
+      // Changed meanwhile (finished, removed, or already promoted): settle
+      // from the current record.
+      if (fresh != null && fresh.isAuto) await _promote(lecture, fresh);
+      if (fresh == null) await download(lecture);
+      return;
+    }
+    if (status == TaskStatus.running || lecture.representations.isEmpty) {
+      await downloadRepository.save(fresh.copyWith(isAuto: false));
+      return;
+    }
+    final task = _taskFor(
+      lecture,
+      locationUri: null,
+      auto: false,
+      wifiOnly: false,
+    );
+    // Save the new task first: the old task's "canceled" update then finds
+    // no record and is ignored.
+    await downloadRepository.save(
+      fresh.copyWith(
+        isAuto: false,
+        taskId: task.taskId,
+        progress: 0.0,
+        downloadedAt: DateTime.now(),
+      ),
+    );
+    await FileDownloader().cancelTaskWithId(oldTaskId);
+    await _enqueue(lecture.id, task);
+  }
+
+  @override
+  List<DownloadedLecture> currentRecords() => downloadRepository.getAll();
+
+  @override
+  Future<void> removeAuto(String lectureId) async {
+    await _ready.future;
+    final record = downloadRepository.get(lectureId);
+    if (record == null || !record.isAuto) return;
+    // Removed before any await: a Download tapped from here on finds no
+    // record and starts the user's own download.
+    final removed = downloadRepository.delete(lectureId);
+    if (record.taskId != null) {
+      await FileDownloader().cancelTaskWithId(record.taskId!);
+    } else {
+      try {
+        final path = await _existingPath(record);
+        if (path != null) await File(path).delete();
+      } on Object {
+        // already gone
+      }
+    }
+    await removed;
+  }
+
+  @override
+  Future<void> requeueWaitingAuto({required bool wifiOnly}) async {
+    await _ready.future;
+    for (final record in downloadRepository.getAll()) {
+      final taskId = record.taskId;
+      if (!record.isAuto || taskId == null) continue;
+      final task = await FileDownloader().taskForId(taskId);
+      if (task == null || task.requiresWiFi == wifiOnly) continue;
+      final status = (await FileDownloader().database.recordForId(
+        taskId,
+      ))?.status;
+      if (status == TaskStatus.running) continue;
+      final fresh = downloadRepository.get(record.lectureId);
+      if (fresh == null || fresh.taskId != taskId || !fresh.isAuto) continue;
+      final replacement = (task as DownloadTask).copyWith(
+        taskId: '${DateTime.now().microsecondsSinceEpoch}-${record.lectureId}',
+        requiresWiFi: wifiOnly,
+      );
+      await downloadRepository.save(
+        fresh.copyWith(taskId: replacement.taskId, progress: 0.0),
+      );
+      await FileDownloader().cancelTaskWithId(taskId);
+      await _enqueue(record.lectureId, replacement);
+    }
   }
 
   @override
   Future<void> cancel(String lectureId) async {
+    await _ready.future;
     final record = downloadRepository.get(lectureId);
     if (record?.taskId != null) {
       await FileDownloader().cancelTaskWithId(record!.taskId!);
@@ -127,22 +399,112 @@ class IoDownloadService implements DownloadService {
   @override
   Future<void> delete(String lectureId) async {
     final record = downloadRepository.get(lectureId);
-    if (record != null && record.taskId == null && record.filePath.isNotEmpty) {
-      try {
-        final file = File(record.filePath);
-        if (await file.exists()) await file.delete();
-      } catch (_) {}
-    }
+    if (record == null) return;
+    // Drop the record first: nothing reads it while the file goes.
     await downloadRepository.delete(lectureId);
+    if (record.taskId != null) return;
+    try {
+      if (record.fileUri != null) {
+        await _activateFolder(record);
+        await FileDownloader().uri.deleteFile(Uri.parse(record.fileUri!));
+      } else {
+        final path = await _existingPath(record);
+        if (path != null) await File(path).delete();
+      }
+    } on Object {
+      // The file is already gone or out of reach; the record is removed.
+    }
   }
 
   @override
-  String? localPath(String lectureId) {
+  Future<Uri?> localUri(String lectureId) async {
     final record = downloadRepository.get(lectureId);
-    if (record == null || record.taskId != null || record.filePath.isEmpty) {
+    if (record == null || record.taskId != null) return null;
+    final Uri uri;
+    if (record.fileUri != null) {
+      uri = Uri.parse(record.fileUri!);
+      await _activateFolder(record);
+    } else if (record.filePath.isNotEmpty) {
+      final path = await _existingPath(record);
+      if (path == null) {
+        await _dropIfUnchanged(record);
+        return null;
+      }
+      return Uri.file(path);
+    } else {
       return null;
     }
-    return record.filePath;
+    // A content:// file can't be checked from here; the player reports it.
+    if (uri.scheme == 'file' && !File.fromUri(uri).existsSync()) {
+      // Removed outside the app (storage cleared, file deleted): forget the
+      // download so the class streams and shows as not downloaded.
+      await _dropIfUnchanged(record);
+      return null;
+    }
+    return uri;
+  }
+
+  Future<void> _dropIfUnchanged(DownloadedLecture record) async {
+    if (downloadRepository.get(record.lectureId) == record) {
+      await downloadRepository.delete(record.lectureId);
+    }
+  }
+
+  /// Where [record]'s app-storage file is now, or null when it's gone. iOS
+  /// moves the app's folders on updates, so a stored absolute path can go
+  /// stale while the file is still in app documents: look there too, and
+  /// store the new path.
+  Future<String?> _existingPath(DownloadedLecture record) async {
+    final stored = record.filePath;
+    if (stored.isEmpty) return null;
+    if (await File(stored).exists()) return stored;
+    try {
+      final moved = await DownloadTask(
+        url: 'https://localhost/',
+        filename: stored.split(Platform.pathSeparator).last,
+        baseDirectory: BaseDirectory.applicationDocuments,
+        directory: 'lectures',
+      ).filePath();
+      if (moved == stored || !await File(moved).exists()) return null;
+      final fresh = downloadRepository.get(record.lectureId);
+      if (fresh == record) {
+        await downloadRepository.save(fresh!.copyWith(filePath: moved));
+      }
+      return moved;
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> forgetUnplayable(String lectureId) async {
+    final record = downloadRepository.get(lectureId);
+    if (record == null || record.taskId != null) return;
+    await downloadRepository.delete(lectureId);
+    if (record.fileUri != null) return; // the user's folder: leave the file
+    try {
+      final path = await _existingPath(record);
+      if (path != null) await File(path).delete();
+    } on Object {
+      // already gone
+    }
+  }
+
+  /// Regains access to the picked folder [record] was saved into. Needed on
+  /// iOS, where a picked folder is reachable only while "activated"; a
+  /// no-op elsewhere.
+  Future<void> _activateFolder(DownloadedLecture record) async {
+    final folder = record.folderUri;
+    if (folder != null) await _activateFolderUri(folder);
+  }
+
+  Future<void> _activateFolderUri(String folder) async {
+    try {
+      await FileDownloader().uri.activate(Uri.parse(folder));
+    } on Object {
+      // Access lost (folder removed, permission revoked): the file check or
+      // the player reports it.
+    }
   }
 
   Future<void> _handleUpdate(TaskUpdate update) async {
@@ -159,13 +521,15 @@ class IoDownloadService implements DownloadService {
       await downloadRepository.save(e.copyWith(progress: update.progress));
     } else if (update is TaskStatusUpdate) {
       final e = existing();
-      if (e == null) return;
+      if (e == null) {
+        if (update.status == TaskStatus.complete) {
+          await _discardOrphan(update.task);
+        }
+        return;
+      }
       switch (update.status) {
         case TaskStatus.complete:
-          final path = await update.task.filePath();
-          await downloadRepository.save(
-            e.copyWith(filePath: path, taskId: null, progress: null),
-          );
+          await _complete(e.lectureId, update.task);
         case TaskStatus.failed:
         case TaskStatus.canceled:
         case TaskStatus.notFound:
@@ -173,6 +537,70 @@ class IoDownloadService implements DownloadService {
         default:
           break;
       }
+    }
+  }
+
+  /// Deletes the file of a task that finished after its record went (it was
+  /// cancelled or removed just as it completed), unless another download of
+  /// the class now holds the record (its own task writes the same file).
+  Future<void> _discardOrphan(Task task) async {
+    final name = task.filename;
+    if (!name.endsWith('.mp3')) return;
+    final lectureId = name.substring(0, name.length - '.mp3'.length);
+    if (downloadRepository.get(lectureId) != null) return;
+    try {
+      if (task is UriTask) {
+        final uri = (task as UriTask).fileUri;
+        if (uri != null) await FileDownloader().uri.deleteFile(uri);
+      } else {
+        final file = File(await task.filePath());
+        if (await file.exists()) await file.delete();
+      }
+    } on Object {
+      // nothing to delete
+    }
+  }
+
+  /// Finishes [lectureId]'s record with where [task] saved its file.
+  Future<void> _complete(String lectureId, Task task) async {
+    var filePath = '';
+    String? fileUri;
+    if (task is UriTask) {
+      // Saved to a picked folder: the update's task carries the file's URI
+      // (a content:// URI on Android, which has no file path).
+      fileUri = (task as UriTask).fileUri?.toString();
+    } else {
+      try {
+        filePath = await task.filePath();
+      } on Object {
+        // left empty: dropped below
+      }
+    }
+    // Re-read after the await: the record may have changed meanwhile (or
+    // been removed, or given a new task), and saving the earlier copy would
+    // undo that change.
+    final fresh = downloadRepository.get(lectureId);
+    if (fresh == null || fresh.taskId != task.taskId) return;
+    if (filePath.isEmpty && fileUri == null) {
+      // No usable location: drop the record rather than leave it "in
+      // progress" for ever.
+      await downloadRepository.delete(lectureId);
+      return;
+    }
+    await downloadRepository.save(
+      fresh.copyWith(
+        filePath: filePath,
+        fileUri: fileUri,
+        taskId: null,
+        progress: null,
+      ),
+    );
+  }
+
+  /// Deletes [lectureId]'s record if it still belongs to [taskId].
+  Future<void> _deleteIfCurrent(String lectureId, String taskId) async {
+    if (downloadRepository.get(lectureId)?.taskId == taskId) {
+      await downloadRepository.delete(lectureId);
     }
   }
 }

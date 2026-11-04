@@ -10,10 +10,11 @@ playback.
   to [`background_downloader`](https://pub.dev/packages/background_downloader)
   to run downloads in a background isolate with OS-level notifications.
 - On web, falls back to a browser-level anchor-click download — no local
-  file is retained, `localPath(...)` returns `null`.
+  file is retained, `localUri(...)` returns `null`.
 - Persists download records in a Hive `Box<DownloadedLecture>` and stores the
-  user's preferred save-location URI (Android SAF / iOS PHPicker) in a small
-  settings box.
+  folder the user picked to save downloads in (Android Storage Access
+  Framework / iOS document picker, with a permission kept across restarts)
+  in a small settings box. Files saved there show in the device's files app.
 
 The right implementation is chosen at compile time via `dart.library.io`
 conditional imports in `download_service_factory.dart`.
@@ -45,7 +46,7 @@ In the workspace this is done via Riverpod — see
 
 ```dart
 await service.download(lecture);         // enqueue (native) or browser-save (web)
-service.localPath(lecture.id);           // non-null only once finished (native)
+await service.localUri(lecture.id);      // non-null only once finished (native)
 await service.cancel(lecture.id);        // cancel in-flight task
 await service.delete(lecture.id);        // remove file + record
 ```

@@ -1,5 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:web/web.dart' as web;
+import '../models/downloaded_lecture.dart';
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
 import 'download_service.dart';
@@ -33,7 +34,13 @@ class WebDownloadService implements DownloadService {
   Future<void> dispose() async {}
 
   @override
-  Future<void> download(Lecture lecture) async {
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) async {
+    // Automatic downloads aren't offered on web (nothing to manage).
+    if (auto) return;
     final media = lecture.representations.firstWhere(
       (m) => m.type == 'audio',
       orElse: () => lecture.representations.first,
@@ -55,5 +62,23 @@ class WebDownloadService implements DownloadService {
   Future<void> delete(String lectureId) async {}
 
   @override
-  String? localPath(String lectureId) => null;
+  List<DownloadedLecture> currentRecords() => const [];
+
+  @override
+  Future<void> removeAuto(String lectureId) async {}
+
+  @override
+  Future<void> requeueWaitingAuto({required bool wifiOnly}) async {}
+
+  @override
+  Future<void> forgetUnplayable(String lectureId) async {}
+
+  @override
+  Future<Uri?> localUri(String lectureId) async => null;
+
+  @override
+  bool get supportsCustomLocation => false;
+
+  @override
+  Future<bool> pickLocation() async => false;
 }

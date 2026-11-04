@@ -322,18 +322,35 @@ class _RecordingUserStateDataSource implements UserStateDataSource {
 
 class _NoopDownloadService implements DownloadService {
   @override
-  String? localPath(String lectureId) => null;
+  Future<Uri?> localUri(String lectureId) async => null;
 
   @override
   Future<void> init() async {}
   @override
   Future<void> dispose() async {}
   @override
-  Future<void> download(Lecture lecture) => throw UnimplementedError();
+  Future<void> download(
+    Lecture lecture, {
+    bool auto = false,
+    bool wifiOnly = false,
+  }) => throw UnimplementedError();
+  @override
+  List<DownloadedLecture> currentRecords() => const [];
+  @override
+  Future<void> forgetUnplayable(String lectureId) => throw UnimplementedError();
+  @override
+  Future<void> removeAuto(String lectureId) => throw UnimplementedError();
+  @override
+  Future<void> requeueWaitingAuto({required bool wifiOnly}) =>
+      throw UnimplementedError();
   @override
   Future<void> cancel(String lectureId) => throw UnimplementedError();
   @override
   Future<void> delete(String lectureId) => throw UnimplementedError();
+  @override
+  bool get supportsCustomLocation => false;
+  @override
+  Future<bool> pickLocation() => throw UnimplementedError();
   @override
   DownloadRepository get downloadRepository => throw UnimplementedError();
   @override

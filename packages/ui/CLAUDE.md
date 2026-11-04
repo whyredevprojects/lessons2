@@ -21,6 +21,9 @@ likes.
   — same semantics as `LectureScreen`.
 - `FavoritesScreen` — list of favorited items.
 - `RecentsScreen` — full list of recent items.
+- `AutoDownloadSettingsScreen` — the automatic-downloads settings (switch,
+  look-ahead, keep-up-to, Wi-Fi only, remove them); sliders report when a
+  drag ends.
 
 ### Test keys (`lib/src/test_keys.dart`)
 

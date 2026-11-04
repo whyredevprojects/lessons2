@@ -324,7 +324,7 @@ class _UserState implements UserStateDataSource {
 
 class _NoDownloads implements DownloadService {
   @override
-  String? localPath(String lectureId) => null;
+  Future<Uri?> localUri(String lectureId) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
