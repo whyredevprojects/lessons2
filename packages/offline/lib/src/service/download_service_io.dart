@@ -162,9 +162,22 @@ class IoDownloadService implements DownloadService {
       if (e == null) return;
       switch (update.status) {
         case TaskStatus.complete:
-          final path = await update.task.filePath();
+          final String path;
+          try {
+            path = await update.task.filePath();
+          } on Object {
+            // No usable path: drop the record rather than leave it "in
+            // progress" for ever.
+            await _deleteIfCurrent(e.lectureId, update.task.taskId);
+            return;
+          }
+          // Re-read after the await: the record may have changed meanwhile
+          // (or been removed, or given a new task), and saving the earlier
+          // copy would undo that change.
+          final fresh = downloadRepository.get(e.lectureId);
+          if (fresh == null || fresh.taskId != update.task.taskId) return;
           await downloadRepository.save(
-            e.copyWith(filePath: path, taskId: null, progress: null),
+            fresh.copyWith(filePath: path, taskId: null, progress: null),
           );
         case TaskStatus.failed:
         case TaskStatus.canceled:
@@ -173,6 +186,13 @@ class IoDownloadService implements DownloadService {
         default:
           break;
       }
+    }
+  }
+
+  /// Deletes [lectureId]'s record if it still belongs to [taskId].
+  Future<void> _deleteIfCurrent(String lectureId, String taskId) async {
+    if (downloadRepository.get(lectureId)?.taskId == taskId) {
+      await downloadRepository.delete(lectureId);
     }
   }
 }
