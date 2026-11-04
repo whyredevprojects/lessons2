@@ -62,8 +62,8 @@ it the same way. Its child route holds the automatic-downloads settings,
 opened from a row at the top of the page; automatic downloads themselves
 never appear on it (app_core hides them).
 
-**Every shell's scaffold keeps app_core's `AutoDownloadController` alive**
-with a lasting `ref.listen`, next to its `restoreLast()` call.
+**Every shell mounts app_core's `PlaybackSessionHost` around its scaffold**
+(it restores the last class and keeps automatic downloads alive).
 
 Breadcrumbs are derived from the destination's `parentId` chain by
 `breadcrumbsProvider`, so URLs are simple and stateless. See

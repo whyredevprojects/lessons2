@@ -21,3 +21,4 @@ export 'src/providers/recents_providers.dart';
 export 'src/providers/topics_providers.dart';
 export 'src/retry_policy.dart';
 export 'src/widgets/playback_error_listener.dart';
+export 'src/widgets/playback_session_host.dart';

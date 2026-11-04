@@ -2,8 +2,9 @@
 
 The shell-independent core every shell builds on: the Riverpod providers for
 content, playback, saved positions, progress, favorites, recents, downloads
-and settings, the audio ports, and `PlaybackErrorListener`. No routing and no
-pages — those belong to a shell (`app_shell` is the lecture-library shell).
+and settings, the audio ports, `PlaybackErrorListener` and
+`PlaybackSessionHost`. No routing and no pages — those belong to a shell
+(`app_shell` is the lecture-library shell).
 
 ## Boundaries
 
@@ -21,7 +22,8 @@ pages — those belong to a shell (`app_shell` is the lecture-library shell).
 ## Public API
 
 `lib/app_core.dart` (providers, `PlaybackState`, `NextLectureResolver`,
-`appRetry`, `PlaybackErrorListener`) and `lib/app_core_testing.dart`
+`appRetry`, `PlaybackErrorListener`, `PlaybackSessionHost`) and
+`lib/app_core_testing.dart`
 (test-only: the audio ports, their fakes, an in-memory user-state fake,
 `NextLectureFinder`; never import it from production code). `app_shell` re-exports both, so apps on that shell
 import only `app_shell`.
@@ -151,8 +153,8 @@ loading don't count) it downloads that class and the next ones (asking
 `nextLectureResolverProvider`, so a shell's notion of "next" applies), and
 removes the oldest automatic downloads beyond the number kept
 (`auto_download_policy.dart`, pure). Invariants:
-- Shells start it next to `restoreLast()` and keep it alive with a lasting
-  `ref.listen`; never start it from `PlaybackNotifier`.
+- Every shell mounts `PlaybackSessionHost` around its scaffold, which starts
+  it and keeps it alive; never start it from `PlaybackNotifier`.
 - While the setting is off it never touches the download service, so shell
   tests without one aren't affected; turning it off cancels automatic
   downloads in flight and keeps finished ones.
@@ -216,7 +218,8 @@ changing the player.
 - `load()` accepts `startPlaying` (default true): false loads the class
   paused, without activating the audio session or recording a recent.
   `restoreLast()` uses it on app start to bring back the most recently
-  played class, paused at its saved position (shells call it once).
+  played class, paused at its saved position (`PlaybackSessionHost` calls
+  it once).
 - `load()` accepts `startAt`: when given, playback starts there instead of
   at the saved position (the text shell plays a class from a tapped line).
 - Autoplay starts the next class from zero via `startAt`; only when it
@@ -248,6 +251,12 @@ for tests without touching providers.
 `playbackProvider` to show a `SnackBar` whenever `PlaybackState.error`
 transitions to a new non-null value. Install it via `MaterialApp.router`'s
 `builder` so errors surface from any route.
+
+### `src/widgets/playback_session_host.dart`
+`PlaybackSessionHost` — every shell mounts it around its scaffold. After the
+first frame it runs the shell's optional `beforeRestore` (shell state the
+restored class should see) and then `restoreLast()`, once; while mounted it
+keeps `AutoDownloadController` alive.
 
 ## Code generation
 

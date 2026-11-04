@@ -62,8 +62,9 @@ reason `app_core` was split out.
   assume an in-memory index over its own text.
 - **Getting back fast.** The app opens on the saved start screen
   (long-press a tab; app_core's `AppSettings.startDestination`), Text by
-  default, and Text opens at the last place read. On start it asks app_core
-  to restore the last class, paused where it stopped. A saved `home` (the
+  default, and Text opens at the last place read. Its scaffold mounts
+  app_core's `PlaybackSessionHost`, which restores the last class, paused
+  where it stopped, and keeps automatic downloads alive. A saved `home` (the
   lecture shell's default, indistinguishable from "never chose") opens Text.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.

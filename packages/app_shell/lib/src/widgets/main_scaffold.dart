@@ -27,14 +27,6 @@ class AppShellWrapper extends ConsumerStatefulWidget {
 }
 
 class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(playbackProvider.notifier).restoreLast();
-    });
-  }
-
   Future<void> _onNavLongPress(BuildContext context, int index) async {
     final destination = NavDestination.fromIndex(index) ?? NavDestination.home;
     if (await confirmStartScreen(context, destination.displayName)) {
@@ -56,9 +48,6 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    // Keeps automatic downloads running (a one-off read would let them go
-    // idle); they start with the shell, next to restoreLast().
-    ref.listen(autoDownloadControllerProvider, (_, __) {});
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
@@ -74,33 +63,35 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
     final showMiniPlayer = !suppressMiniPlayer && currentLecture != null;
 
-    return AppScaffold(
-      breadcrumbs: breadcrumbs,
-      tabs: _navTabs,
-      currentNavIndex: widget.navigationShell.currentIndex,
-      onNavIndexChanged:
-          (i) => widget.navigationShell.goBranch(
-            i,
-            initialLocation: i == widget.navigationShell.currentIndex,
-          ),
-      onNavLongPress: (i) => _onNavLongPress(context, i),
-      onBreadcrumbTapped: (index) {
-        if (index < breadcrumbs.length) {
-          navigateTo(context, breadcrumbs[index].target);
-        }
-      },
-      appBarActions: const [DownloadsAction()],
-      bottomBar:
-          showMiniPlayer
-              ? PlaybackMiniPlayer(
-                onTap:
-                    () => navigateToTarget(
-                      context,
-                      UserTarget.lecture(currentLecture.id),
-                    ),
-              )
-              : null,
-      body: widget.navigationShell,
+    return PlaybackSessionHost(
+      child: AppScaffold(
+        breadcrumbs: breadcrumbs,
+        tabs: _navTabs,
+        currentNavIndex: widget.navigationShell.currentIndex,
+        onNavIndexChanged:
+            (i) => widget.navigationShell.goBranch(
+              i,
+              initialLocation: i == widget.navigationShell.currentIndex,
+            ),
+        onNavLongPress: (i) => _onNavLongPress(context, i),
+        onBreadcrumbTapped: (index) {
+          if (index < breadcrumbs.length) {
+            navigateTo(context, breadcrumbs[index].target);
+          }
+        },
+        appBarActions: const [DownloadsAction()],
+        bottomBar:
+            showMiniPlayer
+                ? PlaybackMiniPlayer(
+                  onTap:
+                      () => navigateToTarget(
+                        context,
+                        UserTarget.lecture(currentLecture.id),
+                      ),
+                )
+                : null,
+        body: widget.navigationShell,
+      ),
     );
   }
 }

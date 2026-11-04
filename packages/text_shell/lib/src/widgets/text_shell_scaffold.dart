@@ -36,19 +36,14 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
   StatefulNavigationShell get navigationShell => widget.navigationShell;
   GoRouterState get state => widget.state;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // Bring back the last class, paused where it stopped; follow it in the
-      // chapter last read when it reads that chapter (playingChapter checks).
-      final lastRead = ref.read(textSettingsProvider).lastRead;
-      if (lastRead != null && ref.read(followedChapterProvider) == null) {
-        ref.read(followedChapterProvider.notifier).set(lastRead.chapterKey);
-      }
-      ref.read(playbackProvider.notifier).restoreLast();
-    });
+  /// Before the session brings back the last class (paused where it
+  /// stopped): follow it in the chapter last read when it reads that
+  /// chapter (playingChapter checks).
+  static void _followLastRead(WidgetRef ref) {
+    final lastRead = ref.read(textSettingsProvider).lastRead;
+    if (lastRead != null && ref.read(followedChapterProvider) == null) {
+      ref.read(followedChapterProvider.notifier).set(lastRead.chapterKey);
+    }
   }
 
   Future<void> _onNavLongPress(int index) async {
@@ -62,9 +57,6 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    // Keeps automatic downloads running (a one-off read would let them go
-    // idle); they start with the shell, next to restoreLast().
-    ref.listen(autoDownloadControllerProvider, (_, __) {});
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
@@ -75,35 +67,38 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
     final onCurrentLecturePage =
         target is LectureUserTarget && target.id == currentLecture?.id;
 
-    return AppScaffold(
-      title: ref.watch(textShellTitleProvider),
-      breadcrumbs: breadcrumbs,
-      tabs: _tabs,
-      currentNavIndex: navigationShell.currentIndex,
-      onNavLongPress: _onNavLongPress,
-      onNavIndexChanged: (i) => navigationShell.goBranch(
-        i,
-        initialLocation: i == navigationShell.currentIndex,
+    return PlaybackSessionHost(
+      beforeRestore: _followLastRead,
+      child: AppScaffold(
+        title: ref.watch(textShellTitleProvider),
+        breadcrumbs: breadcrumbs,
+        tabs: _tabs,
+        currentNavIndex: navigationShell.currentIndex,
+        onNavLongPress: _onNavLongPress,
+        onNavIndexChanged: (i) => navigationShell.goBranch(
+          i,
+          initialLocation: i == navigationShell.currentIndex,
+        ),
+        onBreadcrumbTapped: (index) {
+          if (index < breadcrumbs.length) {
+            navigateTo(context, breadcrumbs[index].target);
+          }
+        },
+        appBarActions: const [DownloadsAction()],
+        bottomBar: currentLecture == null || onCurrentLecturePage
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PlaybackMiniPlayer(
+                    onTap: () => _openPlaying(currentLecture.id),
+                  ),
+                  // The intro offer of a line tap, part of the player area.
+                  const FromStartBar(),
+                ],
+              ),
+        body: navigationShell,
       ),
-      onBreadcrumbTapped: (index) {
-        if (index < breadcrumbs.length) {
-          navigateTo(context, breadcrumbs[index].target);
-        }
-      },
-      appBarActions: const [DownloadsAction()],
-      bottomBar: currentLecture == null || onCurrentLecturePage
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                PlaybackMiniPlayer(
-                  onTap: () => _openPlaying(currentLecture.id),
-                ),
-                // The intro offer of a line tap, part of the player area.
-                const FromStartBar(),
-              ],
-            ),
-      body: navigationShell,
     );
   }
 
