@@ -85,3 +85,9 @@ class FollowedChapter extends _$FollowedChapter {
   // ignore: use_setters_to_change_properties
   void set(String? key) => state = key;
 }
+
+/// The chapter a class is followed in, of its aligned [chapters] (reading
+/// order): [followed] when the class reads it, else its first; null when it
+/// reads none. The one rule autoplay next and the follow-along both use.
+String? chapterFor(List<String> chapters, String? followed) =>
+    chapters.contains(followed) ? followed : chapters.firstOrNull;

@@ -53,6 +53,9 @@ reason `app_core` was split out.
   without a published alignment beyond the Classes tab.
 - **Autoplay next stays within the followed chapter** (the site's rule); this
   shell overrides app_core's `nextLectureResolverProvider` to do it.
+- **Which chapter a class is in** is one rule, `chapterFor` (the followed
+  chapter when the class reads it, else its first); autoplay next and the
+  follow-along both use it.
 - **Preferences live in the shell's own Hive box** (`text_settings`, plain
   values, no adapters), never in app_core's shared `AppSettings`. Network
   copies of the book's files are cached in `text_cache`.

@@ -11,13 +11,15 @@ import 'package:flutter_riverpod/misc.dart';
 
 import 'src/data/text_settings.dart';
 import 'src/data/text_source.dart';
-import 'src/providers/text_playback.dart';
+import 'src/providers/text_next_lecture_resolver.dart';
 import 'src/providers/text_providers.dart';
 import 'src/text/hebrew_font.dart';
 
 export 'src/data/published_text_source.dart';
 export 'src/data/text_settings.dart';
 export 'src/data/text_source.dart';
+export 'src/providers/from_start_offer.dart';
+export 'src/providers/text_next_lecture_resolver.dart';
 export 'src/providers/text_playback.dart';
 export 'src/providers/text_providers.dart';
 export 'src/router/text_router.dart';
