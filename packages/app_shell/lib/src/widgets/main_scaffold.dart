@@ -8,6 +8,8 @@ import 'package:app_core/app_core.dart';
 import '../router/navigation_utils.dart';
 import 'download_actions.dart';
 import 'nav_destination.dart';
+import 'playback_mini_player.dart';
+import 'start_screen_dialog.dart';
 
 export 'nav_destination.dart' show NavDestination;
 
@@ -92,142 +94,6 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
                 : null,
         body: widget.navigationShell,
       ),
-    );
-  }
-}
-
-/// Asks whether the app should open on the tab [label] (long-press on a
-/// tab). True when confirmed.
-Future<bool> confirmStartScreen(BuildContext context, String label) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder:
-        (ctx) => AlertDialog(
-          title: const Text('Set start screen'),
-          content: Text('Open the app to $label by default?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Set'),
-            ),
-          ],
-        ),
-  );
-  return confirmed ?? false;
-}
-
-/// [MiniPlayer] bound to [playbackProvider]. [onTap] opens wherever the
-/// shell shows the playing class.
-class PlaybackMiniPlayer extends ConsumerWidget {
-  const PlaybackMiniPlayer({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final playbackState = ref.watch(playbackProvider);
-    final playbackNotifier = ref.read(playbackProvider.notifier);
-    final lecture = playbackState.currentLecture;
-    if (lecture == null) return const SizedBox.shrink();
-    final topics = ref.watch(lectureTopicsProvider(lecture.id)).value;
-    final topicIndex = topics?.indexAt(playbackState.position);
-    return MiniPlayer(
-      currentTopic:
-          topicIndex == null ? null : topics!.topics[topicIndex].title,
-      onShowTopics:
-          topics == null ? null : () => _showTopics(context, lecture.id),
-      key: TestKeys.miniPlayer,
-      title: lecture.title,
-      subtitle: lecture.subtitle,
-      isPlaying: playbackState.isPlaying,
-      isLoading: playbackState.isLoading,
-      position: playbackState.position,
-      duration: playbackState.duration,
-      speed: playbackState.speed,
-      onPlayPause:
-          () =>
-              playbackState.isPlaying
-                  ? playbackNotifier.pause()
-                  : playbackNotifier.play(),
-      onTap: onTap,
-      onStop: playbackNotifier.stop,
-      onSkipForward: playbackNotifier.skipForward,
-      onSkipBackward: playbackNotifier.skipBackward,
-      onSeek: playbackNotifier.seek,
-      onSetSpeed: playbackNotifier.setSpeed,
-    );
-  }
-
-  Future<void> _showTopics(BuildContext context, String lectureId) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder:
-          (context) => ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-            ),
-            child: _TopicsSheet(lectureId: lectureId),
-          ),
-    );
-  }
-}
-
-/// The playing class's topics, following playback; closes (once) when
-/// another class starts or playback stops.
-class _TopicsSheet extends ConsumerStatefulWidget {
-  const _TopicsSheet({required this.lectureId});
-
-  final String lectureId;
-
-  @override
-  ConsumerState<_TopicsSheet> createState() => _TopicsSheetState();
-}
-
-class _TopicsSheetState extends ConsumerState<_TopicsSheet> {
-  bool _closing = false;
-
-  void _close() {
-    if (_closing) return;
-    _closing = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final route = ModalRoute.of(context);
-      // Only pop this sheet, and only while it is the top route.
-      if (route != null && route.isCurrent) Navigator.of(context).pop();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final playing = ref.watch(
-      playbackProvider.select((s) => s.currentLecture?.id),
-    );
-    final async = ref.watch(lectureTopicsProvider(widget.lectureId));
-    final topics = async.value;
-    if (playing != widget.lectureId || (async.hasValue && topics == null)) {
-      _close();
-      return const SizedBox.shrink();
-    }
-    if (topics == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-    final index = ref.watch(
-      playbackProvider.select((s) => topics.indexAt(s.position)),
-    );
-    return TopicList(
-      key: TestKeys.topicsSheet,
-      topics: topics,
-      currentIndex: index,
-      onSelect: (start) => ref.read(playbackProvider.notifier).playFrom(start),
     );
   }
 }
