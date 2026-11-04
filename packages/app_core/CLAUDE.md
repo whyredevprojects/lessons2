@@ -121,14 +121,18 @@ without them see no change.
 - `downloadRepositoryProvider`, `downloadSettingsRepositoryProvider` (keepAlive)
 - `downloadServiceProvider` (keepAlive) — constructs the platform-appropriate
   `DownloadService` via `createDownloadService(...)` and calls `init()`.
-- `lectureDownload(lectureId)` / `allDownloads` stream providers.
+- `allDownloads` is the **raw** record stream, automatic downloads included;
+  tests feed download state by overriding it. The UI never reads it.
 - `downloadsSupported` — false on web (browser downloads, nothing to
   manage); shells hide download management and bulk actions behind it.
-- `downloadIndex` — every download record by lecture id, the single place
-  lists and bulk actions read download state from (widgets `select` their
-  id); `activeDownloadCount` feeds the Downloads badge. Tests feed it by
-  overriding `allDownloads` (see `FakeDownloadService` in
-  `app_core_testing`), so no Hive box is needed.
+- **Automatic downloads are invisible to the UI.** `visibleDownloads` (the
+  Downloads page) and `downloadIndex` (every other surface and bulk action;
+  widgets `select` their id) carry the user's downloads only, so a class
+  downloaded automatically shows as not downloaded and its Download promotes
+  it (see `offline`). `activeDownloadCount` (the badge) derives from the
+  index. `autoDownloadRecords` is for the automatic-downloads settings only.
+  Feed them in tests by overriding `allDownloads` with `FakeDownloadService`
+  (`app_core_testing`); no Hive box is needed.
 
 ### `downloads/bulk_download.dart`
 Plain helpers for downloading a group of classes (a section's own classes,
@@ -138,6 +142,25 @@ action shares (a confirmation threshold and a per-action cap). A group is
 described by ids and lengths, so the text shell can use it without loading
 each `Lecture`. Bulk downloads cover only the classes given — never a
 section's sub-sections.
+
+### `downloads/auto_download_*.dart`
+Automatic downloads. `AutoDownloadController` (keepAlive) follows playback;
+once a class has been heard for `autoDownloadThreshold` of audio
+(`ListeningTracker`: small forward steps while playing; seeks, pauses and
+loading don't count) it downloads that class and the next ones (asking
+`nextLectureResolverProvider`, so a shell's notion of "next" applies), and
+removes the oldest automatic downloads beyond the number kept
+(`auto_download_policy.dart`, pure). Invariants:
+- Shells start it next to `restoreLast()` and keep it alive with a lasting
+  `ref.listen`; never start it from `PlaybackNotifier`.
+- While the setting is off it never touches the download service, so shell
+  tests without one aren't affected; turning it off cancels automatic
+  downloads in flight and keeps finished ones.
+- It reads records synchronously from the service at decision time (not
+  from a stream that may be paused), removes only through `removeAuto`, and
+  always protects the class loaded and those due next.
+- Completions come from a one-shot read, not `completedLectureIds` (the
+  single-watcher rule above).
 
 ### `playback/next_lecture_finder.dart` + `next_lecture_resolver.dart`
 `NextLectureFinder` is a plain-Dart helper (no Riverpod, no Flutter) that
@@ -153,9 +176,9 @@ provider, so a shell with another rule for "next" overrides it instead of
 changing the player.
 
 ### `playback_providers.dart` + `playback_state.dart`
-- `PlaybackState` is a Freezed object with the current lecture, media, play
-  status, position, duration, speed, a loading flag, and a nullable `error`
-  string (set when `load()` or the underlying `playbackEventStream` fails).
+- `PlaybackState` is a Freezed object with the current lecture (and the
+  series it is played in), media, play status, position, duration, speed, a
+  loading flag, and a nullable `error` string (set when `load()` or the underlying `playbackEventStream` fails).
 - `audioPlayerPortProvider` (keepAlive) creates a `JustAudioPort` (implements
   `AudioPlayerPort`). Note the `just_audio` `AudioPlayer` constructor args:
   - `handleInterruptions: false`

@@ -216,6 +216,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       duration: Duration(seconds: lecture.durationSeconds.round()),
       isLoading: true,
       error: null,
+      seriesId: seriesId,
     );
     _lastSavedAt = null;
 
