@@ -71,6 +71,9 @@ class WebDownloadService implements DownloadService {
   Future<void> requeueWaitingAuto({required bool wifiOnly}) async {}
 
   @override
+  Future<void> forgetUnplayable(String lectureId) async {}
+
+  @override
   Future<Uri?> localUri(String lectureId) async => null;
 
   @override

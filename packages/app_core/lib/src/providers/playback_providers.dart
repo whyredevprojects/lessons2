@@ -227,18 +227,28 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         await ref.read(audioSessionPortProvider).setActive(true);
       if (superseded()) return;
 
-      final local = await ref
-          .read(downloadServiceProvider)
-          .localUri(lecture.id);
+      final downloads = ref.read(downloadServiceProvider);
+      final local = await downloads.localUri(lecture.id);
       if (superseded()) return;
-      final uri = local ?? Uri.parse(media.url);
-
-      await _port.setSource(
+      Future<void> setSource(Uri uri) => _port.setSource(
         uri,
         mediaId: media.url,
         title: lecture.title,
         album: lecture.subtitle,
       );
+
+      try {
+        await setSource(local ?? Uri.parse(media.url));
+      } on Object {
+        if (local == null || superseded()) rethrow;
+        // The downloaded file can't be played (removed from a picked folder,
+        // which can't be checked beforehand; permission revoked; damaged):
+        // forget the download, so the class shows as not downloaded, and
+        // stream it instead.
+        await downloads.forgetUnplayable(lecture.id);
+        if (superseded()) return;
+        await setSource(Uri.parse(media.url));
+      }
       if (superseded()) return;
 
       if (startAt != null) {

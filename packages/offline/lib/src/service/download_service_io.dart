@@ -476,6 +476,20 @@ class IoDownloadService implements DownloadService {
     }
   }
 
+  @override
+  Future<void> forgetUnplayable(String lectureId) async {
+    final record = downloadRepository.get(lectureId);
+    if (record == null || record.taskId != null) return;
+    await downloadRepository.delete(lectureId);
+    if (record.fileUri != null) return; // the user's folder: leave the file
+    try {
+      final path = await _existingPath(record);
+      if (path != null) await File(path).delete();
+    } on Object {
+      // already gone
+    }
+  }
+
   /// Regains access to the picked folder [record] was saved into. Needed on
   /// iOS, where a picked folder is reachable only while "activated"; a
   /// no-op elsewhere.

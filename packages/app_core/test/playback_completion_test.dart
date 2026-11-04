@@ -337,6 +337,8 @@ class _NoopDownloadService implements DownloadService {
   @override
   List<DownloadedLecture> currentRecords() => const [];
   @override
+  Future<void> forgetUnplayable(String lectureId) => throw UnimplementedError();
+  @override
   Future<void> removeAuto(String lectureId) => throw UnimplementedError();
   @override
   Future<void> requeueWaitingAuto({required bool wifiOnly}) =>

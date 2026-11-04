@@ -40,6 +40,12 @@ abstract class DownloadService {
   /// isn't downloaded or its file is gone.
   Future<Uri?> localUri(String lectureId);
 
+  /// Forgets [lectureId]'s finished download after its file failed to play,
+  /// so the class streams and shows as not downloaded. A file in app
+  /// storage is deleted (it is the app's, and broken); one in a folder the
+  /// user picked is left alone (it is theirs, and may just be unreachable).
+  Future<void> forgetUnplayable(String lectureId);
+
   /// Whether the user can pick the folder new downloads are saved to.
   bool get supportsCustomLocation;
 

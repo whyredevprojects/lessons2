@@ -56,7 +56,10 @@ The factory returns the right implementation at compile time.
 - `localUri(lectureId)` is what playback uses: the file's URI only when the
   download is **finished** and, for a `file` URI, the file is still there (a
   file removed outside the app drops its record, so the class streams). For
-  a picked folder it first re-activates the folder (needed on iOS).
+  a picked folder it first re-activates the folder (needed on iOS). A
+  `content://` file can't be checked up front, so playback reports a file
+  that fails to open through `forgetUnplayable`, which drops the record
+  (deleting the file only if it is in app storage) so the class streams.
 - `delete(lectureId)` deletes the underlying file (through the downloader's
   URI utilities for a picked folder) and the record.
 - Picking a folder goes through the service (`pickLocation`), which asks for

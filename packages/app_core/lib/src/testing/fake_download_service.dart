@@ -96,6 +96,15 @@ class FakeDownloadService implements DownloadService {
   @override
   List<DownloadedLecture> currentRecords() => records;
 
+  /// Ids passed to [forgetUnplayable], in order.
+  final forgotten = <String>[];
+
+  @override
+  Future<void> forgetUnplayable(String lectureId) async {
+    forgotten.add(lectureId);
+    if (_records.remove(lectureId) != null) _changes.add(null);
+  }
+
   @override
   Future<void> removeAuto(String lectureId) async {
     removedAuto.add(lectureId);

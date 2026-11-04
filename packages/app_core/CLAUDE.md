@@ -198,7 +198,8 @@ changing the player.
   and owns the `load`, `play`, `pause`, `stop`, `seek`, `skipForward`,
   `skipBackward`, and `setSpeed` methods. `load`:
   1. Prefers `downloadServiceProvider.localUri(lecture.id)` over the network
-     URL — downloaded lectures play offline.
+     URL — downloaded lectures play offline. If the downloaded file won't
+     open, it forgets the download (`forgetUnplayable`) and streams.
   2. Wraps the source in `AudioSource.uri(..., tag: MediaItem(...))` so
      `just_audio_background` can drive the lock-screen controls.
   3. Looks up any saved `PlaybackPositionItem` via
