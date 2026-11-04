@@ -113,7 +113,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             _parkAtEnd();
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
-            unawaited(_recordLectureFinished(finishedLecture));
+            // Read the duration now: autoplay's load() of the next class
+            // overwrites _cachedDuration before the record call resumes.
+            final seconds = _cachedDuration.inSeconds;
+            unawaited(
+              _recordLectureFinished(finishedLecture, durationSeconds: seconds),
+            );
             _maybeAutoplayNext(finishedLecture)
                 .then((didAutoplay) {
                   _autoplayInFlight = false;
@@ -291,12 +296,14 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     }
   }
 
-  Future<void> _recordLectureFinished(Lecture finished) async {
-    final ds = ref.read(userStateDataSourceProvider);
-    await ds.clearPlaybackPosition(finished.id);
-    await ds.markCompleted(
+  Future<void> _recordLectureFinished(
+    Lecture finished, {
+    required int durationSeconds,
+  }) async {
+    await _userStateDS.clearPlaybackPosition(finished.id);
+    await _userStateDS.markCompleted(
       finished.id,
-      durationSeconds: _cachedDuration.inSeconds,
+      durationSeconds: durationSeconds,
     );
   }
 

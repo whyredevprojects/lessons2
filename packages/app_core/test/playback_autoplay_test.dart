@@ -43,26 +43,18 @@ void main() {
       expect(h.userState.completions, ['markCompleted:a@100']);
     });
 
-    test(
-      'the finished class is marked completed with its own duration even '
-      'when the next class loads first',
-      () async {
-        final h = harness();
-        await h.load(a);
-        h.userState.clearGate = Completer<void>();
-        await finish(h);
-        // The next class (300 s) is loaded while clearing is pending.
-        expect(h.state.currentLecture?.id, 'b');
-        h.userState.clearGate!.complete();
-        await pumpEventQueue();
-        expect(h.userState.completions, ['markCompleted:a@100']);
-      },
-      skip:
-          'BUG: _recordLectureFinished reads _cachedDuration after awaiting '
-          'clearPlaybackPosition; autoplay\'s load() of the next class has '
-          'overwritten it, so the finished class is completed with the next '
-          'class\'s duration (a@300).',
-    );
+    test('the finished class is marked completed with its own duration even '
+        'when the next class loads first', () async {
+      final h = harness();
+      await h.load(a);
+      h.userState.clearGate = Completer<void>();
+      await finish(h);
+      // The next class (300 s) is loaded while clearing is pending.
+      expect(h.state.currentLecture?.id, 'b');
+      h.userState.clearGate!.complete();
+      await pumpEventQueue();
+      expect(h.userState.completions, ['markCompleted:a@100']);
+    });
 
     test('the resolver finding nothing parks at zero, paused', () async {
       final h = PlaybackHarness(resolver: StubResolver());
