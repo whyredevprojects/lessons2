@@ -13,9 +13,9 @@ import 'text_tabs.dart';
 part 'text_router.g.dart';
 
 /// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-/// favorites and progress. The app opens on the saved start screen (a
-/// long-press on a tab), the text by default; the text opens at the last
-/// place read, else at the contents.
+/// favorites and progress; the Downloads page opens over them. The app
+/// opens on the saved start screen (a long-press on a tab), the text by
+/// default; the text opens at the last place read, else at the contents.
 @riverpod
 GoRouter textRouter(Ref ref) {
   final tab = TextTab.byName(ref.read(appSettingsProvider).startDestination);
@@ -25,6 +25,8 @@ GoRouter textRouter(Ref ref) {
         ? TextRoutes.chapter(lastRead.chapterKey, lineId: lastRead.lineId)
         : tab.route,
     routes: [
+      // Over the shell, full screen: Back returns to the tab it came from.
+      downloadsRoute(),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             TextShellScaffold(navigationShell: navigationShell, state: state),

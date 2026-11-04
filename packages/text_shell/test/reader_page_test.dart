@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/chapter_reader_page.dart';
 import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/src/reader/class_sheet.dart';
 import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:ui/ui.dart';
 
 /// A digit-free name for line [i] (digits are stripped from line text).
 String _name(int i) =>
@@ -155,7 +158,9 @@ Future<ProviderContainer> _pump(
   ChapterAlignments? alignments,
   String? lineId,
   ReadingPlace? lastRead,
+  FakeDownloadService? downloads,
 }) async {
+  final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
   if (lastRead != null) await settings.write(TextSettings(lastRead: lastRead));
   tester.view.physicalSize = const Size(420, 860);
@@ -170,6 +175,8 @@ Future<ProviderContainer> _pump(
       ),
       contentDataSourceProvider.overrideWithValue(_Content()),
       playbackProvider.overrideWith(_FakePlayback.new),
+      downloadServiceProvider.overrideWithValue(fakeDownloads),
+      allDownloadsProvider.overrideWith((ref) => fakeDownloads.watchAll()),
     ],
   );
   addTearDown(container.dispose);
@@ -456,16 +463,85 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('reader-class')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(
-        CheckedPopupMenuItem<ChapterAlignmentsLecture>,
-        'Part B',
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey('reader-class-B')));
     await tester.pumpAndSettle();
+    expect(find.byType(ClassSheet), findsNothing); // closed on choosing
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(hintOf(tester, 'l3'), isNull);
     expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+  });
+
+  group('downloads in the class list', () {
+    // Queued downloads spin, so these pump for a while instead of settling.
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Finder downloadButtonOf(String id) => find.descendant(
+      of: find.byKey(ValueKey('reader-class-$id')),
+      matching: find.byType(DownloadButton),
+    );
+
+    testWidgets('a class\'s download button downloads it, without choosing '
+        'it', (tester) async {
+      final downloads = FakeDownloadService();
+      final container = await _pump(
+        tester,
+        alignments: _withIntros,
+        downloads: downloads,
+      );
+      await tester.tap(find.byKey(const ValueKey('reader-class')));
+      await tester.pumpAndSettle();
+      await tester.tap(downloadButtonOf('B'));
+      await settle(tester);
+      expect(downloads.downloaded, ['B']);
+      expect(container.read(playbackProvider).currentLecture, isNull);
+      expect(find.byType(ClassSheet), findsOneWidget); // stays open
+      expect(
+        tester.widget<DownloadButton>(downloadButtonOf('B')).status,
+        DownloadStatus.downloading,
+      );
+
+      downloads.finish('B');
+      await settle(tester);
+      expect(
+        tester.widget<DownloadButton>(downloadButtonOf('B')).status,
+        DownloadStatus.downloaded,
+      );
+    });
+
+    testWidgets('the teacher\'s classes on the chapter download at once', (
+      tester,
+    ) async {
+      final downloads = FakeDownloadService();
+      await _pump(tester, alignments: _withIntros, downloads: downloads);
+      await tester.tap(find.byKey(const ValueKey('reader-class')));
+      await tester.pumpAndSettle();
+      expect(find.text('All 2 classes on this chapter'), findsOneWidget);
+      await tester.tap(find.text('Download all'));
+      await settle(tester);
+      expect(downloads.downloaded, ['A', 'B']);
+      expect(find.text('Cancel'), findsOneWidget);
+
+      downloads
+        ..finish('A')
+        ..finish('B');
+      await settle(tester);
+      expect(find.text('All 2 downloaded'), findsOneWidget);
+    });
+
+    testWidgets('no download-all for a teacher with one class here', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.tap(find.byKey(const ValueKey('reader-class')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ClassSheet), findsOneWidget);
+      expect(find.byType(BulkDownloadBar), findsNothing);
+      expect(downloadButtonOf('A'), findsOneWidget);
+    });
   });
 
   testWidgets('a class\'s first line after an intro plays the line and '

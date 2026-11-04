@@ -82,9 +82,15 @@ void main() {
     expect(matched('/nav/3'), '/nav/:tagId');
     expect(matched('/meta/7'), '/meta/:metaId');
     expect(matched('/recents'), '/recents');
-    expect(matched('/settings/downloads'), '/settings/downloads');
     expect(matched('/favorites'), '/favorites');
     expect(matched('/progress'), '/progress');
+  });
+
+  test('Downloads opens over the tabs; its old path still matches', () {
+    expect(matched('/downloads'), '/downloads');
+    expect(matched('/settings/downloads'), '/settings/downloads');
+    expect(router.configuration.routes.first, isA<GoRoute>());
+    expect((router.configuration.routes.first as GoRoute).path, '/downloads');
   });
 
   test('the text has its own paths', () {

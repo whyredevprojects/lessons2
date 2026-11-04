@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:app_core/app_core.dart';
 
 import '../router/navigation_utils.dart';
+import '../widgets/download_actions.dart';
 import '../widgets/main_scaffold.dart';
 import 'missing_content_actions.dart';
 
@@ -64,37 +65,9 @@ class LecturePage extends ConsumerWidget {
               ),
             ),
         data: (lecture) {
-          final downloadAsync = ref.watch(lectureDownloadProvider(lectureId));
-          final downloadService = ref.watch(downloadServiceProvider);
-
-          final downloadButton = downloadAsync.when(
-            data: (downloaded) {
-              final DownloadStatus status;
-              final double progress;
-              if (downloaded == null) {
-                status = DownloadStatus.notDownloaded;
-                progress = 0.0;
-              } else if (downloaded.taskId != null) {
-                status = DownloadStatus.downloading;
-                progress = downloaded.progress ?? 0.0;
-              } else {
-                status = DownloadStatus.downloaded;
-                progress = 1.0;
-              }
-              return DownloadButton(
-                status: status,
-                progress: progress,
-                onDownload: () => downloadService.download(lecture),
-                onCancel: () => downloadService.cancel(lecture.id),
-                onDelete: () => downloadService.delete(lecture.id),
-              );
-            },
-            loading: () => const SizedBox(width: 36, height: 36),
-            error:
-                (_, __) => DownloadButton(
-                  status: DownloadStatus.error,
-                  onDownload: () => downloadService.download(lecture),
-                ),
+          final downloadButton = LectureDownloadButton(
+            lectureId: lectureId,
+            lecture: lecture,
           );
 
           final Duration position;

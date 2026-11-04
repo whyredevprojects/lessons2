@@ -15,12 +15,17 @@ class NavigationTagScreen extends StatelessWidget {
   /// The returned widget is responsible for its own tap and play handling.
   final Widget Function(BuildContext, Lecture)? lectureTileBuilder;
 
+  /// Shown above the children, full width (e.g. a [BulkDownloadBar] for the
+  /// section's own classes).
+  final Widget? header;
+
   const NavigationTagScreen({
     super.key,
     required this.children,
     required this.onChildTapped,
     this.onPlayTapped,
     this.lectureTileBuilder,
+    this.header,
   });
 
   @override
@@ -33,22 +38,44 @@ class NavigationTagScreen extends StatelessWidget {
     final columns = gridColumnsFor(screenSize);
     final hPad = horizontalPaddingFor(screenSize);
 
+    Widget tileAt(int index) => _NavigationChildTile(
+      child: children[index],
+      onTap: () => onChildTapped(children[index]),
+      onPlayTapped: onPlayTapped != null && children[index] is LectureChild
+          ? () => onPlayTapped!(children[index] as LectureChild)
+          : null,
+      lectureTileBuilder: lectureTileBuilder,
+    );
+
+    final header = this.header;
+    if (columns == 1) {
+      final offset = header == null ? 0 : 1;
+      return ContentConstraint(
+        child: ListView.builder(
+          itemCount: children.length + offset,
+          itemBuilder: (context, index) {
+            if (index < offset) {
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                child: header,
+              );
+            }
+            return tileAt(index - offset);
+          },
+        ),
+      );
+    }
     return ContentConstraint(
-      child: columns == 1
-          ? ListView.builder(
-              itemCount: children.length,
-              itemBuilder: (context, index) => _NavigationChildTile(
-                child: children[index],
-                onTap: () => onChildTapped(children[index]),
-                onPlayTapped:
-                    onPlayTapped != null && children[index] is LectureChild
-                    ? () => onPlayTapped!(children[index] as LectureChild)
-                    : null,
-                lectureTileBuilder: lectureTileBuilder,
-              ),
-            )
-          : GridView.builder(
-              padding: EdgeInsets.all(hPad),
+      child: CustomScrollView(
+        slivers: [
+          if (header != null)
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(hPad, hPad / 2, hPad, 0),
+              sliver: SliverToBoxAdapter(child: header),
+            ),
+          SliverPadding(
+            padding: EdgeInsets.all(hPad),
+            sliver: SliverGrid.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
                 crossAxisSpacing: 8,
@@ -56,16 +83,11 @@ class NavigationTagScreen extends StatelessWidget {
                 childAspectRatio: 3.5,
               ),
               itemCount: children.length,
-              itemBuilder: (context, index) => _NavigationChildTile(
-                child: children[index],
-                onTap: () => onChildTapped(children[index]),
-                onPlayTapped:
-                    onPlayTapped != null && children[index] is LectureChild
-                    ? () => onPlayTapped!(children[index] as LectureChild)
-                    : null,
-                lectureTileBuilder: lectureTileBuilder,
-              ),
+              itemBuilder: (context, index) => tileAt(index),
             ),
+          ),
+        ],
+      ),
     );
   }
 }

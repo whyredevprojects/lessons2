@@ -13,7 +13,8 @@ class ReaderToolbar extends StatelessWidget {
     this.onTeacher,
     this.classes = const [],
     this.selectedClass,
-    this.onClass,
+    this.selectedDownloaded = false,
+    this.onOpenClasses,
     this.followAlong = false,
     this.onFollowAlong,
     required this.fontScale,
@@ -27,11 +28,13 @@ class ReaderToolbar extends StatelessWidget {
   final ChapterSeries? teacher;
   final ValueChanged<ChapterSeries>? onTeacher;
 
-  /// The classes offered in the class picker (the teacher's on this
-  /// chapter), the chosen one (null: any class) and the choice callback.
+  /// The classes offered by the class picker (the teacher's on this
+  /// chapter), the chosen one (null: any class), whether it is downloaded,
+  /// and what opens the class list.
   final List<ChapterAlignmentsLecture> classes;
   final ChapterAlignmentsLecture? selectedClass;
-  final ValueChanged<ChapterAlignmentsLecture>? onClass;
+  final bool selectedDownloaded;
+  final VoidCallback? onOpenClasses;
   final bool followAlong;
   final ValueChanged<bool>? onFollowAlong;
   final double fontScale;
@@ -57,7 +60,8 @@ class ReaderToolbar extends StatelessWidget {
         child: ClassPicker(
           classes: classes,
           selected: selectedClass,
-          onSelected: onClass,
+          downloaded: selectedDownloaded,
+          onOpen: onOpenClasses,
         ),
       ),
     ];
@@ -123,18 +127,22 @@ class ReaderToolbar extends StatelessWidget {
 }
 
 /// A compact class selector: the class whose lines play (null: any class,
-/// the best for each line). Choosing a class switches the player to it.
+/// the best for each line). A tap opens the class list ([onOpen]), where
+/// choosing a class switches the player to it. Marked when the chosen class
+/// is [downloaded].
 class ClassPicker extends StatelessWidget {
   const ClassPicker({
     super.key,
     required this.classes,
     this.selected,
-    this.onSelected,
+    this.downloaded = false,
+    this.onOpen,
   });
 
   final List<ChapterAlignmentsLecture> classes;
   final ChapterAlignmentsLecture? selected;
-  final ValueChanged<ChapterAlignmentsLecture>? onSelected;
+  final bool downloaded;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -155,29 +163,32 @@ class ClassPicker extends StatelessWidget {
             style: theme.textTheme.labelLarge,
           ),
         ),
+        if (downloaded && selected != null) ...[
+          const SizedBox(width: 4),
+          Icon(
+            Icons.offline_pin,
+            size: 14,
+            color: theme.colorScheme.primary,
+            semanticLabel: 'Downloaded',
+          ),
+        ],
         if (classes.isNotEmpty) const Icon(Icons.arrow_drop_down, size: 20),
       ],
     );
-    if (classes.isEmpty || onSelected == null) {
+    if (classes.isEmpty || onOpen == null) {
       return Tooltip(
         message: 'Class',
         child: Padding(padding: const EdgeInsets.all(8), child: label),
       );
     }
-    return PopupMenuButton<ChapterAlignmentsLecture>(
-      key: const ValueKey('reader-class'),
-      tooltip: 'Class: plays every line it reads',
-      initialValue: selected,
-      onSelected: onSelected,
-      itemBuilder: (_) => [
-        for (final c in classes)
-          CheckedPopupMenuItem(
-            value: c,
-            checked: c.id == selected?.id,
-            child: Text(c.title),
-          ),
-      ],
-      child: Padding(padding: const EdgeInsets.all(8), child: label),
+    return Tooltip(
+      message: 'Class: plays every line it reads',
+      child: InkWell(
+        key: const ValueKey('reader-class'),
+        borderRadius: BorderRadius.circular(8),
+        onTap: onOpen,
+        child: Padding(padding: const EdgeInsets.all(8), child: label),
+      ),
     );
   }
 }

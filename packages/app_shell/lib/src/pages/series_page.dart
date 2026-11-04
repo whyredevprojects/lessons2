@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
 import '../router/navigation_utils.dart';
+import '../widgets/download_actions.dart';
 import '../widgets/main_scaffold.dart';
 import 'missing_content_actions.dart';
 
@@ -24,6 +25,9 @@ class SeriesPage extends ConsumerWidget {
     final isRecentAsync = ref.watch(
       isRecentProvider(UserTarget.series(seriesId)),
     );
+    final downloads = ref.watch(downloadsSupportedProvider);
+    final downloadIndex =
+        downloads ? ref.watch(downloadIndexProvider) : const <String, Never>{};
 
     return PageScaffold(
       pageId: PageId.series,
@@ -56,6 +60,23 @@ class SeriesPage extends ConsumerWidget {
                     series: series,
                     lectures: lectures,
                     isFavorited: favAsync.value,
+                    header:
+                        downloads && lectures.isNotEmpty
+                            ? GroupDownloadBar(
+                              title:
+                                  lectures.length == 1
+                                      ? '1 class in this series'
+                                      : '${lectures.length} classes in this series',
+                              items: downloadItemsOf(lectures),
+                              lectureFor:
+                                  (id) async =>
+                                      lectures
+                                          .where((l) => l.id == id)
+                                          .firstOrNull,
+                            )
+                            : null,
+                    downloadStatusOf:
+                        (lecture) => downloadMarkOf(downloadIndex[lecture.id]),
                     onLectureTapped:
                         (lecture) => context.go('/lecture/${lecture.id}'),
                     onPlayLectureTapped:

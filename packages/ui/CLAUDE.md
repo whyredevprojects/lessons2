@@ -41,7 +41,13 @@ likes.
   context-specific remediation buttons without the widget knowing about
   favorites/recents/etc.
 - `DownloadButton` — a button that reflects download state (not started /
-  in progress / complete) and emits tap events.
+  in progress / complete) and emits tap events; a downloaded file is removed
+  from a menu, never on one tap. `DownloadStatusGlyph` is its small,
+  non-interactive mark for list rows.
+- `BulkDownloadBar` — download a group of classes at once, with its
+  progress; callers confirm and cap. `NavigationTagScreen` and
+  `SeriesScreen` take a `header` slot for it, and class rows take a
+  download status to mark.
 - `MiniPlayer` — compact persistent playback bar (title, progress, play /
   pause, skip, speed, tap-to-open). Accepts `isLoading` — when true, the
   play/pause slot renders a `CircularProgressIndicator` in place of the

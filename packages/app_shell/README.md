@@ -75,7 +75,7 @@ See `apps/demo/lib/main.dart` for the full working example.
 | `/` | Home |
 | `/favorites` | Favorites |
 | `/recents` | Recents |
-| `/settings/downloads` | Download settings |
+| `/downloads` | Downloads (over the tabs; `/settings/downloads` redirects here) |
 | `/lecture/:lectureId` | Lecture (non-web only) |
 | `/series/:seriesId` | Series |
 | `/nav/:rest(.*)` | Navigation tag / lecture / series with breadcrumbs |
