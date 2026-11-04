@@ -6,12 +6,15 @@
 ///
 /// Mount [lectureLibraryRoute] in one branch: the pages link to its paths.
 /// Mount [downloadsRoute] at the top level, beside the shell route.
+/// Build the shell's own routes with [materialRoute] and give its router
+/// [materialErrorPage].
 library;
 
 export 'src/pages/favorites_page.dart';
 export 'src/pages/progress_page.dart';
 export 'src/router/downloads_route.dart';
 export 'src/router/lecture_library_route.dart';
+export 'src/router/material_route.dart';
 export 'src/router/navigation_utils.dart';
 export 'src/widgets/download_actions.dart';
 export 'src/widgets/playback_mini_player.dart' show PlaybackMiniPlayer;

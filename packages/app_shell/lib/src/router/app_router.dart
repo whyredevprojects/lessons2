@@ -7,12 +7,14 @@ import '../pages/progress_page.dart';
 import '../widgets/main_scaffold.dart';
 import 'downloads_route.dart';
 import 'lecture_library_route.dart';
+import 'material_route.dart';
 
 part 'app_router.g.dart';
 
 @riverpod
 GoRouter appRouter(Ref ref) {
   return GoRouter(
+    errorPageBuilder: materialErrorPage,
     initialLocation:
         NavDestination.byName(
           ref.read(appSettingsProvider).startDestination,
@@ -27,7 +29,7 @@ GoRouter appRouter(Ref ref) {
           StatefulShellBranch(routes: [lectureLibraryRoute()]),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              materialRoute(
                 path: '/progress',
                 builder: (context, state) => const ProgressPage(),
               ),
@@ -35,7 +37,7 @@ GoRouter appRouter(Ref ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              materialRoute(
                 path: '/favorites',
                 builder: (context, state) => const FavoritesPage(),
               ),
