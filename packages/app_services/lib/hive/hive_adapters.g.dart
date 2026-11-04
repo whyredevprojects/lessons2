@@ -182,17 +182,29 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
     return AppSettings(
       startDestination: fields[0] == null ? 'home' : fields[0] as String,
       autoplayNext: fields[1] == null ? true : fields[1] as bool,
+      autoDownload: fields[2] == null ? false : fields[2] as bool,
+      autoDownloadLookAhead: fields[3] == null ? 2 : (fields[3] as num).toInt(),
+      autoDownloadMaxKept: fields[4] == null ? 10 : (fields[4] as num).toInt(),
+      autoDownloadWifiOnly: fields[5] == null ? true : fields[5] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.startDestination)
       ..writeByte(1)
-      ..write(obj.autoplayNext);
+      ..write(obj.autoplayNext)
+      ..writeByte(2)
+      ..write(obj.autoDownload)
+      ..writeByte(3)
+      ..write(obj.autoDownloadLookAhead)
+      ..writeByte(4)
+      ..write(obj.autoDownloadMaxKept)
+      ..writeByte(5)
+      ..write(obj.autoDownloadWifiOnly);
   }
 
   @override

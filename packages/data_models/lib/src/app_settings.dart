@@ -2,10 +2,28 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'app_settings.freezed.dart';
 
+/// Limits of the automatic-download settings.
+const kAutoDownloadLookAheadMax = 5;
+const kAutoDownloadMaxKeptMin = 2;
+const kAutoDownloadMaxKeptMax = 20;
+
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
     @Default('home') String startDestination,
     @Default(true) bool autoplayNext,
+
+    /// Download a class after a short listen, and the classes after it.
+    @Default(false) bool autoDownload,
+
+    /// How many classes after the current one to download automatically
+    /// (0–5). Capped silently to one less than [autoDownloadMaxKept].
+    @Default(2) int autoDownloadLookAhead,
+
+    /// How many automatic downloads to keep (2–20); the oldest go first.
+    @Default(10) int autoDownloadMaxKept,
+
+    /// Wait for Wi-Fi before downloading automatically.
+    @Default(true) bool autoDownloadWifiOnly,
   }) = _AppSettings;
 }

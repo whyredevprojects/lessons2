@@ -14,7 +14,12 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- String get startDestination; bool get autoplayNext;
+ String get startDestination; bool get autoplayNext;/// Download a class after a short listen, and the classes after it.
+ bool get autoDownload;/// How many classes after the current one to download automatically
+/// (0–5). Capped silently to one less than [autoDownloadMaxKept].
+ int get autoDownloadLookAhead;/// How many automatic downloads to keep (2–20); the oldest go first.
+ int get autoDownloadMaxKept;/// Wait for Wi-Fi before downloading automatically.
+ bool get autoDownloadWifiOnly;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +30,16 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,startDestination,autoplayNext);
+int get hashCode => Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly);
 
 @override
 String toString() {
-  return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext)';
+  return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly)';
 }
 
 
@@ -45,7 +50,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- String startDestination, bool autoplayNext
+ String startDestination, bool autoplayNext, bool autoDownload, int autoDownloadLookAhead, int autoDownloadMaxKept, bool autoDownloadWifiOnly
 });
 
 
@@ -62,10 +67,14 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startDestination = null,Object? autoplayNext = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,}) {
   return _then(_self.copyWith(
 startDestination: null == startDestination ? _self.startDestination : startDestination // ignore: cast_nullable_to_non_nullable
 as String,autoplayNext: null == autoplayNext ? _self.autoplayNext : autoplayNext // ignore: cast_nullable_to_non_nullable
+as bool,autoDownload: null == autoDownload ? _self.autoDownload : autoDownload // ignore: cast_nullable_to_non_nullable
+as bool,autoDownloadLookAhead: null == autoDownloadLookAhead ? _self.autoDownloadLookAhead : autoDownloadLookAhead // ignore: cast_nullable_to_non_nullable
+as int,autoDownloadMaxKept: null == autoDownloadMaxKept ? _self.autoDownloadMaxKept : autoDownloadMaxKept // ignore: cast_nullable_to_non_nullable
+as int,autoDownloadWifiOnly: null == autoDownloadWifiOnly ? _self.autoDownloadWifiOnly : autoDownloadWifiOnly // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -151,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.startDestination,_that.autoplayNext);case _:
+return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly);case _:
   return orElse();
 
 }
@@ -172,10 +181,10 @@ return $default(_that.startDestination,_that.autoplayNext);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.startDestination,_that.autoplayNext);case _:
+return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -192,10 +201,10 @@ return $default(_that.startDestination,_that.autoplayNext);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String startDestination,  bool autoplayNext)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.startDestination,_that.autoplayNext);case _:
+return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly);case _:
   return null;
 
 }
@@ -207,11 +216,20 @@ return $default(_that.startDestination,_that.autoplayNext);case _:
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.startDestination = 'home', this.autoplayNext = true});
+  const _AppSettings({this.startDestination = 'home', this.autoplayNext = true, this.autoDownload = false, this.autoDownloadLookAhead = 2, this.autoDownloadMaxKept = 10, this.autoDownloadWifiOnly = true});
   
 
 @override@JsonKey() final  String startDestination;
 @override@JsonKey() final  bool autoplayNext;
+/// Download a class after a short listen, and the classes after it.
+@override@JsonKey() final  bool autoDownload;
+/// How many classes after the current one to download automatically
+/// (0–5). Capped silently to one less than [autoDownloadMaxKept].
+@override@JsonKey() final  int autoDownloadLookAhead;
+/// How many automatic downloads to keep (2–20); the oldest go first.
+@override@JsonKey() final  int autoDownloadMaxKept;
+/// Wait for Wi-Fi before downloading automatically.
+@override@JsonKey() final  bool autoDownloadWifiOnly;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -223,16 +241,16 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,startDestination,autoplayNext);
+int get hashCode => Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly);
 
 @override
 String toString() {
-  return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext)';
+  return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly)';
 }
 
 
@@ -243,7 +261,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String startDestination, bool autoplayNext
+ String startDestination, bool autoplayNext, bool autoDownload, int autoDownloadLookAhead, int autoDownloadMaxKept, bool autoDownloadWifiOnly
 });
 
 
@@ -260,10 +278,14 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startDestination = null,Object? autoplayNext = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,}) {
   return _then(_AppSettings(
 startDestination: null == startDestination ? _self.startDestination : startDestination // ignore: cast_nullable_to_non_nullable
 as String,autoplayNext: null == autoplayNext ? _self.autoplayNext : autoplayNext // ignore: cast_nullable_to_non_nullable
+as bool,autoDownload: null == autoDownload ? _self.autoDownload : autoDownload // ignore: cast_nullable_to_non_nullable
+as bool,autoDownloadLookAhead: null == autoDownloadLookAhead ? _self.autoDownloadLookAhead : autoDownloadLookAhead // ignore: cast_nullable_to_non_nullable
+as int,autoDownloadMaxKept: null == autoDownloadMaxKept ? _self.autoDownloadMaxKept : autoDownloadMaxKept // ignore: cast_nullable_to_non_nullable
+as int,autoDownloadWifiOnly: null == autoDownloadWifiOnly ? _self.autoDownloadWifiOnly : autoDownloadWifiOnly // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
