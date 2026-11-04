@@ -7,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:offline/offline.dart';
 import 'package:ui/ui.dart';
 
+import 'auto_download_settings_page.dart';
+
+import '../router/downloads_route.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/main_scaffold.dart';
 
@@ -24,7 +27,7 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
   @override
   Widget build(BuildContext context) {
     final settingsRepo = ref.watch(downloadSettingsRepositoryProvider);
-    final downloadsAsync = ref.watch(allDownloadsProvider);
+    final downloadsAsync = ref.watch(visibleDownloadsProvider);
     final service = ref.watch(downloadServiceProvider);
     final locationUri = settingsRepo.getLocationUri();
     final locationName = settingsRepo.getLocationName();
@@ -45,6 +48,8 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
         key: TestKeys.page(PageId.downloads.name),
         child: ListView(
           children: [
+            AutoDownloadsEntry(onTap: () => context.push(autoDownloadsPath)),
+            const Divider(height: 1),
             ...downloadsAsync.when(
               loading:
                   () => const [

@@ -66,9 +66,9 @@ void main() {
       expect(read, legacy);
       expect(read.fileUri, isNull);
       expect(read.folderUri, isNull);
-    // Every download before automatic ones was the user's.
-    expect(read.isAuto, isFalse);
-    expect(read.lastUsedAt, isNull);
+      // Every download before automatic ones was the user's.
+      expect(read.isAuto, isFalse);
+      expect(read.lastUsedAt, isNull);
     },
   );
 }

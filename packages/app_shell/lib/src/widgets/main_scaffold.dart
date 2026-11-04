@@ -56,6 +56,9 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps automatic downloads running (a one-off read would let them go
+    // idle); they start with the shell, next to restoreLast().
+    ref.listen(autoDownloadControllerProvider, (_, __) {});
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
@@ -270,7 +273,8 @@ enum PageId {
   metaTag(NavDestination.home, isTabRoot: false),
   lecture(NavDestination.home, isTabRoot: false),
   series(NavDestination.home, isTabRoot: false),
-  downloads(NavDestination.home, isTabRoot: false);
+  downloads(NavDestination.home, isTabRoot: false),
+  autoDownloads(NavDestination.home, isTabRoot: false);
 
   const PageId(this.destination, {required this.isTabRoot});
   final NavDestination destination;

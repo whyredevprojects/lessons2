@@ -58,7 +58,12 @@ back to `home` for unknown values.
 **Downloads** (`/downloads`, `downloads_route.dart`) is a top-level route
 beside the shell route, not in a branch, so it opens over the tabs full
 screen and Back returns to the page it was opened from. Every shell mounts
-it the same way.
+it the same way. Its child route holds the automatic-downloads settings,
+opened from a row at the top of the page; automatic downloads themselves
+never appear on it (app_core hides them).
+
+**Every shell's scaffold keeps app_core's `AutoDownloadController` alive**
+with a lasting `ref.listen`, next to its `restoreLast()` call.
 
 Breadcrumbs are derived from the destination's `parentId` chain by
 `breadcrumbsProvider`, so URLs are simple and stateless. See

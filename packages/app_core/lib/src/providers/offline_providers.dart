@@ -79,8 +79,11 @@ List<DownloadedLecture> autoDownloadRecords(Ref ref) {
 @riverpod
 Map<String, DownloadedLecture> downloadIndex(Ref ref) {
   if (!ref.watch(downloadsSupportedProvider)) return const {};
-  final visible = ref.watch(visibleDownloadsProvider).value ?? const [];
-  return {for (final d in visible) d.lectureId: d};
+  final all = ref.watch(allDownloadsProvider).value ?? const [];
+  return {
+    for (final d in all)
+      if (!d.isAuto) d.lectureId: d,
+  };
 }
 
 /// How many downloads are queued or running (the Downloads badge).

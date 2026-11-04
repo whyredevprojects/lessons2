@@ -76,6 +76,7 @@ See `apps/demo/lib/main.dart` for the full working example.
 | `/favorites` | Favorites |
 | `/recents` | Recents |
 | `/downloads` | Downloads (over the tabs; `/settings/downloads` redirects here) |
+| `/downloads/automatic` | Automatic downloads settings |
 | `/lecture/:lectureId` | Lecture (non-web only) |
 | `/series/:seriesId` | Series |
 | `/nav/:rest(.*)` | Navigation tag / lecture / series with breadcrumbs |
@@ -96,5 +97,4 @@ Regenerates provider files and the `PlaybackState` Freezed union.
 
 Workspace: `data_models`, `app_services`, `ui`, `offline`. External:
 `flutter_riverpod`, `riverpod_annotation`, `freezed_annotation`, `go_router`,
-`just_audio`, `just_audio_background`, `audio_session`, `url_launcher`,
-`background_downloader`.
+`just_audio`, `just_audio_background`, `audio_session`, `url_launcher`.

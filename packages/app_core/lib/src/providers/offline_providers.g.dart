@@ -527,7 +527,7 @@ final class DownloadIndexProvider
   }
 }
 
-String _$downloadIndexHash() => r'3e16f85a766badc70b0db180c8cd4bf1e8c5ee3c';
+String _$downloadIndexHash() => r'20409bf836af4684387592cc59514a279006ddfe';
 
 /// How many downloads are queued or running (the Downloads badge).
 

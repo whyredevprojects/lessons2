@@ -46,7 +46,9 @@ reason `app_core` was split out.
 - **Downloads from the text.** The class picker opens a sheet listing the
   teacher's classes on the chapter, each with its download button, and a
   bar downloading them all when there are two or more. The Downloads page
-  is app_shell's, reached from the app bar on every page.
+  is app_shell's, reached from the app bar on every page. The scaffold keeps
+  app_core's automatic downloads running; their look-ahead uses this shell's
+  "next" (so it stops at the chapter's end, like autoplay).
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
 - **Autoplay next stays within the followed chapter** (the site's rule); this

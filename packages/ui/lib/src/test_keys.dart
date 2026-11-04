@@ -55,6 +55,14 @@ abstract class TestKeys {
   // Downloads
   static const bulkDownloadBar = Key('bulk_download_bar');
 
+  // Automatic downloads
+  static const autoDownloadsEntry = Key('auto_downloads_entry');
+  static const autoDownloadSwitch = Key('auto_download_switch');
+  static const autoDownloadLookAhead = Key('auto_download_look_ahead');
+  static const autoDownloadMaxKept = Key('auto_download_max_kept');
+  static const autoDownloadWifiOnly = Key('auto_download_wifi_only');
+  static const removeAutoDownloads = Key('remove_auto_downloads');
+
   // Breadcrumbs — indexed
   static Key breadcrumbItem(int index) => Key('breadcrumb_item_$index');
 

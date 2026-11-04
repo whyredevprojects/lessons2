@@ -62,6 +62,9 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    // Keeps automatic downloads running (a one-off read would let them go
+    // idle); they start with the shell, next to restoreLast().
+    ref.listen(autoDownloadControllerProvider, (_, __) {});
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
