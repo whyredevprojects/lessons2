@@ -388,16 +388,53 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   static const skipAmount = Duration(seconds: 10);
 
-  Future<void> skipForward() async {
-    final newPos = state.position + skipAmount;
-    final dur = state.duration;
-    await _port.seek(newPos > dur ? dur : newPos);
+  /// Where a skip of [delta] from [from] lands: clamped to zero and to
+  /// [total], where a non-positive [total] (length unknown) sets no end.
+  static Duration skipTarget(Duration from, Duration delta, Duration total) {
+    final target = from + delta;
+    if (target < Duration.zero) return Duration.zero;
+    if (total > Duration.zero && target > total) return total;
+    return target;
   }
 
-  Future<void> skipBackward() async {
-    final newPos = state.position - skipAmount;
-    await _port.seek(newPos < Duration.zero ? Duration.zero : newPos);
+  Future<void> skipForward() async =>
+      _port.seek(skipTarget(state.position, skipAmount, state.duration));
+
+  Future<void> skipBackward() async =>
+      _port.seek(skipTarget(state.position, -skipAmount, state.duration));
+
+  /// The length to show for a class that is not loaded: the saved length
+  /// when there is one, else the catalog's.
+  static Duration savedDisplayDuration(
+    PlaybackPositionItem? saved,
+    Lecture lecture,
+  ) {
+    final savedDuration = saved?.duration ?? Duration.zero;
+    return savedDuration > Duration.zero
+        ? savedDuration
+        : Duration(seconds: lecture.durationSeconds.round());
   }
+
+  /// Seeks a class that is not loaded: moves its saved position to
+  /// [position] (of [duration]) without touching the player.
+  Future<void> seekSaved(
+    String lectureId,
+    Duration position, {
+    required Duration duration,
+  }) => _userStateDS.savePlaybackPosition(
+    lectureId,
+    position,
+    duration: duration,
+  );
+
+  /// Skips a class that is not loaded by [delta] from its saved position
+  /// [from], clamped as [skipTarget] does to [total].
+  Future<void> skipSaved(
+    String lectureId, {
+    required Duration from,
+    required Duration delta,
+    required Duration total,
+  }) => seekSaved(lectureId, skipTarget(from, delta, total), duration: total);
 
   Future<void> setSpeed(double speed) async {
     await _port.setSpeed(speed);

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,12 +36,19 @@ class LecturePage extends ConsumerWidget {
       isRecentProvider(UserTarget.lecture(lectureId)),
     );
     final isCompletedAsync = ref.watch(isLectureCompletedProvider(lectureId));
-    final playbackState = ref.watch(playbackProvider);
+    // Only this class's playback state: another class's position ticks
+    // must not rebuild the page.
+    final live = ref.watch(
+      playbackProvider.select(
+        (s) => s.currentLecture?.id == lectureId ? s : null,
+      ),
+    );
+    final speed = ref.watch(playbackProvider.select((s) => s.speed));
     final savedPosAsync = ref.watch(playbackPositionProvider(lectureId));
     final autoplayNext = ref.watch(autoplayNextProvider);
 
-    final isCurrentLecture = playbackState.currentLecture?.id == lectureId;
-    final isCurrentlyPlaying = isCurrentLecture && playbackState.isPlaying;
+    final isCurrentLecture = live != null;
+    final isCurrentlyPlaying = live?.isPlaying ?? false;
 
     final notifier = ref.read(playbackProvider.notifier);
 
@@ -78,9 +83,9 @@ class LecturePage extends ConsumerWidget {
           final ValueChanged<Duration>? onSeek;
           final ValueChanged<double>? onSetSpeed;
 
-          if (isCurrentLecture) {
-            position = playbackState.position;
-            duration = playbackState.duration;
+          if (live != null) {
+            position = live.position;
+            duration = live.duration;
             onStop = notifier.stop;
             onSkipForward = notifier.skipForward;
             onSkipBackward = notifier.skipBackward;
@@ -89,41 +94,26 @@ class LecturePage extends ConsumerWidget {
           } else {
             final saved = savedPosAsync.value;
             position = saved?.position ?? Duration.zero;
-            final savedDuration = saved?.duration ?? Duration.zero;
-            final total =
-                savedDuration > Duration.zero
-                    ? savedDuration
-                    : Duration(seconds: lecture.durationSeconds.round());
+            final total = PlaybackNotifier.savedDisplayDuration(saved, lecture);
             duration = total;
             onStop = null;
             onSetSpeed = null;
-            final userState = ref.read(userStateDataSourceProvider);
-
             onSeek =
-                (newPos) => userState.savePlaybackPosition(
-                  lectureId,
-                  newPos,
-                  duration: total,
-                );
+                (newPos) =>
+                    notifier.seekSaved(lectureId, newPos, duration: total);
             onSkipForward =
-                () => onSeek!(
-                  Duration(
-                    milliseconds: min(
-                      position.inMilliseconds +
-                          PlaybackNotifier.skipAmount.inMilliseconds,
-                      total.inMilliseconds,
-                    ),
-                  ),
+                () => notifier.skipSaved(
+                  lectureId,
+                  from: position,
+                  delta: PlaybackNotifier.skipAmount,
+                  total: total,
                 );
             onSkipBackward =
-                () => onSeek!(
-                  Duration(
-                    milliseconds: max(
-                      0,
-                      position.inMilliseconds -
-                          PlaybackNotifier.skipAmount.inMilliseconds,
-                    ),
-                  ),
+                () => notifier.skipSaved(
+                  lectureId,
+                  from: position,
+                  delta: -PlaybackNotifier.skipAmount,
+                  total: total,
                 );
           }
 
@@ -131,14 +121,14 @@ class LecturePage extends ConsumerWidget {
             lecture: lecture,
             isFavorited: favAsync.value,
             isPlaying: isCurrentlyPlaying,
-            isLoading: isCurrentLecture && playbackState.isLoading,
+            isLoading: live?.isLoading ?? false,
             isCurrentLecture: isCurrentLecture,
             position: position,
             duration: duration,
-            speed: playbackState.speed,
+            speed: speed,
             onPlayPause: () {
-              if (isCurrentLecture) {
-                playbackState.isPlaying ? notifier.pause() : notifier.play();
+              if (live != null) {
+                live.isPlaying ? notifier.pause() : notifier.play();
               } else {
                 playLecture(ref, lecture);
               }
