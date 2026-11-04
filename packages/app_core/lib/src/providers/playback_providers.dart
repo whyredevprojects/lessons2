@@ -59,6 +59,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   late UserStateDataSource _userStateDS;
   Lecture? _cachedLecture;
   int _loadGeneration = 0;
+  // Set when an interruption (a call, another app) paused playback, so its
+  // end resumes only what it paused. Cleared by anything that supersedes it.
+  bool _resumeAfterInterruption = false;
   Duration _cachedPosition = Duration.zero;
   Duration _cachedDuration = Duration.zero;
   String? _currentSeriesId;
@@ -148,16 +151,25 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       sessionPort.interruptionStream.listen((interruption) {
         switch (interruption) {
           case AudioInterruption.begin:
-            if (_port.isPlaying) _port.pause();
+            if (_port.isPlaying) {
+              _resumeAfterInterruption = true;
+              _port.pause();
+            }
           case AudioInterruption.endShouldResume:
-            _port.play();
+            // Resume only playback the interruption itself paused: a class
+            // the listener had paused stays paused after a call ends.
+            if (_resumeAfterInterruption) {
+              _resumeAfterInterruption = false;
+              play();
+            }
           case AudioInterruption.endShouldNotResume:
-            break;
+            _resumeAfterInterruption = false;
         }
       }),
     );
     _subscriptions.add(
       sessionPort.becomingNoisyStream.listen((_) {
+        _resumeAfterInterruption = false;
         _port.pause();
       }),
     );
@@ -211,6 +223,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     // newer class, no false error from the interrupted source).
     final generation = ++_loadGeneration;
     bool superseded() => generation != _loadGeneration;
+    _resumeAfterInterruption = false;
     _cachedLecture = lecture;
     _cachedPosition = Duration.zero;
     _cachedDuration = Duration(seconds: lecture.durationSeconds.round());
@@ -367,10 +380,14 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     await _port.play();
   }
 
-  Future<void> pause() async => _port.pause();
+  Future<void> pause() async {
+    _resumeAfterInterruption = false;
+    await _port.pause();
+  }
 
   Future<void> stop() async {
     _loadGeneration++; // a load still in flight must not start playing
+    _resumeAfterInterruption = false;
     _saveCurrentPosition();
     await _port.stop();
     await ref.read(audioSessionPortProvider).setActive(false);

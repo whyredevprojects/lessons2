@@ -248,6 +248,7 @@ for tests without touching providers.
   callers (`test/just_audio_port_test.dart` runs it on a fake platform).
 - `AudioSessionPort` (abstract) — interface exposing `interruptionStream` and
   `becomingNoisyStream`.
+  An interruption ending resumes only playback the interruption paused.
 - `RealAudioSessionPort` — production implementation backed by the
   `audio_session` package.
 

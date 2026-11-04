@@ -284,8 +284,10 @@ void main() {
     test('an interruption that ends with resume plays again', () async {
       final h = await playing();
       await interrupt(h, AudioInterruption.begin);
+      h.session.active.clear();
       await interrupt(h, AudioInterruption.endShouldResume);
       expect(h.player.playCount, 2);
+      expect(h.session.active, [true]);
     });
 
     test('an interruption that ends without resume does nothing', () async {
@@ -296,21 +298,37 @@ void main() {
       expect(h.player.isPlaying, isFalse);
     });
 
+    test('an interruption while the listener has paused does not start '
+        'playback when it ends', () async {
+      final h = await playing();
+      await h.notifier.pause();
+      await interrupt(h, AudioInterruption.begin);
+      await interrupt(h, AudioInterruption.endShouldResume);
+      expect(h.player.playCount, 1);
+      expect(h.player.isPlaying, isFalse);
+    });
+
     test(
-      'an interruption while the listener has paused does not start '
-      'playback when it ends',
+      'pausing during an interruption keeps playback paused when it ends',
       () async {
         final h = await playing();
-        await h.notifier.pause();
         await interrupt(h, AudioInterruption.begin);
+        await h.notifier.pause();
         await interrupt(h, AudioInterruption.endShouldResume);
         expect(h.player.playCount, 1);
         expect(h.player.isPlaying, isFalse);
       },
-      skip:
-          'BUG (product decision to confirm): endShouldResume calls '
-          '_port.play() unconditionally, so a class the listener paused '
-          'starts playing by itself after a phone call ends.',
+    );
+
+    test(
+      'an interruption that ends without resume forgets the pause',
+      () async {
+        final h = await playing();
+        await interrupt(h, AudioInterruption.begin);
+        await interrupt(h, AudioInterruption.endShouldNotResume);
+        await interrupt(h, AudioInterruption.endShouldResume);
+        expect(h.player.playCount, 1);
+      },
     );
 
     test('headphones unplugged (becoming noisy) pauses', () async {
