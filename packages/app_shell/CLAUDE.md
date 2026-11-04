@@ -64,6 +64,12 @@ it the same way. Its child route holds the automatic-downloads settings,
 opened from a row at the top of the page; automatic downloads themselves
 never appear on it (app_core hides them).
 
+**Shell routes are built with `materialRoute` (`material_route.dart`), not
+`GoRoute(builder:)`, and every shell's router takes `materialErrorPage`.**
+go_router only recognises `package:material_ui`'s `MaterialApp`; under
+Flutter's own `MaterialApp`, which the apps use, a `builder:` route gets a
+page with no transition and no predictive back.
+
 **Every shell mounts app_core's `PlaybackSessionHost` around its scaffold**
 (it restores the last class and keeps automatic downloads alive).
 
