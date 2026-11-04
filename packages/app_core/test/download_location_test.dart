@@ -2,7 +2,6 @@ import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offline/offline.dart';
 
 /// Offers a custom location (the plain fake doesn't).
 class _LocatingDownloads extends FakeDownloadService {

@@ -66,9 +66,8 @@ likes.
   `gridColumnsFor(size)`, `ContentConstraint` — breakpoint helpers. Breakpoints
   are `< 600 → compact`, `< 840 → medium`, otherwise `expanded`.
   `ContentConstraint` caps content at 960px wide on expanded screens.
-- `formatDuration` (internal: `45 min` / `1h 30m`) and `formatLength`
-  (exported: `45 min` / `1 h 5 min`, used for download sizes in the shells
-  too) — duration text; see `duration_utils.dart`.
+- `formatLength` — the one format for a class's audio length (not byte
+  sizes), exported for the shells; see `duration_utils.dart`.
 
 ## Dependencies
 

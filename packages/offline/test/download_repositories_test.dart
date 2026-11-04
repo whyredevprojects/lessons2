@@ -134,11 +134,6 @@ void main() {
   group('DownloadRepository race', () {
     test(
       'watch(id) reports a change made as soon as the first event arrives',
-      skip:
-          'BUG: watch/watchAll read the current value, yield it, and only '
-          'subscribe to box.watch() when the async* body resumes; Hive '
-          'notifies synchronously on put/delete, so a change made right after '
-          'the first event is lost until the next change.',
       () async {
         final first = Completer<void>();
         final events = <DownloadedLecture?>[];
@@ -156,7 +151,6 @@ void main() {
 
     test(
       'watchAll reports a change made as soon as the first event arrives',
-      skip: 'BUG: same race as watch(id).',
       () async {
         final first = Completer<void>();
         final events = <List<DownloadedLecture>>[];
@@ -219,6 +213,23 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(events.first, (uri: null, name: null));
       expect(events.last, (uri: 'content://tree/Music', name: 'Music'));
+      await sub.cancel();
+    });
+
+    test('watch never emits a half-written location', () async {
+      await settings.setLocation('content://tree/A', name: 'A');
+      final events = <DownloadLocation>[];
+      final sub = settings.watch().listen(events.add);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await settings.setLocation('content://tree/B', name: 'B');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await settings.clearLocation();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(events, [
+        (uri: 'content://tree/A', name: 'A'),
+        (uri: 'content://tree/B', name: 'B'),
+        (uri: null, name: null),
+      ]);
       await sub.cancel();
     });
 

@@ -85,3 +85,52 @@ final class PlaybackPositionFamily extends $Family
   @override
   String toString() => r'playbackPositionProvider';
 }
+
+/// Edits the saved position of a class that is not loaded, without touching
+/// the player (a loaded class is moved through `PlaybackNotifier`).
+
+@ProviderFor(savedPositions)
+final savedPositionsProvider = SavedPositionsProvider._();
+
+/// Edits the saved position of a class that is not loaded, without touching
+/// the player (a loaded class is moved through `PlaybackNotifier`).
+
+final class SavedPositionsProvider
+    extends $FunctionalProvider<SavedPositions, SavedPositions, SavedPositions>
+    with $Provider<SavedPositions> {
+  /// Edits the saved position of a class that is not loaded, without touching
+  /// the player (a loaded class is moved through `PlaybackNotifier`).
+  SavedPositionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedPositionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedPositionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<SavedPositions> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SavedPositions create(Ref ref) {
+    return savedPositions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SavedPositions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SavedPositions>(value),
+    );
+  }
+}
+
+String _$savedPositionsHash() => r'd343b8c08c9e2cf67d432c541cfdf5e72f3e7979';

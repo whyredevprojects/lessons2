@@ -13,8 +13,6 @@ dependencies:
     path: ../app_services
   ui:
     path: ../ui
-  offline:
-    path: ../offline
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.3.1

@@ -215,10 +215,11 @@ class _LectureInfo extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Text(
-          formatDuration(lecture.durationSeconds),
-          style: theme.textTheme.bodySmall,
-        ),
+        if (lecture.durationSeconds > 0)
+          Text(
+            formatLength(lecture.durationSeconds),
+            style: theme.textTheme.bodySmall,
+          ),
         const SizedBox(height: 24),
         Row(
           children: [

@@ -19,13 +19,9 @@ class TextNextLectureResolver implements NextLectureResolver {
     Lecture finished, {
     String? seriesId,
   }) async {
-    final chapters =
-        (await _ref.read(lectureChaptersProvider.future))[finished.id] ??
-        const <String>[];
-    final key = chapterFor(chapters, _ref.read(followedChapterProvider));
-    if (key == null) return null;
-    final data = await _ref.read(chapterAlignmentsProvider(key).future);
-    final index = data?.lectureIndex(finished.id);
+    final place = await followedAlignment(_ref, finished.id);
+    final data = place?.data;
+    final index = place?.index;
     if (data == null || index == null) return null;
     final next = data.nextInSeries(index);
     if (next == null) return null;

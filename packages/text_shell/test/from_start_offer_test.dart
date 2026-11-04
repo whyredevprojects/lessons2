@@ -102,8 +102,7 @@ class _HangingPlayback extends PlaybackNotifier {
 
   @override
   Future<void> load(
-    Lecture lecture,
-    MediaRepresentation media, {
+    Lecture lecture, {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
@@ -239,7 +238,6 @@ void main() {
     unawaited(
       fake.load(
         await container.read(contentDataSourceProvider).getLecture('B'),
-        const MediaRepresentation(id: 'b', url: 'u/B', type: 'audio/mpeg'),
       ),
     );
     await tester.pump();

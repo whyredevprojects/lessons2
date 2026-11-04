@@ -127,8 +127,7 @@ class _FakePlayback extends PlaybackNotifier {
 
   @override
   Future<void> load(
-    Lecture lecture,
-    MediaRepresentation media, {
+    Lecture lecture, {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,

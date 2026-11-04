@@ -40,20 +40,13 @@ void main() {
       onShowTopics: onShowTopics,
     );
 
-    testWidgets(
-      'skip tooltips match the 10 s skip',
-      (tester) async {
-        await tester.pumpWidget(
-          _wrap(player(onSkipBackward: () {}, onSkipForward: () {})),
-        );
-        expect(find.byTooltip('Back 10s'), findsOneWidget);
-        expect(find.byTooltip('Forward 10s'), findsOneWidget);
-      },
-      // BUG: MiniPlayer's tooltips say 'Back 15s' / 'Forward 15s', but the
-      // skip is 10 s (PlaybackNotifier.skipAmount, the replay_10/forward_10
-      // icons, LectureScreen's tooltips). testWidgets' skip takes only a bool.
-      skip: true,
-    );
+    testWidgets('skip tooltips match the 10 s skip', (tester) async {
+      await tester.pumpWidget(
+        _wrap(player(onSkipBackward: () {}, onSkipForward: () {})),
+      );
+      expect(find.byTooltip('Back 10s'), findsOneWidget);
+      expect(find.byTooltip('Forward 10s'), findsOneWidget);
+    });
 
     testWidgets('loading: a spinner and no play/pause button', (tester) async {
       await tester.pumpWidget(_wrap(player(isLoading: true)));

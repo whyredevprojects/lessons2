@@ -11,6 +11,7 @@ import '../audio/just_audio_port.dart';
 import '../audio/real_audio_session_port.dart';
 import '../playback/next_lecture_finder.dart';
 import '../playback/next_lecture_resolver.dart';
+import '../playback/position_rules.dart';
 import '../playback/resume_point.dart';
 import 'app_settings_provider.dart';
 import 'infrastructure_providers.dart';
@@ -197,13 +198,17 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _subscriptions.clear();
   }
 
+  /// Loads [lecture] (its [Lecture.playableMedia], the one media rule
+  /// downloads follow too) and plays it unless not [startPlaying]. Does
+  /// nothing for a class with no playable media.
   Future<void> load(
-    Lecture lecture,
-    MediaRepresentation media, {
+    Lecture lecture, {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
   }) async {
+    final media = lecture.playableMedia;
+    if (media == null) return;
     // A later load supersedes this one: after each await, a superseded load
     // stops without touching the player or the state (no seek into the
     // newer class, no false error from the interrupted source).
@@ -238,12 +243,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       if (superseded()) return;
       if (at != null) await _port.seek(at);
       if (superseded()) return;
+      // A failure the player reported on its error stream while a
+      // downloaded file failed to open is over: the class streams instead.
       if (!startPlaying) {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isLoading: false, error: null);
         return;
       }
 
       await _port.play();
+      if (!superseded()) state = state.copyWith(error: null);
 
       ref
           .read(recentsProvider.notifier)
@@ -312,15 +320,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         .findNext(finished, seriesId: state.seriesId);
     if (next == null) return false;
     final (nextLecture, nextSeriesId) = next;
-    final media = nextLecture.playableMedia;
-    if (media == null) return false;
+    if (nextLecture.playableMedia == null) return false;
     // From zero, even when the next class has a saved position.
-    await load(
-      nextLecture,
-      media,
-      seriesId: nextSeriesId,
-      startAt: Duration.zero,
-    );
+    await load(nextLecture, seriesId: nextSeriesId, startAt: Duration.zero);
     return true;
   }
 
@@ -346,11 +348,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       final lecture = await ref
           .read(contentDataSourceProvider)
           .getLecture(last.id);
-      final media = lecture.playableMedia;
-      if (media == null) return;
       // The listener may have started something meanwhile.
       if (state.currentLecture != null) return;
-      await load(lecture, media, startPlaying: false);
+      await load(lecture, startPlaying: false);
     } on Object {
       // Nothing to restore (missing class, storage error): start empty.
     }
@@ -388,53 +388,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   static const skipAmount = Duration(seconds: 10);
 
-  /// Where a skip of [delta] from [from] lands: clamped to zero and to
-  /// [total], where a non-positive [total] (length unknown) sets no end.
-  static Duration skipTarget(Duration from, Duration delta, Duration total) {
-    final target = from + delta;
-    if (target < Duration.zero) return Duration.zero;
-    if (total > Duration.zero && target > total) return total;
-    return target;
-  }
-
   Future<void> skipForward() async =>
       _port.seek(skipTarget(state.position, skipAmount, state.duration));
 
   Future<void> skipBackward() async =>
       _port.seek(skipTarget(state.position, -skipAmount, state.duration));
-
-  /// The length to show for a class that is not loaded: the saved length
-  /// when there is one, else the catalog's.
-  static Duration savedDisplayDuration(
-    PlaybackPositionItem? saved,
-    Lecture lecture,
-  ) {
-    final savedDuration = saved?.duration ?? Duration.zero;
-    return savedDuration > Duration.zero
-        ? savedDuration
-        : Duration(seconds: lecture.durationSeconds.round());
-  }
-
-  /// Seeks a class that is not loaded: moves its saved position to
-  /// [position] (of [duration]) without touching the player.
-  Future<void> seekSaved(
-    String lectureId,
-    Duration position, {
-    required Duration duration,
-  }) => _userStateDS.savePlaybackPosition(
-    lectureId,
-    position,
-    duration: duration,
-  );
-
-  /// Skips a class that is not loaded by [delta] from its saved position
-  /// [from], clamped as [skipTarget] does to [total].
-  Future<void> skipSaved(
-    String lectureId, {
-    required Duration from,
-    required Duration delta,
-    required Duration total,
-  }) => seekSaved(lectureId, skipTarget(from, delta, total), duration: total);
 
   Future<void> setSpeed(double speed) async {
     await _port.setSpeed(speed);

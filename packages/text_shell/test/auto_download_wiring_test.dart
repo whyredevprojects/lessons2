@@ -157,9 +157,7 @@ class _Harness {
   /// Plays [id] for [ms] of audio in 200 ms updates.
   Future<void> listen(WidgetTester tester, String id, {int ms = 1400}) async {
     await tester.runAsync(() async {
-      await container
-          .read(playbackProvider.notifier)
-          .load(_lecture(id), _lecture(id).representations.first);
+      await container.read(playbackProvider.notifier).load(_lecture(id));
       player.emitProcessingState(AudioProcessingState.ready);
       player.emitPlaying(true);
       for (var p = 0; p <= ms; p += 200) {

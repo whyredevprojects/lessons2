@@ -5,7 +5,6 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offline/offline.dart';
 
 Lecture _lec(String id) => Lecture(
   id: id,
@@ -134,11 +133,7 @@ class _Harness {
     int ms = 1200,
     String? seriesId,
   }) async {
-    await playback.load(
-      lecture,
-      lecture.representations.first,
-      seriesId: seriesId,
-    );
+    await playback.load(lecture, seriesId: seriesId);
     player.emitProcessingState(AudioProcessingState.ready);
     player.emitPlaying(true);
     for (var p = 0; p <= ms; p += 200) {
@@ -279,11 +274,7 @@ void main() {
     );
     addTearDown(h.dispose);
     // restoreLast() loaded l1 paused before the controller started.
-    await h.playback.load(
-      _chain[0],
-      _chain[0].representations.first,
-      startPlaying: false,
-    );
+    await h.playback.load(_chain[0], startPlaying: false);
     h.start();
     await pumpEventQueue();
     expect(h.downloads.removedAuto, ['a']);

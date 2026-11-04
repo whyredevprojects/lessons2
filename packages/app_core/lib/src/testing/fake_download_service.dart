@@ -121,10 +121,13 @@ class FakeDownloadService implements DownloadService {
   Future<void> requeueWaitingAuto({required bool wifiOnly}) async =>
       requeued.add(wifiOnly);
 
+  /// Like the real service, leaves a finished download alone.
   @override
   Future<void> cancel(String lectureId) async {
     cancelled.add(lectureId);
-    if (_records.remove(lectureId) != null) _changes.add(null);
+    if (_records[lectureId]?.isInProgress != true) return;
+    _records.remove(lectureId);
+    _changes.add(null);
   }
 
   /// Like the real service, also removes a download in progress (recorded

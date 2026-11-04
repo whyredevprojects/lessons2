@@ -44,13 +44,11 @@ class DownloadSettingsRepository {
     return controller.stream.distinct();
   }
 
-  Future<void> setLocation(String uri, {required String name}) async {
-    await offlineSettingsBox.put(_locationKey, uri);
-    await offlineSettingsBox.put(_nameKey, name);
-  }
+  // Both keys go in one write, so [watch] never reads one changed and the
+  // other not.
+  Future<void> setLocation(String uri, {required String name}) =>
+      offlineSettingsBox.putAll({_locationKey: uri, _nameKey: name});
 
-  Future<void> clearLocation() async {
-    await offlineSettingsBox.delete(_locationKey);
-    await offlineSettingsBox.delete(_nameKey);
-  }
+  Future<void> clearLocation() =>
+      offlineSettingsBox.deleteAll([_locationKey, _nameKey]);
 }

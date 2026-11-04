@@ -131,7 +131,7 @@ class MiniPlayer extends StatelessWidget {
                     iconSize: 22,
                     visualDensity: VisualDensity.compact,
                     onPressed: onSkipBackward,
-                    tooltip: 'Back 15s',
+                    tooltip: 'Back 10s',
                   ),
                 if (isLoading)
                   const Padding(
@@ -155,7 +155,7 @@ class MiniPlayer extends StatelessWidget {
                     iconSize: 22,
                     visualDensity: VisualDensity.compact,
                     onPressed: onSkipForward,
-                    tooltip: 'Forward 15s',
+                    tooltip: 'Forward 10s',
                   ),
                 if (onSetSpeed != null)
                   SpeedMenu(

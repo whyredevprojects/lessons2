@@ -45,7 +45,7 @@ void main() {
           ),
         ],
       );
-      await notifier.load(lecture, lecture.representations.first);
+      await notifier.load(lecture);
 
       fakePlayer.emitProcessingState(AudioProcessingState.completed);
 
@@ -113,17 +113,9 @@ void _supersededLoadTests() {
     final a = _lec('a');
     final b = _lec('b');
 
-    final loadA = notifier.load(
-      a,
-      a.representations.first,
-      startAt: const Duration(seconds: 10),
-    );
+    final loadA = notifier.load(a, startAt: const Duration(seconds: 10));
     await pumpEventQueue();
-    final loadB = notifier.load(
-      b,
-      b.representations.first,
-      startAt: const Duration(seconds: 20),
-    );
+    final loadB = notifier.load(b, startAt: const Duration(seconds: 20));
     await pumpEventQueue();
     // A's source finishes (or fails) after B started loading.
     port.pending[0].completeError(Exception('interrupted'));
@@ -215,7 +207,7 @@ void _restoreTests() {
         final (c, port, _) = make(user);
         final n = c.read(playbackProvider.notifier);
         final other = _lec('other');
-        await n.load(other, other.representations.first);
+        await n.load(other);
         await n.restoreLast();
         expect(c.read(playbackProvider).currentLecture?.id, 'other');
         expect(port.setSourceCalls, hasLength(1));

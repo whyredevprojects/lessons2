@@ -36,9 +36,7 @@ class LectureLengthWithDownloadMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final length = durationSeconds > 0
-        ? formatDuration(durationSeconds.toDouble())
-        : null;
+    final length = durationSeconds > 0 ? formatLength(durationSeconds) : null;
     // The glyph draws nothing for other states, but the Row would still
     // change the layout, so unmarked rows stay a plain Text.
     if (!_marked(status)) return Text(length ?? '');

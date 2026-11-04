@@ -659,24 +659,6 @@ void main() {
       expect(native.enqueued, hasLength(1));
       expect(repo.get('l1')!.taskId, native.enqueued.single.taskId);
     });
-
-    test('cancel() called before init() finishes waits for it', () async {
-      final task = _task('l1');
-      native.queued.add(task);
-      await repo.save(_inProgress('l1', task.taskId));
-      final gate = native.allTasksGate = Completer<void>();
-      final init = service.init();
-      final cancel = service.cancel('l1');
-      await _settle();
-      expect(native.cancelled, isEmpty);
-      expect(repo.get('l1'), isNotNull);
-
-      gate.complete();
-      await init;
-      await cancel;
-      expect(native.cancelled, [task.taskId]);
-      expect(repo.get('l1'), isNull);
-    });
   });
 
   group('promotion and touch', () {
@@ -865,6 +847,36 @@ void main() {
       expect(repo.get('l1'), isNull);
     });
 
+    test('cancel() leaves a finished download alone', () async {
+      final file = writeAppFile('l1');
+      final done = _finished('l1', appPath('l1'));
+      await repo.save(done);
+      await service.init();
+
+      await service.cancel('l1');
+      expect(repo.get('l1'), done);
+      expect(file.existsSync(), isTrue);
+      expect(native.cancelled, isEmpty);
+    });
+
+    test('cancel() called before init() finishes waits for it', () async {
+      final task = _task('l1');
+      native.queued.add(task);
+      await repo.save(_inProgress('l1', task.taskId));
+      final gate = native.allTasksGate = Completer<void>();
+      final init = service.init();
+      final cancel = service.cancel('l1');
+      await _settle();
+      expect(native.cancelled, isEmpty);
+      expect(repo.get('l1'), isNotNull);
+
+      gate.complete();
+      await init;
+      await cancel;
+      expect(native.cancelled, [task.taskId]);
+      expect(repo.get('l1'), isNull);
+    });
+
     test("delete() removes a finished download's record and file", () async {
       final file = writeAppFile('l1');
       await repo.save(_finished('l1', appPath('l1')));
@@ -875,8 +887,8 @@ void main() {
       expect(file.existsSync(), isFalse);
     });
 
-    test('delete() of a download in progress removes the record but no '
-        'file', () async {
+    test('delete() of a download in progress cancels its task and removes '
+        'the record but no file', () async {
       final task = _task('l1');
       native.queued.add(task);
       final file = writeAppFile('l1');
@@ -884,21 +896,9 @@ void main() {
       await service.init();
 
       await service.delete('l1');
-      expect(repo.get('l1'), isNull);
-      expect(file.existsSync(), isTrue);
-    });
-  });
-
-  group('removal', () {
-    test('delete() of a download in progress cancels its task', () async {
-      final task = _task('l1');
-      native.queued.add(task);
-      await repo.save(_inProgress('l1', task.taskId));
-      await service.init();
-
-      await service.delete('l1');
       expect(native.cancelled, [task.taskId]);
       expect(repo.get('l1'), isNull);
+      expect(file.existsSync(), isTrue);
     });
 
     test('delete() called before init() finishes waits for it', () async {
@@ -916,18 +916,6 @@ void main() {
       await delete;
       expect(repo.get('l1'), isNull);
       expect(file.existsSync(), isFalse);
-    });
-
-    test('cancel() leaves a finished download alone', () async {
-      final file = writeAppFile('l1');
-      final done = _finished('l1', appPath('l1'));
-      await repo.save(done);
-      await service.init();
-
-      await service.cancel('l1');
-      expect(repo.get('l1'), done);
-      expect(file.existsSync(), isTrue);
-      expect(native.cancelled, isEmpty);
     });
   });
 

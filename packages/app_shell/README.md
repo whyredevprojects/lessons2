@@ -97,6 +97,7 @@ Regenerates provider files and the `PlaybackState` Freezed union.
 
 ## Dependencies
 
-Workspace: `data_models`, `app_services`, `ui`, `offline`. External:
+Workspace: `data_models`, `app_services`, `ui`, `app_core` (downloads reach
+`offline` only through it). External:
 `flutter_riverpod`, `riverpod_annotation`, `freezed_annotation`, `go_router`,
 `just_audio`, `just_audio_background`, `audio_session`, `url_launcher`.

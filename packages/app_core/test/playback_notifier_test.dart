@@ -277,36 +277,24 @@ void main() {
   group('skipTarget', () {
     const s = Duration(seconds: 1);
     test('moves by the delta inside the class', () {
-      expect(PlaybackNotifier.skipTarget(s * 50, s * 10, s * 100), s * 60);
-      expect(PlaybackNotifier.skipTarget(s * 50, s * -10, s * 100), s * 40);
+      expect(skipTarget(s * 50, s * 10, s * 100), s * 60);
+      expect(skipTarget(s * 50, s * -10, s * 100), s * 40);
     });
 
     test('clamps to the end and to zero', () {
-      expect(PlaybackNotifier.skipTarget(s * 95, s * 10, s * 100), s * 100);
-      expect(
-        PlaybackNotifier.skipTarget(s * 3, s * -10, s * 100),
-        Duration.zero,
-      );
+      expect(skipTarget(s * 95, s * 10, s * 100), s * 100);
+      expect(skipTarget(s * 3, s * -10, s * 100), Duration.zero);
     });
 
     test('lands exactly on the bounds', () {
-      expect(PlaybackNotifier.skipTarget(s * 90, s * 10, s * 100), s * 100);
-      expect(
-        PlaybackNotifier.skipTarget(s * 10, s * -10, s * 100),
-        Duration.zero,
-      );
+      expect(skipTarget(s * 90, s * 10, s * 100), s * 100);
+      expect(skipTarget(s * 10, s * -10, s * 100), Duration.zero);
     });
 
     test('a non-positive total sets no end', () {
-      expect(
-        PlaybackNotifier.skipTarget(s * 50, s * 10, Duration.zero),
-        s * 60,
-      );
-      expect(PlaybackNotifier.skipTarget(s * 50, s * 10, s * -1), s * 60);
-      expect(
-        PlaybackNotifier.skipTarget(s * 5, s * -10, Duration.zero),
-        Duration.zero,
-      );
+      expect(skipTarget(s * 50, s * 10, Duration.zero), s * 60);
+      expect(skipTarget(s * 50, s * 10, s * -1), s * 60);
+      expect(skipTarget(s * 5, s * -10, Duration.zero), Duration.zero);
     });
   });
 
@@ -321,34 +309,30 @@ void main() {
 
     test('the saved length when there is one', () {
       expect(
-        PlaybackNotifier.savedDisplayDuration(
-          saved(const Duration(seconds: 100)),
-          lecture,
-        ),
+        savedDisplayDuration(saved(const Duration(seconds: 100)), lecture),
         const Duration(seconds: 100),
       );
     });
 
     test('else the catalog length, rounded', () {
       expect(
-        PlaybackNotifier.savedDisplayDuration(saved(Duration.zero), lecture),
+        savedDisplayDuration(saved(Duration.zero), lecture),
         const Duration(seconds: 600),
       );
-      expect(
-        PlaybackNotifier.savedDisplayDuration(null, lecture),
-        const Duration(seconds: 600),
-      );
+      expect(savedDisplayDuration(null, lecture), const Duration(seconds: 600));
     });
   });
 
   group('a class that is not loaded', () {
-    test('seekSaved saves the position and leaves the player alone', () async {
+    test('seek saves the position and leaves the player alone', () async {
       final h = harness();
-      await h.notifier.seekSaved(
-        'b',
-        const Duration(seconds: 30),
-        duration: const Duration(seconds: 200),
-      );
+      await h.container
+          .read(savedPositionsProvider)
+          .seek(
+            'b',
+            const Duration(seconds: 30),
+            duration: const Duration(seconds: 200),
+          );
       expect(h.userState.saves, [
         (
           id: 'b',
@@ -360,27 +344,33 @@ void main() {
       expect(h.state.currentLecture, isNull);
     });
 
-    test('skipSaved saves the clamped target with the total', () async {
+    test('skip saves the clamped target with the total', () async {
       final h = harness();
       const total = Duration(seconds: 100);
-      await h.notifier.skipSaved(
-        'b',
-        from: const Duration(seconds: 50),
-        delta: const Duration(seconds: 10),
-        total: total,
-      );
-      await h.notifier.skipSaved(
-        'b',
-        from: const Duration(seconds: 95),
-        delta: const Duration(seconds: 10),
-        total: total,
-      );
-      await h.notifier.skipSaved(
-        'b',
-        from: const Duration(seconds: 4),
-        delta: const Duration(seconds: -10),
-        total: total,
-      );
+      await h.container
+          .read(savedPositionsProvider)
+          .skip(
+            'b',
+            from: const Duration(seconds: 50),
+            delta: const Duration(seconds: 10),
+            total: total,
+          );
+      await h.container
+          .read(savedPositionsProvider)
+          .skip(
+            'b',
+            from: const Duration(seconds: 95),
+            delta: const Duration(seconds: 10),
+            total: total,
+          );
+      await h.container
+          .read(savedPositionsProvider)
+          .skip(
+            'b',
+            from: const Duration(seconds: 4),
+            delta: const Duration(seconds: -10),
+            total: total,
+          );
       expect(
         [for (final save in h.userState.saves) save.position.inSeconds],
         [60, 100, 0],

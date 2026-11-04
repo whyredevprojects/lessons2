@@ -47,9 +47,14 @@ In the workspace this is done via Riverpod — see
 ```dart
 await service.download(lecture);         // enqueue (native) or browser-save (web)
 await service.localUri(lecture.id);      // non-null only once finished (native)
-await service.cancel(lecture.id);        // cancel in-flight task
-await service.delete(lecture.id);        // remove file + record
+await service.cancel(lecture.id);        // cancel a download in progress (a finished one is left alone)
+await service.delete(lecture.id);        // remove a download: deletes its file, or cancels it if in progress
+await service.fileSize(lecture.id);      // bytes of a finished app-storage download, or null
 ```
+
+The download location (a folder the user picked, or app storage) is also set
+through the service: `pickLocation()`, `clearLocation()`, and
+`supportsCustomLocation` for whether picking is possible here.
 
 Observe progress:
 

@@ -91,3 +91,20 @@ class FollowedChapter extends _$FollowedChapter {
 /// reads none. The one rule autoplay next and the follow-along both use.
 String? chapterFor(List<String> chapters, String? followed) =>
     chapters.contains(followed) ? followed : chapters.firstOrNull;
+
+/// Where [lectureId] is followed: the chapter [chapterFor] picks (from the
+/// followed chapter), that chapter's alignments, and the class's index in
+/// them (null when the chapter has none or lacks the class). Null when the
+/// class reads no chapter. Autoplay next and the follow-along both use it.
+Future<({String key, ChapterAlignments? data, int? index})?> followedAlignment(
+  Ref ref,
+  String lectureId,
+) async {
+  final chapters =
+      (await ref.read(lectureChaptersProvider.future))[lectureId] ??
+      const <String>[];
+  final key = chapterFor(chapters, ref.read(followedChapterProvider));
+  if (key == null) return null;
+  final data = await ref.read(chapterAlignmentsProvider(key).future);
+  return (key: key, data: data, index: data?.lectureIndex(lectureId));
+}

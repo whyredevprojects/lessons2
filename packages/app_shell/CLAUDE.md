@@ -91,8 +91,7 @@ One page per route. Each page is a `ConsumerWidget` that:
   mini player and bottom-nav routing.
 
 For a class that is not loaded, its seek and skip controls edit the saved
-position through `PlaybackNotifier` (`seekSaved`/`skipSaved`), never the
-player.
+position through app_core's `savedPositionsProvider`, never the player.
 
 `NavigationTagPage`, `LecturePage`, and `SeriesPage` derive breadcrumbs
 from the destination's `parentId` chain via `breadcrumbsProvider` — no

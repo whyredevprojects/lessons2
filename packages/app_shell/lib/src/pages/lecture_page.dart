@@ -94,22 +94,23 @@ class LecturePage extends ConsumerWidget {
           } else {
             final saved = savedPosAsync.value;
             position = saved?.position ?? Duration.zero;
-            final total = PlaybackNotifier.savedDisplayDuration(saved, lecture);
+            final total = savedDisplayDuration(saved, lecture);
+            final savedPositions = ref.read(savedPositionsProvider);
             duration = total;
             onStop = null;
             onSetSpeed = null;
             onSeek =
                 (newPos) =>
-                    notifier.seekSaved(lectureId, newPos, duration: total);
+                    savedPositions.seek(lectureId, newPos, duration: total);
             onSkipForward =
-                () => notifier.skipSaved(
+                () => savedPositions.skip(
                   lectureId,
                   from: position,
                   delta: PlaybackNotifier.skipAmount,
                   total: total,
                 );
             onSkipBackward =
-                () => notifier.skipSaved(
+                () => savedPositions.skip(
                   lectureId,
                   from: position,
                   delta: -PlaybackNotifier.skipAmount,

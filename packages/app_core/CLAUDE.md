@@ -71,6 +71,8 @@ stream that forwards to `UserStateDataSource.watchRecent` (mirrors the
 `UserStateDataSource.watchPlaybackPosition(lectureId)`. Emits the saved
 `PlaybackPositionItem?` for a single lecture. UI surfaces that want to show
 a saved resume offset can watch this without blocking on `PlaybackNotifier`.
+`savedPositionsProvider` edits the saved position of a class that is not
+loaded (a page's seek and skip for it), never touching the player.
 
 ### `progress_providers.dart` + `progress_types.dart`
 Riverpod surface for completion / progress tracking. `completionsList` is the
@@ -183,7 +185,7 @@ changing the player.
 ### `playback_providers.dart` + `playback_state.dart`
 - `PlaybackState` is a Freezed object with the current lecture (and the
   series it is played in), play status, position, duration, speed, a
-  loading flag, and a nullable `error` string (set when `load()` or the underlying `playbackEventStream` fails).
+  loading flag, and a nullable `error` string (set when `load()` or the player fails).
 - `audioPlayerPortProvider` (keepAlive) creates a `JustAudioPort` (implements
   `AudioPlayerPort`). Note the `just_audio` `AudioPlayer` constructor args:
   - `handleInterruptions: false`
@@ -206,10 +208,16 @@ changing the player.
     won't open is forgotten (`forgetUnplayable`) and the class streamed.
   - Resumes at the saved position unless it is near the end
     (`playback/resume_point.dart`, pure); an explicit `startAt` wins.
+    The other pure position rules (skip clamping, the length shown for a
+    class not loaded) sit beside it in `playback/position_rules.dart`.
   - A load superseded by a later one (or by `stop`) touches neither the
     player nor the state after its next await.
   - Failures set `error`; runtime failures arrive through the port's
-    `errorStream`.
+    `errorStream` (just_audio's `errorStream`). A load that ends playing
+    (or paused) clears an error reported while a downloaded file failed
+    to open and the class fell back to streaming.
+  - Takes the lecture alone and plays its `playableMedia` (the rule
+    downloads follow too); a class with none is ignored.
 - `PlaybackNotifier` persists position to Hive throttled at 5 s intervals
   while playing, and immediately on pause, stop, and provider dispose. On
   `ProcessingState.completed` it calls
@@ -238,8 +246,9 @@ for tests without touching providers.
 
 - `AudioPlayerPort` (abstract) — interface for play/pause/seek/stream access.
 - `JustAudioPort` — production implementation backed by `just_audio`'s
-  `AudioPlayer`. Stores the `playbackEventStream` subscription and cancels it
-  in `dispose()` before disposing the player and error controller. Its
+  `AudioPlayer`. Forwards just_audio's `errorStream` to its own and cancels
+  that subscription in `dispose()` before disposing the player and error
+  controller. Its
   `play()` returns once playback is asked to start: just_audio's own `play()`
   completes only when playback stops, so awaiting it would hold up its
   callers (`test/just_audio_port_test.dart` runs it on a fake platform).

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 
 import '../models/downloaded_lecture.dart';
-import '../repository/download_repository.dart';
 import 'folder_name.dart';
 
 /// Where downloads in app storage live: the app documents directory (the
@@ -13,12 +12,9 @@ const appStorageBase = BaseDirectory.applicationDocuments;
 /// The subdirectory of [appStorageBase] that holds app-storage downloads.
 const appStorageDirectory = 'lectures';
 
-/// Finding, reaching and deleting the files of download records.
+/// Finding, reaching and deleting the files of download records. Never
+/// writes records; the service keeps the bookkeeping.
 class DownloadFiles {
-  DownloadFiles(this._downloads);
-
-  final DownloadRepository _downloads;
-
   /// Where a file named [filename] lands in app storage today.
   Future<String> appStoragePath(String filename) async {
     final base = await Task.baseDirectoryPath(appStorageBase);
@@ -28,8 +24,8 @@ class DownloadFiles {
 
   /// Where [record]'s app-storage file is now, or null when it's gone. iOS
   /// moves the app's folders on updates, so a stored absolute path can go
-  /// stale while the file is still in app documents: look there too, and
-  /// store the new path.
+  /// stale while the file is still in app documents: look there too. The
+  /// caller stores a moved path.
   Future<String?> existingPath(DownloadedLecture record) async {
     final stored = record.filePath;
     if (stored.isEmpty) return null;
@@ -39,12 +35,6 @@ class DownloadFiles {
         stored.split(Platform.pathSeparator).last,
       );
       if (moved == stored || !await File(moved).exists()) return null;
-      // Re-read after the awaits: save the new path only over the very
-      // record we looked at, never over a newer one.
-      final fresh = _downloads.get(record.lectureId);
-      if (fresh == record) {
-        await _downloads.save(fresh!.copyWith(filePath: moved));
-      }
       return moved;
     } on Object {
       return null;

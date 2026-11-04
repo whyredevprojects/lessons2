@@ -78,11 +78,10 @@ class TextPlayback {
     } on Object {
       return false;
     }
-    final media = lecture.playableMedia;
-    if (media == null) return false;
+    if (lecture.playableMedia == null) return false;
     await _ref
         .read(playbackProvider.notifier)
-        .load(lecture, media, startPlaying: playback.isPlaying);
+        .load(lecture, startPlaying: playback.isPlaying);
     return true;
   }
 
@@ -211,7 +210,7 @@ class TextPlayback {
         playback.currentLecture?.id == lectureId &&
         !playback.isLoading &&
         playback.error == null;
-    (Lecture, MediaRepresentation)? toLoad;
+    Lecture? toLoad;
     if (!loaded) {
       final Lecture lecture;
       try {
@@ -221,13 +220,12 @@ class TextPlayback {
       } on Object {
         return false;
       }
-      final media = lecture.playableMedia;
-      if (media == null) return false;
-      toLoad = (lecture, media);
+      if (lecture.playableMedia == null) return false;
+      toLoad = lecture;
     }
     if (offer != null) _ref.read(fromStartOfferProvider.notifier).show(offer);
-    if (toLoad case (final lecture, final media)) {
-      unawaited(player.load(lecture, media, startAt: start));
+    if (toLoad != null) {
+      unawaited(player.load(toLoad, startAt: start));
     } else {
       unawaited(player.playFrom(start));
     }
@@ -243,13 +241,9 @@ class TextPlayback {
     final playback = ref.read(playbackProvider);
     final lecture = playback.currentLecture;
     if (lecture == null) return null;
-    final chapters =
-        (await ref.read(lectureChaptersProvider.future))[lecture.id] ??
-        const <String>[];
-    final key = chapterFor(chapters, ref.read(followedChapterProvider));
-    if (key == null) return null;
-    final data = await ref.read(chapterAlignmentsProvider(key).future);
-    final index = data?.lectureIndex(lecture.id);
+    final place = await followedAlignment(ref, lecture.id);
+    if (place == null) return null;
+    final (:key, :data, :index) = place;
     if (data == null || index == null) return ReadingPlace(key);
     final spans = data.lectureSpans(index);
     if (spans.isEmpty) return ReadingPlace(key);

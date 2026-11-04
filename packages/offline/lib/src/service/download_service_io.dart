@@ -45,7 +45,7 @@ class IoDownloadService implements DownloadService {
     required DownloadSettingsRepository settingsRepository,
   }) : _downloads = downloadRepository,
        _settings = settingsRepository,
-       _files = DownloadFiles(downloadRepository);
+       _files = DownloadFiles();
 
   final DownloadRepository _downloads;
 
@@ -198,7 +198,7 @@ class IoDownloadService implements DownloadService {
     if (record == null || record.isInProgress || record.fileUri != null) {
       return null;
     }
-    final path = await _files.existingPath(record);
+    final path = await _existingPath(record);
     if (path == null) return null;
     try {
       return await File(path).length();
@@ -393,6 +393,21 @@ class IoDownloadService implements DownloadService {
     }
   }
 
+  /// [DownloadFiles.existingPath], storing a moved path (iOS moved the
+  /// app's folders) in [record].
+  Future<String?> _existingPath(DownloadedLecture record) async {
+    final path = await _files.existingPath(record);
+    if (path != null && path != record.filePath) {
+      // Re-read after the awaits: save the new path only over the very
+      // record we looked at, never over a newer one.
+      final fresh = _downloads.get(record.lectureId);
+      if (fresh == record) {
+        await _downloads.save(fresh!.copyWith(filePath: path));
+      }
+    }
+    return path;
+  }
+
   @override
   Future<Uri?> localUri(String lectureId) async {
     final record = _downloads.get(lectureId);
@@ -402,7 +417,7 @@ class IoDownloadService implements DownloadService {
       uri = Uri.parse(record.fileUri!);
       await _files.activateFolder(record);
     } else if (record.filePath.isNotEmpty) {
-      final path = await _files.existingPath(record);
+      final path = await _existingPath(record);
       if (path == null) {
         await _dropIfUnchanged(record);
         return null;

@@ -3,8 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:offline/offline.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-// Shells read download state through app_core alone.
-export 'package:offline/offline.dart' show DownloadedLectureState;
+// Shells reach downloads through app_core alone, never `offline` itself.
+export 'package:offline/offline.dart'
+    show
+        DownloadLocation,
+        DownloadService,
+        DownloadedLecture,
+        DownloadedLectureState;
 
 part 'offline_providers.g.dart';
 

@@ -162,7 +162,6 @@ class PlaybackHarness {
     bool startPlaying = true,
   }) => notifier.load(
     lecture,
-    lecture.representations.first,
     seriesId: seriesId,
     startAt: startAt,
     startPlaying: startPlaying,

@@ -51,9 +51,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    await container
-        .read(playbackProvider.notifier)
-        .load(_lecture, _lecture.representations.first);
+    await container.read(playbackProvider.notifier).load(_lecture);
 
     expect(port.setSourceCalls.map((u) => u.scheme), ['file', 'https']);
     expect(downloads.forgotten, ['l1']);
@@ -138,26 +136,19 @@ void _moreFallbackTests() {
     expect(h.state.error, isNull);
   });
 
-  test(
-    'a failure the player also reports on its error stream does not '
-    'outlive a fallback that plays',
-    () async {
-      final h = PlaybackHarness(downloads: await _downloaded([_lecture]));
-      addTearDown(h.dispose);
-      h.player
-        ..failSource = isFile
-        ..onFail = (uri) => h.player.emitError(StateError('cannot open $uri'));
-      await h.load(_lecture);
-      await pumpEventQueue();
-      expect(h.player.setSourceCalls.map((u) => u.scheme), ['file', 'https']);
-      expect(h.player.playCount, 1);
-      expect(h.state.error, isNull);
-    },
-    skip:
-        'BUG: an errorStream event during the failed local load sets '
-        'PlaybackState.error and nothing clears it after the stream plays, '
-        'so "Playback failed" shows while audio plays.',
-  );
+  test('a failure the player also reports on its error stream does not '
+      'outlive a fallback that plays', () async {
+    final h = PlaybackHarness(downloads: await _downloaded([_lecture]));
+    addTearDown(h.dispose);
+    h.player
+      ..failSource = isFile
+      ..onFail = (uri) => h.player.emitError(StateError('cannot open $uri'));
+    await h.load(_lecture);
+    await pumpEventQueue();
+    expect(h.player.setSourceCalls.map((u) => u.scheme), ['file', 'https']);
+    expect(h.player.playCount, 1);
+    expect(h.state.error, isNull);
+  });
 
   test('an automatic download whose file will not play is forgotten the '
       'same way', () async {

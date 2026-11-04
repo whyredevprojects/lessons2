@@ -89,7 +89,7 @@ class _Shell {
     Lecture lecture, {
     int ms = 0,
   }) async {
-    await playback.load(lecture, lecture.representations.first);
+    await playback.load(lecture);
     player
       ..emitProcessingState(AudioProcessingState.ready)
       ..emitPlaying(true);

@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart' show AudioPlayer, AudioSource;
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
-import 'package:offline/offline.dart';
 
 /// The real [JustAudioPort] over a fake just_audio platform whose `play()`,
 /// like the real one, completes only when playback pauses or stops. The
@@ -123,9 +122,7 @@ void main() {
     test('completes once playback is under way', () async {
       final c = container();
       final notifier = c.read(playbackProvider.notifier);
-      await notifier
-          .load(lecture, lecture.representations.first)
-          .timeout(const Duration(seconds: 2));
+      await notifier.load(lecture).timeout(const Duration(seconds: 2));
       // The platform is asked to play just after (through the audio
       // session), and goes on playing.
       await platform.player.playCalled.future.timeout(
@@ -148,7 +145,7 @@ void main() {
       final c = container(downloads: downloads);
       await c
           .read(playbackProvider.notifier)
-          .load(lecture, lecture.representations.first)
+          .load(lecture)
           .timeout(const Duration(seconds: 2));
       await platform.player.playCalled.future.timeout(
         const Duration(seconds: 2),
@@ -160,35 +157,25 @@ void main() {
       expect(c.read(playbackProvider).error, isNull);
     });
 
-    test(
-      'a runtime failure reported by the platform ends as '
-      'PlaybackState.error',
-      () async {
-        final c = container();
-        await c
-            .read(playbackProvider.notifier)
-            .load(lecture, lecture.representations.first)
-            .timeout(const Duration(seconds: 2));
-        await platform.player.playCalled.future;
-        await pumpEventQueue();
-        platform.player.reportError(2, 'network lost');
-        await pumpEventQueue();
-        expect(c.read(playbackProvider).error, isNotNull);
-      },
-      skip:
-          'BUG: JustAudioPort listens for errors on playbackEventStream, '
-          'but just_audio 0.10.5 swallows platform stream errors and reports '
-          'failures as an error code (AudioPlayer.errorStream), so runtime '
-          'failures never reach PlaybackState.error.',
-    );
+    test('a runtime failure reported by the platform ends as '
+        'PlaybackState.error', () async {
+      final c = container();
+      await c
+          .read(playbackProvider.notifier)
+          .load(lecture)
+          .timeout(const Duration(seconds: 2));
+      await platform.player.playCalled.future;
+      await pumpEventQueue();
+      platform.player.reportError(2, 'network lost');
+      await pumpEventQueue();
+      expect(c.read(playbackProvider).error, isNotNull);
+    });
 
     test('a platform play failure ends as PlaybackState.error', () async {
       platform.failPlay = true;
       final c = container();
       final notifier = c.read(playbackProvider.notifier);
-      await notifier
-          .load(lecture, lecture.representations.first)
-          .timeout(const Duration(seconds: 2));
+      await notifier.load(lecture).timeout(const Duration(seconds: 2));
       await platform.player.playCalled.future;
       await pumpEventQueue();
       expect(c.read(playbackProvider).error, isNotNull);
