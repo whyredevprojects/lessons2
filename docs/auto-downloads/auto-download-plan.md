@@ -396,8 +396,8 @@ where possible (below). Docs: `packages/offline/CLAUDE.md` "IO implementation" b
 - Wi-Fi-only auto tasks can wait a long time; until 3.2 is fixed they are lost across launches.
 - First launch after the 3.2 fix: tasks from older builds aren't in the database; the `allTasks()` check keeps running ones, but
   ones that finished while killed stay orphaned (optional cleanup in §3.2).
-- Users may expect **Delete all** to free all space; auto files remain (by design). The sub-page shows their count, and the entry
-  says how many are kept and offers to remove them (the entry row does not; F7).
+- Users may expect **Delete all** to free all space; auto files remain (by design). Only the sub-page's Remove button shows their
+  count (F7).
 - A controller that touches downloads while disabled would break shell widget tests (no Hive / real `FileDownloader`); the gate in
   Phase 3 is load-bearing.
 - go_router: the parent route's web redirect covers `/downloads/automatic` (verified in review, F9); no child redirect.
