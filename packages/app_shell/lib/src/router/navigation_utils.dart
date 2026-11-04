@@ -60,10 +60,9 @@ void navigateToTarget(BuildContext context, UserTarget target) {
 
 /// Start (or resume) playback of [lecture].
 void playLecture(WidgetRef ref, Lecture lecture, {String? seriesId}) {
-  if (lecture.representations.isEmpty) return;
-  ref
-      .read(playbackProvider.notifier)
-      .load(lecture, lecture.representations.first, seriesId: seriesId);
+  final media = lecture.playableMedia;
+  if (media == null) return;
+  ref.read(playbackProvider.notifier).load(lecture, media, seriesId: seriesId);
 }
 
 /// Navigate to [lecture]'s page and kick off playback in the same gesture,

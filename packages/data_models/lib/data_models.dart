@@ -4,6 +4,7 @@ export 'src/app_settings.dart';
 export 'src/content_data_source.dart';
 export 'src/content_not_found_exception.dart';
 export 'src/lecture.dart';
+export 'src/lecture_media.dart';
 export 'src/lecture_topics.dart';
 export 'src/media_representation.dart';
 export 'src/meta_tag.dart';

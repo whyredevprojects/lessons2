@@ -33,7 +33,8 @@ The factory returns the right implementation at compile time.
 
 - Uses `FileDownloader().updates` to listen for status and progress events.
 - `download(Lecture)`:
-  - Picks the first `audio` representation (falls back to `representations.first`).
+  - Downloads `lecture.playableMedia` (the rule lives in `data_models`); a
+    lecture without one is skipped.
   - On Android/iOS, if `DownloadSettingsRepository.getLocationUri()` is set,
     uses `UriDownloadTask` so the file lands in the user-chosen folder, where
     the user can see it in their files app. Such a record keeps the file's

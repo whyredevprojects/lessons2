@@ -334,13 +334,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         .findNext(finished, seriesId: _currentSeriesId);
     if (next == null) return false;
     final (nextLecture, nextSeriesId) = next;
-    if (nextLecture.representations.isEmpty) return false;
-    await load(
-      nextLecture,
-      nextLecture.representations.first,
-      seriesId: nextSeriesId,
-      forcePlay: true,
-    );
+    final media = nextLecture.playableMedia;
+    if (media == null) return false;
+    await load(nextLecture, media, seriesId: nextSeriesId, forcePlay: true);
     return true;
   }
 
@@ -366,10 +362,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       final lecture = await ref
           .read(contentDataSourceProvider)
           .getLecture(last.id);
-      if (lecture.representations.isEmpty) return;
+      final media = lecture.playableMedia;
+      if (media == null) return;
       // The listener may have started something meanwhile.
       if (state.currentLecture != null) return;
-      await load(lecture, lecture.representations.first, startPlaying: false);
+      await load(lecture, media, startPlaying: false);
     } on Object {
       // Nothing to restore (missing class, storage error): start empty.
     }

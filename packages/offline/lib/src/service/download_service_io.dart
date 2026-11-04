@@ -225,7 +225,8 @@ class IoDownloadService implements DownloadService {
       case DownloadAction.create:
         break;
     }
-    if (lecture.representations.isEmpty) return;
+    final media = lecture.playableMedia;
+    if (media == null) return;
 
     // Automatic downloads are a rotating cache: always in app storage.
     final locationUri = auto || !supportsCustomLocation
@@ -233,6 +234,7 @@ class IoDownloadService implements DownloadService {
         : settingsRepository.getLocationUri();
     final task = _taskFor(
       lecture,
+      media,
       locationUri: locationUri,
       auto: auto,
       wifiOnly: wifiOnly,
@@ -262,15 +264,12 @@ class IoDownloadService implements DownloadService {
   }
 
   DownloadTask _taskFor(
-    Lecture lecture, {
+    Lecture lecture,
+    MediaRepresentation media, {
     required String? locationUri,
     required bool auto,
     required bool wifiOnly,
   }) {
-    final media = lecture.representations.firstWhere(
-      (m) => m.type == 'audio',
-      orElse: () => lecture.representations.first,
-    );
     final filename = '${lecture.id}.mp3';
     if (locationUri != null) {
       return UriDownloadTask(
@@ -312,12 +311,14 @@ class IoDownloadService implements DownloadService {
       if (fresh == null) await download(lecture);
       return;
     }
-    if (status == TaskStatus.running || lecture.representations.isEmpty) {
+    final media = lecture.playableMedia;
+    if (status == TaskStatus.running || media == null) {
       await downloadRepository.save(fresh.copyWith(isAuto: false));
       return;
     }
     final task = _taskFor(
       lecture,
+      media,
       locationUri: null,
       auto: false,
       wifiOnly: false,

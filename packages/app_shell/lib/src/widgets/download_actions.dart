@@ -72,7 +72,7 @@ class LectureDownloadButton extends ConsumerWidget {
           final l =
               lecture ??
               await ref.read(contentDataSourceProvider).getLecture(lectureId);
-          if (l.representations.isEmpty) throw StateError('no media');
+          if (l.playableMedia == null) throw StateError('no media');
           await service.download(l);
         } on Object {
           messenger?.showSnackBar(

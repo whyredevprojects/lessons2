@@ -201,7 +201,7 @@ class AutoDownloadController extends _$AutoDownloadController {
       if (!_stillOn(gen)) return;
       if (next == null) break;
       final (lecture, nextSeries) = next;
-      if (!seen.add(lecture.id) || lecture.representations.isEmpty) break;
+      if (!seen.add(lecture.id) || lecture.playableMedia == null) break;
       if (!_doNotRetry.contains(lecture.id)) window.add(lecture);
       cursor = lecture;
       cursorSeries = nextSeries;
@@ -215,7 +215,7 @@ class AutoDownloadController extends _$AutoDownloadController {
 
     for (final lecture in window) {
       if (!_stillOn(gen)) return;
-      if (lecture.representations.isEmpty) continue;
+      if (lecture.playableMedia == null) continue;
       final existing = records.where((r) => r.lectureId == lecture.id);
       await service.download(
         lecture,

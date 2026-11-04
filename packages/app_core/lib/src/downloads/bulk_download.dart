@@ -120,7 +120,7 @@ Future<int> queueDownloads(
     } on Object {
       continue;
     }
-    if (lecture == null || lecture.representations.isEmpty) continue;
+    if (lecture == null || lecture.playableMedia == null) continue;
     await service.download(lecture);
     queued++;
   }

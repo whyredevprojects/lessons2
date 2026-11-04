@@ -41,10 +41,8 @@ class WebDownloadService implements DownloadService {
   }) async {
     // Automatic downloads aren't offered on web (nothing to manage).
     if (auto) return;
-    final media = lecture.representations.firstWhere(
-      (m) => m.type == 'audio',
-      orElse: () => lecture.representations.first,
-    );
+    final media = lecture.playableMedia;
+    if (media == null) return;
     final anchor = web.HTMLAnchorElement()
       ..href = media.url
       ..download = '${lecture.id}.mp3'

@@ -77,14 +77,11 @@ class TextPlayback {
     } on Object {
       return false;
     }
-    if (lecture.representations.isEmpty) return false;
+    final media = lecture.playableMedia;
+    if (media == null) return false;
     await _ref
         .read(playbackProvider.notifier)
-        .load(
-          lecture,
-          lecture.representations.first,
-          startPlaying: playback.isPlaying,
-        );
+        .load(lecture, media, startPlaying: playback.isPlaying);
     return true;
   }
 
@@ -213,8 +210,9 @@ class TextPlayback {
         playback.currentLecture?.id == lectureId &&
         !playback.isLoading &&
         playback.error == null;
-    Lecture? lecture;
+    (Lecture, MediaRepresentation)? toLoad;
     if (!loaded) {
+      final Lecture lecture;
       try {
         lecture = await _ref
             .read(contentDataSourceProvider)
@@ -222,15 +220,15 @@ class TextPlayback {
       } on Object {
         return false;
       }
-      if (lecture.representations.isEmpty) return false;
+      final media = lecture.playableMedia;
+      if (media == null) return false;
+      toLoad = (lecture, media);
     }
     if (offer != null) _ref.read(fromStartOfferProvider.notifier).show(offer);
-    if (lecture == null) {
-      unawaited(_seekAndPlay(start));
+    if (toLoad case (final lecture, final media)) {
+      unawaited(player.load(lecture, media, startAt: start));
     } else {
-      unawaited(
-        player.load(lecture, lecture.representations.first, startAt: start),
-      );
+      unawaited(_seekAndPlay(start));
     }
     return true;
   }
