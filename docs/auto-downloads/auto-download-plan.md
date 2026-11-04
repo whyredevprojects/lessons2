@@ -8,6 +8,13 @@ Legend: **[V]** = verified (I read the code / package source at that line); **[U
 All repo paths are relative to `/home/user/lessons2`. `bd/…` refers to `background_downloader` 9.5.4 source
 (the version pinned in `pubspec.lock:92-99` [V]), extracted from the pub.dev archive.
 
+> **Implemented** on this branch. Changes from the plan below: the
+> custom-folder fix (§3.3) was done properly, which added `fileUri` / `folderUri`
+> to `DownloadedLecture` at Hive indices 6–7, so `isAuto` / `lastUsedAt` are at
+> **8–9**; `localPath` became the async `localUri`; the sync records read is
+> `currentRecords()`; `downloadIndex` derives from the raw records directly (not
+> through `visibleDownloads`, see the commit for why).
+>
 > **Reviewed.** An independent review is in `auto-download-plan-review.md`. Section **R** (right below) records the
 > corrections adopted from it. **Where R conflicts with a later section, R wins.**
 
@@ -358,8 +365,7 @@ where possible (below). Docs: `packages/offline/CLAUDE.md` "IO implementation" b
 - **New** `packages/app_shell/lib/src/pages/auto_download_settings_page.dart` binding settings + `autoDownloadRecordsProvider`.
 - `packages/app_shell/lib/src/router/downloads_route.dart`: child route `automatic` (+ path const).
 - `packages/app_shell/lib/src/pages/downloads_page.dart`: `:28` → `visibleDownloadsProvider`; entry row at the top of the list.
-- `packages/app_shell/lib/src/widgets/main_scaffold.dart`: `PageId.autoDownloads` (`:264-274`); in the post-frame callback at
-  `build` add a lasting `ref.listen(autoDownloadControllerProvider, (_, __) {});` (see R1; a one-off `ref.read` is not enough).
+- `packages/app_shell/lib/src/widgets/main_scaffold.dart`: `PageId.autoDownloads` (`:264-274`); in `build` add a lasting `ref.listen(autoDownloadControllerProvider, (_, __) {});` (see R1; a one-off `ref.read` is not enough).
 - `packages/text_shell/lib/src/widgets/text_shell_scaffold.dart`: the same lasting `ref.listen` in `build` (R1).
 - Tests: extend `text_shell/test/downloads_entry_test.dart` (auto record in the fake → no badge, not listed on Downloads,
   entry row opens the sub-page; Remove automatic downloads removes only auto). No app_shell `test/` dir exists [V]; the text shell
