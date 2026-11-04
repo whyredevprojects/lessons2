@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:offline/offline.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+// Shells read download state through app_core alone.
+export 'package:offline/offline.dart' show DownloadedLectureState;
+
 part 'offline_providers.g.dart';
 
 /// Whether this platform manages downloads in the app. False on web, where
@@ -93,11 +96,3 @@ int activeDownloadCount(Ref ref) => ref.watch(
     (index) => index.values.where((d) => d.isInProgress).length,
   ),
 );
-
-extension DownloadedLectureState on DownloadedLecture {
-  /// Queued or running: the record has a task and no finished file yet.
-  bool get isInProgress => taskId != null;
-
-  /// Finished: the file is on the device.
-  bool get isFinished => taskId == null;
-}

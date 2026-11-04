@@ -58,7 +58,7 @@ class AutoDownloadController extends _$AutoDownloadController {
       } else if (!r.isAuto) {
         _enqueued.remove(id);
       } else {
-        _enqueued[id] = r.taskId != null;
+        _enqueued[id] = r.isInProgress;
       }
     }
   }
@@ -145,7 +145,7 @@ class AutoDownloadController extends _$AutoDownloadController {
             if (!ref.mounted || gen != _generation) return;
             final service = _service;
             for (final r in service.currentRecords()) {
-              if (r.isAuto && r.taskId != null) {
+              if (r.isAuto && r.isInProgress) {
                 _enqueued.remove(r.lectureId);
                 await service.removeAuto(r.lectureId);
               }

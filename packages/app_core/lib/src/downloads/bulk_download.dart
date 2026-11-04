@@ -2,7 +2,6 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:offline/offline.dart';
 
-import '../providers/offline_providers.dart';
 
 /// The most classes one bulk action queues. A section or series with more
 /// downloads the first [kBulkDownloadCap] not yet downloaded (in list

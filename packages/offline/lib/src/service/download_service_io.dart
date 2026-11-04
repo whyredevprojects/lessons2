@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:data_models/data_models.dart';
 import '../models/downloaded_lecture.dart';
+import '../models/downloaded_lecture_state.dart';
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
 import 'download_request.dart';
@@ -67,7 +68,7 @@ class IoDownloadService implements DownloadService {
     // Records in progress before anything below can add more.
     final inProgress = downloadRepository
         .getAll()
-        .where((d) => d.taskId != null)
+        .where((d) => d.isInProgress)
         .toList();
     try {
       // A folder picked before folders were kept across restarts (no stored
@@ -348,7 +349,7 @@ class IoDownloadService implements DownloadService {
     // Removed before any await: a Download tapped from here on finds no
     // record and starts the user's own download.
     final removed = downloadRepository.delete(lectureId);
-    if (record.taskId != null) {
+    if (record.isInProgress) {
       await FileDownloader().cancelTaskWithId(record.taskId!);
     } else {
       try {
@@ -403,7 +404,7 @@ class IoDownloadService implements DownloadService {
     if (record == null) return;
     // Drop the record first: nothing reads it while the file goes.
     await downloadRepository.delete(lectureId);
-    if (record.taskId != null) return;
+    if (record.isInProgress) return;
     try {
       if (record.fileUri != null) {
         await _activateFolder(record);
@@ -420,7 +421,7 @@ class IoDownloadService implements DownloadService {
   @override
   Future<Uri?> localUri(String lectureId) async {
     final record = downloadRepository.get(lectureId);
-    if (record == null || record.taskId != null) return null;
+    if (record == null || record.isInProgress) return null;
     final Uri uri;
     if (record.fileUri != null) {
       uri = Uri.parse(record.fileUri!);
@@ -480,7 +481,7 @@ class IoDownloadService implements DownloadService {
   @override
   Future<void> forgetUnplayable(String lectureId) async {
     final record = downloadRepository.get(lectureId);
-    if (record == null || record.taskId != null) return;
+    if (record == null || record.isInProgress) return;
     await downloadRepository.delete(lectureId);
     if (record.fileUri != null) return; // the user's folder: leave the file
     try {

@@ -133,7 +133,7 @@ class FakeDownloadService implements DownloadService {
   @override
   Future<Uri?> localUri(String lectureId) async {
     final r = _records[lectureId];
-    return r == null || r.taskId != null ? null : Uri.file(r.filePath);
+    return r == null || r.isInProgress ? null : Uri.file(r.filePath);
   }
 
   /// Whether [pickLocation] is offered; false by default.
