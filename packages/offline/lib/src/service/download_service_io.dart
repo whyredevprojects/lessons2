@@ -6,9 +6,10 @@ import '../models/downloaded_lecture.dart';
 import '../models/downloaded_lecture_state.dart';
 import '../repository/download_repository.dart';
 import '../repository/download_settings_repository.dart';
+import 'download_files_io.dart';
 import 'download_request.dart';
 import 'download_service.dart';
-import 'folder_name.dart';
+import 'download_tasks_io.dart';
 
 DownloadService createDownloadService({
   required DownloadRepository downloadRepository,
@@ -43,9 +44,12 @@ class IoDownloadService implements DownloadService {
     required DownloadRepository downloadRepository,
     required DownloadSettingsRepository settingsRepository,
   }) : _downloads = downloadRepository,
-       _settings = settingsRepository;
+       _settings = settingsRepository,
+       _files = DownloadFiles(downloadRepository);
 
   final DownloadRepository _downloads;
+
+  final DownloadFiles _files;
 
   final DownloadSettingsRepository _settings;
 
@@ -178,27 +182,12 @@ class IoDownloadService implements DownloadService {
       return false;
     }
     if (uri == null) return false;
-    await _settings.setLocation(uri.toString(), name: await _folderName(uri));
+    await _settings.setLocation(
+      uri.toString(),
+      name: await _files.folderName(uri),
+    );
     return true;
   }
-
-  /// A short name for a picked folder (iOS bookmarks are resolved first).
-  Future<String> _folderName(Uri uri) async {
-    if (uri.scheme == 'content') return contentFolderName(uri);
-    Uri resolved = uri;
-    try {
-      resolved = await FileDownloader().uri.activate(uri) ?? uri;
-    } on Object {
-      // keep the URI as picked
-    }
-    final segments = resolved.pathSegments.where((s) => s.isNotEmpty);
-    return segments.isEmpty ? 'Picked folder' : segments.last;
-  }
-
-  /// Automatic downloads queue behind the user's (0 is first, 5 the
-  /// default). The package notes priority is honoured unevenly across
-  /// platforms.
-  static const _autoPriority = 8;
 
   @override
   Future<void> download(
@@ -220,20 +209,17 @@ class IoDownloadService implements DownloadService {
       case DownloadAction.create:
         break;
     }
-    final media = lecture.playableMedia;
-    if (media == null) return;
-
     // Automatic downloads are a rotating cache: always in app storage.
     final locationUri = auto || !supportsCustomLocation
         ? null
         : _settings.getLocationUri();
-    final task = _taskFor(
+    final task = taskFor(
       lecture,
-      media,
       locationUri: locationUri,
       auto: auto,
       wifiOnly: wifiOnly,
     );
+    if (task == null) return;
 
     // isAuto is on the first record saved: setting it later would race the
     // task's updates.
@@ -253,36 +239,9 @@ class IoDownloadService implements DownloadService {
 
     if (locationUri != null) {
       // iOS: the picked folder is reachable only while activated.
-      await _activateFolderUri(locationUri);
+      await _files.activateFolderUri(locationUri);
     }
     await _enqueue(lecture.id, task);
-  }
-
-  DownloadTask _taskFor(
-    Lecture lecture,
-    MediaRepresentation media, {
-    required String? locationUri,
-    required bool auto,
-    required bool wifiOnly,
-  }) {
-    final filename = '${lecture.id}.mp3';
-    if (locationUri != null) {
-      return UriDownloadTask(
-        url: media.url,
-        filename: filename,
-        directoryUri: Uri.parse(locationUri),
-        updates: Updates.statusAndProgress,
-      );
-    }
-    return DownloadTask(
-      url: media.url,
-      filename: filename,
-      baseDirectory: BaseDirectory.applicationDocuments,
-      directory: 'lectures',
-      updates: Updates.statusAndProgress,
-      requiresWiFi: auto && wifiOnly,
-      priority: auto ? _autoPriority : 5,
-    );
   }
 
   /// Makes the automatic download [record] the user's. A finished one just
@@ -306,18 +265,11 @@ class IoDownloadService implements DownloadService {
       if (fresh == null) await download(lecture);
       return;
     }
-    final media = lecture.playableMedia;
-    if (status == TaskStatus.running || media == null) {
+    final task = taskFor(lecture);
+    if (status == TaskStatus.running || task == null) {
       await _downloads.save(fresh.copyWith(isAuto: false));
       return;
     }
-    final task = _taskFor(
-      lecture,
-      media,
-      locationUri: null,
-      auto: false,
-      wifiOnly: false,
-    );
     await _replaceWaitingTask(
       fresh,
       task,
@@ -352,10 +304,6 @@ class IoDownloadService implements DownloadService {
     await _enqueue(record.lectureId, replacement);
   }
 
-  /// A fresh task id for [lectureId] (unique per call).
-  static String _newTaskId(String lectureId) =>
-      '${DateTime.now().microsecondsSinceEpoch}-$lectureId';
-
   @override
   List<DownloadedLecture> currentRecords() => _downloads.getAll();
 
@@ -378,7 +326,7 @@ class IoDownloadService implements DownloadService {
       final task = await FileDownloader().taskForId(taskId);
       if (task == null || task.requiresWiFi == wifiOnly) continue;
       final replacement = (task as DownloadTask).copyWith(
-        taskId: _newTaskId(record.lectureId),
+        taskId: newTaskId(record.lectureId),
         requiresWiFi: wifiOnly,
       );
       await _replaceWaitingTask(record, replacement, (r) => r);
@@ -414,16 +362,11 @@ class IoDownloadService implements DownloadService {
     try {
       if (record.isInProgress) {
         await FileDownloader().cancelTaskWithId(record.taskId!);
-      } else if (!deleteFile) {
-        // nothing more to do
-      } else if (record.fileUri != null) {
-        if (!keepPickedFolderFile) {
-          await _activateFolder(record);
-          await FileDownloader().uri.deleteFile(Uri.parse(record.fileUri!));
-        }
-      } else {
-        final path = await _existingPath(record);
-        if (path != null) await File(path).delete();
+      } else if (deleteFile) {
+        await _files.deleteFileOf(
+          record,
+          keepPickedFolderFile: keepPickedFolderFile,
+        );
       }
     } on Object {
       // The file is already gone or out of reach; the record is removed.
@@ -439,9 +382,9 @@ class IoDownloadService implements DownloadService {
     final Uri uri;
     if (record.fileUri != null) {
       uri = Uri.parse(record.fileUri!);
-      await _activateFolder(record);
+      await _files.activateFolder(record);
     } else if (record.filePath.isNotEmpty) {
-      final path = await _existingPath(record);
+      final path = await _files.existingPath(record);
       if (path == null) {
         await _dropIfUnchanged(record);
         return null;
@@ -466,32 +409,6 @@ class IoDownloadService implements DownloadService {
     }
   }
 
-  /// Where [record]'s app-storage file is now, or null when it's gone. iOS
-  /// moves the app's folders on updates, so a stored absolute path can go
-  /// stale while the file is still in app documents: look there too, and
-  /// store the new path.
-  Future<String?> _existingPath(DownloadedLecture record) async {
-    final stored = record.filePath;
-    if (stored.isEmpty) return null;
-    if (await File(stored).exists()) return stored;
-    try {
-      final moved = await DownloadTask(
-        url: 'https://localhost/',
-        filename: stored.split(Platform.pathSeparator).last,
-        baseDirectory: BaseDirectory.applicationDocuments,
-        directory: 'lectures',
-      ).filePath();
-      if (moved == stored || !await File(moved).exists()) return null;
-      final fresh = _downloads.get(record.lectureId);
-      if (fresh == record) {
-        await _downloads.save(fresh!.copyWith(filePath: moved));
-      }
-      return moved;
-    } on Object {
-      return null;
-    }
-  }
-
   @override
   Future<void> forgetUnplayable(String lectureId) async {
     final record = _downloads.get(lectureId);
@@ -499,23 +416,6 @@ class IoDownloadService implements DownloadService {
     // The user's folder: leave the file (it is theirs, and may just be
     // unreachable).
     await _remove(record, deleteFile: true, keepPickedFolderFile: true);
-  }
-
-  /// Regains access to the picked folder [record] was saved into. Needed on
-  /// iOS, where a picked folder is reachable only while "activated"; a
-  /// no-op elsewhere.
-  Future<void> _activateFolder(DownloadedLecture record) async {
-    final folder = record.folderUri;
-    if (folder != null) await _activateFolderUri(folder);
-  }
-
-  Future<void> _activateFolderUri(String folder) async {
-    try {
-      await FileDownloader().uri.activate(Uri.parse(folder));
-    } on Object {
-      // Access lost (folder removed, permission revoked): the file check or
-      // the player reports it.
-    }
   }
 
   Future<void> _handleUpdate(TaskUpdate update) async {
@@ -555,38 +455,14 @@ class IoDownloadService implements DownloadService {
   /// cancelled or removed just as it completed), unless another download of
   /// the class now holds the record (its own task writes the same file).
   Future<void> _discardOrphan(Task task) async {
-    final name = task.filename;
-    if (!name.endsWith('.mp3')) return;
-    final lectureId = name.substring(0, name.length - '.mp3'.length);
-    if (_downloads.get(lectureId) != null) return;
-    try {
-      if (task is UriTask) {
-        final uri = (task as UriTask).fileUri;
-        if (uri != null) await FileDownloader().uri.deleteFile(uri);
-      } else {
-        final file = File(await task.filePath());
-        if (await file.exists()) await file.delete();
-      }
-    } on Object {
-      // nothing to delete
-    }
+    final lectureId = lectureIdOfFilename(task.filename);
+    if (lectureId == null || _downloads.get(lectureId) != null) return;
+    await _files.deleteFileOfTask(task);
   }
 
   /// Finishes [lectureId]'s record with where [task] saved its file.
   Future<void> _complete(String lectureId, Task task) async {
-    var filePath = '';
-    String? fileUri;
-    if (task is UriTask) {
-      // Saved to a picked folder: the update's task carries the file's URI
-      // (a content:// URI on Android, which has no file path).
-      fileUri = (task as UriTask).fileUri?.toString();
-    } else {
-      try {
-        filePath = await task.filePath();
-      } on Object {
-        // left empty: dropped below
-      }
-    }
+    final (:filePath, :fileUri) = await _files.savedLocation(task);
     // Re-read after the await: the record may have changed meanwhile (or
     // been removed, or given a new task), and saving the earlier copy would
     // undo that change.

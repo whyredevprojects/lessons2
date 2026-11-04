@@ -23,6 +23,8 @@ download_service_factory.dart        picks an implementation via:
   import 'download_service_web.dart'
     if (dart.library.io) 'download_service_io.dart' as impl;
 download_service_io.dart             Android / iOS / macOS / Linux / Windows
+download_files_io.dart               IO: where record files are, reaching folders, deleting files
+download_tasks_io.dart               IO: building download tasks (file names, priorities, ids)
 download_service_web.dart            Flutter web
 ```
 
