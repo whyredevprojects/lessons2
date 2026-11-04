@@ -19,7 +19,7 @@ to `MaterialApp.router`.
 - `PlaybackState` + `PlaybackNotifier` — audio playback orchestrated with
   `just_audio` and `just_audio_background` via `AudioPlayerPort` /
   `AudioSessionPort` abstractions (swappable for tests). Prefers a locally
-  downloaded file when one exists (via `offline`'s `DownloadService.localPath`).
+  downloaded file when one exists (via `offline`'s `DownloadService.localUri`).
   State includes an `isLoading` flag (true while the source is being fetched
   or buffered) and a nullable `error` message set when playback fails.
   Persists per-lecture resume position to Hive (throttled every 5 s while

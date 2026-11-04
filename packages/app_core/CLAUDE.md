@@ -174,7 +174,7 @@ changing the player.
   and session events via `AudioSessionPort`, mirrors them into `PlaybackState`,
   and owns the `load`, `play`, `pause`, `stop`, `seek`, `skipForward`,
   `skipBackward`, and `setSpeed` methods. `load`:
-  1. Prefers `downloadServiceProvider.localPath(lecture.id)` over the network
+  1. Prefers `downloadServiceProvider.localUri(lecture.id)` over the network
      URL — downloaded lectures play offline.
   2. Wraps the source in `AudioSource.uri(..., tag: MediaItem(...))` so
      `just_audio_background` can drive the lock-screen controls.

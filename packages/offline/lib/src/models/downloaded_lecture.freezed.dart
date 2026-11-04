@@ -14,7 +14,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DownloadedLecture {
 
- String get lectureId; String get title; String get filePath; DateTime get downloadedAt; String? get taskId; double? get progress;
+ String get lectureId; String get title;/// The file in app storage; empty for a download saved to a folder the
+/// user picked (see [fileUri]) and while in progress.
+ String get filePath; DateTime get downloadedAt; String? get taskId; double? get progress;/// The file in a folder the user picked (`content://` on Android, a
+/// `file://` URL on iOS). Set instead of [filePath] once finished.
+ String? get fileUri;/// The picked folder the download was saved into, as stored when picked.
+/// On iOS access to [fileUri] is regained through it.
+ String? get folderUri;
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +31,16 @@ $DownloadedLectureCopyWith<DownloadedLecture> get copyWith => _$DownloadedLectur
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.fileUri, fileUri) || other.fileUri == fileUri)&&(identical(other.folderUri, folderUri) || other.folderUri == folderUri));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress);
+int get hashCode => Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress,fileUri,folderUri);
 
 @override
 String toString() {
-  return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress)';
+  return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress, fileUri: $fileUri, folderUri: $folderUri)';
 }
 
 
@@ -45,7 +51,7 @@ abstract mixin class $DownloadedLectureCopyWith<$Res>  {
   factory $DownloadedLectureCopyWith(DownloadedLecture value, $Res Function(DownloadedLecture) _then) = _$DownloadedLectureCopyWithImpl;
 @useResult
 $Res call({
- String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress
+ String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress, String? fileUri, String? folderUri
 });
 
 
@@ -62,7 +68,7 @@ class _$DownloadedLectureCopyWithImpl<$Res>
 
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,Object? fileUri = freezed,Object? folderUri = freezed,}) {
   return _then(_self.copyWith(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -70,7 +76,9 @@ as String,filePath: null == filePath ? _self.filePath : filePath // ignore: cast
 as String,downloadedAt: null == downloadedAt ? _self.downloadedAt : downloadedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,taskId: freezed == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String?,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,fileUri: freezed == fileUri ? _self.fileUri : fileUri // ignore: cast_nullable_to_non_nullable
+as String?,folderUri: freezed == folderUri ? _self.folderUri : folderUri // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -155,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DownloadedLecture() when $default != null:
-return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress);case _:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri);case _:
   return orElse();
 
 }
@@ -176,10 +184,10 @@ return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri)  $default,) {final _that = this;
 switch (_that) {
 case _DownloadedLecture():
-return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress);case _:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +204,10 @@ return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri)?  $default,) {final _that = this;
 switch (_that) {
 case _DownloadedLecture() when $default != null:
-return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress);case _:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri);case _:
   return null;
 
 }
@@ -211,15 +219,23 @@ return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_t
 
 
 class _DownloadedLecture implements DownloadedLecture {
-  const _DownloadedLecture({required this.lectureId, required this.title, required this.filePath, required this.downloadedAt, this.taskId, this.progress});
+  const _DownloadedLecture({required this.lectureId, required this.title, required this.filePath, required this.downloadedAt, this.taskId, this.progress, this.fileUri, this.folderUri});
   
 
 @override final  String lectureId;
 @override final  String title;
+/// The file in app storage; empty for a download saved to a folder the
+/// user picked (see [fileUri]) and while in progress.
 @override final  String filePath;
 @override final  DateTime downloadedAt;
 @override final  String? taskId;
 @override final  double? progress;
+/// The file in a folder the user picked (`content://` on Android, a
+/// `file://` URL on iOS). Set instead of [filePath] once finished.
+@override final  String? fileUri;
+/// The picked folder the download was saved into, as stored when picked.
+/// On iOS access to [fileUri] is regained through it.
+@override final  String? folderUri;
 
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +247,16 @@ _$DownloadedLectureCopyWith<_DownloadedLecture> get copyWith => __$DownloadedLec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.fileUri, fileUri) || other.fileUri == fileUri)&&(identical(other.folderUri, folderUri) || other.folderUri == folderUri));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress);
+int get hashCode => Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress,fileUri,folderUri);
 
 @override
 String toString() {
-  return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress)';
+  return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress, fileUri: $fileUri, folderUri: $folderUri)';
 }
 
 
@@ -251,7 +267,7 @@ abstract mixin class _$DownloadedLectureCopyWith<$Res> implements $DownloadedLec
   factory _$DownloadedLectureCopyWith(_DownloadedLecture value, $Res Function(_DownloadedLecture) _then) = __$DownloadedLectureCopyWithImpl;
 @override @useResult
 $Res call({
- String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress
+ String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress, String? fileUri, String? folderUri
 });
 
 
@@ -268,7 +284,7 @@ class __$DownloadedLectureCopyWithImpl<$Res>
 
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,Object? fileUri = freezed,Object? folderUri = freezed,}) {
   return _then(_DownloadedLecture(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -276,7 +292,9 @@ as String,filePath: null == filePath ? _self.filePath : filePath // ignore: cast
 as String,downloadedAt: null == downloadedAt ? _self.downloadedAt : downloadedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,taskId: freezed == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String?,progress: freezed == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,fileUri: freezed == fileUri ? _self.fileUri : fileUri // ignore: cast_nullable_to_non_nullable
+as String?,folderUri: freezed == folderUri ? _self.folderUri : folderUri // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

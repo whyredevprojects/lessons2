@@ -72,10 +72,19 @@ class FakeDownloadService implements DownloadService {
   }
 
   @override
-  String? localPath(String lectureId) {
+  Future<Uri?> localUri(String lectureId) async {
     final r = _records[lectureId];
-    return r == null || r.taskId != null ? null : r.filePath;
+    return r == null || r.taskId != null ? null : Uri.file(r.filePath);
   }
+
+  /// Whether [pickLocation] is offered; false by default.
+  bool customLocation = false;
+
+  @override
+  bool get supportsCustomLocation => customLocation;
+
+  @override
+  Future<bool> pickLocation() async => false;
 
   @override
   Future<void> init() async {}
@@ -94,13 +103,20 @@ class FakeDownloadService implements DownloadService {
 /// A [DownloadSettingsRepository] held in memory (no Hive box).
 class FakeDownloadSettingsRepository implements DownloadSettingsRepository {
   String? _uri;
+  String? _name;
 
   @override
   String? getLocationUri() => _uri;
 
   @override
-  Future<void> setLocationUri(String uri) async => _uri = uri;
+  String? getLocationName() => _name;
 
   @override
-  Future<void> clearLocationUri() async => _uri = null;
+  Future<void> setLocation(String uri, {required String name}) async {
+    _uri = uri;
+    _name = name;
+  }
+
+  @override
+  Future<void> clearLocationUri() async => _uri = _name = null;
 }

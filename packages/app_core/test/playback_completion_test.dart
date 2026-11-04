@@ -322,7 +322,7 @@ class _RecordingUserStateDataSource implements UserStateDataSource {
 
 class _NoopDownloadService implements DownloadService {
   @override
-  String? localPath(String lectureId) => null;
+  Future<Uri?> localUri(String lectureId) async => null;
 
   @override
   Future<void> init() async {}
@@ -334,6 +334,10 @@ class _NoopDownloadService implements DownloadService {
   Future<void> cancel(String lectureId) => throw UnimplementedError();
   @override
   Future<void> delete(String lectureId) => throw UnimplementedError();
+  @override
+  bool get supportsCustomLocation => false;
+  @override
+  Future<bool> pickLocation() => throw UnimplementedError();
   @override
   DownloadRepository get downloadRepository => throw UnimplementedError();
   @override

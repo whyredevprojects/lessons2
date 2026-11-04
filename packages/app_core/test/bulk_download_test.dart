@@ -88,20 +88,22 @@ void main() {
   group('cancel and remove', () {
     test('cancel touches only downloads in progress', () async {
       final service = FakeDownloadService();
-      await cancelDownloads(service, ['a', 'b', 'c'], {
-        'a': _record('a'),
-        'b': _record('b', done: false),
-      });
+      await cancelDownloads(
+        service,
+        ['a', 'b', 'c'],
+        {'a': _record('a'), 'b': _record('b', done: false)},
+      );
       expect(service.cancelled, ['b']);
       expect(service.deleted, isEmpty);
     });
 
     test('remove deletes finished files and cancels the rest', () async {
       final service = FakeDownloadService();
-      await removeDownloads(service, ['a', 'b', 'c'], {
-        'a': _record('a'),
-        'b': _record('b', done: false),
-      });
+      await removeDownloads(
+        service,
+        ['a', 'b', 'c'],
+        {'a': _record('a'), 'b': _record('b', done: false)},
+      );
       expect(service.deleted, ['a']);
       expect(service.cancelled, ['b']);
     });

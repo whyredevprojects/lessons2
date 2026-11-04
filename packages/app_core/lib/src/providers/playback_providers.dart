@@ -226,9 +226,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         await ref.read(audioSessionPortProvider).setActive(true);
       if (superseded()) return;
 
-      final localPath = ref.read(downloadServiceProvider).localPath(lecture.id);
-      final uri =
-          localPath != null ? Uri.file(localPath) : Uri.parse(media.url);
+      final local = await ref
+          .read(downloadServiceProvider)
+          .localUri(lecture.id);
+      if (superseded()) return;
+      final uri = local ?? Uri.parse(media.url);
 
       await _port.setSource(
         uri,

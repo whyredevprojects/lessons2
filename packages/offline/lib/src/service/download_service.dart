@@ -10,5 +10,16 @@ abstract class DownloadService {
   Future<void> download(Lecture lecture);
   Future<void> cancel(String lectureId);
   Future<void> delete(String lectureId);
-  String? localPath(String lectureId);
+
+  /// Where [lectureId]'s finished download can be played from (a file in
+  /// app storage, or a file in a folder the user picked), or null when it
+  /// isn't downloaded or its file is gone.
+  Future<Uri?> localUri(String lectureId);
+
+  /// Whether the user can pick the folder new downloads are saved to.
+  bool get supportsCustomLocation;
+
+  /// Lets the user pick the folder new downloads are saved to and stores
+  /// it. Returns false when they cancel or it can't be used.
+  Future<bool> pickLocation();
 }

@@ -55,5 +55,11 @@ class WebDownloadService implements DownloadService {
   Future<void> delete(String lectureId) async {}
 
   @override
-  String? localPath(String lectureId) => null;
+  Future<Uri?> localUri(String lectureId) async => null;
+
+  @override
+  bool get supportsCustomLocation => false;
+
+  @override
+  Future<bool> pickLocation() async => false;
 }
