@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_services/app_services.dart';
 import 'package:data_models/data_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../audio/audio_player_port.dart';
@@ -10,6 +11,7 @@ import '../audio/just_audio_port.dart';
 import '../audio/real_audio_session_port.dart';
 import '../playback/next_lecture_finder.dart';
 import '../playback/next_lecture_resolver.dart';
+import '../playback/resume_point.dart';
 import 'app_settings_provider.dart';
 import 'infrastructure_providers.dart';
 import 'offline_providers.dart';
@@ -30,8 +32,7 @@ AudioSessionPort audioSessionPort(Ref ref) {
   final port = RealAudioSessionPort();
   // fire-and-forget; streams are valid immediately; errors are logged
   port.configure().catchError((Object e, StackTrace st) {
-    // ignore: avoid_print
-    print('AudioSession.configure() failed: $e\n$st');
+    debugPrint('AudioSession.configure() failed: $e\n$st');
   });
   ref.onDispose(port.dispose);
   return port;
@@ -49,22 +50,18 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   static const _positionSaveInterval = Duration(seconds: 5);
-  static const _endOfLectureSlack = Duration(seconds: 2);
+  static const _playbackFailed = 'Playback failed. Please try again.';
   DateTime? _lastSavedAt;
 
-  // Cached so they can be used from onDispose without touching ref/state.
-  // Invariant: _cachedLecture mirrors state.currentLecture; _cachedPosition
-  // and _cachedDuration mirror state.position/duration. All four must be
-  // updated together in load() and stop().
   late UserStateDataSource _userStateDS;
-  Lecture? _cachedLecture;
+
+  /// The class loaded, kept outside [state] so saving works from onDispose
+  /// without touching ref/state. Set in [load], cleared in [stop].
+  _Current? _current;
   int _loadGeneration = 0;
   // Set when an interruption (a call, another app) paused playback, so its
   // end resumes only what it paused. Cleared by anything that supersedes it.
   bool _resumeAfterInterruption = false;
-  Duration _cachedPosition = Duration.zero;
-  Duration _cachedDuration = Duration.zero;
-  String? _currentSeriesId;
   bool _autoplayInFlight = false;
 
   @override
@@ -73,7 +70,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _setupListeners();
     _setupSessionListeners();
     ref.onDispose(() {
-      _saveCurrentPosition();
+      _savePosition(force: true);
       _disposeSubscriptions();
     });
     return const PlaybackState();
@@ -84,21 +81,21 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       _port.playingStream.listen((playing) {
         state = state.copyWith(isPlaying: playing);
         if (!playing) {
-          _saveCurrentPosition();
+          _savePosition(force: true);
         }
       }),
     );
     _subscriptions.add(
       _port.positionStream.listen((pos) {
-        _cachedPosition = pos;
+        _current?.position = pos;
         state = state.copyWith(position: pos);
-        _maybeSavePosition(pos);
+        _savePosition();
       }),
     );
     _subscriptions.add(
       _port.durationStream.listen((dur) {
         if (dur == null) return;
-        _cachedDuration = dur;
+        _current?.duration = dur;
         state = state.copyWith(duration: dur);
       }),
     );
@@ -117,8 +114,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
             // Read the duration now: autoplay's load() of the next class
-            // overwrites _cachedDuration before the record call resumes.
-            final seconds = _cachedDuration.inSeconds;
+            // replaces the current record before the record call resumes.
+            final seconds = _current?.duration.inSeconds ?? 0;
             unawaited(
               _recordLectureFinished(finishedLecture, durationSeconds: seconds),
             );
@@ -137,10 +134,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
     _subscriptions.add(
       _port.errorStream.listen((e) {
-        state = state.copyWith(
-          isLoading: false,
-          error: 'Playback failed. Please try again.',
-        );
+        state = state.copyWith(isLoading: false, error: _playbackFailed);
       }),
     );
   }
@@ -175,31 +169,24 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
   }
 
-  void _maybeSavePosition(Duration pos) {
-    final lecture = _cachedLecture;
-    if (lecture == null) return;
-    if (pos <= Duration.zero) return;
+  /// Saves the current class's position: at most every
+  /// [_positionSaveInterval] while playing, or now when [force]d (pause,
+  /// stop, dispose).
+  void _savePosition({bool force = false}) {
+    final current = _current;
+    if (current == null || current.position <= Duration.zero) return;
     final now = DateTime.now();
     final last = _lastSavedAt;
-    if (last != null && now.difference(last) < _positionSaveInterval) return;
+    if (!force &&
+        last != null &&
+        now.difference(last) < _positionSaveInterval) {
+      return;
+    }
     _lastSavedAt = now;
     _userStateDS.savePlaybackPosition(
-      lecture.id,
-      pos,
-      duration: _cachedDuration,
-    );
-  }
-
-  void _saveCurrentPosition() {
-    final lecture = _cachedLecture;
-    if (lecture == null) return;
-    final pos = _cachedPosition;
-    if (pos <= Duration.zero) return;
-    _lastSavedAt = DateTime.now();
-    _userStateDS.savePlaybackPosition(
-      lecture.id,
-      pos,
-      duration: _cachedDuration,
+      current.lecture.id,
+      current.position,
+      duration: current.duration,
     );
   }
 
@@ -214,7 +201,6 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     Lecture lecture,
     MediaRepresentation media, {
     String? seriesId,
-    bool forcePlay = false,
     Duration? startAt,
     bool startPlaying = true,
   }) async {
@@ -224,13 +210,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final generation = ++_loadGeneration;
     bool superseded() => generation != _loadGeneration;
     _resumeAfterInterruption = false;
-    _cachedLecture = lecture;
-    _cachedPosition = Duration.zero;
-    _cachedDuration = Duration(seconds: lecture.durationSeconds.round());
-    _currentSeriesId = seriesId;
+    final duration = Duration(seconds: lecture.durationSeconds.round());
+    _current = _Current(lecture, duration);
     state = state.copyWith(
       currentLecture: lecture,
-      duration: Duration(seconds: lecture.durationSeconds.round()),
+      duration: duration,
       isLoading: true,
       error: null,
       seriesId: seriesId,
@@ -244,48 +228,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         await ref.read(audioSessionPortProvider).setActive(true);
       if (superseded()) return;
 
-      final downloads = ref.read(downloadServiceProvider);
-      final local = await downloads.localUri(lecture.id);
-      if (superseded()) return;
-      Future<void> setSource(Uri uri) => _port.setSource(
-        uri,
-        mediaId: media.url,
-        title: lecture.title,
-        album: lecture.subtitle,
-      );
-
-      try {
-        await setSource(local ?? Uri.parse(media.url));
-      } on Object {
-        if (local == null || superseded()) rethrow;
-        // The downloaded file can't be played (removed from a picked folder,
-        // which can't be checked beforehand; permission revoked; damaged):
-        // forget the download, so the class shows as not downloaded, and
-        // stream it instead.
-        await downloads.forgetUnplayable(lecture.id);
-        if (superseded()) return;
-        await setSource(Uri.parse(media.url));
-      }
+      await _openSource(lecture, media, superseded);
       if (superseded()) return;
 
-      if (startAt != null) {
-        await _port.seek(startAt);
-      } else if (!forcePlay) {
-        final saved = await ref
-            .read(userStateDataSourceProvider)
-            .getPlaybackPosition(lecture.id);
-        if (superseded()) return;
-        final tooCloseToEnd =
-            saved != null &&
-            saved.duration > Duration.zero &&
-            (saved.duration - saved.position) < _endOfLectureSlack;
-        final shouldResume =
-            saved != null && saved.position > Duration.zero && !tooCloseToEnd;
-
-        if (shouldResume) {
-          await _port.seek(saved.position);
-        }
-      }
+      // An explicit start skips the saved position.
+      final at =
+          startAt ??
+          resumePoint(await _userStateDS.getPlaybackPosition(lecture.id));
+      if (superseded()) return;
+      if (at != null) await _port.seek(at);
       if (superseded()) return;
       if (!startPlaying) {
         state = state.copyWith(isLoading: false);
@@ -299,12 +250,40 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           .record(UserTarget.lecture(lecture.id), lecture.title);
     } catch (e, st) {
       if (superseded()) return;
-      // ignore: avoid_print
-      print('PlaybackNotifier.load failed: $e\n$st');
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Playback failed. Please try again.',
-      );
+      debugPrint('PlaybackNotifier.load failed: $e\n$st');
+      state = state.copyWith(isLoading: false, error: _playbackFailed);
+    }
+  }
+
+  /// Opens [lecture]'s audio: the downloaded file when there is one, else
+  /// [media]'s URL. A downloaded file that won't open is forgotten and the
+  /// class streamed instead. Stops early once [superseded].
+  Future<void> _openSource(
+    Lecture lecture,
+    MediaRepresentation media,
+    bool Function() superseded,
+  ) async {
+    final downloads = ref.read(downloadServiceProvider);
+    final local = await downloads.localUri(lecture.id);
+    if (superseded()) return;
+    Future<void> setSource(Uri uri) => _port.setSource(
+      uri,
+      mediaId: media.url,
+      title: lecture.title,
+      album: lecture.subtitle,
+    );
+
+    try {
+      await setSource(local ?? Uri.parse(media.url));
+    } on Object {
+      if (local == null || superseded()) rethrow;
+      // The downloaded file can't be played (removed from a picked folder,
+      // which can't be checked beforehand; permission revoked; damaged):
+      // forget the download, so the class shows as not downloaded, and
+      // stream it instead.
+      await downloads.forgetUnplayable(lecture.id);
+      if (superseded()) return;
+      await setSource(Uri.parse(media.url));
     }
   }
 
@@ -330,12 +309,18 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     if (!on) return false;
     final next = await ref
         .read(nextLectureResolverProvider)
-        .findNext(finished, seriesId: _currentSeriesId);
+        .findNext(finished, seriesId: state.seriesId);
     if (next == null) return false;
     final (nextLecture, nextSeriesId) = next;
     final media = nextLecture.playableMedia;
     if (media == null) return false;
-    await load(nextLecture, media, seriesId: nextSeriesId, forcePlay: true);
+    // From zero, even when the next class has a saved position.
+    await load(
+      nextLecture,
+      media,
+      seriesId: nextSeriesId,
+      startAt: Duration.zero,
+    );
     return true;
   }
 
@@ -349,7 +334,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     if (_restoreTried || state.currentLecture != null) return;
     _restoreTried = true;
     try {
-      final ds = ref.read(userStateDataSourceProvider);
+      final ds = _userStateDS;
       final recents = [
         for (final r in await ds.getRecentItems())
           if (r.target case LectureUserTarget(:final id))
@@ -384,14 +369,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> stop() async {
     _loadGeneration++; // a load still in flight must not start playing
     _resumeAfterInterruption = false;
-    _saveCurrentPosition();
+    _savePosition(force: true);
     await _port.stop();
     await ref.read(audioSessionPortProvider).setActive(false);
     _lastSavedAt = null;
-    _cachedLecture = null;
-    _cachedPosition = Duration.zero;
-    _cachedDuration = Duration.zero;
-    _currentSeriesId = null;
+    _current = null;
     state = const PlaybackState();
   }
 
@@ -421,6 +403,16 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     await _port.setSpeed(speed);
     state = state.copyWith(speed: speed);
   }
+}
+
+/// The class [PlaybackNotifier] has loaded, with its latest position and
+/// duration from the player.
+class _Current {
+  _Current(this.lecture, this.duration);
+
+  final Lecture lecture;
+  Duration position = Duration.zero;
+  Duration duration;
 }
 
 @Riverpod(keepAlive: true)

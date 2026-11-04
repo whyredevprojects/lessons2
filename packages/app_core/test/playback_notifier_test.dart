@@ -62,11 +62,11 @@ void main() {
       expect(h.player.seekCalls, [const Duration(seconds: 10)]);
     });
 
-    test('forcePlay ignores the saved position', () async {
+    test('startAt zero ignores the saved position', () async {
       final h = harness();
       h.userState.savePosition('a', const Duration(seconds: 42));
-      await h.load(a, forcePlay: true);
-      expect(h.player.seekCalls, isEmpty);
+      await h.load(a, startAt: Duration.zero);
+      expect(h.player.seekCalls, [Duration.zero]);
       expect(h.player.playCount, 1);
     });
   });

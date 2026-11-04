@@ -196,20 +196,15 @@ changing the player.
 - `PlaybackNotifier` subscribes to the player's streams via `AudioPlayerPort`
   and session events via `AudioSessionPort`, mirrors them into `PlaybackState`,
   and owns the `load`, `play`, `pause`, `stop`, `seek`, `skipForward`,
-  `skipBackward`, and `setSpeed` methods. `load`:
-  1. Prefers `downloadServiceProvider.localUri(lecture.id)` over the network
-     URL — downloaded lectures play offline. If the downloaded file won't
-     open, it forgets the download (`forgetUnplayable`) and streams.
-  2. Wraps the source in `AudioSource.uri(..., tag: MediaItem(...))` so
-     `just_audio_background` can drive the lock-screen controls.
-  3. Looks up any saved `PlaybackPositionItem` via
-     `UserStateDataSource.getPlaybackPosition(lecture.id)`. If one exists
-     and is not within 2 s of the end, the player seeks to it. Playback
-     starts automatically from either the saved offset or zero.
-  4. Records a `RecentItem` via `RecentsNotifier.record`.
-  5. Sets `isLoading: true` / clears `error` at entry; populates `error`
-     from the `catch` block. Runtime playback failures (the player's event
-     stream, and a failed start) reach it through the port's `errorStream`.
+  `skipBackward`, and `setSpeed` methods. `load` invariants:
+  - Prefers the downloaded file over the network URL; a downloaded file that
+    won't open is forgotten (`forgetUnplayable`) and the class streamed.
+  - Resumes at the saved position unless it is near the end
+    (`playback/resume_point.dart`, pure); an explicit `startAt` wins.
+  - A load superseded by a later one (or by `stop`) touches neither the
+    player nor the state after its next await.
+  - Failures set `error`; runtime failures arrive through the port's
+    `errorStream`.
 - `PlaybackNotifier` persists position to Hive throttled at 5 s intervals
   while playing, and immediately on pause, stop, and provider dispose. On
   `ProcessingState.completed` it calls
@@ -224,12 +219,8 @@ changing the player.
   played class, paused at its saved position (shells call it once).
 - `load()` accepts `startAt`: when given, playback starts there instead of
   at the saved position (the text shell plays a class from a tapped line).
-- `load()` accepts a `forcePlay` flag. When set, the saved-position-resume
-  branch is bypassed and playback starts at zero. `_maybeAutoplayNext`
-  uses this on `completed` so the next lecture begins playing immediately
-  even if the user has a partial saved position for it. Only when
-  autoplay finds nothing does the player fall back to the "park at zero,
-  paused" behaviour.
+- Autoplay starts the next class from zero via `startAt`; only when it
+  finds nothing does the player park at zero, paused.
 - `autoplayNextProvider` (`AutoplayNextNotifier`) is a thin `bool` projection
   over `appSettingsProvider.autoplayNext` with a `toggle()` method.
   `LecturePage` watches it and renders a toggle in `LectureScreen`.

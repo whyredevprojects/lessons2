@@ -158,14 +158,12 @@ class PlaybackHarness {
   Future<void> load(
     Lecture lecture, {
     String? seriesId,
-    bool forcePlay = false,
     Duration? startAt,
     bool startPlaying = true,
   }) => notifier.load(
     lecture,
     lecture.representations.first,
     seriesId: seriesId,
-    forcePlay: forcePlay,
     startAt: startAt,
     startPlaying: startPlaying,
   );

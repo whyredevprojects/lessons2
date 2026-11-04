@@ -105,7 +105,6 @@ class _HangingPlayback extends PlaybackNotifier {
     Lecture lecture,
     MediaRepresentation media, {
     String? seriesId,
-    bool forcePlay = false,
     Duration? startAt,
     bool startPlaying = true,
   }) {

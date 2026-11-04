@@ -42,12 +42,6 @@ class JustAudioPort implements AudioPlayerPort {
   bool get isPlaying => _player.playing;
 
   @override
-  Duration get position => _player.position;
-
-  @override
-  Duration? get duration => _player.duration;
-
-  @override
   Future<void> setSource(
     Uri uri, {
     required String mediaId,
