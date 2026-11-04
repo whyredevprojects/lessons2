@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'navigation_tag.dart';
@@ -9,6 +9,7 @@ part of 'navigation_tag.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $NavigationTagCopyWith<NavigationTag> get copyWith => _$NavigationTagCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder));
+  final _this = this as NavigationTag;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTag&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.displayOrder, _this.displayOrder) || other.displayOrder == _this.displayOrder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,parentId,displayOrder);
+int get hashCode {
+  final _this = this as NavigationTag;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.subtitle,_this.description,_this.parentId,_this.displayOrder);
+}
 
 @override
 String toString() {
-  return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentId: $parentId, displayOrder: $displayOrder)';
+  final _this = this as NavigationTag;
+  return 'NavigationTag(id: ${_this.id}, title: ${_this.title}, subtitle: ${_this.subtitle}, description: ${_this.description}, parentId: ${_this.parentId}, displayOrder: ${_this.displayOrder})';
 }
 
 
@@ -66,7 +72,7 @@ class _$NavigationTagCopyWithImpl<$Res>
 /// Create a copy of NavigationTag
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? parentId = freezed,Object? displayOrder = null,}) {
-  return _then(_self.copyWith(
+  return _then(NavigationTag(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationTag&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,parentId,displayOrder);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,subtitle,description,parentId,displayOrder);
+}
 
 @override
 String toString() {
-  return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentId: $parentId, displayOrder: $displayOrder)';
+    return 'NavigationTag(id: $id, title: $title, subtitle: $subtitle, description: $description, parentId: $parentId, displayOrder: $displayOrder)';
 }
 
 

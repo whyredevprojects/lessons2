@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'navigation_child.dart';
@@ -9,6 +9,7 @@ part of 'navigation_child.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 NavigationChild _$NavigationChildFromJson(
@@ -54,7 +55,7 @@ mixin _$NavigationChild {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationChild);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationChild);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -63,7 +64,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'NavigationChild()';
+    return 'NavigationChild()';
 }
 
 
@@ -221,7 +222,7 @@ return metaTag(_that.tag);case _:
 @JsonSerializable()
 
 class SubTagChild extends NavigationChild {
-  const SubTagChild(this.tag, {final  String? $type}): $type = $type ?? 'subTag',super._();
+  const SubTagChild(this.tag, { String? $type}): $type = $type ?? 'subTag',super._();
   factory SubTagChild.fromJson(Map<String, dynamic> json) => _$SubTagChildFromJson(json);
 
  final  NavigationTag tag;
@@ -243,16 +244,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubTagChild&&(identical(other.tag, tag) || other.tag == tag));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SubTagChild&&(identical(other.tag, tag) || other.tag == tag));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tag);
+int get hashCode {
+    return Object.hash(runtimeType,tag);
+}
 
 @override
 String toString() {
-  return 'NavigationChild.subTag(tag: $tag)';
+    return 'NavigationChild.subTag(tag: $tag)';
 }
 
 
@@ -303,7 +306,7 @@ $NavigationTagCopyWith<$Res> get tag {
 @JsonSerializable()
 
 class LectureChild extends NavigationChild {
-  const LectureChild(this.lecture, {final  String? $type}): $type = $type ?? 'lecture',super._();
+  const LectureChild(this.lecture, { String? $type}): $type = $type ?? 'lecture',super._();
   factory LectureChild.fromJson(Map<String, dynamic> json) => _$LectureChildFromJson(json);
 
  final  Lecture lecture;
@@ -325,16 +328,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LectureChild&&(identical(other.lecture, lecture) || other.lecture == lecture));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LectureChild&&(identical(other.lecture, lecture) || other.lecture == lecture));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,lecture);
+int get hashCode {
+    return Object.hash(runtimeType,lecture);
+}
 
 @override
 String toString() {
-  return 'NavigationChild.lecture(lecture: $lecture)';
+    return 'NavigationChild.lecture(lecture: $lecture)';
 }
 
 
@@ -385,7 +390,7 @@ $LectureCopyWith<$Res> get lecture {
 @JsonSerializable()
 
 class SeriesChild extends NavigationChild {
-  const SeriesChild(this.series, {final  String? $type}): $type = $type ?? 'series',super._();
+  const SeriesChild(this.series, { String? $type}): $type = $type ?? 'series',super._();
   factory SeriesChild.fromJson(Map<String, dynamic> json) => _$SeriesChildFromJson(json);
 
  final  Series series;
@@ -407,16 +412,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesChild&&(identical(other.series, series) || other.series == series));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesChild&&(identical(other.series, series) || other.series == series));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,series);
+int get hashCode {
+    return Object.hash(runtimeType,series);
+}
 
 @override
 String toString() {
-  return 'NavigationChild.series(series: $series)';
+    return 'NavigationChild.series(series: $series)';
 }
 
 
@@ -467,7 +474,7 @@ $SeriesCopyWith<$Res> get series {
 @JsonSerializable()
 
 class MetaTagChild extends NavigationChild {
-  const MetaTagChild(this.tag, {final  String? $type}): $type = $type ?? 'metaTag',super._();
+  const MetaTagChild(this.tag, { String? $type}): $type = $type ?? 'metaTag',super._();
   factory MetaTagChild.fromJson(Map<String, dynamic> json) => _$MetaTagChildFromJson(json);
 
  final  MetaTag tag;
@@ -489,16 +496,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagChild&&(identical(other.tag, tag) || other.tag == tag));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagChild&&(identical(other.tag, tag) || other.tag == tag));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tag);
+int get hashCode {
+    return Object.hash(runtimeType,tag);
+}
 
 @override
 String toString() {
-  return 'NavigationChild.metaTag(tag: $tag)';
+    return 'NavigationChild.metaTag(tag: $tag)';
 }
 
 

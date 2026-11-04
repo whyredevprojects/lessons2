@@ -14,7 +14,10 @@ this one; this package depends on nothing from the workspace.
   models can be cached as JSON strings and decoded back.
 
 This package has **no Flutter dependency** — it's plain Dart plus
-`freezed_annotation` and `json_annotation`.
+`freezed_annotation` and `json_annotation`. Its tests use `flutter_test` as a
+dev dependency (run them with `flutter test`) because `package:test` can't
+resolve alongside the codegen stack under Flutter's pinned `test_api`. That
+dependency is dev-only, so consumers still get no Flutter from this package.
 
 ## Library entry point
 

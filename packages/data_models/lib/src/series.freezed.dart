@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'series.dart';
@@ -9,6 +9,7 @@ part of 'series.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $SeriesCopyWith<Series> get copyWith => _$SeriesCopyWithImpl<Series>(this as Ser
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.lectureRefs, lectureRefs)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, metaTagIds));
+  final _this = this as Series;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Series&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.lectureRefs, _this.lectureRefs)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.displayOrder, _this.displayOrder) || other.displayOrder == _this.displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, _this.metaTagIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(lectureRefs),parentId,displayOrder,const DeepCollectionEquality().hash(metaTagIds));
+int get hashCode {
+  final _this = this as Series;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.subtitle,_this.description,const DeepCollectionEquality().hash(_this.lectureRefs),_this.parentId,_this.displayOrder,const DeepCollectionEquality().hash(_this.metaTagIds));
+}
 
 @override
 String toString() {
-  return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds)';
+  final _this = this as Series;
+  return 'Series(id: ${_this.id}, title: ${_this.title}, subtitle: ${_this.subtitle}, description: ${_this.description}, lectureRefs: ${_this.lectureRefs}, parentId: ${_this.parentId}, displayOrder: ${_this.displayOrder}, metaTagIds: ${_this.metaTagIds})';
 }
 
 
@@ -66,7 +72,7 @@ class _$SeriesCopyWithImpl<$Res>
 /// Create a copy of Series
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,}) {
-  return _then(_self.copyWith(
+  return _then(Series(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
@@ -216,7 +222,7 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lect
 @JsonSerializable()
 
 class _Series implements Series {
-  const _Series({required this.id, required this.title, this.subtitle, this.description, final  List<String> lectureRefs = const [], this.parentId, this.displayOrder = 0, final  List<String> metaTagIds = const []}): _lectureRefs = lectureRefs,_metaTagIds = metaTagIds;
+  const _Series({required this.id, required this.title, this.subtitle, this.description,  List<String> lectureRefs = const [], this.parentId, this.displayOrder = 0,  List<String> metaTagIds = const []}): _lectureRefs = lectureRefs,_metaTagIds = metaTagIds;
   factory _Series.fromJson(Map<String, dynamic> json) => _$SeriesFromJson(json);
 
 @override final  String id;
@@ -253,16 +259,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other._lectureRefs, _lectureRefs)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other._metaTagIds, _metaTagIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.lectureRefs, _lectureRefs)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, _metaTagIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(_lectureRefs),parentId,displayOrder,const DeepCollectionEquality().hash(_metaTagIds));
+int get hashCode {
+    return Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(_lectureRefs),parentId,displayOrder,const DeepCollectionEquality().hash(_metaTagIds));
+}
 
 @override
 String toString() {
-  return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds)';
+    return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds)';
 }
 
 
