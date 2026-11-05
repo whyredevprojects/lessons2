@@ -902,6 +902,62 @@ void main() {
       expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
     });
 
+    testWidgets('a class in its intro: its chapter opens at its first line, '
+        'highlighted', (tester) async {
+      // Class A's first line here, l28, comes 30 s in; it plays at 5 s.
+      final intro = ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(0, 30, 40)]),
+        ],
+      );
+      // As the Listening card and the mini player open it (placeOfPlaying).
+      final container = await _pump(
+        tester,
+        alignments: intro,
+        playing: ('A', const Duration(seconds: 5)),
+      );
+      final place = await container.read(textPlaybackProvider).placeOfPlaying();
+      expect(place, const ReadingPlace('chapter_01', 'l28'));
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('opened again at another line: catches up once the quiet '
+        'window ends', (tester) async {
+      final container = await _pump(
+        tester,
+        playing: ('A', const Duration(seconds: 33)),
+        alignments: farLines,
+      );
+      expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+      // A new ?line= on the open page (the route keeps the page).
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: const ChapterReaderPage(
+                chapterKey: 'chapter_01',
+                lineId: 'l2',
+              ),
+              bottomNavigationBar: const FromStartBar(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(2)).hitTestable(), findsOneWidget);
+      expect(_lineText(_name(29)).hitTestable(), findsNothing);
+      // The span does not change; the quiet window alone brings it back.
+      await tester.pump(const Duration(seconds: 4));
+      expect(_lineText(_name(29)).hitTestable(), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+    });
+
     testWidgets('a class started elsewhere is followed as it plays', (
       tester,
     ) async {

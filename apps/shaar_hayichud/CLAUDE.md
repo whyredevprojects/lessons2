@@ -64,6 +64,21 @@ never derive or rewrite IDs.
 `data.txt` parser produced. Adding content is fine; a failing check means
 saved user state would be orphaned.
 
+## Releases
+
+- **Version:** bump the version name in `pubspec.yaml` for a new store
+  release. The build number is Codemagic's (`codemagic.yaml`), not set here.
+- **Release notes:** `release_notes.json` is what the stores show as "What's
+  new" (Codemagic publishes it with the build). Keep it current. When a
+  change a user would notice lands, add a line for it in the same PR, written
+  for listeners, not developers.
+  - **Size:** at most 500 characters per language, Google Play's limit and
+    the strictest of the stores.
+  - **Order:** newest at the top. When a new line would go over the limit,
+    merge or drop the oldest lines at the bottom.
+  - **New version:** when the version is bumped after a release has
+    shipped, start over with that version's changes.
+
 ## Running
 
 ```sh

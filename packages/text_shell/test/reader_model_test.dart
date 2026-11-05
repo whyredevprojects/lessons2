@@ -119,13 +119,15 @@ void main() {
       final index = ChapterFollowIndex(_alignments());
       Span? at(String? id, double s) =>
           index.currentSpan(id, Duration(milliseconds: (s * 1000).round()));
-      expect(at('A', 5), isNull); // before the first line
+      expect(at('A', 5)!.keys, ['l1']); // its intro leads up to it
+      expect(at('A', 0)!.keys, ['l1']);
       expect(at('A', 10)!.keys, ['l1']);
       expect(at('A', 24.9)!.keys, ['l1']); // until the next line starts
       expect(at('A', 25)!.keys, ['l2']);
       expect(at('A', 69.9)!.keys, ['l2']); // held 30 s past its end
       expect(at('A', 70), isNull);
       expect(at('C', 6)!.keys, ['l2']);
+      expect(at('C', 1)!.keys, ['l2']); // C's intro
       expect(at('B', 10), isNull); // no lines here
       expect(at('Z', 10), isNull); // not in this chapter
       expect(at(null, 10), isNull);
@@ -171,13 +173,58 @@ void main() {
       List<String>? at(double s) => index
           .currentSpan('A', Duration(milliseconds: (s * 1000).round()))
           ?.keys;
-      expect(at(5), isNull); // the intro
+      expect(at(5), ['l1']); // the intro leads up to the first line
       expect(at(10), ['l1']);
       expect(at(200), ['l1']); // explaining l1, far past its 30 s hold
       expect(at(299.9), ['l1']);
       expect(at(300), ['l2']);
       expect(at(320 + holdSeconds - 0.1), ['l3']);
       expect(at(320 + holdSeconds), isNull); // on to another chapter
+    });
+
+    test('the first line is current from the start of the class\'s part on '
+        'the chapter, not before it', () {
+      // A later chapter of the class: its part here starts at 100 s (the
+      // earlier minutes read the previous chapter); its first line is at
+      // 160 s.
+      final data = ChapterAlignments(
+        chapter: 'c',
+        lectures: [
+          ChapterAlignmentsLecture(
+            id: 'A',
+            url: 'u/A',
+            title: 'A',
+            seriesId: '0',
+            series: 'S0',
+            part: '',
+            durationSeconds: 400,
+            alignment: '',
+            chapterStartSeconds: 100,
+          ),
+        ],
+        lines: [
+          ChapterAlignmentsLine(
+            lineId: 'l1',
+            refs: [
+              ChapterAlignmentsRef(
+                lecture: 0,
+                startSeconds: 160,
+                endSeconds: 170,
+                confidence: 1,
+              ),
+            ],
+          ),
+        ],
+      );
+      final index = ChapterFollowIndex(data);
+      List<String>? at(double s) => index
+          .currentSpan('A', Duration(milliseconds: (s * 1000).round()))
+          ?.keys;
+      expect(at(99.9), isNull); // still on the previous chapter
+      expect(at(100), ['l1']);
+      expect(at(159.9), ['l1']);
+      expect(at(170 + holdSeconds - 0.1), ['l1']);
+      expect(at(170 + holdSeconds), isNull);
     });
 
     test('lecture looks up the chapter entry', () {

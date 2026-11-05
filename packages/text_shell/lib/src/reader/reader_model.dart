@@ -48,22 +48,32 @@ class ChapterFollowIndex {
 }
 
 /// The reader's follow-along spans of class [lecture] on [data]'s chapter:
-/// the package's spans (`lectureSpans`), except that a line stays current
-/// until the class reads its next line here, however long the teacher
-/// explains in between: while the class is between two of its lines, the
-/// last one read is where it is in the text. Only after its last line here
-/// does the package's hold ([holdSeconds]) end the follow-along, as the
-/// class moves on to another chapter or ends.
+/// the package's spans (`lectureSpans`), except that
 ///
-/// The site drops the line [holdSeconds] after its end even between lines;
-/// the app deliberately keeps it (a long explanation should not lose the
-/// reader's place).
+/// - before its first line here, from the start of the class's part on the
+///   chapter (`chapterStartSeconds`, else the class's start), that first
+///   line is current: the intro leads up to it, and it is where the class
+///   is in the text (where the reader is taken to it, too: [classLineAt]);
+/// - a line stays current until the class reads its next line here, however
+///   long the teacher explains in between: while the class is between two
+///   of its lines, the last one read is where it is in the text.
+///
+/// Only after its last line here does the package's hold ([holdSeconds])
+/// end the follow-along, as the class moves on to another chapter or ends.
+///
+/// The site drops the line [holdSeconds] after its end even between lines,
+/// and shows none before the first; the app deliberately keeps the
+/// reader's place.
 List<Span> followSpans(ChapterAlignments data, int lecture) {
   final held = data.lectureSpans(lecture);
-  if (held.length < 2) return held;
+  if (held.isEmpty) return held;
   final joined = data.lectureSpans(lecture, hold: double.infinity);
   // Same items, same groups: only the ends differ.
-  return [...joined.take(joined.length - 1), held.last];
+  final spans = [...joined.take(joined.length - 1), held.last];
+  final first = spans.first;
+  final part = data.lectures[lecture].chapterStartSeconds ?? 0;
+  if (part >= first.start) return spans;
+  return [Span(part, first.end, first.keys), ...spans.skip(1)];
 }
 
 /// [d] in (fractional) seconds, the unit of the alignment data.

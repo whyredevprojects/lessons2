@@ -16,10 +16,13 @@ reason `app_core` was split out.
 - **The follow-along rules live in `shaar_hayichud_data`**, not here, so the
   app and the website behave alike (shared test vectors there). Use them;
   don't re-derive which class plays or which line is current. One
-  deliberate difference: between two of a class's lines the reader keeps
-  the last line read current however long the teacher explains (the site
-  drops it after the package's hold); only after the class's last line on
-  the chapter does the hold apply (`followSpans`).
+  deliberate difference: the reader always keeps the class's place in the
+  text. During the intro (from the start of the class's part on the
+  chapter) its first line is current, and between two of its lines the last
+  one read stays current however long the teacher explains (the site shows
+  neither). Only after the class's last line on the chapter does the hold
+  apply (`followSpans`). Where a class is opened at (`classLineAt`) follows
+  the same rule, so the highlight and the scroll target can't diverge.
 - **Follow along follows the class in the player**, however it was started
   (a line, the class picker, the Classes tab, a restored session): while it
   plays, its current line is kept wholly in view, catching up when the
