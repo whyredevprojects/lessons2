@@ -53,7 +53,7 @@ redundant emissions. Per-target boolean watchers (`watchFavorite(target)`,
 `watchRecent(target)`) layer `.distinct()` on top of the list watcher so a
 write to an unrelated entry never re-emits. Per-lecture position watchers use
 `box.watch(key: lectureId)` so consumers only receive events for a single
-lecture. App-wide settings (start destination, `autoplayNext`) are exposed
+lecture. App-wide settings (start destination, `autoplayNext`, appearance, …) are exposed
 as a single `AppSettings` value with `appSettings` (sync read),
 `updateAppSettings` (full-record replace), and `watchAppSettings` (stream).
 
