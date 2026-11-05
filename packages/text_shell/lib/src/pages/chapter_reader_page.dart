@@ -510,10 +510,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
 }
 
 /// The toolbar on its theme's band colour, when the theme has one (paper).
-Widget _toolbarBackground(BuildContext context, Widget toolbar) {
-  final color = ReaderColors.of(context).toolbar;
-  return color == null ? toolbar : ColoredBox(color: color, child: toolbar);
-}
+/// Always the same widget shape, so a change of look never rebuilds the
+/// toolbar (that would close its open reading options).
+Widget _toolbarBackground(BuildContext context, Widget toolbar) => ColoredBox(
+  color: ReaderColors.of(context).toolbar ?? Colors.transparent,
+  child: toolbar,
+);
 
 /// [ReadingOptions] bound to the text size and the app's look. It watches
 /// them itself so the sheet (its own route) updates as they change; the

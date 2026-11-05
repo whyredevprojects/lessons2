@@ -186,6 +186,7 @@ Future<ProviderContainer> _pump(
   _Content? content,
   (String, Duration)? playing,
   double width = 420,
+  bool themed = false,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
@@ -225,11 +226,21 @@ Future<ProviderContainer> _pump(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        home: Scaffold(
-          body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
-          bottomNavigationBar: const FromStartBar(),
-        ),
+      child: Consumer(
+        builder: (context, ref, _) {
+          final t = themed
+              ? textShellThemes(ref.watch(appearanceModeProvider))
+              : null;
+          return MaterialApp(
+            theme: t?.theme,
+            darkTheme: t?.darkTheme,
+            themeMode: t?.themeMode ?? ThemeMode.system,
+            home: Scaffold(
+              body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
+              bottomNavigationBar: const FromStartBar(),
+            ),
+          );
+        },
       ),
     ),
   );
@@ -399,6 +410,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(textSettingsProvider).fontScale, closeTo(1.1, 1e-9));
     expect(find.text('110%'), findsOneWidget);
+  });
+
+  testWidgets('the popover stays open while the look changes', (tester) async {
+    final container = await _pump(tester, width: 1000, themed: true);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    for (final mode in ['paper', 'dark', 'light', 'paper']) {
+      await tester.tap(find.byKey(ValueKey('appearance-$mode')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('appearance-$mode')), findsOneWidget);
+      expect(container.read(appearanceModeProvider).name, mode);
+    }
   });
 
   testWidgets('opens at ?line=, marks it and saves the place', (tester) async {

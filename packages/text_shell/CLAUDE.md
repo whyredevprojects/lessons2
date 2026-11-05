@@ -77,15 +77,14 @@ reason `app_core` was split out.
   text size, follow along, the teacher, the last place read. The app's look
   is app-wide, not a text feature, so it is app_core's (`AppearanceMode`).
   Network copies of the book's files are cached in `text_cache`.
-- **Reading options and the look.** The reader's "Aa" button holds the text
-  size and the app's look (Auto, Light, Paper, Dark), applied at once to
-  the page behind it: a short sheet on a phone, a popover on a wide screen.
-  One look for the whole app, never a separate one for the text. The shell
-  owns the palettes (`lib/src/text/text_shell_theme.dart`) and the reader's
-  own colours (`ReaderColors`, a theme extension: the follow-along
-  highlight, marked lines, play buttons). Reader colours come from there,
-  not literals, so every palette gets them. No Settings page yet; add one
-  only when there is more than the look to put on it.
+- **Reading options and the look.** Text size and the app's look are
+  changed together from the reader's toolbar and apply at once to the page
+  behind (a sheet on a phone, a popover on a wide screen). One look for the
+  whole app, never a separate one for the text. The shell owns the
+  palettes and the reader's own colours (`ReaderColors`, a theme
+  extension); reader colours come from there, never literals, so every
+  palette gets them. No Settings page yet; add one when there is more than
+  the look to put on it.
 - **No search, on purpose.** It is not a priority. If it is ever added, put
   it behind an overridable provider interface (query in, results out): other
   apps would back search with a server or other APIs, so the shell must not

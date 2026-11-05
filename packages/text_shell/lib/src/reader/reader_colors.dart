@@ -39,7 +39,8 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
   factory ReaderColors.dark(ColorScheme scheme) => ReaderColors(
     followFill: _darkAccent.withValues(alpha: 0.17),
     followBar: _darkAccent,
-    markedFill: scheme.tertiaryContainer.withValues(alpha: 0.35),
+    // Cool and a step lighter, so it never reads as the warm followed line.
+    markedFill: const Color(0xFF5A7FA8).withValues(alpha: 0.38),
     playFill: const Color(0xFF2A2520),
     playBorder: const Color(0xFF6B5A3E),
     playIcon: _darkAccent,
