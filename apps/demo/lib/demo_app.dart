@@ -11,6 +11,13 @@ class DemoApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Lecture App Demo',
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.blue,
+        brightness: Brightness.dark,
+      ),
+      // The demo has no paper palette; paper shows as light.
+      themeMode: ref.watch(appearanceModeProvider).themeMode,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
