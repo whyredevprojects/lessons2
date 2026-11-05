@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'user_state.dart';
@@ -9,6 +9,7 @@ part of 'user_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $FavoriteItemCopyWith<FavoriteItem> get copyWith => _$FavoriteItemCopyWithImpl<F
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt));
+  final _this = this as FavoriteItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FavoriteItem&&(identical(other.targetKey, _this.targetKey) || other.targetKey == _this.targetKey)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.savedAt, _this.savedAt) || other.savedAt == _this.savedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,savedAt);
+int get hashCode {
+  final _this = this as FavoriteItem;
+  return Object.hash(runtimeType,_this.targetKey,_this.title,_this.savedAt);
+}
 
 @override
 String toString() {
-  return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt)';
+  final _this = this as FavoriteItem;
+  return 'FavoriteItem(targetKey: ${_this.targetKey}, title: ${_this.title}, savedAt: ${_this.savedAt})';
 }
 
 
@@ -63,7 +69,7 @@ class _$FavoriteItemCopyWithImpl<$Res>
 /// Create a copy of FavoriteItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? targetKey = null,Object? title = null,Object? savedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(FavoriteItem(
 targetKey: null == targetKey ? _self.targetKey : targetKey // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,savedAt: null == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
@@ -225,16 +231,18 @@ _$FavoriteItemCopyWith<_FavoriteItem> get copyWith => __$FavoriteItemCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FavoriteItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,savedAt);
+int get hashCode {
+    return Object.hash(runtimeType,targetKey,title,savedAt);
+}
 
 @override
 String toString() {
-  return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt)';
+    return 'FavoriteItem(targetKey: $targetKey, title: $title, savedAt: $savedAt)';
 }
 
 
@@ -288,16 +296,21 @@ $RecentItemCopyWith<RecentItem> get copyWith => _$RecentItemCopyWithImpl<RecentI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt));
+  final _this = this as RecentItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecentItem&&(identical(other.targetKey, _this.targetKey) || other.targetKey == _this.targetKey)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.playedAt, _this.playedAt) || other.playedAt == _this.playedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,playedAt);
+int get hashCode {
+  final _this = this as RecentItem;
+  return Object.hash(runtimeType,_this.targetKey,_this.title,_this.playedAt);
+}
 
 @override
 String toString() {
-  return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt)';
+  final _this = this as RecentItem;
+  return 'RecentItem(targetKey: ${_this.targetKey}, title: ${_this.title}, playedAt: ${_this.playedAt})';
 }
 
 
@@ -326,7 +339,7 @@ class _$RecentItemCopyWithImpl<$Res>
 /// Create a copy of RecentItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? targetKey = null,Object? title = null,Object? playedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(RecentItem(
 targetKey: null == targetKey ? _self.targetKey : targetKey // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,playedAt: null == playedAt ? _self.playedAt : playedAt // ignore: cast_nullable_to_non_nullable
@@ -488,16 +501,18 @@ _$RecentItemCopyWith<_RecentItem> get copyWith => __$RecentItemCopyWithImpl<_Rec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecentItem&&(identical(other.targetKey, targetKey) || other.targetKey == targetKey)&&(identical(other.title, title) || other.title == title)&&(identical(other.playedAt, playedAt) || other.playedAt == playedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,targetKey,title,playedAt);
+int get hashCode {
+    return Object.hash(runtimeType,targetKey,title,playedAt);
+}
 
 @override
 String toString() {
-  return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt)';
+    return 'RecentItem(targetKey: $targetKey, title: $title, playedAt: $playedAt)';
 }
 
 
@@ -553,16 +568,21 @@ $PlaybackPositionItemCopyWith<PlaybackPositionItem> get copyWith => _$PlaybackPo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackPositionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  final _this = this as PlaybackPositionItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackPositionItem&&(identical(other.lectureId, _this.lectureId) || other.lectureId == _this.lectureId)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lectureId,position,duration,updatedAt);
+int get hashCode {
+  final _this = this as PlaybackPositionItem;
+  return Object.hash(runtimeType,_this.lectureId,_this.position,_this.duration,_this.updatedAt);
+}
 
 @override
 String toString() {
-  return 'PlaybackPositionItem(lectureId: $lectureId, position: $position, duration: $duration, updatedAt: $updatedAt)';
+  final _this = this as PlaybackPositionItem;
+  return 'PlaybackPositionItem(lectureId: ${_this.lectureId}, position: ${_this.position}, duration: ${_this.duration}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -591,7 +611,7 @@ class _$PlaybackPositionItemCopyWithImpl<$Res>
 /// Create a copy of PlaybackPositionItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? position = null,Object? duration = null,Object? updatedAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(PlaybackPositionItem(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as Duration,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
@@ -757,16 +777,18 @@ _$PlaybackPositionItemCopyWith<_PlaybackPositionItem> get copyWith => __$Playbac
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackPositionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackPositionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lectureId,position,duration,updatedAt);
+int get hashCode {
+    return Object.hash(runtimeType,lectureId,position,duration,updatedAt);
+}
 
 @override
 String toString() {
-  return 'PlaybackPositionItem(lectureId: $lectureId, position: $position, duration: $duration, updatedAt: $updatedAt)';
+    return 'PlaybackPositionItem(lectureId: $lectureId, position: $position, duration: $duration, updatedAt: $updatedAt)';
 }
 
 
@@ -822,16 +844,21 @@ $CompletionItemCopyWith<CompletionItem> get copyWith => _$CompletionItemCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompletionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
+  final _this = this as CompletionItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompletionItem&&(identical(other.lectureId, _this.lectureId) || other.lectureId == _this.lectureId)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.durationSeconds, _this.durationSeconds) || other.durationSeconds == _this.durationSeconds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lectureId,completedAt,durationSeconds);
+int get hashCode {
+  final _this = this as CompletionItem;
+  return Object.hash(runtimeType,_this.lectureId,_this.completedAt,_this.durationSeconds);
+}
 
 @override
 String toString() {
-  return 'CompletionItem(lectureId: $lectureId, completedAt: $completedAt, durationSeconds: $durationSeconds)';
+  final _this = this as CompletionItem;
+  return 'CompletionItem(lectureId: ${_this.lectureId}, completedAt: ${_this.completedAt}, durationSeconds: ${_this.durationSeconds})';
 }
 
 
@@ -860,7 +887,7 @@ class _$CompletionItemCopyWithImpl<$Res>
 /// Create a copy of CompletionItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? completedAt = null,Object? durationSeconds = null,}) {
-  return _then(_self.copyWith(
+  return _then(CompletionItem(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,completedAt: null == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,durationSeconds: null == durationSeconds ? _self.durationSeconds : durationSeconds // ignore: cast_nullable_to_non_nullable
@@ -1023,16 +1050,18 @@ _$CompletionItemCopyWith<_CompletionItem> get copyWith => __$CompletionItemCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompletionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompletionItem&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.durationSeconds, durationSeconds) || other.durationSeconds == durationSeconds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,lectureId,completedAt,durationSeconds);
+int get hashCode {
+    return Object.hash(runtimeType,lectureId,completedAt,durationSeconds);
+}
 
 @override
 String toString() {
-  return 'CompletionItem(lectureId: $lectureId, completedAt: $completedAt, durationSeconds: $durationSeconds)';
+    return 'CompletionItem(lectureId: $lectureId, completedAt: $completedAt, durationSeconds: $durationSeconds)';
 }
 
 

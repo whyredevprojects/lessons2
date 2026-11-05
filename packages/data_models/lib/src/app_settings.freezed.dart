@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_settings.dart';
@@ -9,6 +9,7 @@ part of 'app_settings.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -30,16 +31,21 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly));
+  final _this = this as AppSettings;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.startDestination, _this.startDestination) || other.startDestination == _this.startDestination)&&(identical(other.autoplayNext, _this.autoplayNext) || other.autoplayNext == _this.autoplayNext)&&(identical(other.autoDownload, _this.autoDownload) || other.autoDownload == _this.autoDownload)&&(identical(other.autoDownloadLookAhead, _this.autoDownloadLookAhead) || other.autoDownloadLookAhead == _this.autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, _this.autoDownloadMaxKept) || other.autoDownloadMaxKept == _this.autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, _this.autoDownloadWifiOnly) || other.autoDownloadWifiOnly == _this.autoDownloadWifiOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly);
+int get hashCode {
+  final _this = this as AppSettings;
+  return Object.hash(runtimeType,_this.startDestination,_this.autoplayNext,_this.autoDownload,_this.autoDownloadLookAhead,_this.autoDownloadMaxKept,_this.autoDownloadWifiOnly);
+}
 
 @override
 String toString() {
-  return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly)';
+  final _this = this as AppSettings;
+  return 'AppSettings(startDestination: ${_this.startDestination}, autoplayNext: ${_this.autoplayNext}, autoDownload: ${_this.autoDownload}, autoDownloadLookAhead: ${_this.autoDownloadLookAhead}, autoDownloadMaxKept: ${_this.autoDownloadMaxKept}, autoDownloadWifiOnly: ${_this.autoDownloadWifiOnly})';
 }
 
 
@@ -68,7 +74,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,}) {
-  return _then(_self.copyWith(
+  return _then(AppSettings(
 startDestination: null == startDestination ? _self.startDestination : startDestination // ignore: cast_nullable_to_non_nullable
 as String,autoplayNext: null == autoplayNext ? _self.autoplayNext : autoplayNext // ignore: cast_nullable_to_non_nullable
 as bool,autoDownload: null == autoDownload ? _self.autoDownload : autoDownload // ignore: cast_nullable_to_non_nullable
@@ -241,16 +247,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly);
+int get hashCode {
+    return Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly);
+}
 
 @override
 String toString() {
-  return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly)';
+    return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly)';
 }
 
 

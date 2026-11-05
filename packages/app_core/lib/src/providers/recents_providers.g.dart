@@ -39,7 +39,7 @@ abstract class _$RecentsNotifier extends $StreamNotifier<List<RecentItem>> {
   Stream<List<RecentItem>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<List<RecentItem>>, List<RecentItem>>;
     final element =
@@ -50,7 +50,7 @@ abstract class _$RecentsNotifier extends $StreamNotifier<List<RecentItem>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

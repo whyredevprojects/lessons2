@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../pages/auto_download_settings_page.dart';
 import '../pages/downloads_page.dart';
+import 'material_route.dart';
 
 /// Where the Downloads page lives.
 const downloadsPath = '/downloads';
@@ -14,12 +15,12 @@ const autoDownloadsPath = '$downloadsPath/automatic';
 /// (not in a branch) so it opens over the shell, full screen, and Back
 /// returns to the page and tab it was opened from. Web has no managed
 /// downloads: the path opens the catalog there.
-GoRoute downloadsRoute() => GoRoute(
+GoRoute downloadsRoute() => materialRoute(
   path: downloadsPath,
   redirect: (context, state) => kIsWeb ? '/' : null,
   builder: (context, state) => const DownloadsPage(),
   routes: [
-    GoRoute(
+    materialRoute(
       path: 'automatic',
       builder: (context, state) => const AutoDownloadSettingsPage(),
     ),

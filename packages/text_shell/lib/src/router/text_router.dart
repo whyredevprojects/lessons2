@@ -21,6 +21,7 @@ GoRouter textRouter(Ref ref) {
   final tab = TextTab.byName(ref.read(appSettingsProvider).startDestination);
   final lastRead = ref.read(textSettingsProvider).lastRead;
   return GoRouter(
+    errorPageBuilder: materialErrorPage,
     initialLocation: tab == TextTab.text && lastRead != null
         ? TextRoutes.chapter(lastRead.chapterKey, lineId: lastRead.lineId)
         : tab.route,
@@ -33,11 +34,11 @@ GoRouter textRouter(Ref ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              materialRoute(
                 path: TextRoutes.home,
                 builder: (context, state) => const TextHomePage(),
                 routes: [
-                  GoRoute(
+                  materialRoute(
                     path: ':chapterKey',
                     builder: (context, state) => ChapterReaderPage(
                       chapterKey: state.pathParameters['chapterKey']!,
@@ -51,7 +52,7 @@ GoRouter textRouter(Ref ref) {
           StatefulShellBranch(routes: [lectureLibraryRoute()]),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              materialRoute(
                 path: '/favorites',
                 builder: (context, state) => const FavoritesPage(),
               ),
@@ -59,7 +60,7 @@ GoRouter textRouter(Ref ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              materialRoute(
                 path: '/progress',
                 builder: (context, state) => const ProgressPage(),
               ),

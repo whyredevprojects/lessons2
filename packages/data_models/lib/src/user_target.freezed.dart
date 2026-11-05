@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'user_target.dart';
@@ -9,6 +9,7 @@ part of 'user_target.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 UserTarget _$UserTargetFromJson(
@@ -59,16 +60,21 @@ $UserTargetCopyWith<UserTarget> get copyWith => _$UserTargetCopyWithImpl<UserTar
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserTarget&&(identical(other.id, id) || other.id == id));
+  final _this = this as UserTarget;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserTarget&&(identical(other.id, _this.id) || other.id == _this.id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+  final _this = this as UserTarget;
+  return Object.hash(runtimeType,_this.id);
+}
 
 @override
 String toString() {
-  return 'UserTarget(id: $id)';
+  final _this = this as UserTarget;
+  return 'UserTarget(id: ${_this.id})';
 }
 
 
@@ -252,7 +258,7 @@ return metaTag(_that.id);case _:
 @JsonSerializable()
 
 class LectureUserTarget extends UserTarget {
-  const LectureUserTarget(this.id, {final  String? $type}): $type = $type ?? 'lecture',super._();
+  const LectureUserTarget(this.id, { String? $type}): $type = $type ?? 'lecture',super._();
   factory LectureUserTarget.fromJson(Map<String, dynamic> json) => _$LectureUserTargetFromJson(json);
 
 @override final  String id;
@@ -274,16 +280,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LectureUserTarget&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LectureUserTarget&&(identical(other.id, id) || other.id == id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'UserTarget.lecture(id: $id)';
+    return 'UserTarget.lecture(id: $id)';
 }
 
 
@@ -325,7 +333,7 @@ as String,
 @JsonSerializable()
 
 class SeriesUserTarget extends UserTarget {
-  const SeriesUserTarget(this.id, {final  String? $type}): $type = $type ?? 'series',super._();
+  const SeriesUserTarget(this.id, { String? $type}): $type = $type ?? 'series',super._();
   factory SeriesUserTarget.fromJson(Map<String, dynamic> json) => _$SeriesUserTargetFromJson(json);
 
 @override final  String id;
@@ -347,16 +355,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesUserTarget&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesUserTarget&&(identical(other.id, id) || other.id == id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'UserTarget.series(id: $id)';
+    return 'UserTarget.series(id: $id)';
 }
 
 
@@ -398,7 +408,7 @@ as String,
 @JsonSerializable()
 
 class NavigationTagUserTarget extends UserTarget {
-  const NavigationTagUserTarget(this.id, {final  String? $type}): $type = $type ?? 'navigationTag',super._();
+  const NavigationTagUserTarget(this.id, { String? $type}): $type = $type ?? 'navigationTag',super._();
   factory NavigationTagUserTarget.fromJson(Map<String, dynamic> json) => _$NavigationTagUserTargetFromJson(json);
 
 @override final  String id;
@@ -420,16 +430,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTagUserTarget&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTagUserTarget&&(identical(other.id, id) || other.id == id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'UserTarget.navigationTag(id: $id)';
+    return 'UserTarget.navigationTag(id: $id)';
 }
 
 
@@ -471,7 +483,7 @@ as String,
 @JsonSerializable()
 
 class MetaTagUserTarget extends UserTarget {
-  const MetaTagUserTarget(this.id, {final  String? $type}): $type = $type ?? 'metaTag',super._();
+  const MetaTagUserTarget(this.id, { String? $type}): $type = $type ?? 'metaTag',super._();
   factory MetaTagUserTarget.fromJson(Map<String, dynamic> json) => _$MetaTagUserTargetFromJson(json);
 
 @override final  String id;
@@ -493,16 +505,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagUserTarget&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagUserTarget&&(identical(other.id, id) || other.id == id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id);
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
 
 @override
 String toString() {
-  return 'UserTarget.metaTag(id: $id)';
+    return 'UserTarget.metaTag(id: $id)';
 }
 
 

@@ -185,13 +185,13 @@ final class PlaybackNotifierProvider
   }
 }
 
-String _$playbackNotifierHash() => r'dec693716dc5f845cd3565187706d5eb51efbf95';
+String _$playbackNotifierHash() => r'12eed45525d3dff332306517af56b7c2317b538c';
 
 abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
   PlaybackState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<PlaybackState, PlaybackState>;
     final element =
         ref.element
@@ -201,7 +201,7 @@ abstract class _$PlaybackNotifier extends $Notifier<PlaybackState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 
@@ -244,7 +244,7 @@ abstract class _$AutoplayNextNotifier extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -254,6 +254,6 @@ abstract class _$AutoplayNextNotifier extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

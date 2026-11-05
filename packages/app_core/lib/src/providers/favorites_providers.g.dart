@@ -39,7 +39,7 @@ abstract class _$FavoritesNotifier extends $StreamNotifier<List<FavoriteItem>> {
   Stream<List<FavoriteItem>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<List<FavoriteItem>>, List<FavoriteItem>>;
     final element =
@@ -50,7 +50,7 @@ abstract class _$FavoritesNotifier extends $StreamNotifier<List<FavoriteItem>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
 

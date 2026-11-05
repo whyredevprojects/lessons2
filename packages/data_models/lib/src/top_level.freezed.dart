@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'top_level.dart';
@@ -9,6 +9,7 @@ part of 'top_level.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 TopLevelTarget _$TopLevelTargetFromJson(
@@ -51,16 +52,21 @@ $TopLevelTargetCopyWith<TopLevelTarget> get copyWith => _$TopLevelTargetCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopLevelTarget&&(identical(other.tagId, tagId) || other.tagId == tagId));
+  final _this = this as TopLevelTarget;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopLevelTarget&&(identical(other.tagId, _this.tagId) || other.tagId == _this.tagId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tagId);
+int get hashCode {
+  final _this = this as TopLevelTarget;
+  return Object.hash(runtimeType,_this.tagId);
+}
 
 @override
 String toString() {
-  return 'TopLevelTarget(tagId: $tagId)';
+  final _this = this as TopLevelTarget;
+  return 'TopLevelTarget(tagId: ${_this.tagId})';
 }
 
 
@@ -232,7 +238,7 @@ return metaTag(_that.tagId);case _:
 @JsonSerializable()
 
 class NavigationTagTarget implements TopLevelTarget {
-  const NavigationTagTarget(this.tagId, {final  String? $type}): $type = $type ?? 'navigationTag';
+  const NavigationTagTarget(this.tagId, { String? $type}): $type = $type ?? 'navigationTag';
   factory NavigationTagTarget.fromJson(Map<String, dynamic> json) => _$NavigationTagTargetFromJson(json);
 
 @override final  String tagId;
@@ -254,16 +260,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTagTarget&&(identical(other.tagId, tagId) || other.tagId == tagId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationTagTarget&&(identical(other.tagId, tagId) || other.tagId == tagId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tagId);
+int get hashCode {
+    return Object.hash(runtimeType,tagId);
+}
 
 @override
 String toString() {
-  return 'TopLevelTarget.navigationTag(tagId: $tagId)';
+    return 'TopLevelTarget.navigationTag(tagId: $tagId)';
 }
 
 
@@ -305,7 +313,7 @@ as String,
 @JsonSerializable()
 
 class MetaTagTarget implements TopLevelTarget {
-  const MetaTagTarget(this.tagId, {final  String? $type}): $type = $type ?? 'metaTag';
+  const MetaTagTarget(this.tagId, { String? $type}): $type = $type ?? 'metaTag';
   factory MetaTagTarget.fromJson(Map<String, dynamic> json) => _$MetaTagTargetFromJson(json);
 
 @override final  String tagId;
@@ -327,16 +335,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagTarget&&(identical(other.tagId, tagId) || other.tagId == tagId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MetaTagTarget&&(identical(other.tagId, tagId) || other.tagId == tagId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,tagId);
+int get hashCode {
+    return Object.hash(runtimeType,tagId);
+}
 
 @override
 String toString() {
-  return 'TopLevelTarget.metaTag(tagId: $tagId)';
+    return 'TopLevelTarget.metaTag(tagId: $tagId)';
 }
 
 
@@ -391,16 +401,21 @@ $TopLevelItemCopyWith<TopLevelItem> get copyWith => _$TopLevelItemCopyWithImpl<T
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopLevelItem&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.target, target) || other.target == target));
+  final _this = this as TopLevelItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopLevelItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.target, _this.target) || other.target == _this.target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,imageUrl,target);
+int get hashCode {
+  final _this = this as TopLevelItem;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.imageUrl,_this.target);
+}
 
 @override
 String toString() {
-  return 'TopLevelItem(id: $id, title: $title, imageUrl: $imageUrl, target: $target)';
+  final _this = this as TopLevelItem;
+  return 'TopLevelItem(id: ${_this.id}, title: ${_this.title}, imageUrl: ${_this.imageUrl}, target: ${_this.target})';
 }
 
 
@@ -429,7 +444,7 @@ class _$TopLevelItemCopyWithImpl<$Res>
 /// Create a copy of TopLevelItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? imageUrl = freezed,Object? target = null,}) {
-  return _then(_self.copyWith(
+  return _then(TopLevelItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
@@ -605,16 +620,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TopLevelItem&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.target, target) || other.target == target));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TopLevelItem&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,imageUrl,target);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,imageUrl,target);
+}
 
 @override
 String toString() {
-  return 'TopLevelItem(id: $id, title: $title, imageUrl: $imageUrl, target: $target)';
+    return 'TopLevelItem(id: $id, title: $title, imageUrl: $imageUrl, target: $target)';
 }
 
 
@@ -681,16 +698,21 @@ $HomeDataCopyWith<HomeData> get copyWith => _$HomeDataCopyWithImpl<HomeData>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeData&&(identical(other.heroImageUrl, heroImageUrl) || other.heroImageUrl == heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, topLevelItems));
+  final _this = this as HomeData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeData&&(identical(other.heroImageUrl, _this.heroImageUrl) || other.heroImageUrl == _this.heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, _this.topLevelItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,heroImageUrl,const DeepCollectionEquality().hash(topLevelItems));
+int get hashCode {
+  final _this = this as HomeData;
+  return Object.hash(runtimeType,_this.heroImageUrl,const DeepCollectionEquality().hash(_this.topLevelItems));
+}
 
 @override
 String toString() {
-  return 'HomeData(heroImageUrl: $heroImageUrl, topLevelItems: $topLevelItems)';
+  final _this = this as HomeData;
+  return 'HomeData(heroImageUrl: ${_this.heroImageUrl}, topLevelItems: ${_this.topLevelItems})';
 }
 
 
@@ -719,7 +741,7 @@ class _$HomeDataCopyWithImpl<$Res>
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? heroImageUrl = freezed,Object? topLevelItems = null,}) {
-  return _then(_self.copyWith(
+  return _then(HomeData(
 heroImageUrl: freezed == heroImageUrl ? _self.heroImageUrl : heroImageUrl // ignore: cast_nullable_to_non_nullable
 as String?,topLevelItems: null == topLevelItems ? _self.topLevelItems : topLevelItems // ignore: cast_nullable_to_non_nullable
 as List<TopLevelItem>,
@@ -863,7 +885,7 @@ return $default(_that.heroImageUrl,_that.topLevelItems);case _:
 @JsonSerializable()
 
 class _HomeData implements HomeData {
-  const _HomeData({this.heroImageUrl, final  List<TopLevelItem> topLevelItems = const []}): _topLevelItems = topLevelItems;
+  const _HomeData({this.heroImageUrl,  List<TopLevelItem> topLevelItems = const []}): _topLevelItems = topLevelItems;
   factory _HomeData.fromJson(Map<String, dynamic> json) => _$HomeDataFromJson(json);
 
 @override final  String? heroImageUrl;
@@ -888,16 +910,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeData&&(identical(other.heroImageUrl, heroImageUrl) || other.heroImageUrl == heroImageUrl)&&const DeepCollectionEquality().equals(other._topLevelItems, _topLevelItems));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeData&&(identical(other.heroImageUrl, heroImageUrl) || other.heroImageUrl == heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, _topLevelItems));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,heroImageUrl,const DeepCollectionEquality().hash(_topLevelItems));
+int get hashCode {
+    return Object.hash(runtimeType,heroImageUrl,const DeepCollectionEquality().hash(_topLevelItems));
+}
 
 @override
 String toString() {
-  return 'HomeData(heroImageUrl: $heroImageUrl, topLevelItems: $topLevelItems)';
+    return 'HomeData(heroImageUrl: $heroImageUrl, topLevelItems: $topLevelItems)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'navigation_crumb.dart';
@@ -9,6 +9,7 @@ part of 'navigation_crumb.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $NavigationCrumbCopyWith<NavigationCrumb> get copyWith => _$NavigationCrumbCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.target, target) || other.target == target));
+  final _this = this as NavigationCrumb;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationCrumb&&(identical(other.target, _this.target) || other.target == _this.target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,target);
+int get hashCode {
+  final _this = this as NavigationCrumb;
+  return Object.hash(runtimeType,_this.target);
+}
 
 @override
 String toString() {
-  return 'NavigationCrumb(target: $target)';
+  final _this = this as NavigationCrumb;
+  return 'NavigationCrumb(target: ${_this.target})';
 }
 
 
@@ -66,7 +72,7 @@ class _$NavigationCrumbCopyWithImpl<$Res>
 /// Create a copy of NavigationCrumb
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? target = null,}) {
-  return _then(_self.copyWith(
+  return _then(NavigationCrumb(
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as NavigationChild,
   ));
@@ -236,16 +242,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.target, target) || other.target == target));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationCrumb&&(identical(other.target, target) || other.target == target));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,target);
+int get hashCode {
+    return Object.hash(runtimeType,target);
+}
 
 @override
 String toString() {
-  return 'NavigationCrumb(target: $target)';
+    return 'NavigationCrumb(target: $target)';
 }
 
 

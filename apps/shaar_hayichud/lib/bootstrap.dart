@@ -21,6 +21,8 @@ Future<void> bootstrapShaarHayichud() async {
     androidNotificationChannelId: 'com.shaarhayichud.channel.audio',
     androidNotificationChannelName: 'Shaar HaYichud Audio',
     androidNotificationOngoing: true,
+    // Monochrome small icon; the launcher icon would render as a white blob.
+    androidNotificationIcon: 'drawable/ic_stat_gate',
   );
 
   final userState = await LocalUserStateDataSource.init();
