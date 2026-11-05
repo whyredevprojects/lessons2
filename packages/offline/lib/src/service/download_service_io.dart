@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:background_downloader/background_downloader.dart';
 import 'package:data_models/data_models.dart';
+
 import '../models/downloaded_lecture.dart';
 import '../models/downloaded_lecture_state.dart';
 import '../repository/download_repository.dart';
@@ -272,9 +274,8 @@ class IoDownloadService implements DownloadService {
       await _downloads.save(record.copyWith(isAuto: false));
       return;
     }
-    final status = (await FileDownloader().database.recordForId(
-      oldTaskId,
-    ))?.status;
+    final status = (await FileDownloader().database.recordForId(oldTaskId))
+        ?.status;
     final fresh = _downloads.get(lecture.id);
     if (fresh == null || fresh.taskId != oldTaskId || !fresh.isAuto) {
       // Changed meanwhile (finished, removed, or already promoted): settle

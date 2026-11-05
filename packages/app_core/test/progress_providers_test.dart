@@ -173,16 +173,15 @@ class _FixtureContentDataSource implements ContentDataSource {
 
   @override
   Future<HomeData> getHomeData() async => HomeData(
-    topLevelItems:
-        _moduleTagIds
-            .map(
-              (id) => TopLevelItem(
-                id: id,
-                title: id,
-                target: TopLevelTarget.navigationTag(id),
-              ),
-            )
-            .toList(),
+    topLevelItems: _moduleTagIds
+        .map(
+          (id) => TopLevelItem(
+            id: id,
+            title: id,
+            target: TopLevelTarget.navigationTag(id),
+          ),
+        )
+        .toList(),
   );
 
   @override

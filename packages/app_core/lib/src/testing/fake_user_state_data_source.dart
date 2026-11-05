@@ -96,11 +96,10 @@ class FakeUserStateDataSource implements UserStateDataSource {
       _watch(_favoritesChanges.stream, _sortedFavorites);
 
   @override
-  Stream<bool> watchFavorite(UserTarget target) =>
-      _watch(
-        _favoritesChanges.stream,
-        () => _favorites.containsKey(target.key),
-      ).distinct();
+  Stream<bool> watchFavorite(UserTarget target) => _watch(
+    _favoritesChanges.stream,
+    () => _favorites.containsKey(target.key),
+  ).distinct();
 
   @override
   Future<void> addFavorite(UserTarget target, String displayTitle) async {
@@ -137,11 +136,10 @@ class FakeUserStateDataSource implements UserStateDataSource {
       _watch(_recentsChanges.stream, _sortedRecents);
 
   @override
-  Stream<bool> watchRecent(UserTarget target) =>
-      _watch(
-        _recentsChanges.stream,
-        () => _recents.any((r) => r.targetKey == target.key),
-      ).distinct();
+  Stream<bool> watchRecent(UserTarget target) => _watch(
+    _recentsChanges.stream,
+    () => _recents.any((r) => r.targetKey == target.key),
+  ).distinct();
 
   @override
   Future<void> recordRecent(UserTarget target, String displayTitle) async {
@@ -246,11 +244,10 @@ class FakeUserStateDataSource implements UserStateDataSource {
       _completions.containsKey(lectureId);
 
   @override
-  Stream<bool> watchCompleted(String lectureId) =>
-      _watch(
-        _completionChanges.stream,
-        () => _completions.containsKey(lectureId),
-      ).distinct();
+  Stream<bool> watchCompleted(String lectureId) => _watch(
+    _completionChanges.stream,
+    () => _completions.containsKey(lectureId),
+  ).distinct();
 
   @override
   Future<List<CompletionItem>> getCompletions() async => completionItems;

@@ -84,9 +84,8 @@ class NextLectureFinder implements NextLectureResolver {
         }
       } else {
         // Cursor can be a lecture (first call) or a sub-tag (recursive popup).
-        if (child case LectureChild(
-          :final lecture,
-        ) when lecture.id == cursorId) {
+        if (child case LectureChild(:final lecture)
+            when lecture.id == cursorId) {
           return i;
         }
         if (child case SubTagChild(:final tag) when tag.id == cursorId) {

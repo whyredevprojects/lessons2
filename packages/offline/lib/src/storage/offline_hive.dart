@@ -1,4 +1,5 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+
 import '../../hive/hive_registrar.g.dart';
 import '../models/downloaded_lecture.dart';
 

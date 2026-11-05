@@ -17,16 +17,14 @@ GoRouter appRouter(Ref ref) {
   // navigation stack); disposed with the container.
   final router = shellRouter(
     homeLocation: LibraryPaths.home,
-    initialLocation:
-        NavDestination.byName(
-          ref.read(appSettingsProvider).startDestination,
-        ).route,
+    initialLocation: NavDestination.byName(
+      ref.read(appSettingsProvider).startDestination,
+    ).route,
     routes: [
       downloadsRoute(),
       StatefulShellRoute.indexedStack(
-        builder:
-            (context, state, navigationShell) =>
-                AppShellWrapper(navigationShell: navigationShell, state: state),
+        builder: (context, state, navigationShell) =>
+            AppShellWrapper(navigationShell: navigationShell, state: state),
         // In NavDestination's order.
         branches: [
           StatefulShellBranch(routes: [lectureLibraryRoute()]),

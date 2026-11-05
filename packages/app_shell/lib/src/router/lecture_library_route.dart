@@ -29,27 +29,23 @@ GoRoute lectureLibraryRoute() {
       ),
       materialRoute(
         path: 'lecture/:lectureId',
-        builder:
-            (context, state) =>
-                LecturePage(lectureId: state.pathParameters['lectureId']!),
+        builder: (context, state) =>
+            LecturePage(lectureId: state.pathParameters['lectureId']!),
       ),
       materialRoute(
         path: 'series/:seriesId',
-        builder:
-            (context, state) =>
-                SeriesPage(seriesId: state.pathParameters['seriesId']!),
+        builder: (context, state) =>
+            SeriesPage(seriesId: state.pathParameters['seriesId']!),
       ),
       materialRoute(
         path: 'nav/:tagId',
-        builder:
-            (context, state) =>
-                NavigationTagPage(tagId: state.pathParameters['tagId']!),
+        builder: (context, state) =>
+            NavigationTagPage(tagId: state.pathParameters['tagId']!),
       ),
       materialRoute(
         path: 'meta/:metaId',
-        builder:
-            (context, state) =>
-                MetaTagPage(metaTagId: state.pathParameters['metaId']!),
+        builder: (context, state) =>
+            MetaTagPage(metaTagId: state.pathParameters['metaId']!),
       ),
     ],
   );
