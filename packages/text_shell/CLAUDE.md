@@ -15,7 +15,16 @@ reason `app_core` was split out.
   book needs something the format lacks.
 - **The follow-along rules live in `shaar_hayichud_data`**, not here, so the
   app and the website behave alike (shared test vectors there). Use them;
-  don't re-derive which class plays or which line is current.
+  don't re-derive which class plays or which line is current. One
+  deliberate difference: between two of a class's lines the reader keeps
+  the last line read current however long the teacher explains (the site
+  drops it after the package's hold); only after the class's last line on
+  the chapter does the hold apply (`followSpans`).
+- **Follow along follows the class in the player**, however it was started
+  (a line, the class picker, the Classes tab, a restored session): while it
+  plays, its current line is kept wholly in view, catching up when the
+  chapter opens, when loading ends, and once the quiet window after a
+  scroll by hand (or an open at another line) is over.
 - **The chosen class** is the one loaded in the player (picked with the
   reader's class picker or by playing a line). It plays every line it
   reads; other lines still play, the best other class (the site's rule,

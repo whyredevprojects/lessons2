@@ -28,6 +28,10 @@ class LineScroller {
   /// (by `package:clock`, so tests can move time on).
   bool get isQuiet => quiet.isQuiet(clock.now());
 
+  /// How long until the reader's last scroll by hand is outside the [quiet]
+  /// window (zero when it already is).
+  Duration get quietLeft => quiet.left(clock.now());
+
   final _lineKeys = <String, GlobalKey>{};
 
   /// Line ids in document order (for [topmostLine]); set on each layout.
@@ -60,12 +64,19 @@ class LineScroller {
     return (top: top, bottom: top + box.size.height);
   }
 
-  /// Whether [lineId] is at least partly in view (null when unknown).
+  /// Whether [lineId] is wholly in view (null when unknown). A line taller
+  /// than the view is in view when it fills it from its top.
   bool? isVisible(String lineId) {
     final e = _extent(lineId);
     final vp = _viewport;
     if (e == null || vp == null) return null;
-    return e.bottom > 0 && e.top < vp.size.height;
+    final height = vp.size.height;
+    // Sub-pixel slack: a line scrolled flush to an edge is in view.
+    const slack = 1.0;
+    if (e.bottom - e.top > height) {
+      return e.top >= -slack && e.top < height;
+    }
+    return e.top >= -slack && e.bottom <= height + slack;
   }
 
   /// The first line whose bottom is below the viewport's top.
@@ -98,7 +109,8 @@ class LineScroller {
   }
 
   /// Brings [lineId] to the middle of the view, animated, unless it is
-  /// already in view: following a class, or going to one just chosen.
+  /// already wholly in view: following a class, or going to one just
+  /// chosen.
   void bringIntoView(String lineId) {
     if (isVisible(lineId) == true) return;
     _anchor = null;

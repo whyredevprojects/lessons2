@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:app_shell/lecture_library.dart';
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,6 +74,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   bool _hasSelection = false;
   Timer? _markTimer;
 
+  /// Follow-along waiting out the quiet window ([_follow]).
+  Timer? _followTimer;
+
+  /// Whether the text has been laid out once (follow-along catches up then).
+  bool _laidOut = false;
+
   @override
   void initState() {
     super.initState();
@@ -90,9 +97,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _underWaySub = ref.listenManual(
       playbackProvider.select((s) => s.isPlaying && !s.isLoading),
       (_, underWay) {
-        if (underWay) {
-          _onSpan(ref.read(readerFollowedSpanProvider(widget.chapterKey)));
-        }
+        if (underWay) _follow();
       },
     );
     _chosenLineSub = ref.listenManual(
@@ -130,6 +135,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _chosenLineSub.close();
     _underWaySub.close();
     _markTimer?.cancel();
+    _followTimer?.cancel();
     _place.dispose();
     _scroller.dispose();
     _current.dispose();
@@ -139,16 +145,34 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
 
   // ── Follow along ──
 
-  /// Highlights the followed [span] and, while the class plays, brings it
-  /// into view, unless the reader scrolled within the quiet window, the
-  /// class is still loading (its position isn't its own yet), or a class
-  /// just chosen is about to be revealed.
+  /// Highlights the followed [span] and brings it into view ([_follow]).
   void _onSpan(Span? span) {
     _current.value = span?.keys.toSet() ?? const {};
-    if (span == null || span.keys.isEmpty || _revealFor != null) return;
+    _follow();
+  }
+
+  /// While the class plays, brings the followed line into view, whichever
+  /// way the class was started (a line here, the class picker, the Classes
+  /// tab, a restored session). Not while the class is still loading (its
+  /// position isn't its own yet) or a class just chosen is about to be
+  /// revealed. After the reader scrolls by hand it waits out the quiet
+  /// window, then catches up, rather than waiting for the next line (which
+  /// can be minutes of explanation away). Before the text is laid out, the
+  /// first layout catches up.
+  void _follow() {
+    _followTimer?.cancel();
+    _followTimer = null;
+    if (!mounted || _revealFor != null) return;
+    final span = ref.read(readerFollowedSpanProvider(widget.chapterKey));
+    if (span == null || span.keys.isEmpty) return;
     final playback = ref.read(playbackProvider);
     if (!playback.isPlaying || playback.isLoading) return;
-    if (!_scroller.isQuiet) return;
+    final wait = _scroller.quietLeft;
+    if (wait > Duration.zero) {
+      _followTimer = Timer(wait, _follow);
+      return;
+    }
+    if (!_scroller.isLaidOut(span.keys.first)) return;
     _scroller.bringIntoView(span.keys.first);
   }
 
@@ -164,6 +188,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     if (!_scroller.isLaidOut(id)) return;
     _pendingLine = null;
     _scroller.openAt(id);
+    // Opened at a line the reader asked for: follow-along waits as after a
+    // scroll by hand before it moves away to the playing line.
+    final followed = ref.read(readerFollowedSpanProvider(widget.chapterKey));
+    if (followed != null && !followed.keys.contains(id)) {
+      _scroller.quiet.userScrolled(clock.now());
+    }
     _markTimer?.cancel();
     _marked.value = id;
     _markTimer = Timer(_markFor, () {
@@ -180,10 +210,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _settings.setFontScale(scale);
   }
 
-  bool _onScroll(ScrollNotification n) => _scroller.onScroll(
-    n,
-    onSettled: (top) => _place.queue(ReadingPlace(widget.chapterKey, top)),
-  );
+  bool _onScroll(ScrollNotification n) {
+    final handled = _scroller.onScroll(
+      n,
+      onSettled: (top) => _place.queue(ReadingPlace(widget.chapterKey, top)),
+    );
+    // A scroll by hand: follow-along comes back once the quiet window ends.
+    if (!_scroller.isQuiet) _follow();
+    return handled;
+  }
 
   // ── Playing ──
 
@@ -397,6 +432,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     ];
     if (_pendingLine != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openPending());
+    }
+    if (!_laidOut) {
+      _laidOut = true;
+      // After any line opened at: follow-along catches up once laid out.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
     }
     final keys = ref.watch(chapterKeysProvider).value;
     final at = keys?.indexOf(widget.chapterKey) ?? -1;

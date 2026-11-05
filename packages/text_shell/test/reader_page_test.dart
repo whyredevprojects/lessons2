@@ -184,6 +184,7 @@ Future<ProviderContainer> _pump(
   FakeUserStateDataSource? userState,
   Set<String> missing = const {},
   _Content? content,
+  (String, Duration)? playing,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
@@ -210,6 +211,16 @@ Future<ProviderContainer> _pump(
     ],
   );
   addTearDown(container.dispose);
+  if (playing != null) {
+    // A class already playing, started away from the text.
+    final (id, at) = playing;
+    await container
+        .read(playbackProvider.notifier)
+        .load(
+          await container.read(contentDataSourceProvider).getLecture(id),
+          startAt: at,
+        );
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -878,6 +889,102 @@ void main() {
       await tester.pumpAndSettle();
       expect(_isCurrent(tester, 'l28'), isTrue);
       expect(_lineText(_name(28)).hitTestable(), findsNothing);
+    });
+
+    testWidgets('a class started elsewhere: opening its chapter goes to its '
+        'line', (tester) async {
+      await _pump(
+        tester,
+        alignments: farLines,
+        playing: ('A', const Duration(seconds: 33)),
+      );
+      expect(_isCurrent(tester, 'l29'), isTrue);
+      expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a class started elsewhere is followed as it plays', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: ('A', const Duration(seconds: 5)),
+        alignments: farLines,
+      );
+      expect(scrollOffset(tester), 0);
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a long explanation between two lines keeps the last one '
+        'read', (tester) async {
+      final gap = ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(0, 30, 32)]),
+          ChapterAlignmentsLine(lineId: 'l29', refs: [_ref(0, 600, 610)]),
+        ],
+      );
+      final container = await _pump(tester, alignments: gap);
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      player(container).at(const Duration(seconds: 400));
+      await tester.pumpAndSettle();
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('after the reader scrolls away, catches up once the quiet '
+        'window ends, without waiting for the next line', (tester) async {
+      final container = await _pump(
+        tester,
+        playing: ('A', const Duration(seconds: 33)),
+        alignments: farLines,
+      );
+      expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, 2000),
+      );
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(29)).hitTestable(), findsNothing);
+      player(container).at(const Duration(seconds: 34)); // same line
+      await tester.pump(const Duration(seconds: 4));
+      expect(_lineText(_name(29)).hitTestable(), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a current line only partly in view is brought into view', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: ('A', const Duration(seconds: 15)),
+        alignments: farLines,
+      );
+      // Scroll so l28 only peeks above the foot of the view.
+      final box = tester.getRect(_lineText(_name(28)));
+      final view = tester.getRect(find.byType(SingleChildScrollView));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        Offset(0, -(box.top - view.bottom + box.height / 2)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(_lineText(_name(28))).bottom,
+        greaterThan(view.bottom),
+      );
+      await tester.pump(const Duration(seconds: 5));
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      final now = tester.getRect(_lineText(_name(28)));
+      expect(now.top, greaterThanOrEqualTo(view.top));
+      expect(now.bottom, lessThanOrEqualTo(view.bottom));
     });
 
     testWidgets('turned on while a class plays: goes to its line', (

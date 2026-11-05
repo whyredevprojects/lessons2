@@ -19,9 +19,9 @@ class ChapterFollowIndex {
   final _spans = <int, List<Span>>{};
 
   /// The follow-along spans of the class at [lecture] (an index into
-  /// [ChapterAlignments.lectures]), computed on first use.
+  /// [ChapterAlignments.lectures]), computed on first use: [followSpans].
   List<Span> spansOf(int lecture) =>
-      _spans[lecture] ??= data.lectureSpans(lecture);
+      _spans[lecture] ??= followSpans(data, lecture);
 
   /// The spans of [lectureId], or null when that class does not read this
   /// chapter.
@@ -47,6 +47,25 @@ class ChapterFollowIndex {
   }
 }
 
+/// The reader's follow-along spans of class [lecture] on [data]'s chapter:
+/// the package's spans (`lectureSpans`), except that a line stays current
+/// until the class reads its next line here, however long the teacher
+/// explains in between: while the class is between two of its lines, the
+/// last one read is where it is in the text. Only after its last line here
+/// does the package's hold ([holdSeconds]) end the follow-along, as the
+/// class moves on to another chapter or ends.
+///
+/// The site drops the line [holdSeconds] after its end even between lines;
+/// the app deliberately keeps it (a long explanation should not lose the
+/// reader's place).
+List<Span> followSpans(ChapterAlignments data, int lecture) {
+  final held = data.lectureSpans(lecture);
+  if (held.length < 2) return held;
+  final joined = data.lectureSpans(lecture, hold: double.infinity);
+  // Same items, same groups: only the ends differ.
+  return [...joined.take(joined.length - 1), held.last];
+}
+
 /// [d] in (fractional) seconds, the unit of the alignment data.
 double secondsOf(Duration d) =>
     d.inMicroseconds / Duration.microsecondsPerSecond;
@@ -67,6 +86,13 @@ class ScrollQuiet {
   void userScrolled(DateTime now) => _last = now;
 
   /// True when the reader has not scrolled within [window] before [now].
-  bool isQuiet(DateTime now) =>
-      _last == null || now.difference(_last!) >= window;
+  bool isQuiet(DateTime now) => left(now) == Duration.zero;
+
+  /// How long after [now] the window ends (zero when it has).
+  Duration left(DateTime now) {
+    final last = _last;
+    if (last == null) return Duration.zero;
+    final rest = window - now.difference(last);
+    return rest > Duration.zero ? rest : Duration.zero;
+  }
 }

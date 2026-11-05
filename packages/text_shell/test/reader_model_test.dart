@@ -143,6 +143,43 @@ void main() {
       );
     });
 
+    test('between two lines of a class the last one read stays current, '
+        'however long the gap; after its last line the hold ends it', () {
+      final data = ChapterAlignments(
+        chapter: 'c',
+        lectures: [_alignments().lectures.first],
+        lines: [
+          for (final (id, start, end) in [
+            ('l1', 10.0, 20.0),
+            ('l2', 300.0, 310.0),
+            ('l3', 310.0, 320.0),
+          ])
+            ChapterAlignmentsLine(
+              lineId: id,
+              refs: [
+                ChapterAlignmentsRef(
+                  lecture: 0,
+                  startSeconds: start,
+                  endSeconds: end,
+                  confidence: 1,
+                ),
+              ],
+            ),
+        ],
+      );
+      final index = ChapterFollowIndex(data);
+      List<String>? at(double s) => index
+          .currentSpan('A', Duration(milliseconds: (s * 1000).round()))
+          ?.keys;
+      expect(at(5), isNull); // the intro
+      expect(at(10), ['l1']);
+      expect(at(200), ['l1']); // explaining l1, far past its 30 s hold
+      expect(at(299.9), ['l1']);
+      expect(at(300), ['l2']);
+      expect(at(320 + holdSeconds - 0.1), ['l3']);
+      expect(at(320 + holdSeconds), isNull); // on to another chapter
+    });
+
     test('lecture looks up the chapter entry', () {
       final index = ChapterFollowIndex(_alignments());
       expect(index.lecture('C')!.seriesId, '7');
@@ -157,5 +194,10 @@ void main() {
     q.userScrolled(t0);
     expect(q.isQuiet(t0.add(const Duration(seconds: 4))), isFalse);
     expect(q.isQuiet(t0.add(const Duration(seconds: 5))), isTrue);
+    expect(
+      q.left(t0.add(const Duration(seconds: 3))),
+      const Duration(seconds: 2),
+    );
+    expect(q.left(t0.add(const Duration(seconds: 9))), Duration.zero);
   });
 }
