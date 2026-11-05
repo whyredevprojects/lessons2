@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router/navigation_utils.dart';
+import '../router/web_history.dart';
 
 /// Back (the system's, including Android's predictive back) at the root of
 /// a tab other than the start tab goes to the start tab, as its tab bar
@@ -36,8 +37,12 @@ class TabBackScope extends StatelessWidget {
 }
 
 /// The shell scaffold's back button (`AppScaffold.onBack`): goes back one
-/// page in the current tab, or null when the tab is at its root.
+/// page in the current tab (on the web through the browser's history when
+/// it can), or null when the tab is at its root.
 VoidCallback? tabBack(BuildContext context) {
   final router = GoRouter.of(context);
-  return currentTabCanPop(router) ? () => router.pop() : null;
+  if (!currentTabCanPop(router)) return null;
+  return () {
+    if (!WebBackHistory.goBack(router, 1)) router.pop();
+  };
 }

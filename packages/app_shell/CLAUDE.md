@@ -92,6 +92,11 @@ Breadcrumbs are derived from the destination's `parentId` chain by
   tab can go back. `TabBackScope` sends system Back at another tab's root
   to the start tab (the saved start screen); at the start tab's root the
   app exits.
+- **On the web, the app's Back follows the browser's history**
+  (`web_history.dart`): the back button and breadcrumbs go back through
+  the history when it holds exactly the pages being left, so the browser's
+  Back and Forward stay in step; otherwise they pop. Shells get this from
+  `shellRouter`.
 - **Pages that navigate on their own** (LecturePage following autoplay)
   act only while they are the router's top page (`isTopPage`) and replace
   themselves rather than rebuilding the stack.

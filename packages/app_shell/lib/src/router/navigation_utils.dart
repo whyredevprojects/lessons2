@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:app_core/app_core.dart';
 
 import 'library_paths.dart';
+import 'web_history.dart';
 
 // How the library's pages are opened.
 //
@@ -102,7 +103,8 @@ List<RouteMatchBase>? _currentTabMatches(GoRouter router) {
 /// [location] is already a page of the current tab, goes back to it, so the
 /// levels above it stay and Back still goes up one level at a time;
 /// otherwise (the crumb's page was never opened in this tab, e.g. after a
-/// jump) a jump to it.
+/// jump) a jump to it. On the web, going back goes through the browser's
+/// history when it can.
 void openCrumb(
   BuildContext context,
   NavigatorState? tabNavigator,
@@ -110,11 +112,15 @@ void openCrumb(
 ) {
   final router = GoRouter.of(context);
   final wanted = Uri.decodeFull(Uri.parse(location).path);
-  final pageKey =
-      _currentTabMatches(router)
-          ?.where((m) => Uri.decodeFull(m.matchedLocation) == wanted)
-          .lastOrNull
-          ?.pageKey;
+  final tab = _currentTabMatches(router) ?? const [];
+  final index = tab.lastIndexWhere(
+    (m) => Uri.decodeFull(m.matchedLocation) == wanted,
+  );
+  final pageKey = index < 0 ? null : tab[index].pageKey;
+  if (pageKey != null &&
+      WebBackHistory.goBack(router, tab.length - 1 - index)) {
+    return;
+  }
   if (pageKey != null && tabNavigator != null) {
     tabNavigator.popUntil((r) {
       final page = r.settings;

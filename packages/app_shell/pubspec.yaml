@@ -24,6 +24,7 @@ dependencies:
   audio_session: ^0.2.3
   url_launcher: ^6.3.2
   result_dart: ^2.2.0
+  web: ^1.1.0
 dev_dependencies:
   # A small catalog for the routing tests.
   data_mock:
