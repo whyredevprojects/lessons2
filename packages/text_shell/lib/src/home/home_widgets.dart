@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../text/hebrew_font.dart';
+import '../text/fonts.dart';
 import 'chapter_outline.dart';
 
 /// "Continue reading": the chapter and place last read. Pure: data in, a

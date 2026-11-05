@@ -5,8 +5,8 @@ description: >-
   secondary tab. Built on app_core; reads the shaar-hayichud-sections v1 format.
 publish_to: none
 environment:
-  sdk: ^3.8.0
-  flutter: ^3.38.4
+  sdk: ^3.13.0
+  flutter: ^3.47.0
 resolution: workspace
 dependencies:
   app_core:
@@ -22,6 +22,8 @@ dependencies:
   flutter_riverpod: ^3.4.3
   riverpod_annotation: ^4.0.7
   go_router: ^18.1.3
+  # The book's typeface and the interface's, fetched at runtime.
+  google_fonts: ^9.0.0
   hive_ce: ^2.19.3
   http: ^1.2.0
   # The v1 data format and the follow-along logic shared with the site.
@@ -43,9 +45,7 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
-  # The book's Hebrew text (lib/src/text/hebrew_font.dart). Apps get it with
-  # this package: style it with hebrewStyle, which adds package: text_shell.
-  fonts:
-    - family: Taamey D
-      fonts:
-        - asset: fonts/Taamey_D.ttf
+  # The licenses of the fonts lib/src/text/fonts.dart fetches, for the app's
+  # licenses page.
+  assets:
+    - licenses/

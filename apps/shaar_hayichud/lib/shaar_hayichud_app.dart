@@ -9,9 +9,13 @@ class ShaarHayichudApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(textRouterProvider);
+    final theme = ThemeData(
+      useMaterial3: true,
+      colorSchemeSeed: Colors.deepPurple,
+    );
     return MaterialApp.router(
       title: 'Shaar HaYichud',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.deepPurple),
+      theme: theme.copyWith(textTheme: textShellTextTheme(theme.textTheme)),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>

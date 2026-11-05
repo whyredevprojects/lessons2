@@ -79,10 +79,13 @@ reason `app_core` was split out.
   home is the text: Back at another tab's root goes to the start tab, and
   the error page and a Downloads page with nothing under it go to the
   text.
-- **The book's Hebrew is set in Taamey D**, bundled here (`fonts/`, with its
-  GPL-2 license, registered on the licenses page by `textShellOverrides`) so
-  it matches the site. Style the book's text with `hebrewStyle`; the app's
-  chrome keeps the theme font.
+- **Two typefaces, split by content** (`lib/src/text/fonts.dart`): the book's
+  own words, wherever they appear (reader, outline headings, snippets), in a
+  Frank Ruehl serif via `hebrewStyle`; everything the app says in a sans
+  that the app puts in its theme with `textShellTextTheme`. Don't add a
+  third. Both are fetched from Google Fonts at runtime (`google_fonts`), so
+  their licenses ship in `licenses/` and are registered by
+  `textShellOverrides`. The website should use the same text face.
 - Same layering as the rest of the workspace: pure widgets take data and
   callbacks; pages bind them to providers.
 
