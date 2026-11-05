@@ -369,7 +369,7 @@ class _FullPlayerControls extends StatelessWidget {
                 Icons.queue_play_next,
                 color: autoplayNext
                     ? Theme.of(context).colorScheme.primary
-                    : Colors.grey,
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               onPressed: onToggleAutoplay,
               tooltip: autoplayNext ? 'Autoplay on' : 'Autoplay off',

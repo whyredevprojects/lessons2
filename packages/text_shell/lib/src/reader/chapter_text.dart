@@ -2,11 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../text/fonts.dart';
+import 'reader_colors.dart';
 import 'reader_model.dart';
 
-/// The site's discussion accent (side border of the line under discussion,
-/// play buttons).
-const readerAccent = Color(0xFFC08A2E);
+export 'reader_colors.dart' show readerAccent;
 
 /// A chapter's text: its flattened sections, one widget per line (keyed by
 /// [lineKey], so the page can scroll to, measure and highlight any line).
@@ -227,7 +226,8 @@ class ReaderLineView extends StatelessWidget {
             cursor: SystemMouseCursors.click,
             child: GestureDetector(onTap: onTap, child: text),
           );
-    final scheme = Theme.of(context).colorScheme;
+    final colors = ReaderColors.of(context);
+    final clear = colors.followBar.withValues(alpha: 0);
     return ListenableSelector<(bool, bool)>(
       listenable: Listenable.merge([current, marked]),
       select: () => (current.value.contains(line.id), marked.value == line.id),
@@ -241,15 +241,13 @@ class ReaderLineView extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 9, end: 4),
             decoration: BoxDecoration(
               color: isMarked
-                  ? scheme.tertiaryContainer.withValues(alpha: 0.7)
+                  ? colors.markedFill
                   : isCurrent
-                  ? readerAccent.withValues(alpha: 0.09)
-                  : readerAccent.withValues(alpha: 0),
+                  ? colors.followFill
+                  : clear,
               border: BorderDirectional(
                 start: BorderSide(
-                  color: isCurrent
-                      ? readerAccent
-                      : readerAccent.withValues(alpha: 0),
+                  color: isCurrent ? colors.followBar : clear,
                   width: 3,
                 ),
               ),
@@ -281,14 +279,15 @@ class LinePlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final other = markHint != null;
+    final colors = ReaderColors.of(context);
     return SelectionContainer.disabled(
       child: Tooltip(
         message: markHint ?? 'Play the class from this line',
         child: Material(
-          color: other ? Colors.transparent : const Color(0xFFFFFAF0),
+          color: other ? Colors.transparent : colors.playFill,
           shape: CircleBorder(
             side: BorderSide(
-              color: other ? const Color(0xFFCDBB98) : const Color(0xFFD9C49C),
+              color: other ? colors.otherBorder : colors.playBorder,
               width: other ? 1.5 : 1,
             ),
           ),
@@ -300,9 +299,7 @@ class LinePlayButton extends StatelessWidget {
               child: Icon(
                 other ? Icons.play_arrow_outlined : Icons.play_arrow_rounded,
                 size: size * 0.72,
-                color: other
-                    ? const Color(0xFFB9A47E)
-                    : const Color(0xFFA06F1C),
+                color: other ? colors.otherIcon : colors.playIcon,
                 semanticLabel: other
                     ? 'Play from this line ($markHint)'
                     : 'Play from this line',
