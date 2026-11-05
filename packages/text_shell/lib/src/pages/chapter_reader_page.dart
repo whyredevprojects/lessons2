@@ -455,10 +455,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.fontScale),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    final (:teacher, :chosen, :classes) = _watchClassChoice(
-      ref,
-      key,
-    );
+    final (:teacher, :chosen, :classes) = _watchClassChoice(ref, key);
     final chosenDownloaded = ref.watch(
       downloadIndexProvider.select(
         (i) => chosen != null && (i[chosen.id]?.isFinished ?? false),
@@ -606,11 +603,7 @@ _watchClassChoice(WidgetRef ref, String key) {
           for (final l in index.data.lectures)
             if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
         ];
-  return (
-    teacher: teacher,
-    chosen: chosen,
-    classes: classes,
-  );
+  return (teacher: teacher, chosen: chosen, classes: classes);
 }
 
 /// [ClassSheet] bound to the reader's choice and the downloads: each class
@@ -624,10 +617,7 @@ class _ClassSheetBinding extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:teacher, :chosen, :classes) = _watchClassChoice(
-      ref,
-      chapterKey,
-    );
+    final (:teacher, :chosen, :classes) = _watchClassChoice(ref, chapterKey);
     final downloads = ref.watch(downloadsSupportedProvider);
     final mine = [
       for (final c in classes)

@@ -26,18 +26,21 @@ final _chapter = <TextNode>[
   ),
 ];
 
-ChapterAlignmentsLecture _lecture(String id, {double chapterStart = 0}) =>
-    ChapterAlignmentsLecture(
-      id: id,
-      url: 'u/$id',
-      title: 'Part $id',
-      seriesId: '0',
-      series: 'Teacher',
-      part: '',
-      durationSeconds: 1000,
-      alignment: '',
-      chapterStartSeconds: chapterStart,
-    );
+ChapterAlignmentsLecture _lecture(
+  String id, {
+  double chapterStart = 0,
+  String series = '0',
+}) => ChapterAlignmentsLecture(
+  id: id,
+  url: 'u/$id',
+  title: 'Part $id',
+  seriesId: series,
+  series: series == '0' ? 'Teacher' : 'Teacher $series',
+  part: '',
+  durationSeconds: 1000,
+  alignment: '',
+  chapterStartSeconds: chapterStart,
+);
 
 ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
     ChapterAlignmentsRef(
@@ -47,11 +50,16 @@ ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
       confidence: 1,
     );
 
-/// Class A reads l1 after a 64 s intro, then l2; class B reads only l3;
+/// Class A reads l1 after a 64 s intro, then l2; class B (another teacher)
+/// reads only l3;
 /// class C's part on the chapter starts at 40 s and reads l4 from 120 s.
 final _alignments = ChapterAlignments(
   chapter: 'chapter_01',
-  lectures: [_lecture('A'), _lecture('B'), _lecture('C', chapterStart: 40)],
+  lectures: [
+    _lecture('A'),
+    _lecture('B', series: '7'),
+    _lecture('C', chapterStart: 40),
+  ],
   lines: [
     ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
     ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 90, 100)]),
@@ -313,14 +321,18 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pumpShell(tester);
-    // Class B chosen (played from l3); l1 is not in it, so A plays, noted.
+    // Class B chosen (played from l3); its teacher has no class on l1, so
+    // A, another teacher's, plays, noted.
     await _tapLine(tester, 'l3');
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     await _tapLine(tester, 'l1');
     await tester.pump(const Duration(milliseconds: 500)); // snack bar in
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
-      find.text('This line is not in “Part B”; playing Teacher: Part A.'),
+      find.text(
+        'Selected class has no lessons on this line; playing Teacher: '
+        'Part A.',
+      ),
       findsOneWidget,
     );
     expect(find.text(_label), findsOneWidget);

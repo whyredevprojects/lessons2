@@ -462,8 +462,7 @@ final class ReaderTeacherProvider
   }
 }
 
-String _$readerTeacherHash() =>
-    r'944f713ad0109cec1f75f433e9fdf0e9bb201f0d';
+String _$readerTeacherHash() => r'09e8d36c704a7146b62a451660e38bc8ff3510ae';
 
 /// The teacher picked on chapter [key]: the saved one when it has classes
 /// here, else the default teacher, else the first; null when no class is
@@ -562,8 +561,7 @@ final class ReaderMarkedLinesProvider
   }
 }
 
-String _$readerMarkedLinesHash() =>
-    r'39c2dc938c2ccabd26027f39783661252e216741';
+String _$readerMarkedLinesHash() => r'e3d8b11ebe6e0833aaf06c88306b3b9a48a98b5a';
 
 /// Lines of chapter [key] whose play button plays another teacher than the
 /// reader's ([teacherInEffect]: the chosen class's teacher, else the one
@@ -680,7 +678,7 @@ final class ReaderChosenClassLineProvider
 }
 
 String _$readerChosenClassLineHash() =>
-    r'dd996ed5adf97046467b92b347640f77bc5155a6';
+    r'2d497505251c1fe7464230b022cf99955e008322';
 
 /// Where the chosen class on chapter [key] stands in its text: the line at
 /// its saved position (where it resumes; [resumePoint], as the player

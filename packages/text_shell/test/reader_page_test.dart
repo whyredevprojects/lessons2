@@ -399,8 +399,10 @@ void main() {
     await tester.pump();
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(
-      find.text('Selected class has no lessons on this line; playing Teacher 7: '
-        'Part B.'),
+      find.text(
+        'Selected class has no lessons on this line; playing Teacher 7: '
+        'Part B.',
+      ),
       findsOneWidget,
     );
     // Now class B is chosen: l1 is the marked one.
