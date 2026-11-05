@@ -297,23 +297,118 @@ final class ReaderCurrentSpanFamily extends $Family
   String toString() => r'readerCurrentSpanProvider';
 }
 
-/// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. It plays every line
-/// it reads; other lines play another class.
+/// The span the reader follows on chapter [key]: [readerCurrentSpan] with
+/// follow along on, else null.
+
+@ProviderFor(readerFollowedSpan)
+final readerFollowedSpanProvider = ReaderFollowedSpanFamily._();
+
+/// The span the reader follows on chapter [key]: [readerCurrentSpan] with
+/// follow along on, else null.
+
+final class ReaderFollowedSpanProvider
+    extends $FunctionalProvider<Span?, Span?, Span?>
+    with $Provider<Span?> {
+  /// The span the reader follows on chapter [key]: [readerCurrentSpan] with
+  /// follow along on, else null.
+  ReaderFollowedSpanProvider._({
+    required ReaderFollowedSpanFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'readerFollowedSpanProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerFollowedSpanHash();
+
+  @override
+  String toString() {
+    return r'readerFollowedSpanProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<Span?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Span? create(Ref ref) {
+    final argument = this.argument as String;
+    return readerFollowedSpan(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Span? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Span?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderFollowedSpanProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$readerFollowedSpanHash() =>
+    r'bcccb1641c9a309c0b2891c3280c1db6b20a53ea';
+
+/// The span the reader follows on chapter [key]: [readerCurrentSpan] with
+/// follow along on, else null.
+
+final class ReaderFollowedSpanFamily extends $Family
+    with $FunctionalFamilyOverride<Span?, String> {
+  ReaderFollowedSpanFamily._()
+    : super(
+        retry: null,
+        name: r'readerFollowedSpanProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The span the reader follows on chapter [key]: [readerCurrentSpan] with
+  /// follow along on, else null.
+
+  ReaderFollowedSpanProvider call(String key) =>
+      ReaderFollowedSpanProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'readerFollowedSpanProvider';
+}
+
+/// The class chosen on chapter [key] ([chosenClassIn]): the one in the
+/// player when it reads this chapter (an index into its lectures), else
+/// null. It plays every line it reads; other lines play another class of
+/// its teacher when one reads them.
 
 @ProviderFor(readerSelectedClass)
 final readerSelectedClassProvider = ReaderSelectedClassFamily._();
 
-/// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. It plays every line
-/// it reads; other lines play another class.
+/// The class chosen on chapter [key] ([chosenClassIn]): the one in the
+/// player when it reads this chapter (an index into its lectures), else
+/// null. It plays every line it reads; other lines play another class of
+/// its teacher when one reads them.
 
 final class ReaderSelectedClassProvider
     extends $FunctionalProvider<int?, int?, int?>
     with $Provider<int?> {
-  /// The class chosen on chapter [key]: the one in the player when it reads
-  /// this chapter (an index into its lectures), else null. It plays every line
-  /// it reads; other lines play another class.
+  /// The class chosen on chapter [key] ([chosenClassIn]): the one in the
+  /// player when it reads this chapter (an index into its lectures), else
+  /// null. It plays every line it reads; other lines play another class of
+  /// its teacher when one reads them.
   ReaderSelectedClassProvider._({
     required ReaderSelectedClassFamily super.from,
     required String super.argument,
@@ -366,11 +461,12 @@ final class ReaderSelectedClassProvider
 }
 
 String _$readerSelectedClassHash() =>
-    r'e5b5937abddb444c8707ce2f91bd70e2413da665';
+    r'e40a302ad852ff5403e3130941f35090aab2ac97';
 
-/// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. It plays every line
-/// it reads; other lines play another class.
+/// The class chosen on chapter [key] ([chosenClassIn]): the one in the
+/// player when it reads this chapter (an index into its lectures), else
+/// null. It plays every line it reads; other lines play another class of
+/// its teacher when one reads them.
 
 final class ReaderSelectedClassFamily extends $Family
     with $FunctionalFamilyOverride<int?, String> {
@@ -383,9 +479,10 @@ final class ReaderSelectedClassFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The class chosen on chapter [key]: the one in the player when it reads
-  /// this chapter (an index into its lectures), else null. It plays every line
-  /// it reads; other lines play another class.
+  /// The class chosen on chapter [key] ([chosenClassIn]): the one in the
+  /// player when it reads this chapter (an index into its lectures), else
+  /// null. It plays every line it reads; other lines play another class of
+  /// its teacher when one reads them.
 
   ReaderSelectedClassProvider call(String key) =>
       ReaderSelectedClassProvider._(argument: key, from: this);
@@ -597,9 +694,9 @@ final class ReaderMarkedLinesFamily extends $Family
 /// read, or with no class chosen.
 ///
 /// Goes by the saved position, not the player's: it is known before the
-/// class finishes loading, while the player's still shows the previous
-/// class's until the seek lands. A paused class's saved position is where
-/// it stopped; a playing one's follows it within a few seconds.
+/// class finishes loading, while the player's is unknown until its start is
+/// in place. A paused class's saved position is where it stopped; a playing
+/// one's trails it by up to the save interval (a few seconds).
 
 @ProviderFor(readerChosenClassLine)
 final readerChosenClassLineProvider = ReaderChosenClassLineFamily._();
@@ -610,9 +707,9 @@ final readerChosenClassLineProvider = ReaderChosenClassLineFamily._();
 /// read, or with no class chosen.
 ///
 /// Goes by the saved position, not the player's: it is known before the
-/// class finishes loading, while the player's still shows the previous
-/// class's until the seek lands. A paused class's saved position is where
-/// it stopped; a playing one's follows it within a few seconds.
+/// class finishes loading, while the player's is unknown until its start is
+/// in place. A paused class's saved position is where it stopped; a playing
+/// one's trails it by up to the save interval (a few seconds).
 
 final class ReaderChosenClassLineProvider
     extends $FunctionalProvider<String?, String?, String?>
@@ -623,9 +720,9 @@ final class ReaderChosenClassLineProvider
   /// read, or with no class chosen.
   ///
   /// Goes by the saved position, not the player's: it is known before the
-  /// class finishes loading, while the player's still shows the previous
-  /// class's until the seek lands. A paused class's saved position is where
-  /// it stopped; a playing one's follows it within a few seconds.
+  /// class finishes loading, while the player's is unknown until its start is
+  /// in place. A paused class's saved position is where it stopped; a playing
+  /// one's trails it by up to the save interval (a few seconds).
   ReaderChosenClassLineProvider._({
     required ReaderChosenClassLineFamily super.from,
     required String super.argument,
@@ -686,9 +783,9 @@ String _$readerChosenClassLineHash() =>
 /// read, or with no class chosen.
 ///
 /// Goes by the saved position, not the player's: it is known before the
-/// class finishes loading, while the player's still shows the previous
-/// class's until the seek lands. A paused class's saved position is where
-/// it stopped; a playing one's follows it within a few seconds.
+/// class finishes loading, while the player's is unknown until its start is
+/// in place. A paused class's saved position is where it stopped; a playing
+/// one's trails it by up to the save interval (a few seconds).
 
 final class ReaderChosenClassLineFamily extends $Family
     with $FunctionalFamilyOverride<String?, String> {
@@ -707,13 +804,120 @@ final class ReaderChosenClassLineFamily extends $Family
   /// read, or with no class chosen.
   ///
   /// Goes by the saved position, not the player's: it is known before the
-  /// class finishes loading, while the player's still shows the previous
-  /// class's until the seek lands. A paused class's saved position is where
-  /// it stopped; a playing one's follows it within a few seconds.
+  /// class finishes loading, while the player's is unknown until its start is
+  /// in place. A paused class's saved position is where it stopped; a playing
+  /// one's trails it by up to the save interval (a few seconds).
 
   ReaderChosenClassLineProvider call(String key) =>
       ReaderChosenClassLineProvider._(argument: key, from: this);
 
   @override
   String toString() => r'readerChosenClassLineProvider';
+}
+
+/// What the reader's class picker shows on chapter [key]: the teacher, the
+/// chosen class, the classes offered (the teacher's on this chapter, plus
+/// the chosen one when it is another teacher's, played from elsewhere) and
+/// how many of those are the teacher's own.
+
+@ProviderFor(readerClassChoice)
+final readerClassChoiceProvider = ReaderClassChoiceFamily._();
+
+/// What the reader's class picker shows on chapter [key]: the teacher, the
+/// chosen class, the classes offered (the teacher's on this chapter, plus
+/// the chosen one when it is another teacher's, played from elsewhere) and
+/// how many of those are the teacher's own.
+
+final class ReaderClassChoiceProvider
+    extends
+        $FunctionalProvider<
+          ReaderClassChoice,
+          ReaderClassChoice,
+          ReaderClassChoice
+        >
+    with $Provider<ReaderClassChoice> {
+  /// What the reader's class picker shows on chapter [key]: the teacher, the
+  /// chosen class, the classes offered (the teacher's on this chapter, plus
+  /// the chosen one when it is another teacher's, played from elsewhere) and
+  /// how many of those are the teacher's own.
+  ReaderClassChoiceProvider._({
+    required ReaderClassChoiceFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'readerClassChoiceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerClassChoiceHash();
+
+  @override
+  String toString() {
+    return r'readerClassChoiceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<ReaderClassChoice> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ReaderClassChoice create(Ref ref) {
+    final argument = this.argument as String;
+    return readerClassChoice(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ReaderClassChoice value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ReaderClassChoice>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderClassChoiceProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$readerClassChoiceHash() => r'786054bfef5e7924189937c6c11d6e6de567959e';
+
+/// What the reader's class picker shows on chapter [key]: the teacher, the
+/// chosen class, the classes offered (the teacher's on this chapter, plus
+/// the chosen one when it is another teacher's, played from elsewhere) and
+/// how many of those are the teacher's own.
+
+final class ReaderClassChoiceFamily extends $Family
+    with $FunctionalFamilyOverride<ReaderClassChoice, String> {
+  ReaderClassChoiceFamily._()
+    : super(
+        retry: null,
+        name: r'readerClassChoiceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What the reader's class picker shows on chapter [key]: the teacher, the
+  /// chosen class, the classes offered (the teacher's on this chapter, plus
+  /// the chosen one when it is another teacher's, played from elsewhere) and
+  /// how many of those are the teacher's own.
+
+  ReaderClassChoiceProvider call(String key) =>
+      ReaderClassChoiceProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'readerClassChoiceProvider';
 }

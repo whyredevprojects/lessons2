@@ -330,7 +330,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
       find.text(
-        'Selected class has no lessons on this line; playing Teacher: '
+        'Your teacher has no class on this line; playing Teacher: '
         'Part A.',
       ),
       findsOneWidget,

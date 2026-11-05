@@ -41,14 +41,23 @@ Span? readerCurrentSpan(Ref ref, String key) {
   );
 }
 
-/// The class chosen on chapter [key]: the one in the player when it reads
-/// this chapter (an index into its lectures), else null. It plays every line
-/// it reads; other lines play another class.
+/// The span the reader follows on chapter [key]: [readerCurrentSpan] with
+/// follow along on, else null.
+@riverpod
+Span? readerFollowedSpan(Ref ref, String key) =>
+    ref.watch(textSettingsProvider.select((s) => s.followAlong))
+    ? ref.watch(readerCurrentSpanProvider(key))
+    : null;
+
+/// The class chosen on chapter [key] ([chosenClassIn]): the one in the
+/// player when it reads this chapter (an index into its lectures), else
+/// null. It plays every line it reads; other lines play another class of
+/// its teacher when one reads them.
 @riverpod
 int? readerSelectedClass(Ref ref, String key) {
   final index = ref.watch(chapterFollowIndexProvider(key)).value;
   final id = ref.watch(playbackProvider.select((s) => s.currentLecture?.id));
-  return index == null || id == null ? null : index.data.lectureIndex(id);
+  return index == null ? null : chosenClassIn(index.data, id);
 }
 
 /// The teacher picked on chapter [key]: the saved one when it has classes
@@ -86,9 +95,9 @@ Set<String> readerMarkedLines(Ref ref, String key) {
 /// read, or with no class chosen.
 ///
 /// Goes by the saved position, not the player's: it is known before the
-/// class finishes loading, while the player's still shows the previous
-/// class's until the seek lands. A paused class's saved position is where
-/// it stopped; a playing one's follows it within a few seconds.
+/// class finishes loading, while the player's is unknown until its start is
+/// in place. A paused class's saved position is where it stopped; a playing
+/// one's trails it by up to the save interval (a few seconds).
 @riverpod
 String? readerChosenClassLine(Ref ref, String key) {
   final index = ref.watch(chapterFollowIndexProvider(key)).value;
@@ -104,3 +113,39 @@ String? readerChosenClassLine(Ref ref, String key) {
     resumePoint(saved.value) ?? Duration.zero,
   );
 }
+
+/// What the reader's class picker shows on chapter [key]: the teacher, the
+/// chosen class, the classes offered (the teacher's on this chapter, plus
+/// the chosen one when it is another teacher's, played from elsewhere) and
+/// how many of those are the teacher's own.
+@riverpod
+ReaderClassChoice readerClassChoice(Ref ref, String key) {
+  final index = ref.watch(chapterFollowIndexProvider(key)).value;
+  final teacher = ref.watch(readerTeacherProvider(key));
+  final selected = ref.watch(readerSelectedClassProvider(key));
+  if (index == null) {
+    return (teacher: teacher, chosen: null, classes: const [], own: const []);
+  }
+  final chosen = selected == null ? null : index.data.lectures[selected];
+  final own = [
+    for (final l in index.data.lectures)
+      if (l.seriesId == teacher?.id) l,
+  ];
+  return (
+    teacher: teacher,
+    chosen: chosen,
+    classes: [
+      for (final l in index.data.lectures)
+        if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
+    ],
+    own: own,
+  );
+}
+
+/// See [readerClassChoice]: [own] is the teacher's classes on the chapter.
+typedef ReaderClassChoice = ({
+  ChapterSeries? teacher,
+  ChapterAlignmentsLecture? chosen,
+  List<ChapterAlignmentsLecture> classes,
+  List<ChapterAlignmentsLecture> own,
+});

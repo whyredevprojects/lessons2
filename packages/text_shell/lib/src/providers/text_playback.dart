@@ -13,38 +13,30 @@ import 'text_providers.dart';
 
 part 'text_playback.g.dart';
 
-/// What [TextPlayback.playLine] did.
-final class LinePlayResult {
-  const LinePlayResult({
-    required this.lectureId,
-    required this.start,
-    required this.fellBack,
-    this.offerStart,
-    this.offerUntil,
-  });
+/// Why what a line tap played is worth a note to the listener.
+enum LinePlayNote {
+  /// Nothing to say: the chosen class, or another class of the reader's
+  /// teacher (which recording reads the line doesn't matter to them).
+  none,
 
-  /// The class that plays.
-  final String lectureId;
+  /// The reader's teacher ([teacherInEffect]) has no class on the line, so
+  /// another teacher's plays.
+  otherTeacher,
 
-  /// Where it plays from.
-  final Duration start;
-
-  /// An earlier start to offer ("From start of class"): the line is the
-  /// class's first on the chapter and its part on the chapter (an intro, the
-  /// hand-off from the previous chapter) begins well before it. Null when
-  /// nothing is offered (`playStart` in `shaar_hayichud_data`).
-  final Duration? offerStart;
-
-  /// Until when the offer stands: the end of the line's range, at least
-  /// 10 s after [start]. Null when nothing is offered.
-  final Duration? offerUntil;
-
-  /// True when the reader's teacher ([teacherInEffect]) has no class
-  /// on this line, so another teacher's class plays (worth telling the
-  /// listener). Moving to another class of the same teacher is not a fall
-  /// back: which recording reads the line doesn't matter to the listener.
-  final bool fellBack;
+  /// No class is chosen and the saved teacher has no classes on the chapter
+  /// at all, so the chapter's default teacher plays.
+  teacherNotOnChapter,
 }
+
+/// What [TextPlayback.playLine] did: the class that plays and whether to
+/// tell the listener.
+typedef LinePlayResult = ({String lectureId, LinePlayNote note});
+
+/// The class chosen on [data]'s chapter: the one loaded in the player
+/// ([currentLectureId]) when it reads this chapter (a lecture index), else
+/// null (any class).
+int? chosenClassIn(ChapterAlignments data, String? currentLectureId) =>
+    currentLectureId == null ? null : data.lectureIndex(currentLectureId);
 
 /// The teacher whose classes the reader is listening to on [data]'s
 /// chapter: the chosen class's ([selected], a lecture index) when one is
@@ -69,6 +61,21 @@ Set<String> linesWithoutTeacher(ChapterAlignments data, String? teacherId) {
   };
 }
 
+/// The class to load when the reader picks teacher [seriesId] on [data]'s
+/// chapter: their first class here when another teacher's class is chosen
+/// ([selected]), so the lines play the teacher just picked (the site's
+/// rule); else null (nothing chosen, or already theirs).
+ChapterAlignmentsLecture? classOnTeacherPick(
+  ChapterAlignments data,
+  int? selected,
+  String seriesId,
+) {
+  if (selected == null || data.lectures[selected].seriesId == seriesId) {
+    return null;
+  }
+  return data.lectures.where((l) => l.seriesId == seriesId).firstOrNull;
+}
+
 /// The line class [lecture] (a lecture index) of [data] is on at [at]: the
 /// follow-along line there, else the last one it reached, else its first;
 /// null when it reads no line here.
@@ -89,25 +96,18 @@ class TextPlayback {
 
   final Ref _ref;
 
-  /// The teacher to prefer on [data]'s chapter: the saved one when it has
-  /// classes here, else the default teacher, else the first.
-  ({ChapterSeries? series, bool fellBack}) teacherFor(ChapterAlignments data) =>
-      data.chooseSeries(_ref.read(textSettingsProvider).preferredSeriesId);
-
-  /// The class chosen on [data]'s chapter: the one loaded in the player,
-  /// when it reads this chapter (a lecture index), else null (any class).
-  int? selectedClass(ChapterAlignments data) {
-    final current = _ref.read(playbackProvider).currentLecture;
-    return current == null ? null : data.lectureIndex(current.id);
-  }
-
   /// Chooses [lectureId] as the class on [chapterKey]: loads it at its saved
-  /// position, playing on when something was playing, else paused. False
-  /// when the class is not in the catalog.
+  /// position, playing on when something was playing, else paused. A class
+  /// already loaded (or loading) is kept; one whose load failed is loaded
+  /// again. False when the class is not in the catalog. When something else
+  /// was loaded while the class was looked up (a line tapped meanwhile),
+  /// that later choice stands and nothing is loaded.
   Future<bool> selectClass(String chapterKey, String lectureId) async {
-    final playback = _ref.read(playbackProvider);
+    final before = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);
-    if (playback.currentLecture?.id == lectureId) return true;
+    if (before.currentLecture?.id == lectureId && before.error == null) {
+      return true;
+    }
     final Lecture lecture;
     try {
       lecture = await _ref
@@ -117,9 +117,11 @@ class TextPlayback {
       return false;
     }
     if (lecture.playableMedia == null) return false;
+    final now = _ref.read(playbackProvider);
+    if (now.currentLecture?.id != before.currentLecture?.id) return true;
     await _ref
         .read(playbackProvider.notifier)
-        .load(lecture, startPlaying: playback.isPlaying);
+        .load(lecture, startPlaying: now.isPlaying);
     return true;
   }
 
@@ -137,14 +139,14 @@ class TextPlayback {
   );
 
   /// Plays the best class for [lineId] from where it reads that line: the
-  /// chosen class ([selectedClass]) when it reads the line, else a class of
-  /// the reader's teacher ([teacherInEffect]), then the class already playing, then confidence, then
-  /// catalog order (the site's rule). On the class's first line on the
-  /// chapter, a short lead-in before it is played and a longer one (an
-  /// intro) is offered ([LinePlayResult.offerStart]; `playStart`, the site's
-  /// rule) through [fromStartOfferProvider], which takes the previous offer
-  /// away. Returns null when no class reads the line, or the class is not
-  /// in the catalog. Like [playLecture], it does not wait for the audio.
+  /// chosen class (the one loaded) when it reads the line, else a class of
+  /// the reader's teacher ([teacherInEffect]), then confidence, then catalog
+  /// order (the site's rule, `playableRefs`). On the class's first line on
+  /// the chapter, a short lead-in before it is played and a longer one (an
+  /// intro) is offered (`playStart`, the site's rule) through
+  /// [fromStartOfferProvider], which takes the previous offer away. Returns
+  /// null when no class reads the line, or the class is not in the catalog.
+  /// Like [playLecture], it does not wait for the audio.
   Future<LinePlayResult?> playLine(
     String chapterKey,
     ChapterAlignments data,
@@ -153,8 +155,14 @@ class TextPlayback {
     _ref.read(fromStartOfferProvider.notifier).clear();
     final line = data.lines.where((l) => l.lineId == lineId).firstOrNull;
     if (line == null || line.refs.isEmpty) return null;
-    final selected = selectedClass(data);
-    final own = teacherInEffect(data, selected, teacherFor(data).series?.id);
+    final selected = chosenClassIn(
+      data,
+      _ref.read(playbackProvider).currentLecture?.id,
+    );
+    final teacher = data.chooseSeries(
+      _ref.read(textSettingsProvider).preferredSeriesId,
+    );
+    final own = teacherInEffect(data, selected, teacher.series?.id);
     final ranked = _ranked(data, line, own, selected);
     if (ranked.isEmpty) return null;
     final best = ranked.first;
@@ -185,13 +193,12 @@ class TextPlayback {
             ),
     );
     if (!played) return null;
-    return LinePlayResult(
-      lectureId: lectureId,
-      start: start,
-      offerStart: offerStart,
-      offerUntil: offerUntil,
-      fellBack: own != null && data.lectures[best.lecture].seriesId != own,
-    );
+    final note = own != null && data.lectures[best.lecture].seriesId != own
+        ? LinePlayNote.otherTeacher
+        : selected == null && teacher.fellBack
+        ? LinePlayNote.teacherNotOnChapter
+        : LinePlayNote.none;
+    return (lectureId: lectureId, note: note);
   }
 
   /// Plays [lectureId] from [start] (seeking when it is already loaded) and

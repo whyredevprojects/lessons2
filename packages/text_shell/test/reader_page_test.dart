@@ -307,7 +307,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
       find.text(
-        'Selected class has no lessons on this line; playing Teacher 0: '
+        'Your teacher has no class on this line; playing Teacher 0: '
         'Part A.',
       ),
       findsOneWidget,
@@ -384,7 +384,7 @@ void main() {
     final container = await _pump(tester);
     // No class chosen yet: only the line Teacher 0 has no class on is marked.
     expect(hintOf(tester, 'l1'), isNull);
-    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
     await tester.tap(playButtonOf('l1'));
     await tester.pump();
     await tester.pump();
@@ -392,7 +392,7 @@ void main() {
     // Class A is chosen now: l3 (only class B) is marked, l2 is not.
     expect(find.text('Part A'), findsOneWidget); // the class picker
     expect(hintOf(tester, 'l2'), isNull);
-    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
     await tester.ensureVisible(playButtonOf('l3'));
     await tester.tap(playButtonOf('l3'));
     await tester.pump();
@@ -400,14 +400,14 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(
       find.text(
-        'Selected class has no lessons on this line; playing Teacher 7: '
+        'Your teacher has no class on this line; playing Teacher 7: '
         'Part B.',
       ),
       findsOneWidget,
     );
     // Now class B is chosen: l1 is the marked one.
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
   });
 
   testWidgets('a chosen class: lines another class of its teacher reads '
@@ -435,7 +435,7 @@ void main() {
     // Class A is chosen: l2 (Teacher 0's class C, before Teacher 7's B) is
     // not marked; l3 (only Teacher 7) is.
     expect(hintOf(tester, 'l2'), isNull);
-    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
     await tester.tap(playButtonOf('l2'));
     await tester.pump();
     await tester.pump();
@@ -447,7 +447,7 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
     // Class C is chosen now: l1 (class A, same teacher) stays unmarked.
     expect(hintOf(tester, 'l1'), isNull);
-    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
   });
 
   testWidgets('a class of another teacher chosen: lines its teacher reads '
@@ -475,7 +475,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     // Teacher 7's class B is chosen: l2, which they read too, is theirs.
     expect(hintOf(tester, 'l2'), isNull);
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
     await tester.ensureVisible(playButtonOf('l2'));
     await tester.tap(playButtonOf('l2'));
     await tester.pump();
@@ -498,7 +498,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(playbackProvider).currentLecture, isNull);
     expect(find.text('Any class'), findsOneWidget);
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
     expect(hintOf(tester, 'l3'), isNull);
     // l3 is Teacher 7's: it plays them, with no note.
     await tester.ensureVisible(playButtonOf('l3'));
@@ -508,7 +508,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(find.byType(SnackBar), findsNothing);
     // Class B is chosen now: the marks follow it.
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
   });
 
   testWidgets('picking another teacher loads their first class', (
@@ -528,7 +528,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(find.text('Part B'), findsOneWidget); // the class picker
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
   });
 
   testWidgets('choosing a class switches the player and the marks', (
@@ -549,7 +549,7 @@ void main() {
     expect(find.byType(ClassSheet), findsNothing); // closed on choosing
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
   });
 
   testWidgets('choosing a class scrolls the text to it', (tester) async {
