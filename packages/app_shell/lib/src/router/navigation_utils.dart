@@ -80,7 +80,12 @@ void openAndPlayLecture(
 /// while the shell builds, rather than from the tab's navigator, which is
 /// not updated yet then. A page open over the shell (Downloads) doesn't
 /// count: it is not in a tab.
-bool currentTabCanPop(GoRouter router) {
+bool currentTabCanPop(GoRouter router) =>
+    (_currentTabMatches(router)?.length ?? 0) > 1;
+
+/// The pages of the shell's current tab, bottom first, or null when no tab
+/// is showing (a page open over the shell).
+List<RouteMatchBase>? _currentTabMatches(GoRouter router) {
   ShellRouteMatch? shell;
   List<RouteMatchBase> matches =
       router.routerDelegate.currentConfiguration.matches;
@@ -90,15 +95,42 @@ bool currentTabCanPop(GoRouter router) {
     shell = inner;
     matches = inner.matches;
   }
-  return shell != null && shell.matches.length > 1;
+  return shell?.matches;
+}
+
+/// A breadcrumb tap, in the tab whose navigator is [tabNavigator]: when
+/// [location] is already a page of the current tab, goes back to it, so the
+/// levels above it stay and Back still goes up one level at a time;
+/// otherwise (the crumb's page was never opened in this tab, e.g. after a
+/// jump) a jump to it.
+void openCrumb(
+  BuildContext context,
+  NavigatorState? tabNavigator,
+  String location,
+) {
+  final router = GoRouter.of(context);
+  final wanted = Uri.decodeFull(Uri.parse(location).path);
+  final pageKey =
+      _currentTabMatches(router)
+          ?.where((m) => Uri.decodeFull(m.matchedLocation) == wanted)
+          .lastOrNull
+          ?.pageKey;
+  if (pageKey != null && tabNavigator != null) {
+    tabNavigator.popUntil((r) {
+      final page = r.settings;
+      return page is Page && page.key == pageKey;
+    });
+  } else {
+    context.go(location);
+  }
 }
 
 /// Whether the page built in [context] is the one on top of the router: the
 /// current page of the current tab, with nothing open over the shell.
 bool isTopPage(BuildContext context) {
   final router = GoRouter.maybeOf(context);
-  if (router == null) return false;
-  final RouteMatchList config = router.routerDelegate.currentConfiguration;
-  if (config.isEmpty) return false;
+  if (router == null || router.routerDelegate.currentConfiguration.isEmpty) {
+    return false;
+  }
   return router.state.pageKey == GoRouterState.of(context).pageKey;
 }

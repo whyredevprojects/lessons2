@@ -41,22 +41,15 @@ route, display name, icon, selected icon, and test key in one enum.
 to resolve the persisted start-destination string back to a route, falling
 back to `home` for unknown values.
 
-**`PageId`** identifies each page (its test key) and says whether it is the
-root of its tab. The branch list must follow `NavDestination`'s order (the
+**`PageId`** identifies each page (its test key). The branch list must follow `NavDestination`'s order (the
 scaffold asserts it).
 
 ## Router (`lib/src/router/app_router.dart`)
 
-`appRouterProvider` returns a `GoRouter` with flat, typed routes:
-
-- `/` — `HomePage`
-- `/recents` — utility page (`/settings/downloads` redirects to Downloads)
-- `/lecture/:lectureId` — `LecturePage`
-- `/series/:seriesId` — `SeriesPage`
-- `/nav/:tagId` — `NavigationTagPage`
-- `/meta/:metaId` — `MetaTagPage`
-- `/favorites` — `FavoritesPage`, `/progress` — `ProgressPage` (each its own
-  tab; `tab_routes.dart`, shared with other shells)
+`appRouterProvider` returns a `GoRouter` whose library routes
+(`lecture_library_route.dart`) are flat siblings under `/`; Favorites and
+Progress are tabs of their own (`tab_routes.dart`, shared with other shells).
+The route tree in code is the reference; build links with `LibraryPaths`.
 
 **Downloads** (`/downloads`, `downloads_route.dart`) is a top-level route
 beside the shell route, not in a branch, so it opens over the tabs full
@@ -88,9 +81,10 @@ Breadcrumbs are derived from the destination's `parentId` chain by
 - **Within a tab, push; across tabs, go.** The library's routes are flat
   siblings under `/`, so `go` rebuilds the tab as `[/, target]`. Drilling
   down (and anything else opened from a page of the same tab) pushes, so
-  Back goes up one level. Breadcrumbs and links from another tab or from
-  the shell (favorites, progress, the mini player outside the library's
-  tab) are jumps and use `go`; they leave the library's tab at
+  Back goes up one level. A breadcrumb goes back to its page when the tab
+  already has it (`openCrumb`), and jumps otherwise. Links from another tab
+  or from the shell (favorites, progress, the mini player outside the
+  library's tab) are jumps and use `go`; they leave the library's tab at
   `[/, target]`, so Back from there goes to the library's home. go_router 18 *can*
   push across branches, but the page then lands in the tab it was pushed
   from; we don't rely on that.

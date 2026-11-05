@@ -11,10 +11,10 @@ import 'tab_routes.dart';
 
 part 'app_router.g.dart';
 
-// Kept alive: one router for the app's life (a new one would lose the
-// navigation stack); disposed with the container.
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
+  // Kept alive: one router for the app's life (a new one would lose the
+  // navigation stack); disposed with the container.
   final router = shellRouter(
     homeLocation: LibraryPaths.home,
     initialLocation:

@@ -72,7 +72,9 @@ reason `app_core` was split out.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
 - **Navigation follows app_shell's contract** (its CLAUDE.md): push within a
-  tab, `go` for jumps between tabs, links built with `LibraryPaths` /
+  tab, `go` for jumps between tabs (the Text tab's chapters are nested
+  under `/text`, so `go` to a chapter keeps the contents under it, and
+  prev/next replaces the chapter), links built with `LibraryPaths` /
   `TextRoutes` (keys encoded), the router from `shellRouter`. The shell's
   home is the text: Back at another tab's root goes to the start tab, and
   the error page and a Downloads page with nothing under it go to the

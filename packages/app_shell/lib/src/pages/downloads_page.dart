@@ -37,11 +37,7 @@ class DownloadsPage extends ConsumerWidget {
                 : IconButton(
                   icon: const Icon(Icons.close),
                   tooltip: 'Close',
-                  onPressed:
-                      () =>
-                          context.canPop()
-                              ? context.pop()
-                              : context.go(homeLocation),
+                  onPressed: () => context.go(homeLocation),
                 ),
       ),
       body: KeyedSubtree(

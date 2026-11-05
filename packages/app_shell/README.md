@@ -72,18 +72,10 @@ See `apps/demo/lib/main.dart` for the full working example.
 
 ## Routes
 
-| Path | Page |
-|------|------|
-| `/` | Home |
-| `/favorites` | Favorites |
-| `/recents` | Recents |
-| `/downloads` | Downloads (over the tabs; `/settings/downloads` redirects here) |
-| `/downloads/automatic` | Automatic downloads settings |
-| `/lecture/:lectureId` | Lecture (non-web only) |
-| `/series/:seriesId` | Series |
-| `/nav/:tagId` | Navigation tag |
-| `/meta/:metaId` | Meta tag |
-| `/progress` | Progress |
+The library's pages (home, recents, navigation and meta tags, series,
+lectures) are flat routes under `/` (`lecture_library_route.dart`);
+Favorites and Progress are tabs; Downloads opens over the tabs. The route
+definitions in code are the reference.
 
 Ids are encoded as one path segment (`LibraryPaths`); breadcrumbs come from
 the catalog's parent chain, not from the URL.

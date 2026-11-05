@@ -90,11 +90,18 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
             initialLocation: i == navigationShell.currentIndex,
           ),
           onBack: tabBack(context),
-          // A breadcrumb is a jump up the hierarchy: the tab's stack becomes
-          // [/, that crumb].
+          // Back to the crumb's page when the tab has it, else a jump to it.
           onBreadcrumbTapped: (index) {
             if (index < breadcrumbs.length) {
-              context.go(LibraryPaths.child(breadcrumbs[index].target));
+              openCrumb(
+                context,
+                navigationShell
+                    .route
+                    .branches[navigationShell.currentIndex]
+                    .navigatorKey
+                    .currentState,
+                LibraryPaths.child(breadcrumbs[index].target),
+              );
             }
           },
           appBarActions: const [DownloadsAction()],

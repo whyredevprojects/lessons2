@@ -16,10 +16,10 @@ part 'text_router.g.dart';
 /// favorites and progress; the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
-// Kept alive: one router for the app's life (a new one would lose the
-// navigation stack); disposed with the container.
 @Riverpod(keepAlive: true)
 GoRouter textRouter(Ref ref) {
+  // Kept alive: one router for the app's life (a new one would lose the
+  // navigation stack); disposed with the container.
   final tab = TextTab.byName(ref.read(appSettingsProvider).startDestination);
   final lastRead = ref.read(textSettingsProvider).lastRead;
   final router = shellRouter(

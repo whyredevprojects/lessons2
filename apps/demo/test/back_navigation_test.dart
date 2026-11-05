@@ -102,27 +102,33 @@ void main() {
     expect(_visiblePage(), 'navigation');
   });
 
-  testWidgets('Back returns to the list where it was scrolled', (tester) async {
-    await _pumpDemo(tester, height: 420);
-    final homeScroll = find
+  testWidgets('Back returns to a section list where it was scrolled', (
+    tester,
+  ) async {
+    final r = await _pumpDemo(tester, height: 420);
+    await tester.ensureVisible(find.byKey(TestKeys.topLevelTile('top_torah')));
+    await _settle(tester);
+    await _tap(tester, TestKeys.topLevelTile('top_torah'));
+    expect(_location(r), '/nav/torah');
+    final torahScroll = find
         .descendant(
-          of: find.byKey(TestKeys.page('home')),
+          of: find.byKey(TestKeys.page('navigation')).hitTestable(),
           matching: find.byType(Scrollable),
         )
         .first;
-    await tester.drag(homeScroll, const Offset(0, -150));
+    final genesis = find.byKey(TestKeys.navigationChildTile('nav:genesis'));
+    await tester.ensureVisible(genesis);
     await _settle(tester);
-    await tester.ensureVisible(find.byKey(TestKeys.topLevelTile('top_torah')));
-    await _settle(tester);
-    double offset() =>
-        tester.state<ScrollableState>(homeScroll).position.pixels;
-    final atTap = offset();
+    final state = tester.state<ScrollableState>(torahScroll);
+    final atTap = state.position.pixels;
 
-    await _tap(tester, TestKeys.topLevelTile('top_torah'));
-    await _tap(tester, TestKeys.navigationChildTile('nav:genesis'));
+    await tester.tap(genesis);
+    await _settle(tester);
+    expect(_location(r), '/nav/genesis');
     await _back(tester);
-    await _back(tester);
-    expect(_visiblePage(), 'home');
-    expect(offset(), atTap);
+    expect(_location(r), '/nav/torah');
+    // The same list, not a rebuilt one, at the same place.
+    expect(tester.state<ScrollableState>(torahScroll), same(state));
+    expect(state.position.pixels, atTap);
   });
 }

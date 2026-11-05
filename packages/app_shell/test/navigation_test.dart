@@ -178,14 +178,30 @@ void main() {
       expect(_back, findsNothing);
     });
 
-    testWidgets('a breadcrumb jumps up; Back then goes to the library home', (
+    testWidgets('a breadcrumb goes back to its page, keeping the levels '
+        'above it', (tester) async {
+      final app = _App();
+      await app.pump(tester);
+      await app.drill(tester);
+      // Torah > Genesis: the Genesis crumb.
+      await app.tap(tester, TestKeys.breadcrumbItem(1));
+      expect(app.location, '/nav/genesis');
+      expect(app.reported, '/nav/genesis');
+      await app.systemBack(tester);
+      expect(app.location, '/nav/torah');
+      await app.systemBack(tester);
+      expect(app.location, '/');
+    });
+
+    testWidgets('a breadcrumb to a page the tab never opened jumps there', (
       tester,
     ) async {
       final app = _App();
       await app.pump(tester);
-      await app.drill(tester);
-      await app.tap(tester, TestKeys.breadcrumbItem(0));
-      expect(app.location, '/nav/torah');
+      app.router.go('/lecture/lec1');
+      await settle(tester);
+      await app.tap(tester, TestKeys.breadcrumbItem(1));
+      expect(app.location, '/nav/genesis');
       await app.systemBack(tester);
       expect(app.location, '/');
     });

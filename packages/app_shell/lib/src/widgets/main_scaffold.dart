@@ -90,11 +90,18 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
           onNavLongPress: (i) => _onNavLongPress(context, i),
           onBack: tabBack(context),
-          // A breadcrumb is a jump up the hierarchy: the tab's stack becomes
-          // [/, that crumb].
+          // Back to the crumb's page when the tab has it, else a jump to it.
           onBreadcrumbTapped: (index) {
             if (index < breadcrumbs.length) {
-              context.go(LibraryPaths.child(breadcrumbs[index].target));
+              openCrumb(
+                context,
+                shell
+                    .route
+                    .branches[shell.currentIndex]
+                    .navigatorKey
+                    .currentState,
+                LibraryPaths.child(breadcrumbs[index].target),
+              );
             }
           },
           appBarActions: const [DownloadsAction()],
@@ -138,17 +145,14 @@ class PageScaffold extends StatelessWidget {
 /// Identity for each top-level page. Used as a widget key (so tests can find
 /// the active page unambiguously).
 enum PageId {
-  home(isTabRoot: true),
-  progress(isTabRoot: true),
-  favorites(isTabRoot: true),
-  recents(isTabRoot: false),
-  navigation(isTabRoot: false),
-  metaTag(isTabRoot: false),
-  lecture(isTabRoot: false),
-  series(isTabRoot: false),
-  downloads(isTabRoot: false),
-  autoDownloads(isTabRoot: false);
-
-  const PageId({required this.isTabRoot});
-  final bool isTabRoot;
+  home,
+  progress,
+  favorites,
+  recents,
+  navigation,
+  metaTag,
+  lecture,
+  series,
+  downloads,
+  autoDownloads,
 }
