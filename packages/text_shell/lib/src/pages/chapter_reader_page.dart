@@ -60,6 +60,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   late final ReadingPlaceSaver _place;
   late final ProviderSubscription<Span?> _spanSub;
   late final ProviderSubscription<String?> _chosenLineSub;
+  late final ProviderSubscription<bool> _underWaySub;
 
   /// A class the reader just chose, to scroll to once where it stands is
   /// known ([readerChosenClassLineProvider]). Cleared once done, and by
@@ -83,6 +84,16 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       readerFollowedSpanProvider(widget.chapterKey),
       (_, span) => _onSpan(span),
       fireImmediately: true,
+    );
+    // The span seldom changes just as a load ends or play starts: catch up
+    // then, or follow-along would wait for the next line.
+    _underWaySub = ref.listenManual(
+      playbackProvider.select((s) => s.isPlaying && !s.isLoading),
+      (_, underWay) {
+        if (underWay) {
+          _onSpan(ref.read(readerFollowedSpanProvider(widget.chapterKey)));
+        }
+      },
     );
     _chosenLineSub = ref.listenManual(
       readerChosenClassLineProvider(widget.chapterKey),
@@ -117,6 +128,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
     _spanSub.close();
     _chosenLineSub.close();
+    _underWaySub.close();
     _markTimer?.cancel();
     _place.dispose();
     _scroller.dispose();

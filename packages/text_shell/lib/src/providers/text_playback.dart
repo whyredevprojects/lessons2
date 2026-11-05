@@ -96,13 +96,18 @@ class TextPlayback {
 
   final Ref _ref;
 
+  /// Counts what the reader asked to play (a class chosen, a line tapped),
+  /// so a choice still being looked up can tell a later one came first.
+  int _requests = 0;
+
   /// Chooses [lectureId] as the class on [chapterKey]: loads it at its saved
   /// position, playing on when something was playing, else paused. A class
   /// already loaded (or loading) is kept; one whose load failed is loaded
-  /// again. False when the class is not in the catalog. When something else
-  /// was loaded while the class was looked up (a line tapped meanwhile),
-  /// that later choice stands and nothing is loaded.
+  /// again. False when the class is not in the catalog. When the reader
+  /// asked for something else while the class was looked up (a line
+  /// tapped meanwhile), that later request stands and nothing is loaded.
   Future<bool> selectClass(String chapterKey, String lectureId) async {
+    final request = ++_requests;
     final before = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);
     if (before.currentLecture?.id == lectureId && before.error == null) {
@@ -117,8 +122,8 @@ class TextPlayback {
       return false;
     }
     if (lecture.playableMedia == null) return false;
+    if (request != _requests) return true;
     final now = _ref.read(playbackProvider);
-    if (now.currentLecture?.id != before.currentLecture?.id) return true;
     await _ref
         .read(playbackProvider.notifier)
         .load(lecture, startPlaying: now.isPlaying);
@@ -219,6 +224,7 @@ class TextPlayback {
     Duration start, {
     StartOffer? offer,
   }) async {
+    _requests++;
     final player = _ref.read(playbackProvider.notifier);
     final playback = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);

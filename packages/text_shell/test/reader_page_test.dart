@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
@@ -111,8 +113,16 @@ class _Content implements ContentDataSource {
   /// Classes not in the catalog.
   final Set<String> missing;
 
+  /// Lookups held until completed (a slow catalog).
+  final gates = <String, Completer<void>>{};
+
   @override
-  Future<Lecture> getLecture(String id) async => missing.contains(id)
+  Future<Lecture> getLecture(String id) async {
+    await gates[id]?.future;
+    return _lectureOf(id);
+  }
+
+  Lecture _lectureOf(String id) => missing.contains(id)
       ? throw StateError('no $id')
       : Lecture(
           id: id,
@@ -160,6 +170,8 @@ class _FakePlayback extends PlaybackNotifier {
   void at(Duration position) => state = state.copyWith(position: position);
 
   void pauseNow() => state = state.copyWith(isPlaying: false);
+
+  void loading(bool on) => state = state.copyWith(isLoading: on);
 }
 
 Future<ProviderContainer> _pump(
@@ -171,6 +183,7 @@ Future<ProviderContainer> _pump(
   FakeDownloadService? downloads,
   FakeUserStateDataSource? userState,
   Set<String> missing = const {},
+  _Content? content,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
@@ -185,7 +198,9 @@ Future<ProviderContainer> _pump(
         settings: settings,
         title: 'T',
       ),
-      contentDataSourceProvider.overrideWithValue(_Content(missing: missing)),
+      contentDataSourceProvider.overrideWithValue(
+        content ?? _Content(missing: missing),
+      ),
       playbackProvider.overrideWith(_FakePlayback.new),
       downloadServiceProvider.overrideWithValue(fakeDownloads),
       userStateDataSourceProvider.overrideWithValue(
@@ -740,6 +755,27 @@ void main() {
     expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('a line tapped while a chosen class is looked up: the tap '
+      'stands and the text does not go to the chosen class', (tester) async {
+    final content = _Content()..gates['C'] = Completer<void>();
+    final container = await _pump(
+      tester,
+      alignments: twoOfOneTeacher,
+      userState: savedAt('C', 35), // l28, off screen
+      content: content,
+    );
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    content.gates['C']!.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+  });
+
   testWidgets('a class not in the catalog: said so, nothing loads', (
     tester,
   ) async {
@@ -817,6 +853,20 @@ void main() {
       player(container).at(const Duration(seconds: 33));
       await tester.pumpAndSettle();
       expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('waits while the class loads, then catches up', (tester) async {
+      final container = await _pump(tester, alignments: farLines);
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      player(container).loading(true);
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsNothing);
+      player(container).loading(false);
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
     });
 
     testWidgets('highlights but does not scroll while paused', (tester) async {

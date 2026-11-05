@@ -212,6 +212,10 @@ changing the player.
     class not loaded) sit beside it in `playback/position_rules.dart`.
   - A load superseded by a later one (or by `stop`) touches neither the
     player nor the state after its next await.
+  - The outgoing class's position is saved when a load starts (unless it
+    just finished), and until the new class's start is in place its
+    position reads zero and the player's ticks are ignored: they come from
+    the previous source and must not be shown or saved as the new class's.
   - Failures set `error`; runtime failures arrive through the port's
     `errorStream` (just_audio's `errorStream`). A load that ends playing
     (or paused) clears an error reported while a downloaded file failed

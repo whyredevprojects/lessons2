@@ -66,6 +66,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// or not yet replaced) and belong to no class, so they are ignored rather
   /// than shown or saved as the new class's.
   bool _positionPending = false;
+
+  /// The class that just played to its end: its saved position is cleared
+  /// (it starts over next time), so switching away from it must not save
+  /// its tail back.
+  String? _finishedId;
   // Set when an interruption (a call, another app) paused playback, so its
   // end resumes only what it paused. Cleared by anything that supersedes it.
   bool _resumeAfterInterruption = false;
@@ -117,6 +122,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
         if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
+          _finishedId = finishedLecture?.id;
           if (finishedLecture == null) {
             _parkAtEnd();
           } else if (!_autoplayInFlight) {
@@ -223,8 +229,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     bool superseded() => generation != _loadGeneration;
     _resumeAfterInterruption = false;
     // The outgoing class keeps where it got to (the periodic save may be up
-    // to an interval behind).
-    _savePosition(force: true);
+    // to an interval behind), unless it just finished.
+    if (_current?.lecture.id != _finishedId) _savePosition(force: true);
+    _finishedId = null;
     final duration = Duration(seconds: lecture.durationSeconds.round());
     _current = _Current(lecture, duration);
     _positionPending = true;

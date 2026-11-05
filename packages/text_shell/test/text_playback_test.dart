@@ -266,6 +266,19 @@ void main() {
       expect(playback.loads, ['A']);
     });
 
+    test('a line of the loaded class tapped while a class is looked up '
+        'stands (it only seeks)', () async {
+      final content = _Content()..gates['B'] = Completer<void>();
+      final (c, playback) = await _container(content: content);
+      await _load(c, 'A');
+      final choosing = _load(c, 'B');
+      await c.read(textPlaybackProvider).playLine('chapter_01', _data, 'l2');
+      content.gates['B']!.complete();
+      expect(await choosing, isTrue);
+      expect(c.read(playbackProvider).currentLecture?.id, 'A');
+      expect(playback.loads, ['A']);
+    });
+
     test('a class not in the catalog: false, nothing loaded', () async {
       final (c, playback) = await _container(missing: {'B'});
       expect(
