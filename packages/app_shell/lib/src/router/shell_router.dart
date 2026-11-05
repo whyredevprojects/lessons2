@@ -1,12 +1,12 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'material_route.dart';
 import 'web_history.dart';
 
-/// A shell's [GoRouter]: [routes] opening at [initialLocation], with the
-/// Material error page, whose Home button goes to [homeLocation] (the
-/// shell's main tab). The provider that builds it disposes it. On the web
-/// the app's own Back follows the browser's history ([WebBackHistory]).
+/// A shell's [GoRouter]: [routes] opening at [initialLocation], with an
+/// error page whose Home button goes to [homeLocation] (the shell's main
+/// tab). The provider that builds it disposes it. On the web the app's own
+/// Back follows the browser's history ([WebBackHistory]).
 GoRouter shellRouter({
   required String initialLocation,
   required String homeLocation,
@@ -17,11 +17,38 @@ GoRouter shellRouter({
   // under it. A process-wide go_router setting, the same for every shell.
   GoRouter.optionURLReflectsImperativeAPIs = true;
   final router = GoRouter(
-    errorPageBuilder: materialErrorPage(homeLocation: homeLocation),
+    errorBuilder: (context, state) => _ErrorScreen(state.error, homeLocation),
     initialLocation: initialLocation,
     routes: routes,
   );
   // On the web, the app's Back goes back through the browser's history.
   WebBackHistory.attach(router);
   return router;
+}
+
+/// go_router's Material error screen, except that Home goes to the shell's
+/// [homeLocation] rather than to `/` (in the text shell `/` is the Classes
+/// tab, not the text).
+class _ErrorScreen extends StatelessWidget {
+  const _ErrorScreen(this.error, this.homeLocation);
+
+  final Exception? error;
+  final String homeLocation;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Page Not Found')),
+    body: Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          SelectableText(error?.toString() ?? 'page not found'),
+          TextButton(
+            onPressed: () => context.go(homeLocation),
+            child: const Text('Home'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

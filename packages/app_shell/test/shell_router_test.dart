@@ -3,20 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-/// The shells' routes open as Material pages, built by `materialRoute` rather
-/// than left to go_router's app-type detection.
+/// A shell's router under the apps' `MaterialApp`: go_router recognises it
+/// as a Material app, so plain `builder:` routes and the error page open as
+/// Material pages, and the error page's Home goes to the shell's home.
 void main() {
   Future<GoRouter> pump(WidgetTester tester, {String home = '/'}) async {
-    final router = GoRouter(
-      errorPageBuilder: materialErrorPage(homeLocation: home),
+    final router = shellRouter(
+      initialLocation: '/',
+      homeLocation: home,
       routes: [
-        materialRoute(
+        GoRoute(
           path: '/',
           builder: (_, _) => const Text('home'),
           routes: [
-            materialRoute(path: 'next', builder: (_, _) => const Text('next')),
-            materialRoute(path: 'main', builder: (_, _) => const Text('main')),
-            materialRoute(path: 'old', redirect: (_, _) => '/next'),
+            GoRoute(path: 'next', builder: (_, _) => const Text('next')),
+            GoRoute(path: 'main', builder: (_, _) => const Text('main')),
           ],
         ),
       ],
@@ -35,14 +36,6 @@ void main() {
     expect(route, isA<MaterialRouteTransitionMixin<dynamic>>());
   });
 
-  testWidgets('a builder-less route redirects', (tester) async {
-    final router = await pump(tester);
-    router.go('/old');
-    await tester.pumpAndSettle();
-
-    expect(find.text('next'), findsOneWidget);
-  });
-
   testWidgets('an unknown location shows the Material error page', (
     tester,
   ) async {
@@ -51,6 +44,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Page Not Found'), findsOneWidget);
+    final route = ModalRoute.of(tester.element(find.text('Page Not Found')));
+    expect(route, isA<MaterialRouteTransitionMixin<dynamic>>());
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);

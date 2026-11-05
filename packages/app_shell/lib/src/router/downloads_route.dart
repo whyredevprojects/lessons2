@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../pages/auto_download_settings_page.dart';
 import '../pages/downloads_page.dart';
-import 'material_route.dart';
 
 /// Where the Downloads page lives.
 const downloadsPath = '/downloads';
@@ -17,12 +16,12 @@ const autoDownloadsPath = '$downloadsPath/automatic';
 /// (a link, `go`), there is no shell under it: its Close goes to
 /// [homeLocation], the shell's main tab. Web has no managed downloads: the
 /// path opens [homeLocation] there.
-GoRoute downloadsRoute({String homeLocation = '/'}) => materialRoute(
+GoRoute downloadsRoute({String homeLocation = '/'}) => GoRoute(
   path: downloadsPath,
   redirect: (context, state) => kIsWeb ? homeLocation : null,
   builder: (context, state) => DownloadsPage(homeLocation: homeLocation),
   routes: [
-    materialRoute(
+    GoRoute(
       path: 'automatic',
       builder: (context, state) => const AutoDownloadSettingsPage(),
     ),
