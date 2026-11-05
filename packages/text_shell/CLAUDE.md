@@ -91,7 +91,11 @@ reason `app_core` was split out.
   their licenses ship in `licenses/` and are registered by
   `textShellOverrides`. The website should use the same text face.
 - Same layering as the rest of the workspace: pure widgets take data and
-  callbacks; pages bind them to providers.
+  callbacks; pages bind them to providers. What the reader shows (the
+  teacher, the chosen class, which lines are marked, where the chosen class
+  stands) is derived in providers (`reader_providers.dart`) from the
+  settings, the player and the chapter's alignments; the page only watches
+  them and turns taps and changes into actions (play, scroll).
 
 ## Contract with an app
 

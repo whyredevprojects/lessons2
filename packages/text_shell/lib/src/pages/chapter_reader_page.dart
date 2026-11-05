@@ -57,6 +57,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   late final TextSettingsNotifier _settings;
   ProviderSubscription<Span?>? _spanSub;
   ProviderSubscription<bool>? _followSub;
+  ProviderSubscription<String?>? _chosenLineSub;
+
+  /// A class the reader just chose, to scroll to once where it stands is
+  /// known ([readerChosenClassLineProvider]); cleared once done.
+  String? _revealFor;
 
   /// Line ids in document order (for the topmost visible line).
   List<String> _order = const [];
@@ -90,6 +95,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     if (old.chapterKey != widget.chapterKey) {
       _spanSub?.close();
       _followSub?.close();
+      _chosenLineSub?.close();
+      _revealFor = null;
       _lineKeys.clear();
       _order = const [];
       _current.value = const {};
@@ -123,6 +130,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.followAlong),
       (_, _) => _onSpan(ref.read(readerCurrentSpanProvider(widget.chapterKey))),
     );
+    _chosenLineSub = ref.listenManual(
+      readerChosenClassLineProvider(widget.chapterKey),
+      (_, line) => _reveal(line),
+    );
   }
 
   @override
@@ -130,6 +141,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
     _spanSub?.close();
     _followSub?.close();
+    _chosenLineSub?.close();
     _markTimer?.cancel();
     if (_saveTimer?.isActive ?? false) {
       _saveTimer!.cancel();
@@ -343,11 +355,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _play(lineId);
   }
 
-  /// Lines that play another teacher than the reader's (the chosen class's
-  /// teacher, else the teacher picked), marked, and the hint on them; set
-  /// each build.
-  Set<String> _markedLines = const {};
-  String _markHint = '';
+  /// The hint on lines marked as playing another teacher
+  /// ([readerMarkedLinesProvider]).
+  static const _markHint = 'Selected class has no lessons on this line';
 
   /// Shows [text] briefly at the foot of the reader, above the player area
   /// (the reader's own messenger), so it never covers the player or the
@@ -384,23 +394,33 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   }
 
   /// Chooses [lecture] and, with follow along on, scrolls the text to where
-  /// it is ([TextPlayback.lineOfClass]): an explicit choice, so it does so
-  /// even right after the reader scrolled, and paused.
+  /// it stands ([_reveal]).
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
-    final playback = ref.read(textPlaybackProvider);
-    final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
-    // Where it is, read before it loads (a fresh load's position is not
-    // reported at once).
-    final line = index == null
-        ? null
-        : await playback.lineOfClass(index.data, lecture.id);
-    final ok = await playback.selectClass(widget.chapterKey, lecture.id);
+    _revealFor = lecture.id;
+    final ok = await ref
+        .read(textPlaybackProvider)
+        .selectClass(widget.chapterKey, lecture.id);
     if (!mounted) return;
     if (!ok) {
+      _revealFor = null;
       _note('That class is not available right now.');
       return;
     }
-    if (line == null || !ref.read(textSettingsProvider).followAlong) return;
+    // Already known (the class was loaded, or its place was read before it
+    // finished loading): the listener won't hear a change.
+    _reveal(ref.read(readerChosenClassLineProvider(widget.chapterKey)));
+  }
+
+  /// Scrolls to [line], where the class just chosen ([_revealFor]) stands,
+  /// once it is that class's and known: an explicit choice, so it scrolls
+  /// while paused and right after the reader scrolled, unlike the running
+  /// follow-along. Only with follow along on, and once per choice.
+  void _reveal(String? line) {
+    final id = _revealFor;
+    if (id == null || line == null) return;
+    if (ref.read(playbackProvider).currentLecture?.id != id) return;
+    _revealFor = null;
+    if (!ref.read(textSettingsProvider).followAlong) return;
     if (_visibility(line) == true) return;
     _anchor = null;
     _scrollToLine(line, alignment: 0.5, animate: true);
@@ -435,7 +455,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.fontScale),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    final (:teacher, :selected, :chosen, :classes) = _watchClassChoice(
+    final (:teacher, :chosen, :classes) = _watchClassChoice(
       ref,
       key,
     );
@@ -444,12 +464,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         (i) => chosen != null && (i[chosen.id]?.isFinished ?? false),
       ),
     );
-    _markedLines = index == null
-        ? const <String>{}
-        : ref
-              .read(textPlaybackProvider)
-              .markedLines(index.data, selected: selected, teacher: teacher);
-    _markHint = 'Selected class has no lessons on this line';
     final theme = Theme.of(context);
 
     // Its own messenger and scaffold, so the reader's notes show at the foot
@@ -545,7 +559,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                         marked: _marked,
                         fontScale: fontScale,
                         playableLines: index?.playableLines ?? const {},
-                        markedLines: _markedLines,
+                        markedLines: ref.watch(
+                          readerMarkedLinesProvider(widget.chapterKey),
+                        ),
                         markHint: _markHint,
                         onPlayLine: index == null ? null : _play,
                         onTapLine: index != null && follow ? _tapLine : null,
@@ -569,23 +585,17 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   }
 }
 
-/// The reader's teacher, chosen class (an index into the chapter's
-/// lectures, and the lecture) and the classes its class picker offers: the
-/// teacher's on this chapter, plus the chosen one when it is another
-/// teacher's (played from elsewhere).
+/// The reader's teacher, chosen class and the classes its class picker
+/// offers: the teacher's on this chapter, plus the chosen one when it is
+/// another teacher's (played from elsewhere).
 ({
   ChapterSeries? teacher,
-  int? selected,
   ChapterAlignmentsLecture? chosen,
   List<ChapterAlignmentsLecture> classes,
 })
 _watchClassChoice(WidgetRef ref, String key) {
   final index = ref.watch(chapterFollowIndexProvider(key)).value;
-  // Rebuild when the teacher choice changes.
-  ref.watch(textSettingsProvider.select((s) => s.preferredSeriesId));
-  final teacher = index == null
-      ? null
-      : ref.read(textPlaybackProvider).teacherFor(index.data).series;
+  final teacher = ref.watch(readerTeacherProvider(key));
   final selected = ref.watch(readerSelectedClassProvider(key));
   final chosen = index == null || selected == null
       ? null
@@ -598,7 +608,6 @@ _watchClassChoice(WidgetRef ref, String key) {
         ];
   return (
     teacher: teacher,
-    selected: selected,
     chosen: chosen,
     classes: classes,
   );
@@ -615,7 +624,7 @@ class _ClassSheetBinding extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:teacher, selected: _, :chosen, :classes) = _watchClassChoice(
+    final (:teacher, :chosen, :classes) = _watchClassChoice(
       ref,
       chapterKey,
     );

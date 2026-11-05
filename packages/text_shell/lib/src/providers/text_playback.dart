@@ -39,11 +39,47 @@ final class LinePlayResult {
   /// 10 s after [start]. Null when nothing is offered.
   final Duration? offerUntil;
 
-  /// True when the reader's teacher ([TextPlayback.teacherOf]) has no class
+  /// True when the reader's teacher ([teacherInEffect]) has no class
   /// on this line, so another teacher's class plays (worth telling the
   /// listener). Moving to another class of the same teacher is not a fall
   /// back: which recording reads the line doesn't matter to the listener.
   final bool fellBack;
+}
+
+/// The teacher whose classes the reader is listening to on [data]'s
+/// chapter: the chosen class's ([selected], a lecture index) when one is
+/// chosen, else [teacherId]. Their classes are one set: a line any of them
+/// reads plays one of them ([TextPlayback.playLine] ranks them first), and
+/// which recording that is doesn't matter to the listener.
+String? teacherInEffect(
+  ChapterAlignments data,
+  int? selected,
+  String? teacherId,
+) => selected != null ? data.lectures[selected].seriesId : teacherId;
+
+/// Lines of [data] that no class of [teacherId] reads: their play button
+/// plays another teacher. None when there is no teacher.
+Set<String> linesWithoutTeacher(ChapterAlignments data, String? teacherId) {
+  if (teacherId == null) return const {};
+  return {
+    for (final line in data.lines)
+      if (line.refs.isNotEmpty &&
+          !line.refs.any((r) => data.lectures[r.lecture].seriesId == teacherId))
+        line.lineId,
+  };
+}
+
+/// The line class [lecture] (a lecture index) of [data] is on at [at]: the
+/// follow-along line there, else the last one it reached, else its first;
+/// null when it reads no line here.
+String? classLineAt(ChapterAlignments data, int lecture, Duration at) {
+  final spans = data.lectureSpans(lecture);
+  if (spans.isEmpty) return null;
+  final t = at.inMicroseconds / Duration.microsecondsPerSecond;
+  final span =
+      spanAt(spans, t) ??
+      spans.lastWhere((x) => x.start <= t, orElse: () => spans.first);
+  return span.keys.firstOrNull;
 }
 
 /// Plays classes from the text: the bridge between a chapter's alignment
@@ -87,14 +123,6 @@ class TextPlayback {
     return true;
   }
 
-  /// The teacher whose classes the reader is listening to on [data]'s
-  /// chapter: the chosen class's ([selected]) when one is chosen, else
-  /// [teacher]. Their classes are one set: a line any of them reads plays
-  /// one of them ([playLine] ranks them first), and which recording that is
-  /// doesn't matter to the listener.
-  String? teacherOf(ChapterAlignments data, int? selected, String? teacher) =>
-      selected != null ? data.lectures[selected].seriesId : teacher;
-
   /// [line]'s refs, best first, for [teacherId] and the chosen class
   /// [selected] (the package's rule; see [playLine]).
   List<ChapterAlignmentsRef> _ranked(
@@ -108,29 +136,9 @@ class TextPlayback {
     selected,
   );
 
-  /// Lines no class of the reader's teacher ([teacherOf]: the chosen class's
-  /// teacher, else [teacher]) reads: their play button plays another
-  /// teacher, so it is marked. Whether the chosen class itself reads a line
-  /// plays no part. Since [playLine] ranks the teacher's classes first, the
-  /// mark always matches what a tap plays.
-  Set<String> markedLines(
-    ChapterAlignments data, {
-    required int? selected,
-    required ChapterSeries? teacher,
-  }) {
-    final own = teacherOf(data, selected, teacher?.id);
-    if (own == null) return const {};
-    return {
-      for (final line in data.lines)
-        if (line.refs.isNotEmpty &&
-            !line.refs.any((r) => data.lectures[r.lecture].seriesId == own))
-          line.lineId,
-    };
-  }
-
   /// Plays the best class for [lineId] from where it reads that line: the
   /// chosen class ([selectedClass]) when it reads the line, else a class of
-  /// the reader's teacher ([teacherOf]), then the class already playing, then confidence, then
+  /// the reader's teacher ([teacherInEffect]), then the class already playing, then confidence, then
   /// catalog order (the site's rule). On the class's first line on the
   /// chapter, a short lead-in before it is played and a longer one (an
   /// intro) is offered ([LinePlayResult.offerStart]; `playStart`, the site's
@@ -146,7 +154,7 @@ class TextPlayback {
     final line = data.lines.where((l) => l.lineId == lineId).firstOrNull;
     if (line == null || line.refs.isEmpty) return null;
     final selected = selectedClass(data);
-    final own = teacherOf(data, selected, teacherFor(data).series?.id);
+    final own = teacherInEffect(data, selected, teacherFor(data).series?.id);
     final ranked = _ranked(data, line, own, selected);
     if (ranked.isEmpty) return null;
     final best = ranked.first;
@@ -248,45 +256,7 @@ class TextPlayback {
     if (place == null) return null;
     final (:key, :data, :index) = place;
     if (data == null || index == null) return ReadingPlace(key);
-    return ReadingPlace(key, _lineAt(data, index, playback.position));
-  }
-
-  /// Where class [lectureId] is in [data]'s chapter, before it is chosen
-  /// there: the line at its position (the player's, when it is the class
-  /// loaded; else where it would resume), else the last one it reached
-  /// before, else its first. Null when it reads no line here.
-  Future<String?> lineOfClass(ChapterAlignments data, String lectureId) async {
-    final index = data.lectureIndex(lectureId);
-    if (index == null) return null;
-    final playback = _ref.read(playbackProvider);
-    Duration? at;
-    if (playback.currentLecture?.id == lectureId) {
-      at = playback.position;
-    } else {
-      try {
-        at = resumePoint(
-          await _ref
-              .read(userStateDataSourceProvider)
-              .getPlaybackPosition(lectureId),
-        );
-      } on Object {
-        // No saved position to go by: its first line.
-      }
-    }
-    return _lineAt(data, index, at ?? Duration.zero);
-  }
-
-  /// The line class [index] of [data] is on at [at]: the current
-  /// follow-along line, else the last one it reached, else its first; null
-  /// when it reads no line here.
-  String? _lineAt(ChapterAlignments data, int index, Duration at) {
-    final spans = data.lectureSpans(index);
-    if (spans.isEmpty) return null;
-    final t = at.inMicroseconds / Duration.microsecondsPerSecond;
-    final span =
-        spanAt(spans, t) ??
-        spans.lastWhere((s) => s.start <= t, orElse: () => spans.first);
-    return span.keys.firstOrNull;
+    return ReadingPlace(key, classLineAt(data, index, playback.position));
   }
 }
 
