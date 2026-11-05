@@ -17,10 +17,9 @@ GoRoute materialRoute({
 }) => GoRoute(
   path: path,
   redirect: redirect,
-  pageBuilder:
-      builder == null
-          ? null
-          : (context, state) => materialPage(state, builder(context, state)),
+  pageBuilder: builder == null
+      ? null
+      : (context, state) => materialPage(state, builder(context, state)),
   routes: routes,
 );
 

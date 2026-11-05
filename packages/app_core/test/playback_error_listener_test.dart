@@ -19,13 +19,12 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: h.container,
-        child:
-            messenger
-                ? MaterialApp(
-                  builder: (_, child) => PlaybackErrorListener(child: child!),
-                  home: home,
-                )
-                : PlaybackErrorListener(child: MaterialApp(home: home)),
+        child: messenger
+            ? MaterialApp(
+                builder: (_, child) => PlaybackErrorListener(child: child!),
+                home: home,
+              )
+            : PlaybackErrorListener(child: MaterialApp(home: home)),
       ),
     );
     return h;
@@ -38,9 +37,8 @@ void main() {
   }
 
   Future<void> dismiss(WidgetTester tester) async {
-    ScaffoldMessenger.of(
-      tester.element(find.text('home')),
-    ).removeCurrentSnackBar();
+    ScaffoldMessenger.of(tester.element(find.text('home')))
+        .removeCurrentSnackBar();
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
   }

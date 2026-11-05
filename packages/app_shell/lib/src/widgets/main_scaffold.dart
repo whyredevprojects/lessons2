@@ -60,15 +60,15 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
-    final startIndex =
-        NavDestination.byName(
-          ref.watch(appSettingsProvider.select((s) => s.startDestination)),
-        ).navIndex;
+    final startIndex = NavDestination.byName(
+      ref.watch(appSettingsProvider.select((s) => s.startDestination)),
+    ).navIndex;
     final inLibrary = shell.currentIndex == NavDestination.home.navIndex;
 
     final target = deriveTarget(widget.state);
-    final breadcrumbsAsync =
-        target != null ? ref.watch(breadcrumbsProvider(target)) : null;
+    final breadcrumbsAsync = target != null
+        ? ref.watch(breadcrumbsProvider(target))
+        : null;
     final breadcrumbs = breadcrumbsAsync?.value ?? const [];
 
     // Mini-player suppression: hide if we are viewing the currently playing lecture.
@@ -85,9 +85,8 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           breadcrumbs: breadcrumbs,
           tabs: _navTabs,
           currentNavIndex: shell.currentIndex,
-          onNavIndexChanged:
-              (i) =>
-                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onNavIndexChanged: (i) =>
+              shell.goBranch(i, initialLocation: i == shell.currentIndex),
           onNavLongPress: (i) => _onNavLongPress(context, i),
           onBack: tabBack(context),
           // Back to the crumb's page when the tab has it, else a jump to it.
@@ -105,19 +104,18 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
             }
           },
           appBarActions: const [DownloadsAction()],
-          bottomBar:
-              showMiniPlayer
-                  ? PlaybackMiniPlayer(
-                    // In the library's tab, opened over the current page;
-                    // from another tab, a jump to the library's tab.
-                    onTap: () {
-                      final playing = UserTarget.lecture(currentLecture.id);
-                      inLibrary
-                          ? navigateToTarget(context, playing)
-                          : jumpToTarget(context, playing);
-                    },
-                  )
-                  : null,
+          bottomBar: showMiniPlayer
+              ? PlaybackMiniPlayer(
+                  // In the library's tab, opened over the current page;
+                  // from another tab, a jump to the library's tab.
+                  onTap: () {
+                    final playing = UserTarget.lecture(currentLecture.id);
+                    inLibrary
+                        ? navigateToTarget(context, playing)
+                        : jumpToTarget(context, playing);
+                  },
+                )
+              : null,
           body: shell,
         ),
       ),

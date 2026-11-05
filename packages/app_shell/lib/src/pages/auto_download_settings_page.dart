@@ -69,11 +69,11 @@ class AutoDownloadsEntry extends ConsumerWidget {
         !s.autoDownload
             ? 'Off'
             : [
-              'On',
-              '$ahead ahead',
-              'keeps up to ${s.autoDownloadMaxKept}',
-              if (s.autoDownloadWifiOnly) 'Wi-Fi only',
-            ].join(' · '),
+                'On',
+                '$ahead ahead',
+                'keeps up to ${s.autoDownloadMaxKept}',
+                if (s.autoDownloadWifiOnly) 'Wi-Fi only',
+              ].join(' · '),
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,

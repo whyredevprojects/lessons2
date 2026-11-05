@@ -31,14 +31,13 @@ class DownloadsPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Downloads'),
-        leading:
-            context.canPop()
-                ? null
-                : IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: 'Close',
-                  onPressed: () => context.go(homeLocation),
-                ),
+        leading: context.canPop()
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: 'Close',
+                onPressed: () => context.go(homeLocation),
+              ),
       ),
       body: KeyedSubtree(
         key: TestKeys.page(PageId.downloads.name),
@@ -47,20 +46,18 @@ class DownloadsPage extends ConsumerWidget {
             AutoDownloadsEntry(onTap: () => context.push(autoDownloadsPath)),
             const Divider(height: 1),
             ...downloadsAsync.when(
-              loading:
-                  () => const [
-                    Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  ],
-              error:
-                  (e, _) => [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text('Error: $e'),
-                    ),
-                  ],
+              loading: () => const [
+                Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              ],
+              error: (e, _) => [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text('Error: $e'),
+                ),
+              ],
               data: (downloads) => _lists(context, ref, service, downloads),
             ),
             if (service.supportsCustomLocation) ...[
@@ -76,7 +73,7 @@ class DownloadsPage extends ConsumerWidget {
                 subtitle: Text(
                   locationUri == null
                       ? 'Pick a folder to see downloads in your files app. '
-                          'Changes apply to future downloads only.'
+                            'Changes apply to future downloads only.'
                       : 'Changes apply to future downloads only.',
                 ),
               ),
@@ -112,19 +109,17 @@ class DownloadsPage extends ConsumerWidget {
     List<DownloadedLecture> downloads,
   ) {
     final active = downloads.where((d) => d.isInProgress).toList();
-    final completed =
-        downloads.where((d) => d.isFinished).toList()
-          ..sort((a, b) => b.downloadedAt.compareTo(a.downloadedAt));
+    final completed = downloads.where((d) => d.isFinished).toList()
+      ..sort((a, b) => b.downloadedAt.compareTo(a.downloadedAt));
     return [
       if (active.isNotEmpty) ...[
         _sectionHeader(
           context,
           'Downloading (${active.length})',
           action: TextButton(
-            onPressed:
-                () => cancelDownloads(service, [
-                  for (final d in active) d.lectureId,
-                ], ref.read(downloadIndexProvider)),
+            onPressed: () => cancelDownloads(service, [
+              for (final d in active) d.lectureId,
+            ], ref.read(downloadIndexProvider)),
             child: const Text('Cancel all'),
           ),
         ),

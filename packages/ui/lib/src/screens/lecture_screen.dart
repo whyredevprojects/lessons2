@@ -435,8 +435,7 @@ Widget previewLectureScreenDefault() => LectureScreen(
     id: 'lec1',
     title: 'In the Beginning',
     subtitle: 'Creation and its meaning',
-    description:
-        'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+    description: 'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
     durationSeconds: 2700,
   ),
   onPlayPause: () {},
@@ -450,8 +449,7 @@ Widget previewLectureScreenIdle() => LectureScreen(
     id: 'lec1',
     title: 'In the Beginning',
     subtitle: 'Creation and its meaning',
-    description:
-        'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+    description: 'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
     durationSeconds: 2700,
   ),
   isCurrentLecture: false,
@@ -467,8 +465,7 @@ Widget previewLectureScreenPlaying() => LectureScreen(
     id: 'lec1',
     title: 'In the Beginning',
     subtitle: 'Creation and its meaning',
-    description:
-        'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+    description: 'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
     durationSeconds: 2700,
   ),
   isPlaying: true,

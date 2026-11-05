@@ -19,10 +19,12 @@ class PlaybackMiniPlayer extends ConsumerWidget {
     final topics = ref.watch(lectureTopicsProvider(lecture.id)).value;
     final topicIndex = topics?.indexAt(playbackState.position);
     return MiniPlayer(
-      currentTopic:
-          topicIndex == null ? null : topics!.topics[topicIndex].title,
-      onShowTopics:
-          topics == null ? null : () => _showTopics(context, lecture.id),
+      currentTopic: topicIndex == null
+          ? null
+          : topics!.topics[topicIndex].title,
+      onShowTopics: topics == null
+          ? null
+          : () => _showTopics(context, lecture.id),
       key: TestKeys.miniPlayer,
       title: lecture.title,
       subtitle: lecture.subtitle,
@@ -31,11 +33,9 @@ class PlaybackMiniPlayer extends ConsumerWidget {
       position: playbackState.position,
       duration: playbackState.duration,
       speed: playbackState.speed,
-      onPlayPause:
-          () =>
-              playbackState.isPlaying
-                  ? playbackNotifier.pause()
-                  : playbackNotifier.play(),
+      onPlayPause: () => playbackState.isPlaying
+          ? playbackNotifier.pause()
+          : playbackNotifier.play(),
       onTap: onTap,
       onStop: playbackNotifier.stop,
       onSkipForward: playbackNotifier.skipForward,
@@ -50,13 +50,12 @@ class PlaybackMiniPlayer extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder:
-          (context) => ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-            ),
-            child: _TopicsSheet(lectureId: lectureId),
-          ),
+      builder: (context) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: _TopicsSheet(lectureId: lectureId),
+      ),
     );
   }
 }

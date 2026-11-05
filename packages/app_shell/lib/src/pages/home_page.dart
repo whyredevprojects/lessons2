@@ -37,8 +37,8 @@ class HomePage extends ConsumerWidget {
                 MetaTagTarget(:final tagId) => LibraryPaths.metaTag(tagId),
               });
             },
-            onRecentItemTapped:
-                (item) => navigateToTarget(context, item.target),
+            onRecentItemTapped: (item) =>
+                navigateToTarget(context, item.target),
             onViewAllRecents: () => context.push(LibraryPaths.recents),
           );
         },

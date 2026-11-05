@@ -79,14 +79,13 @@ Widget _bulkButton(
     // caller (GroupDownloadBar) keeps it loaded by watching it.
     ref.watch(downloadIndexProvider);
     return ElevatedButton(
-      onPressed:
-          () => startBulkDownload(
-            context,
-            ref,
-            items: items,
-            lectureFor: lectureFor,
-            announce: announce,
-          ),
+      onPressed: () => startBulkDownload(
+        context,
+        ref,
+        items: items,
+        lectureFor: lectureFor,
+        announce: announce,
+      ),
       child: const Text('Go'),
     );
   },
@@ -533,9 +532,8 @@ void main() {
 
   group('AutoDownloadsEntry', () {
     Future<void> pumpEntry(WidgetTester tester, AppSettings settings) =>
-        _Harness(
-          settings: settings,
-        ).pump(tester, AutoDownloadsEntry(onTap: () {}));
+        _Harness(settings: settings)
+            .pump(tester, AutoDownloadsEntry(onTap: () {}));
 
     String subtitle(WidgetTester tester) =>
         (tester

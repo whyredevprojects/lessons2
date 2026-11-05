@@ -7,22 +7,21 @@ import '_helpers.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'deep-link /lecture/lec1 lands on lecture with breadcrumbs',
-    (tester) async {
-      final harness = await pumpApp(tester);
-      addTearDown(harness.tearDown);
+  testWidgets('deep-link /lecture/lec1 lands on lecture with breadcrumbs', (
+    tester,
+  ) async {
+    final harness = await pumpApp(tester);
+    addTearDown(harness.tearDown);
 
-      final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
-      // ignore: use_build_context_synchronously
-      ctx.go('/lecture/lec1');
-      await tester.pumpAndSettle();
+    final BuildContext ctx = tester.element(find.byKey(TestKeys.navHome));
+    // ignore: use_build_context_synchronously
+    ctx.go('/lecture/lec1');
+    await tester.pumpAndSettle();
 
-      expectOnPage('lecture');
-      expect(find.byKey(TestKeys.breadcrumbItem(0)), findsOneWidget);
-      expect(find.byKey(TestKeys.breadcrumbItem(1)), findsOneWidget);
-    },
-  );
+    expectOnPage('lecture');
+    expect(find.byKey(TestKeys.breadcrumbItem(0)), findsOneWidget);
+    expect(find.byKey(TestKeys.breadcrumbItem(1)), findsOneWidget);
+  });
 
   testWidgets('deep-link /series/series1 lands on series', (tester) async {
     final harness = await pumpApp(tester);

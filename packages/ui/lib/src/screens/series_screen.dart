@@ -124,8 +124,7 @@ Widget previewSeriesScreenDefault() => SeriesScreen(
     id: 'series1',
     title: 'The Ten Commandments',
     subtitle: 'A three-part exploration',
-    description:
-        'An in-depth series examining all ten commandments and their relevance today.',
+    description: 'An in-depth series examining all ten commandments and their relevance today.',
     lectureRefs: ['lec4', 'lec5', 'lec6'],
   ),
   lectures: const [

@@ -18,11 +18,10 @@ class RecentsPage extends ConsumerWidget {
       body: recentsAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (recents) => RecentsScreen(
-              recents: recents,
-              onItemTapped: (item) => navigateToTarget(context, item.target),
-            ),
+        data: (recents) => RecentsScreen(
+          recents: recents,
+          onItemTapped: (item) => navigateToTarget(context, item.target),
+        ),
       ),
     );
   }
