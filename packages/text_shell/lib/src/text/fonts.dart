@@ -32,8 +32,32 @@ TextStyle hebrewStyle(TextStyle? style) =>
 
 /// [base] in the interface typeface, for an app on this shell to put in its
 /// `ThemeData`.
-TextTheme textShellTextTheme(TextTheme base) =>
-    GoogleFontsLite.getTextTheme(_interfaceFamily, base);
+///
+/// Built style by style rather than with `GoogleFontsLite.getTextTheme`: that
+/// returns `material_ui`'s `TextTheme`, a different type from
+/// `flutter/material.dart`'s, which this workspace uses. `TextStyle` is shared.
+TextTheme textShellTextTheme(TextTheme base) {
+  TextStyle? sans(TextStyle? style) => style == null
+      ? null
+      : GoogleFontsLite.getFont(_interfaceFamily, textStyle: style);
+  return base.copyWith(
+    displayLarge: sans(base.displayLarge),
+    displayMedium: sans(base.displayMedium),
+    displaySmall: sans(base.displaySmall),
+    headlineLarge: sans(base.headlineLarge),
+    headlineMedium: sans(base.headlineMedium),
+    headlineSmall: sans(base.headlineSmall),
+    titleLarge: sans(base.titleLarge),
+    titleMedium: sans(base.titleMedium),
+    titleSmall: sans(base.titleSmall),
+    bodyLarge: sans(base.bodyLarge),
+    bodyMedium: sans(base.bodyMedium),
+    bodySmall: sans(base.bodySmall),
+    labelLarge: sans(base.labelLarge),
+    labelMedium: sans(base.labelMedium),
+    labelSmall: sans(base.labelSmall),
+  );
+}
 
 /// Adds both fonts' licenses to the app's licenses page. Idempotent.
 void registerFontLicenses() {

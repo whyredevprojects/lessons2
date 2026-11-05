@@ -47,11 +47,10 @@ class CatalogLoader {
   CatalogLoader({
     required this.bundled,
     required this.cache,
-    http.Client? client,
+    this._client,
     Uri? url,
     this.timeout = const Duration(seconds: 15),
-  }) : _client = client,
-       url = url ?? liveCatalogUrl;
+  }) : url = url ?? liveCatalogUrl;
 
   /// The bundled snapshot's JSON text. Must be a valid catalog.
   final String bundled;

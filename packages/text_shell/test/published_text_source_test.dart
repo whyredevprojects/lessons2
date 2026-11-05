@@ -81,8 +81,7 @@ void main() {
   );
 
   test('a chapter the alignment listing leaves out is never fetched', () async {
-    bundle['alignments/chapters/index.json'] =
-        '{"schemaVersion":1,"items":[{"id":"chapter_02","path":"alignments/chapters/chapter_02.json","schema":"x"}]}';
+    bundle['alignments/chapters/index.json'] = '{"schemaVersion":1,"items":[{"id":"chapter_02","path":"alignments/chapters/chapter_02.json","schema":"x"}]}';
     final s = source({});
     expect(await s.chapterAlignments('chapter_51'), isNull);
     expect(fetched.where((p) => p.contains('chapter_51')), isEmpty);
