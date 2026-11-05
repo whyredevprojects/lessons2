@@ -18,10 +18,11 @@ reason `app_core` was split out.
   don't re-derive which class plays or which line is current.
 - **The chosen class** is the one loaded in the player (picked with the
   reader's class picker or by playing a line). It plays every line it
-  reads; other lines still play, the best other class, with their button
-  marked and a note when it switches (the site's rule, from
-  `shaar_hayichud_data`). With no class chosen, lines the teacher has no
-  class on are marked the same way. Picking another teacher loads their
+  reads; other lines still play, the best other class (the site's rule,
+  from `shaar_hayichud_data`). Another class of the same teacher plays
+  silently: to the listener it's the same teacher, so only a line that
+  plays another teacher is marked and gets a note. With no class chosen,
+  lines the teacher has no class on are marked the same way. Picking another teacher loads their
   first class on the chapter when a class of another teacher is loaded.
 - **Deliberately small.** The core is the text, the classes on its lines,
   playing from a line and following along. No transcript pane: the book

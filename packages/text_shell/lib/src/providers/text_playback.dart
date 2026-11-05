@@ -39,8 +39,10 @@ final class LinePlayResult {
   /// 10 s after [start]. Null when nothing is offered.
   final Duration? offerUntil;
 
-  /// True when the chosen teacher has no class on this line, so another
-  /// teacher's class plays (worth telling the listener).
+  /// True when the reader's teacher ([TextPlayback.teacherOf]) has no class
+  /// on this line, so another teacher's class plays (worth telling the
+  /// listener). Moving to another class of the same teacher is not a fall
+  /// back: which recording reads the line doesn't matter to the listener.
   final bool fellBack;
 }
 
@@ -85,6 +87,13 @@ class TextPlayback {
     return true;
   }
 
+  /// The teacher whose classes the reader is listening to on [data]'s
+  /// chapter: the chosen class's ([selected]) when one is chosen, else
+  /// [teacher]. A line played by any of their classes plays what the reader
+  /// chose; only a line played by another teacher is marked and noted.
+  String? teacherOf(ChapterAlignments data, int? selected, String? teacher) =>
+      selected != null ? data.lectures[selected].seriesId : teacher;
+
   /// [line]'s refs, best first, for [teacherId] and the chosen class
   /// [selected] (the package's rule; see [playLine]).
   List<ChapterAlignmentsRef> _ranked(
@@ -98,25 +107,24 @@ class TextPlayback {
     selected,
   );
 
-  /// Lines whose play button plays something other than what the reader
-  /// chose: with a class chosen ([selected]), lines that class doesn't read;
-  /// else lines [teacher] has no class on. Uses [playLine]'s own ranking, so
-  /// the mark always matches what a tap plays.
+  /// Lines whose play button plays another teacher than the reader's
+  /// ([teacherOf]: the chosen class's teacher, else [teacher]). Lines the
+  /// chosen class doesn't read but another class of its teacher does are not
+  /// marked: switching recordings within a teacher goes unannounced. Uses
+  /// [playLine]'s own ranking, so the mark always matches what a tap plays.
   Set<String> markedLines(
     ChapterAlignments data, {
     required int? selected,
     required ChapterSeries? teacher,
   }) {
-    if (selected == null && teacher == null) return const {};
+    final own = teacherOf(data, selected, teacher?.id);
+    if (own == null) return const {};
     final marked = <String>{};
     for (final line in data.lines) {
       if (line.refs.isEmpty) continue;
       final best = _ranked(data, line, teacher?.id, selected).firstOrNull;
       if (best == null) continue;
-      final other = selected != null
-          ? best.lecture != selected
-          : data.lectures[best.lecture].seriesId != teacher!.id;
-      if (other) marked.add(line.lineId);
+      if (data.lectures[best.lecture].seriesId != own) marked.add(line.lineId);
     }
     return marked;
   }
@@ -175,11 +183,10 @@ class TextPlayback {
       start: start,
       offerStart: offerStart,
       offerUntil: offerUntil,
-      // Only a free choice can fall back; a chosen class is the reader's own.
-      fellBack:
-          selected == null &&
-          teacher != null &&
-          data.lectures[best.lecture].seriesId != teacher.id,
+      fellBack: switch (teacherOf(data, selected, teacher?.id)) {
+        null => false,
+        final own => data.lectures[best.lecture].seriesId != own,
+      },
     );
   }
 

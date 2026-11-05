@@ -309,8 +309,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _queueSave(ReadingPlace(widget.chapterKey, lineId));
     final playback = ref.read(textPlaybackProvider);
     final teacher = playback.teacherFor(index.data);
-    final selected = playback.selectedClass(index.data);
-    final chosen = selected == null ? null : index.data.lectures[selected];
     final result = await playback.playLine(
       widget.chapterKey,
       index.data,
@@ -321,12 +319,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // (fromStartOfferProvider); the note shows above the player, beside it.
     if (result == null) {
       _note('That class is not available right now.');
-    } else if (chosen != null && result.lectureId != chosen.id) {
-      final now = index.lecture(result.lectureId);
-      _note(
-        'This line is not in “${chosen.title}”; playing '
-        '${now == null ? 'another class' : '${now.series}: ${now.title}'}.',
-      );
     } else if (result.fellBack) {
       final now = index.lecture(result.lectureId);
       _note(
@@ -351,8 +343,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _play(lineId);
   }
 
-  /// Lines that play other than what the reader chose (the chosen class,
-  /// else the teacher), marked, and the hint on them; set each build.
+  /// Lines that play another teacher than the reader's (the chosen class's
+  /// teacher, else the teacher picked), marked, and the hint on them; set
+  /// each build.
   Set<String> _markedLines = const {};
   String _markHint = '';
 
@@ -440,11 +433,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         : ref
               .read(textPlaybackProvider)
               .markedLines(index.data, selected: selected, teacher: teacher);
-    _markHint = chosen != null
-        ? 'Not in “${chosen.title}”: plays another class'
-        : teacher != null
-        ? 'Selected class has no lessons on this line'
-        : '';
+    _markHint = 'Selected class has no lessons on this line';
     final theme = Theme.of(context);
 
     // Its own messenger and scaffold, so the reader's notes show at the foot

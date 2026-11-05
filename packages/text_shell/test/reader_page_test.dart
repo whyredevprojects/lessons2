@@ -388,19 +388,60 @@ void main() {
     // Class A is chosen now: l3 (only class B) is marked, l2 is not.
     expect(find.text('Part A'), findsOneWidget); // the class picker
     expect(hintOf(tester, 'l2'), isNull);
-    expect(hintOf(tester, 'l3'), 'Not in “Part A”: plays another class');
+    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
     await tester.ensureVisible(playButtonOf('l3'));
     await tester.tap(playButtonOf('l3'));
     await tester.pump();
     await tester.pump();
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(
-      find.text('This line is not in “Part A”; playing Teacher 7: Part B.'),
+      find.text('Selected class has no lessons on this line; playing Teacher 7: '
+        'Part B.'),
       findsOneWidget,
     );
     // Now class B is chosen: l1 is the marked one.
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+  });
+
+  testWidgets('a chosen class: lines another class of its teacher reads '
+      'play that class, unmarked and without a note', (tester) async {
+    // Teacher 0 reads l1 in class A and l2 in class C; Teacher 7 reads l3.
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0'), _lecture('B', '7')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(
+            lineId: 'l2',
+            refs: [_ref(2, 40, 50), _ref(1, 20, 30)],
+          ),
+          ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(2, 5, 9)]),
+        ],
+      ),
+    );
+    await tester.tap(playButtonOf('l1'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    // Class A is chosen: l2 (Teacher 0's class C, before Teacher 7's B) is
+    // not marked; l3 (only Teacher 7) is.
+    expect(hintOf(tester, 'l2'), isNull);
+    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
+    await tester.tap(playButtonOf('l2'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 20),
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    // Class C is chosen now: l1 (class A, same teacher) stays unmarked.
+    expect(hintOf(tester, 'l1'), isNull);
+    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
   });
 
   testWidgets('a teacher with no class chosen: lines they have no class on '
@@ -424,7 +465,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(find.byType(SnackBar), findsNothing);
     // Class B is chosen now: the marks follow it.
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
   });
 
   testWidgets('picking another teacher loads their first class', (
@@ -444,7 +485,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(find.text('Part B'), findsOneWidget); // the class picker
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
   });
 
   testWidgets('choosing a class switches the player and the marks', (
@@ -465,7 +506,7 @@ void main() {
     expect(find.byType(ClassSheet), findsNothing); // closed on choosing
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
   });
 
   group('downloads in the class list', () {
