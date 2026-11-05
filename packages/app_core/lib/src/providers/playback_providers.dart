@@ -60,6 +60,17 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// without touching ref/state. Set in [load], cleared in [stop].
   _Current? _current;
   int _loadGeneration = 0;
+
+  /// True from the start of a load until its start position is in place:
+  /// position ticks meanwhile come from the previous source (still playing,
+  /// or not yet replaced) and belong to no class, so they are ignored rather
+  /// than shown or saved as the new class's.
+  bool _positionPending = false;
+
+  /// The class that just played to its end: its saved position is cleared
+  /// (it starts over next time), so switching away from it must not save
+  /// its tail back.
+  String? _finishedId;
   // Set when an interruption (a call, another app) paused playback, so its
   // end resumes only what it paused. Cleared by anything that supersedes it.
   bool _resumeAfterInterruption = false;
@@ -88,6 +99,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
     _subscriptions.add(
       _port.positionStream.listen((pos) {
+        if (_positionPending) return;
         _current?.position = pos;
         state = state.copyWith(position: pos);
         _savePosition();
@@ -110,6 +122,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         }
         if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
+          _finishedId = finishedLecture?.id;
           if (finishedLecture == null) {
             _parkAtEnd();
           } else if (!_autoplayInFlight) {
@@ -215,11 +228,19 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final generation = ++_loadGeneration;
     bool superseded() => generation != _loadGeneration;
     _resumeAfterInterruption = false;
+    // The outgoing class keeps where it got to (the periodic save may be up
+    // to an interval behind), unless it just finished.
+    if (_current?.lecture.id != _finishedId) _savePosition(force: true);
+    _finishedId = null;
     final duration = Duration(seconds: lecture.durationSeconds.round());
     _current = _Current(lecture, duration);
+    _positionPending = true;
     state = state.copyWith(
       currentLecture: lecture,
       duration: duration,
+      // Not the previous class's position: nothing is known of this one's
+      // until its start is in place.
+      position: Duration.zero,
       isLoading: true,
       error: null,
       seriesId: seriesId,
@@ -243,6 +264,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       if (superseded()) return;
       if (at != null) await _port.seek(at);
       if (superseded()) return;
+      _positionPending = false;
+      _current?.position = at ?? Duration.zero;
+      state = state.copyWith(position: at ?? Duration.zero);
       // A failure the player reported on its error stream while a
       // downloaded file failed to open is over: the class streams instead.
       if (!startPlaying) {
@@ -258,6 +282,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           .record(UserTarget.lecture(lecture.id), lecture.title);
     } catch (e, st) {
       if (superseded()) return;
+      _positionPending = false;
       debugPrint('PlaybackNotifier.load failed: $e\n$st');
       state = state.copyWith(isLoading: false, error: _playbackFailed);
     }
@@ -368,6 +393,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   Future<void> stop() async {
     _loadGeneration++; // a load still in flight must not start playing
+    _positionPending = false;
     _resumeAfterInterruption = false;
     _savePosition(force: true);
     await _port.stop();

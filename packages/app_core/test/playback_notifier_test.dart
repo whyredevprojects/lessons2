@@ -149,31 +149,64 @@ void main() {
     });
   });
 
-  test('stop() during a load: the load neither seeks nor plays, the state '
-      'is reset, the session released, and the position saved first', () async {
-    final h = harness();
-    h.userState.savePosition('a', const Duration(seconds: 42));
-    h.player.sourceGate = Completer<void>();
-    final loading = h.load(a);
-    await pumpEventQueue();
-    expect(h.player.setSourceCalls, hasLength(1));
-    h.player.emitPosition(const Duration(seconds: 30));
-    await pumpEventQueue();
-    final savesBefore = h.userState.saves.length;
+  test(
+    'stop() during a load: the load neither seeks nor plays, the state '
+    'is reset, the session released, and the saved position is kept '
+    '(a tick from before the start is in place is not the class\'s)',
+    () async {
+      final h = harness();
+      h.userState.savePosition('a', const Duration(seconds: 42));
+      h.player.sourceGate = Completer<void>();
+      final loading = h.load(a);
+      await pumpEventQueue();
+      expect(h.player.setSourceCalls, hasLength(1));
+      h.player.emitPosition(const Duration(seconds: 30));
+      await pumpEventQueue();
+      expect(h.state.position, Duration.zero);
 
-    await h.notifier.stop();
-    expect(h.userState.saves.length, greaterThan(savesBefore));
-    expect(h.userState.saves.last.id, 'a');
-    expect(h.userState.saves.last.position, const Duration(seconds: 30));
+      await h.notifier.stop();
+      expect(h.userState.saves.where((s) => s.id == 'a'), isEmpty);
 
-    h.player.sourceGate!.complete();
-    await loading;
-    await pumpEventQueue();
-    expect(h.player.seekCalls, isEmpty);
-    expect(h.player.playCount, 0);
-    expect(h.state, const PlaybackState());
-    expect(h.session.active, [true, false]);
-  });
+      h.player.sourceGate!.complete();
+      await loading;
+      await pumpEventQueue();
+      expect(h.player.seekCalls, isEmpty);
+      expect(h.player.playCount, 0);
+      expect(h.state, const PlaybackState());
+      expect(h.session.active, [true, false]);
+    },
+  );
+
+  test(
+    'switching classes while one plays: the outgoing class keeps where it '
+    'got to, and its ticks during the switch are not the new class\'s',
+    () async {
+      final h = harness();
+      await h.load(a);
+      h.player.emitPosition(const Duration(seconds: 1));
+      h.player.emitPosition(const Duration(seconds: 3)); // within 5 s: unsaved
+      await pumpEventQueue();
+      h.player.sourceGate = Completer<void>();
+      final loading = h.load(b);
+      await pumpEventQueue();
+      // The switch saved a where it was, and shows b at its start.
+      expect(h.userState.saves.last.id, 'a');
+      expect(h.userState.saves.last.position, const Duration(seconds: 3));
+      expect(h.state.position, Duration.zero);
+      // The old source ticks on while b's opens: ignored.
+      h.player.emitPosition(const Duration(seconds: 4));
+      await pumpEventQueue();
+      expect(h.state.position, Duration.zero);
+      h.player.sourceGate!.complete();
+      await loading;
+      expect(h.userState.saves.where((s) => s.id == 'b'), isEmpty);
+      expect(h.player.seekCalls, isEmpty);
+      // Once b is under way, its ticks count.
+      h.player.emitPosition(const Duration(seconds: 2));
+      await pumpEventQueue();
+      expect(h.state.position, const Duration(seconds: 2));
+    },
+  );
 
   group('saving the position', () {
     test('the first position saves; more within 5 s do not; a pause saves '

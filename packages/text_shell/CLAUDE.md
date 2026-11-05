@@ -18,11 +18,15 @@ reason `app_core` was split out.
   don't re-derive which class plays or which line is current.
 - **The chosen class** is the one loaded in the player (picked with the
   reader's class picker or by playing a line). It plays every line it
-  reads; other lines still play, the best other class, with their button
-  marked and a note when it switches (the site's rule, from
-  `shaar_hayichud_data`). With no class chosen, lines the teacher has no
-  class on are marked the same way. Picking another teacher loads their
-  first class on the chapter when a class of another teacher is loaded.
+  reads; other lines still play, the best other class (the site's rule,
+  from `shaar_hayichud_data`). Another class of the same teacher plays
+  silently: to the listener it's the same teacher, so only a line that
+  plays another teacher is marked and gets a note. With no class chosen,
+  lines the teacher has no class on are marked the same way. Picking
+  another teacher loads their first class on the chapter when a class of
+  another teacher is loaded. With follow along on, choosing a class
+  scrolls the text to where it is (where it resumes, else its first line),
+  playing or not.
 - **Deliberately small.** The core is the text, the classes on its lines,
   playing from a line and following along. No transcript pane: the book
   already is the written view of the class. Class topics are a property of
@@ -87,7 +91,11 @@ reason `app_core` was split out.
   their licenses ship in `licenses/` and are registered by
   `textShellOverrides`. The website should use the same text face.
 - Same layering as the rest of the workspace: pure widgets take data and
-  callbacks; pages bind them to providers.
+  callbacks; pages bind them to providers. What the reader shows (the
+  teacher, the chosen class, which lines are marked, where the chosen class
+  stands) is derived in providers (`reader_providers.dart`) from the
+  settings, the player and the chapter's alignments; the page only watches
+  them and turns taps and changes into actions (play, scroll).
 
 ## Contract with an app
 

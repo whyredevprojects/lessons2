@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_shell/lecture_library.dart';
+import 'package:flutter/widgets.dart' show ValueKey;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -44,6 +45,9 @@ GoRouter textRouter(Ref ref) {
                   GoRoute(
                     path: ':chapterKey',
                     builder: (context, state) => ChapterReaderPage(
+                      // A chapter is a page of its own: prev/next replaces
+                      // the route in place, and must not reuse the state.
+                      key: ValueKey(state.pathParameters['chapterKey']),
                       chapterKey: state.pathParameters['chapterKey']!,
                       lineId: state.uri.queryParameters['line'],
                     ),

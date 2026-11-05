@@ -13,9 +13,11 @@ import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../reader/chapter_text.dart';
 import '../reader/class_sheet.dart';
+import '../reader/line_scroller.dart';
 import '../reader/reader_model.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_toolbar.dart';
+import '../reader/reading_place_saver.dart';
 import '../router/text_routes.dart';
 
 /// A chapter's text, the app's main screen: read it, tap a line to hear the
@@ -42,36 +44,33 @@ class ChapterReaderPage extends ConsumerStatefulWidget {
 
 class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   static const _maxTextWidth = 760.0;
-  static const _saveDelay = Duration(seconds: 1);
   static const _markFor = Duration(seconds: 3);
 
-  final _scroll = ScrollController();
-  final _viewportKey = GlobalKey();
+  /// The hint on a line marked as playing another teacher
+  /// ([readerMarkedLinesProvider]), and the note when a tap does so.
+  static const _otherTeacher = 'Your teacher has no class on this line';
+
+  final _scroller = LineScroller();
   final _selectionKey = GlobalKey<SelectionAreaState>();
-  final _lineKeys = <String, GlobalKey>{};
   final _current = ValueNotifier<Set<String>>(const {});
   final _marked = ValueNotifier<String?>(null);
-  final _quiet = ScrollQuiet();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   late final TextSettingsNotifier _settings;
-  ProviderSubscription<Span?>? _spanSub;
-  ProviderSubscription<bool>? _followSub;
+  late final ReadingPlaceSaver _place;
+  late final ProviderSubscription<Span?> _spanSub;
+  late final ProviderSubscription<String?> _chosenLineSub;
+  late final ProviderSubscription<bool> _underWaySub;
 
-  /// Line ids in document order (for the topmost visible line).
-  List<String> _order = const [];
+  /// A class the reader just chose, to scroll to once where it stands is
+  /// known ([readerChosenClassLineProvider]). Cleared once done, and by
+  /// anything that loads another class meanwhile (a line tapped).
+  String? _revealFor;
 
   /// A line to open at once the text is laid out.
   String? _pendingLine;
 
-  /// The line opened at, kept in place across reflows (fonts arriving)
-  /// until the reader scrolls.
-  String? _anchor;
-  static const _anchorAlignment = 0.25;
   bool _hasSelection = false;
-  int _programmatic = 0;
-  Timer? _saveTimer;
-  ReadingPlace? _unsaved;
   Timer? _markTimer;
 
   @override
@@ -79,26 +78,37 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     super.initState();
     PaintingBinding.instance.systemFonts.addListener(_onFontsChanged);
     _settings = ref.read(textSettingsProvider.notifier);
+    _place = ReadingPlaceSaver(_settings);
     _pendingLine = widget.lineId;
-    _subscribe();
+    _spanSub = ref.listenManual(
+      readerFollowedSpanProvider(widget.chapterKey),
+      (_, span) => _onSpan(span),
+      fireImmediately: true,
+    );
+    // The span seldom changes just as a load ends or play starts: catch up
+    // then, or follow-along would wait for the next line.
+    _underWaySub = ref.listenManual(
+      playbackProvider.select((s) => s.isPlaying && !s.isLoading),
+      (_, underWay) {
+        if (underWay) {
+          _onSpan(ref.read(readerFollowedSpanProvider(widget.chapterKey)));
+        }
+      },
+    );
+    _chosenLineSub = ref.listenManual(
+      readerChosenClassLineProvider(widget.chapterKey),
+      (_, line) => _reveal(line),
+    );
     _saveOpened();
   }
 
+  /// A new chapter is a new page (the route keys it by chapter); only a new
+  /// `?line=` within it arrives here.
   @override
   void didUpdateWidget(ChapterReaderPage old) {
     super.didUpdateWidget(old);
-    if (old.chapterKey != widget.chapterKey) {
-      _spanSub?.close();
-      _followSub?.close();
-      _lineKeys.clear();
-      _order = const [];
-      _current.value = const {};
-      _marked.value = null;
-      _subscribe();
-      _pendingLine = widget.lineId;
-      if (_scroll.hasClients) _scroll.jumpTo(0);
-      _saveOpened();
-    } else if (widget.lineId != null && widget.lineId != old.lineId) {
+    assert(old.chapterKey == widget.chapterKey);
+    if (widget.lineId != null && widget.lineId != old.lineId) {
       _pendingLine = widget.lineId;
     }
   }
@@ -110,234 +120,104 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   void _saveOpened() {
     final last = ref.read(textSettingsProvider).lastRead;
     if (widget.lineId == null && last?.chapterKey == widget.chapterKey) return;
-    _queueSave(ReadingPlace(widget.chapterKey, widget.lineId));
-  }
-
-  void _subscribe() {
-    _spanSub = ref.listenManual(
-      readerCurrentSpanProvider(widget.chapterKey),
-      (_, span) => _onSpan(span),
-      fireImmediately: true,
-    );
-    _followSub = ref.listenManual(
-      textSettingsProvider.select((s) => s.followAlong),
-      (_, _) => _onSpan(ref.read(readerCurrentSpanProvider(widget.chapterKey))),
-    );
+    _place.queue(ReadingPlace(widget.chapterKey, widget.lineId));
   }
 
   @override
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
-    _spanSub?.close();
-    _followSub?.close();
+    _spanSub.close();
+    _chosenLineSub.close();
+    _underWaySub.close();
     _markTimer?.cancel();
-    if (_saveTimer?.isActive ?? false) {
-      _saveTimer!.cancel();
-      final place = _unsaved;
-      final settings = _settings;
-      // Not during the tree's teardown: providers can't change then.
-      if (place != null) {
-        Future.microtask(() async {
-          try {
-            await settings.setLastRead(place);
-          } on Object {
-            // The app is shutting down (its providers are gone).
-          }
-        });
-      }
-    }
-    _scroll.dispose();
+    _place.dispose();
+    _scroller.dispose();
     _current.dispose();
     _marked.dispose();
     super.dispose();
   }
 
-  GlobalKey _keyFor(String lineId) =>
-      _lineKeys.putIfAbsent(lineId, () => GlobalKey(debugLabel: lineId));
-
   // ── Follow along ──
 
+  /// Highlights the followed [span] and, while the class plays, brings it
+  /// into view, unless the reader scrolled within the quiet window, the
+  /// class is still loading (its position isn't its own yet), or a class
+  /// just chosen is about to be revealed.
   void _onSpan(Span? span) {
-    final follow = ref.read(textSettingsProvider).followAlong;
-    _current.value = follow && span != null ? span.keys.toSet() : const {};
-    if (!follow || span == null || span.keys.isEmpty) return;
-    if (!ref.read(playbackProvider).isPlaying) return;
-    if (!_quiet.isQuiet(DateTime.now())) return;
-    final first = span.keys.first;
-    if (_visibility(first) == false) {
-      _anchor = null;
-      _scrollToLine(first, alignment: 0.5, animate: true);
-    }
+    _current.value = span?.keys.toSet() ?? const {};
+    if (span == null || span.keys.isEmpty || _revealFor != null) return;
+    final playback = ref.read(playbackProvider);
+    if (!playback.isPlaying || playback.isLoading) return;
+    if (!_scroller.isQuiet) return;
+    _scroller.bringIntoView(span.keys.first);
   }
 
-  // ── Scrolling and measuring ──
-
-  RenderBox? get _viewport =>
-      _viewportKey.currentContext?.findRenderObject() as RenderBox?;
-
-  /// The line's vertical extent relative to the viewport, or null when it
-  /// is not laid out.
-  ({double top, double bottom})? _extent(String lineId) {
-    final vp = _viewport;
-    final box = _lineKeys[lineId]?.currentContext?.findRenderObject();
-    if (vp == null || box is! RenderBox || !box.attached || !vp.attached) {
-      return null;
-    }
-    final top = box.localToGlobal(Offset.zero, ancestor: vp).dy;
-    return (top: top, bottom: top + box.size.height);
-  }
-
-  /// Whether [lineId] is at least partly in view (null when unknown).
-  bool? _visibility(String lineId) {
-    final e = _extent(lineId);
-    final vp = _viewport;
-    if (e == null || vp == null) return null;
-    return e.bottom > 0 && e.top < vp.size.height;
-  }
-
-  /// The first line whose bottom is below the viewport's top.
-  String? _topmostLine() {
-    for (final id in _order) {
-      final e = _extent(id);
-      if (e != null && e.bottom > 8) return id;
-    }
-    return null;
-  }
-
-  Future<void> _scrollToLine(
-    String lineId, {
-    required double alignment,
-    bool animate = false,
-  }) async {
-    final context = _lineKeys[lineId]?.currentContext;
-    if (context == null) return;
-    _programmatic++;
-    try {
-      await Scrollable.ensureVisible(
-        context,
-        alignment: alignment,
-        duration: animate ? const Duration(milliseconds: 450) : Duration.zero,
-        curve: Curves.easeInOut,
-      );
-    } finally {
-      _programmatic--;
-    }
-  }
-
-  bool _onScroll(ScrollNotification n) {
-    if (n.depth != 0) return false;
-    if (n is ScrollUpdateNotification &&
-        (n.dragDetails != null || _programmatic == 0)) {
-      _quiet.userScrolled(DateTime.now());
-      _anchor = null;
-    } else if (n is ScrollEndNotification) {
-      final top = _topmostLine();
-      if (top != null) _queueSave(ReadingPlace(widget.chapterKey, top));
-    }
-    return false;
-  }
+  // ── Opening at a line, keeping the place ──
 
   void _openPending() {
     final id = _pendingLine;
     if (id == null || !mounted) return;
-    if (!_order.contains(id)) {
+    if (!_scroller.order.contains(id)) {
       _pendingLine = null;
       return;
     }
-    if (_lineKeys[id]?.currentContext == null) return;
+    if (!_scroller.isLaidOut(id)) return;
     _pendingLine = null;
-    _anchor = id;
-    _scrollToLine(id, alignment: _anchorAlignment);
+    _scroller.openAt(id);
     _markTimer?.cancel();
     _marked.value = id;
     _markTimer = Timer(_markFor, () {
       if (mounted) _marked.value = null;
     });
-    _queueSave(ReadingPlace(widget.chapterKey, id));
-  }
-
-  /// Keeps the reader's place when the text reflows: the anchor line (opened
-  /// at) returns to its place, or else the topmost visible line stays where
-  /// it is on screen (nothing moves while at the very top).
-  void _keepPlace() {
-    final anchor = _anchor;
-    if (anchor != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _scrollToLine(anchor, alignment: _anchorAlignment);
-      });
-      return;
-    }
-    if (!_scroll.hasClients || _scroll.offset <= 0) return;
-    final id = _topmostLine();
-    final before = id == null ? null : _extent(id)?.top;
-    if (id == null || before == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final after = _extent(id)?.top;
-      if (!mounted || after == null || !_scroll.hasClients) return;
-      final p = _scroll.position;
-      _programmatic++;
-      p.jumpTo(
-        (p.pixels + after - before).clamp(p.minScrollExtent, p.maxScrollExtent),
-      );
-      _programmatic--;
-    });
+    _place.queue(ReadingPlace(widget.chapterKey, id));
   }
 
   /// Fonts loaded late (web fetches Hebrew glyphs on demand) reflow the text.
-  void _onFontsChanged() => _keepPlace();
+  void _onFontsChanged() => _scroller.keepPlace();
 
   void _setFontScale(double scale) {
-    _keepPlace();
+    _scroller.keepPlace();
     _settings.setFontScale(scale);
   }
 
-  // ── Saving the place read ──
-
-  void _queueSave(ReadingPlace place) {
-    _unsaved = place;
-    _saveTimer?.cancel();
-    _saveTimer = Timer(_saveDelay, () {
-      if (_unsaved != null) _settings.setLastRead(_unsaved);
-    });
-  }
+  bool _onScroll(ScrollNotification n) => _scroller.onScroll(
+    n,
+    onSettled: (top) => _place.queue(ReadingPlace(widget.chapterKey, top)),
+  );
 
   // ── Playing ──
 
   Future<void> _play(String lineId) async {
     final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
     if (index == null) return;
-    _queueSave(ReadingPlace(widget.chapterKey, lineId));
-    final playback = ref.read(textPlaybackProvider);
-    final teacher = playback.teacherFor(index.data);
-    final selected = playback.selectedClass(index.data);
-    final chosen = selected == null ? null : index.data.lectures[selected];
-    final result = await playback.playLine(
-      widget.chapterKey,
-      index.data,
-      lineId,
-    );
+    // A tap is the reader's latest choice: a class chosen before it is not
+    // revealed any more.
+    _revealFor = null;
+    _place.queue(ReadingPlace(widget.chapterKey, lineId));
+    final result = await ref
+        .read(textPlaybackProvider)
+        .playLine(widget.chapterKey, index.data, lineId);
     if (!mounted) return;
     // The intro offer, when there is one, is up in the player area by now
     // (fromStartOfferProvider); the note shows above the player, beside it.
     if (result == null) {
       _note('That class is not available right now.');
-    } else if (chosen != null && result.lectureId != chosen.id) {
-      final now = index.lecture(result.lectureId);
-      _note(
-        'This line is not in “${chosen.title}”; playing '
-        '${now == null ? 'another class' : '${now.series}: ${now.title}'}.',
-      );
-    } else if (result.fellBack) {
-      final now = index.lecture(result.lectureId);
-      _note(
-        'Selected class has no lessons on this line; playing '
-        '${now == null ? 'another teacher' : '${now.series}: ${now.title}'}.',
-      );
-    } else if (teacher.fellBack) {
-      _note(
-        'Your teacher has no classes on this chapter; playing '
-        '${teacher.series?.title ?? 'another teacher'}.',
-      );
+      return;
+    }
+    final now = index.lecture(result.lectureId);
+    switch (result.note) {
+      case LinePlayNote.none:
+        break;
+      case LinePlayNote.otherTeacher:
+        _note(
+          '$_otherTeacher; playing '
+          '${now == null ? 'another teacher' : '${now.series}: ${now.title}'}.',
+        );
+      case LinePlayNote.teacherNotOnChapter:
+        _note(
+          'Your teacher has no classes on this chapter; playing '
+          '${now?.series ?? 'another teacher'}.',
+        );
     }
   }
 
@@ -351,11 +231,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _play(lineId);
   }
 
-  /// Lines that play other than what the reader chose (the chosen class,
-  /// else the teacher), marked, and the hint on them; set each build.
-  Set<String> _markedLines = const {};
-  String _markHint = '';
-
   /// Shows [text] briefly at the foot of the reader, above the player area
   /// (the reader's own messenger), so it never covers the player or the
   /// intro offer under it.
@@ -366,6 +241,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         SnackBar(content: Text(text), duration: const Duration(seconds: 4)),
       );
   }
+
+  // ── Choosing ──
 
   /// The class list: choose a class, download classes.
   void _openClasses() {
@@ -390,28 +267,55 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     );
   }
 
+  /// Chooses [lecture] and, with follow along on, scrolls the text to where
+  /// it stands ([_reveal]).
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
+    _revealFor = lecture.id;
     final ok = await ref
         .read(textPlaybackProvider)
         .selectClass(widget.chapterKey, lecture.id);
-    if (!ok && mounted) _note('That class is not available right now.');
+    if (!mounted || _revealFor != lecture.id) return;
+    if (!ok) {
+      _revealFor = null;
+      _note('That class is not available right now.');
+      return;
+    }
+    if (ref.read(playbackProvider).currentLecture?.id != lecture.id) {
+      // Something else was loaded meanwhile; that choice stands.
+      _revealFor = null;
+      return;
+    }
+    // Already known (the class was loaded, or its place was read before it
+    // finished loading): the listener won't hear a change.
+    _reveal(ref.read(readerChosenClassLineProvider(widget.chapterKey)));
   }
 
-  /// Makes [series] the teacher. When another teacher's class is chosen,
-  /// loads [series]' first class on this chapter (the site's rule), so the
-  /// lines play the teacher just picked.
+  /// Scrolls to [line], where the class just chosen ([_revealFor]) stands,
+  /// once it is that class's and known: an explicit choice, so it scrolls
+  /// while paused and right after the reader scrolled, unlike the running
+  /// follow-along. Only with follow along on, and once per choice.
+  void _reveal(String? line) {
+    final id = _revealFor;
+    if (id == null || line == null) return;
+    // The provider can still hold the previous class's line until the
+    // chosen one is the player's.
+    if (ref.read(playbackProvider).currentLecture?.id != id) return;
+    _revealFor = null;
+    if (!ref.read(textSettingsProvider).followAlong) return;
+    _scroller.bringIntoView(line);
+  }
+
+  /// Makes [series] the teacher, loading their first class on this chapter
+  /// when another teacher's class is chosen ([classOnTeacherPick]).
   Future<void> _chooseTeacher(ChapterSeries series) async {
     await _settings.setPreferredSeries(series.id);
     final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
     if (index == null || !mounted) return;
-    final selected = ref.read(textPlaybackProvider).selectedClass(index.data);
-    if (selected == null ||
-        index.data.lectures[selected].seriesId == series.id) {
-      return;
-    }
-    final first = index.data.lectures
-        .where((l) => l.seriesId == series.id)
-        .firstOrNull;
+    final first = classOnTeacherPick(
+      index.data,
+      ref.read(readerSelectedClassProvider(widget.chapterKey)),
+      series.id,
+    );
     if (first != null) await _chooseClass(first);
   }
 
@@ -426,25 +330,14 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.fontScale),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    final (:teacher, :selected, :chosen, :classes) = _watchClassChoice(
-      ref,
-      key,
+    final (:teacher, :chosen, :classes, own: _) = ref.watch(
+      readerClassChoiceProvider(key),
     );
     final chosenDownloaded = ref.watch(
       downloadIndexProvider.select(
         (i) => chosen != null && (i[chosen.id]?.isFinished ?? false),
       ),
     );
-    _markedLines = index == null
-        ? const <String>{}
-        : ref
-              .read(textPlaybackProvider)
-              .markedLines(index.data, selected: selected, teacher: teacher);
-    _markHint = chosen != null
-        ? 'Not in “${chosen.title}”: plays another class'
-        : teacher != null
-        ? 'Selected class has no lessons on this line'
-        : '';
     final theme = Theme.of(context);
 
     // Its own messenger and scaffold, so the reader's notes show at the foot
@@ -498,7 +391,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     double fontScale,
     bool follow,
   ) {
-    _order = [
+    _scroller.order = [
       for (final s in sections)
         for (final l in s.lines) l.id,
     ];
@@ -507,14 +400,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     }
     final keys = ref.watch(chapterKeysProvider).value;
     final at = keys?.indexOf(widget.chapterKey) ?? -1;
+    final marked = ref.watch(readerMarkedLinesProvider(widget.chapterKey));
     final theme = Theme.of(context);
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: Scrollbar(
-        controller: _scroll,
+        controller: _scroller.controller,
         child: SingleChildScrollView(
-          key: _viewportKey,
-          controller: _scroll,
+          key: _scroller.viewportKey,
+          controller: _scroller.controller,
           padding: const EdgeInsets.only(top: 8, bottom: 32),
           child: Center(
             child: ConstrainedBox(
@@ -535,13 +429,13 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                           _hasSelection = c != null && c.plainText.isNotEmpty,
                       child: ChapterText(
                         sections: sections,
-                        lineKey: _keyFor,
+                        lineKey: _scroller.keyFor,
                         current: _current,
                         marked: _marked,
                         fontScale: fontScale,
                         playableLines: index?.playableLines ?? const {},
-                        markedLines: _markedLines,
-                        markHint: _markHint,
+                        markedLines: marked,
+                        markHint: _otherTeacher,
                         onPlayLine: index == null ? null : _play,
                         onTapLine: index != null && follow ? _tapLine : null,
                       ),
@@ -564,41 +458,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   }
 }
 
-/// The reader's teacher, chosen class (an index into the chapter's
-/// lectures, and the lecture) and the classes its class picker offers: the
-/// teacher's on this chapter, plus the chosen one when it is another
-/// teacher's (played from elsewhere).
-({
-  ChapterSeries? teacher,
-  int? selected,
-  ChapterAlignmentsLecture? chosen,
-  List<ChapterAlignmentsLecture> classes,
-})
-_watchClassChoice(WidgetRef ref, String key) {
-  final index = ref.watch(chapterFollowIndexProvider(key)).value;
-  // Rebuild when the teacher choice changes.
-  ref.watch(textSettingsProvider.select((s) => s.preferredSeriesId));
-  final teacher = index == null
-      ? null
-      : ref.read(textPlaybackProvider).teacherFor(index.data).series;
-  final selected = ref.watch(readerSelectedClassProvider(key));
-  final chosen = index == null || selected == null
-      ? null
-      : index.data.lectures[selected];
-  final classes = index == null
-      ? const <ChapterAlignmentsLecture>[]
-      : [
-          for (final l in index.data.lectures)
-            if (l.seriesId == teacher?.id || l.id == chosen?.id) l,
-        ];
-  return (
-    teacher: teacher,
-    selected: selected,
-    chosen: chosen,
-    classes: classes,
-  );
-}
-
 /// [ClassSheet] bound to the reader's choice and the downloads: each class
 /// has its download button, and with two or more classes by the teacher on
 /// the chapter, a bar downloads them all.
@@ -610,16 +469,11 @@ class _ClassSheetBinding extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:teacher, selected: _, :chosen, :classes) = _watchClassChoice(
-      ref,
-      chapterKey,
+    final (:teacher, :chosen, :classes, own: mine) = ref.watch(
+      readerClassChoiceProvider(chapterKey),
     );
     final downloads = ref.watch(downloadsSupportedProvider);
-    final mine = [
-      for (final c in classes)
-        if (c.seriesId == teacher?.id) c,
-    ];
-    final content = ref.read(contentDataSourceProvider);
+    final content = ref.watch(contentDataSourceProvider);
     return ClassSheet(
       classes: classes,
       selectedId: chosen?.id,

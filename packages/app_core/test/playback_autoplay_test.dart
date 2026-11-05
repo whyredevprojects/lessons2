@@ -30,6 +30,8 @@ void main() {
       final h = harness();
       h.userState.savePosition('b', const Duration(seconds: 42));
       await h.load(a, seriesId: 's1');
+      h.player.emitPosition(const Duration(seconds: 99));
+      await pumpEventQueue();
       await finish(h);
 
       expect(h.resolver.calls, [('a', 's1')]);
@@ -41,6 +43,9 @@ void main() {
       expect(h.state.isPlaying, isTrue);
       expect(h.userState.calls, contains('clearPlaybackPosition:a'));
       expect(h.userState.completions, ['markCompleted:a@100']);
+      // Moving on to b does not save a's tail back over the cleared position.
+      await pumpEventQueue();
+      expect(h.userState.positions['a'], isNull);
     });
 
     test('the finished class is marked completed with its own duration even '

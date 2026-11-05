@@ -1,0 +1,291 @@
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:data_models/data_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/text_shell.dart';
+
+ChapterAlignmentsLecture _l(String id, String series) =>
+    ChapterAlignmentsLecture(
+      id: id,
+      url: 'u/$id',
+      title: 'Part $id',
+      seriesId: series,
+      series: 'Teacher $series',
+      part: '',
+      durationSeconds: 600,
+      alignment: '',
+    );
+
+ChapterAlignmentsRef _r(int lecture, double start, double end) =>
+    ChapterAlignmentsRef(
+      lecture: lecture,
+      startSeconds: start,
+      endSeconds: end,
+      confidence: 1,
+    );
+
+/// Teacher 0 has A; teacher 7 has B and D.
+/// l1: A only. l2: A and D. l3: B only. l4: nothing.
+final _data = ChapterAlignments(
+  chapter: 'chapter_01',
+  lectures: [_l('A', '0'), _l('B', '7'), _l('D', '7')],
+  lines: [
+    ChapterAlignmentsLine(lineId: 'l1', refs: [_r(0, 10, 20)]),
+    ChapterAlignmentsLine(lineId: 'l2', refs: [_r(0, 20, 30), _r(2, 40, 50)]),
+    ChapterAlignmentsLine(lineId: 'l3', refs: [_r(1, 5, 9)]),
+    const ChapterAlignmentsLine(lineId: 'l4', refs: []),
+  ],
+);
+
+class _Source implements TextSource {
+  @override
+  Future<List<String>> chapterKeys() async => ['chapter_01'];
+
+  @override
+  Future<ChapterAlignments?> chapterAlignments(String key) async => _data;
+
+  @override
+  Future<Chapter> chapter(String key) async => const [];
+}
+
+class _Content implements ContentDataSource {
+  _Content({this.missing = const {}});
+
+  final Set<String> missing;
+
+  /// Lookups held until completed (a slow catalog).
+  final gates = <String, Completer<void>>{};
+
+  @override
+  Future<Lecture> getLecture(String id) async {
+    await gates[id]?.future;
+    if (missing.contains(id)) throw StateError('no $id');
+    return Lecture(
+      id: id,
+      title: id,
+      durationSeconds: 600,
+      representations: [
+        MediaRepresentation(id: '${id}_r', url: 'u/$id', type: 'audio/mpeg'),
+      ],
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Playback extends PlaybackNotifier {
+  final loads = <String>[];
+
+  @override
+  PlaybackState build() => const PlaybackState();
+
+  @override
+  Future<void> load(
+    Lecture lecture, {
+    String? seriesId,
+    Duration? startAt,
+    bool startPlaying = true,
+  }) async {
+    loads.add(lecture.id);
+    state = state.copyWith(
+      currentLecture: lecture,
+      isPlaying: startPlaying,
+      position: startAt ?? Duration.zero,
+    );
+  }
+
+  @override
+  Future<void> playFrom(Duration position) async =>
+      state = state.copyWith(position: position, isPlaying: true);
+
+  void set(PlaybackState s) => state = s;
+}
+
+Future<(ProviderContainer, _Playback)> _container({
+  String? teacher,
+  Set<String> missing = const {},
+  _Content? content,
+}) async {
+  final playback = _Playback();
+  final c = ProviderContainer(
+    overrides: [
+      ...textShellOverrides(source: _Source(), title: 'T'),
+      contentDataSourceProvider.overrideWithValue(
+        content ?? _Content(missing: missing),
+      ),
+      playbackProvider.overrideWith(() => playback),
+    ],
+  );
+  addTearDown(c.dispose);
+  if (teacher != null) {
+    await c.read(textSettingsProvider.notifier).setPreferredSeries(teacher);
+  }
+  return (c, playback);
+}
+
+Future<bool> _load(ProviderContainer c, String id) =>
+    c.read(textPlaybackProvider).selectClass('chapter_01', id);
+
+void main() {
+  group('pure rules', () {
+    test('teacherInEffect: the chosen class\'s teacher wins', () {
+      expect(teacherInEffect(_data, 1, '0'), '7');
+      expect(teacherInEffect(_data, null, '0'), '0');
+      expect(teacherInEffect(_data, null, null), isNull);
+    });
+
+    test('linesWithoutTeacher: lines no class of theirs reads; empty lines '
+        'and no teacher mark nothing', () {
+      expect(linesWithoutTeacher(_data, '0'), {'l3'});
+      expect(linesWithoutTeacher(_data, '7'), {'l1'});
+      expect(linesWithoutTeacher(_data, null), isEmpty);
+    });
+
+    test('chosenClassIn: the loaded class when it reads the chapter', () {
+      expect(chosenClassIn(_data, 'B'), 1);
+      expect(chosenClassIn(_data, 'Z'), isNull);
+      expect(chosenClassIn(_data, null), isNull);
+    });
+
+    test('classOnTeacherPick: the teacher\'s first class, only when another '
+        'teacher\'s class is chosen', () {
+      expect(classOnTeacherPick(_data, 0, '7')?.id, 'B');
+      expect(classOnTeacherPick(_data, 1, '7'), isNull);
+      expect(classOnTeacherPick(_data, null, '7'), isNull);
+      expect(classOnTeacherPick(_data, 0, '9'), isNull);
+    });
+
+    test('classLineAt: the line at the time, else the last reached, else the '
+        'first', () {
+      // D reads l2 at 40-50 only; A reads l1 at 10-20 and l2 at 20-30.
+      expect(classLineAt(_data, 0, const Duration(seconds: 5)), 'l1');
+      expect(classLineAt(_data, 0, const Duration(seconds: 15)), 'l1');
+      expect(classLineAt(_data, 0, const Duration(seconds: 25)), 'l2');
+      expect(classLineAt(_data, 0, const Duration(seconds: 500)), 'l2');
+      final none = ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_l('A', '0')],
+        lines: const [],
+      );
+      expect(classLineAt(none, 0, Duration.zero), isNull);
+    });
+  });
+
+  group('playLine', () {
+    test('a line the chosen class doesn\'t read plays another class of its '
+        'teacher, without a note, before the picked teacher', () async {
+      final (c, playback) = await _container(teacher: '0');
+      await _load(c, 'B');
+      final result = await c
+          .read(textPlaybackProvider)
+          .playLine('chapter_01', _data, 'l2');
+      expect(result?.lectureId, 'D');
+      expect(result?.note, LinePlayNote.none);
+      expect(playback.loads, ['B', 'D']);
+    });
+
+    test('a line no class of the teacher reads plays another teacher, '
+        'noted', () async {
+      final (c, _) = await _container(teacher: '0');
+      await _load(c, 'B');
+      final result = await c
+          .read(textPlaybackProvider)
+          .playLine('chapter_01', _data, 'l1');
+      expect(result?.lectureId, 'A');
+      expect(result?.note, LinePlayNote.otherTeacher);
+    });
+
+    test('no class chosen and the saved teacher not on the chapter: the '
+        'default teacher plays, noted as such', () async {
+      final (c, _) = await _container(teacher: '9');
+      final result = await c
+          .read(textPlaybackProvider)
+          .playLine('chapter_01', _data, 'l1');
+      expect(result?.lectureId, 'A');
+      expect(result?.note, LinePlayNote.teacherNotOnChapter);
+    });
+
+    test('a class chosen: the saved teacher missing from the chapter is no '
+        'note (the chosen class\'s teacher is in effect)', () async {
+      final (c, _) = await _container(teacher: '9');
+      await _load(c, 'B');
+      final result = await c
+          .read(textPlaybackProvider)
+          .playLine('chapter_01', _data, 'l3');
+      expect(result?.lectureId, 'B');
+      expect(result?.note, LinePlayNote.none);
+    });
+
+    test(
+      'a line no class reads, or a class not in the catalog: null',
+      () async {
+        final (c, _) = await _container(missing: {'A'});
+        final playback = c.read(textPlaybackProvider);
+        expect(await playback.playLine('chapter_01', _data, 'l4'), isNull);
+        expect(await playback.playLine('chapter_01', _data, 'l1'), isNull);
+      },
+    );
+  });
+
+  group('selectClass', () {
+    test(
+      'keeps a class already loaded; reloads one whose load failed',
+      () async {
+        final (c, playback) = await _container();
+        await _load(c, 'A');
+        await _load(c, 'A');
+        expect(playback.loads, ['A']);
+        playback.set(c.read(playbackProvider).copyWith(error: 'failed'));
+        await _load(c, 'A');
+        expect(playback.loads, ['A', 'A']);
+      },
+    );
+
+    test('plays on when something played, else stays paused', () async {
+      final (c, playback) = await _container();
+      await _load(c, 'A');
+      expect(c.read(playbackProvider).isPlaying, isFalse);
+      playback.set(c.read(playbackProvider).copyWith(isPlaying: true));
+      await _load(c, 'B');
+      expect(c.read(playbackProvider).isPlaying, isTrue);
+    });
+
+    test('a class loaded while it was looked up stands', () async {
+      final content = _Content()..gates['B'] = Completer<void>();
+      final (c, playback) = await _container(content: content);
+      final choosing = _load(c, 'B');
+      // A line tapped meanwhile loads A first.
+      await c.read(textPlaybackProvider).playLine('chapter_01', _data, 'l1');
+      content.gates['B']!.complete();
+      expect(await choosing, isTrue);
+      expect(c.read(playbackProvider).currentLecture?.id, 'A');
+      expect(playback.loads, ['A']);
+    });
+
+    test('a line of the loaded class tapped while a class is looked up '
+        'stands (it only seeks)', () async {
+      final content = _Content()..gates['B'] = Completer<void>();
+      final (c, playback) = await _container(content: content);
+      await _load(c, 'A');
+      final choosing = _load(c, 'B');
+      await c.read(textPlaybackProvider).playLine('chapter_01', _data, 'l2');
+      content.gates['B']!.complete();
+      expect(await choosing, isTrue);
+      expect(c.read(playbackProvider).currentLecture?.id, 'A');
+      expect(playback.loads, ['A']);
+    });
+
+    test('a class not in the catalog: false, nothing loaded', () async {
+      final (c, playback) = await _container(missing: {'B'});
+      expect(
+        await c.read(textPlaybackProvider).selectClass('chapter_01', 'B'),
+        isFalse,
+      );
+      expect(playback.loads, isEmpty);
+    });
+  });
+}

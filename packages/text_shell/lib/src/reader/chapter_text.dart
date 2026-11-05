@@ -43,8 +43,8 @@ class ChapterText extends StatelessWidget {
   /// Lines that get a play button.
   final Set<String> playableLines;
 
-  /// Playable lines that play other than what the reader chose (the chosen
-  /// class, else the teacher): their button is marked and says so with
+  /// Playable lines that play another teacher than the reader's (no class
+  /// of theirs reads the line): their button is marked and says so with
   /// [markHint].
   final Set<String> markedLines;
   final String markHint;
@@ -264,9 +264,8 @@ class ReaderLineView extends StatelessWidget {
 
 /// The small round play button before an aligned line (the site's
 /// `.line-play`). Not part of a text selection. Marked (hollow, muted) when
-/// [markHint] is set: the line plays other than what the reader chose (the
-/// chosen class, else the teacher), and the tooltip (long press, hover)
-/// says so.
+/// [markHint] is set: the line plays another teacher than the reader's,
+/// and the tooltip (long press, hover) says so.
 class LinePlayButton extends StatelessWidget {
   const LinePlayButton({
     super.key,

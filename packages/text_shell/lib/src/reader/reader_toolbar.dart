@@ -127,7 +127,8 @@ class ReaderToolbar extends StatelessWidget {
 }
 
 /// A compact class selector: the class whose lines play (null: any class,
-/// the best for each line). A tap opens the class list ([onOpen]), where
+/// the teacher's first for each line). Lines it doesn't read play another
+/// class of its teacher when one does. A tap opens the class list ([onOpen]), where
 /// choosing a class switches the player to it. Marked when the chosen class
 /// is [downloaded].
 class ClassPicker extends StatelessWidget {

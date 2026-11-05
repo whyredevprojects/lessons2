@@ -186,6 +186,19 @@ void main() {
     expect(app.platformCalls, contains('SystemNavigator.pop'));
   });
 
+  testWidgets('another chapter is a fresh page, not the last one\'s state', (
+    tester,
+  ) async {
+    final app = _App();
+    await app.pump(tester);
+    app.router.go(TextRoutes.chapter('chapter_01'));
+    await _settle(tester);
+    final first = tester.state(find.byType(ChapterReaderPage));
+    app.router.go(TextRoutes.chapter('chapter 2/b'));
+    await _settle(tester);
+    expect(tester.state(find.byType(ChapterReaderPage)), isNot(same(first)));
+  });
+
   testWidgets('chapter keys are encoded in links and come back unchanged', (
     tester,
   ) async {

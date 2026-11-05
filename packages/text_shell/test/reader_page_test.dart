@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
@@ -106,15 +108,34 @@ class _Source implements TextSource {
 }
 
 class _Content implements ContentDataSource {
+  _Content({this.missing = const {}});
+
+  /// Classes not in the catalog.
+  final Set<String> missing;
+
+  /// Lookups held until completed (a slow catalog).
+  final gates = <String, Completer<void>>{};
+
   @override
-  Future<Lecture> getLecture(String id) async => Lecture(
-    id: id,
-    title: id,
-    durationSeconds: 1000,
-    representations: [
-      MediaRepresentation(id: '${id}_a', url: 'u/$id', type: 'audio/mpeg'),
-    ],
-  );
+  Future<Lecture> getLecture(String id) async {
+    await gates[id]?.future;
+    return _lectureOf(id);
+  }
+
+  Lecture _lectureOf(String id) => missing.contains(id)
+      ? throw StateError('no $id')
+      : Lecture(
+          id: id,
+          title: id,
+          durationSeconds: 1000,
+          representations: [
+            MediaRepresentation(
+              id: '${id}_a',
+              url: 'u/$id',
+              type: 'audio/mpeg',
+            ),
+          ],
+        );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -134,7 +155,7 @@ class _FakePlayback extends PlaybackNotifier {
   }) async {
     state = PlaybackState(
       currentLecture: lecture,
-      isPlaying: true,
+      isPlaying: startPlaying,
       position: startAt ?? Duration.zero,
     );
   }
@@ -147,6 +168,10 @@ class _FakePlayback extends PlaybackNotifier {
   Future<void> play() async => state = state.copyWith(isPlaying: true);
 
   void at(Duration position) => state = state.copyWith(position: position);
+
+  void pauseNow() => state = state.copyWith(isPlaying: false);
+
+  void loading(bool on) => state = state.copyWith(isLoading: on);
 }
 
 Future<ProviderContainer> _pump(
@@ -156,6 +181,9 @@ Future<ProviderContainer> _pump(
   String? lineId,
   ReadingPlace? lastRead,
   FakeDownloadService? downloads,
+  FakeUserStateDataSource? userState,
+  Set<String> missing = const {},
+  _Content? content,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
@@ -170,9 +198,14 @@ Future<ProviderContainer> _pump(
         settings: settings,
         title: 'T',
       ),
-      contentDataSourceProvider.overrideWithValue(_Content()),
+      contentDataSourceProvider.overrideWithValue(
+        content ?? _Content(missing: missing),
+      ),
       playbackProvider.overrideWith(_FakePlayback.new),
       downloadServiceProvider.overrideWithValue(fakeDownloads),
+      userStateDataSourceProvider.overrideWithValue(
+        userState ?? FakeUserStateDataSource(),
+      ),
       allDownloadsProvider.overrideWith((ref) => fakeDownloads.watchAll()),
     ],
   );
@@ -303,7 +336,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
       find.text(
-        'Selected class has no lessons on this line; playing Teacher 0: '
+        'Your teacher has no class on this line; playing Teacher 0: '
         'Part A.',
       ),
       findsOneWidget,
@@ -380,7 +413,7 @@ void main() {
     final container = await _pump(tester);
     // No class chosen yet: only the line Teacher 0 has no class on is marked.
     expect(hintOf(tester, 'l1'), isNull);
-    expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
     await tester.tap(playButtonOf('l1'));
     await tester.pump();
     await tester.pump();
@@ -388,19 +421,99 @@ void main() {
     // Class A is chosen now: l3 (only class B) is marked, l2 is not.
     expect(find.text('Part A'), findsOneWidget); // the class picker
     expect(hintOf(tester, 'l2'), isNull);
-    expect(hintOf(tester, 'l3'), 'Not in “Part A”: plays another class');
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
     await tester.ensureVisible(playButtonOf('l3'));
     await tester.tap(playButtonOf('l3'));
     await tester.pump();
     await tester.pump();
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(
-      find.text('This line is not in “Part A”; playing Teacher 7: Part B.'),
+      find.text(
+        'Your teacher has no class on this line; playing Teacher 7: '
+        'Part B.',
+      ),
       findsOneWidget,
     );
     // Now class B is chosen: l1 is the marked one.
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
+  });
+
+  testWidgets('a chosen class: lines another class of its teacher reads '
+      'play that class, unmarked and without a note', (tester) async {
+    // Teacher 0 reads l1 in class A and l2 in class C; Teacher 7 reads l3.
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0'), _lecture('B', '7')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(
+            lineId: 'l2',
+            refs: [_ref(2, 40, 50), _ref(1, 20, 30)],
+          ),
+          ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(2, 5, 9)]),
+        ],
+      ),
+    );
+    await tester.tap(playButtonOf('l1'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    // Class A is chosen: l2 (Teacher 0's class C, before Teacher 7's B) is
+    // not marked; l3 (only Teacher 7) is.
+    expect(hintOf(tester, 'l2'), isNull);
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
+    await tester.tap(playButtonOf('l2'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 20),
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    // Class C is chosen now: l1 (class A, same teacher) stays unmarked.
+    expect(hintOf(tester, 'l1'), isNull);
+    expect(hintOf(tester, 'l3'), 'Your teacher has no class on this line');
+  });
+
+  testWidgets('a class of another teacher chosen: lines its teacher reads '
+      'stay with them, unmarked', (tester) async {
+    // Teacher 0 (the default) reads l1 and l2; Teacher 7 reads l2 and l3.
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('B', '7')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(
+            lineId: 'l2',
+            refs: [_ref(0, 20, 30), _ref(1, 5, 9)],
+          ),
+          ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    await tester.ensureVisible(playButtonOf('l3'));
+    await tester.tap(playButtonOf('l3'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    // Teacher 7's class B is chosen: l2, which they read too, is theirs.
+    expect(hintOf(tester, 'l2'), isNull);
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
+    await tester.ensureVisible(playButtonOf('l2'));
+    await tester.tap(playButtonOf('l2'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 5),
+    );
   });
 
   testWidgets('a teacher with no class chosen: lines they have no class on '
@@ -414,7 +527,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(playbackProvider).currentLecture, isNull);
     expect(find.text('Any class'), findsOneWidget);
-    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
     expect(hintOf(tester, 'l3'), isNull);
     // l3 is Teacher 7's: it plays them, with no note.
     await tester.ensureVisible(playButtonOf('l3'));
@@ -424,7 +537,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(find.byType(SnackBar), findsNothing);
     // Class B is chosen now: the marks follow it.
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
   });
 
   testWidgets('picking another teacher loads their first class', (
@@ -444,7 +557,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(find.text('Part B'), findsOneWidget); // the class picker
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
   });
 
   testWidgets('choosing a class switches the player and the marks', (
@@ -465,7 +578,323 @@ void main() {
     expect(find.byType(ClassSheet), findsNothing); // closed on choosing
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(hintOf(tester, 'l3'), isNull);
-    expect(hintOf(tester, 'l1'), 'Not in “Part B”: plays another class');
+    expect(hintOf(tester, 'l1'), 'Your teacher has no class on this line');
+  });
+
+  testWidgets('choosing a class scrolls the text to it', (tester) async {
+    // Teacher 0 reads l1 in class A and l28, far down, in class C.
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('choosing a class scrolls to where it resumes', (tester) async {
+    // Class C reads l2 first, then l28; it was left at 35 s, on l28.
+    final userState = FakeUserStateDataSource();
+    userState.positions['C'] = PlaybackPositionItem(
+      lectureId: 'C',
+      position: const Duration(seconds: 35),
+      duration: const Duration(seconds: 1000),
+      updatedAt: DateTime(2026),
+    );
+    final container = await _pump(
+      tester,
+      userState: userState,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(1, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('choosing a class with follow along off does not scroll', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+  });
+
+  /// Teacher 0: class A reads l1; class C reads l2 (10-20 s), l20 (20-30 s)
+  /// and l28 (30-40 s). Teacher 7: class B reads l28 (5-9 s).
+  final twoOfOneTeacher = ChapterAlignments(
+    chapter: 'chapter_01',
+    lectures: [_lecture('A', '0'), _lecture('C', '0'), _lecture('B', '7')],
+    lines: [
+      ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+      ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(1, 10, 20)]),
+      ChapterAlignmentsLine(lineId: 'l20', refs: [_ref(1, 20, 30)]),
+      ChapterAlignmentsLine(
+        lineId: 'l28',
+        refs: [_ref(1, 30, 40), _ref(2, 5, 9)],
+      ),
+    ],
+  );
+
+  FakeUserStateDataSource savedAt(String id, int seconds) =>
+      FakeUserStateDataSource(savedDuration: const Duration(seconds: 1000))
+        ..savePosition(id, Duration(seconds: seconds));
+
+  double scrollOffset(WidgetTester tester) => tester
+      .state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position
+      .pixels;
+
+  Future<void> chooseInPicker(WidgetTester tester, String id) async {
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('reader-class-$id')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a class chosen near its end, paused, right after a hand '
+      'scroll: the text goes to its first line', (tester) async {
+    final container = await _pump(
+      tester,
+      alignments: twoOfOneTeacher,
+      userState: savedAt('C', 999), // within 2 s of the end: starts over
+    );
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -5000),
+    );
+    await tester.pumpAndSettle();
+    expect(_lineText(_name(2)).hitTestable(), findsNothing);
+    await chooseInPicker(tester, 'C');
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(container.read(playbackProvider).isPlaying, isFalse);
+    expect(_lineText(_name(2)).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a chosen class is revealed once: its saved position moving '
+      'later does not scroll again', (tester) async {
+    final userState = savedAt('C', 35);
+    await _pump(tester, alignments: twoOfOneTeacher, userState: userState);
+    await chooseInPicker(tester, 'C');
+    expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 5000),
+    );
+    await tester.pumpAndSettle();
+    final top = scrollOffset(tester);
+    await userState.savePlaybackPosition(
+      'C',
+      const Duration(seconds: 25),
+      duration: const Duration(seconds: 1000),
+    );
+    await tester.pumpAndSettle();
+    expect(scrollOffset(tester), top);
+  });
+
+  testWidgets('picking another teacher loads their class and goes to it', (
+    tester,
+  ) async {
+    final container = await _pump(tester, alignments: twoOfOneTeacher);
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reader-teacher')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(CheckedPopupMenuItem<ChapterSeries>, 'Teacher 7'),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a line tapped while a chosen class is looked up: the tap '
+      'stands and the text does not go to the chosen class', (tester) async {
+    final content = _Content()..gates['C'] = Completer<void>();
+    final container = await _pump(
+      tester,
+      alignments: twoOfOneTeacher,
+      userState: savedAt('C', 35), // l28, off screen
+      content: content,
+    );
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    await tester.tap(playButtonOf('l1'));
+    await tester.pumpAndSettle();
+    content.gates['C']!.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+  });
+
+  testWidgets('a class not in the catalog: said so, nothing loads', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      alignments: twoOfOneTeacher,
+      missing: {'C'},
+    );
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(playbackProvider).currentLecture, isNull);
+    expect(find.text('That class is not available right now.'), findsOneWidget);
+    // A line of it, tapped: the same.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(playButtonOf('l2'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(playbackProvider).currentLecture, isNull);
+    expect(find.text('That class is not available right now.'), findsOneWidget);
+  });
+
+  testWidgets('a saved teacher with no classes on the chapter: the note names '
+      'the teacher that plays', (tester) async {
+    final container = await _pump(tester);
+    await container.read(textSettingsProvider.notifier).setPreferredSeries('9');
+    await tester.pumpAndSettle();
+    await tester.tap(playButtonOf('l1'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(
+      find.text(
+        'Your teacher has no classes on this chapter; playing '
+        'Teacher 0.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  group('follow along', () {
+    /// Class A reads l1, then l28 (30-32 s) and l29 (32-40 s), far down.
+    final farLines = ChapterAlignments(
+      chapter: 'chapter_01',
+      lectures: [_lecture('A', '0')],
+      lines: [
+        ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+        ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(0, 30, 32)]),
+        ChapterAlignmentsLine(lineId: 'l29', refs: [_ref(0, 32, 40)]),
+      ],
+    );
+
+    _FakePlayback player(ProviderContainer c) =>
+        c.read(playbackProvider.notifier) as _FakePlayback;
+
+    testWidgets('waits after the reader scrolls, then follows again', (
+      tester,
+    ) async {
+      final container = await _pump(tester, alignments: farLines);
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -100),
+      );
+      await tester.pumpAndSettle();
+      expect(scrollOffset(tester), greaterThan(0));
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+      player(container).at(const Duration(seconds: 33));
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(29)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('waits while the class loads, then catches up', (tester) async {
+      final container = await _pump(tester, alignments: farLines);
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      player(container).loading(true);
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsNothing);
+      player(container).loading(false);
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('highlights but does not scroll while paused', (tester) async {
+      final container = await _pump(tester, alignments: farLines);
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      player(container).pauseNow();
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_isCurrent(tester, 'l28'), isTrue);
+      expect(_lineText(_name(28)).hitTestable(), findsNothing);
+    });
+
+    testWidgets('turned on while a class plays: goes to its line', (
+      tester,
+    ) async {
+      final container = await _pump(tester, alignments: farLines);
+      await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+      await tester.pumpAndSettle();
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      player(container).at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(28)).hitTestable(), findsNothing);
+      await container.read(textSettingsProvider.notifier).setFollowAlong(true);
+      await tester.pumpAndSettle();
+      expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+    });
   });
 
   group('downloads in the class list', () {
