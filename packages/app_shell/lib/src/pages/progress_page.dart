@@ -94,7 +94,7 @@ class ProgressPage extends ConsumerWidget {
             onResetTag: (tagId) => _confirmReset(context, ref, tagId),
             onTapNextUp:
                 (lectureId) =>
-                    navigateToTarget(context, UserTarget.lecture(lectureId)),
+                    jumpToTarget(context, UserTarget.lecture(lectureId)),
           );
         },
       ),

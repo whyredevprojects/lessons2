@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
+import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 
@@ -29,16 +30,16 @@ class HomePage extends ConsumerWidget {
             homeData: homeData,
             recentItems: cappedRecents,
             onTopLevelItemTapped: (item) {
-              switch (item.target) {
-                case NavigationTagTarget(:final tagId):
-                  context.go('/nav/$tagId');
-                case MetaTagTarget(:final tagId):
-                  context.go('/meta/$tagId');
-              }
+              context.push(switch (item.target) {
+                NavigationTagTarget(:final tagId) => LibraryPaths.navigationTag(
+                  tagId,
+                ),
+                MetaTagTarget(:final tagId) => LibraryPaths.metaTag(tagId),
+              });
             },
             onRecentItemTapped:
                 (item) => navigateToTarget(context, item.target),
-            onViewAllRecents: () => context.go('/recents'),
+            onViewAllRecents: () => context.push(LibraryPaths.recents),
           );
         },
       ),

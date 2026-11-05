@@ -54,6 +54,12 @@ class AppScaffold extends StatelessWidget {
   final Widget? bottomBar;
   final List<Widget>? appBarActions;
 
+  /// Shows a back button in the app bar that calls this; null shows none.
+  /// The app bar sits above the tabs' own navigators, so it cannot tell
+  /// whether the current tab has a page to go back to: the caller passes
+  /// this only while it does.
+  final VoidCallback? onBack;
+
   /// App bar title (hidden on compact screens while breadcrumbs show).
   final String title;
 
@@ -68,6 +74,7 @@ class AppScaffold extends StatelessWidget {
     this.onBreadcrumbTapped,
     this.bottomBar,
     this.appBarActions,
+    this.onBack,
     this.title = 'Lectures',
   });
 
@@ -77,6 +84,10 @@ class AppScaffold extends StatelessWidget {
     final isCompact = screenSize == ScreenSize.compact;
 
     final appBar = AppBar(
+      automaticallyImplyLeading: false,
+      leading: onBack == null
+          ? null
+          : BackButton(key: TestKeys.appBarBack, onPressed: onBack),
       title: (isCompact && breadcrumbs.isNotEmpty) ? null : Text(title),
       actions: appBarActions,
       bottom: (isCompact && breadcrumbs.isNotEmpty)

@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:app_core/app_core.dart';
 
+import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/main_scaffold.dart';
@@ -18,13 +19,17 @@ class LecturePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Autoplay moved on from this class: follow it, but only while this
+    // page is the one on screen (not in a tab in the background, not under
+    // Downloads), and in place, so Back still goes where it went before.
     ref.listen(playbackProvider, (previous, next) {
       final wasCurrentLecture = previous?.currentLecture?.id == lectureId;
       final newLectureId = next.currentLecture?.id;
       if (wasCurrentLecture &&
           newLectureId != null &&
-          newLectureId != lectureId) {
-        context.go('/lecture/$newLectureId');
+          newLectureId != lectureId &&
+          isTopPage(context)) {
+        context.replace(LibraryPaths.lecture(newLectureId));
       }
     });
 

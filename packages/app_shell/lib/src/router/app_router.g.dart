@@ -21,7 +21,7 @@ final class AppRouterProvider
         argument: null,
         retry: null,
         name: r'appRouterProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -48,4 +48,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'a0b58a79013995c3438243d215e220bdb8fd72bd';
+String _$appRouterHash() => r'21f742dad53ee9a7190d5f94b7bea02bb0f8830b';

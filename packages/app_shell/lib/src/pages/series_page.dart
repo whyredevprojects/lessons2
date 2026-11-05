@@ -1,7 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
@@ -78,7 +77,10 @@ class SeriesPage extends ConsumerWidget {
                     downloadStatusOf:
                         (lecture) => downloadMarkOf(downloadIndex[lecture.id]),
                     onLectureTapped:
-                        (lecture) => context.go('/lecture/${lecture.id}'),
+                        (lecture) => navigateToTarget(
+                          context,
+                          UserTarget.lecture(lecture.id),
+                        ),
                     onPlayLectureTapped:
                         (lecture) => openAndPlayLecture(
                           context,

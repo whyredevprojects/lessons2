@@ -57,8 +57,15 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      navigationShell.route.branches.length == TextTab.values.length,
+      'One branch per TextTab, in its order',
+    );
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
+    );
+    final startTab = TextTab.byName(
+      ref.watch(appSettingsProvider.select((s) => s.startDestination)),
     );
     final target = deriveTarget(state);
     final breadcrumbs = target == null
@@ -69,46 +76,65 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
 
     return PlaybackSessionHost(
       beforeRestore: _followLastRead,
-      child: AppScaffold(
-        title: ref.watch(textShellTitleProvider),
-        breadcrumbs: breadcrumbs,
-        tabs: _tabs,
-        currentNavIndex: navigationShell.currentIndex,
-        onNavLongPress: _onNavLongPress,
-        onNavIndexChanged: (i) => navigationShell.goBranch(
-          i,
-          initialLocation: i == navigationShell.currentIndex,
+      child: TabBackScope(
+        navigationShell: navigationShell,
+        startIndex: startTab.index,
+        child: AppScaffold(
+          title: ref.watch(textShellTitleProvider),
+          breadcrumbs: breadcrumbs,
+          tabs: _tabs,
+          currentNavIndex: navigationShell.currentIndex,
+          onNavLongPress: _onNavLongPress,
+          onNavIndexChanged: (i) => navigationShell.goBranch(
+            i,
+            initialLocation: i == navigationShell.currentIndex,
+          ),
+          onBack: tabBack(context),
+          // Back to the crumb's page when the tab has it, else a jump to it.
+          onBreadcrumbTapped: (index) {
+            if (index < breadcrumbs.length) {
+              openCrumb(
+                context,
+                navigationShell
+                    .route
+                    .branches[navigationShell.currentIndex]
+                    .navigatorKey
+                    .currentState,
+                LibraryPaths.child(breadcrumbs[index].target),
+              );
+            }
+          },
+          appBarActions: const [DownloadsAction()],
+          bottomBar: currentLecture == null || onCurrentLecturePage
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PlaybackMiniPlayer(
+                      onTap: () => _openPlaying(currentLecture.id),
+                    ),
+                    // The intro offer of a line tap, part of the player area.
+                    const FromStartBar(),
+                  ],
+                ),
+          body: navigationShell,
         ),
-        onBreadcrumbTapped: (index) {
-          if (index < breadcrumbs.length) {
-            navigateTo(context, breadcrumbs[index].target);
-          }
-        },
-        appBarActions: const [DownloadsAction()],
-        bottomBar: currentLecture == null || onCurrentLecturePage
-            ? null
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PlaybackMiniPlayer(
-                    onTap: () => _openPlaying(currentLecture.id),
-                  ),
-                  // The intro offer of a line tap, part of the player area.
-                  const FromStartBar(),
-                ],
-              ),
-        body: navigationShell,
       ),
     );
   }
 
+  /// The followed chapter (a jump to the Text tab, at [/text, chapter]), or
+  /// the class's page: over the current page in the Classes tab, else a
+  /// jump to that tab.
   Future<void> _openPlaying(String lectureId) async {
     final place = await ref.read(textPlaybackProvider).placeOfPlaying();
-    if (!context.mounted) return;
-    context.go(
-      place == null
-          ? '/lecture/$lectureId'
-          : TextRoutes.chapter(place.chapterKey, lineId: place.lineId),
-    );
+    if (!mounted) return;
+    if (place != null) {
+      context.go(TextRoutes.chapter(place.chapterKey, lineId: place.lineId));
+    } else if (navigationShell.currentIndex == TextTab.classes.index) {
+      navigateToTarget(context, UserTarget.lecture(lectureId));
+    } else {
+      jumpToTarget(context, UserTarget.lecture(lectureId));
+    }
   }
 }

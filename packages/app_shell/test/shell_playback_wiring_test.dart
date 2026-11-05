@@ -1,5 +1,6 @@
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
+import 'package:app_shell/lecture_library.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,7 +77,10 @@ class _Shell {
 
   PlaybackNotifier get playback => container.read(playbackProvider.notifier);
   PlaybackState get state => container.read(playbackProvider);
-  String get path => router.routerDelegate.currentConfiguration.uri.path;
+
+  /// The location of the page on screen (pushed or replaced pages
+  /// included, which `currentConfiguration.uri` leaves out).
+  String get path => router.state.uri.path;
 
   Future<void> go(WidgetTester tester, String location) async {
     router.go(location);
@@ -168,7 +172,77 @@ void main() {
 
       expect(s.state.currentLecture?.id, 'b');
       expect(s.path, '/lecture/b');
+      expect(
+        s.router.routeInformationProvider.value.uri.path,
+        '/lecture/b',
+        reason: 'the URL follows',
+      );
       expect(find.text('Class b'), findsWidgets);
+    });
+
+    testWidgets('in place: Back still goes where it went before', (
+      tester,
+    ) async {
+      final s = _Shell(
+        settings: const AppSettings(autoplayNext: true),
+        next: {'a': lec('b')},
+      );
+      await s.pump(tester);
+      await s.go(tester, '/lecture/c');
+      s.router.push(LibraryPaths.lecture('a'));
+      await settle(tester);
+      await s.listen(tester, s.a);
+      await s.complete(tester);
+      expect(s.path, '/lecture/b');
+      expect(find.text('Class b'), findsWidgets);
+
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(s.path, '/lecture/c');
+      expect(find.text('Class c'), findsWidgets);
+    });
+
+    testWidgets('in a tab in the background, it stays (no jump to it)', (
+      tester,
+    ) async {
+      final s = _Shell(
+        settings: const AppSettings(autoplayNext: true),
+        next: {'a': lec('b')},
+      );
+      await s.pump(tester);
+      await s.go(tester, '/lecture/a');
+      await s.listen(tester, s.a);
+      await tester.tap(find.byKey(TestKeys.navFavorites));
+      await settle(tester);
+      await s.complete(tester);
+
+      expect(s.state.currentLecture?.id, 'b');
+      expect(s.path, '/favorites');
+      await tester.tap(find.byKey(TestKeys.navHome));
+      await settle(tester);
+      expect(s.path, '/lecture/a');
+    });
+
+    testWidgets('under Downloads, it stays and Downloads stays open', (
+      tester,
+    ) async {
+      final s = _Shell(
+        settings: const AppSettings(autoplayNext: true),
+        next: {'a': lec('b')},
+      );
+      await s.pump(tester);
+      await s.go(tester, '/lecture/a');
+      await s.listen(tester, s.a);
+      await tester.tap(find.byKey(TestKeys.downloadsAction));
+      await settle(tester);
+      await s.complete(tester);
+
+      expect(s.state.currentLecture?.id, 'b');
+      expect(s.path, '/downloads');
+      expect(find.byKey(TestKeys.page('downloads')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(s.path, '/lecture/a');
     });
 
     testWidgets('viewing another class, it stays', (tester) async {

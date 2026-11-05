@@ -34,7 +34,7 @@ final class TextRouterProvider
         argument: null,
         retry: null,
         name: r'textRouterProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -61,4 +61,4 @@ final class TextRouterProvider
   }
 }
 
-String _$textRouterHash() => r'd912a0373965acf1e09fb6906cb5a52bfed289c2';
+String _$textRouterHash() => r'0681001301729731d0c29ab114acc7466713757f';

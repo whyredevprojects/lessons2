@@ -72,20 +72,21 @@ See `apps/demo/lib/main.dart` for the full working example.
 
 ## Routes
 
-| Path | Page |
-|------|------|
-| `/` | Home |
-| `/favorites` | Favorites |
-| `/recents` | Recents |
-| `/downloads` | Downloads (over the tabs; `/settings/downloads` redirects here) |
-| `/downloads/automatic` | Automatic downloads settings |
-| `/lecture/:lectureId` | Lecture (non-web only) |
-| `/series/:seriesId` | Series |
-| `/nav/:rest(.*)` | Navigation tag / lecture / series with breadcrumbs |
+The library's pages (home, recents, navigation and meta tags, series,
+lectures) are flat routes under `/` (`lecture_library_route.dart`);
+Favorites and Progress are tabs; Downloads opens over the tabs. The route
+definitions in code are the reference.
 
-The `/nav/...` route encodes breadcrumb trails as path segments:
-`/nav/torah/genesis/lecture/lec1` opens `lec1` with breadcrumbs
-`[torah, genesis]`.
+Ids are encoded as one path segment (`LibraryPaths`); breadcrumbs come from
+the catalog's parent chain, not from the URL.
+
+## Getting around
+
+Opening a page from another page of the same tab pushes it, so Back (the
+system's, or the app bar's back button) goes up one level. Breadcrumbs and
+links from other tabs (favorites, progress, the mini player elsewhere) jump:
+the library's tab is left at its home and the target. Back at the root of
+another tab goes to the start tab; at the start tab's root it leaves the app.
 
 ## Code generation
 
