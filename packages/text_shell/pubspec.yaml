@@ -34,6 +34,7 @@ dependencies:
       url: https://github.com/yringler/shaar-hayichud-sections
       path: packages/dart
       ref: 17bdea6791c41c8a9313163629bbdb469c646695
+  clock: ^1.1.2
 dev_dependencies:
   # A small catalog for the routing tests.
   data_mock:

@@ -136,7 +136,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     if (span == null || span.keys.isEmpty || _revealFor != null) return;
     final playback = ref.read(playbackProvider);
     if (!playback.isPlaying || playback.isLoading) return;
-    if (!_scroller.quiet.isQuiet(DateTime.now())) return;
+    if (!_scroller.isQuiet) return;
     _scroller.bringIntoView(span.keys.first);
   }
 

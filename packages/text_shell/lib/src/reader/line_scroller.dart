@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'reader_model.dart';
@@ -22,6 +23,10 @@ class LineScroller {
 
   /// When the reader last scrolled by hand (follow-along waits after it).
   final ScrollQuiet quiet;
+
+  /// Whether the reader has not scrolled by hand within the [quiet] window
+  /// (by `package:clock`, so tests can move time on).
+  bool get isQuiet => quiet.isQuiet(clock.now());
 
   final _lineKeys = <String, GlobalKey>{};
 
@@ -145,7 +150,7 @@ class LineScroller {
     if (n.depth != 0) return false;
     if (n is ScrollUpdateNotification &&
         (n.dragDetails != null || _programmatic == 0)) {
-      quiet.userScrolled(DateTime.now());
+      quiet.userScrolled(clock.now());
       _anchor = null;
     } else if (n is ScrollEndNotification) {
       final top = topmostLine();
