@@ -36,7 +36,9 @@ likes.
 - `AppScaffold` — the reusable scaffold for pages. Has a responsive layout
   (bottom `NavigationBar` on compact, `NavigationRail` on medium/expanded),
   an optional breadcrumb bar under the AppBar, a slot for a bottom bar (used
-  for the mini player), and customisable AppBar actions. Ships with
+  for the mini player), customisable AppBar actions, and a back button
+  shown only when the caller passes `onBack` (the shell knows whether the
+  current tab can go back; this widget does not). Ships with
   `@Preview`s so you can inspect it in widget-preview tooling.
 - `ContentErrorWidget`, `ContentLoadingIndicator` — conventional loading /
   error states used across screens. `ContentErrorWidget` takes an optional

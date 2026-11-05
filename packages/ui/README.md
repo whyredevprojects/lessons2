@@ -22,7 +22,7 @@ Screens:
 Widgets:
 
 - `AppScaffold` — responsive scaffold with optional breadcrumbs, bottom
-  bar (mini-player slot), and nav rail / nav bar.
+  bar (mini-player slot), an optional back button, and nav rail / nav bar.
 - `ContentErrorWidget`, `ContentLoadingIndicator`
 - `DownloadButton`, `DownloadStatusGlyph`, `BulkDownloadBar`, `MiniPlayer`
 

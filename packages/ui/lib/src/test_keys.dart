@@ -52,6 +52,9 @@ abstract class TestKeys {
   // AppBar actions
   static const downloadsAction = Key('app_bar_downloads_action');
 
+  // AppScaffold's back button (shown while the current tab can go back)
+  static const appBarBack = Key('app_bar_back');
+
   // Downloads
   static const bulkDownloadBar = Key('bulk_download_bar');
 
