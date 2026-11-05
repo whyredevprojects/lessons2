@@ -546,6 +546,52 @@ void main() {
     expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
   });
 
+  testWidgets('choosing a class scrolls the text to it', (tester) async {
+    // Teacher 0 reads l1 in class A and l28, far down, in class C.
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(_lineText(_name(28)).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('choosing a class with follow along off does not scroll', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('C', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(lineId: 'l28', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reader-class-C')));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'C');
+    expect(_lineText(_name(28)).hitTestable(), findsNothing);
+  });
+
   group('downloads in the class list', () {
     // Queued downloads spin, so these pump for a while instead of settling.
     Future<void> settle(WidgetTester tester) async {

@@ -24,7 +24,9 @@ reason `app_core` was split out.
   plays another teacher is marked and gets a note. With no class chosen,
   lines the teacher has no class on are marked the same way. Picking
   another teacher loads their first class on the chapter when a class of
-  another teacher is loaded.
+  another teacher is loaded. With follow along on, choosing a class
+  scrolls the text to where it is (where it resumes, else its first line),
+  playing or not.
 - **Deliberately small.** The core is the text, the classes on its lines,
   playing from a line and following along. No transcript pane: the book
   already is the written view of the class. Class topics are a property of

@@ -383,11 +383,27 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     );
   }
 
+  /// Chooses [lecture] and, with follow along on, scrolls the text to where
+  /// it is ([TextPlayback.lineOfClass]): an explicit choice, so it does so
+  /// even right after the reader scrolled, and paused.
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
-    final ok = await ref
-        .read(textPlaybackProvider)
-        .selectClass(widget.chapterKey, lecture.id);
-    if (!ok && mounted) _note('That class is not available right now.');
+    final playback = ref.read(textPlaybackProvider);
+    final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    // Where it is, read before it loads (a fresh load's position is not
+    // reported at once).
+    final line = index == null
+        ? null
+        : await playback.lineOfClass(index.data, lecture.id);
+    final ok = await playback.selectClass(widget.chapterKey, lecture.id);
+    if (!mounted) return;
+    if (!ok) {
+      _note('That class is not available right now.');
+      return;
+    }
+    if (line == null || !ref.read(textSettingsProvider).followAlong) return;
+    if (_visibility(line) == true) return;
+    _anchor = null;
+    _scrollToLine(line, alignment: 0.5, animate: true);
   }
 
   /// Makes [series] the teacher. When another teacher's class is chosen,

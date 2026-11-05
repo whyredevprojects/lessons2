@@ -248,13 +248,45 @@ class TextPlayback {
     if (place == null) return null;
     final (:key, :data, :index) = place;
     if (data == null || index == null) return ReadingPlace(key);
+    return ReadingPlace(key, _lineAt(data, index, playback.position));
+  }
+
+  /// Where class [lectureId] is in [data]'s chapter, before it is chosen
+  /// there: the line at its position (the player's, when it is the class
+  /// loaded; else where it would resume), else the last one it reached
+  /// before, else its first. Null when it reads no line here.
+  Future<String?> lineOfClass(ChapterAlignments data, String lectureId) async {
+    final index = data.lectureIndex(lectureId);
+    if (index == null) return null;
+    final playback = _ref.read(playbackProvider);
+    Duration? at;
+    if (playback.currentLecture?.id == lectureId) {
+      at = playback.position;
+    } else {
+      try {
+        at = resumePoint(
+          await _ref
+              .read(userStateDataSourceProvider)
+              .getPlaybackPosition(lectureId),
+        );
+      } on Object {
+        // No saved position to go by: its first line.
+      }
+    }
+    return _lineAt(data, index, at ?? Duration.zero);
+  }
+
+  /// The line class [index] of [data] is on at [at]: the current
+  /// follow-along line, else the last one it reached, else its first; null
+  /// when it reads no line here.
+  String? _lineAt(ChapterAlignments data, int index, Duration at) {
     final spans = data.lectureSpans(index);
-    if (spans.isEmpty) return ReadingPlace(key);
-    final t = playback.position.inMicroseconds / Duration.microsecondsPerSecond;
+    if (spans.isEmpty) return null;
+    final t = at.inMicroseconds / Duration.microsecondsPerSecond;
     final span =
         spanAt(spans, t) ??
         spans.lastWhere((s) => s.start <= t, orElse: () => spans.first);
-    return ReadingPlace(key, span.keys.firstOrNull);
+    return span.keys.firstOrNull;
   }
 }
 
