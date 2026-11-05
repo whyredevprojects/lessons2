@@ -50,12 +50,11 @@ class CachingContentDataSource implements ContentDataSource {
 
   CachingContentDataSource(
     this._delegate, {
-    required CacheStorage storage,
+    required this._storage,
     required this.options,
     // Overridable for testing.
     DateTime Function()? clock,
-  }) : _storage = storage,
-       _now = clock ?? DateTime.now;
+  }) : _now = clock ?? DateTime.now;
 
   // ---------------------------------------------------------------------------
   // Core caching logic

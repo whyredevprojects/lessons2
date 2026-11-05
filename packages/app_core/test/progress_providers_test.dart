@@ -158,12 +158,10 @@ Lecture _lec(String id) => Lecture(id: id, title: id, durationSeconds: 0);
 
 class _FixtureContentDataSource implements ContentDataSource {
   _FixtureContentDataSource({
-    required List<String> moduleTagIds,
-    required Map<String, List<NavigationChild>> navChildren,
-    required Map<String, List<Lecture>> seriesLectures,
-  }) : _moduleTagIds = moduleTagIds,
-       _navChildren = navChildren,
-       _seriesLectures = seriesLectures;
+    required this._moduleTagIds,
+    required this._navChildren,
+    required this._seriesLectures,
+  });
 
   final List<String> _moduleTagIds;
   final Map<String, List<NavigationChild>> _navChildren;
