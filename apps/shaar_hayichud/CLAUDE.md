@@ -66,14 +66,23 @@ saved user state would be orphaned.
 
 ## Releases
 
+Store builds come from two GitHub Actions workflows, both started by hand
+(Actions tab → Run workflow): `.github/workflows/android.yml` (Google Play)
+and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
+`ios/fastlane/`). The README's Android and iOS sections cover running them
+and the one-time store and GitHub setup.
+
 - **Version:** bump the version name in `pubspec.yaml` for a new store
-  release. The build number is Codemagic's (`codemagic.yaml`), not set here.
-- **Release notes:** `release_notes.json` is what the stores show as "What's
-  new" (Codemagic publishes it with the build). Keep it current. When a
-  change a user would notice lands, add a line for it in the same PR, written
-  for listeners, not developers.
+  release. The build number is the workflow's run number plus 59 (the first
+  run is 60, past the numbers earlier builds took), not set here.
+- **Release notes:** `release_notes.json` is what Google Play shows as
+  "What's new" (the Android workflow publishes it with the build; App Store
+  notes are entered when submitting in App Store Connect). Keep it current.
+  When a change a user would notice lands, add a line for it in the same PR,
+  written for listeners, not developers.
   - **Size:** at most 500 characters per language, Google Play's limit and
-    the strictest of the stores.
+    the strictest of the stores. The workflow fails before uploading if a
+    language is over.
   - **Order:** newest at the top. When a new line would go over the limit,
     merge or drop the oldest lines at the bottom.
   - **New version:** when the version is bumped after a release has

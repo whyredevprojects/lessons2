@@ -28,3 +28,126 @@ flutter run
 flutter test
 flutter build web --release --wasm
 ```
+
+## Releasing
+
+Store builds are GitHub Actions workflows you start by hand: Actions tab →
+**Android build** or **iOS build** → **Run workflow**. Bump `version` in
+`pubspec.yaml` and update `release_notes.json` first. The build number is
+the run number plus 59, so the first run builds 60, above the numbers
+earlier (Codemagic) builds took; a re-run reuses it, so start a new run to publish again.
+
+### Android
+
+`.github/workflows/android.yml`:
+
+- **format**: `apk` installs straight on a phone; `appbundle` (.aab) is what
+  Google Play takes; `both` builds the two.
+- **track**: `none` only builds. `internal`, `alpha` (closed testing), `beta`
+  (open testing) or `production` also publishes the app bundle to that
+  Google Play track.
+- **status**: `completed` releases it on that track; `draft` leaves it for
+  you to roll out in Play Console (for a staged rollout, say).
+
+The run's page lists `shaar-hayichud-<build number>.apk` and/or `.aab` under
+**Artifacts** for 14 days. A publishing run sends `release_notes.json` as
+"What's new" (one `whatsnew-<language>` per entry, at most 500 characters
+each, checked before uploading), then reads the track back from Google Play,
+lists its releases in the run's summary, and fails if the new version code
+isn't there. A production release waits on Google's review before it goes
+live; until then Play Console shows it under **Publishing overview**.
+
+#### The upload key
+
+The keystore the app already uploads with. In the repository's Settings →
+Secrets and variables → Actions, add the repository secrets
+`ANDROID_KEYSTORE_BASE64` (`base64 -w0 upload-keystore.jks` on Linux,
+`base64 -i upload-keystore.jks` on macOS), `ANDROID_KEYSTORE_PASSWORD` and
+`ANDROID_KEY_ALIAS`. The workflow uses the one password for the store and
+the key, as keytool's default PKCS12 format does; a keystore with two
+different passwords needs converting first. Without the secrets, builds are
+signed with a debug key, which Google Play refuses; a run that asks to
+publish fails at once.
+
+#### Google Play
+
+Publishing signs in to Google with Workload Identity Federation: GitHub's
+own short-lived token is traded for a service account's, so no Google
+credential is stored anywhere. A Google Cloud project with the pool and
+service account already set up for another repository can be reused: add a
+provider for this repository and a binding for its environment.
+
+1. **Google Cloud.** In the project, enable the **Google Play Android
+   Developer API**, **IAM Service Account Credentials API**, **Security Token
+   Service API** and **IAM API**. Then, in Cloud Shell, with `PROJECT_ID`
+   replaced (skip the first two commands if the service account and pool
+   exist):
+
+   ```sh
+   gcloud iam service-accounts create play-publisher --project=PROJECT_ID
+   gcloud iam workload-identity-pools create github --project=PROJECT_ID --location=global \
+     --display-name="GitHub Actions"
+   gcloud iam workload-identity-pools providers create-oidc lessons2 \
+     --project=PROJECT_ID --location=global --workload-identity-pool=github \
+     --issuer-uri=https://token.actions.githubusercontent.com \
+     --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+     --attribute-condition="assertion.repository == 'whyredevprojects/lessons2'"
+   POOL=$(gcloud iam workload-identity-pools describe github --project=PROJECT_ID \
+     --location=global --format='value(name)')
+   # Only jobs in the google-play environment may act as the service account.
+   gcloud iam service-accounts add-iam-policy-binding \
+     play-publisher@PROJECT_ID.iam.gserviceaccount.com --project=PROJECT_ID \
+     --role=roles/iam.workloadIdentityUser \
+     --member="principal://iam.googleapis.com/$POOL/subject/repo:whyredevprojects/lessons2:environment:google-play"
+   gcloud iam workload-identity-pools providers describe lessons2 --project=PROJECT_ID \
+     --location=global --workload-identity-pool=github --format='value(name)'
+   ```
+
+   The last command prints the provider's name,
+   `projects/<number>/locations/global/workloadIdentityPools/github/providers/lessons2`.
+
+2. **Play Console permissions.** Users and permissions: invite
+   `play-publisher@PROJECT_ID.iam.gserviceaccount.com` (or, if it's already a
+   user, edit it), and under **App permissions** add Shaar HaYichud with
+   "Release apps to testing tracks" and "Release to production…".
+3. **GitHub environment.** Settings → Environments → **New environment**
+   named `google-play`, with two **variables** (neither is a credential):
+   `GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER` (the name from step 1) and
+   `GOOGLE_PLAY_SERVICE_ACCOUNT`
+   (`play-publisher@PROJECT_ID.iam.gserviceaccount.com`). Add yourself as a
+   **required reviewer** to approve every publish, if you like.
+
+### iOS
+
+`.github/workflows/ios.yml` builds an unsigned archive
+(`flutter build ipa --no-codesign`) and fastlane's `testflight` lane
+(`ios/fastlane/Fastfile`) exports and uploads it. Apple signs the export
+with a cloud-managed distribution certificate, so no certificate or profile
+is stored anywhere; the App Store Connect API key is all the run needs.
+App Store Connect processes the build for up to half an hour after the run
+ends; then it shows under TestFlight, and you can test it or submit it for
+review there. The run uses a macOS runner, which a private repository pays
+for by the minute.
+
+To release from a Mac instead, with Xcode signed in to the team and Ruby
+from `ios/.ruby-version`:
+
+```sh
+flutter build ipa --no-codesign --build-number=<higher than the last upload>
+cd ios && bundle install
+APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_KEY_PATH=path/to/key.p8 \
+  bundle exec fastlane testflight
+```
+
+#### App Store Connect
+
+1. **The API key.** Users and Access → Integrations → App Store Connect
+   API → Team Keys, a key with the **Admin** role (cloud signing works only
+   with an Admin key). An existing Admin key works; a new one's `.p8` is
+   offered for download once. Note its key ID and, above the list, the
+   issuer ID.
+2. **GitHub environment.** Settings → Environments → **New environment**
+   named `app-store`, with the **variables** `APP_STORE_CONNECT_KEY_ID` and
+   `APP_STORE_CONNECT_ISSUER_ID` and the **secret**
+   `APP_STORE_CONNECT_PRIVATE_KEY` (the `.p8` file's whole text). Add
+   yourself as a **required reviewer** to approve every upload, if you like.
