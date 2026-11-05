@@ -89,8 +89,9 @@ class TextPlayback {
 
   /// The teacher whose classes the reader is listening to on [data]'s
   /// chapter: the chosen class's ([selected]) when one is chosen, else
-  /// [teacher]. A line played by any of their classes plays what the reader
-  /// chose; only a line played by another teacher is marked and noted.
+  /// [teacher]. Their classes are one set: a line any of them reads plays
+  /// one of them ([playLine] ranks them first), and which recording that is
+  /// doesn't matter to the listener.
   String? teacherOf(ChapterAlignments data, int? selected, String? teacher) =>
       selected != null ? data.lectures[selected].seriesId : teacher;
 
@@ -107,11 +108,11 @@ class TextPlayback {
     selected,
   );
 
-  /// Lines whose play button plays another teacher than the reader's
-  /// ([teacherOf]: the chosen class's teacher, else [teacher]). Lines the
-  /// chosen class doesn't read but another class of its teacher does are not
-  /// marked: switching recordings within a teacher goes unannounced. Uses
-  /// [playLine]'s own ranking, so the mark always matches what a tap plays.
+  /// Lines no class of the reader's teacher ([teacherOf]: the chosen class's
+  /// teacher, else [teacher]) reads: their play button plays another
+  /// teacher, so it is marked. Whether the chosen class itself reads a line
+  /// plays no part. Since [playLine] ranks the teacher's classes first, the
+  /// mark always matches what a tap plays.
   Set<String> markedLines(
     ChapterAlignments data, {
     required int? selected,
@@ -119,19 +120,17 @@ class TextPlayback {
   }) {
     final own = teacherOf(data, selected, teacher?.id);
     if (own == null) return const {};
-    final marked = <String>{};
-    for (final line in data.lines) {
-      if (line.refs.isEmpty) continue;
-      final best = _ranked(data, line, teacher?.id, selected).firstOrNull;
-      if (best == null) continue;
-      if (data.lectures[best.lecture].seriesId != own) marked.add(line.lineId);
-    }
-    return marked;
+    return {
+      for (final line in data.lines)
+        if (line.refs.isNotEmpty &&
+            !line.refs.any((r) => data.lectures[r.lecture].seriesId == own))
+          line.lineId,
+    };
   }
 
   /// Plays the best class for [lineId] from where it reads that line: the
-  /// chosen class ([selectedClass]) when it reads the line, else the chosen
-  /// teacher's, then the class already playing, then confidence, then
+  /// chosen class ([selectedClass]) when it reads the line, else a class of
+  /// the reader's teacher ([teacherOf]), then the class already playing, then confidence, then
   /// catalog order (the site's rule). On the class's first line on the
   /// chapter, a short lead-in before it is played and a longer one (an
   /// intro) is offered ([LinePlayResult.offerStart]; `playStart`, the site's
@@ -146,9 +145,9 @@ class TextPlayback {
     _ref.read(fromStartOfferProvider.notifier).clear();
     final line = data.lines.where((l) => l.lineId == lineId).firstOrNull;
     if (line == null || line.refs.isEmpty) return null;
-    final teacher = teacherFor(data).series;
     final selected = selectedClass(data);
-    final ranked = _ranked(data, line, teacher?.id, selected);
+    final own = teacherOf(data, selected, teacherFor(data).series?.id);
+    final ranked = _ranked(data, line, own, selected);
     if (ranked.isEmpty) return null;
     final best = ranked.first;
     final lectureId = data.lectures[best.lecture].id;
@@ -183,10 +182,7 @@ class TextPlayback {
       start: start,
       offerStart: offerStart,
       offerUntil: offerUntil,
-      fellBack: switch (teacherOf(data, selected, teacher?.id)) {
-        null => false,
-        final own => data.lectures[best.lecture].seriesId != own,
-      },
+      fellBack: own != null && data.lectures[best.lecture].seriesId != own,
     );
   }
 

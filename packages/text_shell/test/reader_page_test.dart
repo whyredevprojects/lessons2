@@ -444,6 +444,43 @@ void main() {
     expect(hintOf(tester, 'l3'), 'Selected class has no lessons on this line');
   });
 
+  testWidgets('a class of another teacher chosen: lines its teacher reads '
+      'stay with them, unmarked', (tester) async {
+    // Teacher 0 (the default) reads l1 and l2; Teacher 7 reads l2 and l3.
+    final container = await _pump(
+      tester,
+      alignments: ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0'), _lecture('B', '7')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 10, 20)]),
+          ChapterAlignmentsLine(
+            lineId: 'l2',
+            refs: [_ref(0, 20, 30), _ref(1, 5, 9)],
+          ),
+          ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 30, 40)]),
+        ],
+      ),
+    );
+    await tester.ensureVisible(playButtonOf('l3'));
+    await tester.tap(playButtonOf('l3'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    // Teacher 7's class B is chosen: l2, which they read too, is theirs.
+    expect(hintOf(tester, 'l2'), isNull);
+    expect(hintOf(tester, 'l1'), 'Selected class has no lessons on this line');
+    await tester.ensureVisible(playButtonOf('l2'));
+    await tester.tap(playButtonOf('l2'));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(playbackProvider).currentLecture?.id, 'B');
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 5),
+    );
+  });
+
   testWidgets('a teacher with no class chosen: lines they have no class on '
       'are marked', (tester) async {
     final container = await _pump(tester);
