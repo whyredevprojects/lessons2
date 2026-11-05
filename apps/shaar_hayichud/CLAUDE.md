@@ -73,8 +73,8 @@ and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
 and the one-time store and GitHub setup.
 
 - **Version:** bump the version name in `pubspec.yaml` for a new store
-  release. The build number is the workflow's run number plus 1000 (past the
-  numbers earlier builds took), not set here.
+  release. The build number is the workflow's run number plus 59 (the first
+  run is 60, past the numbers earlier builds took), not set here.
 - **Release notes:** `release_notes.json` is what Google Play shows as
   "What's new" (the Android workflow publishes it with the build; App Store
   notes are entered when submitting in App Store Connect). Keep it current.

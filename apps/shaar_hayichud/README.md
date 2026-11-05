@@ -34,8 +34,8 @@ flutter build web --release --wasm
 Store builds are GitHub Actions workflows you start by hand: Actions tab →
 **Android build** or **iOS build** → **Run workflow**. Bump `version` in
 `pubspec.yaml` and update `release_notes.json` first. The build number is
-the run number plus 1000, so it stays above the numbers earlier (Codemagic)
-builds took; a re-run reuses it, so start a new run to publish again.
+the run number plus 59, so the first run builds 60, above the numbers
+earlier (Codemagic) builds took; a re-run reuses it, so start a new run to publish again.
 
 ### Android
 

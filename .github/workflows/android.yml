@@ -59,11 +59,11 @@ jobs:
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
           echo "aab=$aab" >> "$GITHUB_OUTPUT"
       # The version code, which Google Play and an installed copy need to grow with every build: the
-      # run number, past the codes the app's earlier builds (from Codemagic) took.
+      # run number plus 59, so the first run's is 60, past the ones earlier (Codemagic) builds took.
       - id: build-number
         env:
           RUN_NUMBER: ${{ github.run_number }}
-        run: echo "number=$((RUN_NUMBER + 1000))" >> "$GITHUB_OUTPUT"
+        run: echo "number=$((RUN_NUMBER + 59))" >> "$GITHUB_OUTPUT"
       # The runner image has the Android SDK; its default Java changes with the image, so the JDK is
       # the one the Android Gradle Plugin is built for.
       - uses: actions/setup-java@v6
