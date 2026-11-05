@@ -14,7 +14,10 @@ import '../widgets/main_scaffold.dart';
 /// (remove), and where new ones are saved. A full-screen page over the
 /// shell (a root route), opened from the Downloads action on every page.
 class DownloadsPage extends ConsumerWidget {
-  const DownloadsPage({super.key});
+  const DownloadsPage({super.key, this.homeLocation = '/'});
+
+  /// Where Close goes when there is nothing under the page to go back to.
+  final String homeLocation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +37,11 @@ class DownloadsPage extends ConsumerWidget {
                 : IconButton(
                   icon: const Icon(Icons.close),
                   tooltip: 'Close',
-                  onPressed: () => context.go('/'),
+                  onPressed:
+                      () =>
+                          context.canPop()
+                              ? context.pop()
+                              : context.go(homeLocation),
                 ),
       ),
       body: KeyedSubtree(

@@ -32,6 +32,9 @@ dependencies:
       path: packages/dart
       ref: 17bdea6791c41c8a9313163629bbdb469c646695
 dev_dependencies:
+  # A small catalog for the routing tests.
+  data_mock:
+    path: ../data_mock
   app_services:
     path: ../app_services
   build_runner: ^2.16.2

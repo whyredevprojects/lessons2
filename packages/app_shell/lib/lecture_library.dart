@@ -4,18 +4,23 @@
 /// It also carries the player and download chrome every shell uses: the
 /// mini player, the download actions and the start-screen dialog.
 ///
-/// Mount [lectureLibraryRoute] in one branch: the pages link to its paths.
-/// Mount [downloadsRoute] at the top level, beside the shell route.
-/// Build the shell's own routes with [materialRoute] and give its router
-/// [materialErrorPage].
+/// Mount [lectureLibraryRoute] in one branch: the pages link to its paths
+/// (build links with [LibraryPaths]). [favoritesRoute] and [progressRoute]
+/// are tabs of their own. Mount [downloadsRoute] at the top level, beside
+/// the shell route. Build the shell's own routes with [materialRoute] and
+/// its router with [shellRouter].
 library;
 
 export 'src/pages/favorites_page.dart';
 export 'src/pages/progress_page.dart';
 export 'src/router/downloads_route.dart';
 export 'src/router/lecture_library_route.dart';
+export 'src/router/library_paths.dart';
 export 'src/router/material_route.dart';
 export 'src/router/navigation_utils.dart';
+export 'src/router/shell_router.dart';
+export 'src/router/tab_routes.dart';
 export 'src/widgets/download_actions.dart';
 export 'src/widgets/playback_mini_player.dart' show PlaybackMiniPlayer;
+export 'src/widgets/shell_back.dart';
 export 'src/widgets/start_screen_dialog.dart' show confirmStartScreen;

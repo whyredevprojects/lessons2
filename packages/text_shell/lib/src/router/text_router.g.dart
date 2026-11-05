@@ -12,6 +12,8 @@ part of 'text_router.dart';
 /// favorites and progress; the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
+// Kept alive: one router for the app's life (a new one would lose the
+// navigation stack); disposed with the container.
 
 @ProviderFor(textRouter)
 final textRouterProvider = TextRouterProvider._();
@@ -20,6 +22,8 @@ final textRouterProvider = TextRouterProvider._();
 /// favorites and progress; the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
+// Kept alive: one router for the app's life (a new one would lose the
+// navigation stack); disposed with the container.
 
 final class TextRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
@@ -28,13 +32,15 @@ final class TextRouterProvider
   /// favorites and progress; the Downloads page opens over them. The app
   /// opens on the saved start screen (a long-press on a tab), the text by
   /// default; the text opens at the last place read, else at the contents.
+  // Kept alive: one router for the app's life (a new one would lose the
+  // navigation stack); disposed with the container.
   TextRouterProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'textRouterProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -61,4 +67,4 @@ final class TextRouterProvider
   }
 }
 
-String _$textRouterHash() => r'd912a0373965acf1e09fb6906cb5a52bfed289c2';
+String _$textRouterHash() => r'0681001301729731d0c29ab114acc7466713757f';

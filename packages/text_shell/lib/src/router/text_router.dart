@@ -16,21 +16,24 @@ part 'text_router.g.dart';
 /// favorites and progress; the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
-@riverpod
+// Kept alive: one router for the app's life (a new one would lose the
+// navigation stack); disposed with the container.
+@Riverpod(keepAlive: true)
 GoRouter textRouter(Ref ref) {
   final tab = TextTab.byName(ref.read(appSettingsProvider).startDestination);
   final lastRead = ref.read(textSettingsProvider).lastRead;
-  return GoRouter(
-    errorPageBuilder: materialErrorPage,
+  final router = shellRouter(
+    homeLocation: TextRoutes.home,
     initialLocation: tab == TextTab.text && lastRead != null
         ? TextRoutes.chapter(lastRead.chapterKey, lineId: lastRead.lineId)
         : tab.route,
     routes: [
       // Over the shell, full screen: Back returns to the tab it came from.
-      downloadsRoute(),
+      downloadsRoute(homeLocation: TextRoutes.home),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             TextShellScaffold(navigationShell: navigationShell, state: state),
+        // In TextTab's order.
         branches: [
           StatefulShellBranch(
             routes: [
@@ -50,24 +53,12 @@ GoRouter textRouter(Ref ref) {
             ],
           ),
           StatefulShellBranch(routes: [lectureLibraryRoute()]),
-          StatefulShellBranch(
-            routes: [
-              materialRoute(
-                path: '/favorites',
-                builder: (context, state) => const FavoritesPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              materialRoute(
-                path: '/progress',
-                builder: (context, state) => const ProgressPage(),
-              ),
-            ],
-          ),
+          StatefulShellBranch(routes: [favoritesRoute()]),
+          StatefulShellBranch(routes: [progressRoute()]),
         ],
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 }

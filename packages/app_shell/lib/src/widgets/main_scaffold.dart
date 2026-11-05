@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
+import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
 import 'download_actions.dart';
 import 'nav_destination.dart';
 import 'playback_mini_player.dart';
+import 'shell_back.dart';
 import 'start_screen_dialog.dart';
 
 export 'nav_destination.dart' show NavDestination;
@@ -50,9 +52,19 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
 
   @override
   Widget build(BuildContext context) {
+    final shell = widget.navigationShell;
+    assert(
+      shell.route.branches.length == NavDestination.values.length,
+      'One branch per NavDestination, in its order',
+    );
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
+    final startIndex =
+        NavDestination.byName(
+          ref.watch(appSettingsProvider.select((s) => s.startDestination)),
+        ).navIndex;
+    final inLibrary = shell.currentIndex == NavDestination.home.navIndex;
 
     final target = deriveTarget(widget.state);
     final breadcrumbsAsync =
@@ -66,33 +78,41 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     final showMiniPlayer = !suppressMiniPlayer && currentLecture != null;
 
     return PlaybackSessionHost(
-      child: AppScaffold(
-        breadcrumbs: breadcrumbs,
-        tabs: _navTabs,
-        currentNavIndex: widget.navigationShell.currentIndex,
-        onNavIndexChanged:
-            (i) => widget.navigationShell.goBranch(
-              i,
-              initialLocation: i == widget.navigationShell.currentIndex,
-            ),
-        onNavLongPress: (i) => _onNavLongPress(context, i),
-        onBreadcrumbTapped: (index) {
-          if (index < breadcrumbs.length) {
-            navigateTo(context, breadcrumbs[index].target);
-          }
-        },
-        appBarActions: const [DownloadsAction()],
-        bottomBar:
-            showMiniPlayer
-                ? PlaybackMiniPlayer(
-                  onTap:
-                      () => navigateToTarget(
-                        context,
-                        UserTarget.lecture(currentLecture.id),
-                      ),
-                )
-                : null,
-        body: widget.navigationShell,
+      child: TabBackScope(
+        navigationShell: shell,
+        startIndex: startIndex,
+        child: AppScaffold(
+          breadcrumbs: breadcrumbs,
+          tabs: _navTabs,
+          currentNavIndex: shell.currentIndex,
+          onNavIndexChanged:
+              (i) =>
+                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onNavLongPress: (i) => _onNavLongPress(context, i),
+          onBack: tabBack(context),
+          // A breadcrumb is a jump up the hierarchy: the tab's stack becomes
+          // [/, that crumb].
+          onBreadcrumbTapped: (index) {
+            if (index < breadcrumbs.length) {
+              context.go(LibraryPaths.child(breadcrumbs[index].target));
+            }
+          },
+          appBarActions: const [DownloadsAction()],
+          bottomBar:
+              showMiniPlayer
+                  ? PlaybackMiniPlayer(
+                    // In the library's tab, opened over the current page;
+                    // from another tab, a jump to the library's tab.
+                    onTap: () {
+                      final playing = UserTarget.lecture(currentLecture.id);
+                      inLibrary
+                          ? navigateToTarget(context, playing)
+                          : jumpToTarget(context, playing);
+                    },
+                  )
+                  : null,
+          body: shell,
+        ),
       ),
     );
   }
@@ -116,21 +136,19 @@ class PageScaffold extends StatelessWidget {
 }
 
 /// Identity for each top-level page. Used as a widget key (so tests can find
-/// the active page unambiguously) and to derive the bottom nav selection.
+/// the active page unambiguously).
 enum PageId {
-  home(NavDestination.home, isTabRoot: true),
-  progress(NavDestination.progress, isTabRoot: true),
-  favorites(NavDestination.favorites, isTabRoot: true),
-  recents(NavDestination.home, isTabRoot: false),
-  navigation(NavDestination.home, isTabRoot: false),
-  metaTag(NavDestination.home, isTabRoot: false),
-  lecture(NavDestination.home, isTabRoot: false),
-  series(NavDestination.home, isTabRoot: false),
-  downloads(NavDestination.home, isTabRoot: false),
-  autoDownloads(NavDestination.home, isTabRoot: false);
+  home(isTabRoot: true),
+  progress(isTabRoot: true),
+  favorites(isTabRoot: true),
+  recents(isTabRoot: false),
+  navigation(isTabRoot: false),
+  metaTag(isTabRoot: false),
+  lecture(isTabRoot: false),
+  series(isTabRoot: false),
+  downloads(isTabRoot: false),
+  autoDownloads(isTabRoot: false);
 
-  const PageId(this.destination, {required this.isTabRoot});
-  final NavDestination destination;
+  const PageId({required this.isTabRoot});
   final bool isTabRoot;
-  int get navIndex => destination.navIndex;
 }

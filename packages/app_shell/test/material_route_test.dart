@@ -6,15 +6,16 @@ import 'package:go_router/go_router.dart';
 /// Under Flutter's own `MaterialApp`, go_router (18+) no longer recognises a
 /// Material app; the shells' routes still have to open as Material pages.
 void main() {
-  Future<GoRouter> pump(WidgetTester tester) async {
+  Future<GoRouter> pump(WidgetTester tester, {String home = '/'}) async {
     final router = GoRouter(
-      errorPageBuilder: materialErrorPage,
+      errorPageBuilder: materialErrorPage(homeLocation: home),
       routes: [
         materialRoute(
           path: '/',
           builder: (_, _) => const Text('home'),
           routes: [
             materialRoute(path: 'next', builder: (_, _) => const Text('next')),
+            materialRoute(path: 'main', builder: (_, _) => const Text('main')),
             materialRoute(path: 'old', redirect: (_, _) => '/next'),
           ],
         ),
@@ -53,5 +54,16 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets("the error page's Home goes to the shell's home location", (
+    tester,
+  ) async {
+    final router = await pump(tester, home: '/main');
+    router.go('/nowhere');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('main'), findsOneWidget);
   });
 }

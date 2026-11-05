@@ -41,9 +41,9 @@ route, display name, icon, selected icon, and test key in one enum.
 to resolve the persisted start-destination string back to a route, falling
 back to `home` for unknown values.
 
-**`PageId`** identifies each route and carries:
-- `destination` — the `NavDestination` for bottom-nav highlighting.
-- `isTabRoot` — whether this page is the root of its tab.
+**`PageId`** identifies each page (its test key) and says whether it is the
+root of its tab. The branch list must follow `NavDestination`'s order (the
+scaffold asserts it).
 
 ## Router (`lib/src/router/app_router.dart`)
 
@@ -55,28 +55,52 @@ back to `home` for unknown values.
 - `/series/:seriesId` — `SeriesPage`
 - `/nav/:tagId` — `NavigationTagPage`
 - `/meta/:metaId` — `MetaTagPage`
-- `/favorites` — `FavoritesPage`
+- `/favorites` — `FavoritesPage`, `/progress` — `ProgressPage` (each its own
+  tab; `tab_routes.dart`, shared with other shells)
 
 **Downloads** (`/downloads`, `downloads_route.dart`) is a top-level route
 beside the shell route, not in a branch, so it opens over the tabs full
 screen and Back returns to the page it was opened from. Every shell mounts
-it the same way. Its child route holds the automatic-downloads settings,
-opened from a row at the top of the page; automatic downloads themselves
-never appear on it (app_core hides them).
+it the same way, passing its home location: reached with no shell under it
+(a link), its Close goes there. Its child route holds the
+automatic-downloads settings, opened from a row at the top of the page;
+automatic downloads themselves never appear on it (app_core hides them).
 
 **Shell routes are built with `materialRoute` (`material_route.dart`), not
-`GoRoute(builder:)`, and every shell's router takes `materialErrorPage`.**
+`GoRoute(builder:)`, and every shell's router is built with `shellRouter`.**
 go_router only recognises `package:material_ui`'s `MaterialApp`; under
 Flutter's own `MaterialApp`, which the apps use, a `builder:` route gets a
-page with no transition and no predictive back.
+page with no transition and no predictive back. `shellRouter`
+(`shell_router.dart`) adds the Material error page, whose Home goes to the
+shell's own home, and go_router's URL-follows-push option. The router
+providers are kept alive and dispose their router.
 
 **Every shell mounts app_core's `PlaybackSessionHost` around its scaffold**
 (it restores the last class and keeps automatic downloads alive).
 
 Breadcrumbs are derived from the destination's `parentId` chain by
-`breadcrumbsProvider`, so URLs are simple and stateless. See
-`lib/src/router/navigation_utils.dart` for the helpers that build URLs and
-invoke `GoRouter.push`.
+`breadcrumbsProvider`, so URLs are simple and stateless.
+
+### Navigation contract (`navigation_utils.dart`, `library_paths.dart`)
+
+- **Build every library link with `LibraryPaths`**: ids are file names and
+  must be encoded; never interpolate an id into a path.
+- **Within a tab, push; across tabs, go.** The library's routes are flat
+  siblings under `/`, so `go` rebuilds the tab as `[/, target]`. Drilling
+  down (and anything else opened from a page of the same tab) pushes, so
+  Back goes up one level. Breadcrumbs and links from another tab or from
+  the shell (favorites, progress, the mini player outside the library's
+  tab) are jumps and use `go`; they leave the library's tab at
+  `[/, target]`, so Back from there goes to the library's home. go_router 18 *can*
+  push across branches, but the page then lands in the tab it was pushed
+  from; we don't rely on that.
+- **Back.** The app bar's back button (`tabBack`) shows while the current
+  tab can go back. `TabBackScope` sends system Back at another tab's root
+  to the start tab (the saved start screen); at the start tab's root the
+  app exits.
+- **Pages that navigate on their own** (LecturePage following autoplay)
+  act only while they are the router's top page (`isTopPage`) and replace
+  themselves rather than rebuilding the stack.
 
 ### `src/widgets/download_actions.dart`
 The download bindings every shell shares: the Downloads app-bar action
@@ -106,9 +130,8 @@ breadcrumb state is threaded through navigation.
 `NavigationTagPage` but uses `UserTarget.metaTag(metaTagId)` for its provider
 call and `PageId.metaTag`. Both pages reuse `NavigationTagScreen` from `ui`.
 
-`HomePage`, `FavoritesPage`, and `RecentsPage` call `navigateToTarget` from
-`navigation_utils.dart` instead of a local `_navigateToTarget` method, fixing
-the MetaTag URL bug (`/nav/meta:id` instead of the old `/nav/id`).
+Pages navigate only through `navigation_utils.dart` and `LibraryPaths`
+(see the navigation contract above).
 
 ## Code generation
 
@@ -117,6 +140,12 @@ melos run build_runner
 ```
 
 Generates `app_router.g.dart`.
+
+## Tests
+
+`test/navigation_test.dart` (Back, the back button, jumps, Downloads) and
+`test/library_paths_test.dart` (ids that need encoding) run the real router
+over `data_mock`'s catalog or small fakes.
 
 ## Do not
 

@@ -34,20 +34,25 @@ Page<void> materialPage(GoRouterState state, Widget child) =>
         ...state.pathParameters,
         ...state.uri.queryParameters,
       },
+      // As go_router's own pages; inert unless the app enables state
+      // restoration (a restorationScopeId), which the apps don't.
       restorationId: state.pageKey.value,
       child: child,
     );
 
 /// The page for a location no route matches, for `GoRouter.errorPageBuilder`:
 /// go_router's own Material error screen, which it no longer shows under
-/// Flutter's [MaterialApp] (see [materialRoute]).
-Page<void> materialErrorPage(BuildContext context, GoRouterState state) =>
-    materialPage(state, _ErrorScreen(state.error));
+/// Flutter's [MaterialApp] (see [materialRoute]). Its Home button goes to
+/// [homeLocation], the shell's main tab.
+GoRouterPageBuilder materialErrorPage({String homeLocation = '/'}) =>
+    (context, state) =>
+        materialPage(state, _ErrorScreen(state.error, homeLocation));
 
 class _ErrorScreen extends StatelessWidget {
-  const _ErrorScreen(this.error);
+  const _ErrorScreen(this.error, this.homeLocation);
 
   final Exception? error;
+  final String homeLocation;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -58,7 +63,7 @@ class _ErrorScreen extends StatelessWidget {
         children: <Widget>[
           SelectableText(error?.toString() ?? 'page not found'),
           TextButton(
-            onPressed: () => context.go('/'),
+            onPressed: () => context.go(homeLocation),
             child: const Text('Home'),
           ),
         ],

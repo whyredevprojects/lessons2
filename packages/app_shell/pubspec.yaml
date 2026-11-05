@@ -25,6 +25,9 @@ dependencies:
   url_launcher: ^6.3.2
   result_dart: ^2.2.0
 dev_dependencies:
+  # A small catalog for the routing tests.
+  data_mock:
+    path: ../data_mock
   build_runner: ^2.16.2
   riverpod_generator: ^4.0.9
   freezed: ^4.0.3

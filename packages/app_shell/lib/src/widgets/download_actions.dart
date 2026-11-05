@@ -25,9 +25,16 @@ class DownloadsAction extends ConsumerWidget {
         isLabelVisible: active > 0,
         child: const Icon(Icons.download_for_offline_outlined),
       ),
-      onPressed: () => context.push(downloadsPath),
+      onPressed: () => openDownloads(GoRouter.of(context)),
     );
   }
+}
+
+/// Opens the Downloads page over the shell, unless it is open already (the
+/// snackbar's View stays on screen over it).
+void openDownloads(GoRouter router) {
+  if (router.state.uri.path.startsWith(downloadsPath)) return;
+  router.push(downloadsPath);
 }
 
 /// [DownloadButton]'s state for a download [record].
@@ -208,7 +215,7 @@ Future<void> startBulkDownload(
               ? null
               : SnackBarAction(
                 label: 'View',
-                onPressed: () => router.push(downloadsPath),
+                onPressed: () => openDownloads(router),
               ),
     ),
   );

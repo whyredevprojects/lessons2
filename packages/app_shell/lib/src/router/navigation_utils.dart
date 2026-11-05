@@ -4,23 +4,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_core/app_core.dart';
 
-/// Navigates to [child]. Uses [context.go] by default to ensure URL updates.
+import 'library_paths.dart';
+
+// How the library's pages are opened.
+//
+// The library's routes are flat siblings under '/', so `go` to one of them
+// always rebuilds the tab's stack as [/, that page]. Opening a page from
+// another page of the same tab (drilling down, a recent item) therefore
+// *pushes* it, so Back returns to the page it was opened from. Jumps keep
+// `go`: breadcrumbs, and links from other tabs or from the shell (favorites,
+// progress, the mini player away from the library's tab), which switch to the
+// library's tab and leave it at [/, target].
+
+/// Opens [child] one level down, over the current page: Back returns here.
 void navigateTo(BuildContext context, NavigationChild child) {
-  final String path;
-  switch (child) {
-    case SubTagChild(:final tag):
-      path = '/nav/${tag.id}';
-    case LectureChild(:final lecture):
-      path = '/lecture/${lecture.id}';
-    case SeriesChild(:final series):
-      path = '/series/${series.id}';
-    case MetaTagChild(:final tag):
-      path = '/meta/${tag.id}';
-  }
-  // We use .go() for everything now to ensure the URL bar updates correctly
-  // especially on Web. GoRouter will still maintain a proper back stack
-  // because these routes are nested under '/'.
-  context.go(path);
+  context.push(LibraryPaths.child(child));
+}
+
+/// Opens [target] from a page in the library's own tab, over the current
+/// page: Back returns here.
+void navigateToTarget(BuildContext context, UserTarget target) {
+  context.push(LibraryPaths.target(target));
+}
+
+/// Jumps to [target] from another tab or from the shell: switches to the
+/// library's tab and leaves it at [library home, target], so Back from there
+/// goes to the library's home, not to the tab the jump came from.
+void jumpToTarget(BuildContext context, UserTarget target) {
+  context.go(LibraryPaths.target(target));
 }
 
 /// Parses the current [state] to derive a [UserTarget] if the path matches
@@ -47,30 +58,47 @@ UserTarget? deriveTarget(GoRouterState state) {
   return null;
 }
 
-/// Navigates to a [UserTarget] using the canonical flat route for each variant.
-void navigateToTarget(BuildContext context, UserTarget target) {
-  final String path = switch (target) {
-    LectureUserTarget(:final id) => '/lecture/$id',
-    SeriesUserTarget(:final id) => '/series/$id',
-    NavigationTagUserTarget(:final id) => '/nav/$id',
-    MetaTagUserTarget(:final id) => '/meta/$id',
-  };
-  context.go(path);
-}
-
 /// Start (or resume) playback of [lecture].
 void playLecture(WidgetRef ref, Lecture lecture, {String? seriesId}) {
   ref.read(playbackProvider.notifier).load(lecture, seriesId: seriesId);
 }
 
-/// Navigate to [lecture]'s page and kick off playback in the same gesture,
-/// so audio is already loading by the time the page renders.
+/// Opens [lecture]'s page over the current one and starts playback in the
+/// same gesture, so audio is already loading by the time the page renders.
 void openAndPlayLecture(
   BuildContext context,
   WidgetRef ref,
   Lecture lecture, {
   String? seriesId,
 }) {
-  context.go('/lecture/${lecture.id}');
+  context.push(LibraryPaths.lecture(lecture.id));
   playLecture(ref, lecture, seriesId: seriesId);
+}
+
+/// Whether the shell's current tab shows a page it can go back from (more
+/// than its root). Read from the router's configuration, which is current
+/// while the shell builds, rather than from the tab's navigator, which is
+/// not updated yet then. A page open over the shell (Downloads) doesn't
+/// count: it is not in a tab.
+bool currentTabCanPop(GoRouter router) {
+  ShellRouteMatch? shell;
+  List<RouteMatchBase> matches =
+      router.routerDelegate.currentConfiguration.matches;
+  while (true) {
+    final inner = matches.whereType<ShellRouteMatch>().lastOrNull;
+    if (inner == null) break;
+    shell = inner;
+    matches = inner.matches;
+  }
+  return shell != null && shell.matches.length > 1;
+}
+
+/// Whether the page built in [context] is the one on top of the router: the
+/// current page of the current tab, with nothing open over the shell.
+bool isTopPage(BuildContext context) {
+  final router = GoRouter.maybeOf(context);
+  if (router == null) return false;
+  final RouteMatchList config = router.routerDelegate.currentConfiguration;
+  if (config.isEmpty) return false;
+  return router.state.pageKey == GoRouterState.of(context).pageKey;
 }
