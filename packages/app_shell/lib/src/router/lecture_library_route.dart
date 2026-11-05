@@ -7,49 +7,44 @@ import '../pages/navigation_tag_page.dart';
 import '../pages/recents_page.dart';
 import '../pages/series_page.dart';
 import 'downloads_route.dart';
-import 'material_route.dart';
 
 /// The lecture library at `/`: home (the catalog's top level) with recents,
 /// lectures, series, navigation and meta tags as child
 /// routes. The pages and `navigation_utils` link to these exact paths, so a
 /// shell that reuses the pages mounts this route as-is, in one branch.
 GoRoute lectureLibraryRoute() {
-  return materialRoute(
+  return GoRoute(
     path: '/',
     builder: (context, state) => const HomePage(),
     routes: [
-      materialRoute(
+      GoRoute(
         path: 'recents',
         builder: (context, state) => const RecentsPage(),
       ),
       // The Downloads page's old path, kept for links to it.
-      materialRoute(
+      GoRoute(
         path: 'settings/downloads',
         redirect: (context, state) => downloadsPath,
       ),
-      materialRoute(
+      GoRoute(
         path: 'lecture/:lectureId',
-        builder:
-            (context, state) =>
-                LecturePage(lectureId: state.pathParameters['lectureId']!),
+        builder: (context, state) =>
+            LecturePage(lectureId: state.pathParameters['lectureId']!),
       ),
-      materialRoute(
+      GoRoute(
         path: 'series/:seriesId',
-        builder:
-            (context, state) =>
-                SeriesPage(seriesId: state.pathParameters['seriesId']!),
+        builder: (context, state) =>
+            SeriesPage(seriesId: state.pathParameters['seriesId']!),
       ),
-      materialRoute(
+      GoRoute(
         path: 'nav/:tagId',
-        builder:
-            (context, state) =>
-                NavigationTagPage(tagId: state.pathParameters['tagId']!),
+        builder: (context, state) =>
+            NavigationTagPage(tagId: state.pathParameters['tagId']!),
       ),
-      materialRoute(
+      GoRoute(
         path: 'meta/:metaId',
-        builder:
-            (context, state) =>
-                MetaTagPage(metaTagId: state.pathParameters['metaId']!),
+        builder: (context, state) =>
+            MetaTagPage(metaTagId: state.pathParameters['metaId']!),
       ),
     ],
   );

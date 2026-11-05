@@ -84,8 +84,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec1',
       title: 'In the Beginning',
       subtitle: 'Creation and its meaning',
-      description:
-          'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
+      description: 'A deep dive into the opening chapters of Genesis and what they teach us about the nature of existence.',
       durationSeconds: 2700,
       representations: [
         MediaRepresentation(
@@ -98,8 +97,7 @@ class MockContentDataSource implements ContentDataSource {
         Resource(
           id: 'lec1_pdf',
           title: 'Source Sheet — Genesis 1-3',
-          url:
-              'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+          url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         ),
       ],
       parentId: 'genesis',
@@ -110,8 +108,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec2',
       title: 'The Flood Narrative',
       subtitle: 'Destruction and renewal',
-      description:
-          'Understanding the story of Noah and the flood as a narrative of divine justice and mercy.',
+      description: 'Understanding the story of Noah and the flood as a narrative of divine justice and mercy.',
       durationSeconds: 2280,
       representations: [
         MediaRepresentation(
@@ -128,8 +125,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec3',
       title: "Abraham's Journey",
       subtitle: 'The first patriarch',
-      description:
-          'Tracing the journey of Abraham from Ur to Canaan and the covenant that shaped a people.',
+      description: 'Tracing the journey of Abraham from Ur to Canaan and the covenant that shaped a people.',
       durationSeconds: 3120,
       representations: [
         MediaRepresentation(
@@ -146,8 +142,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec4',
       title: 'Commandments 1-3',
       subtitle: 'Between man and God',
-      description:
-          'The first three commandments and their implications for our relationship with the divine.',
+      description: 'The first three commandments and their implications for our relationship with the divine.',
       durationSeconds: 1800,
       representations: [
         MediaRepresentation(
@@ -164,8 +159,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec5',
       title: 'Commandments 4-7',
       subtitle: 'The bridge between realms',
-      description:
-          'Exploring the commandments that bridge our duties to God and to fellow humans.',
+      description: 'Exploring the commandments that bridge our duties to God and to fellow humans.',
       durationSeconds: 2100,
       representations: [
         MediaRepresentation(
@@ -182,8 +176,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec6',
       title: 'Commandments 8-10',
       subtitle: 'Between man and man',
-      description:
-          'The final three commandments focusing on interpersonal ethics and societal harmony.',
+      description: 'The final three commandments focusing on interpersonal ethics and societal harmony.',
       durationSeconds: 1680,
       representations: [
         MediaRepresentation(
@@ -200,8 +193,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec7',
       title: 'The Meaning of Shabbat',
       subtitle: 'Rest as a spiritual practice',
-      description:
-          'Exploring the philosophical and practical dimensions of Shabbat observance.',
+      description: 'Exploring the philosophical and practical dimensions of Shabbat observance.',
       durationSeconds: 2400,
       representations: [
         MediaRepresentation(
@@ -218,8 +210,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec8',
       title: 'Shabbat Prayers Explained',
       subtitle: 'Understanding the liturgy',
-      description:
-          'A guided tour through the Shabbat prayer service and the meaning behind each section.',
+      description: 'A guided tour through the Shabbat prayer service and the meaning behind each section.',
       durationSeconds: 1980,
       representations: [
         MediaRepresentation(
@@ -236,8 +227,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec9',
       title: 'The Seder Night',
       subtitle: 'Retelling the Exodus',
-      description:
-          'A comprehensive exploration of the Passover Seder — its structure, symbols, and deeper meanings.',
+      description: 'A comprehensive exploration of the Passover Seder — its structure, symbols, and deeper meanings.',
       durationSeconds: 3300,
       representations: [
         MediaRepresentation(
@@ -254,8 +244,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'lec10',
       title: 'Free Will in Jewish Thought',
       subtitle: 'Choice and destiny',
-      description:
-          'Examining the concept of free will through the lenses of Maimonides, Crescas, and modern thinkers.',
+      description: 'Examining the concept of free will through the lenses of Maimonides, Crescas, and modern thinkers.',
       durationSeconds: 2820,
       representations: [
         MediaRepresentation(
@@ -276,8 +265,7 @@ class MockContentDataSource implements ContentDataSource {
       id: 'series1',
       title: 'The Ten Commandments',
       subtitle: 'A three-part exploration',
-      description:
-          'An in-depth series examining all ten commandments and their relevance today.',
+      description: 'An in-depth series examining all ten commandments and their relevance today.',
       lectureRefs: ['lec4', 'lec5', 'lec6'],
       parentId: 'exodus',
       displayOrder: 3,

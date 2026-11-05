@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A class's topics with their start times; the one under way is marked.
 /// Tapping a topic calls [onSelect] with its start.

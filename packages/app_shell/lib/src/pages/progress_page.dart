@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
@@ -36,17 +36,16 @@ class ProgressPage extends ConsumerWidget {
           }
 
           final startedIds = startedAsync.value!;
-          final startedTags =
-              tags.where((t) => startedIds.contains(t.id)).toList();
+          final startedTags = tags
+              .where((t) => startedIds.contains(t.id))
+              .toList();
 
-          final tagProgressAsyncList =
-              startedTags
-                  .map((t) => ref.watch(tagProgressProvider(t.id)))
-                  .toList();
-          final nextUpAsyncList =
-              startedTags
-                  .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
-                  .toList();
+          final tagProgressAsyncList = startedTags
+              .map((t) => ref.watch(tagProgressProvider(t.id)))
+              .toList();
+          final nextUpAsyncList = startedTags
+              .map((t) => ref.watch(nextUpLectureForTagProvider(t.id)))
+              .toList();
 
           final anyLoading =
               tagProgressAsyncList.any((a) => a.isLoading && !a.hasValue) ||
@@ -92,9 +91,8 @@ class ProgressPage extends ConsumerWidget {
             totalCompletedLength: summary.totalCompletedLength,
             blocks: blocks,
             onResetTag: (tagId) => _confirmReset(context, ref, tagId),
-            onTapNextUp:
-                (lectureId) =>
-                    jumpToTarget(context, UserTarget.lecture(lectureId)),
+            onTapNextUp: (lectureId) =>
+                jumpToTarget(context, UserTarget.lecture(lectureId)),
           );
         },
       ),
@@ -108,23 +106,22 @@ class ProgressPage extends ConsumerWidget {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Reset progress?'),
-            content: const Text(
-              'This will mark all lectures in this module as not completed.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Reset'),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset progress?'),
+        content: const Text(
+          'This will mark all lectures in this module as not completed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
           ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
     );
     if (!context.mounted) return;
     if (confirmed != true) return;
@@ -134,9 +131,8 @@ class ProgressPage extends ConsumerWidget {
       await ref.read(userStateDataSourceProvider).resetCompletions(lectureIds);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Reset failed: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Reset failed: $e')));
     }
   }
 }

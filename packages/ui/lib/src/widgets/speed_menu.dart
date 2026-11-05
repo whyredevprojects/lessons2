@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The playback speeds offered by [SpeedMenu].
 const playbackSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];

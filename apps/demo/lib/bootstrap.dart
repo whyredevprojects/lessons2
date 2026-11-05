@@ -2,7 +2,7 @@ import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:data_mock/data_mock.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';

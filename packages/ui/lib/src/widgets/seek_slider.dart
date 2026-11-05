@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The player's progress bar: shows [position] within [duration] and seeks
 /// on drag. Disabled while the length is unknown or [onSeek] is null.

@@ -228,8 +228,9 @@ class AutoDownloadController extends _$AutoDownloadController {
   /// [incoming] more), never the class playing or those due after it.
   Future<void> _evict(int gen, {int incoming = 0}) async {
     final service = _service;
-    final completions =
-        await ref.read(userStateDataSourceProvider).getCompletions();
+    final completions = await ref
+        .read(userStateDataSourceProvider)
+        .getCompletions();
     if (!_stillOn(gen)) return;
     final playing = ref.read(playbackProvider).currentLecture?.id;
     // Read now, not from a stream: see the class doc.

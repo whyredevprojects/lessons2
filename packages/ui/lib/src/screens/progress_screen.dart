@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils/responsive_utils.dart';
 

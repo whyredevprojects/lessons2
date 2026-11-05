@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/app_shell_testing.dart';
 import 'package:demo/bootstrap.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';

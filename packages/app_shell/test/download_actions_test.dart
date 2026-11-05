@@ -4,7 +4,7 @@ import 'package:app_shell/src/pages/auto_download_settings_page.dart';
 import 'package:app_shell/src/router/downloads_route.dart';
 import 'package:app_shell/src/widgets/download_actions.dart';
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -79,14 +79,13 @@ Widget _bulkButton(
     // caller (GroupDownloadBar) keeps it loaded by watching it.
     ref.watch(downloadIndexProvider);
     return ElevatedButton(
-      onPressed:
-          () => startBulkDownload(
-            context,
-            ref,
-            items: items,
-            lectureFor: lectureFor,
-            announce: announce,
-          ),
+      onPressed: () => startBulkDownload(
+        context,
+        ref,
+        items: items,
+        lectureFor: lectureFor,
+        announce: announce,
+      ),
       child: const Text('Go'),
     );
   },
@@ -533,9 +532,8 @@ void main() {
 
   group('AutoDownloadsEntry', () {
     Future<void> pumpEntry(WidgetTester tester, AppSettings settings) =>
-        _Harness(
-          settings: settings,
-        ).pump(tester, AutoDownloadsEntry(onTap: () {}));
+        _Harness(settings: settings)
+            .pump(tester, AutoDownloadsEntry(onTap: () {}));
 
     String subtitle(WidgetTester tester) =>
         (tester

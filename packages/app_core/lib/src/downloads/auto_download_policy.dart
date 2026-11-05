@@ -33,15 +33,16 @@ List<String> idsToEvict({
   final excess = auto.length + incoming - maxKept;
   if (excess <= 0) return const [];
   DateTime used(DownloadedLecture r) => r.lastUsedAt ?? r.downloadedAt;
-  final finished = [
-    for (final r in auto)
-      if (r.isFinished && !protectedIds.contains(r.lectureId)) r,
-  ]..sort((a, b) {
-    final aDone = completedIds.contains(a.lectureId);
-    final bDone = completedIds.contains(b.lectureId);
-    if (aDone != bDone) return aDone ? -1 : 1;
-    return used(a).compareTo(used(b));
-  });
+  final finished =
+      [
+        for (final r in auto)
+          if (r.isFinished && !protectedIds.contains(r.lectureId)) r,
+      ]..sort((a, b) {
+        final aDone = completedIds.contains(a.lectureId);
+        final bDone = completedIds.contains(b.lectureId);
+        if (aDone != bDone) return aDone ? -1 : 1;
+        return used(a).compareTo(used(b));
+      });
   final waiting = [
     for (final r in auto)
       if (r.isInProgress &&

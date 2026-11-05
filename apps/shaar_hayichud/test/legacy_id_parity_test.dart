@@ -22,9 +22,9 @@ import 'package:shaar_hayichud/shaar_hayichud.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 void main() {
-  final legacy =
-      jsonDecode(File('test/fixtures/legacy_ids.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final legacy = jsonDecode(
+    File('test/fixtures/legacy_ids.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final content = ShaarHayichudContent.fromCatalog(
     parseCatalog(File('assets/catalog.json').readAsStringSync()),
   );

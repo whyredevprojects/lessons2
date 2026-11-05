@@ -70,9 +70,8 @@ class LocalUserStateDataSource implements UserStateDataSource {
       debugPrint('Hive box "$name" is unreadable; resetting it. $e\n$st');
       // openBox closes the failed box without awaiting it; on IO that close
       // races this delete for the lock file, so retry once.
-      await Hive.deleteBoxFromDisk(
-        name,
-      ).catchError((Object _) => Hive.deleteBoxFromDisk(name));
+      await Hive.deleteBoxFromDisk(name)
+          .catchError((Object _) => Hive.deleteBoxFromDisk(name));
       return Hive.openBox<T>(name);
     }
   }

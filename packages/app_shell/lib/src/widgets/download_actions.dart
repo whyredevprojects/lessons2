@@ -1,6 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
@@ -129,17 +129,16 @@ class GroupDownloadBar extends ConsumerWidget {
       remainingSeconds: summary.remainingSeconds,
       caveat: caveat,
       cap: kBulkDownloadCap,
-      onDownload:
-          () => startBulkDownload(
-            context,
-            ref,
-            items: items,
-            lectureFor: lectureFor,
-            caveat: caveat,
-            announce: announce,
-          ),
-      onCancel:
-          () => cancelDownloads(service, ids, ref.read(downloadIndexProvider)),
+      onDownload: () => startBulkDownload(
+        context,
+        ref,
+        items: items,
+        lectureFor: lectureFor,
+        caveat: caveat,
+        announce: announce,
+      ),
+      onCancel: () =>
+          cancelDownloads(service, ids, ref.read(downloadIndexProvider)),
       onRemove: () async {
         final index = ref.read(downloadIndexProvider);
         if (!await confirmRemoveDownloads(context, summary.downloaded)) return;
@@ -172,30 +171,29 @@ Future<void> startBulkDownload(
     final seconds = batch.fold<num>(0, (s, id) => s + (lengths[id] ?? 0));
     final ok = await showDialog<bool>(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: Text('Download ${batch.length} classes?'),
-            content: Text(
-              [
-                if (pending.length > batch.length)
-                  '${pending.length} classes here aren\'t downloaded yet. '
-                      'This downloads the first ${batch.length}; download the '
-                      'rest afterwards.',
-                if (seconds > 0) 'About ${formatLength(seconds)} of audio.',
-                if (caveat != null) caveat,
-              ].join('\n\n'),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Download'),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: Text('Download ${batch.length} classes?'),
+        content: Text(
+          [
+            if (pending.length > batch.length)
+              '${pending.length} classes here aren\'t downloaded yet. '
+                  'This downloads the first ${batch.length}; download the '
+                  'rest afterwards.',
+            if (seconds > 0) 'About ${formatLength(seconds)} of audio.',
+            if (caveat != null) caveat,
+          ].join('\n\n'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
           ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Download'),
+          ),
+        ],
+      ),
     );
     if (ok != true) return;
   }
@@ -210,13 +208,12 @@ Future<void> startBulkDownload(
             ? 'Downloading 1 class'
             : 'Downloading $queued classes',
       ),
-      action:
-          queued == 0 || router == null
-              ? null
-              : SnackBarAction(
-                label: 'View',
-                onPressed: () => openDownloads(router),
-              ),
+      action: queued == 0 || router == null
+          ? null
+          : SnackBarAction(
+              label: 'View',
+              onPressed: () => openDownloads(router),
+            ),
     ),
   );
 }
@@ -225,26 +222,25 @@ Future<void> startBulkDownload(
 Future<bool> confirmRemoveDownloads(BuildContext context, int count) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder:
-        (ctx) => AlertDialog(
-          title: Text(
-            count == 1 ? 'Remove 1 download?' : 'Remove $count downloads?',
-          ),
-          content: const Text(
-            'The files are deleted from this device. You can still stream the '
-            'classes, or download them again.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Remove'),
-            ),
-          ],
+    builder: (ctx) => AlertDialog(
+      title: Text(
+        count == 1 ? 'Remove 1 download?' : 'Remove $count downloads?',
+      ),
+      content: const Text(
+        'The files are deleted from this device. You can still stream the '
+        'classes, or download them again.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('Cancel'),
         ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('Remove'),
+        ),
+      ],
+    ),
   );
   return confirmed ?? false;
 }

@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
@@ -61,19 +61,18 @@ class LecturePage extends ConsumerWidget {
       pageId: PageId.lecture,
       body: lectureAsync.when(
         loading: () => const ContentLoadingIndicator(),
-        error:
-            (e, _) => ContentErrorWidget(
-              error: e,
-              onRetry: () => ref.invalidate(lectureProvider(lectureId)),
-              actions: missingContentActions(
-                context: context,
-                ref: ref,
-                error: e,
-                target: UserTarget.lecture(lectureId),
-                isFavorited: favAsync.value ?? false,
-                isRecent: isRecentAsync.value ?? false,
-              ),
-            ),
+        error: (e, _) => ContentErrorWidget(
+          error: e,
+          onRetry: () => ref.invalidate(lectureProvider(lectureId)),
+          actions: missingContentActions(
+            context: context,
+            ref: ref,
+            error: e,
+            target: UserTarget.lecture(lectureId),
+            isFavorited: favAsync.value ?? false,
+            isRecent: isRecentAsync.value ?? false,
+          ),
+        ),
         data: (lecture) {
           final downloadButton = LectureDownloadButton(
             lectureId: lectureId,
@@ -104,23 +103,20 @@ class LecturePage extends ConsumerWidget {
             duration = total;
             onStop = null;
             onSetSpeed = null;
-            onSeek =
-                (newPos) =>
-                    savedPositions.seek(lectureId, newPos, duration: total);
-            onSkipForward =
-                () => savedPositions.skip(
-                  lectureId,
-                  from: position,
-                  delta: PlaybackNotifier.skipAmount,
-                  total: total,
-                );
-            onSkipBackward =
-                () => savedPositions.skip(
-                  lectureId,
-                  from: position,
-                  delta: -PlaybackNotifier.skipAmount,
-                  total: total,
-                );
+            onSeek = (newPos) =>
+                savedPositions.seek(lectureId, newPos, duration: total);
+            onSkipForward = () => savedPositions.skip(
+              lectureId,
+              from: position,
+              delta: PlaybackNotifier.skipAmount,
+              total: total,
+            );
+            onSkipBackward = () => savedPositions.skip(
+              lectureId,
+              from: position,
+              delta: -PlaybackNotifier.skipAmount,
+              total: total,
+            );
           }
 
           return LectureScreen(
@@ -162,8 +158,8 @@ class LecturePage extends ConsumerWidget {
             onSetSpeed: onSetSpeed,
             downloadButton: downloadButton,
             autoplayNext: autoplayNext,
-            onToggleAutoplay:
-                () => ref.read(autoplayNextProvider.notifier).toggle(),
+            onToggleAutoplay: () =>
+                ref.read(autoplayNextProvider.notifier).toggle(),
             isCompleted: isCompletedAsync.value,
             onToggleCompleted: () {
               final userState = ref.read(userStateDataSourceProvider);

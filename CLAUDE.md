@@ -104,6 +104,18 @@ shaar_hayichud (apps/shaar_hayichud)
   Content edits happen in shaar-hayichud-sections, not here. No `data_mock`
   dependency.
 
+## Material
+
+Material widgets and theming come from the `material_ui` package
+(`package:material_ui/material_ui.dart`), not the framework's legacy
+`package:flutter/material.dart`; the two define distinct, incompatible types.
+Every package that imports it declares `material_ui` in its own pubspec.
+Some dependencies still import the legacy library, but none of them renders
+a widget in these apps that reads the legacy `Theme` or
+`MaterialLocalizations`, so the apps don't use material_ui's (deprecated)
+`MaterialUiCompatibilityBridge`. Wrap a subtree in it if a dependency's own
+widget is ever shown.
+
 ## Common workflows
 
 From the repo root:

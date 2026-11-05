@@ -37,11 +37,11 @@ GoRouter textRouter(Ref ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              materialRoute(
+              GoRoute(
                 path: TextRoutes.home,
                 builder: (context, state) => const TextHomePage(),
                 routes: [
-                  materialRoute(
+                  GoRoute(
                     path: ':chapterKey',
                     builder: (context, state) => ChapterReaderPage(
                       chapterKey: state.pathParameters['chapterKey']!,

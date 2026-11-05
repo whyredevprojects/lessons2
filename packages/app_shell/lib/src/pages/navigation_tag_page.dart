@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
@@ -26,24 +26,18 @@ class NavigationTagPage extends ConsumerWidget {
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (children) => NavigationTagScreen(
-              children: children,
-              header: downloads ? sectionDownloadBar(children) : null,
-              onChildTapped: (child) => navigateTo(context, child),
-              onPlayTapped:
-                  (child) => openAndPlayLecture(context, ref, child.lecture),
-              lectureTileBuilder:
-                  (ctx, lecture) => LectureTile(
-                    lecture: lecture,
-                    onTap:
-                        () => navigateToTarget(
-                          ctx,
-                          UserTarget.lecture(lecture.id),
-                        ),
-                    onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
-                  ),
-            ),
+        data: (children) => NavigationTagScreen(
+          children: children,
+          header: downloads ? sectionDownloadBar(children) : null,
+          onChildTapped: (child) => navigateTo(context, child),
+          onPlayTapped: (child) =>
+              openAndPlayLecture(context, ref, child.lecture),
+          lectureTileBuilder: (ctx, lecture) => LectureTile(
+            lecture: lecture,
+            onTap: () => navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
+            onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+          ),
+        ),
       ),
     );
   }
@@ -61,13 +55,13 @@ Widget? sectionDownloadBar(List<NavigationChild> children) {
   final byId = {for (final l in lectures) l.id: l};
   final nested = children.any((c) => c is! LectureChild);
   return GroupDownloadBar(
-    title:
-        lectures.length == 1
-            ? '1 class listed here'
-            : '${lectures.length} classes listed here',
+    title: lectures.length == 1
+        ? '1 class listed here'
+        : '${lectures.length} classes listed here',
     items: downloadItemsOf(lectures),
     lectureFor: (id) async => byId[id],
-    caveat:
-        nested ? "Classes in sub-sections and series aren't included." : null,
+    caveat: nested
+        ? "Classes in sub-sections and series aren't included."
+        : null,
   );
 }

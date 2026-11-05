@@ -59,14 +59,13 @@ it the same way, passing its home location: reached with no shell under it
 automatic-downloads settings, opened from a row at the top of the page;
 automatic downloads themselves never appear on it (app_core hides them).
 
-**Shell routes are built with `materialRoute` (`material_route.dart`), not
-`GoRoute(builder:)`, and every shell's router is built with `shellRouter`.**
-go_router only recognises `package:material_ui`'s `MaterialApp`; under
-Flutter's own `MaterialApp`, which the apps use, a `builder:` route gets a
-page with no transition and no predictive back. `shellRouter`
-(`shell_router.dart`) adds the Material error page, whose Home goes to the
-shell's own home, and go_router's URL-follows-push option. The router
-providers are kept alive and dispose their router.
+**Every shell's router is built with `shellRouter`** (`shell_router.dart`).
+Routes are plain `GoRoute(builder:)`: go_router recognises material_ui's
+`MaterialApp` and builds Material pages (transitions, predictive back)
+itself, so the apps must use material_ui's `MaterialApp`. `shellRouter`
+adds an error page whose Home goes to the shell's own home, and
+go_router's URL-follows-push option. The router providers are kept alive
+and dispose their router.
 
 **Every shell mounts app_core's `PlaybackSessionHost` around its scaffold**
 (it restores the last class and keeps automatic downloads alive).

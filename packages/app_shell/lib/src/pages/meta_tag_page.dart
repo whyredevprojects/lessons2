@@ -1,5 +1,5 @@
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
@@ -24,23 +24,17 @@ class MetaTagPage extends ConsumerWidget {
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data:
-            (children) => NavigationTagScreen(
-              children: children,
-              onChildTapped: (child) => navigateTo(context, child),
-              onPlayTapped:
-                  (child) => openAndPlayLecture(context, ref, child.lecture),
-              lectureTileBuilder:
-                  (ctx, lecture) => LectureTile(
-                    lecture: lecture,
-                    onTap:
-                        () => navigateToTarget(
-                          ctx,
-                          UserTarget.lecture(lecture.id),
-                        ),
-                    onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
-                  ),
-            ),
+        data: (children) => NavigationTagScreen(
+          children: children,
+          onChildTapped: (child) => navigateTo(context, child),
+          onPlayTapped: (child) =>
+              openAndPlayLecture(context, ref, child.lecture),
+          lectureTileBuilder: (ctx, lecture) => LectureTile(
+            lecture: lecture,
+            onTap: () => navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
+            onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+          ),
+        ),
       ),
     );
   }

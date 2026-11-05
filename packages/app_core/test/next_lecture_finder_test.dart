@@ -175,13 +175,10 @@ class _Fixture implements ContentDataSource {
   final Map<String, NavigationTag> _navigationTags;
 
   _Fixture._({
-    required Map<String, Lecture> lectures,
-    required Map<String, Series> series,
-    required Map<String, List<NavigationChild>> navChildren,
-  }) : _lectures = lectures,
-       _series = series,
-       _navChildren = navChildren,
-       _navigationTags = _buildTagMap(navChildren);
+    required this._lectures,
+    required this._series,
+    required this._navChildren,
+  }) : _navigationTags = _buildTagMap(_navChildren);
 
   static Map<String, NavigationTag> _buildTagMap(
     Map<String, List<NavigationChild>> navChildren,

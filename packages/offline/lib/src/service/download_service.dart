@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+
 import '../models/downloaded_lecture.dart';
 import 'download_request.dart';
 
