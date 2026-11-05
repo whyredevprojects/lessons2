@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Asks whether the app should open on the tab [label] (long-press on a
 /// tab). True when confirmed.

@@ -4,7 +4,7 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/src/router/web_history.dart';
 import 'package:data_mock/data_mock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

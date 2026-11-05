@@ -1,7 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';

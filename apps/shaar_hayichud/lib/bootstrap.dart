@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
