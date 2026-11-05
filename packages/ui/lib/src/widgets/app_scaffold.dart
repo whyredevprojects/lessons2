@@ -136,35 +136,40 @@ class AppScaffold extends StatelessWidget {
       );
     }
 
-    // Medium / Expanded — NavigationRail beside content
+    // Medium / Expanded — NavigationRail beside content. With no bottom
+    // NavigationBar to clear the system bars, the body's bottom (and, in
+    // landscape, the far side) is ours to keep clear; the app bar has the top.
     return Scaffold(
       appBar: appBar,
-      body: Row(
-        children: [
-          NavigationRail(
-            extended: screenSize == ScreenSize.expanded,
-            minExtendedWidth: 180,
-            selectedIndex: currentNavIndex,
-            onDestinationSelected: onNavIndexChanged,
-            destinations: [
-              for (var i = 0; i < tabs.length; i++)
-                NavigationRailDestination(
-                  icon: GestureDetector(
-                    key: tabs[i].destinationKey,
-                    onLongPress: () => onNavLongPress?.call(i),
-                    child: Icon(tabs[i].icon),
+      body: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            NavigationRail(
+              extended: screenSize == ScreenSize.expanded,
+              minExtendedWidth: 180,
+              selectedIndex: currentNavIndex,
+              onDestinationSelected: onNavIndexChanged,
+              destinations: [
+                for (var i = 0; i < tabs.length; i++)
+                  NavigationRailDestination(
+                    icon: GestureDetector(
+                      key: tabs[i].destinationKey,
+                      onLongPress: () => onNavLongPress?.call(i),
+                      child: Icon(tabs[i].icon),
+                    ),
+                    selectedIcon: GestureDetector(
+                      onLongPress: () => onNavLongPress?.call(i),
+                      child: Icon(tabs[i].selectedIcon),
+                    ),
+                    label: Text(tabs[i].label),
                   ),
-                  selectedIcon: GestureDetector(
-                    onLongPress: () => onNavLongPress?.call(i),
-                    child: Icon(tabs[i].selectedIcon),
-                  ),
-                  label: Text(tabs[i].label),
-                ),
-            ],
-          ),
-          const VerticalDivider(width: 1, thickness: 1),
-          Expanded(child: contentColumn),
-        ],
+              ],
+            ),
+            const VerticalDivider(width: 1, thickness: 1),
+            Expanded(child: contentColumn),
+          ],
+        ),
       ),
     );
   }
