@@ -167,8 +167,8 @@ void main() {
 
         expect(port.setSourceCalls, hasLength(2));
         expect(port.setSourceCalls.last.path, endsWith('sample_tone_b.mp3'));
-        // From zero: no seek into lec2's saved position (nor anywhere).
-        expect(port.seekCalls.skip(seeksBefore), isEmpty);
+        // From zero: autoplay seeks lec2 to zero, never to its saved position.
+        expect(port.seekCalls.skip(seeksBefore), everyElement(Duration.zero));
         expect(port.isPlaying, isTrue);
 
         final state = container.read(playbackProvider);
