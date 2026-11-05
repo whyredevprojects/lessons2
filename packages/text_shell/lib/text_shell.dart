@@ -13,7 +13,7 @@ import 'src/data/text_settings.dart';
 import 'src/data/text_source.dart';
 import 'src/providers/text_next_lecture_resolver.dart';
 import 'src/providers/text_providers.dart';
-import 'src/text/hebrew_font.dart';
+import 'src/text/fonts.dart';
 
 export 'src/data/published_text_source.dart';
 export 'src/data/text_settings.dart';
@@ -25,17 +25,18 @@ export 'src/providers/text_providers.dart';
 export 'src/router/text_router.dart';
 export 'src/router/text_routes.dart';
 export 'src/router/text_tabs.dart';
+export 'src/text/fonts.dart' show textShellTextTheme;
 
 /// The overrides an app on this shell passes to its `ProviderScope`, next to
 /// app_core's two infrastructure overrides: the book, where preferences
 /// persist, the title, and autoplay's within-the-chapter rule. Also lists the
-/// bundled Hebrew font's license on the app's licenses page.
+/// shell's fonts' licenses on the app's licenses page.
 List<Override> textShellOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   required String title,
 }) {
-  registerHebrewFontLicense();
+  registerFontLicenses();
   return [
     textSourceProvider.overrideWithValue(source),
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),

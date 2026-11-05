@@ -5,8 +5,8 @@ description: >-
   Every shell (lecture library, text library) builds on it.
 publish_to: none
 environment:
-  sdk: ^3.7.0
-  flutter: ^3.38.4
+  sdk: ^3.13.0
+  flutter: ^3.47.0
 resolution: workspace
 dependencies:
   data_models:
