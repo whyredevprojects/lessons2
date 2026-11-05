@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-/// Under Flutter's own `MaterialApp`, go_router (18+) no longer recognises a
-/// Material app; the shells' routes still have to open as Material pages.
+/// The shells' routes open as Material pages, built by `materialRoute` rather
+/// than left to go_router's app-type detection.
 void main() {
   Future<GoRouter> pump(WidgetTester tester, {String home = '/'}) async {
     final router = GoRouter(

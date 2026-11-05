@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-/// A [GoRoute] whose page is a `package:flutter/material.dart`
-/// [MaterialPage]: platform page transitions and predictive back.
+/// A [GoRoute] whose page is a [MaterialPage]: platform page transitions and
+/// predictive back.
 ///
 /// Every shell route is built with this rather than `GoRoute(builder:)`.
-/// go_router picks a route's page from the app type, recognising only
-/// `package:material_ui`'s `MaterialApp`; the apps build Flutter's own
-/// [MaterialApp], so a plain `builder:` route would get a page with no
-/// transition. A route with no [builder] only redirects.
+/// go_router picks a `builder:` route's page from the app type, recognising
+/// only `package:material_ui`'s [MaterialApp]; building the page here keeps
+/// shell routes Material pages whatever app hosts them. A route with no
+/// [builder] only redirects.
 GoRoute materialRoute({
   required String path,
   GoRouterWidgetBuilder? builder,
@@ -41,9 +41,9 @@ Page<void> materialPage(GoRouterState state, Widget child) =>
     );
 
 /// The page for a location no route matches, for `GoRouter.errorPageBuilder`:
-/// go_router's own Material error screen, which it no longer shows under
-/// Flutter's [MaterialApp] (see [materialRoute]). Its Home button goes to
-/// [homeLocation], the shell's main tab.
+/// go_router's own Material error screen, built here for the same reason as
+/// [materialRoute]. Its Home button goes to [homeLocation], the shell's main
+/// tab.
 GoRouterPageBuilder materialErrorPage({String homeLocation = '/'}) =>
     (context, state) =>
         materialPage(state, _ErrorScreen(state.error, homeLocation));

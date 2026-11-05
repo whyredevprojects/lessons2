@@ -61,9 +61,9 @@ automatic downloads themselves never appear on it (app_core hides them).
 
 **Shell routes are built with `materialRoute` (`material_route.dart`), not
 `GoRoute(builder:)`, and every shell's router is built with `shellRouter`.**
-go_router only recognises `package:material_ui`'s `MaterialApp`; under
-Flutter's own `MaterialApp`, which the apps use, a `builder:` route gets a
-page with no transition and no predictive back. `shellRouter`
+go_router picks a `builder:` route's page by detecting `package:material_ui`'s
+`MaterialApp`; building the Material page explicitly keeps transitions and
+predictive back independent of that detection. `shellRouter`
 (`shell_router.dart`) adds the Material error page, whose Home goes to the
 shell's own home, and go_router's URL-follows-push option. The router
 providers are kept alive and dispose their router.
