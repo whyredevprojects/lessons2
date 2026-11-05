@@ -194,6 +194,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     if (followed != null && !followed.keys.contains(id)) {
       _scroller.quiet.userScrolled(clock.now());
     }
+    // Schedules the catch-up once that window ends: nothing else may (the
+    // open's own scroll came before the window, and the span may not
+    // change for minutes).
+    _follow();
     _markTimer?.cancel();
     _marked.value = id;
     _markTimer = Timer(_markFor, () {

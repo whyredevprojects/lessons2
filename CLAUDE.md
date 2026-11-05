@@ -157,6 +157,26 @@ caching decorator; `packages/app_core/test/` covers playback completion,
 autoplay's next-lecture walk and progress. Run `flutter test` (or `dart test`) from the package
 directory, or `melos exec -- flutter test` for all packages.
 
+### Testing on a real deploy
+
+Every push to a branch other than master builds `apps/shaar_hayichud` for
+web and deploys it to Cloudflare Pages (`.github/workflows/branch-preview.yml`);
+on a pull request the workflow also comments (or updates) the preview URL.
+The URL is predictable without a PR: the branch name lowercased, every
+character outside `a-z0-9._-` turned into `-`, then cut to its first 28
+characters (Cloudflare's alias limit), as
+`https://<alias>.lessons2.pages.dev`. For example,
+`claude/follow-along-audio-sync-vbzl2m` → `claude-follow-along-audio-sy`.
+To know when a new push is live, watch the PR for the preview comment (it
+is updated per deploy), or check the GitHub Actions run.
+
+The deployed app can be driven with the pre-installed Playwright/Chromium:
+launch with `proxy: {server: process.env.HTTPS_PROXY}` and
+`--autoplay-policy=no-user-gesture-required` so CDN audio plays, use the
+hash route (`/#/text/chapter_01`), and click `flt-semantics-placeholder`
+after load to turn on the semantics tree. Lines currently followed are
+`aria-selected="true"` there, and screenshots show the highlight.
+
 ## Per-package docs
 
 Every package has its own `CLAUDE.md` with a focused map of that package, and a

@@ -76,13 +76,19 @@ ChapterAlignmentsLecture? classOnTeacherPick(
   return data.lectures.where((l) => l.seriesId == seriesId).firstOrNull;
 }
 
-/// The line class [lecture] (a lecture index) of [data] is on at [at]: the
-/// follow-along line there, else the last one it reached, else its first;
-/// null when it reads no line here.
+/// The line class [lecture] (a lecture index) of [data] is on at [at]: its
+/// follow-along line there ([followSpans]), else the last one it reached
+/// (once the hold past its last line here is over), else its first (before
+/// the class's part on this chapter starts); null when it reads no line
+/// here.
+///
+/// The follow-along's own rule, so a class opened at its line (the mini
+/// player, the Listening card, a class chosen) finds that line highlighted
+/// whenever the follow-along has one.
 String? classLineAt(ChapterAlignments data, int lecture, Duration at) {
-  final spans = data.lectureSpans(lecture);
+  final spans = followSpans(data, lecture);
   if (spans.isEmpty) return null;
-  final t = at.inMicroseconds / Duration.microsecondsPerSecond;
+  final t = secondsOf(at);
   final span =
       spanAt(spans, t) ??
       spans.lastWhere((x) => x.start <= t, orElse: () => spans.first);
