@@ -25,5 +25,10 @@ abstract class AppSettings with _$AppSettings {
 
     /// Wait for Wi-Fi before downloading automatically.
     @Default(true) bool autoDownloadWifiOnly,
+
+    /// The app's look, by name: 'system' (follow the device), 'light',
+    /// 'dark' or 'paper'. Each app maps the name to its themes; unknown
+    /// names read as 'system'.
+    @Default('system') String appearance,
   }) = _AppSettings;
 }

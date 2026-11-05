@@ -5,6 +5,7 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 /// Settings held in memory; [updateAppSettings] stores synchronously but
 /// echoes on [watchAppSettings] later, like the Hive store.
@@ -58,5 +59,32 @@ void main() {
     await Future.wait([a, b]);
     expect(store.current.autoDownload, isTrue);
     expect(store.current.autoDownloadWifiOnly, isFalse);
+  });
+
+  group('appearance', () {
+    test('reads saved names; unknown or missing names are system', () {
+      expect(AppearanceMode.fromName('paper'), AppearanceMode.paper);
+      expect(AppearanceMode.fromName('dark'), AppearanceMode.dark);
+      expect(AppearanceMode.fromName('sepia'), AppearanceMode.system);
+      expect(AppearanceMode.fromName(null), AppearanceMode.system);
+    });
+
+    test('paper is a light theme; system follows the device', () {
+      expect(AppearanceMode.system.themeMode, ThemeMode.system);
+      expect(AppearanceMode.light.themeMode, ThemeMode.light);
+      expect(AppearanceMode.paper.themeMode, ThemeMode.light);
+      expect(AppearanceMode.dark.themeMode, ThemeMode.dark);
+    });
+
+    test('follows the device by default', () {
+      expect(container.read(appearanceModeProvider), AppearanceMode.system);
+    });
+
+    test('a chosen look is saved by name and read back', () async {
+      await notifier().setAppearance(AppearanceMode.dark);
+      expect(store.current.appearance, 'dark');
+      await pumpEventQueue();
+      expect(container.read(appearanceModeProvider), AppearanceMode.dark);
+    });
   });
 }

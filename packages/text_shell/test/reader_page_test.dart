@@ -185,11 +185,13 @@ Future<ProviderContainer> _pump(
   Set<String> missing = const {},
   _Content? content,
   (String, Duration)? playing,
+  double width = 420,
+  bool themed = false,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
   if (lastRead != null) await settings.write(TextSettings(lastRead: lastRead));
-  tester.view.physicalSize = const Size(420, 860);
+  tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
@@ -224,11 +226,21 @@ Future<ProviderContainer> _pump(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        home: Scaffold(
-          body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
-          bottomNavigationBar: const FromStartBar(),
-        ),
+      child: Consumer(
+        builder: (context, ref, _) {
+          final t = themed
+              ? textShellThemes(ref.watch(appearanceModeProvider))
+              : null;
+          return MaterialApp(
+            theme: t?.theme,
+            darkTheme: t?.darkTheme,
+            themeMode: t?.themeMode ?? ThemeMode.system,
+            home: Scaffold(
+              body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
+              bottomNavigationBar: const FromStartBar(),
+            ),
+          );
+        },
       ),
     ),
   );
@@ -354,16 +366,62 @@ void main() {
     );
   });
 
-  testWidgets('text size buttons change the saved scale', (tester) async {
+  testWidgets('reading options change the saved scale, live in a sheet', (
+    tester,
+  ) async {
     final container = await _pump(tester);
+    // The size controls live behind the toolbar's "Aa" button.
+    expect(find.byTooltip('Larger text'), findsNothing);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
     await tester.tap(find.byTooltip('Larger text'));
     await tester.pumpAndSettle();
     expect(container.read(textSettingsProvider).fontScale, closeTo(1.1, 1e-9));
+    // The sheet stays open and shows the new size.
+    expect(find.text('110%'), findsOneWidget);
     await tester.tap(find.byTooltip('Smaller text'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Smaller text'));
     await tester.pumpAndSettle();
     expect(container.read(textSettingsProvider).fontScale, closeTo(0.9, 1e-9));
+  });
+
+  testWidgets('reading options save the app-wide look', (tester) async {
+    final userState = FakeUserStateDataSource();
+    final container = await _pump(tester, userState: userState);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('appearance-paper')));
+    await tester.pumpAndSettle();
+    expect(userState.current.appearance, 'paper');
+    expect(container.read(appearanceModeProvider), AppearanceMode.paper);
+  });
+
+  testWidgets('on a wide screen, reading options open as a popover', (
+    tester,
+  ) async {
+    final container = await _pump(tester, width: 1000);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    await tester.tap(find.byTooltip('Larger text'));
+    await tester.pumpAndSettle();
+    expect(container.read(textSettingsProvider).fontScale, closeTo(1.1, 1e-9));
+    expect(find.text('110%'), findsOneWidget);
+  });
+
+  testWidgets('the popover stays open while the look changes', (tester) async {
+    final container = await _pump(tester, width: 1000, themed: true);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    for (final mode in ['paper', 'dark', 'light', 'paper']) {
+      await tester.tap(find.byKey(ValueKey('appearance-$mode')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('appearance-$mode')), findsOneWidget);
+      expect(container.read(appearanceModeProvider).name, mode);
+    }
   });
 
   testWidgets('opens at ?line=, marks it and saves the place', (tester) async {

@@ -186,13 +186,14 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       autoDownloadLookAhead: fields[3] == null ? 2 : (fields[3] as num).toInt(),
       autoDownloadMaxKept: fields[4] == null ? 10 : (fields[4] as num).toInt(),
       autoDownloadWifiOnly: fields[5] == null ? true : fields[5] as bool,
+      appearance: fields[6] == null ? 'system' : fields[6] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.startDestination)
       ..writeByte(1)
@@ -204,7 +205,9 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(4)
       ..write(obj.autoDownloadMaxKept)
       ..writeByte(5)
-      ..write(obj.autoDownloadWifiOnly);
+      ..write(obj.autoDownloadWifiOnly)
+      ..writeByte(6)
+      ..write(obj.appearance);
   }
 
   @override

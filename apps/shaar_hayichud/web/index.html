@@ -29,6 +29,17 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <!-- The page behind the app before it draws: the light / dark themes'
+       page colour (lib: textShellTheme), following the device. -->
+  <meta name="theme-color" content="#FEF7FF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+  <style>
+    html, body { background: #FEF7FF; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #161616; }
+    }
+  </style>
+
   <title>shaar_hayichud</title>
   <link rel="manifest" href="manifest.json">
 </head>

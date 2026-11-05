@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:data_models/data_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../appearance.dart';
 import 'infrastructure_providers.dart';
 
 part 'app_settings_provider.g.dart';
@@ -49,6 +51,10 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
   Future<void> setAutoDownloadWifiOnly(bool value) =>
       _update((s) => s.copyWith(autoDownloadWifiOnly: value));
 
+  /// Saves the app-wide look.
+  Future<void> setAppearance(AppearanceMode mode) =>
+      _update((s) => s.copyWith(appearance: mode.name));
+
   /// Applies [change] to the stored settings, read now rather than from
   /// [state] (which follows the store asynchronously): two quick changes to
   /// different fields must not lose one.
@@ -57,3 +63,9 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
     return dataSource.updateAppSettings(change(dataSource.appSettings));
   }
 }
+
+/// The app-wide look, from the saved [AppSettings.appearance].
+@Riverpod(keepAlive: true)
+AppearanceMode appearanceMode(Ref ref) => AppearanceMode.fromName(
+  ref.watch(appSettingsProvider.select((s) => s.appearance)),
+);

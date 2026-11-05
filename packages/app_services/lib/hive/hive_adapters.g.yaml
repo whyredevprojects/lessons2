@@ -47,7 +47,7 @@ types:
         index: 2
   AppSettings:
     typeId: 6
-    nextIndex: 6
+    nextIndex: 7
     fields:
       startDestination:
         index: 0
@@ -61,3 +61,5 @@ types:
         index: 4
       autoDownloadWifiOnly:
         index: 5
+      appearance:
+        index: 6

@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import 'reading_options.dart';
+
 /// The reader's toolbar: the teacher whose classes play from the text, the
-/// chosen class, Follow along, and the text size. The pickers and Follow
+/// chosen class, Follow along, and the reading options ("Aa": text size and
+/// the app's look). The pickers and Follow
 /// along are shown only when [series] is not empty (the chapter has aligned
 /// classes).
 class ReaderToolbar extends StatelessWidget {
@@ -17,11 +20,7 @@ class ReaderToolbar extends StatelessWidget {
     this.onOpenClasses,
     this.followAlong = false,
     this.onFollowAlong,
-    required this.fontScale,
-    required this.onFontScale,
-    this.minScale = 0.7,
-    this.maxScale = 2.0,
-    this.step = 0.1,
+    required this.readingOptions,
   });
 
   final List<ChapterSeries> series;
@@ -37,17 +36,13 @@ class ReaderToolbar extends StatelessWidget {
   final VoidCallback? onOpenClasses;
   final bool followAlong;
   final ValueChanged<bool>? onFollowAlong;
-  final double fontScale;
-  final ValueChanged<double> onFontScale;
-  final double minScale;
-  final double maxScale;
-  final double step;
+
+  /// Builds the reading options the "Aa" button opens.
+  final WidgetBuilder readingOptions;
 
   @override
   Widget build(BuildContext context) {
     final aligned = series.isNotEmpty;
-    // Round so repeated steps do not drift (1.0 + 0.1 + 0.1 ...).
-    double stepped(double d) => ((fontScale + d) * 10).roundToDouble() / 10;
     final pickers = [
       Expanded(
         child: TeacherPicker(
@@ -84,20 +79,7 @@ class ReaderToolbar extends StatelessWidget {
         ),
         const SizedBox(width: 4),
       ],
-      IconButton(
-        tooltip: 'Smaller text',
-        icon: const Icon(Icons.text_decrease),
-        onPressed: fontScale - step < minScale - 1e-9
-            ? null
-            : () => onFontScale(stepped(-step)),
-      ),
-      IconButton(
-        tooltip: 'Larger text',
-        icon: const Icon(Icons.text_increase),
-        onPressed: fontScale + step > maxScale + 1e-9
-            ? null
-            : () => onFontScale(stepped(step)),
-      ),
+      ReadingOptionsButton(optionsBuilder: readingOptions),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

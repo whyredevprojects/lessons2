@@ -18,6 +18,8 @@ import '../reader/line_scroller.dart';
 import '../reader/reader_model.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_toolbar.dart';
+import '../reader/reader_colors.dart';
+import '../reader/reading_options.dart';
 import '../reader/reading_place_saver.dart';
 import '../router/text_routes.dart';
 
@@ -387,21 +389,26 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         backgroundColor: theme.colorScheme.surface,
         body: Column(
           children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _maxTextWidth + 32),
-                child: ReaderToolbar(
-                  series: index?.data.series ?? const [],
-                  teacher: teacher,
-                  onTeacher: _chooseTeacher,
-                  classes: classes,
-                  selectedClass: chosen,
-                  selectedDownloaded: chosenDownloaded,
-                  onOpenClasses: _openClasses,
-                  followAlong: follow,
-                  onFollowAlong: _settings.setFollowAlong,
-                  fontScale: fontScale,
-                  onFontScale: _setFontScale,
+            _toolbarBackground(
+              context,
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: _maxTextWidth + 32,
+                  ),
+                  child: ReaderToolbar(
+                    series: index?.data.series ?? const [],
+                    teacher: teacher,
+                    onTeacher: _chooseTeacher,
+                    classes: classes,
+                    selectedClass: chosen,
+                    selectedDownloaded: chosenDownloaded,
+                    onOpenClasses: _openClasses,
+                    followAlong: follow,
+                    onFollowAlong: _settings.setFollowAlong,
+                    readingOptions: (_) =>
+                        _ReadingOptionsBinding(onFontScale: _setFontScale),
+                  ),
                 ),
               ),
             ),
@@ -498,6 +505,34 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The toolbar on its theme's band colour, when the theme has one (paper).
+/// Always the same widget shape, so a change of look never rebuilds the
+/// toolbar (that would close its open reading options).
+Widget _toolbarBackground(BuildContext context, Widget toolbar) => ColoredBox(
+  color: ReaderColors.of(context).toolbar ?? Colors.transparent,
+  child: toolbar,
+);
+
+/// [ReadingOptions] bound to the text size and the app's look. It watches
+/// them itself so the sheet (its own route) updates as they change; the
+/// size goes through the page's [onFontScale], which keeps the reading
+/// place.
+class _ReadingOptionsBinding extends ConsumerWidget {
+  const _ReadingOptionsBinding({required this.onFontScale});
+
+  final ValueChanged<double> onFontScale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ReadingOptions(
+      fontScale: ref.watch(textSettingsProvider.select((s) => s.fontScale)),
+      onFontScale: onFontScale,
+      appearance: ref.watch(appearanceModeProvider),
+      onAppearance: ref.read(appSettingsProvider.notifier).setAppearance,
     );
   }
 }

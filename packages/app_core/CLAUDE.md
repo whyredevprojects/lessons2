@@ -16,6 +16,10 @@ and settings, the audio ports, `PlaybackErrorListener` and
   branches here. Overridable today: the two infrastructure providers (must be
   overridden), `nextLectureResolverProvider` (autoplay's notion of "next")
   and `lectureTopicsSourceProvider` (class topics; none by default).
+- **The app's look is one app-wide preference** (`AppearanceMode`, saved by
+  name in `AppSettings`): core only stores the choice; each app maps it to
+  its own `MaterialApp` themes, so palettes (paper included) belong to the
+  app or its shell, never here.
 - User data persisted through `app_services` / `offline` (Hive boxes, IDs) is
   shared by every app on every shell; never rename boxes or change keys.
 

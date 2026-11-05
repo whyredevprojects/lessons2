@@ -42,7 +42,7 @@ final class AppSettingsNotifierProvider
 }
 
 String _$appSettingsNotifierHash() =>
-    r'6561ac3fb9e106e9265b217bb8f7524ae0f4889b';
+    r'ee6cf913b6bc6fd5cec69817c2b228f1137cf539';
 
 abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
   AppSettings build();
@@ -61,3 +61,49 @@ abstract class _$AppSettingsNotifier extends $Notifier<AppSettings> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The app-wide look, from the saved [AppSettings.appearance].
+
+@ProviderFor(appearanceMode)
+final appearanceModeProvider = AppearanceModeProvider._();
+
+/// The app-wide look, from the saved [AppSettings.appearance].
+
+final class AppearanceModeProvider
+    extends $FunctionalProvider<AppearanceMode, AppearanceMode, AppearanceMode>
+    with $Provider<AppearanceMode> {
+  /// The app-wide look, from the saved [AppSettings.appearance].
+  AppearanceModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appearanceModeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appearanceModeHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppearanceMode> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppearanceMode create(Ref ref) {
+    return appearanceMode(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppearanceMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppearanceMode>(value),
+    );
+  }
+}
+
+String _$appearanceModeHash() => r'b1f84caaa522328b7fd9d00e2d2f9d03236891f5';
