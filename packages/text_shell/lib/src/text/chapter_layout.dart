@@ -95,3 +95,14 @@ List<ReaderSection> flattenChapter(Chapter chapter) {
   walk(chapter, 1, '');
   return out;
 }
+
+/// Whether any section of [chapter] has a label (by [flattenChapter]'s rule:
+/// trimmed, empty ones don't count). Stops at the first.
+bool chapterHasLabels(Chapter chapter) {
+  bool any(Iterable<TextNode> nodes) => nodes.any(
+    (n) =>
+        (n.label?.trim().isNotEmpty ?? false) ||
+        any(n.children.whereType<TextNode>()),
+  );
+  return any(chapter);
+}

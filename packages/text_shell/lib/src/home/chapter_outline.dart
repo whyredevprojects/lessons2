@@ -2,7 +2,8 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 import '../text/chapter_layout.dart';
 
-/// A labelled section of a chapter, for the contents.
+/// A labelled section of a chapter, for the contents. The contents always
+/// show labels: hiding section headings is a reading preference only.
 final class OutlineSection {
   const OutlineSection({
     required this.number,

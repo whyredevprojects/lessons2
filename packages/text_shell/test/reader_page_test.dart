@@ -33,6 +33,9 @@ final _chapter = <TextNode>[
   ),
 ];
 
+/// [_chapter]'s lines with no section labels (a book without them).
+final _unlabelled = <TextNode>[TextNode(children: _chapter.single.children)];
+
 ChapterAlignmentsLecture _lecture(String id, String series) =>
     ChapterAlignmentsLecture(
       id: id,
@@ -91,16 +94,19 @@ extension on ChapterAlignmentsLecture {
 }
 
 class _Source implements TextSource {
-  _Source({this.aligned = true, this.alignments});
+  _Source({this.aligned = true, this.alignments, this.text});
 
   final bool aligned;
   final ChapterAlignments? alignments;
+
+  /// Every chapter's text; [_chapter] when null.
+  final List<TextNode>? text;
 
   @override
   Future<List<String>> chapterKeys() async => ['chapter_01', 'chapter_02'];
 
   @override
-  Future<Chapter> chapter(String key) async => _chapter;
+  Future<Chapter> chapter(String key) async => text ?? _chapter;
 
   @override
   Future<ChapterAlignments?> chapterAlignments(String key) async =>
@@ -187,17 +193,21 @@ Future<ProviderContainer> _pump(
   (String, Duration)? playing,
   double width = 420,
   bool themed = false,
+  List<TextNode>? text,
+  bool showSectionHeadings = true,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
-  if (lastRead != null) await settings.write(TextSettings(lastRead: lastRead));
+  await settings.write(
+    TextSettings(lastRead: lastRead, showSectionHeadings: showSectionHeadings),
+  );
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
     overrides: [
       ...textShellOverrides(
-        source: _Source(aligned: aligned, alignments: alignments),
+        source: _Source(aligned: aligned, alignments: alignments, text: text),
         settings: settings,
         title: 'T',
       ),
@@ -264,6 +274,15 @@ bool _isCurrent(WidgetTester tester, String id) {
       (box.decoration! as BoxDecoration).border! as BorderDirectional;
   return border.start.color == readerAccent;
 }
+
+/// The text drawn on screen, one entry per rich text (semantics-only
+/// labels left out).
+List<String> _drawn(WidgetTester tester) => [
+  for (final w in tester.widgetList<RichText>(
+    find.byType(RichText, skipOffstage: false),
+  ))
+    w.text.toPlainText(includeSemanticsLabels: false),
+];
 
 /// The line whose text ends with [text] (after any play button).
 Finder _lineText(String text) =>
@@ -386,6 +405,76 @@ void main() {
     await tester.tap(find.byTooltip('Smaller text'));
     await tester.pumpAndSettle();
     expect(container.read(textSettingsProvider).fontScale, closeTo(0.9, 1e-9));
+  });
+
+  group('section headings', () {
+    final headings = find.byKey(const ValueKey('reading-headings'));
+
+    Future<void> openOptions(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Reading options'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('hidden from reading options: saved, the label goes, the '
+        'number and indent go too, screen readers still get it', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final container = await _pump(tester);
+      expect(_drawn(tester), contains('1  הקדמה'));
+      await openOptions(tester);
+      expect(find.text('Section headings'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(headings).value, isTrue);
+      await tester.tap(headings);
+      await tester.pumpAndSettle();
+      expect(container.read(textSettingsProvider).showSectionHeadings, isFalse);
+      expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
+      expect(_drawn(tester), isNot(contains('1')));
+      expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
+      // The sheet stays open, showing the new value; shown again.
+      expect(tester.widget<SwitchListTile>(headings).value, isFalse);
+      await tester.tap(headings);
+      await tester.pumpAndSettle();
+      expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
+      expect(_drawn(tester), contains('1  הקדמה'));
+      handle.dispose();
+    });
+
+    testWidgets('a saved choice applies when the chapter opens', (
+      tester,
+    ) async {
+      await _pump(tester, showSectionHeadings: false);
+      expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
+      expect(_drawn(tester), isNot(contains('1.2')));
+      // No nesting indent: a nested section's line starts where the
+      // section above's does.
+      expect(
+        tester.getTopRight(_lineText(_name(2))).dx,
+        tester.getTopRight(_lineText('שורה שניה')).dx,
+      );
+    });
+
+    testWidgets('a book without labels offers no switch', (tester) async {
+      await _pump(tester, text: _unlabelled);
+      await openOptions(tester);
+      expect(find.byTooltip('Larger text'), findsOneWidget);
+      expect(headings, findsNothing);
+    });
+
+    testWidgets('hidden, the switch stays reachable to show them again', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        text: _unlabelled,
+        showSectionHeadings: false,
+      );
+      await openOptions(tester);
+      expect(headings, findsOneWidget);
+      await tester.tap(headings);
+      await tester.pumpAndSettle();
+      expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
+    });
   });
 
   testWidgets('reading options save the app-wide look', (tester) async {

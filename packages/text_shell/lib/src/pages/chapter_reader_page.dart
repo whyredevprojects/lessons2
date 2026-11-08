@@ -216,6 +216,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _settings.setFontScale(scale);
   }
 
+  void _setShowSectionHeadings(bool on) {
+    _scroller.keepPlace();
+    _settings.setShowSectionHeadings(on);
+  }
+
   bool _onScroll(ScrollNotification n) {
     final handled = _scroller.onScroll(
       n,
@@ -370,7 +375,14 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     final fontScale = ref.watch(
       textSettingsProvider.select((s) => s.fontScale),
     );
+    final showLabels = ref.watch(
+      textSettingsProvider.select((s) => s.showSectionHeadings),
+    );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
+    // Starts the book-wide label check now, so it is usually settled by the
+    // time the reading options open and their headings row doesn't appear
+    // late.
+    ref.listen(bookHasLabelsProvider, (_, _) {});
     final (:teacher, :chosen, :classes, own: _) = ref.watch(
       readerClassChoiceProvider(key),
     );
@@ -406,8 +418,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                     onOpenClasses: _openClasses,
                     followAlong: follow,
                     onFollowAlong: _settings.setFollowAlong,
-                    readingOptions: (_) =>
-                        _ReadingOptionsBinding(onFontScale: _setFontScale),
+                    readingOptions: (_) => _ReadingOptionsBinding(
+                      chapterKey: key,
+                      onFontScale: _setFontScale,
+                      onShowSectionHeadings: _setShowSectionHeadings,
+                    ),
                   ),
                 ),
               ),
@@ -420,8 +435,14 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   error: e,
                   onRetry: () => ref.invalidate(chapterProvider(key)),
                 ),
-                data: (sections) =>
-                    _text(context, sections, index, fontScale, follow),
+                data: (sections) => _text(
+                  context,
+                  sections,
+                  index,
+                  fontScale,
+                  showLabels,
+                  follow,
+                ),
               ),
             ),
           ],
@@ -435,6 +456,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     List<ReaderSection> sections,
     ChapterFollowIndex? index,
     double fontScale,
+    bool showLabels,
     bool follow,
   ) {
     _scroller.order = [
@@ -484,6 +506,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                         current: _current,
                         marked: _marked,
                         fontScale: fontScale,
+                        showHeadings: showLabels,
                         playableLines: index?.playableLines ?? const {},
                         markedLines: marked,
                         markHint: _otherTeacher,
@@ -517,22 +540,46 @@ Widget _toolbarBackground(BuildContext context, Widget toolbar) => ColoredBox(
   child: toolbar,
 );
 
-/// [ReadingOptions] bound to the text size and the app's look. It watches
-/// them itself so the sheet (its own route) updates as they change; the
-/// size goes through the page's [onFontScale], which keeps the reading
-/// place.
+/// [ReadingOptions] bound to the text size, the app's look and the section
+/// headings. It watches them itself so the sheet (its own route) updates as
+/// they change; the size and the headings go through the page's callbacks,
+/// which keep the reading place.
+///
+/// The headings switch is offered when the book has labels (decided
+/// book-wide, so it doesn't come and go between chapters; the chapter
+/// decides while that loads), and always while they are hidden, so hiding
+/// can be undone.
 class _ReadingOptionsBinding extends ConsumerWidget {
-  const _ReadingOptionsBinding({required this.onFontScale});
+  const _ReadingOptionsBinding({
+    required this.chapterKey,
+    required this.onFontScale,
+    required this.onShowSectionHeadings,
+  });
 
+  final String chapterKey;
   final ValueChanged<double> onFontScale;
+  final ValueChanged<bool> onShowSectionHeadings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final show = ref.watch(
+      textSettingsProvider.select((s) => s.showSectionHeadings),
+    );
+    final hasLabels =
+        ref.watch(bookHasLabelsProvider).value ??
+        (ref
+                .watch(readerSectionsProvider(chapterKey))
+                .value
+                ?.any((s) => s.label != null) ??
+            false);
+    final offer = hasLabels || !show;
     return ReadingOptions(
       fontScale: ref.watch(textSettingsProvider.select((s) => s.fontScale)),
       onFontScale: onFontScale,
       appearance: ref.watch(appearanceModeProvider),
       onAppearance: ref.read(appSettingsProvider.notifier).setAppearance,
+      showSectionHeadings: offer ? show : null,
+      onShowSectionHeadings: onShowSectionHeadings,
     );
   }
 }

@@ -110,6 +110,46 @@ void main() {
     });
   });
 
+  group('chapterHasLabels', () {
+    test('finds a label nested deep in the tree', () {
+      expect(
+        chapterHasLabels([
+          TextNode(
+            children: [
+              _line('a', 'אחת'),
+              TextNode(
+                children: [
+                  TextNode(label: 'עמוק', children: [_line('b', 'שתים')]),
+                ],
+              ),
+            ],
+          ),
+        ]),
+        isTrue,
+      );
+    });
+
+    test('a chapter of unlabelled lines has none', () {
+      expect(
+        chapterHasLabels([
+          TextNode(children: [_line('a', 'אחת')]),
+          TextNode(children: [_line('b', 'שתים')]),
+        ]),
+        isFalse,
+      );
+      expect(chapterHasLabels(const []), isFalse);
+    });
+
+    test('a blank label does not count, as in flattenChapter', () {
+      expect(
+        chapterHasLabels([
+          TextNode(label: '  ', children: [_line('a', 'אחת')]),
+        ]),
+        isFalse,
+      );
+    });
+  });
+
   group('ChapterFollowIndex', () {
     test('playable lines are those with refs', () {
       expect(ChapterFollowIndex(_alignments()).playableLines, {'l1', 'l2'});
