@@ -379,6 +379,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.showSectionHeadings),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
+    // Starts the book-wide label check now, so it is usually settled by the
+    // time the reading options open and their headings row doesn't appear
+    // late.
+    ref.listen(bookHasLabelsProvider, (_, _) {});
     final (:teacher, :chosen, :classes, own: _) = ref.watch(
       readerClassChoiceProvider(key),
     );

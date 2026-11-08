@@ -160,8 +160,10 @@ class ReaderSectionView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // A heading for screen readers only when it has a label: a bare
+          // number heads a line, not a section.
           Semantics(
-            header: true,
+            header: label != null,
             child: Text.rich(
               TextSpan(
                 children: [

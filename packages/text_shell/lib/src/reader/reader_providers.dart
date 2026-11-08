@@ -17,6 +17,12 @@ Future<List<ReaderSection>> readerSections(Ref ref, String key) async =>
 /// Whether any chapter of the book has section labels: decides whether the
 /// reading options offer to hide them (book-wide, so the option doesn't come
 /// and go between chapters). Stops at the first labelled chapter.
+///
+/// A book with no labels loads every chapter to find that out (with a
+/// published source, each also refreshes from the network, and an
+/// unreachable chapter waits out its fetch timeout). Cheap for Shaar
+/// HaYichud, whose first chapter has labels; a book without any should get
+/// the flag from published metadata instead.
 @Riverpod(keepAlive: true)
 Future<bool> bookHasLabels(Ref ref) async {
   for (final key in await ref.watch(chapterKeysProvider.future)) {
