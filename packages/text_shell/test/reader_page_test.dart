@@ -34,9 +34,7 @@ final _chapter = <TextNode>[
 ];
 
 /// [_chapter]'s lines with no section labels (a book without them).
-final _unlabelled = <TextNode>[
-  TextNode(children: _chapter.single.children),
-];
+final _unlabelled = <TextNode>[TextNode(children: _chapter.single.children)];
 
 ChapterAlignmentsLecture _lecture(String id, String series) =>
     ChapterAlignmentsLecture(

@@ -28,11 +28,16 @@ class _Book implements TextSource {
 }
 
 List<TextNode> _plain(String id) => [
-  TextNode(children: [TextLine(id: id, text: 'שורה')]),
+  TextNode(
+    children: [TextLine(id: id, text: 'שורה')],
+  ),
 ];
 
 List<TextNode> _labelled(String id) => [
-  TextNode(label: 'הקדמה', children: [TextLine(id: id, text: 'שורה')]),
+  TextNode(
+    label: 'הקדמה',
+    children: [TextLine(id: id, text: 'שורה')],
+  ),
 ];
 
 void main() {

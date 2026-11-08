@@ -97,6 +97,12 @@ final class ReaderSectionsFamily extends $Family
 /// Whether any chapter of the book has section labels: decides whether the
 /// reading options offer to hide them (book-wide, so the option doesn't come
 /// and go between chapters). Stops at the first labelled chapter.
+///
+/// A book with no labels loads every chapter to find that out (with a
+/// published source, each also refreshes from the network, and an
+/// unreachable chapter waits out its fetch timeout). Cheap for Shaar
+/// HaYichud, whose first chapter has labels; a book without any should get
+/// the flag from published metadata instead.
 
 @ProviderFor(bookHasLabels)
 final bookHasLabelsProvider = BookHasLabelsProvider._();
@@ -104,6 +110,12 @@ final bookHasLabelsProvider = BookHasLabelsProvider._();
 /// Whether any chapter of the book has section labels: decides whether the
 /// reading options offer to hide them (book-wide, so the option doesn't come
 /// and go between chapters). Stops at the first labelled chapter.
+///
+/// A book with no labels loads every chapter to find that out (with a
+/// published source, each also refreshes from the network, and an
+/// unreachable chapter waits out its fetch timeout). Cheap for Shaar
+/// HaYichud, whose first chapter has labels; a book without any should get
+/// the flag from published metadata instead.
 
 final class BookHasLabelsProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
@@ -111,6 +123,12 @@ final class BookHasLabelsProvider
   /// Whether any chapter of the book has section labels: decides whether the
   /// reading options offer to hide them (book-wide, so the option doesn't come
   /// and go between chapters). Stops at the first labelled chapter.
+  ///
+  /// A book with no labels loads every chapter to find that out (with a
+  /// published source, each also refreshes from the network, and an
+  /// unreachable chapter waits out its fetch timeout). Cheap for Shaar
+  /// HaYichud, whose first chapter has labels; a book without any should get
+  /// the flag from published metadata instead.
   BookHasLabelsProvider._()
     : super(
         from: null,
@@ -136,7 +154,7 @@ final class BookHasLabelsProvider
   }
 }
 
-String _$bookHasLabelsHash() => r'cf4f16ee52fe5789d6440e425e921f28fd6e1468';
+String _$bookHasLabelsHash() => r'4316631fdd320d8028faed1ea4b81a9a3853d642';
 
 /// A chapter's alignment index prepared for the reader; null when no class
 /// is aligned to it.
