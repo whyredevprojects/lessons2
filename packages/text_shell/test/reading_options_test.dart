@@ -5,15 +5,24 @@ import 'package:text_shell/src/reader/reader_colors.dart';
 import 'package:text_shell/src/reader/reading_options.dart';
 import 'package:text_shell/text_shell.dart';
 
+/// What [ReadingOptions] reported.
+typedef _Got = ({
+  List<double> sizes,
+  List<AppearanceMode> modes,
+  List<bool> headings,
+});
+
 void main() {
   group('ReadingOptions', () {
-    Future<({List<double> sizes, List<AppearanceMode> modes})> pump(
+    Future<_Got> pump(
       WidgetTester tester, {
       double scale = 1.0,
       AppearanceMode appearance = AppearanceMode.system,
+      bool? headings,
     }) async {
       final sizes = <double>[];
       final modes = <AppearanceMode>[];
+      final shown = <bool>[];
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -22,11 +31,13 @@ void main() {
               onFontScale: sizes.add,
               appearance: appearance,
               onAppearance: modes.add,
+              showSectionHeadings: headings,
+              onShowSectionHeadings: shown.add,
             ),
           ),
         ),
       );
-      return (sizes: sizes, modes: modes);
+      return (sizes: sizes, modes: modes, headings: shown);
     }
 
     IconButton button(WidgetTester tester, String tooltip) =>
@@ -66,6 +77,29 @@ void main() {
       }
       await tester.tap(find.byKey(const ValueKey('appearance-paper')));
       expect(got.modes, [AppearanceMode.paper]);
+    });
+
+    testWidgets('no headings switch when the book has none', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const ValueKey('reading-headings')), findsNothing);
+      expect(find.text('Section headings'), findsNothing);
+    });
+
+    testWidgets('the headings switch shows the value and reports a toggle', (
+      tester,
+    ) async {
+      var got = await pump(tester, headings: true);
+      final tile = find.byKey(const ValueKey('reading-headings'));
+      expect(tile, findsOneWidget);
+      expect(find.text('Section headings'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+      await tester.tap(tile);
+      expect(got.headings, [false]);
+
+      got = await pump(tester, headings: false);
+      expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+      await tester.tap(tile);
+      expect(got.headings, [true]);
     });
 
     testWidgets('the chosen look is selected for assistive tech', (

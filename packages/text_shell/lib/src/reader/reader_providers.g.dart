@@ -94,6 +94,50 @@ final class ReaderSectionsFamily extends $Family
   String toString() => r'readerSectionsProvider';
 }
 
+/// Whether any chapter of the book has section labels: decides whether the
+/// reading options offer to hide them (book-wide, so the option doesn't come
+/// and go between chapters). Stops at the first labelled chapter.
+
+@ProviderFor(bookHasLabels)
+final bookHasLabelsProvider = BookHasLabelsProvider._();
+
+/// Whether any chapter of the book has section labels: decides whether the
+/// reading options offer to hide them (book-wide, so the option doesn't come
+/// and go between chapters). Stops at the first labelled chapter.
+
+final class BookHasLabelsProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether any chapter of the book has section labels: decides whether the
+  /// reading options offer to hide them (book-wide, so the option doesn't come
+  /// and go between chapters). Stops at the first labelled chapter.
+  BookHasLabelsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'bookHasLabelsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$bookHasLabelsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return bookHasLabels(ref);
+  }
+}
+
+String _$bookHasLabelsHash() => r'cf4f16ee52fe5789d6440e425e921f28fd6e1468';
+
 /// A chapter's alignment index prepared for the reader; null when no class
 /// is aligned to it.
 

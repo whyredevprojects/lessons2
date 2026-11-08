@@ -48,7 +48,11 @@ reason `app_core` was split out.
 - **Section structure is optional.** Labelled, nested, numbered sections are
   a feature of Shaar HaYichud's text, not of books in general: show them when
   a chapter has them, and keep a book that is only chapters of lines fully
-  supported (Shaar HaYichud's own later chapters have no labels).
+  supported (Shaar HaYichud's own later chapters have no labels). Readers
+  can hide the headings (numbers stay, the contents keep them, screen
+  readers still get them); the option is offered only for a book that has
+  any, decided book-wide so it doesn't come and go between chapters, and
+  always while they are hidden.
 - **Intros.** Many classes talk before reading their first line, and a class
   that reads two chapters hands over to the second. A tap on a class's first
   line on a chapter follows `playStart` (from `shaar_hayichud_data`, the
@@ -74,14 +78,15 @@ reason `app_core` was split out.
   follow-along both use it.
 - **Text preferences live in the shell's own Hive box** (`text_settings`,
   plain values, no adapters), never in app_core's shared `AppSettings`:
-  text size, follow along, the teacher, the last place read. The app's look
-  is app-wide, not a text feature, so it is app_core's (`AppearanceMode`).
-  Network copies of the book's files are cached in `text_cache`.
-- **Reading options and the look.** Text size and the app's look are
-  changed together from the reader's toolbar and apply at once to the page
-  behind (a sheet on a phone, a popover on a wide screen). One look for the
-  whole app, never a separate one for the text. The shell owns the
-  palettes and the reader's own colours (`ReaderColors`, a theme
+  text size, whether section headings show, follow along, the teacher, the
+  last place read. The app's look is app-wide, not a text feature, so it is
+  app_core's (`AppearanceMode`). Network copies of the book's files are
+  cached in `text_cache`.
+- **Reading options and the look.** Text size, section headings and the
+  app's look are changed together from the reader's toolbar and apply at
+  once to the page behind (a sheet on a phone, a popover on a wide screen).
+  One look for the whole app, never a separate one for the text. The shell
+  owns the palettes and the reader's own colours (`ReaderColors`, a theme
   extension); reader colours come from there, never literals, so every
   palette gets them. No Settings page yet; add one when there is more than
   the look to put on it.

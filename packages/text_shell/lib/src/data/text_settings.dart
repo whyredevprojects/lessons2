@@ -25,6 +25,7 @@ final class TextSettings {
     this.preferredSeriesId,
     this.followAlong = true,
     this.fontScale = 1.0,
+    this.showSectionHeadings = true,
     this.lastRead,
   });
 
@@ -38,6 +39,10 @@ final class TextSettings {
   /// Reader text size, relative to the theme's body text.
   final double fontScale;
 
+  /// Show the book's section headings in the reader (numbers stay; the
+  /// contents page always shows them).
+  final bool showSectionHeadings;
+
   /// The last place read, for "continue where you left off".
   final ReadingPlace? lastRead;
 
@@ -45,6 +50,7 @@ final class TextSettings {
     String? Function()? preferredSeriesId,
     bool? followAlong,
     double? fontScale,
+    bool? showSectionHeadings,
     ReadingPlace? Function()? lastRead,
   }) => TextSettings(
     preferredSeriesId: preferredSeriesId != null
@@ -52,6 +58,7 @@ final class TextSettings {
         : this.preferredSeriesId,
     followAlong: followAlong ?? this.followAlong,
     fontScale: fontScale ?? this.fontScale,
+    showSectionHeadings: showSectionHeadings ?? this.showSectionHeadings,
     lastRead: lastRead != null ? lastRead() : this.lastRead,
   );
 }
@@ -91,6 +98,7 @@ class HiveTextSettingsStore implements TextSettingsStore {
       preferredSeriesId: _box.get('preferredSeriesId') as String?,
       followAlong: _box.get('followAlong') as bool? ?? true,
       fontScale: (_box.get('fontScale') as num?)?.toDouble() ?? 1.0,
+      showSectionHeadings: _box.get('showSectionHeadings') as bool? ?? true,
       lastRead: chapter == null
           ? null
           : ReadingPlace(chapter, _box.get('lastReadLine') as String?),
@@ -104,6 +112,7 @@ class HiveTextSettingsStore implements TextSettingsStore {
     await put('preferredSeriesId', s.preferredSeriesId);
     await put('followAlong', s.followAlong);
     await put('fontScale', s.fontScale);
+    await put('showSectionHeadings', s.showSectionHeadings);
     await put('lastReadChapter', s.lastRead?.chapterKey);
     await put('lastReadLine', s.lastRead?.lineId);
   }

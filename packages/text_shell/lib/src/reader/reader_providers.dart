@@ -14,6 +14,19 @@ part 'reader_providers.g.dart';
 Future<List<ReaderSection>> readerSections(Ref ref, String key) async =>
     flattenChapter(await ref.watch(chapterProvider(key).future));
 
+/// Whether any chapter of the book has section labels: decides whether the
+/// reading options offer to hide them (book-wide, so the option doesn't come
+/// and go between chapters). Stops at the first labelled chapter.
+@Riverpod(keepAlive: true)
+Future<bool> bookHasLabels(Ref ref) async {
+  for (final key in await ref.watch(chapterKeysProvider.future)) {
+    if (chapterHasLabels(await ref.watch(chapterProvider(key).future))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// A chapter's alignment index prepared for the reader; null when no class
 /// is aligned to it.
 @riverpod
