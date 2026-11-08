@@ -24,7 +24,7 @@ class ChapterText extends StatelessWidget {
     this.markedLines = const {},
     this.markHint = '',
     this.fontScale = 1.0,
-    this.showLabels = true,
+    this.showHeadings = true,
     this.onPlayLine,
     this.onTapLine,
   });
@@ -52,9 +52,10 @@ class ChapterText extends StatelessWidget {
   /// Reader text size, relative to the default.
   final double fontScale;
 
-  /// Show the sections' labels (the numbers show either way; screen readers
-  /// get a hidden label with the number).
-  final bool showLabels;
+  /// Show the section structure: numbers, labels and nesting indents.
+  /// Off, sections read as plain paragraphs; screen readers still get the
+  /// labels.
+  final bool showHeadings;
 
   /// The play button of a playable line.
   final ValueChanged<String>? onPlayLine;
@@ -100,7 +101,7 @@ class ChapterText extends StatelessWidget {
               textStyle: textStyle,
               numberStyle: numberStyle,
               labelStyle: labelStyle,
-              showLabel: showLabels,
+              showHeadings: showHeadings,
               lineBuilder: (line) => ReaderLineView(
                 key: lineKey(line.id),
                 line: line,
@@ -122,8 +123,9 @@ class ChapterText extends StatelessWidget {
   }
 }
 
-/// One flattened section: its number and label (unless [showLabel] is off),
-/// then its own lines (one paragraph each when there are several).
+/// One flattened section: its number and label, indented by depth, then
+/// its own lines (one paragraph each when there are several). With
+/// [showHeadings] off, only the lines show, as plain paragraphs.
 class ReaderSectionView extends StatelessWidget {
   const ReaderSectionView({
     super.key,
@@ -133,7 +135,7 @@ class ReaderSectionView extends StatelessWidget {
     required this.numberStyle,
     required this.labelStyle,
     required this.lineBuilder,
-    this.showLabel = true,
+    this.showHeadings = true,
   });
 
   final ReaderSection section;
@@ -143,19 +145,43 @@ class ReaderSectionView extends StatelessWidget {
   final TextStyle labelStyle;
   final Widget Function(ReaderLine line) lineBuilder;
 
-  /// Show the label. Hidden, it stays in the number's semantics label, and
-  /// a heading without lines of its own takes an ordinary gap.
-  final bool showLabel;
+  /// Show the number, label and indent: the section structure. Hidden, a
+  /// label stays for screen readers (as an invisible heading), and the
+  /// lines take an ordinary paragraph gap.
+  final bool showHeadings;
 
   @override
   Widget build(BuildContext context) {
     final gap = (textStyle.fontSize ?? 20) * 0.45;
     final label = section.label;
-    final visible = showLabel && label != null;
+    final lines = [
+      for (final (i, line) in section.lines.indexed)
+        Padding(
+          padding: EdgeInsets.only(
+            top: i == 0
+                ? (showHeadings ? gap * 0.4 : 0)
+                : (section.isParagraphs ? gap * 0.6 : 0),
+          ),
+          child: lineBuilder(line),
+        ),
+    ];
+    if (!showHeadings) {
+      return Padding(
+        padding: EdgeInsets.only(top: section.lines.isEmpty ? 0 : gap * 0.6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (label != null)
+              Semantics(header: true, label: label, child: const SizedBox()),
+            ...lines,
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: indent * (section.depth - 1),
-        top: section.labelOnly && visible ? gap * 2 : gap * 1.6,
+        top: section.labelOnly ? gap * 2 : gap * 1.6,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,27 +193,14 @@ class ReaderSectionView extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(
-                    text: section.number,
-                    style: numberStyle,
-                    semanticsLabel: label != null && !visible
-                        ? '${section.number} $label'
-                        : null,
-                  ),
-                  if (visible) TextSpan(text: '  $label', style: labelStyle),
+                  TextSpan(text: section.number, style: numberStyle),
+                  if (label != null)
+                    TextSpan(text: '  $label', style: labelStyle),
                 ],
               ),
             ),
           ),
-          for (final (i, line) in section.lines.indexed)
-            Padding(
-              padding: EdgeInsets.only(
-                top: i == 0
-                    ? gap * 0.4
-                    : (section.isParagraphs ? gap * 0.6 : 0),
-              ),
-              child: lineBuilder(line),
-            ),
+          ...lines,
         ],
       ),
     );

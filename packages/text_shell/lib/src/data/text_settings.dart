@@ -39,8 +39,8 @@ final class TextSettings {
   /// Reader text size, relative to the theme's body text.
   final double fontScale;
 
-  /// Show the book's section headings in the reader (numbers stay; the
-  /// contents page always shows them).
+  /// Show the book's section structure in the reader: numbers, labels and
+  /// nesting indents (the contents page always shows it).
   final bool showSectionHeadings;
 
   /// The last place read, for "continue where you left off".

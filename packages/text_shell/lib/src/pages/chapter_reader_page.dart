@@ -506,7 +506,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                         current: _current,
                         marked: _marked,
                         fontScale: fontScale,
-                        showLabels: showLabels,
+                        showHeadings: showLabels,
                         playableLines: index?.playableLines ?? const {},
                         markedLines: marked,
                         markHint: _otherTeacher,

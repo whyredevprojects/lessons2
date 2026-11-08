@@ -49,7 +49,8 @@ reason `app_core` was split out.
   a feature of Shaar HaYichud's text, not of books in general: show them when
   a chapter has them, and keep a book that is only chapters of lines fully
   supported (Shaar HaYichud's own later chapters have no labels). Readers
-  can hide the headings (numbers stay, the contents keep them, screen
+  can hide the headings, and with them the numbers and nesting indents —
+  all are the section structure (the contents keep them, screen
   readers still get them); the option is offered only for a book that has
   any, decided book-wide so it doesn't come and go between chapters, and
   always while they are hidden.

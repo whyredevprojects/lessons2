@@ -416,7 +416,9 @@ void main() {
     }
 
     testWidgets('hidden from reading options: saved, the label goes, the '
-        'number stays, screen readers still get it', (tester) async {
+        'number and indent go too, screen readers still get it', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       final container = await _pump(tester);
       expect(_drawn(tester), contains('1  הקדמה'));
@@ -427,7 +429,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(textSettingsProvider).showSectionHeadings, isFalse);
       expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
-      expect(_drawn(tester), contains('1'));
+      expect(_drawn(tester), isNot(contains('1')));
       expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
       // The sheet stays open, showing the new value; shown again.
       expect(tester.widget<SwitchListTile>(headings).value, isFalse);
@@ -443,7 +445,13 @@ void main() {
     ) async {
       await _pump(tester, showSectionHeadings: false);
       expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
-      expect(_drawn(tester), contains('1.2'));
+      expect(_drawn(tester), isNot(contains('1.2')));
+      // No nesting indent: a nested section's line starts where the
+      // section above's does.
+      expect(
+        tester.getTopRight(_lineText(_name(2))).dx,
+        tester.getTopRight(_lineText('שורה שניה')).dx,
+      );
     });
 
     testWidgets('a book without labels offers no switch', (tester) async {
