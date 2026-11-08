@@ -53,6 +53,13 @@ reason `app_core` was split out.
   readers still get them); the option is offered only for a book that has
   any, decided book-wide so it doesn't come and go between chapters, and
   always while they are hidden.
+  **Before adding a book or app without headings:** "does the book have
+  any" is found today by scanning chapters until one has a label. That
+  stops at chapter 1 for Shaar HaYichud, but a book with none loads (and
+  network-refreshes) every chapter just to learn that. Give that book a
+  declared flag first — in its published data/catalog, or per app as a
+  shell override — so the headings concept is switched on or off up front
+  rather than discovered.
 - **Intros.** Many classes talk before reading their first line, and a class
   that reads two chapters hands over to the second. A tap on a class's first
   line on a chapter follows `playStart` (from `shaar_hayichud_data`, the

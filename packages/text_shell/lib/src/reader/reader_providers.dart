@@ -22,7 +22,8 @@ Future<List<ReaderSection>> readerSections(Ref ref, String key) async =>
 /// published source, each also refreshes from the network, and an
 /// unreachable chapter waits out its fetch timeout). Cheap for Shaar
 /// HaYichud, whose first chapter has labels; a book without any should get
-/// the flag from published metadata instead.
+/// the flag declared up front instead (see "Section structure is optional"
+/// in this package's CLAUDE.md).
 @Riverpod(keepAlive: true)
 Future<bool> bookHasLabels(Ref ref) async {
   for (final key in await ref.watch(chapterKeysProvider.future)) {
