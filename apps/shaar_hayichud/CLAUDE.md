@@ -20,15 +20,20 @@ the published v1 catalog (`/data/v1/catalog.json`) and a
 - **Source of truth is shaar-hayichud-sections** (`data/classes.txt` there).
   Titles, ordering, folders and durations are edited and validated in that
   repo, not here. This app has no parser or duration tooling of its own.
-- The app depends on that repo's pure Dart package `shaar_hayichud_data`
-  (models + loader) through a git dependency pinned to a commit `ref` in
-  `pubspec.yaml`. Bump the ref deliberately to pick up schema/loader changes.
-- `assets/catalog.json` and `assets/data/v1/` (chapter text and chapter
-  alignment indexes) are a bundled snapshot of the sections build output
-  (`data/dist/v1/`). Refresh them with `tool/refresh_snapshot.sh` when cutting
-  a release so first launch and offline use show current content.
-- `packages/text_shell` pins the same `shaar_hayichud_data` ref; bump both
-  together (the workspace resolves one version).
+- Nothing from that repo is copied here. Two pub.dev packages it publishes
+  carry it, and the workspace `pubspec.lock` pins both:
+  - `shaar_hayichud_data`: the models and loader (also used by
+    `packages/text_shell`). Upgrade it to pick up schema or loader changes.
+  - `shaar_hayichud_snapshot`: the bundled data (catalog, chapter text,
+    chapter alignment indexes, `snapshot.txt`) as assets, loaded with
+    `rootBundle.loadString(snapshotAsset(path))`. Bundled so first launch and
+    offline use show content.
+- To work against a local sections checkout (unreleased schema changes or
+  data), add a git-ignored `pubspec_overrides.yaml` at the workspace root
+  with `path:` overrides to its `packages/dart` and `packages/snapshot`
+  (generate the models and build the snapshot there first; see their
+  READMEs). For an unreleased change in a preview deploy, publish a
+  prerelease from sections instead: overrides are not committed.
 
 ## Startup and refresh
 
@@ -72,6 +77,10 @@ and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
 `ios/fastlane/`). The README's Android and iOS sections cover running them
 and the one-time store and GitHub setup.
 
+- **Bundled data:** before a store release, cut a snapshot in
+  shaar-hayichud-sections (push a `shaar_hayichud_snapshot-v1.<YYYYMMDD>.<n>`
+  tag; its `packages/snapshot/README.md`), then run
+  `dart pub upgrade shaar_hayichud_snapshot` here and commit `pubspec.lock`.
 - **Version:** bump the version name in `pubspec.yaml` for a new store
   release. The build number is the workflow's run number plus 59 (the first
   run is 60, past the numbers earlier builds took), not set here.

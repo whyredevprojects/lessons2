@@ -28,12 +28,7 @@ dependencies:
   hive_ce: ^2.19.3
   http: ^1.2.0
   # The v1 data format and the follow-along logic shared with the site.
-  # Must be the same ref as apps/shaar_hayichud's (one workspace resolution).
-  shaar_hayichud_data:
-    git:
-      url: https://github.com/yringler/shaar-hayichud-sections
-      path: packages/dart
-      ref: 17bdea6791c41c8a9313163629bbdb469c646695
+  shaar_hayichud_data: ^1.5.0
   clock: ^1.1.2
 dev_dependencies:
   # A small catalog for the routing tests.

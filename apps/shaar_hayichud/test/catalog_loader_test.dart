@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shaar_hayichud/shaar_hayichud.dart';
 
+import 'bundled_snapshot.dart';
+
 class _MemoryCache implements CatalogCache {
   _MemoryCache([this.body]);
   String? body;
@@ -23,7 +25,7 @@ class _MemoryCache implements CatalogCache {
 }
 
 void main() {
-  final bundled = File('assets/catalog.json').readAsStringSync();
+  final bundled = readBundledSnapshot('catalog.json');
   // A valid catalog that differs from the bundled one: drop the last series.
   final live = bundled.replaceFirst(
     RegExp(r',\{"type":"section","id":"73".*\]\}$'),
