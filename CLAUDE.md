@@ -38,8 +38,7 @@ lessons2/
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   └── text_shell/            # Text-library shell: a book's text first, classes on its lines
-├── pubspec.yaml               # Workspace root — lists packages
-├── pubspec.yaml               # also holds the Melos scripts (analyze / format / build_runner)
+├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
 
