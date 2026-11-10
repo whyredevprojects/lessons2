@@ -39,7 +39,7 @@ lessons2/
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   └── text_shell/            # Text-library shell: a book's text first, classes on its lines
 ├── pubspec.yaml               # Workspace root — lists packages
-├── tool/generate.sh           # build_runner across the workspace (outputs not committed)
+├── pubspec.yaml               # also holds the Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
 
@@ -127,9 +127,9 @@ From the repo root:
 dart pub get                         # (workspace-aware in Dart 3.8+)
 dart pub global run melos bootstrap  # optional, when Melos is installed
 
-# Run generators for packages that use build_runner (outputs are not committed)
+# Run generators for packages that use build_runner
 # (data_models, app_services, app_core, app_shell, text_shell, offline all use generated files).
-tool/generate.sh
+melos run build_runner
 
 # Analyze / format everything.
 dart run melos exec -- dart analyze
@@ -141,20 +141,17 @@ cd apps/demo && flutter run
 
 ## Code-generation footprint
 
-Several packages have build_runner outputs (`*.freezed.dart`, `*.g.dart`,
-including `hive_registrar.g.dart` and `hive_adapters.g.dart`). They are not
-committed (git-ignored): run `tool/generate.sh` after `dart pub get` and after
-editing annotated source files. Every workflow runs it before building, so
-a fresh clone does not analyze or build until it has run.
+Several packages contain generated files (`*.freezed.dart`, `*.g.dart`,
+`hive_registrar.g.dart`, `hive_adapters.g.dart`). These are committed. After
+editing annotated source files, re-run `melos run build_runner` from the repo
+root before committing.
 
-- Generation runs one package at a time, dependencies first (the
-  `build_runner` script in the root `pubspec.yaml`): generators read the
-  generated code of the packages a package depends on, and run in parallel
-  they silently generate wrong output (Hive adapters with no fields).
-- Hive's field-index lock, `packages/app_services/lib/hive/hive_adapters.g.yaml`,
-  is committed: it fixes the field numbers stored on users' devices.
-  `tool/generate.sh` fails if generation changed it; when a Hive model
-  change is intended, commit the updated lock with it.
+It runs one package at a time, dependencies first (the `build_runner` script
+in the root `pubspec.yaml`): generators read the generated code of the
+packages a package depends on, and run in parallel they silently generate
+wrong output (Hive adapters that store no fields). Review a diff to
+`hive_adapters.g.yaml` (Hive's field numbers, stored on users' devices)
+before committing it.
 
 - `data_models` — Freezed + `json_serializable`.
 - `offline`, `app_services` — Freezed + Hive CE adapters.

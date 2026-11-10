@@ -79,12 +79,6 @@ jobs:
           channel: stable
           cache: true
           pub-cache: true
-      # The build_runner outputs are not committed (root CLAUDE.md, "Code generation").
-      - name: Generate code (build_runner)
-        working-directory: .
-        run: |
-          flutter pub get
-          tool/generate.sh
       # app/build.gradle.kts signs with android/key.properties when it exists. The secrets reach
       # the script through the environment, never through its text.
       - name: Write the signing key
