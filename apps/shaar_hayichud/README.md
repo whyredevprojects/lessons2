@@ -9,16 +9,20 @@ maintained in
 and published as `https://www.shaarhayichudresources.com/data/v1/catalog.json`.
 The app:
 
-- ships a snapshot of that catalog in `assets/catalog.json`, so it works on
-  first launch and offline;
-- fetches the live catalog in the background on each launch and uses it from
-  the next launch on;
-- reads it through the `shaar_hayichud_data` Dart package from the same repo,
-  pinned by git commit in `pubspec.yaml`.
+- bundles a snapshot of the catalog, chapter text and alignments from the
+  [`shaar_hayichud_snapshot`](https://pub.dev/packages/shaar_hayichud_snapshot)
+  package, so it works on first launch and offline;
+- fetches the live data in the background and uses it from the next launch
+  on;
+- reads it through the
+  [`shaar_hayichud_data`](https://pub.dev/packages/shaar_hayichud_data)
+  package.
 
+Both packages are published from that repo; `pubspec.lock` pins the versions.
 To change class content, edit `data/classes.txt` in shaar-hayichud-sections.
-To ship it inside the app, copy that repo's built `data/dist/v1/catalog.json`
-over `assets/catalog.json`.
+To ship it inside the app, cut a snapshot there (see its
+`packages/snapshot/README.md`), then run
+`dart pub upgrade shaar_hayichud_snapshot` here.
 
 ## Development
 

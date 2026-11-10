@@ -67,12 +67,12 @@ flutter run
 
 ## Development scripts
 
-Defined in `melos.yaml`:
+Defined in the root `pubspec.yaml` (`melos:` section):
 
 - `melos run analyze` — run `dart analyze` across every package.
 - `melos run format`  — run `dart format` across every package.
 - `melos run build_runner` — run the build_runner for every package that needs
-  code generation.
+  code generation, one package at a time in dependency order.
 
 ## Documentation
 

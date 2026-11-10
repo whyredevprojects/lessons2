@@ -967,12 +967,19 @@ packages:
   shaar_hayichud_data:
     dependency: transitive
     description:
-      path: "packages/dart"
-      ref: "17bdea6791c41c8a9313163629bbdb469c646695"
-      resolved-ref: "17bdea6791c41c8a9313163629bbdb469c646695"
-      url: "https://github.com/yringler/shaar-hayichud-sections"
-    source: git
+      name: shaar_hayichud_data
+      sha256: "69fcc4f1964cc8de2427990af4252f1afdd86a2fe97522fdcec37ad6999629b2"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.5.0"
+  shaar_hayichud_snapshot:
+    dependency: transitive
+    description:
+      name: shaar_hayichud_snapshot
+      sha256: e3cc32d5a622ed18af2e5bc58c6890a1cbe42f7ac5936a08ff5b1f592fd4b7f3
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.20261110.0"
   shelf:
     dependency: transitive
     description:

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
+import 'package:shaar_hayichud_snapshot/shaar_hayichud_snapshot.dart';
 import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
@@ -32,7 +33,7 @@ Future<void> bootstrapShaarHayichud() async {
   // network: use the last cached network copy, else the bundled snapshot,
   // then refresh the cache in the background for the next launch.
   final loader = CatalogLoader(
-    bundled: await rootBundle.loadString('assets/catalog.json'),
+    bundled: await rootBundle.loadString(snapshotAsset('catalog.json')),
     cache: await HiveCatalogCache.open(),
   );
   final dataSource = ShaarHayichudContentDataSource(loader.load());
@@ -41,21 +42,21 @@ Future<void> bootstrapShaarHayichud() async {
   // The book: bundled text and alignment indexes, network copies cached.
   final textSource = PublishedTextSource(
     bundled: (path) async {
-      // Only these folders are bundled (pubspec); asking for anything else
+      // Only these folders are bundled (shaar_hayichud_snapshot); asking for anything else
       // would cost a failed asset request (a 404 on web).
       if (!path.startsWith('chapters/') &&
           !path.startsWith('alignments/chapters/')) {
         return null;
       }
       try {
-        return await rootBundle.loadString('assets/data/v1/$path');
+        return await rootBundle.loadString(snapshotAsset(path));
       } on Object {
         return null;
       }
     },
     cache: await HiveTextCache.open(
       snapshot: await rootBundle
-          .loadString('assets/data/v1/snapshot.txt')
+          .loadString(snapshotAsset('snapshot.txt'))
           .then<String?>((s) => s.trim(), onError: (Object _) => null),
     ),
   );

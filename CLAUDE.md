@@ -38,8 +38,7 @@ lessons2/
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   └── text_shell/            # Text-library shell: a book's text first, classes on its lines
-├── pubspec.yaml               # Workspace root — lists packages
-├── melos.yaml                 # Melos scripts (analyze / format / build_runner)
+├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
 
@@ -60,7 +59,7 @@ demo (apps/demo)
 shaar_hayichud (apps/shaar_hayichud)
   └── text_shell (routes + pages of its own)
         ├── app_shell's lecture-library pages (the Classes tab)
-        ├── shaar_hayichud_data (the book's format; git dependency)
+        ├── shaar_hayichud_data (the book's format; pub.dev)
         └── app_core, ui
 ```
 
@@ -98,10 +97,12 @@ shaar_hayichud (apps/shaar_hayichud)
   catalog published by
   [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
   (the source of truth for class content, durations and chapter text) and runs
-  the text shell against real CDN audio. It depends on that repo's
-  `shaar_hayichud_data` Dart package via a pinned git ref, ships a bundled
-  catalog snapshot, and refreshes it from the network in the background.
-  Content edits happen in shaar-hayichud-sections, not here. No `data_mock`
+  the text shell against real CDN audio. That repo publishes two pub.dev
+  packages the app depends on: `shaar_hayichud_data` (the book's format) and
+  `shaar_hayichud_snapshot` (the bundled data, so first launch works
+  offline). Nothing from it is copied here; `pubspec.lock` pins both, and the
+  app refreshes the data from the network in the background. Content edits
+  happen in shaar-hayichud-sections, not here. No `data_mock`
   dependency.
 
 ## Material
@@ -143,6 +144,13 @@ Several packages contain generated files (`*.freezed.dart`, `*.g.dart`,
 `hive_registrar.g.dart`, `hive_adapters.g.dart`). These are committed. After
 editing annotated source files, re-run `melos run build_runner` from the repo
 root before committing.
+
+It runs one package at a time, dependencies first (the `build_runner` script
+in the root `pubspec.yaml`): generators read the generated code of the
+packages a package depends on, and run in parallel they silently generate
+wrong output (Hive adapters that store no fields). Review a diff to
+`hive_adapters.g.yaml` (Hive's field numbers, stored on users' devices)
+before committing it.
 
 - `data_models` — Freezed + `json_serializable`.
 - `offline`, `app_services` — Freezed + Hive CE adapters.

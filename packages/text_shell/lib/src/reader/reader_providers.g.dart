@@ -102,7 +102,8 @@ final class ReaderSectionsFamily extends $Family
 /// published source, each also refreshes from the network, and an
 /// unreachable chapter waits out its fetch timeout). Cheap for Shaar
 /// HaYichud, whose first chapter has labels; a book without any should get
-/// the flag from published metadata instead.
+/// the flag declared up front instead (see "Section structure is optional"
+/// in this package's CLAUDE.md).
 
 @ProviderFor(bookHasLabels)
 final bookHasLabelsProvider = BookHasLabelsProvider._();
@@ -115,7 +116,8 @@ final bookHasLabelsProvider = BookHasLabelsProvider._();
 /// published source, each also refreshes from the network, and an
 /// unreachable chapter waits out its fetch timeout). Cheap for Shaar
 /// HaYichud, whose first chapter has labels; a book without any should get
-/// the flag from published metadata instead.
+/// the flag declared up front instead (see "Section structure is optional"
+/// in this package's CLAUDE.md).
 
 final class BookHasLabelsProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
@@ -128,7 +130,8 @@ final class BookHasLabelsProvider
   /// published source, each also refreshes from the network, and an
   /// unreachable chapter waits out its fetch timeout). Cheap for Shaar
   /// HaYichud, whose first chapter has labels; a book without any should get
-  /// the flag from published metadata instead.
+  /// the flag declared up front instead (see "Section structure is optional"
+  /// in this package's CLAUDE.md).
   BookHasLabelsProvider._()
     : super(
         from: null,

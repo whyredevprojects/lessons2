@@ -48,14 +48,14 @@ dependencies:
   audio_session: ^0.2.3
   hive_ce: ^2.19.3
   http: ^1.2.0
-  # Catalog models + loader for the published /data/v1 catalog. Pinned to a
-  # commit so app builds are reproducible; bump the ref to pick up schema or
-  # loader changes. packages/text_shell pins the same ref: bump both.
-  shaar_hayichud_data:
-    git:
-      url: https://github.com/yringler/shaar-hayichud-sections
-      path: packages/dart
-      ref: 17bdea6791c41c8a9313163629bbdb469c646695
+  # Catalog models + loader for the published /data/v1 data, from
+  # shaar-hayichud-sections. pubspec.lock pins the exact version.
+  shaar_hayichud_data: ^1.5.0
+  # The bundled data (catalog, chapter text, chapter alignment indexes), so
+  # the app works offline from the first launch. Its assets are bundled under
+  # packages/shaar_hayichud_snapshot/. Refresh before a release with
+  # `dart pub upgrade shaar_hayichud_snapshot`.
+  shaar_hayichud_snapshot: ^1.20261110.0
 
 dev_dependencies:
   flutter_test:
@@ -79,14 +79,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  assets:
-    - assets/catalog.json
-    # The book (chapter text) and its chapter alignment indexes, so the text
-    # works offline from the first launch. Refresh with
-    # tool/refresh_snapshot.sh.
-    - assets/data/v1/chapters/
-    - assets/data/v1/alignments/chapters/
-    - assets/data/v1/snapshot.txt
+  # The bundled data comes from the shaar_hayichud_snapshot dependency.
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

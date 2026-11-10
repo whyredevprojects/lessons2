@@ -27,6 +27,8 @@ migrate_working_dir/
 .flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
+# Local path overrides, e.g. to a shaar-hayichud-sections checkout.
+pubspec_overrides.yaml
 .pub/
 */*/build
 build

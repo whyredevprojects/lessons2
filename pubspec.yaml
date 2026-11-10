@@ -22,6 +22,13 @@ melos:
     format:
       exec: dart format .
     build_runner:
-      exec: dart run build_runner build --delete-conflicting-outputs
+      # One package at a time, dependencies first: a package's generators
+      # read the generated code of the packages it depends on (app_services'
+      # Hive adapters read data_models' Freezed classes), and run in parallel
+      # they see it missing and generate wrong output.
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        concurrency: 1
+        orderDependents: true
       packageFilters:
         dependsOn: build_runner
