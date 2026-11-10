@@ -55,10 +55,9 @@ Prerequisites: Flutter 3.38+ with the Dart 3.8+ SDK.
 # Fetch dependencies for the whole workspace.
 dart pub get
 
-# Regenerate Freezed / json_serializable / Hive / Riverpod generated files.
-dart pub global activate melos
-melos bootstrap
-melos run build_runner
+# Generate the Freezed / json_serializable / Hive / Riverpod files
+# (not committed; required before analyzing or running anything).
+tool/generate.sh
 
 # Run the demo app.
 cd apps/demo
@@ -67,12 +66,13 @@ flutter run
 
 ## Development scripts
 
-Defined in `melos.yaml`:
+Defined in the root `pubspec.yaml` (`melos:` section):
 
 - `melos run analyze` — run `dart analyze` across every package.
 - `melos run format`  — run `dart format` across every package.
 - `melos run build_runner` — run the build_runner for every package that needs
-  code generation.
+  code generation, one package at a time in dependency order.
+  `tool/generate.sh` runs it and checks the committed Hive field-index lock.
 
 ## Documentation
 

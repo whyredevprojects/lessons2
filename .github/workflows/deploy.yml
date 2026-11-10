@@ -35,6 +35,9 @@ jobs:
       - name: Melos bootstrap
         run: melos bootstrap
 
+      - name: Generate code (build_runner)
+        run: tool/generate.sh
+
       - name: Build Flutter web
         working-directory: apps/shaar_hayichud
         run: flutter build web --release --wasm --base-href="/"
