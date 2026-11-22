@@ -19,6 +19,8 @@ final class StudyChapter {
     required this.chapter,
     required this.title,
     this.status,
+    this.stale = false,
+    this.provenance,
     this.overview,
     required this.sections,
   }) : blocks = List.unmodifiable([
@@ -38,6 +40,8 @@ final class StudyChapter {
       chapter: asString(map['chapter']) ?? '',
       title: asString(map['title']) ?? '',
       status: asText(map['status']),
+      stale: map['stale'] == true,
+      provenance: asText(asMap(map['provenance'])?['method']),
       overview: _prose(map['overview']),
       sections: [
         for (final s in asList(map['sections']))
@@ -55,6 +59,15 @@ final class StudyChapter {
 
   /// `draft`, `edited` or `reviewed`, as written.
   final String? status;
+
+  /// The chapter's text changed since the guide was written (the export
+  /// still publishes it; some phrases may no longer match their lines).
+  final bool stale;
+
+  /// How the guide was written (`generated`: drafted from the classes by a
+  /// model), as the export says; null when not said.
+  final String? provenance;
+
   final InlineText? overview;
   final List<StudySection> sections;
 

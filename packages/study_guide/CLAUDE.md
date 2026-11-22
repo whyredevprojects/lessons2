@@ -55,9 +55,10 @@ before changing behaviour.
 
 Pure unit tests for the models, the inline Markdown, the timeline, the
 flattening, the choice and the source; provider tests on
-`text_shell_testing`'s container. The fixture
-(`test/fixtures/chapter_09.json`) is trimmed by hand from markel-advanced's
-chapter 9 study file in the export's shape; keep it in that shape when the
-export changes.
+`text_shell_testing`'s container. The fixtures are the sections repo's
+real export (its `data/dist/study-beta/`): the index as it is, and
+markel-advanced's chapter 9 trimmed by `tool/trim_fixture.dart`. The export
+is the source of truth for the shapes: when it changes, rebuild the
+fixtures with that tool rather than editing them by hand.
 
 No code generation: plain Riverpod providers.

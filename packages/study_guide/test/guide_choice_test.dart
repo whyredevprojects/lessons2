@@ -94,8 +94,8 @@ void main() {
 
   test('chapter ranges for the options\' note', () {
     final numbers = idx.series.single.chapters.keys.map(chapterNumber);
-    expect(chapterRanges(numbers.nonNulls), '1, 9, 10');
-    expect(chapterRanges([10, 1, 2, 3, 4, 5, 9]), '1–5, 9, 10');
+    expect(chapterRanges(numbers.nonNulls), '1–5, 9, 10');
+    expect(chapterRanges([10, 1, 9]), '1, 9, 10');
     expect(chapterRanges([3, 4]), '3, 4');
     expect(chapterRanges([]), '');
     expect(chapterNumber('chapter_09'), 9);

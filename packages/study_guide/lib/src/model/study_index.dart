@@ -88,6 +88,7 @@ final class StudyChapterEntry {
   const StudyChapterEntry({
     required this.file,
     this.status,
+    this.stale = false,
     required this.lectures,
   });
 
@@ -99,6 +100,7 @@ final class StudyChapterEntry {
     return StudyChapterEntry(
       file: file,
       status: asText(map['status']),
+      stale: map['stale'] == true,
       lectures: [
         for (final l in asList(map['lectures']))
           if (StudyLectureSpan.fromJson(l) case final span?) span,
@@ -111,6 +113,9 @@ final class StudyChapterEntry {
 
   /// `draft`, `edited` or `reviewed`, as written.
   final String? status;
+
+  /// The chapter's text changed since the guide was written.
+  final bool stale;
 
   /// The classes it was written from, in class order.
   final List<StudyLectureSpan> lectures;

@@ -2,15 +2,13 @@ import 'dart:io';
 
 import 'package:study_guide/study_guide.dart';
 
-/// A guide trimmed by hand from markel-advanced's chapter 9 study file, in
-/// the export's shape (phrases mapped to lines, audio as lecture, start and
-/// end): four sections, ten blocks, two classes (the second from the recap
-/// on).
+/// markel-advanced's chapter 9 guide as the sections repo exports it,
+/// trimmed by `tool/trim_fixture.dart` to four sections, ten blocks and two
+/// classes (the second from the recap on).
 String chapter09Json() =>
     File('test/fixtures/chapter_09.json').readAsStringSync();
 
-/// An index listing it (and chapters 1 and 10), with entries the parser
-/// leaves out.
+/// The export's index, as it is.
 String indexJson() => File('test/fixtures/index.json').readAsStringSync();
 
 StudyChapter chapter09() => StudyChapter.parse(chapter09Json());

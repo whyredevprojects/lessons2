@@ -57,7 +57,7 @@ void main() {
       // trimmed guide that stretch belongs to passages left out.
       expect(t.currentAt(100), const BlockAt(0, 1));
       expect(t.currentAt(197), const BlockAt(1, 1));
-      // A long stretch with no block (338.32 to 1691.76 here).
+      // A long stretch with no block (338.32 to 1678.74 here).
       expect(t.currentAt(1000), const BlockAt(4, 1));
     });
 
@@ -144,7 +144,14 @@ void main() {
   });
 
   group('studyNowAt', () {
-    final idx = index();
+    // The export's chapter 9 entry, with class 059 reading on into chapter
+    // 10 (none of today's guides has a class that does).
+    final idx = StudyIndex.parse(
+      indexJson().replaceFirst(
+        '"end":1264.79}',
+        '"end":1264.79,"continuesIn":"chapter_10"}',
+      ),
+    );
     final entry = idx.series.single.chapters['chapter_09']!;
     final guide = chapter09();
 

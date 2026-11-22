@@ -11,6 +11,8 @@ void main() {
       expect(guide.series, 'markel-advanced');
       expect(guide.chapter, 'chapter_09');
       expect(guide.status, 'draft');
+      expect(guide.provenance, 'generated');
+      expect(guide.stale, isFalse);
       expect(guide.title, startsWith('"I have not changed"'));
       expect(guide.overview!.plain, startsWith('The earlier chapters showed'));
       expect(guide.sections, hasLength(4));
@@ -119,21 +121,58 @@ void main() {
   group('the index', () {
     final idx = index();
 
-    test('reads the series and their chapters, leaving out entries missing '
-        'what they need', () {
-      expect(idx.generated, '2026-11-22T12:00:00Z');
+    test('reads the export\'s series and their chapters', () {
+      expect(idx.generated, '2026-11-22T05:36:34.503Z');
       expect(idx.series.map((s) => s.id), ['markel-advanced']);
       final s = idx.series.single;
       expect(s.catalogSeriesId, '37');
       expect(s.teacher, 'Rabbi Amiram Markel');
-      expect(s.chapters.keys, ['chapter_01', 'chapter_09', 'chapter_10']);
+      expect(s.chapters.keys, [
+        for (final n in ['01', '02', '03', '04', '05', '09', '10'])
+          'chapter_$n',
+      ]);
       final entry = s.chapters['chapter_09']!;
       expect(entry.file, 'markel-advanced/chapter_09.json');
+      expect(entry.status, 'draft');
+      expect(entry.stale, isFalse);
       expect(entry.lectures.map((l) => l.id), [class058, class059]);
-      expect(entry.lectures.last.continuesIn, 'chapter_10');
+      expect(entry.lectures.first.start, 7.5);
       expect(entry.lectures.last.end, 1264.79);
+      expect(entry.lectures.last.continuesIn, isNull);
       expect(entry.lectureIndex(class059), 1);
       expect(entry.lectureIndex('other'), isNull);
+    });
+
+    test('leaves out entries missing what they need, ignores unknown keys', () {
+      final idx = StudyIndex.fromJson({
+        'futureKey': {'ignored': true},
+        'series': [
+          {
+            'id': 'a',
+            'catalogSeriesId': '37',
+            'chapters': {
+              'chapter_09': {
+                'file': 'a/chapter_09.json',
+                'stale': true,
+                'lectures': [
+                  {'id': 'x.mp3', 'continuesIn': 'chapter_10', 'end': 'z'},
+                  {'start': 3},
+                ],
+              },
+              'chapter_11': {'status': 'draft'},
+            },
+          },
+          {'id': 'no-catalog-series', 'chapters': {}},
+          'not an object',
+        ],
+      });
+      final s = idx.series.single;
+      expect(s.chapters.keys, ['chapter_09']);
+      final entry = s.chapters['chapter_09']!;
+      expect(entry.stale, isTrue);
+      final lecture = entry.lectures.single;
+      expect(lecture.continuesIn, 'chapter_10');
+      expect(lecture.end, isNull);
     });
 
     test('guides of a chapter', () {
