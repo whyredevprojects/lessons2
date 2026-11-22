@@ -12,6 +12,7 @@ import 'package:ui/ui.dart';
 import '../data/text_settings.dart';
 import '../plugin/plugin_providers.dart';
 import '../plugin/text_extension.dart';
+import '../providers/from_start_offer.dart';
 import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../reader/class_sheet.dart';
@@ -98,8 +99,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       _scroller.keepPlace();
       return change();
     },
-    revealLine: _scroller.bringIntoView,
+    revealLine: _revealLine,
     playLine: _play,
+    playAt: _playAt,
+    note: _note,
   );
 
   @override
@@ -220,12 +223,31 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // open's own scroll came before the window, and the span may not
     // change for minutes).
     _follow();
+    _mark(id);
+    _place.queue(ReadingPlace(widget.chapterKey, id));
+  }
+
+  /// Marks [lineId] briefly (a line opened at or revealed).
+  void _mark(String lineId) {
     _markTimer?.cancel();
-    _marked.value = id;
+    _marked.value = lineId;
     _markTimer = Timer(_markFor, () {
       if (mounted) _marked.value = null;
     });
-    _place.queue(ReadingPlace(widget.chapterKey, id));
+  }
+
+  /// A plugin's explicit reveal ([ReaderScope.revealLine]): scrolls to
+  /// [lineId] whatever the quiet window, marks it, and has follow-along
+  /// wait as after a scroll by hand when the line is not the followed one.
+  void _revealLine(String lineId) {
+    if (!mounted || !_scroller.order.contains(lineId)) return;
+    _scroller.bringIntoView(lineId);
+    final followed = ref.read(readerFollowedSpanProvider(widget.chapterKey));
+    if (followed != null && !followed.keys.contains(lineId)) {
+      _scroller.quiet.userScrolled(clock.now());
+      _follow();
+    }
+    _mark(lineId);
   }
 
   /// Fonts loaded late (web fetches Hebrew glyphs on demand) reflow the text.
@@ -280,6 +302,34 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
           '${now?.series ?? 'another teacher'}.',
         );
     }
+  }
+
+  /// A plugin's play ([ReaderScope.playAt]): [lectureId] from [at], an
+  /// explicit choice, so the text shows where the class is then.
+  Future<bool> _playAt(String lectureId, Duration at) async {
+    // The reader's latest choice: a class chosen before it is not revealed.
+    _revealFor = null;
+    ref.read(fromStartOfferProvider.notifier).clear();
+    final ok = await ref
+        .read(textPlaybackProvider)
+        .playLecture(widget.chapterKey, lectureId, at);
+    if (!mounted) return ok;
+    if (!ok) {
+      _note('That class is not available right now.');
+      return false;
+    }
+    final data = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    final lecture = data?.data.lectureIndex(lectureId);
+    final line = data == null || lecture == null
+        ? null
+        : classLineAt(data.data, lecture, at);
+    if (line != null) {
+      _place.queue(ReadingPlace(widget.chapterKey, line));
+      if (ref.read(textSettingsProvider).followAlong) {
+        _scroller.bringIntoView(line);
+      }
+    }
+    return true;
   }
 
   void _tapLine(String lineId) {

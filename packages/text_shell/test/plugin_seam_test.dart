@@ -13,6 +13,9 @@ import 'package:text_shell/text_shell_testing.dart';
 
 final _split = TextPref<bool>('split.on', false);
 
+/// What the pane's last [ReaderScope.playAt] returned.
+bool? _played;
+
 /// The plugin's data source; the plugin overrides it with its own.
 final _guideText = Provider<String>((ref) => 'no guide');
 
@@ -70,6 +73,22 @@ class _Split extends ConsumerWidget {
                 TextButton(
                   onPressed: () => scope.playLine('l1'),
                   child: const Text('Play l1'),
+                ),
+                TextButton(
+                  onPressed: () async => _played = await scope.playAt(
+                    'A',
+                    const Duration(seconds: 31),
+                  ),
+                  child: const Text('Play A at 0:31'),
+                ),
+                TextButton(
+                  onPressed: () async =>
+                      _played = await scope.playAt('gone', Duration.zero),
+                  child: const Text('Play gone'),
+                ),
+                TextButton(
+                  onPressed: () => scope.note('a note'),
+                  child: const Text('Note'),
                 ),
               ],
             ),
@@ -192,6 +211,7 @@ Future<ProviderContainer> _pump(
   double width = 420,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [_SplitPlugin()],
+  FakeContent? content,
 }) async {
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
@@ -202,6 +222,7 @@ Future<ProviderContainer> _pump(
     layout: layout,
     plugins: plugins,
     prefs: {if (split) _split.key: true},
+    content: content,
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(ReaderTestApp(container: container));
@@ -296,6 +317,124 @@ void main() {
     await tester.tap(find.text('Show l25'));
     await tester.pumpAndSettle();
     expect(_inView(tester, 25), isTrue);
+  });
+
+  testWidgets('a reveal scrolls right after a scroll by hand, marks the '
+      'line, and follow along waits before moving away', (tester) async {
+    final container = await _pump(tester, split: true);
+    final player =
+        container.read(playbackProvider.notifier) as FakeReaderPlayback;
+    await tester.tap(find.text('Play l1'));
+    await tester.pumpAndSettle();
+    // A scroll by hand starts the quiet window; the reveal ignores it.
+    await tester.drag(_textView, const Offset(0, -40));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show l25'));
+    await tester.pumpAndSettle();
+    expect(_inView(tester, 25), isTrue);
+    final view = tester.widget<ReaderLineView>(
+      find.byWidgetPredicate((w) => w is ReaderLineView && w.line.id == 'l25'),
+    );
+    expect(view.marked.value, 'l25');
+    // The class moves on: follow along waits, then catches up.
+    player.at(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    expect(_inView(tester, 28), isFalse);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(_inView(tester, 28), isTrue);
+    expect(view.marked.value, isNull);
+  });
+
+  testWidgets('a reveal of a line not in the chapter does nothing', (
+    tester,
+  ) async {
+    await _pump(tester, split: true);
+    final before = _offset(tester);
+    // Not a button in the pane: through the scope the pane was given.
+    final scope = tester.widget<_Split>(find.byType(_Split)).scope;
+    scope.revealLine('nope');
+    await tester.pumpAndSettle();
+    expect(_offset(tester), before);
+  });
+
+  testWidgets('the plugin plays a class from a moment: loaded there, the '
+      'intro offer gone, the text showing where the class is', (tester) async {
+    final container = await _pump(tester, split: true);
+    container
+        .read(fromStartOfferProvider.notifier)
+        .show(
+          const StartOffer(
+            lectureId: 'A',
+            start: Duration.zero,
+            lineStart: Duration(seconds: 10),
+            until: Duration(seconds: 20),
+          ),
+        );
+    // Right after a scroll by hand: an explicit choice still scrolls.
+    await tester.drag(_textView, const Offset(0, -40));
+    await tester.pumpAndSettle();
+    expect(_inView(tester, 28), isFalse);
+    _played = null;
+    await tester.tap(find.text('Play A at 0:31'));
+    await tester.pumpAndSettle();
+    expect(_played, isTrue);
+    final state = container.read(playbackProvider);
+    expect(state.currentLecture?.id, 'A');
+    expect(state.position, const Duration(seconds: 31));
+    expect(state.isPlaying, isTrue);
+    expect(container.read(fromStartOfferProvider), isNull);
+    expect(_inView(tester, 28), isTrue);
+
+    // Already loaded: it seeks.
+    container.read(playbackProvider.notifier).seek(Duration.zero);
+    await tester.tap(find.text('Play A at 0:31'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 31),
+    );
+    // The quiet window from the scroll by hand runs out.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('with follow along off, playing from a moment does not scroll', (
+    tester,
+  ) async {
+    final container = await _pump(tester, split: true);
+    await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+    await tester.pumpAndSettle();
+    final before = _offset(tester);
+    await tester.tap(find.text('Play A at 0:31'));
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(_offset(tester), before);
+  });
+
+  testWidgets('a class not in the catalog: false, with the reader\'s note', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      split: true,
+      content: FakeContent(missing: {'gone'}),
+    );
+    _played = null;
+    await tester.tap(find.text('Play gone'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(_played, isFalse);
+    expect(container.read(playbackProvider).currentLecture, isNull);
+    expect(find.text('That class is not available right now.'), findsOne);
+  });
+
+  testWidgets('the plugin shows a note in the reader', (tester) async {
+    await _pump(tester, split: true);
+    await tester.tap(find.text('Note'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('a note'), findsOneWidget);
   });
 
   testWidgets('the plugin plays a line as a tap does, with its notes', (

@@ -67,8 +67,11 @@ reason `app_core` was split out.
     panes, such as a study guide synced to the class, live in plugin
     packages, never in the core; they bring their own scroller, data
     sources (provider overrides; `PublishedTextSource.read` reads their own
-    published files) and follow-along, from the exported follow providers
-    and `TextPlayback.playLecture`.
+    published files) and follow-along, from the exported follow providers.
+    What they do to the reader goes through `ReaderScope`'s actions
+    (reveal a line, play a line or a class from a moment, a note), so the
+    shell's rules (the chosen class, the intro offer, the quiet window)
+    stay its own.
   - **Both add their own reading options** (rows after the core's size and
     look: the layout's, then each plugin's) **and own their preferences**
     (`TextPref`, below). Per-track or per-app gating is the app's choice of

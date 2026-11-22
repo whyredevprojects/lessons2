@@ -95,6 +95,8 @@ final class ReaderScope {
     required this.reflow,
     required this.revealLine,
     required this.playLine,
+    required this.playAt,
+    required this.note,
   });
 
   /// The chapter open in the reader.
@@ -107,12 +109,29 @@ final class ReaderScope {
   /// the layout or the size of the text's pane) keeping the reader's place.
   final Future<void> Function(Future<void> Function() change) reflow;
 
-  /// Scrolls the text to [lineId], unless it is already wholly in view.
+  /// Shows [lineId] in the text: an explicit reveal (it scrolls even right
+  /// after a scroll by hand, unless the line is already wholly in view) that
+  /// briefly marks the line, as opening the reader at a line does. Follow
+  /// along waits as after a scroll by hand before it moves away from it.
+  /// A line not in the chapter is ignored. Plays nothing.
   final void Function(String lineId) revealLine;
 
   /// Plays the best class from [lineId], as a tap on its play button does
   /// (with the same notes).
   final void Function(String lineId) playLine;
+
+  /// Plays class [lectureId] from [at] (loading it when it is not the one
+  /// loaded, else seeking), through the shell's playback, so it becomes the
+  /// chosen class and supersedes any earlier request. It takes away the
+  /// "From start of class" offer and, with follow along on, reveals where
+  /// the class is at [at] in the text, as choosing a class does. False
+  /// (after the reader's "not available" note) when the class is not in
+  /// the catalog. Like a line tap, it does not wait for the audio.
+  final Future<bool> Function(String lectureId, Duration at) playAt;
+
+  /// Shows [message] briefly at the foot of the reader (its own notes'
+  /// place, above the player).
+  final void Function(String message) note;
 }
 
 /// What [TextLayout.buildText] lays out, and how.
