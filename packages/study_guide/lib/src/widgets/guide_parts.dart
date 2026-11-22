@@ -1,0 +1,497 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:text_shell/text_shell_plugin.dart';
+
+import '../model/inline_markdown.dart';
+import '../model/study_chapter.dart';
+import 'block_view.dart';
+import 'phrase_table.dart';
+import 'prose.dart';
+import 'study_colors.dart';
+
+/// The guide's status line: "Rabbi Amiram Markel · Draft, AI-drafted from
+/// the classes, not reviewed".
+String guideStatusLine({String? teacher, String? status, String? provenance}) {
+  final parts = <String>[
+    switch (status) {
+      'draft' => 'Draft',
+      'edited' => 'Edited',
+      'reviewed' => 'Reviewed',
+      final s? => s,
+      null => 'Draft',
+    },
+    if (provenance == 'generated') 'AI-drafted from the classes',
+    if (status != 'reviewed') 'not reviewed',
+  ];
+  return [?teacher, parts.join(', ')].join(' · ');
+}
+
+/// The guide's header: its title, whose it is and how far along, and the
+/// chapter overview, folded until opened.
+class GuideHeader extends StatelessWidget {
+  const GuideHeader({
+    super.key,
+    required this.guide,
+    this.teacher,
+    required this.fontScale,
+    required this.overviewOpen,
+    required this.onOverview,
+  });
+
+  final StudyChapter guide;
+  final String? teacher;
+  final double fontScale;
+  final bool overviewOpen;
+  final VoidCallback onOverview;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final quiet = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final overview = guide.overview;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 8, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            guide.title,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize:
+                  (theme.textTheme.titleLarge?.fontSize ?? 22) * fontScale,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            guideStatusLine(
+              teacher: teacher,
+              status: guide.status,
+              provenance: guide.provenance,
+            ),
+            style: quiet,
+          ),
+          if (guide.stale)
+            Text(
+              'The chapter\'s text has changed since this guide was written.',
+              style: quiet,
+            ),
+          if (overview != null) ...[
+            SelectionContainer.disabled(
+              child: MergeSemantics(
+                child: Semantics(
+                  expanded: overviewOpen,
+                  child: TextButton.icon(
+                    onPressed: onOverview,
+                    icon: Icon(
+                      overviewOpen ? Icons.expand_less : Icons.chevron_right,
+                    ),
+                    label: const Text('Chapter overview'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(40, 40),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (overviewOpen)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Prose(
+                  overview,
+                  style: guideProseStyle(context, fontScale),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A section's title: tapping it folds or unfolds the section. While the
+/// class is on a block inside it, folded, it carries the now-playing rail.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle({
+    super.key,
+    required this.title,
+    required this.collapsed,
+    required this.onToggle,
+    required this.fontScale,
+    this.isCurrent = false,
+    this.progress,
+  });
+
+  final String title;
+  final bool collapsed;
+  final VoidCallback onToggle;
+  final double fontScale;
+  final bool isCurrent;
+  final ValueListenable<double?>? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final reader = ReaderColors.of(context);
+    final row = Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize:
+                  (theme.textTheme.titleMedium?.fontSize ?? 16) * fontScale,
+            ),
+          ),
+        ),
+        Icon(collapsed ? Icons.expand_more : Icons.expand_less),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 20),
+      child: SelectionContainer.disabled(
+        child: Semantics(
+          container: true,
+          button: true,
+          expanded: !collapsed,
+          selected: isCurrent,
+          child: InkWell(
+            onTap: onToggle,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Container(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+                color: isCurrent
+                    ? reader.followFill.withValues(
+                        alpha: reader.followFill.a * 0.6,
+                      )
+                    : null,
+                child: isCurrent
+                    ? CustomPaint(
+                        painter: RailPainter(
+                          progress: progress,
+                          color: reader.followBar,
+                          textDirection: Directionality.of(context),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 10),
+                          child: row,
+                        ),
+                      )
+                    : row,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A section's "In short": a quiet callout.
+class SectionSummary extends StatelessWidget {
+  const SectionSummary({
+    super.key,
+    required this.summary,
+    required this.fontScale,
+  });
+
+  final InlineText summary;
+  final double fontScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = guideProseStyle(context, fontScale);
+    return Container(
+      margin: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: StudyColors.of(context).calloutFill,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Prose(
+        summary,
+        style: style,
+        lead: const TextSpan(
+          text: 'In short:',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+}
+
+/// The first few words of [line] (an incipit): up to [words], with an
+/// ellipsis when cut.
+String incipitOf(String line, {int words = 5}) {
+  final all = line.trim().split(RegExp(r'\s+'));
+  if (all.length <= words) return all.join(' ');
+  return '${all.take(words).join(' ')}…';
+}
+
+/// A passage's header: its incipit, which shows its first line in the text
+/// when tapped, with a dot while the class reads one of its [lines]. A
+/// passage the class doesn't record says so.
+class PassageHeader extends StatelessWidget {
+  const PassageHeader({
+    super.key,
+    required this.lines,
+    required this.current,
+    required this.fontScale,
+    this.incipit,
+    this.onReveal,
+    this.skip,
+  });
+
+  final List<String> lines;
+  final ValueListenable<Set<String>> current;
+  final double fontScale;
+
+  /// Null when none of its lines is in the chapter (a stale guide).
+  final String? incipit;
+  final VoidCallback? onReveal;
+  final PassageSkip? skip;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final reader = ReaderColors.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontStyle: FontStyle.italic,
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: BlockView.marginWidth,
+        top: 14,
+        end: 4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (incipit != null)
+            Row(
+              children: [
+                ListenableSelector<bool>(
+                  listenable: current,
+                  select: () => lines.any(current.value.contains),
+                  builder: (context, on, _) => Semantics(
+                    label: on ? 'Being read' : null,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      width: 8,
+                      height: 8,
+                      margin: const EdgeInsetsDirectional.only(end: 8),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: on
+                            ? reader.followBar
+                            : reader.followBar.withValues(alpha: 0),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Text(
+                      incipit!,
+                      style: guideHebrewStyle(
+                        context,
+                        fontScale,
+                      ).copyWith(color: theme.colorScheme.onSurface),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                if (onReveal != null)
+                  SelectionContainer.disabled(
+                    child: IconButton(
+                      onPressed: onReveal,
+                      tooltip: 'Show in text',
+                      icon: const Icon(Icons.arrow_outward, size: 20),
+                    ),
+                  ),
+              ],
+            ),
+          if (skip == PassageSkip.noRecording)
+            Text('No class recording covers this passage', style: muted),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the guide moves on to another of its classes: "Class 2 · Part B".
+class LectureDivider extends StatelessWidget {
+  const LectureDivider({super.key, required this.ordinal, this.title});
+
+  final int ordinal;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 22, 8, 4),
+      child: Semantics(
+        container: true,
+        header: true,
+        child: Row(
+          children: [
+            Text(['Class $ordinal', ?title].join(' · '), style: style),
+            const SizedBox(width: 8),
+            Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A link to another chapter.
+typedef ChapterLink = ({String key, String label});
+
+/// The guide's foot: the previous and next chapters.
+class GuideFooter extends StatelessWidget {
+  const GuideFooter({
+    super.key,
+    this.previous,
+    this.next,
+    required this.onOpen,
+  });
+
+  final ChapterLink? previous;
+  final ChapterLink? next;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(8, 24, 8, 48),
+    child: Row(
+      children: [
+        if (previous case final p?)
+          TextButton.icon(
+            onPressed: () => onOpen(p.key),
+            icon: const Icon(Icons.chevron_left),
+            label: Text(p.label),
+          ),
+        const Spacer(),
+        if (next case final n?)
+          TextButton.icon(
+            onPressed: () => onOpen(n.key),
+            icon: const Icon(Icons.chevron_right),
+            label: Text(n.label),
+            iconAlignment: IconAlignment.end,
+          ),
+      ],
+    ),
+  );
+}
+
+/// The pinned bar at the guide's foot once the class is past its last block
+/// here and reads on: "The class continues in chapter 10 · Open".
+class ContinueBar extends StatelessWidget {
+  const ContinueBar({super.key, required this.label, required this.onOpen});
+
+  final String label;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerHigh,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              TextButton(onPressed: onOpen, child: const Text('Open')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Now playing ↓": shown while the guide's follow is paused; tapping it
+/// goes back to the block the class is on. [below] says where that is.
+class NowPlayingChip extends StatelessWidget {
+  const NowPlayingChip({super.key, required this.below, required this.onTap});
+
+  final bool below;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: 'Back to now playing',
+    excludeSemantics: true,
+    child: ActionChip(
+      key: const ValueKey('study-now-playing'),
+      onPressed: onTap,
+      avatar: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
+      label: const Text('Now playing'),
+      elevation: 2,
+    ),
+  );
+}
+
+/// The strip pinned at the top of the guide: the title of the section
+/// being read, once its own title has scrolled away. Tapping it folds the
+/// section.
+class SectionStrip extends StatelessWidget {
+  const SectionStrip({super.key, required this.title, required this.onTap});
+
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainer,
+      child: Semantics(
+        container: true,
+        button: true,
+        expanded: true,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.expand_less, size: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
