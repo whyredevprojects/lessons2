@@ -247,8 +247,8 @@ void main() {
         expect(
           studyGuideAvailability(NoGuide(reason, guided: guided)),
           'Only for classes that have a study guide (Rabbi Markel, '
-          'Advanced: chapters 1–5, 9, 10). Turn it on and it shows when '
-          'you play one.',
+          'Advanced: chapters 1–19; Rabbi Benyamin Walters Original Class: '
+          'chapter 10). Turn it on and it shows when you play one.',
         );
       }
     });
@@ -328,11 +328,21 @@ void main() {
         closeTo(0.42, 0.01),
       );
       // The phrases are a table of two columns there.
+      // (Its Hebrew is also the text's line: the guide's row.)
       final he = tester.getRect(
-        find.text(_guide.sections[0].passages[0].phrases[0].he),
+        find.descendant(
+          of: _guideList,
+          matching: find.text(_guide.sections[0].passages[0].phrases[1].he),
+        ),
       );
       final en = tester.getRect(
-        find.textContaining('(9) Now, at first glance', findRichText: true),
+        find.descendant(
+          of: _guideList,
+          matching: find.textContaining(
+            'So how could it be?',
+            findRichText: true,
+          ),
+        ),
       );
       expect(en.right, lessThan(he.left));
     });
@@ -668,15 +678,23 @@ void main() {
     testWidgets('the phrases of the line being read are highlighted', (
       tester,
     ) async {
+      // 7l6qoalr, read from 160s, is two phrases: the first he reads
+      // without translating (the Hebrew alone), the second he translates.
       final container = await _pump(
         tester,
-        playing: (class058, const Duration(seconds: 40)),
+        playing: (class058, const Duration(seconds: 170)),
       );
-      final phrases = _guide.sections[0].passages[0].phrases;
+      final phrases = _guide.sections[0].passages[1].phrases;
+      expect(phrases[0].en, isNull);
+      expect(phrases[1].en, isNotNull);
       bool selected(int i) => _selectedAround(tester, find.text(phrases[i].he));
       expect(container.read(playbackProvider).currentLecture?.id, class058);
+      expect(selected(0), isTrue);
       expect(selected(1), isTrue);
-      expect(selected(0), isFalse);
+      expect(selected(2), isFalse);
+      // The passage before it: not the line being read.
+      final before = _guide.sections[0].passages[0].phrases;
+      expect(_selectedAround(tester, find.text(before[1].he)), isFalse);
     });
   });
 }

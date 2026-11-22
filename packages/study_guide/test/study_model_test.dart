@@ -19,9 +19,22 @@ void main() {
       expect(guide.blocks, hasLength(10));
       final first = guide.sections.first.passages.first;
       expect(first.lines, ['5ep26cuz', 'mhpqr22q', 'nhop5aai', 'ectxlaeg']);
-      expect(first.phrases.first.he, startsWith('(ט) אך הנה לכאורה'));
-      expect(first.phrases.first.en!.plain, startsWith('(9) Now, at first'));
-      expect(first.phrases.first.lines, ['5ep26cuz']);
+      // He reads the opening without translating it: the Hebrew alone.
+      final opening = first.phrases.first;
+      expect(opening.he, startsWith('(ט) אך הנה לכאורה'));
+      expect(opening.en, isNull);
+      expect(opening.audio, isNull);
+      expect(opening.lines, ['5ep26cuz', 'mhpqr22q']);
+      final translated = first.phrases[1];
+      expect(translated.he, startsWith('הרי אם בבחינת מלכות דעשיה'));
+      expect(
+        translated.en!.plain,
+        startsWith('So how could it be? If in Malchus'),
+      );
+      expect(translated.audio!.lecture, class058);
+      expect(translated.audio!.start, 39.7);
+      expect(translated.audio!.end, 59.22);
+      expect(translated.lines, ['nhop5aai', 'ectxlaeg']);
       final block = first.blocks.single;
       expect(block.kind, BlockKind.explanation);
       expect(block.main!.lecture, class058);
@@ -152,15 +165,22 @@ void main() {
     final idx = index();
 
     test('reads the export\'s series and their chapters', () {
-      expect(idx.generated, '2026-11-22T05:36:34.503Z');
-      expect(idx.series.map((s) => s.id), ['markel-advanced']);
-      final s = idx.series.single;
+      expect(idx.generated, '2026-11-22T15:03:49.960Z');
+      expect(idx.series.map((s) => s.id), [
+        'markel-advanced',
+        'walters-original',
+      ]);
+      final s = idx.series.first;
       expect(s.catalogSeriesId, '37');
       expect(s.teacher, 'Rabbi Amiram Markel');
       expect(s.chapters.keys, [
-        for (final n in ['01', '02', '03', '04', '05', '09', '10'])
-          'chapter_$n',
+        for (var n = 1; n <= 19; n++) 'chapter_${n.toString().padLeft(2, '0')}',
       ]);
+      final walters = idx.series.last;
+      expect(walters.catalogSeriesId, '0');
+      expect(walters.teacher, 'Rabbi Benyamin Walters');
+      expect(walters.chapters.keys, ['chapter_10']);
+      expect(walters.chapters['chapter_10']!.lectures, hasLength(11));
       final entry = s.chapters['chapter_09']!;
       expect(entry.file, 'markel-advanced/chapter_09.json');
       expect(entry.status, 'draft');
@@ -171,6 +191,8 @@ void main() {
       expect(entry.lectures.last.continuesIn, isNull);
       expect(entry.lectureIndex(class059), 1);
       expect(entry.lectureIndex('other'), isNull);
+      // A class that runs on into the next chapter.
+      expect(s.chapters['chapter_12']!.lectures.last.continuesIn, 'chapter_13');
     });
 
     test('leaves out entries missing what they need, ignores unknown keys', () {
@@ -207,6 +229,11 @@ void main() {
 
     test('guides of a chapter', () {
       expect(idx.guidesOf('chapter_09').single.series.id, 'markel-advanced');
+      // Two series teach chapter 10: both, in the index's order.
+      expect(idx.guidesOf('chapter_10').map((g) => g.series.id), [
+        'markel-advanced',
+        'walters-original',
+      ]);
       expect(idx.guidesOf('chapter_20'), isEmpty);
     });
 

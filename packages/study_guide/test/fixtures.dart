@@ -15,5 +15,9 @@ StudyChapter chapter09() => StudyChapter.parse(chapter09Json());
 
 StudyIndex index() => StudyIndex.parse(indexJson());
 
+/// markel-advanced, the series of [chapter09], in [idx].
+StudySeries markelOf(StudyIndex idx) =>
+    idx.series.singleWhere((s) => s.id == 'markel-advanced');
+
 const class058 = '058 Tape014-Side2-Ch9.mp3';
 const class059 = '059 Tape015-Side1-Ch9.mp3';

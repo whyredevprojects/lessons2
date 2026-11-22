@@ -278,8 +278,10 @@ String studyGuideAvailability(
 
 String _guidedList(List<StudySeries> guided) => [
   for (final s in guided)
-    '${studySeriesShortName(s)}: chapters '
-        '${chapterRanges([for (final k in s.chapters.keys) ?chapterNumber(k)])}',
+    if ([for (final k in s.chapters.keys) ?chapterNumber(k)] case final ns)
+      '${studySeriesShortName(s)}: '
+          '${ns.toSet().length == 1 ? 'chapter' : 'chapters'} '
+          '${chapterRanges(ns)}',
 ].join('; ');
 
 /// A series' name in a sentence: its title without the catalog's

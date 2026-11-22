@@ -117,6 +117,53 @@ void main() {
     });
   });
 
+  group('ReadingOptionsButton', () {
+    testWidgets('on a short phone, rows taller than the sheet scroll '
+        'rather than overflow', (tester) async {
+      tester.view.physicalSize = const Size(400, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: ReadingOptionsButton(
+                optionsBuilder: (_) => ReadingOptions(
+                  fontScale: 1,
+                  onFontScale: (_) {},
+                  appearance: AppearanceMode.system,
+                  onAppearance: (_) {},
+                  extra: [
+                    for (var i = 0; i < 6; i++)
+                      SizedBox(
+                        key: ValueKey('row-$i'),
+                        height: 80,
+                        child: Text('row $i'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('reader-options')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final last = find.byKey(const ValueKey('row-5'));
+      await tester.scrollUntilVisible(
+        last,
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getBottomLeft(last).dy,
+        lessThanOrEqualTo(tester.view.physicalSize.height),
+      );
+    });
+  });
+
   group('textShellThemes', () {
     test('system: light, with dark for the device to switch to', () {
       final t = textShellThemes(AppearanceMode.system);

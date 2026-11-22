@@ -145,14 +145,14 @@ void main() {
 
   group('studyNowAt', () {
     // The export's chapter 9 entry, with class 059 reading on into chapter
-    // 10 (none of today's guides has a class that does).
+    // 10 (it doesn't: chapter 9's classes end with it).
     final idx = StudyIndex.parse(
       indexJson().replaceFirst(
         '"end":1264.79}',
         '"end":1264.79,"continuesIn":"chapter_10"}',
       ),
     );
-    final entry = idx.series.single.chapters['chapter_09']!;
+    final entry = markelOf(idx).chapters['chapter_09']!;
     final guide = chapter09();
 
     test('the block, then past the end where the class reads on', () {
@@ -175,9 +175,14 @@ void main() {
   });
 
   test('phrases on the followed lines', () {
-    final phrases = chapter09().sections.first.passages.first.phrases;
-    expect(phrasesOnLines(phrases, {'nhop5aai'}), {2, 3, 4});
-    expect(phrasesOnLines(phrases, {'5ep26cuz', 'ectxlaeg'}), {0, 5});
+    final passages = chapter09().sections.first.passages;
+    // A line of several phrases, and lines a phrase shares with another.
+    final phrases = passages[1].phrases;
+    expect(phrasesOnLines(phrases, {'jsfqslxf'}), {2, 3, 4, 5});
+    expect(phrasesOnLines(phrases, {'7l6qoalr', '4g45z7rj'}), {0, 1, 6, 7});
+    // A phrase over two lines is on either.
+    expect(phrasesOnLines(passages[0].phrases, {'mhpqr22q'}), {0});
+    expect(phrasesOnLines(passages[0].phrases, {'nhop5aai'}), {1});
     expect(phrasesOnLines(phrases, const {}), isEmpty);
     expect(phrasesOnLines(phrases, {'zzzzzzzz'}), isEmpty);
   });

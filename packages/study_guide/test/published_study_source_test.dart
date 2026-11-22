@@ -66,7 +66,10 @@ void main() {
   test('fetched and cached when nothing is cached', () async {
     final s = source();
     final idx = await s.index();
-    expect(idx!.series.single.id, 'markel-advanced');
+    expect(idx!.series.map((s) => s.id), [
+      'markel-advanced',
+      'walters-original',
+    ]);
     expect(cache.read('index.json'), indexJson());
     final guide = await s.chapter(_chapterFile);
     expect(guide!.blocks, hasLength(10));
@@ -87,7 +90,7 @@ void main() {
     await pumpEventQueue();
     expect(site.requests, hasLength(1));
     expect(cache.read('index.json'), indexJson());
-    expect((await s.index())!.series.single.id, 'markel-advanced');
+    expect((await s.index())!.series.first.id, 'markel-advanced');
     await pumpEventQueue();
     // Once per run.
     expect(site.requests, hasLength(1));

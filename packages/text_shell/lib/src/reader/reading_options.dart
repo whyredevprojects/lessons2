@@ -202,6 +202,8 @@ class _AppearanceSwatch extends StatelessWidget {
 /// The toolbar's "Aa" button. On a phone it opens [optionsBuilder] in a
 /// short bottom sheet with a near-clear barrier, so the text behind stays
 /// visible as it changes; on a wide screen, in a popover under the button.
+/// The sheet scrolls when the rows are taller than it (a short phone, large
+/// text, a long subtitle).
 class ReadingOptionsButton extends StatefulWidget {
   const ReadingOptionsButton({super.key, required this.optionsBuilder});
 
@@ -229,7 +231,8 @@ class _ReadingOptionsButtonState extends State<ReadingOptionsButton> {
         showDragHandle: true,
         barrierColor: Colors.black.withValues(alpha: 0.04),
         constraints: const BoxConstraints(maxWidth: 640),
-        builder: widget.optionsBuilder,
+        builder: (context) =>
+            SingleChildScrollView(child: widget.optionsBuilder(context)),
       );
     } else if (_menu.isOpen) {
       _menu.close();

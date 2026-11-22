@@ -70,11 +70,33 @@ void main() {
     expect((c as GuideShown).playing, isNull);
   });
 
+  test('a chapter two series teach: the playing class\'s series, else the '
+      'teacher\'s', () {
+    const walters = '08 - Chap- 10-2 Atzmus Ohr Ein Sof (M).mp3';
+    final playing = choose(
+      index: idx,
+      chapter: 'chapter_10',
+      loaded: walters,
+      readsChapter: true,
+      teacher: '37',
+    );
+    expect((playing as GuideShown).guide.series.id, 'walters-original');
+    expect(playing.playing, walters);
+    for (final (teacher, series) in [
+      ('0', 'walters-original'),
+      ('37', 'markel-advanced'),
+    ]) {
+      final c = choose(index: idx, chapter: 'chapter_10', teacher: teacher);
+      expect((c as GuideShown).guide.series.id, series);
+      expect(c.playing, isNull);
+    }
+  });
+
   test('nothing playing, the teacher has no guide: none, with the guided '
       'chapters', () {
     final c = choose(index: idx, teacher: '12');
     expect((c as NoGuide).reason, NoGuideReason.none);
-    expect(c.guided.single.id, 'markel-advanced');
+    expect(c.guided.map((s) => s.id), ['markel-advanced', 'walters-original']);
     expect(
       choose(index: idx, chapter: 'chapter_20', teacher: '37'),
       isA<NoGuide>(),
@@ -93,8 +115,9 @@ void main() {
   });
 
   test('chapter ranges for the options\' note', () {
-    final numbers = idx.series.single.chapters.keys.map(chapterNumber);
-    expect(chapterRanges(numbers.nonNulls), '1–5, 9, 10');
+    final numbers = markelOf(idx).chapters.keys.map(chapterNumber);
+    expect(chapterRanges(numbers.nonNulls), '1–19');
+    expect(chapterRanges([1, 2, 3, 4, 5, 9, 10]), '1–5, 9, 10');
     expect(chapterRanges([10, 1, 9]), '1, 9, 10');
     expect(chapterRanges([3, 4]), '3, 4');
     expect(chapterRanges([]), '');
