@@ -39,23 +39,41 @@ before changing behaviour.
   re-derive them.
 - **What it takes from the host** (spec §8) is the seam's: the chapter
   (`chapterProvider`), the followed lines (`ReaderScope.current`, already
-  gated by Follow along), the settings (`textSettingsProvider`: follow
-  along, the text size), the teacher (`readerTeacherProvider`) and the
-  chosen class (`readerClassChoiceProvider`), app_core's `playbackProvider`,
-  and `ReaderScope`'s actions: `playAt` (a block's play button),
-  `revealLine` (a phrase or incipit tap), `note`, `reflow`. Chapters open
-  through `TextRoutes`. Colours and the book's face come from the shell's
-  `ReaderColors` and `hebrewStyle`. If it needs more, widen the seam
-  generically in text_shell, not with study-guide code there.
-- **Layering as elsewhere:** pure widgets take data and callbacks; the
-  plugin binds them to the providers (`lib/src/providers/`). The pane, the
-  split and the reading option are still to come.
+  gated by Follow along), the reader's plays (`ReaderScope.plays`: guide
+  follow resumes on each) and the line it opened at (`openedAt`), the
+  settings (`textSettingsProvider`: follow along, the text size), the
+  teacher (`readerTeacherProvider`) and the chosen class
+  (`readerClassChoiceProvider`), app_core's `playbackProvider`, and
+  `ReaderScope`'s actions: `playAt` (a block's play button), `revealLine`
+  (a phrase or incipit tap), `note`, `reflow` (every change of layout or
+  split). Chapters open through `TextRoutes`. Colours and the book's face
+  come from the shell's `ReaderColors` (its palette picks `StudyColors`'
+  set, so the app registers no theme extension) and `hebrewStyle`. If it
+  needs more, widen the seam generically in text_shell, not with
+  study-guide code there.
+- **The text pane is the host's, untouched.** `wrapBody` places it once in
+  every layout (stacked, side by side, guide alone with the text
+  offstage) so it stays mounted, and only through `reflow`, so it keeps
+  its place. Its follow-along (and quiet window) are the host's; the
+  guide's own follow is the pane's and never moves the text.
+- **Amber means now playing**, nothing else: the guide's tints
+  (`StudyColors`) stay apart from `ReaderColors.followFill`/`followBar`.
+- **The guide's list is `scrollable_positioned_list`**, the spec's
+  fallback (§5): the spike found `super_sliver_list` springing back after
+  a jump to a far item whose offset was still estimated, while this one
+  lays out from the item it is sent to, so following lands exactly.
+- **Layering as elsewhere:** pure widgets (`lib/src/widgets/`: the pane,
+  the split, blocks, phrases) take data and callbacks; the plugin's
+  bindings (`lib/src/plugin/`) bind them to the providers
+  (`lib/src/providers/`) and the reader's scope.
 
 ## Testing
 
 Pure unit tests for the models, the inline Markdown, the timeline, the
 flattening, the choice and the source; provider tests on
-`text_shell_testing`'s container. The fixtures are the sections repo's
+`text_shell_testing`'s container; widget tests of the pure widgets
+(`study_widgets_test.dart`) and of the view in the real reader
+(`study_guide_view_test.dart`, `text_shell_testing`'s harness). The fixtures are the sections repo's
 real export (its `data/dist/study-beta/`): the index as it is, and
 markel-advanced's chapter 9 trimmed by `tool/trim_fixture.dart`. The export
 is the source of truth for the shapes: when it changes, rebuild the

@@ -1,13 +1,16 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 import '../data/study_settings.dart';
 import '../data/study_source.dart';
 import '../providers/study_providers.dart';
+import 'study_guide_body.dart';
 
-/// The study guide, as a reader plugin: its data source and preferences
-/// for now; its pane (`wrapBody`) and its reading option come with the
-/// widgets. Closed beta only: an app passes it to `textShellOverrides`
-/// behind `if (studyGuideEnabled)` (feature_flags), never otherwise.
+/// The study guide, as a reader plugin: its data source, its preferences,
+/// its reading option ("Study guide view") and its pane beside the text
+/// ([StudyGuideBody]). Closed beta only: an app passes it to
+/// `textShellOverrides` behind `if (studyGuideEnabled)` (feature_flags),
+/// never otherwise.
 class StudyGuidePlugin extends ReaderPlugin {
   const StudyGuidePlugin({required this.source});
 
@@ -24,4 +27,11 @@ class StudyGuidePlugin extends ReaderPlugin {
 
   @override
   List<TextPref<Object>> get prefs => studyGuidePrefs;
+
+  @override
+  List<ReadingOption> get readingOptions => const [StudyGuideOption()];
+
+  @override
+  Widget wrapBody(BuildContext context, ReaderScope scope, Widget text) =>
+      StudyGuideBody(scope: scope, text: text);
 }

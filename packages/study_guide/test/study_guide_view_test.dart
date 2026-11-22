@@ -1,0 +1,640 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:study_guide/study_guide.dart';
+import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_plugin.dart';
+import 'package:text_shell/text_shell_testing.dart';
+
+import 'fixtures.dart';
+
+// The study guide view in the real reader (text_shell_testing's harness),
+// on the trimmed chapter 9 guide of the export.
+
+const _key = 'chapter_09';
+final _guide = chapter09();
+
+/// Chapter 9's text as the guide's passages cover it: each line's Hebrew
+/// is its phrases', so phrases and lines read alike.
+final _text = <TextNode>[
+  TextNode(
+    children: [
+      for (final s in _guide.sections)
+        for (final p in s.passages)
+          TextNode(
+            children: [
+              for (final id in p.lines)
+                TextLine(
+                  id: id,
+                  text: [
+                    for (final ph in p.phrases)
+                      if (ph.lines.contains(id)) ph.he,
+                  ].join(' '),
+                ),
+            ],
+          ),
+    ],
+  ),
+];
+
+ChapterAlignmentsLecture _lecture(String id, String series, String title) =>
+    ChapterAlignmentsLecture(
+      id: id,
+      url: 'u/$id',
+      title: title,
+      seriesId: series,
+      series: 'Teacher $series',
+      part: '',
+      durationSeconds: 2000,
+      alignment: '',
+    );
+
+ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
+    ChapterAlignmentsRef(
+      lecture: lecture,
+      startSeconds: start,
+      endSeconds: end,
+      confidence: 1,
+    );
+
+/// Markel's two classes (series 37) read the lines where the guide's
+/// blocks are; another teacher's class reads the first line.
+final _alignments = ChapterAlignments(
+  chapter: _key,
+  lectures: [
+    _lecture(class058, '37', 'Tape 14, side 2'),
+    _lecture(class059, '37', 'Tape 15, side 1'),
+    _lecture('other.mp3', '5', 'Other'),
+  ],
+  lines: [
+    ChapterAlignmentsLine(
+      lineId: '5ep26cuz',
+      refs: [_ref(0, 7.5, 30), _ref(2, 0, 10)],
+    ),
+    ChapterAlignmentsLine(lineId: 'mhpqr22q', refs: [_ref(0, 30, 59)]),
+    ChapterAlignmentsLine(lineId: '7l6qoalr', refs: [_ref(0, 160, 200)]),
+    ChapterAlignmentsLine(lineId: 'jgxhg273', refs: [_ref(0, 216, 300)]),
+    ChapterAlignmentsLine(lineId: 'q3unnzaj', refs: [_ref(0, 1678, 1772)]),
+    ChapterAlignmentsLine(lineId: 'exdxq6m6', refs: [_ref(1, 19, 80)]),
+    ChapterAlignmentsLine(lineId: 'nrosmpkm', refs: [_ref(1, 80, 160)]),
+  ],
+);
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  bool on = true,
+  Size size = const Size(400, 800),
+  Map<String, String>? files,
+  String? teacher = '37',
+  (String, Duration)? playing,
+  String? lineId,
+  Map<String, Object> prefs = const {},
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = await readerTestContainer(
+    text: _text,
+    alignments: _alignments,
+    chapterKeys: const ['chapter_08', _key, 'chapter_10'],
+    plugins: [
+      StudyGuidePlugin(
+        source: MemoryStudySource(
+          files ??
+              {
+                'index.json': indexJson(),
+                'markel-advanced/$_key.json': chapter09Json(),
+              },
+        ),
+      ),
+    ],
+    prefs: {if (on) studyGuideViewPref.key: true, ...prefs},
+    playing: playing,
+  );
+  addTearDown(container.dispose);
+  if (teacher != null) {
+    await container
+        .read(textSettingsProvider.notifier)
+        .setPreferredSeries(teacher);
+  }
+  await tester.pumpWidget(
+    ReaderTestApp(container: container, chapterKey: _key, lineId: lineId),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+FakeReaderPlayback _player(ProviderContainer c) =>
+    c.read(playbackProvider.notifier) as FakeReaderPlayback;
+
+Future<void> _load(ProviderContainer c, String id, Duration at) async {
+  final lecture = await c.read(contentDataSourceProvider).getLecture(id);
+  await _player(c).load(lecture, startAt: at);
+}
+
+final _guideList = find.byKey(const ValueKey('study-guide-list'));
+final _textView = find.byType(SingleChildScrollView);
+
+Finder _block(int i) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.identifier == 'study-block-$i',
+);
+
+bool _selected(WidgetTester tester, int i) =>
+    tester.widget<Semantics>(_block(i)).properties.selected ?? false;
+
+/// Which blocks are marked current (built ones only).
+List<int> _currentBlocks(WidgetTester tester) => [
+  for (var i = 0; i < _guide.blocks.length; i++)
+    if (_block(i).evaluate().isNotEmpty && _selected(tester, i)) i,
+];
+
+/// Block [i]'s top within the guide's list, or null when it isn't built.
+double? _blockTop(WidgetTester tester, int i) {
+  if (_block(i).evaluate().isEmpty) return null;
+  return tester.getTopLeft(_block(i)).dy - tester.getTopLeft(_guideList).dy;
+}
+
+/// Whether block [i] is wholly in the guide's view (one taller than the
+/// view: its top is).
+bool _blockInView(WidgetTester tester, int i) {
+  if (_block(i).evaluate().isEmpty) return false;
+  final list = tester.getRect(_guideList);
+  final r = tester.getRect(_block(i));
+  if (r.top < list.top - 1 || r.top >= list.bottom) return false;
+  return r.height > list.height || r.bottom <= list.bottom + 1;
+}
+
+/// Where the guide's list is: its first item in view and that item's top.
+(int, double)? _guidePlace(WidgetTester tester) => _pane(tester).firstInView;
+
+double _textOffset(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find.descendant(of: _textView, matching: find.byType(Scrollable)),
+    )
+    .position
+    .pixels;
+
+/// Whether the nearest semantics around [f] that says is selected or not
+/// says it is.
+bool _selectedAround(WidgetTester tester, Finder f) => tester
+    .widget<Semantics>(
+      find
+          .ancestor(
+            of: f,
+            matching: find.byWidgetPredicate(
+              (w) => w is Semantics && w.properties.selected != null,
+            ),
+          )
+          .first,
+    )
+    .properties
+    .selected!;
+
+StudyGuidePaneState _pane(WidgetTester tester) =>
+    tester.state<StudyGuidePaneState>(find.byType(StudyGuidePane));
+
+/// Scrolls the guide until [f] is built and in view, clear of the pinned
+/// section title.
+Future<void> _scrollTo(WidgetTester tester, Finder f, {double by = 200}) async {
+  await tester.scrollUntilVisible(
+    f,
+    by,
+    scrollable: find
+        .descendant(of: _guideList, matching: find.byType(Scrollable))
+        .first,
+  );
+  await tester.drag(_guideList, const Offset(0, 120));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openOptions(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Reading options'));
+  await tester.pumpAndSettle();
+}
+
+/// Lets the reader's timers (quiet window, marks, notes) run out.
+Future<void> _drain(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 6));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('the reading option', () {
+    test('its subtitle says what it shows, or why it can\'t', () {
+      final idx = index();
+      final guided = idx.series;
+      final shown = GuideShown(idx.guidesOf(_key).single);
+      expect(
+        studyGuideAvailability(shown),
+        'Translation and explanation of the class, under the text.',
+      );
+      expect(studyGuideAvailability(shown, wide: true), contains('beside'));
+      expect(
+        studyGuideAvailability(shown, guideLoaded: false),
+        'Needs a connection the first time.',
+      );
+      expect(
+        studyGuideAvailability(const NoGuide(NoGuideReason.loading)),
+        'Checking for a study guide…',
+      );
+      expect(
+        studyGuideAvailability(const NoGuide(NoGuideReason.unreachable)),
+        'Needs a connection the first time.',
+      );
+      for (final reason in [NoGuideReason.none, NoGuideReason.playingHasNone]) {
+        expect(
+          studyGuideAvailability(NoGuide(reason, guided: guided)),
+          'Only for classes that have a study guide (Rabbi Markel Series '
+          '(Advanced): chapters 1–5, 9, 10). Turn it on and it shows when '
+          'you play one.',
+        );
+      }
+    });
+
+    testWidgets('in the options with its subtitle; turning it on shows the '
+        'guide and is stored', (tester) async {
+      final container = await _pump(tester, on: false);
+      expect(find.byType(StudyGuidePane), findsNothing);
+      await _openOptions(tester);
+      final row = find.byKey(const ValueKey('reading-study-guide'));
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text(
+            'Translation and explanation of the class, under the text.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(
+        container
+            .read(textSettingsStoreProvider)
+            .readValue(studyGuideViewPref.key),
+        isTrue,
+      );
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+    });
+
+    testWidgets('on a chapter whose teacher has no guide: why not', (
+      tester,
+    ) async {
+      await _pump(tester, teacher: '5');
+      expect(find.byType(StudyGuidePane), findsNothing);
+      await _openOptions(tester);
+      expect(
+        find.textContaining('Only for classes that have a study guide'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('with the index unreachable: needs a connection', (
+      tester,
+    ) async {
+      await _pump(tester, files: const {});
+      await _openOptions(tester);
+      expect(find.text('Needs a connection the first time.'), findsOneWidget);
+    });
+  });
+
+  group('the split', () {
+    testWidgets('a phone: the text above, a third of the body, the guide '
+        'under it', (tester) async {
+      await _pump(tester);
+      final text = tester.getRect(_textView);
+      final guide = tester.getRect(_guideList);
+      expect(text.bottom, lessThan(guide.top));
+      final body = guide.bottom - text.top;
+      expect(
+        text.height / (body - SplitLayout.dividerExtent),
+        closeTo(1 / 3, 0.01),
+      );
+      expect(find.bySemanticsLabel('Study guide'), findsOneWidget);
+      expect(find.bySemanticsLabel('Text'), findsOneWidget);
+    });
+
+    testWidgets('a wide screen: the guide on the left, the text on the '
+        'right', (tester) async {
+      await _pump(tester, size: const Size(1100, 800));
+      final text = tester.getRect(_textView);
+      final guide = tester.getRect(_guideList);
+      expect(guide.right, lessThan(text.left));
+      expect(
+        text.width / (1100 - SplitLayout.dividerExtent),
+        closeTo(0.42, 0.01),
+      );
+      // The phrases are a table of two columns there.
+      final he = tester.getRect(
+        find.text(_guide.sections[0].passages[0].phrases[0].he),
+      );
+      final en = tester.getRect(
+        find.textContaining('(9) Now, at first glance', findRichText: true),
+      );
+      expect(en.right, lessThan(he.left));
+    });
+
+    testWidgets('no guide for the chapter: the plain reader', (tester) async {
+      await _pump(tester, teacher: '5');
+      expect(_guideList, findsNothing);
+      expect(_textView, findsOneWidget);
+    });
+
+    testWidgets('a class with no guide takes over: the plain text, with a '
+        'note once for that class', (tester) async {
+      final container = await _pump(tester, playing: (class058, Duration.zero));
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+      await _load(container, 'other.mp3', Duration.zero);
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyGuidePane), findsNothing);
+      expect(find.text(noGuideForClassNote), findsOneWidget);
+      await _drain(tester);
+      await _load(container, class058, Duration.zero);
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+      await _load(container, 'other.mp3', Duration.zero);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(noGuideForClassNote), findsNothing);
+      await _drain(tester);
+    });
+
+    testWidgets('turning the view on keeps the text\'s scroll offset', (
+      tester,
+    ) async {
+      final container = await _pump(tester, on: false);
+      await tester.drag(_textView, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      final before = _textOffset(tester);
+      expect(before, greaterThan(0));
+      await container.read(studyGuideViewPref.provider.notifier).set(true);
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+      expect(_textOffset(tester), closeTo(before, 1));
+      await _drain(tester);
+    });
+
+    testWidgets('the divider: dragged, reset by a double tap, stepped as a '
+        'slider; the share stored', (tester) async {
+      final container = await _pump(tester);
+      final divider = find.byKey(const ValueKey('study-divider'));
+      double textHeight() => tester.getSize(_textView).height;
+      final before = textHeight();
+      await tester.drag(divider, const Offset(0, 120));
+      await tester.pumpAndSettle();
+      // Less the drag's touch slop.
+      expect(textHeight(), closeTo(before + 100, 4));
+      final stored =
+          container
+                  .read(textSettingsStoreProvider)
+                  .readValue(studyStackRatioPref.key)
+              as double;
+      expect(stored, greaterThan(defaultStackRatio));
+      // Past the bounds, it stops at 70%.
+      await tester.drag(divider, const Offset(0, 800));
+      await tester.pumpAndSettle();
+      expect(container.read(studyStackRatioPref.provider), maxTextRatio);
+
+      await tester.tap(divider);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(divider);
+      await tester.pumpAndSettle();
+      expect(container.read(studyStackRatioPref.provider), defaultStackRatio);
+      expect(textHeight(), closeTo(before, 2));
+
+      final slider = tester.widget<Semantics>(divider).properties;
+      expect(slider.slider, isTrue);
+      expect(slider.value, 'Text 33%');
+      expect(slider.increasedValue, 'Text 38%');
+      slider.onIncrease!();
+      await tester.pumpAndSettle();
+      expect(
+        container.read(studyStackRatioPref.provider),
+        closeTo(defaultStackRatio + 0.05, 1e-9),
+      );
+      await _drain(tester);
+    });
+  });
+
+  group('following the class', () {
+    testWidgets('the block the class is on is selected, and moves on with '
+        'it; its rail fills', (tester) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      expect(_currentBlocks(tester), [0]);
+      final rail = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is RailPainter,
+      );
+      double filled() =>
+          (tester.widget<CustomPaint>(rail).painter! as RailPainter).filled;
+      final early = filled();
+      _player(container).at(const Duration(seconds: 50));
+      await tester.pumpAndSettle();
+      expect(filled(), greaterThan(early));
+      _player(container).at(const Duration(seconds: 170));
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [1]);
+      expect(_blockInView(tester, 1), isTrue);
+    });
+
+    testWidgets('follow brings a far block to 15% down the pane', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      _player(container).at(const Duration(seconds: 1700));
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [5]);
+      final height = tester.getSize(_guideList).height;
+      // The item's top; the block sits under its 14 px gap.
+      expect(_blockTop(tester, 5), closeTo(height * 0.15 + 14, 2));
+    });
+
+    testWidgets('a scroll by hand pauses following: the chip shows, a new '
+        'block doesn\'t scroll; the chip brings it back', (tester) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      await tester.drag(_guideList, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).isFollowPaused, isTrue);
+      final chip = find.byKey(const ValueKey('study-now-playing'));
+      expect(chip, findsOneWidget);
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+      final offset = _guidePlace(tester);
+      _player(container).at(const Duration(seconds: 1700));
+      await tester.pumpAndSettle();
+      expect(_guidePlace(tester), offset);
+      // Block 5 is further down.
+      expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
+
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(chip, findsNothing);
+      expect(_blockInView(tester, 5), isTrue);
+    });
+
+    testWidgets('a play resumes following', (tester) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      await tester.drag(_guideList, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).isFollowPaused, isTrue);
+      // A line played from the text.
+      await tester.tap(find.byType(LinePlayButton).first);
+      await tester.pumpAndSettle();
+      expect(_pane(tester).isFollowPaused, isFalse);
+      expect(container.read(playbackProvider).position.inSeconds, 7);
+      expect(_blockInView(tester, 0), isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('scrolling the block back into view resumes following', (
+      tester,
+    ) async {
+      await _pump(tester, playing: (class058, const Duration(seconds: 10)));
+      await tester.drag(_guideList, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).isFollowPaused, isTrue);
+      await tester.drag(_guideList, const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).isFollowPaused, isFalse);
+    });
+
+    testWidgets('a folded section stays folded; its title is current', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final title = find.text(_guide.sections[1].title);
+      await _scrollTo(tester, title);
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The film in the projector', findRichText: true),
+        findsNothing,
+      );
+      _player(container).at(const Duration(seconds: 300));
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), isEmpty);
+      expect(find.textContaining('MASHAL'), findsNothing);
+      expect(
+        _selectedAround(tester, find.text(_guide.sections[1].title)),
+        isTrue,
+      );
+    });
+
+    testWidgets('with follow along off: nothing selected, no scrolling', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), isEmpty);
+      final offset = _guidePlace(tester);
+      _player(container).at(const Duration(seconds: 1700));
+      await tester.pumpAndSettle();
+      expect(_guidePlace(tester), offset);
+      expect(_currentBlocks(tester), isEmpty);
+    });
+
+    testWidgets('opened at a line: the guide starts at its passage', (
+      tester,
+    ) async {
+      await _pump(tester, lineId: 'exdxq6m6');
+      final pane = _pane(tester);
+      final header = pane.items.itemOfLine('exdxq6m6')!;
+      expect(pane.items.items[header], isA<PassageHeaderItem>());
+      expect(pane.topOf(header), closeTo(0.15, 0.01));
+      await _drain(tester);
+    });
+  });
+
+  group('acting from the guide', () {
+    testWidgets('a block\'s play button plays the class from the block', (
+      tester,
+    ) async {
+      final container = await _pump(tester);
+      final button = find.bySemanticsLabel('Play from 2:40');
+      await _scrollTo(tester, button);
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final state = container.read(playbackProvider);
+      expect(state.currentLecture?.id, class058);
+      expect(state.position, const Duration(milliseconds: 160500));
+      expect(_currentBlocks(tester), [1]);
+      await _drain(tester);
+    });
+
+    testWidgets('another class\'s block: a hollow button that names it', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final button = find.bySemanticsLabel('Play class 059 from 0:19');
+      await _scrollTo(tester, button, by: 400);
+      expect(button, findsOneWidget);
+      expect(
+        find.descendant(
+          of: _block(8),
+          matching: find.byIcon(Icons.play_arrow_outlined),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(container.read(playbackProvider).currentLecture?.id, class059);
+      expect(_currentBlocks(tester), [8]);
+      await _drain(tester);
+    });
+
+    testWidgets('a phrase shows its line in the text', (tester) async {
+      await _pump(tester);
+      final line = _guide.sections[1].passages[0].phrases[0];
+      final phrase = find.text(line.he);
+      await _scrollTo(tester, phrase);
+      final textLine = find.byWidgetPredicate(
+        (w) => w is ReaderLineView && w.line.id == 'jgxhg273',
+      );
+      final view = tester.getRect(_textView);
+      expect(tester.getRect(textLine).top, greaterThan(view.bottom));
+      await tester.tap(phrase.first);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(textLine).top, lessThan(view.bottom));
+      expect(tester.widget<ReaderLineView>(textLine).marked.value, 'jgxhg273');
+      await _drain(tester);
+    });
+
+    testWidgets('the phrases of the line being read are highlighted', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 40)),
+      );
+      final phrases = _guide.sections[0].passages[0].phrases;
+      bool selected(int i) => _selectedAround(tester, find.text(phrases[i].he));
+      expect(container.read(playbackProvider).currentLecture?.id, class058);
+      expect(selected(1), isTrue);
+      expect(selected(0), isFalse);
+    });
+  });
+}

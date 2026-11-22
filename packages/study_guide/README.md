@@ -14,6 +14,12 @@ An app adds `StudyGuidePlugin(source: PublishedStudySource(...))` to the
 `plugins` of `textShellOverrides`, only under `if (studyGuideEnabled)`
 (`packages/feature_flags`), so no other build contains it.
 
-So far the package has the data, the now-playing logic and its
-providers; the pane and its reading option come next. See `CLAUDE.md` for
-its boundaries and `docs/study-guide-view.md` for the design.
+With "Study guide view" on in the reading options and a guide for the
+chapter, the reader's body splits: the text above (a third, by default)
+and the guide below on phones, the guide on the left and the text on the
+right on wide screens, with a draggable divider. The guide is a lazy list
+(sections, passages with their translation phrase by phrase, the class's
+blocks drawn by kind) that follows the class block by block, pauses while
+the reader scrolls it ("Now playing" brings it back), and plays the class
+from any block's play button. See `CLAUDE.md` for its boundaries and
+`docs/study-guide-view.md` for the design.

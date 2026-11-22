@@ -200,6 +200,7 @@ Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nes
 - **Decision:** `CustomScrollView` + `SuperSliverList` (`super_sliver_list`). It gives `ListController.animateToItem(index, alignment:)` and `visibleRange` with unknown extents, and the pinned section strip is computed from `visibleRange`.
 - **Fallback:** `scrollable_positioned_list` (`ItemScrollController.scrollTo`, `ItemPositionsListener`). The flattened model makes the two interchangeable.
 - **Spike first:** confirm `animateToItem` precision on chapter 10 (136 blocks) on a low-end Android and on web wasm.
+- **Spike outcome (implemented):** `scrollable_positioned_list`. On its own, `super_sliver_list` placed any item of chapter 10's 238 exactly (to the pixel, revealing the item's top rect). Inside the pane, though, a jump to a far item whose offset was still estimated made a large scroll correction that the viewport didn't apply, and the list sprang back to the top. `scrollable_positioned_list` lays out from the item it is sent to, so following lands exactly whatever the items before it measure, and its item positions give the "wholly in view" check, the chip's arrow and the pinned section title. Not yet checked on a low-end Android or web wasm.
 - **Inline spans:** parse each block's spans once per guide load (memoised in the model), not in `build`.
 - **The Hebrew pane stays the host's eager Column.** In the split it simply has a smaller viewport, and `bringIntoView` and `isVisible` still work.
 
