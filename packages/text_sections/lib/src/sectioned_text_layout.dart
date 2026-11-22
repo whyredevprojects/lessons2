@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/text_shell_plugin.dart';

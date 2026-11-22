@@ -53,3 +53,55 @@ final class TextLayoutProvider
 }
 
 String _$textLayoutHash() => r'39347b6860f2c7fd5cddc0efce4dd552b70a9ed3';
+
+/// The app's [ReaderPlugin]s, in its order, set by `textShellOverrides`.
+
+@ProviderFor(readerPlugins)
+final readerPluginsProvider = ReaderPluginsProvider._();
+
+/// The app's [ReaderPlugin]s, in its order, set by `textShellOverrides`.
+
+final class ReaderPluginsProvider
+    extends
+        $FunctionalProvider<
+          List<ReaderPlugin>,
+          List<ReaderPlugin>,
+          List<ReaderPlugin>
+        >
+    with $Provider<List<ReaderPlugin>> {
+  /// The app's [ReaderPlugin]s, in its order, set by `textShellOverrides`.
+  ReaderPluginsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'readerPluginsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerPluginsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<ReaderPlugin>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<ReaderPlugin> create(Ref ref) {
+    return readerPlugins(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<ReaderPlugin> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<ReaderPlugin>>(value),
+    );
+  }
+}
+
+String _$readerPluginsHash() => r'9c29a5888b3d17412ff50558128c6b9867bfc44c';

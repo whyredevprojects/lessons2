@@ -4,7 +4,6 @@ import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts_lite.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,7 +113,8 @@ class FakeReaderPlayback extends PlaybackNotifier {
   void loading(bool on) => state = state.copyWith(isLoading: on);
 }
 
-/// A container for the reader on [text]: the shell's overrides, a fake
+/// A container for the reader on [text], arranged by [layout], with
+/// [plugins]: the shell's overrides, a fake
 /// player ([FakeReaderPlayback]), catalog ([FakeContent]), downloads and
 /// user state. [prefs] seeds the settings store by key (extensions'
 /// preferences). With [playing], that class is already loaded, started
@@ -129,6 +129,7 @@ Future<ProviderContainer> readerTestContainer({
   ContentDataSource? content,
   (String, Duration)? playing,
   TextLayout layout = const PlainTextLayout(),
+  List<ReaderPlugin> plugins = const [],
   List<Override> overrides = const [],
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
@@ -144,6 +145,7 @@ Future<ProviderContainer> readerTestContainer({
         settings: settings,
         title: 'T',
         layout: layout,
+        plugins: plugins,
       ),
       contentDataSourceProvider.overrideWithValue(content ?? FakeContent()),
       playbackProvider.overrideWith(FakeReaderPlayback.new),

@@ -8,7 +8,8 @@ import '../text/chapter_lines.dart';
 import 'text_pref.dart';
 
 /// What an app adds to the text shell, beside the core: a [TextLayout] (how
-/// the chapter's text is arranged) or a reader plugin. Each brings its own
+/// the chapter's text is arranged) or a [ReaderPlugin] (something beside
+/// it). Each brings its own
 /// data sources ([overrides]), preferences ([prefs]) and rows in the
 /// reading options ([readingOptions]). An app passes them to
 /// `textShellOverrides`; the core knows nothing of any of them.
@@ -51,6 +52,23 @@ abstract class TextLayout extends TextShellExtension {
   ChapterContents contentsOf(Chapter chapter) => ChapterContents.none;
 }
 
+/// Something an app adds to the reader beside its text: a companion pane (a
+/// study guide synced to the class), say, with its own data, preferences
+/// and options. Zero or more per app, applied in the app's order.
+abstract class ReaderPlugin extends TextShellExtension {
+  const ReaderPlugin();
+
+  /// The reader's body under its toolbar, given the body so far ([text]:
+  /// the text's scroll view, as wrapped by the plugins before this one).
+  /// Place [text] exactly once, keep it mounted (it carries the reader's
+  /// scroll position and the lines' keys), and give it the room it should
+  /// have; it is the reader's only scroll view of the text, and follow
+  /// along keeps the current line in view in whatever height it gets. A
+  /// change that resizes it goes through [ReaderScope.reflow]. By default,
+  /// [text] unchanged.
+  Widget wrapBody(BuildContext context, ReaderScope scope, Widget text) => text;
+}
+
 /// One row in the reading options (the toolbar's "Aa").
 abstract class ReadingOption {
   const ReadingOption();
@@ -62,7 +80,8 @@ abstract class ReadingOption {
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope);
 }
 
-/// The open reader's actions, for an extension's widgets and options.
+/// The open reader's actions, for a plugin's body ([ReaderPlugin.wrapBody])
+/// and an extension's options.
 final class ReaderScope {
   const ReaderScope({
     required this.chapterKey,

@@ -37,24 +37,28 @@ export 'src/text/text_shell_theme.dart';
 
 /// The overrides an app on this shell passes to its `ProviderScope`, next to
 /// app_core's two infrastructure overrides: the book, where preferences
-/// persist, the title, autoplay's within-the-chapter rule, and the app's
-/// [layout] of the text with its own overrides. Also lists the shell's
-/// fonts' licenses on the app's licenses page.
+/// persist, the title, autoplay's within-the-chapter rule, the app's
+/// [layout] of the text and its [plugins] (in order), with their own
+/// overrides. Also lists the shell's fonts' licenses on the app's licenses
+/// page.
 List<Override> textShellOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   required String title,
   TextLayout layout = const PlainTextLayout(),
+  List<ReaderPlugin> plugins = const [],
 }) {
   registerFontLicenses();
-  assert(_checkExtensions([layout]));
+  assert(_checkExtensions([layout, ...plugins]));
   return [
     textSourceProvider.overrideWithValue(source),
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),
     textShellTitleProvider.overrideWithValue(title),
     nextLectureResolverProvider.overrideWith(TextNextLectureResolver.new),
     textLayoutProvider.overrideWithValue(layout),
+    readerPluginsProvider.overrideWithValue(List.unmodifiable(plugins)),
     ...layout.overrides,
+    for (final p in plugins) ...p.overrides,
   ];
 }
 

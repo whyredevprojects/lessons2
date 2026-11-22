@@ -64,6 +64,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   final _marked = ValueNotifier<String?>(null);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
+  /// The text's scroll view, kept mounted however the plugins wrap it.
+  final _textPaneKey = GlobalKey(debugLabel: 'text pane');
+
   late final TextSettingsNotifier _settings;
   late final ReadingPlaceSaver _place;
   late final ProviderSubscription<Span?> _spanSub;
@@ -87,7 +90,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// Whether the text has been laid out once (follow-along catches up then).
   bool _laidOut = false;
 
-  /// The page's actions, for the layout's and plugins' options.
+  /// The page's actions, for the plugins' bodies and the extensions'
+  /// options.
   late final ReaderScope _scope = ReaderScope(
     chapterKey: widget.chapterKey,
     current: _current,
@@ -439,14 +443,26 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   error: e,
                   onRetry: () => ref.invalidate(chapterProvider(key)),
                 ),
-                data: (chapter) =>
-                    _text(context, chapter, index, fontScale, follow),
+                data: (chapter) => _body(
+                  context,
+                  _text(context, chapter, index, fontScale, follow),
+                ),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// The text's scroll view as the app's plugins wrap it (a companion pane
+  /// beside it, say), in their order.
+  Widget _body(BuildContext context, Widget text) {
+    Widget body = KeyedSubtree(key: _textPaneKey, child: text);
+    for (final plugin in ref.watch(readerPluginsProvider)) {
+      body = plugin.wrapBody(context, _scope, body);
+    }
+    return body;
   }
 
   Widget _text(
@@ -564,7 +580,7 @@ Widget _toolbarBackground(BuildContext context, Widget toolbar) => ColoredBox(
 );
 
 /// [ReadingOptions] bound to the text size and the app's look, with the
-/// layout's rows after them. It watches them itself so the sheet (its own
+/// layout's rows after them, then each plugin's. It watches them itself so the sheet (its own
 /// route) updates as they change; the size goes through the page's
 /// callback, which keeps the reading place (the rows use [scope]'s reflow).
 class _ReadingOptionsBinding extends ConsumerWidget {
@@ -578,7 +594,10 @@ class _ReadingOptionsBinding extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final options = ref.watch(textLayoutProvider).readingOptions;
+    final options = [
+      ...ref.watch(textLayoutProvider).readingOptions,
+      for (final p in ref.watch(readerPluginsProvider)) ...p.readingOptions,
+    ];
     return ReadingOptions(
       fontScale: ref.watch(textSettingsProvider.select((s) => s.fontScale)),
       onFontScale: onFontScale,
