@@ -37,7 +37,8 @@ lessons2/
 │   ├── ui/                    # Pure, reusable Flutter widgets and screens
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
-│   └── text_shell/            # Text-library shell: a book's text first, classes on its lines
+│   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
+│   └── text_sections/         # A text_shell layout: labelled, nested sections and their headings
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
@@ -57,6 +58,7 @@ demo (apps/demo)
   └── data_mock ──> data_models
 
 shaar_hayichud (apps/shaar_hayichud)
+  ├── text_sections (its layout of the text) ──> text_shell
   └── text_shell (routes + pages of its own)
         ├── app_shell's lecture-library pages (the Classes tab)
         ├── shaar_hayichud_data (the book's format; pub.dev)
@@ -89,7 +91,12 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`text_shell`** is the text-library shell: a book's text is the main
   screen and classes attach to its lines. A shell is chosen per app; new
   kinds of app get a shell beside the others on the same core rather than
-  modes inside an existing one.
+  modes inside an existing one. What varies in how an app reads its book
+  (its layout, companion panes, their options) plugs into the shell's seam
+  from packages of their own, used only by the apps that want them.
+- **`text_sections`** is such a package: the layout for a book with
+  labelled, nested sections (headings readers can hide, the contents'
+  outline).
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
@@ -155,7 +162,7 @@ before committing it.
 - `data_models` — Freezed + `json_serializable`.
 - `offline`, `app_services` — Freezed + Hive CE adapters.
 - `app_core` — Riverpod generator + Freezed (for `PlaybackState`).
-- `app_shell`, `text_shell` — Riverpod generator.
+- `app_shell`, `text_shell`, `text_sections` — Riverpod generator.
 
 ## Testing
 

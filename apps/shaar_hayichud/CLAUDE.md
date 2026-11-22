@@ -13,7 +13,11 @@ Shaar HaYichud's text, plays aligned classes from its lines, and keeps the
 whole class catalog (the lecture library from `app_shell`) as a secondary
 Classes tab. Content comes from a `ShaarHayichudContentDataSource` built from
 the published v1 catalog (`/data/v1/catalog.json`) and a
-`PublishedTextSource` over the published chapters and alignments.
+`PublishedTextSource` over the published chapters and alignments. The text
+is laid out by its sections
+([`packages/text_sections`](../../packages/text_sections/CLAUDE.md)),
+declared to have labels; further reading features (a study guide, say) are
+added as extensions in `bootstrap.dart`, not in the shell.
 
 ## Where content comes from
 

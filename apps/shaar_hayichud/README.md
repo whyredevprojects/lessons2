@@ -1,7 +1,9 @@
 # shaar_hayichud
 
-Flutter app for the Shaar HaYichud audio classes. It reuses the workspace's
-`app_shell` UI and plays recordings from the Shaar HaYichud CDN.
+Flutter app for the Shaar HaYichud audio classes. It opens on the book's
+text (the workspace's `text_shell`, with the book's sections laid out by
+`text_sections`), keeps the class catalog (`app_shell`'s pages) as a tab, and
+plays recordings from the Shaar HaYichud CDN.
 
 Class content (series, sections, lecture titles, durations, CDN folders) is
 maintained in
