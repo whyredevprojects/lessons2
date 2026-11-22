@@ -39,6 +39,7 @@ lessons2/
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
 │   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
+│   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class (closed beta)
 │   └── feature_flags/         # Build-time flags (release channel, the study guide's closed-beta gate)
 ├── tool/ci/                   # The build and deploy gate's scripts, used by .github/workflows
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
@@ -62,6 +63,7 @@ demo (apps/demo)
 shaar_hayichud (apps/shaar_hayichud)
   ├── feature_flags (build-time flags; pure Dart, no dependencies)
   ├── text_sections (its layout of the text) ──> text_shell
+  ├── study_guide (a reader plugin; closed beta only) ──> text_shell, app_core
   └── text_shell (routes + pages of its own)
         ├── app_shell's lecture-library pages (the Classes tab)
         ├── shaar_hayichud_data (the book's format; pub.dev)
@@ -100,6 +102,10 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`text_sections`** is such a package: the layout for a book with
   labelled, nested sections (headings readers can hide, the contents'
   outline).
+- **`study_guide`** is a reader plugin on the same seam: a class series'
+  study guide of the chapter beside the text, synced to the playing class,
+  from the sections repo's unlisted `/data/study-beta/` export. Closed beta
+  only: an app registers it behind `studyGuideEnabled`.
 - **`feature_flags`** is the one place build-time flags are read (the
   release channel, the study guide's closed-beta gate); see "Build flags and
   the closed beta" below.

@@ -1,0 +1,35 @@
+{
+  "generated": "2026-11-22T12:00:00Z",
+  "futureKey": {"ignored": true},
+  "series": [
+    {
+      "id": "markel-advanced",
+      "catalogSeriesId": "37",
+      "teacher": "Rabbi Amiram Markel",
+      "title": "Rabbi Markel Series (Advanced)",
+      "chapters": {
+        "chapter_01": {
+          "file": "markel-advanced/chapter_01.json",
+          "status": "draft",
+          "lectures": [{"id": "001 Intro.mp3", "start": 0, "end": 1800}]
+        },
+        "chapter_09": {
+          "file": "markel-advanced/chapter_09.json",
+          "status": "draft",
+          "lectures": [
+            {"id": "058 Tape014-Side2-Ch9.mp3", "start": 0, "end": 1772.7},
+            {"id": "059 Tape015-Side1-Ch9.mp3", "start": 0, "end": 1264.79, "continuesIn": "chapter_10"}
+          ]
+        },
+        "chapter_10": {
+          "file": "markel-advanced/chapter_10.json",
+          "status": "draft",
+          "lectures": [{"id": "059 Tape015-Side1-Ch9.mp3", "start": 1264.79, "end": 1800}]
+        },
+        "chapter_11": {"status": "draft"}
+      }
+    },
+    {"id": "no-catalog-series", "chapters": {}},
+    "not an object"
+  ]
+}

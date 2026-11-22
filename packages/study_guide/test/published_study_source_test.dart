@@ -1,0 +1,147 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:study_guide/study_guide.dart';
+
+import 'fixtures.dart';
+
+/// A site serving [files] (paths under /data/study-beta/), counting
+/// requests; [offline] fails them all.
+class _Site {
+  _Site(this.files);
+
+  final Map<String, String> files;
+  final requests = <Uri>[];
+  bool offline = false;
+
+  late final client = MockClient((req) async {
+    requests.add(req.url);
+    if (offline) throw http.ClientException('offline');
+    const prefix = '/data/study-beta/';
+    final path = req.url.path.startsWith(prefix)
+        ? req.url.path.substring(prefix.length)
+        : null;
+    final body = path == null ? null : files[Uri.decodeComponent(path)];
+    return body == null
+        ? http.Response('not found', 404)
+        : http.Response.bytes(utf8.encode(body), 200);
+  });
+}
+
+const _chapterFile = 'markel-advanced/chapter_09.json';
+
+void main() {
+  late _Site site;
+  late MemoryStudyCache cache;
+  PublishedStudySource source({String base = 'https://example.org'}) =>
+      PublishedStudySource(
+        cache: cache,
+        urls: DataUrls(siteBase: base),
+        client: site.client,
+      );
+
+  setUp(() {
+    site = _Site({'index.json': indexJson(), _chapterFile: chapter09Json()});
+    cache = MemoryStudyCache();
+  });
+
+  test('beside the book\'s /data/v1, under /data/study-beta', () {
+    final s = source(base: 'https://preview.example.org/');
+    expect(
+      PublishedStudySource.baseOf(s.urls).toString(),
+      'https://preview.example.org/data/study-beta/',
+    );
+    expect(
+      s.resolve(_chapterFile).toString(),
+      'https://preview.example.org/data/study-beta/$_chapterFile',
+    );
+    expect(s.resolve('../v1/catalog.json'), isNull);
+    expect(s.resolve('https://elsewhere.org/x.json'), isNull);
+  });
+
+  test('fetched and cached when nothing is cached', () async {
+    final s = source();
+    final idx = await s.index();
+    expect(idx!.series.single.id, 'markel-advanced');
+    expect(cache.read('index.json'), indexJson());
+    final guide = await s.chapter(_chapterFile);
+    expect(guide!.blocks, hasLength(10));
+    expect(cache.read(_chapterFile), isNotNull);
+    expect(site.requests, hasLength(2));
+  });
+
+  test('the cached copy first; refreshed in the background once per run, '
+      'the new copy read next time', () async {
+    final old = jsonEncode({
+      'series': [
+        {'id': 'old', 'catalogSeriesId': '1', 'chapters': {}},
+      ],
+    });
+    cache = MemoryStudyCache({'index.json': old});
+    final s = source();
+    expect((await s.index())!.series.single.id, 'old');
+    await pumpEventQueue();
+    expect(site.requests, hasLength(1));
+    expect(cache.read('index.json'), indexJson());
+    expect((await s.index())!.series.single.id, 'markel-advanced');
+    await pumpEventQueue();
+    // Once per run.
+    expect(site.requests, hasLength(1));
+  });
+
+  test(
+    'a refresh that fails or doesn\'t parse keeps the cached copy',
+    () async {
+      cache = MemoryStudyCache({'index.json': indexJson()});
+      site.files['index.json'] = '{"schemaVersion": 2}';
+      expect(await source().index(), isNotNull);
+      await pumpEventQueue();
+      expect(cache.read('index.json'), indexJson());
+      site.offline = true;
+      expect(await source().index(), isNotNull);
+      await pumpEventQueue();
+      expect(cache.read('index.json'), indexJson());
+    },
+  );
+
+  test('offline with nothing cached, a 404, or a file that doesn\'t parse: '
+      'absent', () async {
+    site.offline = true;
+    expect(await source().index(), isNull);
+    site.offline = false;
+    expect(await source().chapter('markel-advanced/chapter_20.json'), isNull);
+    site.files['bad.json'] = '{"schemaVersion": 3}';
+    expect(await source().chapter('bad.json'), isNull);
+    expect(cache.read('bad.json'), isNull);
+    // A cached copy that no longer parses is fetched again.
+    cache = MemoryStudyCache({'index.json': 'not json'});
+    expect(await source().index(), isNotNull);
+  });
+
+  test('a slow site times out as absent', () async {
+    final hang = Completer<http.Response>();
+    final s = PublishedStudySource(
+      cache: cache,
+      client: MockClient((_) => hang.future),
+      timeout: const Duration(milliseconds: 10),
+    );
+    expect(await s.index(), isNull);
+  });
+
+  test('MemoryStudySource reads what it holds', () async {
+    final s = MemoryStudySource({
+      'index.json': indexJson(),
+      _chapterFile: chapter09Json(),
+      'bad.json': '[]',
+    });
+    expect(await s.index(), isNotNull);
+    expect(await s.chapter(_chapterFile), isNotNull);
+    expect(await s.chapter('bad.json'), isNull);
+    expect(await s.chapter('none.json'), isNull);
+    expect(s.requests, ['index.json', _chapterFile, 'bad.json', 'none.json']);
+  });
+}

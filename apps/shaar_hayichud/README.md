@@ -165,7 +165,8 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
 
 ## Closed beta
 
-The study guide (coming in its own package) may ship **only** to a closed
+The study guide ([`packages/study_guide`](../../packages/study_guide/README.md),
+registered in `bootstrap.dart` behind the flag) may ship **only** to a closed
 group of beta testers until permission is given. It is compiled into a
 build only when that build's release channel is `closed-beta`; every other
 build has none of its code, because the flag is a compile-time constant and
@@ -226,9 +227,13 @@ both consoles. A beta under its own app id and bundle id (Android product
 flavors and an Xcode scheme, its own listing with no production track)
 would close this too; it isn't set up.
 
-The study guide's data must stay unpublished as well: sections' `/data/v1/`
-is public, so until permission is given its content is either compiled
-into the beta as Dart constants or served from behind Cloudflare Access.
+The study guide's data stays out of the public, versioned data: never in
+sections' `/data/v1/` or its pub.dev packages. The beta reads it from the
+site's unlisted, unversioned `/data/study-beta/` (`noindex`), which exposes
+nothing the public sections repo doesn't already (the design's D10 and
+Q3, `docs/study-guide-view.md`). If the guides must become secret, serve
+that path from behind Cloudflare Access or compile them into the beta as
+Dart constants.
 
 ### One-time setup (the owner)
 

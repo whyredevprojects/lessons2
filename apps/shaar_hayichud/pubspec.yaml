@@ -50,6 +50,10 @@ dependencies:
   # gate); read them through it only.
   feature_flags:
     path: ../../packages/feature_flags
+  # The study guide (a reader plugin); registered only when the build's
+  # feature_flags.studyGuideEnabled is on (the closed beta).
+  study_guide:
+    path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3
   just_audio_background: ^0.0.1-beta.17
   audio_session: ^0.2.3

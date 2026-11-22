@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
+import 'package:feature_flags/feature_flags.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
 import 'package:shaar_hayichud_snapshot/shaar_hayichud_snapshot.dart';
+import 'package:study_guide/study_guide.dart';
 import 'package:text_sections/text_sections.dart';
 import 'package:text_shell/text_shell.dart';
 
@@ -63,6 +65,16 @@ Future<void> bootstrapShaarHayichud() async {
   );
   final textSettings = await HiveTextSettingsStore.open();
 
+  // The study guide, in the closed beta only: behind the constant flag, so
+  // every other build leaves it out. Its guides come from the same site as
+  // the book's files (DataUrls), cached in their own box.
+  final plugins = [
+    if (studyGuideEnabled)
+      StudyGuidePlugin(
+        source: PublishedStudySource(cache: await HiveStudyCache.open()),
+      ),
+  ];
+
   runApp(
     ProviderScope(
       retry: appRetry,
@@ -79,6 +91,7 @@ Future<void> bootstrapShaarHayichud() async {
           // Labelled sections from the first chapter on: declared, so the
           // headings option never waits on a scan of the book.
           layout: const SectionedTextLayout(hasLabels: true),
+          plugins: plugins,
         ),
       ],
       child: const ShaarHayichudApp(),

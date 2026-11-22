@@ -1,0 +1,148 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:study_guide/study_guide.dart';
+
+import 'fixtures.dart';
+
+/// [items] in short: H header, T/S a section's title and summary, P a
+/// passage header, R its phrases, B<n> a block, D<n> a divider to class n,
+/// F the footer.
+List<String> _short(GuideItems items) => [
+  for (final i in items.items)
+    switch (i) {
+      GuideHeaderItem() => 'H',
+      SectionTitleItem(:final section, :final collapsed) =>
+        'T$section${collapsed ? '-' : ''}',
+      SectionSummaryItem(:final section) => 'S$section',
+      PassageHeaderItem(:final section, :final passage) => 'P$section.$passage',
+      PhrasesItem() => 'R',
+      BlockItem(:final block) => 'B$block',
+      LectureDividerItem(:final ordinal) => 'D$ordinal',
+      GuideFooterItem() => 'F',
+    },
+];
+
+void main() {
+  final guide = chapter09();
+
+  test('the guide in order, a divider where the next class takes over', () {
+    final items = GuideItems(guide, lectures: const [class058, class059]);
+    expect(_short(items), [
+      'H',
+      'T0',
+      'S0',
+      'P0.0',
+      'R',
+      'B0',
+      'P0.1',
+      'R',
+      'B1',
+      'B2',
+      'T1',
+      'S1',
+      'P1.0',
+      'R',
+      'B3',
+      'B4',
+      'T2',
+      'S2',
+      'P2.0',
+      'R',
+      'B5',
+      'B6',
+      'D2',
+      'B7',
+      'T3',
+      'S3',
+      'P3.0',
+      'R',
+      'B8',
+      'B9',
+      'F',
+    ]);
+    final divider = items.items.whereType<LectureDividerItem>().single;
+    expect(divider.lectureId, class059);
+  });
+
+  test('blocks and lines map to their items', () {
+    final items = GuideItems(guide);
+    expect(items.items[items.itemOfBlock(4)!], isA<BlockItem>());
+    expect((items.items[items.itemOfBlock(4)!] as BlockItem).block, 4);
+    expect(items.itemOfBlock(99), isNull);
+    final header = items.items[items.itemOfLine('jsfqslxf')!];
+    expect(header, isA<PassageHeaderItem>());
+    expect((header as PassageHeaderItem).passage, 1);
+    expect(items.itemOfLine('zzzzzzzz'), isNull);
+  });
+
+  test('classes are numbered by the index\'s order, else as first cited', () {
+    expect(
+      GuideItems(guide).items.whereType<LectureDividerItem>().single.ordinal,
+      2,
+    );
+    expect(
+      GuideItems(
+        guide,
+        lectures: const [class059, class058],
+      ).items.whereType<LectureDividerItem>().single.ordinal,
+      1,
+    );
+  });
+
+  test('a collapsed section shows its title only; its blocks and lines map '
+      'to it', () {
+    final items = GuideItems(guide, collapsed: const {1});
+    final short = _short(items);
+    expect(short.sublist(short.indexOf('T1-'), short.indexOf('T2')), ['T1-']);
+    final title = short.indexOf('T1-');
+    expect(items.itemOfBlock(3), title);
+    expect(items.itemOfBlock(4), title);
+    expect(items.itemOfLine('fqrwiien'), title);
+    expect(items.itemOfBlock(5), short.indexOf('B5'));
+  });
+
+  test('passages without phrases have no phrase item; blocks without audio '
+      'never divide', () {
+    final g = StudyChapter(
+      series: 's',
+      chapter: 'chapter_01',
+      title: 'T',
+      sections: [
+        StudySection(
+          title: 'S',
+          passages: [
+            StudyPassage(
+              lines: const ['aaaaaaaa'],
+              skip: PassageSkip.noRecording,
+            ),
+            StudyPassage(
+              lines: const ['bbbbbbbb'],
+              blocks: [
+                StudyBlock(
+                  kind: BlockKind.explanation,
+                  text: InlineText('a'),
+                  audio: const [BlockAudio(lecture: 'A', start: 0, end: 1)],
+                ),
+                StudyBlock(kind: BlockKind.aside, text: InlineText('b')),
+                StudyBlock(
+                  kind: BlockKind.explanation,
+                  text: InlineText('c'),
+                  audio: const [BlockAudio(lecture: 'A', start: 1, end: 2)],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(_short(GuideItems(g)), [
+      'H',
+      'T0',
+      'P0.0',
+      'P0.1',
+      'B0',
+      'B1',
+      'B2',
+      'F',
+    ]);
+  });
+}

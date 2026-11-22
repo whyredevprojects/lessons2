@@ -1,0 +1,29 @@
+name: study_guide
+description: >-
+  A reader plugin for the text shell: a class series' study guide of the
+  chapter (translation phrase by phrase, the class's explanations), synced
+  to the playing class. Closed beta only; an app registers it behind
+  feature_flags' studyGuideEnabled.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  app_core:
+    path: ../app_core
+  # Its public seam only (text_shell.dart, text_shell_plugin.dart).
+  text_shell:
+    path: ../text_shell
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  hive_ce: ^2.19.3
+  http: ^1.2.0
+  # DataUrls: the site the study files are published on.
+  shaar_hayichud_data: ^1.5.0
+dev_dependencies:
+  data_models:
+    path: ../data_models
+  flutter_test:
+    sdk: flutter
