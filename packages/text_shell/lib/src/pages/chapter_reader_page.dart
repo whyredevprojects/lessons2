@@ -580,9 +580,10 @@ Widget _toolbarBackground(BuildContext context, Widget toolbar) => ColoredBox(
 );
 
 /// [ReadingOptions] bound to the text size and the app's look, with the
-/// layout's rows after them, then each plugin's. It watches them itself so the sheet (its own
-/// route) updates as they change; the size goes through the page's
-/// callback, which keeps the reading place (the rows use [scope]'s reflow).
+/// layout's rows after them, then each plugin's. It watches them itself so
+/// the sheet (its own route) updates as they change; the size goes through
+/// the page's callback, which keeps the reading place (the rows use
+/// [scope]'s reflow).
 class _ReadingOptionsBinding extends ConsumerWidget {
   const _ReadingOptionsBinding({
     required this.scope,
