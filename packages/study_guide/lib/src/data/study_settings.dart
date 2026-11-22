@@ -1,0 +1,42 @@
+import 'package:text_shell/text_shell_plugin.dart';
+
+/// The study guide's preferences, stored in the text shell's settings
+/// beside the core's (`TextPref`, keys `studyGuide.<name>`; on users'
+/// devices, never change one).
+
+/// Whether the reader shows the study guide view (where there is a guide).
+final studyGuideViewPref = TextPref<bool>('studyGuide.enabled', false);
+
+/// The text pane's share of the body when the panes are stacked (phones,
+/// portrait tablets).
+final studyStackRatioPref = TextPref<double>(
+  'studyGuide.stackRatio',
+  defaultStackRatio,
+);
+
+/// The text pane's share of the width when the panes are side by side.
+final studySideRatioPref = TextPref<double>(
+  'studyGuide.sideRatio',
+  defaultSideRatio,
+);
+
+/// Every preference the plugin stores.
+final studyGuidePrefs = <TextPref<Object>>[
+  studyGuideViewPref,
+  studyStackRatioPref,
+  studySideRatioPref,
+];
+
+/// About a third of a phone's body, a little over: at a third, the chapter's
+/// heading left the text two or three lines at the top of a chapter.
+const defaultStackRatio = 0.38;
+const defaultSideRatio = 0.42;
+
+/// The smallest and largest share of the body the text pane takes.
+const minTextRatio = 0.2;
+const maxTextRatio = 0.7;
+
+/// [ratio] (a stored share) within [minTextRatio]..[maxTextRatio]; anything
+/// not a finite number reads as [fallback].
+double clampTextRatio(double ratio, {double fallback = defaultStackRatio}) =>
+    ratio.isFinite ? ratio.clamp(minTextRatio, maxTextRatio) : fallback;

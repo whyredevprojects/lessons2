@@ -1,0 +1,23 @@
+import 'dart:io';
+
+import 'package:study_guide/study_guide.dart';
+
+/// markel-advanced's chapter 9 guide as the sections repo exports it,
+/// trimmed by `tool/trim_fixture.dart` to four sections, ten blocks and two
+/// classes (the second from the recap on).
+String chapter09Json() =>
+    File('test/fixtures/chapter_09.json').readAsStringSync();
+
+/// The export's index, as it is.
+String indexJson() => File('test/fixtures/index.json').readAsStringSync();
+
+StudyChapter chapter09() => StudyChapter.parse(chapter09Json());
+
+StudyIndex index() => StudyIndex.parse(indexJson());
+
+/// markel-advanced, the series of [chapter09], in [idx].
+StudySeries markelOf(StudyIndex idx) =>
+    idx.series.singleWhere((s) => s.id == 'markel-advanced');
+
+const class058 = '058 Tape014-Side2-Ch9.mp3';
+const class059 = '059 Tape015-Side1-Ch9.mp3';

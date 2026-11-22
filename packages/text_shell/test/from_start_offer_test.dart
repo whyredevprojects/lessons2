@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
-import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:ui/ui.dart';

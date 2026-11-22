@@ -9,4 +9,10 @@ It reads the book in the published v1 format of
 (chapter text with stable line IDs and per-chapter alignment indexes),
 bundled for offline use and refreshed from the network.
 
+How the text is arranged and what the reader shows beside it vary between
+apps, so they come from extensions an app passes in (a layout, reader
+plugins: `lib/text_shell_plugin.dart`); the core arranges a chapter as plain
+paragraphs. `packages/text_sections` is the layout for a book with labelled
+sections.
+
 See `CLAUDE.md` for its boundaries and how an app wires it.

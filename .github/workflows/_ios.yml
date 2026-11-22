@@ -1,0 +1,134 @@
+# The iOS build and TestFlight upload, shared by the production workflow (ios.yml) and the closed
+# beta's (ios-closed-beta.yml) so the two never drift apart. Its callers choose the release
+# channel; the channel decides whether the study guide is compiled in (tool/ci/flutter_build.sh)
+# and which fastlane lane uploads it: testflight for production, closed_beta (internal testers,
+# "What to Test" saying so) for the closed beta. The archive is checked for the study guide before
+# it is signed or uploaded (tool/ci/verify_gate.sh). See "Closed beta" in
+# apps/shaar_hayichud/README.md.
+name: iOS build (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: The release channel, production or closed-beta.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    name: Upload to TestFlight
+    runs-on: macos-26
+    # macOS minutes are billed at several times Linux's, so a stuck run ends early.
+    timeout-minutes: 30
+    # The key lives in the app-store environment, so its protection rules (a required reviewer, if
+    # one is set) decide when a run gets it.
+    environment: app-store
+    # One upload at a time, production's and the beta's alike: App Store Connect takes only build
+    # numbers above the version's last upload, and the beta's is worked out from that upload.
+    concurrency:
+      group: app-store-upload
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/shaar_hayichud
+    steps:
+      # The channel picks the lane, so the closed beta can't go out through production's lane or
+      # the other way round.
+      - id: lane
+        name: Check the channel
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        working-directory: .
+        run: |
+          case "$CHANNEL" in
+            production) echo "lane=testflight" >> "$GITHUB_OUTPUT" ;;
+            closed-beta) echo "lane=closed_beta" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::Unknown channel '$CHANNEL' for iOS: use production or closed-beta."
+              exit 1 ;;
+          esac
+      - name: Check the App Store Connect settings
+        env:
+          KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        working-directory: .
+        run: |
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ] || [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::Set the APP_STORE_CONNECT_KEY_ID and APP_STORE_CONNECT_ISSUER_ID variables and the APP_STORE_CONNECT_PRIVATE_KEY secret on the app-store environment."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter-setup
+      # The Ruby in ios/.ruby-version, with the gems in ios/Gemfile.lock installed and cached.
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: apps/shaar_hayichud/ios
+          bundler-cache: true
+      # The key reaches the file through the environment, never through the script's text.
+      - name: Write the API key
+        env:
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/app-store-connect.p8"
+      # The build number, which App Store Connect needs to grow with every upload of a version.
+      # Production's is the run number plus 59, so the first run's is 60, past the ones earlier
+      # (Codemagic) builds took. The closed beta's run numbers are its own, so its build number is
+      # the version's last upload's, a dot and its run number (fastlane's closed_beta_build_number).
+      - id: build-number
+        name: Work out the build number
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          RUN_NUMBER: ${{ github.run_number }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_PATH: ${{ runner.temp }}/app-store-connect.p8
+        run: |
+          if [ "$CHANNEL" = production ]; then
+            echo "number=$((RUN_NUMBER + 59))" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          VERSION=$(sed -n 's/^version:[[:space:]]*\([0-9.]*\).*/\1/p' pubspec.yaml)
+          export VERSION
+          export BUILD_NUMBER_FILE="$RUNNER_TEMP/build-number"
+          (cd ios && bundle exec fastlane closed_beta_build_number)
+          echo "number=$(cat "$BUILD_NUMBER_FILE")" >> "$GITHUB_OUTPUT"
+      # Unsigned: fastlane signs the archive when it exports it.
+      - name: Build the archive
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+        run: ../../tool/ci/flutter_build.sh "$CHANNEL" ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+      # Before anything is signed or uploaded: the study guide is in the app's compiled Dart code if
+      # and only if the channel is the closed beta.
+      - name: Check the study guide gate
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: ../../tool/ci/verify_gate.sh "$CHANNEL" build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Frameworks/App.framework/App
+      - name: Sign and upload
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_PATH: ${{ runner.temp }}/app-store-connect.p8
+          LANE: ${{ steps.lane.outputs.lane }}
+        working-directory: apps/shaar_hayichud/ios
+        run: bundle exec fastlane "$LANE"
+      - name: Summary
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+        run: |
+          {
+            echo "### TestFlight ($CHANNEL)"
+            echo
+            echo "Build $BUILD_NUMBER is uploaded. App Store Connect processes it before it shows under TestFlight, usually within half an hour, and emails when it's ready."
+            if [ "$CHANNEL" = closed-beta ]; then
+              echo
+              echo "This is the closed beta, with the study guide. Give it to internal testers only: never add it to an external or public-link group, and never choose it for an App Store version."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

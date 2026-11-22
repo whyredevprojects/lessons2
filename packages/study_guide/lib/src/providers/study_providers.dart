@@ -1,0 +1,239 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_plugin.dart';
+
+import '../data/study_source.dart';
+import '../logic/audio_anchors.dart';
+import '../logic/block_timeline.dart';
+import '../logic/guide_choice.dart';
+import '../logic/study_now.dart';
+import '../model/study_chapter.dart';
+import '../model/study_index.dart';
+
+/// Where the guides come from; [StudyGuidePlugin] overrides it with the
+/// app's source.
+final studySourceProvider = Provider<StudySource>(
+  (ref) => throw UnimplementedError(
+    'Override studySourceProvider (StudyGuidePlugin does) with a StudySource',
+  ),
+  name: 'studySource',
+);
+
+/// The index of the published guides, read once per run (the cached copy
+/// when there is one); null when it can't be read.
+final studyIndexProvider = FutureProvider<StudyIndex?>(
+  (ref) => ref.watch(studySourceProvider).index(),
+  name: 'studyIndex',
+);
+
+/// Which guide chapter [key] shows, or why none ([chooseGuide]): for the
+/// class in the player and the reader's teacher. Also the reason the
+/// reading options give when there is none.
+final studyGuideChoiceProvider = Provider.autoDispose
+    .family<GuideChoice, String>((ref, key) {
+      final index = ref.watch(studyIndexProvider);
+      return chooseGuide(
+        index: index.value,
+        loading: index.isLoading,
+        chapterKey: key,
+        loadedLecture: ref.watch(
+          playbackProvider.select((s) => s.currentLecture?.id),
+        ),
+        loadedReadsChapter: ref.watch(
+          readerClassChoiceProvider(key).select((c) => c.chosen != null),
+        ),
+        teacherId: ref.watch(readerTeacherProvider(key).select((t) => t?.id)),
+      );
+    }, name: 'studyGuideChoice');
+
+/// The guide file chapter [key] shows, or null: changes only when another
+/// guide is chosen, not when the playing class moves within one.
+final studyGuideRefProvider = Provider.autoDispose
+    .family<StudyGuideRef?, String>(
+      (ref, key) => switch (ref.watch(studyGuideChoiceProvider(key))) {
+        GuideShown(:final guide) => guide,
+        NoGuide() => null,
+      },
+      name: 'studyGuideRef',
+    );
+
+/// A guide loaded for the reader, with each class's timeline built once.
+final class LoadedStudyGuide {
+  LoadedStudyGuide(this.ref, this.chapter);
+
+  final StudyGuideRef ref;
+  final StudyChapter chapter;
+
+  final _timelines = <String, BlockTimeline>{};
+  final _phraseTimelines = <String, PhraseTimeline>{};
+
+  /// Which block class [lectureId] is on, at any moment of it.
+  BlockTimeline timelineOf(String lectureId) => _timelines.putIfAbsent(
+    lectureId,
+    () => BlockTimeline(chapter, lectureId),
+  );
+
+  /// Which phrases class [lectureId] is saying, at any moment of it.
+  PhraseTimeline phraseTimelineOf(String lectureId) => _phraseTimelines
+      .putIfAbsent(lectureId, () => PhraseTimeline(chapter, lectureId));
+}
+
+/// The guide chapter [key] shows, loaded; null when there is none or it
+/// can't be read. Read when the guide is opened, and kept while it is
+/// shown: a newer copy fetched meanwhile is what the next opening gets.
+final studyGuideProvider = FutureProvider.autoDispose
+    .family<LoadedStudyGuide?, String>((ref, key) async {
+      final guide = ref.watch(studyGuideRefProvider(key));
+      if (guide == null) return null;
+      final chapter = await ref
+          .watch(studySourceProvider)
+          .chapter(guide.entry.file);
+      return chapter == null ? null : LoadedStudyGuide(guide, chapter);
+    }, name: 'studyGuide');
+
+/// The timeline of the class in the player in the guide chapter [key]
+/// shows, with the guide's index entry; null with follow along off, no
+/// guide loaded, or a class the guide wasn't written from.
+final _playingTimelineProvider = Provider.autoDispose
+    .family<(LoadedStudyGuide, BlockTimeline, StudyChapterEntry)?, String>((
+      ref,
+      key,
+    ) {
+      if (!ref.watch(textSettingsProvider.select((s) => s.followAlong))) {
+        return null;
+      }
+      final choice = ref.watch(studyGuideChoiceProvider(key));
+      if (choice is! GuideShown) return null;
+      final playing = choice.playing;
+      final guide = ref.watch(studyGuideProvider(key)).value;
+      if (playing == null || guide == null || guide.ref != choice.guide) {
+        return null;
+      }
+      return (guide, guide.timelineOf(playing), guide.ref.entry);
+    }, name: 'studyPlayingTimeline');
+
+/// Where the class in the player is in the guide chapter [key] shows
+/// ([studyNowAt]): its block, or past it where it reads on. Changes only
+/// when the block does. Null with follow along off, or with no class of the
+/// guide in the player. While the player is loading or seeking a class,
+/// what was shown is held ([_HeldWhilePending]).
+final studyNowProvider = NotifierProvider.autoDispose
+    .family<StudyNowNotifier, StudyNow?, String>(
+      StudyNowNotifier.new,
+      name: 'studyNow',
+    );
+
+/// How far the class in the player is through its current block in the
+/// guide chapter [key] shows (0 to 1; the block's rail), or null. Changes
+/// with the position: only the current block's rail watches it. Held, like
+/// [studyNowProvider], while the player is loading or seeking a class.
+final studyBlockProgressProvider = NotifierProvider.autoDispose
+    .family<StudyBlockProgressNotifier, double?, String>(
+      StudyBlockProgressNotifier.new,
+      name: 'studyBlockProgress',
+    );
+
+/// The phrases of the guide chapter [key] shows that the class in the
+/// player is saying now ([PhraseTimeline.at]): highlighted over the lines
+/// being read. Null when there are none; held, like
+/// [studyNowProvider], while the player is loading or seeking a class.
+final studyPhrasesSaidProvider = NotifierProvider.autoDispose
+    .family<StudyPhrasesSaidNotifier, PhrasesSaid?, String>(
+      StudyPhrasesSaidNotifier.new,
+      name: 'studyPhrasesSaid',
+    );
+
+/// Whether the player's position for the class it holds is not yet where
+/// it will play from: a class loading (or buffering), or, while playing,
+/// still at zero, which is what app_core reads until a newly loaded class's
+/// start is in place.
+bool isPositionPending(PlaybackState s) =>
+    s.isLoading || (s.isPlaying && s.position == Duration.zero);
+
+/// A value of the class in the player at its position in the guide chapter
+/// [chapterKey] shows ([at]), held while the position is pending
+/// ([isPositionPending]): a block play of a class not yet loaded first
+/// reads that class at zero (its intro, the first block) until the seek
+/// lands, which would mark that block and scroll to it, then back. The
+/// value held is the last one shown in the same guide; none after a change
+/// of guide.
+abstract class _HeldWhilePending<T> extends Notifier<T?> {
+  _HeldWhilePending(this.chapterKey);
+
+  final String chapterKey;
+
+  T? _held;
+  StudyChapterEntry? _heldIn;
+
+  T? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  );
+
+  @override
+  T? build() {
+    final playing = ref.watch(_playingTimelineProvider(chapterKey));
+    if (playing == null) return _hold(null, null);
+    final (guide, timeline, entry) = playing;
+    final (pending, value) = ref.watch(
+      playbackProvider.select((s) {
+        if (s.currentLecture?.id != timeline.lectureId) return (false, null);
+        if (isPositionPending(s)) return (true, null);
+        return (false, at(guide, timeline, entry, secondsOf(s.position)));
+      }),
+    );
+    if (pending) return identical(entry, _heldIn) ? _held : _hold(null, null);
+    return _hold(value, entry);
+  }
+
+  T? _hold(T? value, StudyChapterEntry? entry) {
+    _held = value;
+    _heldIn = value == null ? null : entry;
+    return value;
+  }
+}
+
+/// [studyNowProvider]'s notifier.
+class StudyNowNotifier extends _HeldWhilePending<StudyNow> {
+  StudyNowNotifier(super.chapterKey);
+
+  @override
+  StudyNow? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  ) => studyNowAt(timeline, entry, seconds);
+}
+
+/// [studyBlockProgressProvider]'s notifier.
+class StudyBlockProgressNotifier extends _HeldWhilePending<double> {
+  StudyBlockProgressNotifier(super.chapterKey);
+
+  @override
+  double? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  ) => timeline.currentAt(seconds)?.progress;
+}
+
+/// [studyPhrasesSaidProvider]'s notifier.
+class StudyPhrasesSaidNotifier extends _HeldWhilePending<PhrasesSaid> {
+  StudyPhrasesSaidNotifier(super.chapterKey);
+
+  @override
+  PhrasesSaid? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  ) => switch (guide.phraseTimelineOf(timeline.lectureId).at(seconds)) {
+    final said when said.isEmpty => null,
+    final said => said,
+  };
+}

@@ -13,7 +13,11 @@ Shaar HaYichud's text, plays aligned classes from its lines, and keeps the
 whole class catalog (the lecture library from `app_shell`) as a secondary
 Classes tab. Content comes from a `ShaarHayichudContentDataSource` built from
 the published v1 catalog (`/data/v1/catalog.json`) and a
-`PublishedTextSource` over the published chapters and alignments.
+`PublishedTextSource` over the published chapters and alignments. The text
+is laid out by its sections
+([`packages/text_sections`](../../packages/text_sections/CLAUDE.md)),
+declared to have labels; further reading features (a study guide, say) are
+added as extensions in `bootstrap.dart`, not in the shell.
 
 ## Where content comes from
 
@@ -71,12 +75,21 @@ saved user state would be orphaned.
 
 ## Releases
 
-Store builds come from two GitHub Actions workflows, both started by hand
+Store builds come from GitHub Actions workflows started by hand
 (Actions tab → Run workflow): `.github/workflows/android.yml` (Google Play)
 and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
-`ios/fastlane/`). The README's Android and iOS sections cover running them
+`ios/fastlane/`), and their closed-beta twins; all four call the reusable
+`_android.yml` / `_ios.yml` with a release channel. The README's Android and iOS sections cover running them
 and the one-time store and GitHub setup.
 
+- **Closed beta:** the study guide ships only in `closed-beta` builds
+  (`android-closed-beta.yml` to Google Play's `alpha` track, reserved for it;
+  `ios-closed-beta.yml` to TestFlight's internal testers). The flag is a
+  compile-time constant from `packages/feature_flags`, set only by
+  `tool/ci/flutter_build.sh` and checked in every built artifact by
+  `tool/ci/verify_gate.sh`. Never read build flags elsewhere, never run
+  `flutter build` in a workflow directly, and never give the study guide
+  assets. The README's "Closed beta" explains every layer and how to cut one.
 - **Bundled data:** before a store release, cut a snapshot in
   shaar-hayichud-sections (push a `shaar_hayichud_snapshot-v1.<YYYYMMDD>.<n>`
   tag; its `packages/snapshot/README.md`), then run

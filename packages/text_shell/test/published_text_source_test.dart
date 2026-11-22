@@ -111,4 +111,28 @@ void main() {
     expect(await s.chapterAlignments('chapter_01'), isNull);
     expect(s.chapter('chapter_01'), throwsStateError);
   });
+
+  test('an extension reads its own published file: fetched, cached, parsed '
+      'once; absent files are asked for again', () async {
+    var parsed = 0;
+    String parse(String body) {
+      parsed++;
+      return (jsonDecode(body) as Map)['guide'] as String;
+    }
+
+    final s = source({
+      '/data/v1/study/s1/chapter_01.json': http.Response('{"guide":"g"}', 200),
+    });
+    expect(await s.read('study/s1/chapter_01.json', parse), 'g');
+    expect(await s.read('study/s1/chapter_01.json', parse), 'g');
+    expect(parsed, 1);
+    expect(cache.read('study/s1/chapter_01.json'), '{"guide":"g"}');
+
+    expect(await s.read('study/s1/chapter_02.json', parse), isNull);
+    expect(await s.read('study/s1/chapter_02.json', parse), isNull);
+    expect(
+      fetched.where((p) => p.endsWith('study/s1/chapter_02.json')),
+      hasLength(2),
+    );
+  });
 }

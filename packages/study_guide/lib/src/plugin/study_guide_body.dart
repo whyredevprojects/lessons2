@@ -1,0 +1,309 @@
+import 'package:app_core/app_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_plugin.dart';
+
+import '../data/study_settings.dart';
+import '../logic/audio_anchors.dart';
+import '../logic/guide_choice.dart';
+import '../model/study_index.dart';
+import '../providers/study_providers.dart';
+import '../widgets/guide_parts.dart';
+import '../widgets/split_layout.dart';
+import '../widgets/study_guide_pane.dart';
+
+/// Whether the reader shows the study guide view on chapter [key]: the
+/// preference on and a guide loaded for it.
+final studyGuideShownProvider = Provider.autoDispose.family<bool, String>(
+  (ref, key) =>
+      ref.watch(studyGuideViewPref.provider) &&
+      ref.watch(studyGuideProvider(key)).value != null,
+  name: 'studyGuideShown',
+);
+
+/// The note when the class in the player has no guide and the view gives
+/// way to the text.
+const noGuideForClassNote = 'No study guide for this class; showing the text';
+
+/// The reader's body with the study guide (the plugin's `wrapBody`): the
+/// text alone until the view is on and there is a guide, then the text and
+/// the guide split ([SplitLayout]). The text stays mounted either way; a
+/// change of layout or of the split goes through the reader's reflow, so
+/// the text keeps its place.
+class StudyGuideBody extends ConsumerStatefulWidget {
+  const StudyGuideBody({super.key, required this.scope, required this.text});
+
+  final ReaderScope scope;
+  final Widget text;
+
+  @override
+  ConsumerState<StudyGuideBody> createState() => _StudyGuideBodyState();
+}
+
+class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
+  late bool _shown;
+
+  /// The share while the divider is dragged (persisted when it ends).
+  double? _dragged;
+
+  /// Classes the "no study guide" note was shown for.
+  final _noted = <String>{};
+
+  String get _key => widget.scope.chapterKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = ref.read(studyGuideShownProvider(_key));
+    ref.listenManual(studyGuideShownProvider(_key), (_, shown) {
+      if (shown == _shown) return;
+      widget.scope.reflow(() async {
+        if (mounted) setState(() => _shown = shown);
+      });
+    });
+    ref.listenManual(studyGuideChoiceProvider(_key), _onChoice);
+  }
+
+  /// A class with no guide here took over from one with a guide: the view
+  /// gives way to the text, once said per class.
+  void _onChoice(GuideChoice? previous, GuideChoice next) {
+    if (previous is! GuideShown ||
+        next is! NoGuide ||
+        next.reason != NoGuideReason.playingHasNone ||
+        !ref.read(studyGuideViewPref.provider)) {
+      return;
+    }
+    final lecture = ref.read(playbackProvider).currentLecture?.id;
+    if (lecture == null || !_noted.add(lecture)) return;
+    widget.scope.note(noGuideForClassNote);
+  }
+
+  TextPref<double> _prefFor(SplitMode mode) =>
+      mode == SplitMode.sideBySide ? studySideRatioPref : studyStackRatioPref;
+
+  void _drag(double ratio) =>
+      widget.scope.reflow(() async => setState(() => _dragged = ratio));
+
+  void _save(SplitMode mode, double? ratio) {
+    final r = ratio ?? _dragged;
+    widget.scope.reflow(() async {
+      if (r != null) await ref.read(_prefFor(mode).provider.notifier).set(r);
+      if (mounted) setState(() => _dragged = null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_shown) return widget.text;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final mode = splitModeFor(box.biggest);
+        final pref = _prefFor(mode);
+        final fallback = mode == SplitMode.sideBySide
+            ? defaultSideRatio
+            : defaultStackRatio;
+        final ratio = clampTextRatio(
+          _dragged ?? ref.watch(pref.provider),
+          fallback: fallback,
+        );
+        return SplitLayout(
+          mode: mode,
+          ratio: ratio,
+          text: widget.text,
+          guide: StudyGuidePaneBinding(scope: widget.scope),
+          onRatio: _drag,
+          onRatioEnd: () => _save(mode, null),
+          onReset: () => _save(mode, fallback),
+        );
+      },
+    );
+  }
+}
+
+/// [StudyGuidePane] bound to the guide, the class in the player and the
+/// reader: its plays, reveals and chapter links go through the reader's
+/// scope and routes.
+class StudyGuidePaneBinding extends ConsumerStatefulWidget {
+  const StudyGuidePaneBinding({super.key, required this.scope});
+
+  final ReaderScope scope;
+
+  @override
+  ConsumerState<StudyGuidePaneBinding> createState() =>
+      _StudyGuidePaneBindingState();
+}
+
+class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
+  /// The current block's progress: only its rail repaints with it.
+  final _progress = ValueNotifier<double?>(null);
+
+  /// The phrases the class is saying: only their rows listen to it.
+  final _said = ValueNotifier<PhrasesSaid?>(null);
+
+  Chapter? _chapter;
+  Map<String, String> _lineText = const {};
+
+  String get _key => widget.scope.chapterKey;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      studyBlockProgressProvider(_key),
+      (_, p) => _progress.value = p,
+      fireImmediately: true,
+    );
+    ref.listenManual(
+      studyPhrasesSaidProvider(_key),
+      (_, said) => _said.value = said,
+      fireImmediately: true,
+    );
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    _said.dispose();
+    super.dispose();
+  }
+
+  Map<String, String> _textOf(Chapter? chapter) {
+    if (chapter == null) return const {};
+    if (!identical(chapter, _chapter)) {
+      _chapter = chapter;
+      _lineText = {
+        for (final g in chapterParagraphs(chapter))
+          for (final l in g.lines) l.id: l.text,
+      };
+    }
+    return _lineText;
+  }
+
+  ChapterLink? _link(String? key, List<String> keys) {
+    if (key == null) return null;
+    final i = keys.indexOf(key);
+    final n = chapterNumber(key) ?? (i >= 0 ? i + 1 : null);
+    return (key: key, label: n == null ? key : 'chapter $n');
+  }
+
+  void _open(String key) {
+    final router = GoRouter.maybeOf(context);
+    router?.go(TextRoutes.chapter(key));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final guide = ref.watch(studyGuideProvider(_key)).value;
+    if (guide == null) return const SizedBox.shrink();
+    final choice = ref.watch(studyGuideChoiceProvider(_key));
+    final now = ref.watch(studyNowProvider(_key));
+    final scale = ref.watch(textSettingsProvider.select((s) => s.fontScale));
+    final lineText = _textOf(ref.watch(chapterProvider(_key)).value);
+    final index = ref.watch(chapterFollowIndexProvider(_key)).value;
+    final keys = ref.watch(chapterKeysProvider).value ?? const <String>[];
+    final at = keys.indexOf(_key);
+    ChapterLink? neighbour(int i) => i >= 0 && i < keys.length
+        ? (key: keys[i], label: 'Chapter ${i + 1}')
+        : null;
+    return StudyGuidePane(
+      guide: guide.chapter,
+      teacher: guide.ref.series.teacher,
+      lectures: [for (final l in guide.ref.entry.lectures) l.id],
+      playing: choice is GuideShown ? choice.playing : null,
+      currentBlock: now?.block,
+      continuesIn: _link(now?.continuesIn, keys),
+      current: widget.scope.current,
+      plays: widget.scope.plays,
+      progress: _progress,
+      said: _said,
+      lineText: lineText,
+      lectureTitle: (id) => lectureDividerTitle(id, index?.lecture(id)?.title),
+      previous: at > 0 ? neighbour(at - 1) : null,
+      next: at >= 0 ? neighbour(at + 1) : null,
+      fontScale: scale,
+      initialLine: widget.scope.openedAt,
+      onPlay: (lecture, start) => widget.scope.playAt(
+        lecture,
+        Duration(milliseconds: (start * 1000).round()),
+      ),
+      onReveal: widget.scope.revealLine,
+      onOpenChapter: _open,
+    );
+  }
+}
+
+/// "Study guide view" in the reading options, with why it can or can't
+/// show here.
+class StudyGuideOption extends ReadingOption {
+  const StudyGuideOption();
+
+  @override
+  Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
+    final on = ref.watch(studyGuideViewPref.provider);
+    final choice = ref.watch(studyGuideChoiceProvider(scope.chapterKey));
+    final loaded = ref.watch(studyGuideProvider(scope.chapterKey));
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    return SwitchListTile(
+      key: const ValueKey('reading-study-guide'),
+      title: const Text('Study guide view'),
+      subtitle: Text(
+        studyGuideAvailability(
+          choice,
+          guideLoaded: loaded.value != null,
+          guideLoading: loaded.isLoading,
+          wide: wide,
+        ),
+      ),
+      value: on,
+      // The body reflows itself when the view comes or goes.
+      onChanged: (v) => ref.read(studyGuideViewPref.provider.notifier).set(v),
+      contentPadding: EdgeInsets.zero,
+    );
+  }
+}
+
+/// The option's subtitle for [choice]: what the view shows, or why it
+/// can't show here.
+@visibleForTesting
+String studyGuideAvailability(
+  GuideChoice choice, {
+  bool guideLoaded = true,
+  bool guideLoading = false,
+  bool wide = false,
+}) => switch (choice) {
+  GuideShown() when guideLoaded || guideLoading =>
+    'Translation and explanation of the class, '
+        '${wide ? 'beside' : 'under'} the text.',
+  GuideShown() => 'Needs a connection the first time.',
+  NoGuide(reason: NoGuideReason.loading) => 'Checking for a study guide…',
+  NoGuide(reason: NoGuideReason.unreachable) =>
+    'Needs a connection the first time.',
+  NoGuide(:final guided) =>
+    'Only for classes that have a study guide'
+        '${guided.isEmpty ? '' : ' (${_guidedList(guided)})'}. '
+        'Turn it on and it shows when you play one.',
+};
+
+String _guidedList(List<StudySeries> guided) => [
+  for (final s in guided)
+    if ([for (final k in s.chapters.keys) ?chapterNumber(k)] case final ns)
+      '${studySeriesShortName(s)}: '
+          '${ns.toSet().length == 1 ? 'chapter' : 'chapters'} '
+          '${chapterRanges(ns)}',
+].join('; ');
+
+/// A series' name in a sentence: its title without the catalog's
+/// "Series (Level)" ("Rabbi Markel Series (Advanced)" reads "Rabbi Markel,
+/// Advanced"), else its teacher, else its id.
+String studySeriesShortName(StudySeries series) {
+  final title = series.title?.trim();
+  if (title == null || title.isEmpty) return series.teacher ?? series.id;
+  final m = RegExp(r'^(.*?)\s*(?:\bSeries\b\s*)?\(([^()]+)\)$')
+      .firstMatch(title);
+  if (m == null) return title.replaceFirst(RegExp(r'\s+Series$'), '');
+  final name = m.group(1)!.trim();
+  return name.isEmpty ? m.group(2)!.trim() : '$name, ${m.group(2)!.trim()}';
+}

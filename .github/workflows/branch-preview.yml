@@ -20,6 +20,12 @@ permissions:
 jobs:
   build-and-preview:
     runs-on: ubuntu-latest
+    env:
+      # Where a preview's study guide reads /data/study-beta/ from (tool/ci/flutter_build.sh passes
+      # it to preview builds only): a shaar-hayichud-sections branch preview that already publishes
+      # the export, with CORS. A repository variable overrides it. Once that branch merges to the
+      # sections repo's master and its site deploys, make the default empty: the app's own site.
+      STUDY_DATA_BASE: ${{ vars.STUDY_DATA_BASE || 'https://claude-markel-transcription.shaar-hayichud-sections.pages.dev' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,24 +39,13 @@ jobs:
           SAFE="${SAFE,,}"
           echo "name=$SAFE" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      # Flutter, the build and the check that it has the study guide: previews (unlisted URLs)
+      # carry it for the owner's review, unlike production web and the stores
+      # (tool/ci/verify_gate.sh).
+      - name: Build and check the web app
+        uses: ./.github/actions/build-web
         with:
-          channel: stable
-          cache: true
-
-      - name: Install Melos globally
-        run: dart pub global activate melos
-
-      - name: Add Dart global bin to PATH
-        run: echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
-
-      - name: Melos bootstrap
-        run: melos bootstrap
-
-      - name: Build Flutter web
-        working-directory: apps/shaar_hayichud
-        run: flutter build web --release --wasm --base-href="/"
+          channel: preview
 
       - name: Deploy to Cloudflare Pages
         id: deploy

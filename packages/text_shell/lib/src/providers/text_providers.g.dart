@@ -188,7 +188,7 @@ final class TextSettingsNotifierProvider
 }
 
 String _$textSettingsNotifierHash() =>
-    r'ba4e9bbe397f6a7cbaaf64e33f5ed44c9c54e5fe';
+    r'e8e9054004abe1c8bf36c86d64dacc89990d0f7f';
 
 abstract class _$TextSettingsNotifier extends $Notifier<TextSettings> {
   TextSettings build();

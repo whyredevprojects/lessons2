@@ -1,7 +1,9 @@
 # shaar_hayichud
 
-Flutter app for the Shaar HaYichud audio classes. It reuses the workspace's
-`app_shell` UI and plays recordings from the Shaar HaYichud CDN.
+Flutter app for the Shaar HaYichud audio classes. It opens on the book's
+text (the workspace's `text_shell`, with the book's sections laid out by
+`text_sections`), keeps the class catalog (`app_shell`'s pages) as a tab, and
+plays recordings from the Shaar HaYichud CDN.
 
 Class content (series, sections, lecture titles, durations, CDN folders) is
 maintained in
@@ -40,6 +42,10 @@ Store builds are GitHub Actions workflows you start by hand: Actions tab →
 `pubspec.yaml` and update `release_notes.json` first. The build number is
 the run number plus 59, so the first run builds 60, above the numbers
 earlier (Codemagic) builds took; a re-run reuses it, so start a new run to publish again.
+These are the production channel: they never contain the study guide (see
+[Closed beta](#closed-beta)). The jobs live in the reusable
+`.github/workflows/_android.yml` and `_ios.yml`, shared with the closed
+beta's workflows.
 
 ### Android
 
@@ -47,9 +53,10 @@ earlier (Codemagic) builds took; a re-run reuses it, so start a new run to publi
 
 - **format**: `apk` installs straight on a phone; `appbundle` (.aab) is what
   Google Play takes; `both` builds the two.
-- **track**: `none` only builds. `internal`, `alpha` (closed testing), `beta`
-  (open testing) or `production` also publishes the app bundle to that
-  Google Play track.
+- **track**: `none` only builds. `internal`, `beta` (open testing) or
+  `production` also publishes the app bundle to that Google Play track.
+  `alpha` (closed testing) is reserved for the closed beta, and this
+  workflow refuses it.
 - **status**: `completed` releases it on that track; `draft` leaves it for
   you to roll out in Play Console (for a staged rollout, say).
 
@@ -155,3 +162,108 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
    `APP_STORE_CONNECT_ISSUER_ID` and the **secret**
    `APP_STORE_CONNECT_PRIVATE_KEY` (the `.p8` file's whole text). Add
    yourself as a **required reviewer** to approve every upload, if you like.
+
+## Closed beta
+
+The study guide ([`packages/study_guide`](../../packages/study_guide/README.md),
+registered in `bootstrap.dart` behind the flag) may ship **only** to a closed
+group of beta testers until permission is given. It is compiled into a
+build only when that build's release channel is `closed-beta` or `preview`
+(the branch previews, on unlisted pages.dev URLs, for the owner's review of
+the UI); every other build (production web, every store release) has none
+of its code, because the flag is a compile-time constant and
+the compiler drops what it guards. There is no switch to flip by mistake:
+every other path refuses the flag or fails when it finds the feature.
+
+### Cutting a closed beta
+
+From master (the store environments only release from master, once
+they're set up as below), Actions tab → Run workflow:
+
+- **Android closed beta** (`.github/workflows/android-closed-beta.yml`):
+  **track** `alpha` publishes the app bundle to Google Play's closed testing
+  track, whose testers list is the beta group; `none` only builds (an APK
+  to install by hand). The release is named `CLOSED BETA study guide <n> -
+  DO NOT PROMOTE`. Version codes are the run number plus 100000: apart from
+  production's, plain to see as a beta, and above production's, so a tester
+  keeps the beta. Testers get production's fixes when a new beta is cut
+  from master.
+- **iOS closed beta** (`.github/workflows/ios-closed-beta.yml`): uploads to
+  TestFlight through fastlane's `closed_beta` lane, with "What to Test"
+  saying it's the closed beta. App Store Connect takes only build numbers
+  above the version's last upload, so the beta's is that upload's whole
+  number, a dot and the beta's run number (`66.3` after production's 66;
+  production's next, 67, is above it again). Give it to **internal testers
+  only** (App Store Connect users).
+
+A closed-beta build shows a red **BETA** ribbon in a corner (a branch
+preview, **PREVIEW**), so testers and you can tell it from the store app. Developers see the feature with
+`flutter run --dart-define=STUDY_GUIDE=true` (a debug build).
+
+The branch previews have the study guide, for the owner's review: their
+URLs are unlisted, not secret. Until the sections site publishes
+`/data/study-beta/`, a preview reads it from the site in `STUDY_DATA_BASE`
+(set in `branch-preview.yml`, overridable by a repository variable; empty
+means the app's own site). The production site never has it. There is no
+web beta for testers: if one is wanted, deploy it to
+a separate Cloudflare Pages project (say `lessons2-beta`) behind a
+Cloudflare Access policy on its production and preview hostnames, from a
+`web-closed-beta.yml` that runs the `build-web` action with channel
+`closed-beta` and keeps its token in a `cloudflare-beta` environment only
+master may use. Access on `lessons2` itself would gate every preview.
+
+### Why nothing else can ship it
+
+| Layer | What it enforces |
+| --- | --- |
+| `packages/feature_flags` | `studyGuideEnabled` needs `STUDY_GUIDE=true` **and** `RELEASE_CHANNEL=closed-beta` or `preview` (or a debug run); a local release build with only `STUDY_GUIDE=true` leaves it out. |
+| `tool/ci/flutter_build.sh` | The only place CI runs `flutter build`. It sets both flags from the channel and refuses a caller's own. |
+| The workflows | Production (`deploy.yml`), `android.yml` and `ios.yml` pass channel `production`; only the previews (`branch-preview.yml`) pass `preview`, which the store workflows refuse. The reusable `_android.yml` refuses the closed beta on any track but `alpha`/`none`, and anything else on `alpha`; `_ios.yml` picks the lane from the channel. |
+| `tool/ci/verify_gate.sh` | After every build, before anything is uploaded, it searches the compiled code (web JS and wasm, `libapp.so` in an APK/bundle, `App.framework/App`) for the study guide's marker strings (feature_flags' marker, one in the study guide package's own plugin, and its data folder's path, so code of the package that escaped the flag is caught too): a production build with any of them fails, and a beta or preview build without all of them fails (which proves the check sees them). |
+| `ci.yml` on every PR | `tool/ci/check_gate.sh` fails a direct `flutter build` or a build flag in a workflow, the `closed-beta` channel outside the beta workflows, the `preview` channel outside `branch-preview.yml`, a flag read outside `feature_flags`, a build that skips `verify_gate.sh`, or a study guide package that ships assets or is used outside this app. `tool/ci/probe_gate.sh` compiles a probe with every flag combination and checks the marker is only in the beta's and the preview's. |
+| GitHub settings | `CODEOWNERS` puts the gate's files under the owner's review; the store environments release only from master (below). |
+
+What CI can't block are clicks in the store consoles: **promoting** the
+alpha release to another track in Play Console, and in App Store Connect
+adding a beta build to an external or public-link TestFlight group or
+choosing it for an App Store version. The release name, "What to Test",
+the build numbers and the ribbon all say what the build is; also keep
+production releases and App Store submissions to the owner's account in
+both consoles. A beta under its own app id and bundle id (Android product
+flavors and an Xcode scheme, its own listing with no production track)
+would close this too; it isn't set up.
+
+The study guide's data stays out of the public, versioned data: never in
+sections' `/data/v1/` or its pub.dev packages. The beta reads it from the
+site's unlisted, unversioned `/data/study-beta/` (`noindex`), which exposes
+nothing the public sections repo doesn't already (the design's D10 and
+Q3, `docs/study-guide-view.md`). If the guides must become secret, serve
+that path from behind Cloudflare Access or compile them into the beta as
+Dart constants.
+
+### One-time setup (the owner)
+
+- **Google Play:** Testing → Closed testing: use the default closed testing
+  track (`alpha` in the API) for the beta, with the testers' list (an email
+  list or Google Group). Regular releases use internal, open testing
+  (`beta`) and production.
+- **App Store Connect:** an internal TestFlight group with the testers (each
+  must be an App Store Connect user); never give beta builds to an external
+  group.
+- **GitHub:** Settings → Environments → `google-play` and `app-store` →
+  Deployment branches: **master** only (and `cloudflare-beta`, if a web beta
+  is added). Settings → Branches → protect master: require a pull request
+  with a code owner's review, and the **CI** checks (`Closed-beta gate`,
+  `Analyze and test`).
+- No new secrets or variables: both beta workflows use the same ones as
+  production.
+
+### When permission is given
+
+In one PR: drop the channel condition from `studyGuideEnabled`
+(`packages/feature_flags`); have `tool/ci/flutter_build.sh` set
+`STUDY_GUIDE=true` for every channel and `verify_gate.sh` expect the
+marker everywhere; lift the `alpha` rules in `_android.yml`; raise
+`android.yml`'s `build-number-offset` above the beta's highest version code
+(say 200000) so production supersedes it; then delete the
+`*-closed-beta.yml` workflows and the ribbon.

@@ -8,10 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/chapter_reader_page.dart';
-import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/src/reader/class_sheet.dart';
 import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_testing.dart';
 import 'package:ui/ui.dart';
 
 /// A digit-free name for line [i] (digits are stripped from line text).
@@ -32,9 +33,6 @@ final _chapter = <TextNode>[
     ],
   ),
 ];
-
-/// [_chapter]'s lines with no section labels (a book without them).
-final _unlabelled = <TextNode>[TextNode(children: _chapter.single.children)];
 
 ChapterAlignmentsLecture _lecture(String id, String series) =>
     ChapterAlignmentsLecture(
@@ -93,93 +91,6 @@ extension on ChapterAlignmentsLecture {
   );
 }
 
-class _Source implements TextSource {
-  _Source({this.aligned = true, this.alignments, this.text});
-
-  final bool aligned;
-  final ChapterAlignments? alignments;
-
-  /// Every chapter's text; [_chapter] when null.
-  final List<TextNode>? text;
-
-  @override
-  Future<List<String>> chapterKeys() async => ['chapter_01', 'chapter_02'];
-
-  @override
-  Future<Chapter> chapter(String key) async => text ?? _chapter;
-
-  @override
-  Future<ChapterAlignments?> chapterAlignments(String key) async =>
-      aligned ? alignments ?? _alignments : null;
-}
-
-class _Content implements ContentDataSource {
-  _Content({this.missing = const {}});
-
-  /// Classes not in the catalog.
-  final Set<String> missing;
-
-  /// Lookups held until completed (a slow catalog).
-  final gates = <String, Completer<void>>{};
-
-  @override
-  Future<Lecture> getLecture(String id) async {
-    await gates[id]?.future;
-    return _lectureOf(id);
-  }
-
-  Lecture _lectureOf(String id) => missing.contains(id)
-      ? throw StateError('no $id')
-      : Lecture(
-          id: id,
-          title: id,
-          durationSeconds: 1000,
-          representations: [
-            MediaRepresentation(
-              id: '${id}_a',
-              url: 'u/$id',
-              type: 'audio/mpeg',
-            ),
-          ],
-        );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// A player that "plays" at once from where it is loaded.
-class _FakePlayback extends PlaybackNotifier {
-  @override
-  PlaybackState build() => const PlaybackState();
-
-  @override
-  Future<void> load(
-    Lecture lecture, {
-    String? seriesId,
-    Duration? startAt,
-    bool startPlaying = true,
-  }) async {
-    state = PlaybackState(
-      currentLecture: lecture,
-      isPlaying: startPlaying,
-      position: startAt ?? Duration.zero,
-    );
-  }
-
-  @override
-  Future<void> seek(Duration position) async =>
-      state = state.copyWith(position: position);
-
-  @override
-  Future<void> play() async => state = state.copyWith(isPlaying: true);
-
-  void at(Duration position) => state = state.copyWith(position: position);
-
-  void pauseNow() => state = state.copyWith(isPlaying: false);
-
-  void loading(bool on) => state = state.copyWith(isLoading: on);
-}
-
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool aligned = true,
@@ -189,70 +100,27 @@ Future<ProviderContainer> _pump(
   FakeDownloadService? downloads,
   FakeUserStateDataSource? userState,
   Set<String> missing = const {},
-  _Content? content,
+  FakeContent? content,
   (String, Duration)? playing,
   double width = 420,
   bool themed = false,
   List<TextNode>? text,
-  bool showSectionHeadings = true,
 }) async {
-  final fakeDownloads = downloads ?? FakeDownloadService();
-  final settings = MemoryTextSettingsStore();
-  await settings.write(
-    TextSettings(lastRead: lastRead, showSectionHeadings: showSectionHeadings),
-  );
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(
-    overrides: [
-      ...textShellOverrides(
-        source: _Source(aligned: aligned, alignments: alignments, text: text),
-        settings: settings,
-        title: 'T',
-      ),
-      contentDataSourceProvider.overrideWithValue(
-        content ?? _Content(missing: missing),
-      ),
-      playbackProvider.overrideWith(_FakePlayback.new),
-      downloadServiceProvider.overrideWithValue(fakeDownloads),
-      userStateDataSourceProvider.overrideWithValue(
-        userState ?? FakeUserStateDataSource(),
-      ),
-      allDownloadsProvider.overrideWith((ref) => fakeDownloads.watchAll()),
-    ],
+  final container = await readerTestContainer(
+    text: text ?? _chapter,
+    alignments: aligned ? alignments ?? _alignments : null,
+    lastRead: lastRead,
+    downloads: downloads,
+    userState: userState,
+    content: content ?? FakeContent(missing: missing),
+    playing: playing,
   );
   addTearDown(container.dispose);
-  if (playing != null) {
-    // A class already playing, started away from the text.
-    final (id, at) = playing;
-    await container
-        .read(playbackProvider.notifier)
-        .load(
-          await container.read(contentDataSourceProvider).getLecture(id),
-          startAt: at,
-        );
-  }
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: Consumer(
-        builder: (context, ref, _) {
-          final t = themed
-              ? textShellThemes(ref.watch(appearanceModeProvider))
-              : null;
-          return MaterialApp(
-            theme: t?.theme,
-            darkTheme: t?.darkTheme,
-            themeMode: t?.themeMode ?? ThemeMode.system,
-            home: Scaffold(
-              body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
-              bottomNavigationBar: const FromStartBar(),
-            ),
-          );
-        },
-      ),
-    ),
+    ReaderTestApp(container: container, lineId: lineId, themed: themed),
   );
   await tester.pumpAndSettle();
   return container;
@@ -289,11 +157,22 @@ Finder _lineText(String text) =>
     find.textContaining(RegExp('${RegExp.escape(text)}\$'), findRichText: true);
 
 void main() {
-  testWidgets('renders numbered sections with digits stripped', (tester) async {
+  testWidgets('plain paragraphs, digits stripped, no numbers', (tester) async {
+    final handle = tester.ensureSemantics();
     await _pump(tester);
     expect(find.text('Chapter 1'), findsOneWidget);
     expect(_lineText('שורה ראשונה של הפרק'), findsOneWidget);
-    expect(find.text('1.2', findRichText: true), findsOneWidget);
+    // The core draws no section structure: no numbers, no labels (screen
+    // readers still get them) and no indents.
+    expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
+    expect(find.text('1.2', findRichText: true), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
+    expect(
+      tester.getTopRight(_lineText(_name(2))).dx,
+      tester.getTopRight(_lineText('שורה שניה')).dx,
+    );
+    expect(find.byType(ReaderLineView), findsNWidgets(30));
+    handle.dispose();
     // Play buttons on the aligned lines (l1, l2, l3, l25).
     expect(find.byType(LinePlayButton), findsNWidgets(4));
   });
@@ -321,7 +200,8 @@ void main() {
     expect(_isCurrent(tester, 'l2'), isFalse);
 
     // Position moves on: the next line is current, and a far one scrolls in.
-    final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    final fake =
+        container.read(playbackProvider.notifier) as FakeReaderPlayback;
     fake.at(const Duration(seconds: 21));
     await tester.pumpAndSettle();
     expect(_isCurrent(tester, 'l1'), isFalse);
@@ -407,74 +287,12 @@ void main() {
     expect(container.read(textSettingsProvider).fontScale, closeTo(0.9, 1e-9));
   });
 
-  group('section headings', () {
-    final headings = find.byKey(const ValueKey('reading-headings'));
-
-    Future<void> openOptions(WidgetTester tester) async {
-      await tester.tap(find.byTooltip('Reading options'));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('hidden from reading options: saved, the label goes, the '
-        'number and indent go too, screen readers still get it', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      final container = await _pump(tester);
-      expect(_drawn(tester), contains('1  הקדמה'));
-      await openOptions(tester);
-      expect(find.text('Section headings'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(headings).value, isTrue);
-      await tester.tap(headings);
-      await tester.pumpAndSettle();
-      expect(container.read(textSettingsProvider).showSectionHeadings, isFalse);
-      expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
-      expect(_drawn(tester), isNot(contains('1')));
-      expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
-      // The sheet stays open, showing the new value; shown again.
-      expect(tester.widget<SwitchListTile>(headings).value, isFalse);
-      await tester.tap(headings);
-      await tester.pumpAndSettle();
-      expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
-      expect(_drawn(tester), contains('1  הקדמה'));
-      handle.dispose();
-    });
-
-    testWidgets('a saved choice applies when the chapter opens', (
-      tester,
-    ) async {
-      await _pump(tester, showSectionHeadings: false);
-      expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
-      expect(_drawn(tester), isNot(contains('1.2')));
-      // No nesting indent: a nested section's line starts where the
-      // section above's does.
-      expect(
-        tester.getTopRight(_lineText(_name(2))).dx,
-        tester.getTopRight(_lineText('שורה שניה')).dx,
-      );
-    });
-
-    testWidgets('a book without labels offers no switch', (tester) async {
-      await _pump(tester, text: _unlabelled);
-      await openOptions(tester);
-      expect(find.byTooltip('Larger text'), findsOneWidget);
-      expect(headings, findsNothing);
-    });
-
-    testWidgets('hidden, the switch stays reachable to show them again', (
-      tester,
-    ) async {
-      final container = await _pump(
-        tester,
-        text: _unlabelled,
-        showSectionHeadings: false,
-      );
-      await openOptions(tester);
-      expect(headings, findsOneWidget);
-      await tester.tap(headings);
-      await tester.pumpAndSettle();
-      expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
-    });
+  testWidgets('the core offers no section headings option', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Larger text'), findsOneWidget);
+    expect(find.byKey(const ValueKey('reading-headings')), findsNothing);
   });
 
   testWidgets('reading options save the app-wide look', (tester) async {
@@ -915,7 +733,7 @@ void main() {
 
   testWidgets('a line tapped while a chosen class is looked up: the tap '
       'stands and the text does not go to the chosen class', (tester) async {
-    final content = _Content()..gates['C'] = Completer<void>();
+    final content = FakeContent()..gates['C'] = Completer<void>();
     final container = await _pump(
       tester,
       alignments: twoOfOneTeacher,
@@ -988,8 +806,8 @@ void main() {
       ],
     );
 
-    _FakePlayback player(ProviderContainer c) =>
-        c.read(playbackProvider.notifier) as _FakePlayback;
+    FakeReaderPlayback player(ProviderContainer c) =>
+        c.read(playbackProvider.notifier) as FakeReaderPlayback;
 
     testWidgets('waits after the reader scrolls, then follows again', (
       tester,
@@ -1285,7 +1103,8 @@ void main() {
     tester,
   ) async {
     final container = await _pump(tester, alignments: _withIntros);
-    final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    final fake =
+        container.read(playbackProvider.notifier) as FakeReaderPlayback;
     const label = 'From start of class (1:04 earlier)';
     await tester.tap(playButtonOf('l1'));
     await tester.pumpAndSettle();

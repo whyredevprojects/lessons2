@@ -1,0 +1,1100 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+
+import '../logic/audio_anchors.dart';
+import '../logic/guide_contents.dart';
+import '../logic/guide_items.dart';
+import '../model/study_chapter.dart';
+import 'block_view.dart';
+import 'guide_contents_view.dart';
+import 'guide_parts.dart';
+import 'phrase_table.dart';
+
+/// A class's short name for "Play class 059 from 2:14": the leading number
+/// of its id, else its id.
+String classShortName(String lectureId) =>
+    RegExp(r'^\d+').firstMatch(lectureId)?.group(0) ?? lectureId;
+
+/// The study guide of a chapter as a lazy list (the guide flattened,
+/// [GuideItems]), synced to the class: the block the class is on
+/// ([currentBlock]) is marked and kept in view, the phrases of the lines
+/// being read ([current]) highlighted. Pure: data in, actions out.
+///
+/// Following: when the block changes, the list scrolls it to 15% down the
+/// pane (unless it is wholly in view already). A scroll by hand pauses
+/// that (the "Now playing" chip then brings it back); following resumes on
+/// the chip, on any play ([plays]) and when the reader scrolls the block
+/// back into view. Folded sections and digressions stay folded: the
+/// section's title carries the rail instead.
+///
+/// Phrases, blocks, sections and the overview have play buttons where the
+/// guide knows where the class says them ([onPlay]). While the class is
+/// saying a phrase ([said]) that phrase is highlighted, and while its row
+/// is in view following leaves the list where it is (a play from a phrase
+/// keeps the phrase in view); once it is said, following goes on to the
+/// block.
+///
+/// A passage's phrases come before its blocks, so following leaves them
+/// above the view: while no highlighted row of them is wholly in view, the
+/// current block shows the translation of the line being read above it
+/// ([NowReadingPhrases]).
+///
+/// Its contents ([GuideContentsView]: the sections and their titled
+/// meshalim, stories and digressions, each with where it starts in the
+/// classes) open from the header's "Contents" and from the pinned section
+/// strip: a bottom sheet on a phone, a popover at the pane's top on a wide
+/// screen. A row tapped is shown in the guide (unfolded: the reader asked
+/// for it), pausing following unless it is the row the class is on, which
+/// brings following back; its play button plays from there.
+///
+/// The list is a `ScrollablePositionedList`: it lays out from the item it
+/// is sent to, so a jump to any item lands exactly, whatever the heights
+/// of the items before it (not yet measured), and it reports which items
+/// are in view and where.
+class StudyGuidePane extends StatefulWidget {
+  const StudyGuidePane({
+    super.key,
+    required this.guide,
+    required this.current,
+    required this.plays,
+    required this.progress,
+    required this.onPlay,
+    required this.onReveal,
+    required this.onOpenChapter,
+    this.said,
+    this.teacher,
+    this.lectures = const [],
+    this.playing,
+    this.currentBlock,
+    this.continuesIn,
+    this.lineText = const {},
+    this.lectureTitle,
+    this.previous,
+    this.next,
+    this.fontScale = 1,
+    this.initialLine,
+  });
+
+  final StudyChapter guide;
+
+  /// The lines being read (the reader's follow along).
+  final ValueListenable<Set<String>> current;
+
+  /// Notifies on each play the reader asks for: following resumes.
+  final Listenable plays;
+
+  /// How far the class is through [currentBlock] (its rail).
+  final ValueListenable<double?> progress;
+
+  /// A play button (a block's, a phrase's, a section's, the overview's):
+  /// class [lecture] from [start] seconds.
+  final void Function(String lecture, double start) onPlay;
+
+  /// The phrases the class is saying now (null for none).
+  final ValueListenable<PhrasesSaid?>? said;
+
+  /// Shows a line in the text (a phrase or a passage's incipit tapped).
+  final ValueChanged<String> onReveal;
+  final ValueChanged<String> onOpenChapter;
+
+  final String? teacher;
+
+  /// The guide's classes in class order (its lecture dividers' numbers).
+  final List<String> lectures;
+
+  /// The class in the player, when the guide is written from it: other
+  /// classes' blocks get a hollow button. Null when none of them plays.
+  final String? playing;
+
+  /// The block the class is on (an index into the guide's blocks), or null.
+  final int? currentBlock;
+
+  /// Where the class reads on, once past its last block here.
+  final ChapterLink? continuesIn;
+
+  /// The chapter's line text by id (incipits; lines it lacks are unknown).
+  final Map<String, String> lineText;
+
+  /// A class's title for its divider.
+  final String? Function(String lectureId)? lectureTitle;
+  final ChapterLink? previous;
+  final ChapterLink? next;
+  final double fontScale;
+
+  /// The line the reader opened at: where the guide starts when no block
+  /// is current.
+  final String? initialLine;
+
+  @override
+  State<StudyGuidePane> createState() => StudyGuidePaneState();
+}
+
+class StudyGuidePaneState extends State<StudyGuidePane> {
+  static const _followAlignment = 0.15;
+
+  /// An item taller than the view counts as in view while its top is
+  /// within this share of the view from the top.
+  static const _tallTopWithin = 0.4;
+
+  /// The widest the guide's column grows; a wider pane centres it.
+  static const maxContentWidth = 680.0;
+
+  /// Room at the end for a scrollbar drawn over the list (on the web and
+  /// desktops), so it doesn't sit on the cards' borders.
+  static double get scrollbarGutter =>
+      kIsWeb ||
+          switch (defaultTargetPlatform) {
+            TargetPlatform.linux ||
+            TargetPlatform.macOS ||
+            TargetPlatform.windows => true,
+            _ => false,
+          }
+      ? 8
+      : 0;
+  static const _followDuration = Duration(milliseconds: 350);
+
+  /// Narrower than this (the window), the contents open as a bottom sheet
+  /// (the reader's "Aa" rule).
+  static const contentsSheetBelowWidth = 600.0;
+
+  final _scroller = ItemScrollController();
+  final _positions = ItemPositionsListener.create();
+
+  final _collapsedSections = <int>{};
+  final _foldedDigressions = <int>{};
+
+  /// Passages whose translation is toggled from its default (open, but
+  /// folded where no recording covers the passage).
+  final _toggledTranslations = <(int, int)>{};
+  bool _overviewOpen = false;
+
+  late GuideItems _items;
+
+  /// Each item's section (null for the header, the footer and anything
+  /// before the first section).
+  late List<int?> _sectionOf;
+  late Map<int, int> _sectionTitle;
+
+  /// Each passage's phrases item, by (section, passage).
+  late Map<(int, int), int> _phrasesItem;
+
+  /// The block showing the translation of the line being read above it
+  /// ([NowReadingPhrases]): the current block, unless a highlighted row of
+  /// its passage's phrases is in view. Kept where it is while following
+  /// is paused, so the list doesn't change height under the reader.
+  int? _echoBlock;
+
+  /// The phrase rows built now, by (section, passage, phrase), to tell
+  /// whether a highlighted row is in view (the list may build an item
+  /// twice while it scrolls); the list's and the pinned strip's keys.
+  final _rows = <(int, int, int), Set<BuildContext>>{};
+  final _listKey = GlobalKey();
+  final _stripKey = GlobalKey();
+  bool _echoScheduled = false;
+
+  /// What [StudyGuidePane.said] says of each passage, by (section,
+  /// passage): its phrases' highlight and replay buttons listen to their
+  /// own passage only.
+  final _saidIn = <(int, int), ValueNotifier<Set<int>>>{};
+
+  /// Whether a phrase was being said at the last change.
+  bool _wasSaying = false;
+
+  /// Where the list starts (set before its first build).
+  int _initialItem = 0;
+  double _initialAlignment = 0;
+
+  bool _paused = false;
+
+  late GuideContents _contents;
+
+  /// [StudyGuidePane.currentBlock] for the open contents' marker, and a
+  /// count bumped when anything else they show changes (both set after the
+  /// frame: the sheet is another route).
+  final _currentBlockNote = ValueNotifier<int?>(null);
+  final _contentsRevision = ValueNotifier<int>(0);
+  final _contentsMenu = MenuController();
+
+  /// The contents' bottom sheet while it is open.
+  ModalRoute<void>? _contentsSheet;
+
+  /// What had focus when the popover opened (it gets it back).
+  FocusNode? _contentsInvoker;
+
+  /// The popover's anchor's height: under the pinned strip.
+  double _anchorTop = 0;
+
+  /// Whether the current block is below the view (the chip's arrow).
+  bool _below = true;
+
+  /// The section whose title is pinned at the top, or null.
+  int? _strip;
+
+  /// The pane's width, for the phrases' columns.
+  double _width = 0;
+
+  Set<String>? _knownLines;
+
+  /// Whether following is paused by a scroll by hand (for tests).
+  bool get isFollowPaused => _paused;
+
+  /// Where item [item]'s top is, as a share of the view, or null when it
+  /// isn't laid out (for tests).
+  double? topOf(int item) => _positionOf(item)?.itemLeadingEdge;
+
+  /// The items, as the list shows them (for tests).
+  GuideItems get items => _items;
+
+  /// The guide's contents (for tests).
+  GuideContents get contents => _contents;
+
+  /// The first item in view and its top, as a share of the view (for
+  /// tests).
+  (int, double)? get firstInView => switch (_firstVisible()) {
+    final p? => (p.index, p.itemLeadingEdge),
+    null => null,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _rebuildItems();
+    _contents = GuideContents.of(widget.guide, widget.lectures);
+    _currentBlockNote.value = widget.currentBlock;
+    _setInitialPlace();
+    widget.plays.addListener(_resume);
+    widget.current.addListener(_onCurrentLines);
+    widget.said?.addListener(_onSaid);
+    _positions.itemPositions.addListener(_onPositions);
+  }
+
+  @override
+  void didUpdateWidget(StudyGuidePane old) {
+    super.didUpdateWidget(old);
+    if (old.plays != widget.plays) {
+      old.plays.removeListener(_resume);
+      widget.plays.addListener(_resume);
+    }
+    if (old.current != widget.current) {
+      old.current.removeListener(_onCurrentLines);
+      widget.current.addListener(_onCurrentLines);
+    }
+    if (old.said != widget.said) {
+      old.said?.removeListener(_onSaid);
+      widget.said?.addListener(_onSaid);
+      _updateSaid();
+    }
+    if (old.lineText != widget.lineText) _knownLines = null;
+    if (old.guide != widget.guide ||
+        !listEquals(old.lectures, widget.lectures)) {
+      _contents = GuideContents.of(widget.guide, widget.lectures);
+    }
+    // After this frame: the sheet is another route, not built under this.
+    _afterLayout(_syncContents);
+    if (old.guide != widget.guide) {
+      // Its rows are the old guide's.
+      _afterLayout(_closeContents);
+      _collapsedSections.clear();
+      _foldedDigressions.clear();
+      _toggledTranslations.clear();
+      _paused = false;
+      // Of the old guide: its pinned section may not be in this one.
+      _strip = null;
+      _below = true;
+      _overviewOpen = false;
+      _echoBlock = null;
+      for (final n in _saidIn.values) {
+        n.dispose();
+      }
+      _saidIn.clear();
+      _rebuildItems();
+      _afterLayout(() => _jumpTo(_currentItem ?? 0, _followAlignment));
+      return;
+    }
+    if (!listEquals(old.lectures, widget.lectures)) _rebuildItems();
+    if (old.fontScale != widget.fontScale) _reanchor();
+    if (old.currentBlock != widget.currentBlock) {
+      _afterLayout(() {
+        _onPositions();
+        _follow();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.plays.removeListener(_resume);
+    widget.current.removeListener(_onCurrentLines);
+    widget.said?.removeListener(_onSaid);
+    _positions.itemPositions.removeListener(_onPositions);
+    for (final n in _saidIn.values) {
+      n.dispose();
+    }
+    final sheet = _contentsSheet;
+    if (sheet != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (sheet.isActive) sheet.navigator?.removeRoute(sheet);
+      });
+    }
+    _currentBlockNote.dispose();
+    _contentsRevision.dispose();
+    super.dispose();
+  }
+
+  /// Passage [passage] of section [section]'s phrases being said, by index.
+  ValueListenable<Set<int>> _saidOf(int section, int passage) =>
+      _saidIn.putIfAbsent(
+        (section, passage),
+        () => ValueNotifier(
+          widget.said?.value?.inPassage(section, passage) ?? const {},
+        ),
+      );
+
+  void _updateSaid() {
+    final said = widget.said?.value;
+    for (final MapEntry(key: (s, p), value: n) in _saidIn.entries) {
+      final now = said?.inPassage(s, p) ?? const <int>{};
+      if (!setEquals(now, n.value)) n.value = now;
+    }
+  }
+
+  /// The phrases said changed: their passages' rows, the translation above
+  /// the block, and, once a phrase is no longer said, following.
+  void _onSaid() {
+    _updateSaid();
+    final saying = !(widget.said?.value?.isEmpty ?? true);
+    final done = _wasSaying && !saying;
+    _wasSaying = saying;
+    _scheduleEcho();
+    if (done) _afterLayout(_follow);
+  }
+
+  void _afterLayout(VoidCallback f) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) f();
+      });
+
+  void _rebuildItems() {
+    _items = GuideItems(
+      widget.guide,
+      lectures: widget.lectures,
+      collapsed: _collapsedSections,
+    );
+    _sectionOf = [];
+    _sectionTitle = {};
+    _phrasesItem = {};
+    int? section;
+    for (final (i, item) in _items.items.indexed) {
+      switch (item) {
+        case SectionTitleItem(section: final s):
+          section = s;
+          _sectionTitle[s] = i;
+        case PhrasesItem(section: final s, :final passage):
+          _phrasesItem[(s, passage)] = i;
+        case GuideFooterItem():
+          section = null;
+        default:
+      }
+      _sectionOf.add(section);
+    }
+  }
+
+  /// The list opens at the current block, else at the passage of the line
+  /// the reader opened at, else at the top.
+  void _setInitialPlace() {
+    final start =
+        _currentItem ??
+        switch (widget.initialLine) {
+          final line? => _items.itemOfLine(line),
+          null => null,
+        };
+    if (start != null) {
+      _initialItem = start;
+      _initialAlignment = _followAlignment;
+    }
+  }
+
+  int? get _currentItem => switch (widget.currentBlock) {
+    final b? => _items.itemOfBlock(b),
+    null => null,
+  };
+
+  /// The current block's item, when it is shown as a block (not folded
+  /// into its section's title).
+  BlockItem? get _currentBlockItem => switch (_currentItem) {
+    final i? => switch (_items.items[i]) {
+      final BlockItem b => b,
+      _ => null,
+    },
+    null => null,
+  };
+
+  /// Whether a phrase row of the current block's passage that is on a
+  /// line being read is wholly in view, under the pinned strip (half of one
+  /// under the strip still gets the block its own).
+  bool _currentRowInView() {
+    final b = _currentBlockItem;
+    if (b == null) return false;
+    final phrases =
+        widget.guide.sections[b.section].passages[b.passage].phrases;
+    final said = widget.said?.value?.inPassage(b.section, b.passage);
+    final rows = highlightedPhrases(
+      phrases,
+      widget.current.value,
+      said ?? const {},
+    );
+    return _anyRowInView([for (final i in rows) (b.section, b.passage, i)]);
+  }
+
+  /// Whether a phrase being said has its row in view (following then
+  /// stays where it is: the reader is on that phrase). A long row counts
+  /// while its top is in view with enough of it under it.
+  bool _saidRowInView() {
+    final said = widget.said?.value;
+    if (said == null || said.isEmpty) return false;
+    return _anyRowInView([
+      for (final k in said.keys) (k.section, k.passage, k.phrase),
+    ], partly: true);
+  }
+
+  /// Whether any of [rows] is built and wholly in view, under the pinned
+  /// strip; [partly]: or its top is, with at least 40% of the view's
+  /// height of it in view.
+  bool _anyRowInView(Iterable<(int, int, int)> rows, {bool partly = false}) {
+    final list = _listKey.currentContext?.findRenderObject();
+    if (list is! RenderBox || !list.hasSize) return false;
+    var top = list.localToGlobal(Offset.zero).dy;
+    final bottom = top + list.size.height;
+    final strip = _stripKey.currentContext?.findRenderObject();
+    if (strip is RenderBox && strip.hasSize) {
+      top = strip.localToGlobal(Offset(0, strip.size.height)).dy;
+    }
+    for (final key in rows) {
+      for (final context in _rows[key] ?? const {}) {
+        final row = context.findRenderObject();
+        if (row is! RenderBox || !row.attached || !row.hasSize) continue;
+        final rowTop = row.localToGlobal(Offset.zero).dy;
+        final rowBottom = rowTop + row.size.height;
+        if (rowTop < top - 2) continue;
+        if (rowBottom <= bottom + 2) return true;
+        if (partly && bottom - rowTop >= 0.4 * (bottom - top)) return true;
+      }
+    }
+    return false;
+  }
+
+  /// The lines being read changed: their rows may be in view or not.
+  void _onCurrentLines() => _scheduleEcho();
+
+  /// Places the translation of the line being read ([_echoBlock]) once
+  /// this frame is laid out (it measures the rows), unless following is
+  /// paused.
+  void _scheduleEcho() {
+    if (_echoScheduled) return;
+    _echoScheduled = true;
+    _afterLayout(() {
+      _echoScheduled = false;
+      if (_paused) return;
+      final b = _currentBlockItem;
+      final echo = b == null || _currentRowInView()
+          ? null
+          : widget.currentBlock;
+      if (echo != _echoBlock) setState(() => _echoBlock = echo);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Whether passage [passage] of section [section] shows its translation
+  /// (open by default, folded where no recording covers the passage).
+  bool _translationOpen(int section, int passage) =>
+      (widget.guide.sections[section].passages[passage].skip !=
+          PassageSkip.noRecording) !=
+      _toggledTranslations.contains((section, passage));
+
+  bool get _ready => mounted && _scroller.isAttached;
+
+  ItemPosition? _positionOf(int i) {
+    for (final p in _positions.itemPositions.value) {
+      if (p.index == i) return p;
+    }
+    return null;
+  }
+
+  /// Whether item [i] is wholly in view (one taller than the view: its top
+  /// is in the upper part of the view, where following would put it, so
+  /// most of what shows is the item).
+  bool _isVisible(int i) {
+    final p = _positionOf(i);
+    if (p == null) return false;
+    const slack = 0.002;
+    if (p.itemTrailingEdge - p.itemLeadingEdge > 1) {
+      return p.itemLeadingEdge >= -slack && p.itemLeadingEdge <= _tallTopWithin;
+    }
+    return p.itemLeadingEdge >= -slack && p.itemTrailingEdge <= 1 + slack;
+  }
+
+  /// Puts item [i]'s top at [alignment] of the pane, checking where it
+  /// landed a frame later: a jump that changes the item the list lays out
+  /// from can keep the old layout's offsets for the items after it (the
+  /// list's own children, reused) and land wherever correcting them
+  /// takes it, far off after a long section folded. Jumped once more,
+  /// now from that item, it lands exactly.
+  void _jumpTo(int i, double alignment) {
+    if (!_ready) return;
+    _scroller.jumpTo(index: i, alignment: alignment);
+    _afterLayout(() {
+      final p = _positionOf(i);
+      if (_ready &&
+          (p == null || (p.itemLeadingEdge - alignment).abs() > 0.01)) {
+        _scroller.jumpTo(index: i, alignment: alignment);
+      }
+    });
+  }
+
+  /// Scrolls item [i]'s top to 15% down the pane (a jump under reduced
+  /// motion).
+  void _show(int i) {
+    if (!_ready) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _jumpTo(i, _followAlignment);
+    } else {
+      _scroller
+          .scrollTo(
+            index: i,
+            alignment: _followAlignment,
+            duration: _followDuration,
+            curve: Curves.easeInOut,
+          )
+          // Where it landed: whether its line's phrases are in view.
+          .then((_) {
+            if (mounted) _scheduleEcho();
+          });
+    }
+  }
+
+  /// Brings the current block into view, unless following is paused or it
+  /// is already in view.
+  void _follow() {
+    final i = _currentItem;
+    if (_paused || i == null || !_ready || _isVisible(i)) return;
+    if (_saidRowInView()) return;
+    _show(i);
+  }
+
+  /// Following resumes, and catches up.
+  void _resume() {
+    if (!mounted) return;
+    if (_paused) setState(() => _paused = false);
+    _afterLayout(() {
+      _follow();
+      _onPositions();
+    });
+  }
+
+  /// Keeps the first item in view where it was when the guide reflows (the
+  /// text size changed).
+  void _reanchor() {
+    final first = _firstVisible();
+    if (first == null) return;
+    _afterLayout(() => _jumpTo(first.index, first.itemLeadingEdge));
+  }
+
+  ItemPosition? _firstVisible() {
+    ItemPosition? first;
+    for (final p in _positions.itemPositions.value) {
+      if (p.itemTrailingEdge <= 0) continue;
+      if (first == null || p.index < first.index) first = p;
+    }
+    return first;
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n is UserScrollNotification &&
+        n.direction != ScrollDirection.idle &&
+        _currentItem != null &&
+        !_paused) {
+      setState(() => _paused = true);
+    }
+    if (n is ScrollEndNotification && !_paused) _scheduleEcho();
+    if (n is ScrollEndNotification && _paused) {
+      // Scrolled back to the block: following again (once the positions
+      // are those of where the scroll stopped).
+      _afterLayout(() {
+        final current = _currentItem;
+        if (_paused && current != null && _isVisible(current)) {
+          setState(() => _paused = false);
+          _onPositions();
+        }
+      });
+    }
+    return false;
+  }
+
+  /// The items in view changed: the pinned section and the chip's arrow.
+  void _onPositions() {
+    final first = _firstVisible();
+    int? strip;
+    if (first != null && first.index < _sectionOf.length) {
+      final s = _sectionOf[first.index];
+      final title = s == null ? null : _sectionTitle[s];
+      if (s != null &&
+          title != null &&
+          (title < first.index ||
+              (title == first.index && first.itemLeadingEdge < 0))) {
+        strip = s;
+      }
+    }
+    var below = _below;
+    final current = _currentItem;
+    if (current != null) {
+      final p = _positionOf(current);
+      below = p != null ? p.itemLeadingEdge > 0 : current > (first?.index ?? 0);
+    }
+    if (strip != _strip || below != _below) {
+      setState(() {
+        _strip = strip;
+        _below = below;
+      });
+    }
+    _scheduleEcho();
+  }
+
+  void _toggleSection(int section, {bool fromStrip = false}) {
+    setState(() {
+      if (!_collapsedSections.remove(section)) _collapsedSections.add(section);
+      _rebuildItems();
+    });
+    final title = _sectionTitle[section];
+    if (fromStrip && title != null) _afterLayout(() => _jumpTo(title, 0));
+  }
+
+  /// What the open contents show changed: the marker, the play buttons.
+  void _syncContents() {
+    _currentBlockNote.value = widget.currentBlock;
+    if (_contentsSheet != null || _contentsMenu.isOpen) {
+      _contentsRevision.value++;
+    }
+  }
+
+  /// Opens the contents: a bottom sheet on a phone, else the popover.
+  void _openContents() {
+    if (_contents.isEmpty) return;
+    _currentBlockNote.value = widget.currentBlock;
+    final window = MediaQuery.sizeOf(context);
+    if (window.width < contentsSheetBelowWidth) {
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+          maxWidth: 640,
+          maxHeight: window.height * 0.85,
+        ),
+        builder: (sheet) {
+          _contentsSheet = ModalRoute.of(sheet);
+          return ListenableBuilder(
+            listenable: _contentsRevision,
+            builder: (_, _) => _contentsView(),
+          );
+        },
+      ).whenComplete(() => _contentsSheet = null);
+      return;
+    }
+    if (_contentsMenu.isOpen) {
+      _contentsMenu.close();
+      return;
+    }
+    _contentsInvoker = FocusManager.instance.primaryFocus;
+    final strip = _stripKey.currentContext?.findRenderObject();
+    final top = strip is RenderBox && strip.hasSize
+        ? strip.size.height - SectionStripFade.height
+        : 0.0;
+    setState(() => _anchorTop = top);
+    _contentsMenu.open();
+  }
+
+  void _closeContents() {
+    if (_contentsMenu.isOpen) _contentsMenu.close();
+    final sheet = _contentsSheet;
+    _contentsSheet = null;
+    if (sheet != null && sheet.isActive) {
+      if (sheet.isCurrent) {
+        sheet.navigator?.pop();
+      } else {
+        sheet.navigator?.removeRoute(sheet);
+      }
+    }
+  }
+
+  Widget _contentsView({bool popover = false}) => GuideContentsView(
+    contents: _contents,
+    current: _currentBlockNote,
+    openAt: _strip,
+    onJump: _goTo,
+    playOf: (row) => switch (_playOf(_contents.startOf(row))) {
+      final play? => BlockPlay(
+        start: play.start,
+        otherClass: play.otherClass,
+        onPressed: () => _goTo(row, play: play),
+      ),
+      null => null,
+    },
+    onClose: popover ? _closeContents : null,
+  );
+
+  /// A row of the contents tapped ([play]: its play button): the contents
+  /// close and the row's section (and a folded digression of it) unfolds.
+  /// Tapped, the row is shown in the guide, and following pauses, unless
+  /// it is the row the class is on: then following resumes on the block.
+  /// Played, following resumes and lands on it once the class is there.
+  void _goTo(GuideContentsRow row, {BlockPlay? play}) {
+    _closeContents();
+    if (!mounted) return;
+    final entry = _contents.entryOf(row);
+    final current = widget.currentBlock;
+    final isMarked = current != null && _contents.rowAt(current) == row;
+    setState(() {
+      if (_collapsedSections.remove(row.section)) _rebuildItems();
+      if (entry != null) _foldedDigressions.removeAll(entry.blocks);
+      if (play == null && current != null && !isMarked) _paused = true;
+    });
+    if (play != null) {
+      play.onPressed();
+      return;
+    }
+    _afterLayout(() {
+      if (isMarked) {
+        setState(() => _paused = false);
+        final i = _currentItem;
+        if (i != null && !_isVisible(i)) _jumpTo(i, _followAlignment);
+      } else {
+        final target = entry == null
+            ? _sectionTitle[row.section]
+            : _items.itemOfBlock(entry.firstBlock);
+        if (target != null)
+          _jumpTo(target, entry == null ? 0 : _followAlignment);
+      }
+      _afterLayout(_onPositions);
+    });
+  }
+
+  /// The play button for [audio], or null without its start: hollow for
+  /// a class other than the one playing.
+  BlockPlay? _playOf(BlockAudio? audio) {
+    final start = audio?.start;
+    if (audio == null || start == null) return null;
+    return BlockPlay(
+      start: start,
+      onPressed: () {
+        _resume();
+        widget.onPlay(audio.lecture, start);
+      },
+      otherClass: widget.playing != null && audio.lecture != widget.playing
+          ? classShortName(audio.lecture)
+          : null,
+    );
+  }
+
+  /// The guide's classes' numbers ("Class 2"), in class order.
+  int _ordinalOf(String lecture) {
+    final i = widget.lectures.indexOf(lecture);
+    return i >= 0 ? i + 1 : widget.lectures.length + 1;
+  }
+
+  bool get _twoColumns =>
+      _width.clamp(0, maxContentWidth) >= PhraseTable.twoColumnsFrom;
+
+  Set<String> get _known => _knownLines ??= widget.lineText.keys.toSet();
+
+  String? _firstKnown(List<String> lines) =>
+      lines.where(widget.lineText.containsKey).firstOrNull;
+
+  Widget _item(BuildContext context, int i) {
+    final guide = widget.guide;
+    final current = _currentItem;
+    final isCurrent = i == current;
+    final scale = widget.fontScale;
+    final item = _items.items[i];
+    return switch (item) {
+      GuideHeaderItem() => GuideHeader(
+        guide: guide,
+        teacher: widget.teacher,
+        fontScale: scale,
+        compact: _width < 600,
+        onContents: _contents.isEmpty ? null : _openContents,
+        overviewOpen: _overviewOpen,
+        onOverview: () => setState(() => _overviewOpen = !_overviewOpen),
+        overviewPlays: [
+          for (final a in guide.overviewAudio)
+            if (_playOf(a) case final play?)
+              (play: play, ordinal: _ordinalOf(a.lecture), lecture: a.lecture),
+        ],
+      ),
+      SectionTitleItem(:final section, :final collapsed) => SectionTitle(
+        title: guide.sections[section].title,
+        collapsed: collapsed,
+        onToggle: () => _toggleSection(section),
+        play: _playOf(sectionStart(guide.sections[section], widget.lectures)),
+        fontScale: scale,
+        isCurrent: isCurrent,
+        progress: isCurrent ? widget.progress : null,
+      ),
+      SectionSummaryItem(:final section) => SectionSummary(
+        summary: guide.sections[section].summary!,
+        fontScale: scale,
+      ),
+      PassageHeaderItem(:final section, :final passage) => () {
+        final p = guide.sections[section].passages[passage];
+        final first = _firstKnown(p.lines);
+        return PassageHeader(
+          lines: p.lines,
+          current: widget.current,
+          fontScale: scale,
+          incipit: first == null ? null : incipitOf(widget.lineText[first]!),
+          onReveal: first == null ? null : () => widget.onReveal(first),
+          skip: p.skip,
+        );
+      }(),
+      PhrasesItem(:final section, :final passage) => () {
+        final p = guide.sections[section].passages[passage];
+        final open = _translationOpen(section, passage);
+        return PhraseTable(
+          phrases: p.phrases,
+          current: widget.current,
+          fontScale: scale,
+          expanded: open,
+          said: _saidOf(section, passage),
+          playOf: (i) => _playOf(p.phrases[i].audio),
+          onToggle: () => setState(() {
+            if (!_toggledTranslations.remove((section, passage))) {
+              _toggledTranslations.add((section, passage));
+            }
+          }),
+          twoColumns: _twoColumns,
+          knownLines: _known,
+          onReveal: widget.onReveal,
+          wrapRow: (i, row) => _TrackedRow(
+            rows: _rows.putIfAbsent((section, passage, i), () => {}),
+            child: row,
+          ),
+        );
+      }(),
+      BlockItem(:final section, :final passage, :final block) => () {
+        final b = guide.blocks[block];
+        final phrases = guide.sections[section].passages[passage].phrases;
+        return BlockView(
+          above:
+              block == _echoBlock &&
+                  phrases.isNotEmpty &&
+                  _translationOpen(section, passage)
+              ? NowReadingPhrases(
+                  phrases: phrases,
+                  current: widget.current,
+                  said: _saidOf(section, passage),
+                  frozen: _paused,
+                  fontScale: scale,
+                  twoColumns: _twoColumns,
+                  knownLines: _known,
+                  onReveal: widget.onReveal,
+                )
+              : null,
+          block: b,
+          index: block,
+          fontScale: scale,
+          isCurrent: isCurrent,
+          progress: isCurrent ? widget.progress : null,
+          play: _playOf(b.main),
+          collapsed: _foldedDigressions.contains(block),
+          onToggle: () => setState(() {
+            if (!_foldedDigressions.remove(block))
+              _foldedDigressions.add(block);
+          }),
+        );
+      }(),
+      LectureDividerItem(:final lectureId, :final ordinal) => LectureDivider(
+        ordinal: ordinal,
+        title: widget.lectureTitle?.call(lectureId),
+      ),
+      GuideFooterItem() => GuideFooter(
+        previous: widget.previous,
+        next: widget.next,
+        onOpen: widget.onOpenChapter,
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = _currentItem;
+    final continues = widget.continuesIn;
+    final strip = switch (_strip) {
+      final s? when s < widget.guide.sections.length => s,
+      _ => null,
+    };
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          _width = box.maxWidth.isFinite ? box.maxWidth : 0;
+          final gutter = scrollbarGutter;
+          final side = ((_width - gutter - maxContentWidth) / 2).clamp(
+            0.0,
+            double.infinity,
+          );
+          return Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  children: [
+                    NotificationListener<ScrollNotification>(
+                      onNotification: _onScroll,
+                      child: SelectionArea(
+                        key: _listKey,
+                        child: ScrollablePositionedList.builder(
+                          key: const ValueKey('study-guide-list'),
+                          itemScrollController: _scroller,
+                          itemPositionsListener: _positions,
+                          initialScrollIndex: _initialItem,
+                          initialAlignment: _initialAlignment,
+                          itemCount: _items.items.length,
+                          padding: EdgeInsets.only(
+                            left: side,
+                            right: side + gutter,
+                          ),
+                          itemBuilder: _item,
+                        ),
+                      ),
+                    ),
+                    if (strip != null)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: Column(
+                          key: _stripKey,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SectionStrip(
+                              title: widget.guide.sections[strip].title,
+                              onContents: _openContents,
+                              onFold: () =>
+                                  _toggleSection(strip, fromStrip: true),
+                            ),
+                            // The line the strip cuts through fades out
+                            // under it rather than showing half its glyphs.
+                            const IgnorePointer(child: SectionStripFade()),
+                          ],
+                        ),
+                      ),
+                    // The contents' popover (wide screens), under the strip.
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      child: MenuAnchor(
+                        controller: _contentsMenu,
+                        alignmentOffset: const Offset(8, 4),
+                        style: const MenuStyle(
+                          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                        ),
+                        onClose: () {
+                          final invoker = _contentsInvoker;
+                          _contentsInvoker = null;
+                          if (invoker != null &&
+                              invoker.context != null &&
+                              invoker.canRequestFocus) {
+                            invoker.requestFocus();
+                          }
+                        },
+                        menuChildren: [
+                          SizedBox(
+                            width: math.min(440, _width - 16),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: math.max(
+                                  120,
+                                  math.min(
+                                    MediaQuery.sizeOf(context).height * 0.7,
+                                    box.maxHeight - 24,
+                                  ),
+                                ),
+                              ),
+                              child: _contentsView(popover: true),
+                            ),
+                          ),
+                        ],
+                        child: SizedBox(width: 0, height: _anchorTop),
+                      ),
+                    ),
+                    if (_paused && current != null)
+                      Positioned(
+                        bottom: 12,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: NowPlayingChip(
+                            below: _below,
+                            onTap: () {
+                              setState(() => _paused = false);
+                              _follow();
+                              _onPositions();
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (continues != null)
+                ContinueBar(
+                  label: 'The class continues in ${continues.label}',
+                  onOpen: () => widget.onOpenChapter(continues.key),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Adds its context to [rows] while it is mounted.
+class _TrackedRow extends StatefulWidget {
+  const _TrackedRow({required this.rows, required this.child});
+
+  final Set<BuildContext> rows;
+  final Widget child;
+
+  @override
+  State<_TrackedRow> createState() => _TrackedRowState();
+}
+
+class _TrackedRowState extends State<_TrackedRow> {
+  @override
+  void initState() {
+    super.initState();
+    widget.rows.add(context);
+  }
+
+  @override
+  void didUpdateWidget(_TrackedRow old) {
+    super.didUpdateWidget(old);
+    if (old.rows != widget.rows) {
+      old.rows.remove(context);
+      widget.rows.add(context);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.rows.remove(context);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

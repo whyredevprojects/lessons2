@@ -1,30 +1,10 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
-// How a chapter is laid out for display, shared by the reader and the
-// contents so section numbers and line text agree everywhere (and with the
-// website's rendering rules). Section structure is optional: a chapter of
-// unlabelled lines flattens to unlabelled sections.
-
-/// A line as the reader shows it: its stable id and its display text.
-final class ReaderLine {
-  const ReaderLine(this.id, this.text);
-
-  final String id;
-
-  /// The line's text with footnote digit markers stripped (see
-  /// [cleanLineText]).
-  final String text;
-
-  @override
-  bool operator ==(Object other) =>
-      other is ReaderLine && other.id == id && other.text == text;
-
-  @override
-  int get hashCode => Object.hash(id, text);
-
-  @override
-  String toString() => 'ReaderLine($id, $text)';
-}
+// The book's section structure, shared by the sectioned reader and its
+// contents so section numbers agree everywhere (and with the website's
+// rendering rules). A chapter of unlabelled lines flattens to unlabelled
+// sections, numbered all the same.
 
 /// One section of a chapter, flattened out of the section tree the way the
 /// site renders it: a hierarchical [number] (`1`, `1.2`, `1.2.3`), an
@@ -51,14 +31,6 @@ final class ReaderSection {
   /// inline with the section.
   bool get isParagraphs => lines.length > 1;
 }
-
-final _digits = RegExp(r'\d+');
-final _spaces = RegExp(r'\s+');
-
-/// A line's display text: footnote digit runs stripped (the site's
-/// `replaceRE \d+`), whitespace runs collapsed, trimmed.
-String cleanLineText(String text) =>
-    text.replaceAll(_digits, '').replaceAll(_spaces, ' ').trim();
 
 /// Flattens [chapter]'s section tree into display order (the site's
 /// Transformation Rules): every section is numbered among its sibling

@@ -40,27 +40,56 @@ reason `app_core` was split out.
   scrolls the text to where it is (where it resumes, else its first line),
   playing or not.
 - **Deliberately small.** The core is the text, the classes on its lines,
-  playing from a line and following along. No transcript pane: the book
-  already is the written view of the class. Class topics are a property of
+  playing from a line and following along. Class topics are a property of
   a class, not the book, so they live in the white-label player (app_core's
   optional topics source), not here. Weigh any addition against the
-  complexity it brings.
-- **Section structure is optional.** Labelled, nested, numbered sections are
-  a feature of Shaar HaYichud's text, not of books in general: show them when
-  a chapter has them, and keep a book that is only chapters of lines fully
-  supported (Shaar HaYichud's own later chapters have no labels). Readers
-  can hide the headings, and with them the numbers and nesting indents —
-  all are the section structure (the contents keep them, screen
-  readers still get them); the option is offered only for a book that has
-  any, decided book-wide so it doesn't come and go between chapters, and
-  always while they are hidden.
-  **Before adding a book or app without headings:** "does the book have
-  any" is found today by scanning chapters until one has a label. That
-  stops at chapter 1 for Shaar HaYichud, but a book with none loads (and
-  network-refreshes) every chapter just to learn that. Give that book a
-  declared flag first — in its published data/catalog, or per app as a
-  shell override — so the headings concept is switched on or off up front
-  rather than discovered.
+  complexity it brings; what varies between apps goes in an extension
+  package (below), not in the core.
+- **Per-app reading features are extensions, never core code.** How the
+  text is arranged varies between apps, so it is pluggable through one seam,
+  `lib/text_shell_plugin.dart`; an app passes its extensions to
+  `textShellOverrides`, and the core knows nothing of any of them. Extension
+  packages import only that library and `text_shell.dart`, never `src/`.
+  - **One `TextLayout` per app** arranges a chapter's text and gives the
+    contents their entries (as data; the home draws them). The core's own
+    is plain paragraphs: no headings, numbers or indents. Section structure
+    (Shaar HaYichud's labelled, nested sections and the headings option) is
+    [`text_sections`](../text_sections/CLAUDE.md)'s layout; an app declares
+    there whether its book has labels, so a book without any is never
+    scanned for them. Layouts for other books (a commentary beside the main
+    text, say) are packages of their own, used only by the app that wants
+    them; one can delegate to the sections layout inside its own package.
+    The layout also sets how wide the text column grows (`maxTextWidth`: a
+    760px reading column by default, null for the full width), so a layout
+    that puts columns beside the text can take the room it needs.
+  - **`ReaderPlugin`s, in the app's order,** add things beside the text by
+    wrapping the reader's body under the toolbar (`wrapBody`). Companion
+    panes, such as a study guide synced to the class, live in plugin
+    packages, never in the core; they bring their own scroller, data
+    sources (provider overrides; `PublishedTextSource.read` reads their own
+    published files) and follow-along, from the exported follow providers.
+    What they do to the reader goes through `ReaderScope`'s actions
+    (reveal a line, play a line or a class from a moment, a note), so the
+    shell's rules (the chosen class, the intro offer, the quiet window)
+    stay its own; what they hear of it (the followed lines, each play the
+    reader asks for, the line it opened at) comes through it too.
+  - **Both add their own reading options** (rows after the core's size and
+    look: the layout's, then each plugin's) **and own their preferences**
+    (`TextPref`, below). Per-track or per-app gating is the app's choice of
+    which extensions it passes; there is no feature-flag mechanism.
+  - **Fixed in the core, on purpose:** the line cell (its play button, the
+    follow-along and marked highlight, tap to play: a layout places lines
+    through `ReaderTextScope.line` but cannot redraw them, so follow along
+    behaves alike in every app), the single scroll view holding every line
+    of the text with its `LineScroller` (a layout puts every line in it; a
+    plugin's pane brings its own scroller), the reading order (the format's
+    own walk, `chapterParagraphs`), the page (its chapter heading and margins;
+    only the column's width is the layout's), route, tabs, toolbar and the
+    size and look rows, and the core settings. Not built until a real
+    consumer needs one: stacking or merging layouts, per-line decorators,
+    option grouping or ordering APIs, a hook for another reading order, a
+    settings migration framework. Add each deliberately when it is needed,
+    not speculatively.
 - **Intros.** Many classes talk before reading their first line, and a class
   that reads two chapters hands over to the second. A tap on a class's first
   line on a chapter follows `playStart` (from `shaar_hayichud_data`, the
@@ -86,17 +115,25 @@ reason `app_core` was split out.
   follow-along both use it.
 - **Text preferences live in the shell's own Hive box** (`text_settings`,
   plain values, no adapters), never in app_core's shared `AppSettings`:
-  text size, whether section headings show, follow along, the teacher, the
-  last place read. The app's look is app-wide, not a text feature, so it is
-  app_core's (`AppearanceMode`). Network copies of the book's files are
-  cached in `text_cache`.
-- **Reading options and the look.** Text size, section headings and the
-  app's look are changed together from the reader's toolbar and apply at
-  once to the page behind (a sheet on a phone, a popover on a wide screen).
+  the core's (`TextSettings`: text size, follow along, the teacher, the
+  last place read) and, beside them, each extension's own `TextPref`s,
+  under keys `<extension id>.<name>`. Keys are on users' devices: never
+  change one (read a renamed key as a fallback in its owner's code).
+  The one bare extension key is `showSectionHeadings`, which was a core
+  setting before text_sections existed. `textShellOverrides` asserts that
+  no two extensions, nor an extension and the core, share a key. The app's
+  look is app-wide, not a text feature, so it is app_core's
+  (`AppearanceMode`). Network copies of the book's files are cached in
+  `text_cache`.
+- **Reading options and the look.** Text size, the app's look and the
+  extensions' rows are changed together from the reader's toolbar and
+  apply at once to the page behind (a sheet on a phone, a popover on a wide
+  screen).
   One look for the whole app, never a separate one for the text. The shell
   owns the palettes and the reader's own colours (`ReaderColors`, a theme
   extension); reader colours come from there, never literals, so every
-  palette gets them. No Settings page yet; add one when there is more than
+  palette gets them. An extension with colours of its own picks them by
+  the palette `ReaderColors` names. No Settings page yet; add one when there is more than
   the look to put on it.
 - **No search, on purpose.** It is not a priority. If it is ever added, put
   it behind an overridable provider interface (query in, results out): other
@@ -136,10 +173,18 @@ reason `app_core` was split out.
 
 The app overrides app_core's two infrastructure providers plus
 `textShellOverrides(...)` (the `TextSource`, a settings store, the title, the
-autoplay rule), hands `textRouterProvider` to `MaterialApp.router`, and maps
-app_core's `appearanceModeProvider` through `textShellThemes` for its
-themes. See `apps/shaar_hayichud/lib/bootstrap.dart` and
-`shaar_hayichud_app.dart` beside it.
+autoplay rule, and its layout and plugins), hands `textRouterProvider` to
+`MaterialApp.router`, and maps app_core's `appearanceModeProvider` through
+`textShellThemes` for its themes. See `apps/shaar_hayichud/lib/bootstrap.dart`
+and `shaar_hayichud_app.dart` beside it.
+
+## Testing
+
+`lib/text_shell_testing.dart` (test-only, like app_core's) has fakes and a
+harness that pumps the real reader and home with a given layout and plugins,
+for this package's tests and for extension packages'.
+`test/plugin_seam_test.dart` is the seam's own test, with a feature the core
+knows nothing of.
 
 ## Code generation
 

@@ -10,11 +10,14 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:ui/ui.dart';
 
 import '../data/text_settings.dart';
+import '../plugin/plugin_providers.dart';
+import '../plugin/text_extension.dart';
+import '../providers/from_start_offer.dart';
 import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
-import '../reader/chapter_text.dart';
 import '../reader/class_sheet.dart';
 import '../reader/line_scroller.dart';
+import '../reader/line_view.dart';
 import '../reader/reader_model.dart';
 import '../reader/reader_providers.dart';
 import '../reader/reader_toolbar.dart';
@@ -22,9 +25,12 @@ import '../reader/reader_colors.dart';
 import '../reader/reading_options.dart';
 import '../reader/reading_place_saver.dart';
 import '../router/text_routes.dart';
+import '../text/fonts.dart';
 
 /// A chapter's text, the app's main screen: read it, tap a line to hear the
-/// best class explain it, follow along as the class plays.
+/// best class explain it, follow along as the class plays. The app's
+/// [TextLayout] arranges the text; the page owns the lines (the core's
+/// [ReaderLineView]), the scrolling and the playing.
 ///
 /// Opens at [lineId] (`?line=`) when given, scrolling there and briefly
 /// marking it. The place read is saved (debounced) as
@@ -46,7 +52,6 @@ class ChapterReaderPage extends ConsumerStatefulWidget {
 }
 
 class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
-  static const _maxTextWidth = 760.0;
   static const _markFor = Duration(seconds: 3);
 
   /// The hint on a line marked as playing another teacher
@@ -56,8 +61,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   final _scroller = LineScroller();
   final _selectionKey = GlobalKey<SelectionAreaState>();
   final _current = ValueNotifier<Set<String>>(const {});
+  final _plays = ValueNotifier<int>(0);
   final _marked = ValueNotifier<String?>(null);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  /// The text's scroll view, kept mounted however the plugins wrap it.
+  final _textPaneKey = GlobalKey(debugLabel: 'text pane');
 
   late final TextSettingsNotifier _settings;
   late final ReadingPlaceSaver _place;
@@ -81,6 +90,23 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
 
   /// Whether the text has been laid out once (follow-along catches up then).
   bool _laidOut = false;
+
+  /// The page's actions, for the plugins' bodies and the extensions'
+  /// options.
+  late final ReaderScope _scope = ReaderScope(
+    chapterKey: widget.chapterKey,
+    openedAt: widget.lineId,
+    current: _current,
+    plays: _plays,
+    reflow: (change) {
+      _scroller.keepPlace();
+      return change();
+    },
+    revealLine: _revealLine,
+    playLine: _play,
+    playAt: _playAt,
+    note: _note,
+  );
 
   @override
   void initState() {
@@ -141,6 +167,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _place.dispose();
     _scroller.dispose();
     _current.dispose();
+    _plays.dispose();
     _marked.dispose();
     super.dispose();
   }
@@ -200,12 +227,31 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // open's own scroll came before the window, and the span may not
     // change for minutes).
     _follow();
+    _mark(id);
+    _place.queue(ReadingPlace(widget.chapterKey, id));
+  }
+
+  /// Marks [lineId] briefly (a line opened at or revealed).
+  void _mark(String lineId) {
     _markTimer?.cancel();
-    _marked.value = id;
+    _marked.value = lineId;
     _markTimer = Timer(_markFor, () {
       if (mounted) _marked.value = null;
     });
-    _place.queue(ReadingPlace(widget.chapterKey, id));
+  }
+
+  /// A plugin's explicit reveal ([ReaderScope.revealLine]): scrolls to
+  /// [lineId] whatever the quiet window, marks it, and has follow-along
+  /// wait as after a scroll by hand when the line is not the followed one.
+  void _revealLine(String lineId) {
+    if (!mounted || !_scroller.order.contains(lineId)) return;
+    _scroller.bringIntoView(lineId);
+    final followed = ref.read(readerFollowedSpanProvider(widget.chapterKey));
+    if (followed != null && !followed.keys.contains(lineId)) {
+      _scroller.quiet.userScrolled(clock.now());
+      _follow();
+    }
+    _mark(lineId);
   }
 
   /// Fonts loaded late (web fetches Hebrew glyphs on demand) reflow the text.
@@ -214,11 +260,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   void _setFontScale(double scale) {
     _scroller.keepPlace();
     _settings.setFontScale(scale);
-  }
-
-  void _setShowSectionHeadings(bool on) {
-    _scroller.keepPlace();
-    _settings.setShowSectionHeadings(on);
   }
 
   bool _onScroll(ScrollNotification n) {
@@ -239,6 +280,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // A tap is the reader's latest choice: a class chosen before it is not
     // revealed any more.
     _revealFor = null;
+    _plays.value++;
     _place.queue(ReadingPlace(widget.chapterKey, lineId));
     final result = await ref
         .read(textPlaybackProvider)
@@ -265,6 +307,35 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
           '${now?.series ?? 'another teacher'}.',
         );
     }
+  }
+
+  /// A plugin's play ([ReaderScope.playAt]): [lectureId] from [at], an
+  /// explicit choice, so the text shows where the class is then.
+  Future<bool> _playAt(String lectureId, Duration at) async {
+    // The reader's latest choice: a class chosen before it is not revealed.
+    _revealFor = null;
+    _plays.value++;
+    ref.read(fromStartOfferProvider.notifier).clear();
+    final ok = await ref
+        .read(textPlaybackProvider)
+        .playLecture(widget.chapterKey, lectureId, at);
+    if (!mounted) return ok;
+    if (!ok) {
+      _note('That class is not available right now.');
+      return false;
+    }
+    final data = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    final lecture = data?.data.lectureIndex(lectureId);
+    final line = data == null || lecture == null
+        ? null
+        : classLineAt(data.data, lecture, at);
+    if (line != null) {
+      _place.queue(ReadingPlace(widget.chapterKey, line));
+      if (ref.read(textSettingsProvider).followAlong) {
+        _scroller.bringIntoView(line);
+      }
+    }
+    return true;
   }
 
   void _tapLine(String lineId) {
@@ -317,6 +388,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// it stands ([_reveal]).
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
     _revealFor = lecture.id;
+    _plays.value++;
     final ok = await ref
         .read(textPlaybackProvider)
         .selectClass(widget.chapterKey, lecture.id);
@@ -370,19 +442,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   @override
   Widget build(BuildContext context) {
     final key = widget.chapterKey;
-    final sections = ref.watch(readerSectionsProvider(key));
+    final chapter = ref.watch(chapterProvider(key));
     final index = ref.watch(chapterFollowIndexProvider(key)).value;
     final fontScale = ref.watch(
       textSettingsProvider.select((s) => s.fontScale),
     );
-    final showLabels = ref.watch(
-      textSettingsProvider.select((s) => s.showSectionHeadings),
-    );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    // Starts the book-wide label check now, so it is usually settled by the
-    // time the reading options open and their headings row doesn't appear
-    // late.
-    ref.listen(bookHasLabelsProvider, (_, _) {});
     final (:teacher, :chosen, :classes, own: _) = ref.watch(
       readerClassChoiceProvider(key),
     );
@@ -392,6 +457,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       ),
     );
     final theme = Theme.of(context);
+    final maxTextWidth = ref.watch(
+      textLayoutProvider.select((l) => l.maxTextWidth),
+    );
 
     // Its own messenger and scaffold, so the reader's notes show at the foot
     // of the text, not over the shell's player area.
@@ -405,8 +473,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
               context,
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: _maxTextWidth + 32,
+                  constraints: BoxConstraints(
+                    maxWidth: switch (maxTextWidth) {
+                      final w? => w + 32,
+                      null => double.infinity,
+                    },
                   ),
                   child: ReaderToolbar(
                     series: index?.data.series ?? const [],
@@ -419,9 +490,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                     followAlong: follow,
                     onFollowAlong: _settings.setFollowAlong,
                     readingOptions: (_) => _ReadingOptionsBinding(
-                      chapterKey: key,
+                      scope: _scope,
                       onFontScale: _setFontScale,
-                      onShowSectionHeadings: _setShowSectionHeadings,
                     ),
                   ),
                 ),
@@ -429,19 +499,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
             ),
             const Divider(height: 1),
             Expanded(
-              child: sections.when(
+              child: chapter.when(
                 loading: () => const ContentLoadingIndicator(),
                 error: (e, _) => ContentErrorWidget(
                   error: e,
                   onRetry: () => ref.invalidate(chapterProvider(key)),
                 ),
-                data: (sections) => _text(
+                data: (chapter) => _body(
                   context,
-                  sections,
-                  index,
-                  fontScale,
-                  showLabels,
-                  follow,
+                  _text(context, chapter, index, fontScale, follow),
                 ),
               ),
             ),
@@ -451,17 +517,26 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     );
   }
 
+  /// The text's scroll view as the app's plugins wrap it (a companion pane
+  /// beside it, say), in their order.
+  Widget _body(BuildContext context, Widget text) {
+    Widget body = KeyedSubtree(key: _textPaneKey, child: text);
+    for (final plugin in ref.watch(readerPluginsProvider)) {
+      body = plugin.wrapBody(context, _scope, body);
+    }
+    return body;
+  }
+
   Widget _text(
     BuildContext context,
-    List<ReaderSection> sections,
+    Chapter chapter,
     ChapterFollowIndex? index,
     double fontScale,
-    bool showLabels,
     bool follow,
   ) {
     _scroller.order = [
-      for (final s in sections)
-        for (final l in s.lines) l.id,
+      for (final g in chapterParagraphs(chapter))
+        for (final l in g.lines) l.id,
     ];
     if (_pendingLine != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openPending());
@@ -474,7 +549,39 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     final keys = ref.watch(chapterKeysProvider).value;
     final at = keys?.indexOf(widget.chapterKey) ?? -1;
     final marked = ref.watch(readerMarkedLinesProvider(widget.chapterKey));
+    final layout = ref.watch(textLayoutProvider);
     final theme = Theme.of(context);
+    final textStyle = hebrewStyle(
+      (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
+        fontSize: ReaderTextScope.baseFontSize * fontScale,
+        height: 1.75,
+        color: theme.colorScheme.onSurface,
+      ),
+    );
+    final playable = index?.playableLines ?? const <String>{};
+    // The core's line: the layout places it, the page scrolls to it,
+    // highlights it and plays from it.
+    Widget line(ReaderLine line, {TextStyle? style}) {
+      final plays = index != null && playable.contains(line.id);
+      return ReaderLineView(
+        key: _scroller.keyFor(line.id),
+        line: line,
+        style: style ?? textStyle,
+        current: _current,
+        marked: _marked,
+        markHint: marked.contains(line.id) ? _otherTeacher : null,
+        onPlay: plays ? () => _play(line.id) : null,
+        onTap: plays && follow ? () => _tapLine(line.id) : null,
+      );
+    }
+
+    final scope = ReaderTextScope(
+      chapterKey: widget.chapterKey,
+      chapter: chapter,
+      fontScale: fontScale,
+      textStyle: textStyle,
+      line: line,
+    );
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: Scrollbar(
@@ -485,7 +592,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
           padding: const EdgeInsets.only(top: 8, bottom: 32),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxTextWidth),
+              constraints: BoxConstraints(
+                maxWidth: layout.maxTextWidth ?? double.infinity,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
@@ -500,18 +609,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                       key: _selectionKey,
                       onSelectionChanged: (c) =>
                           _hasSelection = c != null && c.plainText.isNotEmpty,
-                      child: ChapterText(
-                        sections: sections,
-                        lineKey: _scroller.keyFor,
-                        current: _current,
-                        marked: _marked,
-                        fontScale: fontScale,
-                        showHeadings: showLabels,
-                        playableLines: index?.playableLines ?? const {},
-                        markedLines: marked,
-                        markHint: _otherTeacher,
-                        onPlayLine: index == null ? null : _play,
-                        onTapLine: index != null && follow ? _tapLine : null,
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Builder(
+                          builder: (context) =>
+                              layout.buildText(context, scope),
+                        ),
                       ),
                     ),
                     if (keys != null && at >= 0)
@@ -540,46 +643,35 @@ Widget _toolbarBackground(BuildContext context, Widget toolbar) => ColoredBox(
   child: toolbar,
 );
 
-/// [ReadingOptions] bound to the text size, the app's look and the section
-/// headings. It watches them itself so the sheet (its own route) updates as
-/// they change; the size and the headings go through the page's callbacks,
-/// which keep the reading place.
-///
-/// The headings switch is offered when the book has labels (decided
-/// book-wide, so it doesn't come and go between chapters; the chapter
-/// decides while that loads), and always while they are hidden, so hiding
-/// can be undone.
+/// [ReadingOptions] bound to the text size and the app's look, with the
+/// layout's rows after them, then each plugin's. It watches them itself so
+/// the sheet (its own route) updates as they change; the size goes through
+/// the page's callback, which keeps the reading place (the rows use
+/// [scope]'s reflow).
 class _ReadingOptionsBinding extends ConsumerWidget {
   const _ReadingOptionsBinding({
-    required this.chapterKey,
+    required this.scope,
     required this.onFontScale,
-    required this.onShowSectionHeadings,
   });
 
-  final String chapterKey;
+  final ReaderScope scope;
   final ValueChanged<double> onFontScale;
-  final ValueChanged<bool> onShowSectionHeadings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final show = ref.watch(
-      textSettingsProvider.select((s) => s.showSectionHeadings),
-    );
-    final hasLabels =
-        ref.watch(bookHasLabelsProvider).value ??
-        (ref
-                .watch(readerSectionsProvider(chapterKey))
-                .value
-                ?.any((s) => s.label != null) ??
-            false);
-    final offer = hasLabels || !show;
+    final options = [
+      ...ref.watch(textLayoutProvider).readingOptions,
+      for (final p in ref.watch(readerPluginsProvider)) ...p.readingOptions,
+    ];
     return ReadingOptions(
       fontScale: ref.watch(textSettingsProvider.select((s) => s.fontScale)),
       onFontScale: onFontScale,
       appearance: ref.watch(appearanceModeProvider),
       onAppearance: ref.read(appSettingsProvider.notifier).setAppearance,
-      showSectionHeadings: offer ? show : null,
-      onShowSectionHeadings: onShowSectionHeadings,
+      extra: [
+        for (final o in options)
+          if (o.build(context, ref, scope) case final row?) row,
+      ],
     );
   }
 }

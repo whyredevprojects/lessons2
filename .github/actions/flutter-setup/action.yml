@@ -1,0 +1,24 @@
+# Flutter for a workflow that builds or checks the app, set up the one way every workflow does it,
+# so the variants (production, preview, closed beta, CI) never drift apart.
+name: Set up Flutter
+description: Installs stable Flutter with caching and, if asked, Melos with a bootstrapped workspace.
+inputs:
+  melos:
+    description: Also install Melos and bootstrap the workspace (for melos scripts).
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        cache: true
+        pub-cache: true
+    - if: inputs.melos == 'true'
+      name: Install Melos and bootstrap the workspace
+      shell: bash
+      run: |
+        dart pub global activate melos
+        echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+        "$HOME/.pub-cache/bin/melos" bootstrap

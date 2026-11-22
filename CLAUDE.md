@@ -37,7 +37,11 @@ lessons2/
 │   ├── ui/                    # Pure, reusable Flutter widgets and screens
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
-│   └── text_shell/            # Text-library shell: a book's text first, classes on its lines
+│   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
+│   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
+│   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class (closed beta)
+│   └── feature_flags/         # Build-time flags (release channel, the study guide's closed-beta gate)
+├── tool/ci/                   # The build and deploy gate's scripts, used by .github/workflows
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
@@ -57,6 +61,9 @@ demo (apps/demo)
   └── data_mock ──> data_models
 
 shaar_hayichud (apps/shaar_hayichud)
+  ├── feature_flags (build-time flags; pure Dart, no dependencies)
+  ├── text_sections (its layout of the text) ──> text_shell
+  ├── study_guide (a reader plugin; closed beta only) ──> text_shell, app_core
   └── text_shell (routes + pages of its own)
         ├── app_shell's lecture-library pages (the Classes tab)
         ├── shaar_hayichud_data (the book's format; pub.dev)
@@ -89,7 +96,19 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`text_shell`** is the text-library shell: a book's text is the main
   screen and classes attach to its lines. A shell is chosen per app; new
   kinds of app get a shell beside the others on the same core rather than
-  modes inside an existing one.
+  modes inside an existing one. What varies in how an app reads its book
+  (its layout, companion panes, their options) plugs into the shell's seam
+  from packages of their own, used only by the apps that want them.
+- **`text_sections`** is such a package: the layout for a book with
+  labelled, nested sections (headings readers can hide, the contents'
+  outline).
+- **`study_guide`** is a reader plugin on the same seam: a class series'
+  study guide of the chapter beside the text, synced to the playing class,
+  from the sections repo's unlisted `/data/study-beta/` export. Closed beta
+  only: an app registers it behind `studyGuideEnabled`.
+- **`feature_flags`** is the one place build-time flags are read (the
+  release channel, the study guide's closed-beta gate); see "Build flags and
+  the closed beta" below.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
@@ -104,6 +123,23 @@ shaar_hayichud (apps/shaar_hayichud)
   app refreshes the data from the network in the background. Content edits
   happen in shaar-hayichud-sections, not here. No `data_mock`
   dependency.
+
+## Build flags and the closed beta
+
+Build-time flags (`--dart-define`) are read in `packages/feature_flags` and
+nowhere else, and only `tool/ci/flutter_build.sh` sets them, from the
+build's release channel. The upcoming study guide is compiled in only for
+the `closed-beta` channel (Google Play's `alpha` track, reserved for it, and
+TestFlight's internal testers) and the `preview` channel (the branch
+previews: unlisted URLs, so the owner can review the UI; only
+`branch-preview.yml` builds it). Production web, the store releases and
+local release builds can't have it, and `tool/ci/verify_gate.sh` fails any
+of their builds that does. `ci.yml` runs the gate's lint and probe with the
+workspace's analysis and tests on every PR. Workflows never run
+`flutter build` directly; shared steps live in `.github/actions/` and the
+reusable `_android.yml` / `_ios.yml`. How to cut a beta, and why no other
+path can ship the feature: "Closed beta" in
+[apps/shaar_hayichud/README.md](apps/shaar_hayichud/README.md).
 
 ## Material
 
@@ -155,7 +191,7 @@ before committing it.
 - `data_models` — Freezed + `json_serializable`.
 - `offline`, `app_services` — Freezed + Hive CE adapters.
 - `app_core` — Riverpod generator + Freezed (for `PlaybackState`).
-- `app_shell`, `text_shell` — Riverpod generator.
+- `app_shell`, `text_shell`, `text_sections` — Riverpod generator.
 
 ## Testing
 

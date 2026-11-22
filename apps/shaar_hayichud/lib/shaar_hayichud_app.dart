@@ -1,8 +1,11 @@
 import 'package:app_shell/app_shell.dart';
+import 'package:feature_flags/feature_flags.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:text_shell/text_shell.dart';
+
+import 'src/closed_beta_banner.dart';
 
 class ShaarHayichudApp extends ConsumerWidget {
   const ShaarHayichudApp({super.key});
@@ -22,7 +25,7 @@ class ShaarHayichudApp extends ConsumerWidget {
         // The system bars follow the app's look, not the device's.
         final theme = Theme.of(context);
         final dark = theme.brightness == Brightness.dark;
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        final app = AnnotatedRegion<SystemUiOverlayStyle>(
           value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
               .copyWith(
                 systemNavigationBarColor: theme.colorScheme.surface,
@@ -32,6 +35,9 @@ class ShaarHayichudApp extends ConsumerWidget {
               ),
           child: PlaybackErrorListener(child: child ?? const SizedBox.shrink()),
         );
+        // A constant: every build but the closed beta's compiles this out.
+        if (studyGuideEnabled) return ClosedBetaBanner(child: app);
+        return app;
       },
     );
   }

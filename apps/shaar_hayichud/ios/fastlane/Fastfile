@@ -8,7 +8,45 @@ platform :ios do
   desc "Sign build/ios/archive/Runner.xcarchive and upload it to TestFlight"
   lane :testflight do
     key = connect_api_key
+    export_archive(key)
+    # Processing takes a while and the upload is done by then; waiting would only bill the minutes.
+    upload_to_testflight(api_key: key[:api_key], skip_waiting_for_build_processing: true)
+  end
 
+  # The closed beta's upload (.github/workflows/ios-closed-beta.yml): the same export, with "What to
+  # Test" saying what the build is. It goes to internal testers only; adding it to an external or
+  # public-link group, or choosing it for an App Store version, would ship the study guide, which
+  # CI can't prevent (apps/shaar_hayichud/README.md, "Closed beta").
+  desc "Sign the closed beta's archive and upload it to TestFlight for internal testers"
+  lane :closed_beta do
+    key = connect_api_key
+    export_archive(key)
+    upload_to_testflight(
+      api_key: key[:api_key],
+      skip_waiting_for_build_processing: true,
+      changelog: "CLOSED BETA - study guide. Internal testers only. Do not add to external groups or submit for review."
+    )
+  end
+
+  # The closed beta's build number for VERSION, written to BUILD_NUMBER_FILE. App Store Connect
+  # takes only build numbers higher than the version's last upload, and the beta's run numbers
+  # aren't production's, so the beta's is the last upload's whole number, a dot and its own run
+  # number (RUN_NUMBER): 66.3 after production's 66, which production's next (67) is above again.
+  desc "Write the next closed-beta build number for VERSION to BUILD_NUMBER_FILE"
+  lane :closed_beta_build_number do
+    key = connect_api_key
+    latest = latest_testflight_build_number(
+      api_key: key[:api_key],
+      version: ENV.fetch("VERSION"),
+      initial_build_number: 0
+    )
+    number = "#{latest.to_s.split('.').first.to_i}.#{Integer(ENV.fetch('RUN_NUMBER'))}"
+    UI.message("The closed beta's build number is #{number} (the last upload's was #{latest}).")
+    File.write(ENV.fetch("BUILD_NUMBER_FILE"), number)
+  end
+
+  # Exports (signs) the archive flutter built, into ../build/ios/ipa.
+  def export_archive(key)
     build_app(
       skip_build_archive: true,
       archive_path: "../build/ios/archive/Runner.xcarchive",
@@ -28,9 +66,6 @@ platform :ios do
       ].join(" "),
       output_directory: "../build/ios/ipa"
     )
-
-    # Processing takes a while and the upload is done by then; waiting would only bill the minutes.
-    upload_to_testflight(api_key: key[:api_key], skip_waiting_for_build_processing: true)
   end
 
   # The App Store Connect API key from the environment: fastlane's form of it for its actions, and

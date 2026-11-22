@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 
-import '../home/chapter_outline.dart';
 import '../home/home_providers.dart';
 import '../home/home_widgets.dart';
+import '../plugin/text_extension.dart';
 import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import '../router/text_routes.dart';
+import '../text/chapter_lines.dart';
 
 /// The book's home, where the app opens: "continue where you left off" (and
 /// the class being listened to), then the contents.
@@ -156,15 +157,16 @@ class _ContinueCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final outline = ref.watch(chapterOutlineProvider(chapterKey)).value;
+    final contents = ref.watch(chapterContentsProvider(chapterKey)).value;
+    final lines = ref.watch(chapterLinesProvider(chapterKey)).value;
     final lineId = this.lineId;
-    final text = lineId == null ? null : outline?.lineText(lineId);
+    final text = lineId == null ? null : lines?[lineId];
     // A line id the chapter no longer has (an edit removed it) opens the
     // chapter at its start rather than at a missing anchor.
-    final known = outline == null || text != null;
+    final known = lines == null || text != null;
     return ContinueReadingCard(
       chapterNumber: number,
-      section: lineId == null ? null : outline?.sectionAt(lineId),
+      section: lineId == null ? null : contents?.entryAt(lineId),
       snippet: text == null ? null : readableSnippet(text, maxChars: 160),
       onTap: () => context.go(
         TextRoutes.chapter(chapterKey, lineId: known ? lineId : null),
@@ -189,28 +191,28 @@ class _ChapterRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final outline = ref.watch(chapterOutlineProvider(chapterKey)).value;
+    final contents = ref.watch(chapterContentsProvider(chapterKey)).value;
+    final lines = ref.watch(chapterLinesProvider(chapterKey)).value;
     final classes = ref.watch(chapterClassesProvider(chapterKey)).value;
     return ChapterContentsTile(
       number: number,
-      summary: outline == null ? null : _summary(outline),
-      sections: outline?.sections ?? const [],
+      summary: contents == null || lines == null
+          ? null
+          : _summary(contents, lines),
+      entries: contents?.entries ?? const [],
       classes: classes,
       expanded: expanded,
       onToggle: onToggle,
       onOpen: () => context.go(TextRoutes.chapter(chapterKey)),
-      onOpenSection: (s) =>
-          context.go(TextRoutes.chapter(chapterKey, lineId: s.firstLineId)),
+      onOpenSection: (e) =>
+          context.go(TextRoutes.chapter(chapterKey, lineId: e.lineId)),
     );
   }
 
-  /// The top-level labels, else the chapter's opening words.
-  static String? _summary(ChapterOutline outline) {
-    final labels = outline.topLabels.toList();
-    if (labels.isNotEmpty) return labels.join(' · ');
-    final first = outline.firstLineId;
-    return first == null
-        ? null
-        : readableSnippet(outline.lineText(first)!, maxChars: 80);
+  /// The layout's summary, else the chapter's opening words.
+  static String? _summary(ChapterContents contents, Map<String, String> lines) {
+    if (contents.summary case final summary?) return summary;
+    final first = lines.values.firstOrNull;
+    return first == null ? null : readableSnippet(first, maxChars: 80);
   }
 }

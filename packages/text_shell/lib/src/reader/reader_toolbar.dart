@@ -64,7 +64,13 @@ class ReaderToolbar extends StatelessWidget {
       if (aligned) ...[
         FilterChip(
           key: const ValueKey('reader-follow-along'),
-          label: const Text('Follow'),
+          // Never faded: the chip's default fade cut the last letter on
+          // the web when its measured width rounded a hair short.
+          label: const Text(
+            'Follow',
+            softWrap: false,
+            overflow: TextOverflow.visible,
+          ),
           tooltip:
               'Follow along: highlight and scroll to the line '
               'being discussed; tapping a line plays it',

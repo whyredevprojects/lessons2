@@ -1,6 +1,7 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
-import '../text/chapter_layout.dart';
+import 'sections.dart';
 
 /// A labelled section of a chapter, for the contents. The contents always
 /// show labels: hiding section headings is a reading preference only.
@@ -41,17 +42,16 @@ final class OutlineSection {
   String toString() => 'OutlineSection($number, $label, $firstLineId)';
 }
 
-/// What the contents need from a chapter: its labelled sections in order,
-/// and, per line, its text and the innermost labelled section around it.
-final class ChapterOutline {
-  ChapterOutline._(this.sections, this._lines, this._sectionOfLine);
+/// A chapter's contents by its sections: its labelled sections in order,
+/// and, per line, the innermost labelled section around it.
+final class ChapterOutline implements ChapterContents {
+  ChapterOutline._(this.sections, this._sectionOfLine);
 
   /// Built from the shared layout ([flattenChapter]), so the numbers are the
   /// reader's.
   factory ChapterOutline.of(Chapter chapter) {
     final flat = flattenChapter(chapter);
     final labelled = <({String number, String label})>[];
-    final lines = <String, String>{};
     final sectionOfLine = <String, int>{};
     final firstLine = <int, String>{};
     final pending = <int>[];
@@ -72,7 +72,6 @@ final class ChapterOutline {
       }
       final around = labelledAround(section.number);
       for (final line in section.lines) {
-        lines[line.id] = line.text;
         if (around != null) sectionOfLine[line.id] = around;
         for (final i in pending) {
           firstLine[i] = line.id;
@@ -89,7 +88,6 @@ final class ChapterOutline {
             firstLineId: firstLine[i],
           ),
       ]),
-      lines,
       sectionOfLine,
     );
   }
@@ -97,15 +95,7 @@ final class ChapterOutline {
   /// Labelled sections, in document order.
   final List<OutlineSection> sections;
 
-  final Map<String, String> _lines;
   final Map<String, int> _sectionOfLine;
-
-  /// The chapter's first line, or null for an empty chapter.
-  String? get firstLineId => _lines.keys.firstOrNull;
-
-  /// A line's display text ([cleanLineText]), or null when [lineId] is not
-  /// in this chapter.
-  String? lineText(String lineId) => _lines[lineId];
 
   /// The innermost labelled section containing [lineId], or null when the
   /// line is under no label (or not in this chapter).
@@ -117,35 +107,32 @@ final class ChapterOutline {
   /// The top-level labels, for a one-line summary of the chapter.
   Iterable<String> get topLabels =>
       sections.where((s) => s.depth == 0).map((s) => s.label);
-}
 
-/// [text] as the site shows it: footnote digit markers stripped, whitespace
-/// collapsed; cut at a word boundary to about [maxChars] characters (with an
-/// ellipsis) when longer.
-String readableSnippet(String text, {int? maxChars}) {
-  final clean = cleanLineText(text);
-  if (maxChars == null || clean.length <= maxChars) return clean;
-  final cut = clean.lastIndexOf(' ', maxChars);
-  return '${clean.substring(0, cut > 0 ? cut : maxChars)}…';
-}
+  // As contents: an entry per labelled section, marked with its number.
 
-/// The classes aligned to a chapter, summed up for the contents.
-final class ChapterClasses {
-  const ChapterClasses({required this.classes, required this.teachers});
+  @override
+  late final List<ContentsEntry> entries = List.unmodifiable(
+    sections.map(_entry),
+  );
 
-  ChapterClasses.of(ChapterAlignments data)
-    : classes = data.lectures.length,
-      teachers = [for (final s in data.series) s.title];
-
-  /// How many classes read this chapter.
-  final int classes;
-
-  /// Their teachers (series titles), in catalog order.
-  final List<String> teachers;
-
-  /// "12 classes: teacher A, teacher B", for a tooltip or screen reader.
-  String get description {
-    final c = classes == 1 ? '1 class' : '$classes classes';
-    return teachers.isEmpty ? c : '$c: ${teachers.join(', ')}';
+  /// The top-level labels joined, or null when there are none (the
+  /// contents show the opening words then).
+  @override
+  String? get summary {
+    final labels = topLabels.toList();
+    return labels.isEmpty ? null : labels.join(' · ');
   }
+
+  @override
+  ContentsEntry? entryAt(String lineId) {
+    final i = _sectionOfLine[lineId];
+    return i == null ? null : entries[i];
+  }
+
+  static ContentsEntry _entry(OutlineSection s) => ContentsEntry(
+    marker: s.number,
+    title: s.label,
+    depth: s.depth,
+    lineId: s.firstLineId,
+  );
 }
