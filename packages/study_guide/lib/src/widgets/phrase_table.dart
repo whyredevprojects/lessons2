@@ -36,12 +36,17 @@ class PhraseTable extends StatelessWidget {
     this.twoColumns = false,
     this.knownLines = const {},
     this.onReveal,
+    this.wrapRow,
   });
 
   final List<StudyPhrase> phrases;
   final ValueListenable<Set<String>> current;
   final double fontScale;
   final bool expanded;
+
+  /// Wraps each row (by phrase index): for a list that tracks where its
+  /// rows are.
+  final Widget Function(int index, Widget row)? wrapRow;
   final VoidCallback onToggle;
 
   /// English and Hebrew side by side (a wide pane: [twoColumnsFrom]).
@@ -51,6 +56,8 @@ class PhraseTable extends StatelessWidget {
   final Set<String> knownLines;
   final ValueChanged<String>? onReveal;
 
+  Widget _wrap(int i, Widget row) => wrapRow?.call(i, row) ?? row;
+
   /// From this pane width the phrases are a two-column table.
   static const twoColumnsFrom = 560.0;
 
@@ -58,8 +65,11 @@ class PhraseTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
+      // The end inset of the blocks' prose and cards, so a highlighted
+      // row stops where they do.
       padding: const EdgeInsetsDirectional.only(
         start: BlockView.marginWidth,
+        end: 8,
         top: 4,
       ),
       child: Column(
@@ -90,21 +100,118 @@ class PhraseTable extends StatelessWidget {
           ),
           if (expanded)
             for (final (i, p) in phrases.indexed)
-              _PhraseRow(
-                key: ValueKey('study-phrase-$i'),
-                phrase: p,
-                wide: twoColumns,
-                current: current,
-                fontScale: fontScale,
-                reveal: switch (p.lines
-                    .where(knownLines.contains)
-                    .firstOrNull) {
-                  final line? when onReveal != null => () => onReveal!(line),
-                  _ => null,
-                },
+              _wrap(
+                i,
+                _PhraseRow(
+                  key: ValueKey('study-phrase-$i'),
+                  phrase: p,
+                  wide: twoColumns,
+                  current: current,
+                  fontScale: fontScale,
+                  reveal: switch (p.lines
+                      .where(knownLines.contains)
+                      .firstOrNull) {
+                    final line? when onReveal != null => () => onReveal!(line),
+                    _ => null,
+                  },
+                ),
               ),
         ],
       ),
+    );
+  }
+}
+
+/// The translation of the line being read, above the block the class is
+/// on: the phrases of [phrases] on the followed lines ([current]),
+/// highlighted. Follow keeps the block in view, and a passage's phrases
+/// come before its blocks, so without it the highlighted phrases would sit
+/// above the view. Nothing while no phrase is on a followed line.
+///
+/// While [frozen] (the guide's follow paused) it keeps the rows it shows,
+/// so the list doesn't change height under the reader; their highlight
+/// still follows.
+class NowReadingPhrases extends StatefulWidget {
+  const NowReadingPhrases({
+    super.key,
+    required this.phrases,
+    required this.current,
+    required this.fontScale,
+    this.frozen = false,
+    this.twoColumns = false,
+    this.knownLines = const {},
+    this.onReveal,
+  });
+
+  final List<StudyPhrase> phrases;
+  final ValueListenable<Set<String>> current;
+  final double fontScale;
+  final bool frozen;
+  final bool twoColumns;
+  final Set<String> knownLines;
+  final ValueChanged<String>? onReveal;
+
+  @override
+  State<NowReadingPhrases> createState() => _NowReadingPhrasesState();
+}
+
+class _NowReadingPhrasesState extends State<NowReadingPhrases> {
+  /// The rows shown, as a key ("1,2"; empty for none).
+  String _rows = '';
+
+  String _select() {
+    if (!widget.frozen) {
+      final on = phrasesOnLines(widget.phrases, widget.current.value).toList()
+        ..sort();
+      _rows = on.join(',');
+    }
+    return _rows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final phrases = widget.phrases;
+    return ListenableSelector<String>(
+      listenable: widget.current,
+      select: _select,
+      builder: (context, key, _) {
+        if (key.isEmpty) return const SizedBox.shrink();
+        final on = [for (final i in key.split(',')) int.parse(i)];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Column(
+            key: const ValueKey('study-now-reading'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8, top: 2),
+                child: Text(
+                  'Now reading',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              for (final i in on)
+                if (i < phrases.length)
+                  _PhraseRow(
+                    phrase: phrases[i],
+                    wide: widget.twoColumns,
+                    current: widget.current,
+                    fontScale: widget.fontScale,
+                    reveal: switch (phrases[i].lines
+                        .where(widget.knownLines.contains)
+                        .firstOrNull) {
+                      final line? when widget.onReveal != null =>
+                        () => widget.onReveal!(line),
+                      _ => null,
+                    },
+                  ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -132,7 +239,8 @@ class _PhraseRow extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Text(
         phrase.he,
-        textAlign: wide ? TextAlign.start : TextAlign.end,
+        // Flush right (the start, right to left) in either layout.
+        textAlign: TextAlign.start,
         style: guideHebrewStyle(context, fontScale),
       ),
     );

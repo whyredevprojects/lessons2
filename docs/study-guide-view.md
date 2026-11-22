@@ -19,7 +19,7 @@ I didn't modify either repo. Everything below comes from reading lessons2 (`CLAU
 - **D1 – Toggle:** a "Study guide view" switch in Reading options (the "Aa" sheet or popover). It is a stored preference. It is always toggleable, and its subtitle explains when it can't apply.
 - **D2 – Which guide:** the guide of the playing class's series on this chapter. If nothing playing reads this chapter, use the reader's teacher's guide, with nothing marked as now playing. If neither exists, show the normal reader.
 - **D3 – Scope:** the guide pane shows the whole chapter's guide for that series, which covers all its classes on the chapter. The playing class is the focus. Blocks from the series' other classes look the same but carry a hollow play button that switches class. A thin "Class 2 · Tape 015" divider marks where the next class takes over.
-- **D4 – Layout:** split. Phones and portrait tablets stack the text above the guide, with the text taking 1/3 by default and a draggable divider. Wide screens (≥ 900 px, or landscape phones under 480 px tall) put the panes side by side: Hebrew on the right, guide on the left.
+- **D4 – Layout:** split. Phones and portrait tablets stack the text above the guide, with the text taking about a third by default (38%: at exactly 1/3 the chapter heading left two or three Hebrew lines at the top of a chapter on a phone) and a draggable divider. Wide screens (≥ 900 px, or landscape phones under 480 px tall) put the panes side by side: Hebrew on the right, guide on the left.
 - **D5 – Two highlight languages:**
   - Amber fill means "this line is being read". It is the existing `ReaderColors.followFill`, used in the Hebrew pane and on the translation phrases of that line.
   - An amber start-edge rail that fills top to bottom as the class moves through the block means "the teacher is on this block".
@@ -32,12 +32,13 @@ I didn't modify either repo. Everything below comes from reading lessons2 (`CLAU
 - **D8 – Granularity:**
   - Block level, with a time-proportional progress rail.
   - Phrase level for the translation, mapped via lines: phrases of the current line get the amber fill.
+  - A passage's phrases come before its blocks, so follow (which keeps the current block 15% down the pane) leaves them above the view. As implemented, the current block therefore carries a "Now reading" line above it: the current line's phrases, with the amber fill, shown only while its passage's phrase table isn't wholly in view and its translation is open. While guide follow is paused it stays on the block it was on, with the same rows, so the list never changes height under the reader.
   - No word-level highlighting in prose.
 - **D9 – Sensitivity:** the beta shows the text as written. The parser keeps `sensitivity` so a public edition can apply `replace`/`omit` later. Nothing is shown to listeners.
 - **D10 – Data:** the data build exports an enriched, unversioned copy to `/data/study-beta/`. The site deploy publishes it with `noindex`. The app fetches it only when the flag is compiled in and caches it in its own Hive box.
-- **D11 – Feature flag:** `const studyGuideEnabled = bool.fromEnvironment('STUDY_GUIDE')`. The app registers the plugin only under it, so the code is tree-shaken from builds without the flag.
-  - **On:** branch previews and internal test tracks (TestFlight, Play internal).
-  - **Off:** `deploy.yml` (production web) and store releases.
+- **D11 – Feature flag:** `studyGuideEnabled` in `packages/feature_flags`. The app registers the plugin only under it, so the code is tree-shaken from builds without the flag.
+  - **As implemented (this replaces the original plan, which also turned it on for branch previews and the internal tracks):** only the `closed-beta` release channel has it (Play's `alpha` track and TestFlight's internal testers), plus a debug run on a developer's machine with `STUDY_GUIDE=true`. `tool/ci/flutter_build.sh` sets the flags from the channel.
+  - **Off:** production web (`deploy.yml`), branch previews (they are public), store releases and any local release build. `tool/ci/verify_gate.sh` fails any of their builds that holds the study guide's code.
 - **D12 – Package:** `packages/study_guide` in lessons2, plugged into text_shell's reader seam. It owns its own Hive boxes and its own theme extension.
 - **Q1:** Should the beta show reviewers a small ⚑ on flagged blocks (reason as a tooltip)? Default is no.
 - **Q2:** Should the chapter overview appear (collapsed) at the top of the guide? Default is yes, collapsed. Terms, review questions, notes and omitted are never shown (no glossary).
@@ -99,7 +100,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
 ```
 
 ### 2.4 Guide pane item order
-1. **Header (always first):** the guide title (from `title`). Below it, small: "Rabbi Markel · Draft, AI-drafted from the classes, not reviewed" (from `status`; the demo's non-dismissible draft notice, shrunk). Then "Chapter overview ▸", collapsed.
+1. **Header (always first):** the guide title (from `title`). Below it, small: "Rabbi Amiram Markel · AI draft, not reviewed" (from `status` and `provenance`; the demo's non-dismissible draft notice, shrunk). Then "Chapter overview ▸", collapsed.
 2. **Per section:**
    - A section title in titleMedium, bold. Tapping it collapses or expands the section (chevron, `expanded` semantics).
    - "In short:" plus the `summary`, as a quiet callout (the demo's style).
@@ -109,7 +110,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
    - **Blocks.**
    - **`skip: no-recording`:** one muted line, "No class recording covers this passage", with any phrases collapsed.
    - **`skip: read-only`:** phrases only.
-4. **Lecture divider:** placed where passage order moves to a class other than the previous block's, reading "Class 2 · <part title>".
+4. **Lecture divider:** placed where passage order moves to a class other than the previous block's, reading "Class 2 · <part title>". A part title that only numbers the class ("Part 2") gives way to the recording's file label ("Class 2 · Tape015 Side1").
 5. **Footer:**
    - **Normally:** previous/next chapter links.
    - **When the playing class continues into another chapter and is past its last block here:** a pinned bar at the foot of the guide pane, "The class continues in chapter 10 · Open", which uses the host's `openChapter`.
@@ -137,11 +138,12 @@ Tint values. Each must be checked for 4.5:1 body-text contrast in every palette:
 Now-playing styles:
 - **Current block:** `followFill` at about 60% of its alpha over plain blocks; cards keep their own tint. A 3 px start rail in `followBar`. The rail fills from top to bottom as `(pos − start) / (end − start)`, and the unfilled part is drawn at 25% alpha.
 - **Current phrases:** a rounded `followFill` behind the English and Hebrew phrase text of the current line.
-- **Passage header:** gets a small amber dot while it holds the current line.
+- **Passage header:** gets a small amber dot while it holds the current line, just before the incipit's Hebrew (beside its ⤴ button).
 
 Typography:
 - English uses the app's sans: bodyLarge at 16 × the reader `fontScale`, line height 1.5.
 - Hebrew phrases and incipits use `hebrewStyle` at 0.85 × 21 × fontScale.
+- The guide's title is titleLarge, titleMedium in a pane under 600 px wide; the status line is short ("Rabbi Amiram Markel · AI draft, not reviewed").
 - No third typeface, per text_shell's rule.
 
 Directionality:
@@ -169,9 +171,9 @@ Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nes
   - Scrolling the guide does not affect the Hebrew pane, and the reverse also holds.
 - **Collapsed sections or digressions:** follow never expands them. When the current block is inside one, the header shows the rail and progress instead.
 - **Divider:**
-  - Drag clamps the text pane to 20–70% of the body. Double-tap resets to 1/3.
+  - Drag clamps the text pane to 20–70% of the body. Double-tap resets to the default (38% stacked, 42% side by side).
   - The ratio is persisted, separately for stacked and side-by-side layouts.
-  - Semantics: `slider` with value "Text 33%" and increase/decrease actions in 5% steps.
+  - Semantics: `slider` with value "Text 38%" and increase/decrease actions in 5% steps.
   - On every resize the host's text pane keeps its place with `keepPlace()`, as it does on font changes.
 - **Paused:** the highlight stays at the paused position and the rail stops.
 - **Nothing playing, or a class not in the guide's series:** no now-playing state and no follow.
@@ -191,6 +193,7 @@ Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nes
 - **Two entries covering the same moment** (a recap or `outOfPlace`): the first in document order wins.
 - **Driving rebuilds:**
   - The pane watches `playbackProvider.select((s) => (lectureId, currentAt(position).itemIndex, isPlaying && !isLoading))`, so it rebuilds only when the block changes.
+  - As implemented: while the position is pending (the player loading or buffering, or playing at zero, which is what app_core reads until a newly loaded class's start is in place), the block and its rail hold what they showed, within the same guide. Otherwise a block play of a class not yet loaded would first show that class at zero (its intro, the first block), mark it and scroll there, then back.
   - Only the current block's rail listens to position, through a `ValueListenable<double>` fed by `ref.listen`.
 - **Current phrases:** come from the host's followed-span line IDs and `phrase.lines` (precomputed in the export, §6).
 - **Word-level highlighting: rejected.** Block prose is rewritten speech, so transcript words don't correspond to displayed words. A "Show what was said" transcript drawer per block is possible later (Markel transcripts are published), but it is out of scope.
@@ -222,7 +225,7 @@ Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nes
   /data/study-beta/*
     X-Robots-Tag: noindex
   ```
-  The existing `/data/*` rule already gives CORS and short caching. Add a `robots.txt` Disallow for the path.
+  The existing `/data/*` rule already gives CORS and short caching. (As implemented, no `robots.txt` Disallow: a crawler that may not fetch the files never sees their `noindex`, and a disallowed URL can still be indexed by URL alone.)
 - **App side:**
   - **Fetch:** `PublishedStudySource` (in `packages/study_guide`) uses `http` against `DataUrls.siteBase` + `/data/study-beta/`, and is created in bootstrap only when the flag is on.
   - **Cache:** its own Hive box `study_cache`. Read the cache first, refresh in the background once per run, and apply the new copy the next time a guide is opened. No mid-view swaps, matching the shell's "content not swapped mid-session" rule.
@@ -253,11 +256,13 @@ packages/study_guide/
 - **Widgets stay pure** (data and callbacks), with the plugin binding them to providers, matching the workspace layering.
 - **App wiring (`apps/shaar_hayichud`):**
   - In `bootstrap.dart`, under `if (studyGuideEnabled)`: add `...studyGuideOverrides(source: PublishedStudySource(...), settings: await HiveStudySettings.open())` and register the plugin with text_shell's plugin list. Register `StudyColors` in the themes, or let it fall back by brightness.
-  - Add `--dart-define=STUDY_GUIDE=true` to `branch-preview.yml` and the internal-track builds, never to `deploy.yml`.
+  - As implemented: workflows never pass build flags. The closed-beta workflows build through `tool/ci/flutter_build.sh closed-beta`, which alone turns the flag on; `branch-preview.yml`, `deploy.yml` and the store releases build other channels, and `verify_gate.sh` checks every build (D11).
   - No `release_notes.json` line while the feature is beta-only.
 
 ## 8. Contract needed from the host (text_shell's pluggable seam)
 This is stated as needs, not current internals, because text_shell is being refactored.
+
+**As implemented**, all of it is text_shell's public seam (`text_shell.dart`, `text_shell_plugin.dart`): the plugin is a `ReaderPlugin`. Its reading option is a `ReadingOption`; its layout is `wrapBody` (the host's body is placed once in every layout, and every change of layout or split goes through `ReaderScope.reflow`, which keeps the text's place); the followed lines, the reader's plays and the line it opened at come through `ReaderScope`; the actions are `ReaderScope.playAt`, `revealLine` and `note`, and chapters open through `TextRoutes`; the theme is `ReaderColors` and `hebrewStyle`; its preferences are `TextPref`s. The list below is the original statement of needs.
 
 1. **View option:** the plugin contributes widgets to Reading options. They are built inside the sheet or popover route, so they must watch their own providers, as `_ReadingOptionsBinding` does today.
 2. **Layout:** `Widget? layout(BuildContext, ReaderContext ctx, Widget textPane)`.
@@ -322,19 +327,19 @@ This is stated as needs, not current internals, because text_shell is being refa
 - Toggling the view keeps the Hebrew pane's scroll offset.
 - Optional goldens: a block card set in light, paper and dark.
 
-**Playwright** (branch preview built with `STUDY_GUIDE=true`, using the repo's recipe: proxy, autoplay flag, hash route, click `flt-semantics-placeholder`):
+**Playwright** (as implemented, a closed-beta web build, `tool/ci/flutter_build.sh closed-beta build web --release`, served locally, or a debug run with `--dart-define=STUDY_GUIDE=true`: branch previews never have the feature. Use the repo's recipe: proxy, autoplay flag, hash route, click `flt-semantics-placeholder`. Until the site deploys the export, serve `/data/study-beta/**` from the sections repo's `data/dist/study-beta/`, with Playwright's `page.route`):
 1. Open `/#/text/chapter_09`. Open Reading options and toggle "Study guide view". Assert the "Study guide" region exists.
 2. Click the "Play from …" button on the 2nd block. Wait for playing. Assert the `[flt-semantics-identifier="study-block-…"]` node has `aria-selected="true"`, and so does a Hebrew line. Take a screenshot.
 3. Click a later block's button and assert the selection moves.
 4. Scroll the guide region with the mouse wheel. Assert "Back to now playing" appears, then click it and assert it disappears.
 5. On a chapter with no guide (e.g. chapter 20), assert the normal reader and the explanatory subtitle.
-6. On a production deploy (or a preview built without the flag), assert that the text "Study guide view" is absent.
+6. On a production deploy or a branch preview, assert that the text "Study guide view" is absent (and `tool/ci/verify_gate.sh production build/web` passes on a production build).
 
 ## 12. Build order
 1. Sections repo: the study-beta export, `_headers` and its tests.
 2. Host seam from the refactoring team: options contribution, layout wrapper, `playAt` and `revealLine`.
 3. `packages/study_guide`: model and logic with tests, then the pane, then the split.
-4. App wiring under the flag, and the preview workflow define.
-5. The Playwright check on the preview.
+4. App wiring under the flag, built only for the closed-beta channel (D11 as implemented; previews never have it).
+5. The Playwright check on a closed-beta web build served locally.
 
 The list-package spike (§5) runs alongside step 3.

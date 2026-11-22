@@ -87,9 +87,10 @@ Widget _pane({
   void Function(String, double)? onPlay,
   Listenable? plays,
   String? playing,
+  ValueNotifier<Set<String>>? current,
 }) => StudyGuidePane(
   guide: guide,
-  current: ValueNotifier(const {}),
+  current: current ?? ValueNotifier(const {}),
   plays: plays ?? ValueNotifier(0),
   progress: ValueNotifier(0.5),
   onPlay: onPlay ?? (_, _) {},
@@ -388,10 +389,7 @@ void main() {
     ) async {
       await tester.pumpWidget(_app(_pane(guide: chapter09())));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Draft, AI-drafted from the classes, not reviewed'),
-        findsOneWidget,
-      );
+      expect(find.text('AI draft, not reviewed'), findsOneWidget);
       expect(find.text('Chapter overview'), findsOneWidget);
       final overview = chapter09().overview!.paragraphs.first.first.text;
       expect(find.textContaining(overview, findRichText: true), findsNothing);
@@ -457,6 +455,181 @@ void main() {
     });
   });
 
+  group('the pane, more', () {
+    testWidgets('phrases\' Hebrew sits flush right on a phone as beside '
+        'the English; a passage\'s dot is beside its incipit', (tester) async {
+      tester.view.physicalSize = const Size(390, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final guide = chapter09();
+      final phrase = guide.sections[0].passages[0].phrases[0];
+      for (final two in [false, true]) {
+        await tester.pumpWidget(
+          _app(
+            PhraseTable(
+              phrases: [phrase],
+              current: ValueNotifier(const {}),
+              fontScale: 1,
+              expanded: true,
+              onToggle: () {},
+              twoColumns: two,
+            ),
+          ),
+        );
+        final he = tester.widget<Text>(find.text(phrase.he));
+        expect(he.textAlign, TextAlign.start);
+        expect(
+          Directionality.of(tester.element(find.text(phrase.he))),
+          TextDirection.rtl,
+        );
+      }
+      await tester.pumpWidget(
+        _app(
+          PassageHeader(
+            lines: const ['a'],
+            current: ValueNotifier(const {'a'}),
+            fontScale: 1,
+            incipit: 'והתירוץ לכל זה',
+            onReveal: () {},
+          ),
+        ),
+      );
+      final dot = tester.getRect(
+        find.byKey(const ValueKey('study-passage-dot')),
+      );
+      final text = tester.getRect(find.text('והתירוץ לכל זה'));
+      final icon = tester.getRect(find.byIcon(Icons.arrow_outward));
+      expect(dot.left, greaterThanOrEqualTo(text.right));
+      expect(dot.right, lessThanOrEqualTo(icon.left));
+    });
+
+    testWidgets('handed a guide with fewer sections while a section is '
+        'pinned: no stale strip', (tester) async {
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // Opened at a block of the third section.
+      await tester.pumpWidget(
+        _app(_pane(guide: _longGuide(60), currentBlock: 25)),
+      );
+      await tester.pumpAndSettle();
+      final strip = find.byType(SectionStrip);
+      expect(strip, findsOneWidget);
+      expect(
+        int.parse(tester.widget<SectionStrip>(strip).title.split(' ').last),
+        greaterThan(0),
+      );
+      // One section: the old strip's index is past its end.
+      final small = _longGuide(10);
+      await tester.pumpWidget(_app(_pane(guide: small)));
+      expect(tester.takeException(), isNull);
+      for (final s in tester.widgetList<SectionStrip>(strip)) {
+        expect(s.title, small.sections.first.title);
+      }
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a wide pane centres a column of at most 680 px', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(_pane(guide: chapter09(), currentBlock: 0)));
+      await tester.pumpAndSettle();
+      final block = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.identifier == 'study-block-0',
+        ),
+      );
+      final gutter = StudyGuidePaneState.scrollbarGutter;
+      final side = (1200 - gutter - StudyGuidePaneState.maxContentWidth) / 2;
+      expect(block.left, closeTo(side, 0.5));
+      expect(block.right, closeTo(1200 - side - gutter, 0.5));
+    });
+
+    testWidgets('the line being read is translated above the current block '
+        'while its passage\'s phrases are out of view', (tester) async {
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final guide = _longGuide(60);
+      final current = ValueNotifier<Set<String>>({'line3'});
+      final echo = find.byKey(const ValueKey('study-now-reading'));
+      // Block 38: far below its passage's phrases.
+      await tester.pumpWidget(
+        _app(_pane(guide: guide, currentBlock: 38, current: current)),
+      );
+      await tester.pumpAndSettle();
+      expect(echo, findsOneWidget);
+      final block = find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.identifier == 'study-block-38',
+      );
+      expect(find.descendant(of: block, matching: echo), findsOneWidget);
+      // Highlighted with its line, and gone when no phrase is read.
+      expect(
+        find.descendant(of: echo, matching: find.text('A line')),
+        findsOneWidget,
+      );
+      current.value = {'elsewhere'};
+      await tester.pumpAndSettle();
+      expect(echo, findsNothing);
+      current.value = {'line3'};
+      await tester.pumpAndSettle();
+      expect(echo, findsOneWidget);
+
+      // The guide at its top, then the class on block 0, in view under its
+      // passage's phrases: the highlighted row is wholly in view there, so
+      // the block needs none.
+      current.value = {'line0'};
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(_pane(guide: guide, current: current)));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _app(_pane(guide: guide, current: current, currentBlock: 0)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SectionStrip), findsNothing);
+      expect(echo, findsNothing);
+      final row = tester.getRect(find.text('A line'));
+      final list = tester.getRect(
+        find.byKey(const ValueKey('study-guide-list')),
+      );
+      expect(row.top, greaterThan(list.top));
+      expect(row.bottom, lessThan(list.bottom));
+    });
+
+    testWidgets('while following is paused, the translation above the block '
+        'stays put', (tester) async {
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final guide = _longGuide(60);
+      final current = ValueNotifier<Set<String>>({'line3'});
+      Widget pane(int block) =>
+          _app(_pane(guide: guide, currentBlock: block, current: current));
+      await tester.pumpWidget(pane(35));
+      await tester.pumpAndSettle();
+      final state = tester.state<StudyGuidePaneState>(
+        find.byType(StudyGuidePane),
+      );
+      await tester.drag(
+        find.byKey(const ValueKey('study-guide-list')),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      expect(state.isFollowPaused, isTrue);
+      final place = state.firstInView;
+      // The class moves on, and reads another line: nothing above the view
+      // changes height, so the guide stays where the reader put it.
+      current.value = {'line4'};
+      await tester.pumpWidget(pane(45));
+      await tester.pumpAndSettle();
+      expect(state.firstInView, place);
+    });
+  });
+
   group('colours', () {
     double contrast(Color a, Color b) {
       final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -509,6 +682,16 @@ void main() {
     });
   });
 
+  test('a lecture divider names the recording when the part title only '
+      'numbers it', () {
+    const id = '059 Tape015-Side1-Ch9.mp3';
+    expect(lectureDividerTitle(id, 'Part 2'), 'Tape015 Side1');
+    expect(lectureDividerTitle(id, null), 'Tape015 Side1');
+    expect(lectureDividerTitle(id, 'Tape 15, side 1'), 'Tape 15, side 1');
+    expect(lectureDividerTitle('12.mp3', 'Part 2'), 'Part 2');
+    expect(lectureDividerTitle('12.mp3', null), isNull);
+  });
+
   test('the status line', () {
     expect(
       guideStatusLine(
@@ -516,9 +699,14 @@ void main() {
         status: 'draft',
         provenance: 'generated',
       ),
-      'Rabbi Amiram Markel · Draft, AI-drafted from the classes, not reviewed',
+      'Rabbi Amiram Markel · AI draft, not reviewed',
     );
     expect(guideStatusLine(status: 'reviewed'), 'Reviewed');
+    expect(guideStatusLine(status: 'draft'), 'Draft, not reviewed');
+    expect(
+      guideStatusLine(status: 'edited', provenance: 'generated'),
+      'Edited AI draft, not reviewed',
+    );
     expect(incipitOf('א ב ג ד ה ו ז'), 'א ב ג ד ה…');
     expect(incipitOf('א ב'), 'א ב');
   });

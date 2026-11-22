@@ -27,7 +27,9 @@ gate: "Closed beta" in [apps/shaar_hayichud/README.md](../../apps/shaar_hayichud
   behind the flag; CI searches built artifacts for it
   (`tool/ci/verify_gate.sh`) and `tool/ci/probe_gate.sh` compiles
   `tool/probe.dart` with every flag combination. If it is renamed, update
-  both scripts.
+  both scripts. `verify_gate.sh` also looks for strings in the study guide
+  package's own code (see its CLAUDE.md), so a use of that package outside
+  the flag fails too.
 - **No assets.** Assets are bundled whatever the code does, so the study
   guide's content comes from the network or from Dart constants, never from
   a `flutter: assets:` entry.

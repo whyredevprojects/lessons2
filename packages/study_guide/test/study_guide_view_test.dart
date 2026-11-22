@@ -246,8 +246,8 @@ void main() {
       for (final reason in [NoGuideReason.none, NoGuideReason.playingHasNone]) {
         expect(
           studyGuideAvailability(NoGuide(reason, guided: guided)),
-          'Only for classes that have a study guide (Rabbi Markel Series '
-          '(Advanced): chapters 1–5, 9, 10). Turn it on and it shows when '
+          'Only for classes that have a study guide (Rabbi Markel, '
+          'Advanced: chapters 1–5, 9, 10). Turn it on and it shows when '
           'you play one.',
         );
       }
@@ -302,8 +302,8 @@ void main() {
   });
 
   group('the split', () {
-    testWidgets('a phone: the text above, a third of the body, the guide '
-        'under it', (tester) async {
+    testWidgets('a phone: the text above, a little over a third of the '
+        'body, the guide under it', (tester) async {
       await _pump(tester);
       final text = tester.getRect(_textView);
       final guide = tester.getRect(_guideList);
@@ -311,7 +311,7 @@ void main() {
       final body = guide.bottom - text.top;
       expect(
         text.height / (body - SplitLayout.dividerExtent),
-        closeTo(1 / 3, 0.01),
+        closeTo(defaultStackRatio, 0.01),
       );
       expect(find.bySemanticsLabel('Study guide'), findsOneWidget);
       expect(find.bySemanticsLabel('Text'), findsOneWidget);
@@ -407,8 +407,8 @@ void main() {
 
       final slider = tester.widget<Semantics>(divider).properties;
       expect(slider.slider, isTrue);
-      expect(slider.value, 'Text 33%');
-      expect(slider.increasedValue, 'Text 38%');
+      expect(slider.value, 'Text 38%');
+      expect(slider.increasedValue, 'Text 43%');
       slider.onIncrease!();
       await tester.pumpAndSettle();
       expect(
@@ -439,7 +439,11 @@ void main() {
       _player(container).at(const Duration(seconds: 170));
       await tester.pumpAndSettle();
       expect(_currentBlocks(tester), [1]);
-      expect(_blockInView(tester, 1), isTrue);
+      // Its top 15% down the pane, under its 14 px gap.
+      expect(
+        _blockTop(tester, 1),
+        closeTo(tester.getSize(_guideList).height * 0.15 + 14, 2),
+      );
     });
 
     testWidgets('follow brings a far block to 15% down the pane', (
@@ -603,6 +607,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(playbackProvider).currentLecture?.id, class059);
       expect(_currentBlocks(tester), [8]);
+      await _drain(tester);
+    });
+
+    testWidgets('playing a block of a class not yet loaded: the guide waits '
+        'for the seek, never showing that class\'s first block', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 170)),
+      );
+      expect(_currentBlocks(tester), [1]);
+      final place = _guidePlace(tester);
+      // app_core's load: the class is 059 at once, at zero (its intro,
+      // block 7), loading until the seek to the block lands.
+      await _load(container, class059, Duration.zero);
+      _player(container).loading(true);
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [1]);
+      expect(_guidePlace(tester), place);
+      // Loaded, still at zero while the seek is on its way: still held.
+      _player(container).loading(false);
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [1]);
+      expect(_guidePlace(tester), place);
+      // The seek lands on the block asked for.
+      _player(container).at(const Duration(seconds: 85));
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [9]);
+      // Buffering mid-class holds the block too.
+      _player(container).loading(true);
+      _player(container).at(Duration.zero);
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [9]);
+      _player(container).loading(false);
+      _player(container).at(const Duration(seconds: 90));
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [9]);
       await _drain(tester);
     });
 

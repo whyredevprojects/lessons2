@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Checks that built artifacts hold the study guide only when they should: its marker string
-# (studyGuideBuildMarker in packages/feature_flags) is in the compiled code only when the study
-# guide is compiled in. A closed-beta build must have it, which also proves this check can see it;
-# every other build must not.
+# Checks that built artifacts hold the study guide only when they should, by strings only its
+# code carries: feature_flags' marker (studyGuideBuildMarker, reached from code behind the flag),
+# the study guide package's own (studyGuideCodeMarker, its plugin's) and the folder its source
+# reads (PublishedStudySource.folder). The last two are in the study guide's code itself, so a
+# use of package:study_guide that escaped `if (studyGuideEnabled)` is caught too. A closed-beta
+# build must hold every one, which also proves this check can see them; every other build must
+# hold none.
 #
 #   tool/ci/verify_gate.sh <channel> <artifact...>
 #
@@ -17,13 +20,21 @@ fi
 
 channel=$1
 shift
-marker=SHY-STUDY-GUIDE-CLOSED-BETA-BUILD
-# The marker must be the one the app compiles in, or every check below passes for nothing.
-flags="$(dirname "$0")/../../packages/feature_flags/lib/feature_flags.dart"
-if ! grep -q "'$marker'" "$flags"; then
-  echo "::error::$flags no longer defines the marker $marker; update verify_gate.sh with it."
-  exit 1
-fi
+root="$(dirname "$0")/../.."
+# Each string, with the file that must define it: a string the code no longer has would make
+# every check below pass for nothing.
+markers=(SHY-STUDY-GUIDE-CLOSED-BETA-BUILD SHY-STUDY-GUIDE-PLUGIN-CODE data/study-beta)
+sources=(
+  packages/feature_flags/lib/feature_flags.dart
+  packages/study_guide/lib/src/plugin/study_guide_plugin.dart
+  packages/study_guide/lib/src/data/published_study_source.dart
+)
+for i in "${!markers[@]}"; do
+  if ! grep -qF "'${markers[$i]}'" "$root/${sources[$i]}"; then
+    echo "::error::${sources[$i]} no longer defines '${markers[$i]}'; update verify_gate.sh with it."
+    exit 1
+  fi
+done
 
 case "$channel" in
   closed-beta) expected=present ;;
@@ -37,7 +48,23 @@ esac
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Whether the marker is in the compiled code of one artifact: prints present or absent.
+# Which of the markers are in the given files: prints present (all of them), absent (none) or
+# partial: <the ones found>.
+search() {
+  local found=()
+  for m in "${markers[@]}"; do
+    if grep -aqF "$m" "$@"; then found+=("$m"); fi
+  done
+  if [ "${#found[@]}" -eq "${#markers[@]}" ]; then
+    echo present
+  elif [ "${#found[@]}" -eq 0 ]; then
+    echo absent
+  else
+    echo "partial: ${found[*]}"
+  fi
+}
+
+# Whether the study guide is in the compiled code of one artifact (search's answer).
 scan() {
   local artifact=$1
   if [ -d "$artifact" ]; then
@@ -50,7 +77,7 @@ scan() {
       echo "::error::$artifact has no compiled web code." >&2
       return 1
     fi
-    if grep -aqF "$marker" "${files[@]}"; then echo present; else echo absent; fi
+    search "${files[@]}"
     return 0
   fi
   if [ ! -f "$artifact" ]; then
@@ -71,10 +98,10 @@ scan() {
         echo "::error::$artifact has no compiled Dart code (libapp.so or App.framework/App)." >&2
         return 1
       fi
-      if grep -aqF "$marker" "${files[@]}"; then echo present; else echo absent; fi
+      search "${files[@]}"
       ;;
     *)
-      if grep -aqF "$marker" "$artifact"; then echo present; else echo absent; fi
+      search "$artifact"
       ;;
   esac
 }
@@ -87,9 +114,9 @@ for artifact in "$@"; do
   if [ "$found" != "$expected" ]; then
     failed=1
     if [ "$expected" = absent ]; then
-      echo "::error::$artifact holds the study guide, which may ship only to the closed beta (packages/feature_flags)."
+      echo "::error::$artifact holds the study guide ($found), which may ship only to the closed beta (packages/feature_flags)."
     else
-      echo "::error::$artifact is a closed-beta build without the study guide's marker: the flag didn't reach the build, or verify_gate.sh can no longer see it."
+      echo "::error::$artifact is a closed-beta build without all of the study guide's markers ($found): the flag didn't reach the build, or verify_gate.sh can no longer see them."
     fi
   else
     echo "$artifact: study guide $found, as expected for $channel."

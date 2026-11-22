@@ -107,38 +107,88 @@ final _playingTimelineProvider = Provider.autoDispose
 /// Where the class in the player is in the guide chapter [key] shows
 /// ([studyNowAt]): its block, or past it where it reads on. Changes only
 /// when the block does. Null with follow along off, or with no class of the
-/// guide in the player.
-final studyNowProvider = Provider.autoDispose.family<StudyNow?, String>((
-  ref,
-  key,
-) {
-  final playing = ref.watch(_playingTimelineProvider(key));
-  if (playing == null) return null;
-  final (timeline, entry) = playing;
-  return ref.watch(
-    playbackProvider.select(
-      (s) => s.currentLecture?.id == timeline.lectureId
-          ? studyNowAt(timeline, entry, secondsOf(s.position))
-          : null,
-    ),
-  );
-}, name: 'studyNow');
+/// guide in the player. While the player is loading or seeking a class,
+/// what was shown is held ([_HeldWhilePending]).
+final studyNowProvider = NotifierProvider.autoDispose
+    .family<StudyNowNotifier, StudyNow?, String>(
+      StudyNowNotifier.new,
+      name: 'studyNow',
+    );
 
 /// How far the class in the player is through its current block in the
 /// guide chapter [key] shows (0 to 1; the block's rail), or null. Changes
-/// with the position: only the current block's rail watches it.
-final studyBlockProgressProvider = Provider.autoDispose.family<double?, String>(
-  (ref, key) {
-    final playing = ref.watch(_playingTimelineProvider(key));
-    if (playing == null) return null;
-    final (timeline, _) = playing;
-    return ref.watch(
-      playbackProvider.select(
-        (s) => s.currentLecture?.id == timeline.lectureId
-            ? timeline.currentAt(secondsOf(s.position))?.progress
-            : null,
-      ),
+/// with the position: only the current block's rail watches it. Held, like
+/// [studyNowProvider], while the player is loading or seeking a class.
+final studyBlockProgressProvider = NotifierProvider.autoDispose
+    .family<StudyBlockProgressNotifier, double?, String>(
+      StudyBlockProgressNotifier.new,
+      name: 'studyBlockProgress',
     );
-  },
-  name: 'studyBlockProgress',
-);
+
+/// Whether the player's position for the class it holds is not yet where
+/// it will play from: a class loading (or buffering), or, while playing,
+/// still at zero, which is what app_core reads until a newly loaded class's
+/// start is in place.
+bool isPositionPending(PlaybackState s) =>
+    s.isLoading || (s.isPlaying && s.position == Duration.zero);
+
+/// A value of the class in the player at its position in the guide chapter
+/// [chapterKey] shows ([at]), held while the position is pending
+/// ([isPositionPending]): a block play of a class not yet loaded first
+/// reads that class at zero (its intro, the first block) until the seek
+/// lands, which would mark that block and scroll to it, then back. The
+/// value held is the last one shown in the same guide; none after a change
+/// of guide.
+abstract class _HeldWhilePending<T> extends Notifier<T?> {
+  _HeldWhilePending(this.chapterKey);
+
+  final String chapterKey;
+
+  T? _held;
+  StudyChapterEntry? _heldIn;
+
+  T? at(BlockTimeline timeline, StudyChapterEntry entry, double seconds);
+
+  @override
+  T? build() {
+    final playing = ref.watch(_playingTimelineProvider(chapterKey));
+    if (playing == null) return _hold(null, null);
+    final (timeline, entry) = playing;
+    final (pending, value) = ref.watch(
+      playbackProvider.select((s) {
+        if (s.currentLecture?.id != timeline.lectureId) return (false, null);
+        if (isPositionPending(s)) return (true, null);
+        return (false, at(timeline, entry, secondsOf(s.position)));
+      }),
+    );
+    if (pending) return identical(entry, _heldIn) ? _held : _hold(null, null);
+    return _hold(value, entry);
+  }
+
+  T? _hold(T? value, StudyChapterEntry? entry) {
+    _held = value;
+    _heldIn = value == null ? null : entry;
+    return value;
+  }
+}
+
+/// [studyNowProvider]'s notifier.
+class StudyNowNotifier extends _HeldWhilePending<StudyNow> {
+  StudyNowNotifier(super.chapterKey);
+
+  @override
+  StudyNow? at(
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  ) => studyNowAt(timeline, entry, seconds);
+}
+
+/// [studyBlockProgressProvider]'s notifier.
+class StudyBlockProgressNotifier extends _HeldWhilePending<double> {
+  StudyBlockProgressNotifier(super.chapterKey);
+
+  @override
+  double? at(BlockTimeline timeline, StudyChapterEntry entry, double seconds) =>
+      timeline.currentAt(seconds)?.progress;
+}

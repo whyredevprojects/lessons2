@@ -14,8 +14,10 @@ before changing behaviour.
   its `PublishedStudySource`) only under `if (studyGuideEnabled)` from
   [`feature_flags`](../feature_flags/CLAUDE.md), so the code is removed
   from every other build. Nothing here reads a flag. Production, branch
-  previews and local release builds never have it (the gate is the
-  feature_flags one as implemented, not the spec's D11).
+  previews and local release builds never have it (spec D11). The
+  plugin carries its own marker string (`studyGuideCodeMarker`), which
+  `tool/ci/verify_gate.sh` looks for beside feature_flags' and the data
+  folder's: keep it reached from the plugin's build path.
 - **The data is the sections repo's unlisted export**, `/data/study-beta/`
   on the site (an index and one file per series and chapter; spec §6),
   never the public pub.dev packages or `/data/v1/`. The models here are
@@ -37,20 +39,14 @@ before changing behaviour.
   block none, the first in document order wins an overlap) and the guide
   flattened into list items. Widgets and the pane must use them, not
   re-derive them.
-- **What it takes from the host** (spec §8) is the seam's: the chapter
-  (`chapterProvider`), the followed lines (`ReaderScope.current`, already
-  gated by Follow along), the reader's plays (`ReaderScope.plays`: guide
-  follow resumes on each) and the line it opened at (`openedAt`), the
-  settings (`textSettingsProvider`: follow along, the text size), the
-  teacher (`readerTeacherProvider`) and the chosen class
-  (`readerClassChoiceProvider`), app_core's `playbackProvider`, and
-  `ReaderScope`'s actions: `playAt` (a block's play button), `revealLine`
-  (a phrase or incipit tap), `note`, `reflow` (every change of layout or
-  split). Chapters open through `TextRoutes`. Colours and the book's face
-  come from the shell's `ReaderColors` (its palette picks `StudyColors`'
-  set, so the app registers no theme extension) and `hebrewStyle`. If it
-  needs more, widen the seam generically in text_shell, not with
-  study-guide code there.
+- **What it takes from the host** (spec §8) is text_shell's public seam
+  only (`text_shell.dart`, `text_shell_plugin.dart`): its providers for
+  what it reads, app_core's player, and `ReaderScope` for everything it
+  does to the reader (plays, reveals, notes, reflows), so the shell's
+  rules stay the shell's. Colours and the book's face come from the
+  shell's `ReaderColors` (whose palette picks `StudyColors`' set; the app
+  registers no theme extension) and `hebrewStyle`. If it needs more, widen
+  the seam generically in text_shell, not with study-guide code there.
 - **The text pane is the host's, untouched.** `wrapBody` places it once in
   every layout (stacked, side by side, guide alone with the text
   offstage) so it stays mounted, and only through `reflow`, so it keeps

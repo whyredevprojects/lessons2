@@ -9,18 +9,17 @@ import 'phrase_table.dart';
 import 'prose.dart';
 import 'study_colors.dart';
 
-/// The guide's status line: "Rabbi Amiram Markel · Draft, AI-drafted from
-/// the classes, not reviewed".
+/// The guide's status line, short enough for a phone's pane: "Rabbi Amiram
+/// Markel · AI draft, not reviewed".
 String guideStatusLine({String? teacher, String? status, String? provenance}) {
+  final ai = provenance == 'generated';
   final parts = <String>[
     switch (status) {
-      'draft' => 'Draft',
-      'edited' => 'Edited',
+      'draft' || null => ai ? 'AI draft' : 'Draft',
+      'edited' => ai ? 'Edited AI draft' : 'Edited',
       'reviewed' => 'Reviewed',
-      final s? => s,
-      null => 'Draft',
+      final s => s,
     },
-    if (provenance == 'generated') 'AI-drafted from the classes',
     if (status != 'reviewed') 'not reviewed',
   ];
   return [?teacher, parts.join(', ')].join(' · ');
@@ -36,11 +35,15 @@ class GuideHeader extends StatelessWidget {
     required this.fontScale,
     required this.overviewOpen,
     required this.onOverview,
+    this.compact = false,
   });
 
   final StudyChapter guide;
   final String? teacher;
   final double fontScale;
+
+  /// A narrow pane (a phone's): a smaller title.
+  final bool compact;
   final bool overviewOpen;
   final VoidCallback onOverview;
 
@@ -58,10 +61,14 @@ class GuideHeader extends StatelessWidget {
         children: [
           Text(
             guide.title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontSize:
-                  (theme.textTheme.titleLarge?.fontSize ?? 22) * fontScale,
-            ),
+            style: () {
+              final title = compact
+                  ? theme.textTheme.titleMedium
+                  : theme.textTheme.titleLarge;
+              return title?.copyWith(
+                fontSize: (title.fontSize ?? 22) * fontScale,
+              );
+            }(),
           ),
           const SizedBox(height: 4),
           Text(
@@ -275,25 +282,6 @@ class PassageHeader extends StatelessWidget {
           if (incipit != null)
             Row(
               children: [
-                ListenableSelector<bool>(
-                  listenable: current,
-                  select: () => lines.any(current.value.contains),
-                  builder: (context, on, _) => Semantics(
-                    label: on ? 'Being read' : null,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsetsDirectional.only(end: 8),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: on
-                            ? reader.followBar
-                            : reader.followBar.withValues(alpha: 0),
-                      ),
-                    ),
-                  ),
-                ),
                 Expanded(
                   child: Directionality(
                     textDirection: TextDirection.rtl,
@@ -308,6 +296,28 @@ class PassageHeader extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Just before the Hebrew (its start, on the right), beside
+                // the "Show in text" button.
+                ListenableSelector<bool>(
+                  listenable: current,
+                  select: () => lines.any(current.value.contains),
+                  builder: (context, on, _) => Semantics(
+                    label: on ? 'Being read' : null,
+                    child: AnimatedContainer(
+                      key: const ValueKey('study-passage-dot'),
+                      duration: const Duration(milliseconds: 250),
+                      width: 8,
+                      height: 8,
+                      margin: const EdgeInsetsDirectional.only(start: 8),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: on
+                            ? reader.followBar
+                            : reader.followBar.withValues(alpha: 0),
+                      ),
+                    ),
+                  ),
+                ),
                 if (onReveal != null)
                   SelectionContainer.disabled(
                     child: IconButton(
@@ -315,7 +325,9 @@ class PassageHeader extends StatelessWidget {
                       tooltip: 'Show in text',
                       icon: const Icon(Icons.arrow_outward, size: 20),
                     ),
-                  ),
+                  )
+                else
+                  const SizedBox(width: 8),
               ],
             ),
           if (skip == PassageSkip.noRecording)
@@ -326,7 +338,33 @@ class PassageHeader extends StatelessWidget {
   }
 }
 
-/// Where the guide moves on to another of its classes: "Class 2 · Part B".
+/// The name of class [lectureId] on a lecture divider: its catalog
+/// [title], unless that only numbers it ("Part 2", "Class 3"), which says
+/// nothing of which recording it is; then its file's label ("Tape015
+/// Side1" of "059 Tape015-Side1-Ch9.mp3"). Null when neither says more.
+String? lectureDividerTitle(String lectureId, String? title) {
+  final t = title?.trim();
+  final generic =
+      t == null ||
+      t.isEmpty ||
+      RegExp(
+        r'^(part|class|lecture|shiur|tape|side)\s*\d+$',
+        caseSensitive: false,
+      ).hasMatch(t);
+  if (!generic) return t;
+  var label = lectureId.replaceFirst(RegExp(r'\.[A-Za-z0-9]{2,4}$'), '');
+  label = label.replaceFirst(RegExp(r'^\d+[\s_-]*'), '');
+  label = label.replaceFirst(
+    RegExp(r'[\s_-]*ch(apter)?[\s_-]*\d+$', caseSensitive: false),
+    '',
+  );
+  label = label.replaceAll(RegExp(r'[\s_-]+'), ' ').trim();
+  if (label.isNotEmpty) return label;
+  return (t == null || t.isEmpty) ? null : t;
+}
+
+/// Where the guide moves on to another of its classes: "Class 2 · Tape015
+/// Side1" ([lectureDividerTitle]).
 class LectureDivider extends StatelessWidget {
   const LectureDivider({super.key, required this.ordinal, this.title});
 
@@ -447,6 +485,30 @@ class NowPlayingChip extends StatelessWidget {
       elevation: 2,
     ),
   );
+}
+
+/// A short fade under the [SectionStrip], in its colour: the line of the
+/// guide the strip cuts through fades out instead of showing the halves
+/// of its glyphs.
+class SectionStripFade extends StatelessWidget {
+  const SectionStripFade({super.key});
+
+  static const height = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainer;
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color, color.withValues(alpha: 0)],
+        ),
+      ),
+    );
+  }
 }
 
 /// The strip pinned at the top of the guide: the title of the section

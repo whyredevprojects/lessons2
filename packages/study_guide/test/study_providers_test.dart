@@ -208,7 +208,10 @@ void main() {
     test('stored and read back through the shell\'s settings', () async {
       final c = await _container();
       expect(c.read(studyGuideViewPref.provider), isFalse);
-      expect(c.read(studyStackRatioPref.provider), closeTo(1 / 3, 1e-9));
+      expect(
+        c.read(studyStackRatioPref.provider),
+        closeTo(defaultStackRatio, 1e-9),
+      );
       await c.read(studyGuideViewPref.provider.notifier).set(true);
       await c.read(studySideRatioPref.provider.notifier).set(0.5);
       final store = c.read(textSettingsStoreProvider);

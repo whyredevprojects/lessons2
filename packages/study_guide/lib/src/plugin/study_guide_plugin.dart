@@ -6,6 +6,12 @@ import '../data/study_source.dart';
 import '../providers/study_providers.dart';
 import 'study_guide_body.dart';
 
+/// A string in a compiled app only when the study guide's own code is: the
+/// plugin keys its body with it. CI (`tool/ci/verify_gate.sh`) searches
+/// every built artifact for it, beside feature_flags' marker: a build other
+/// than the closed beta that holds it fails, whatever let the code in.
+const studyGuideCodeMarker = 'SHY-STUDY-GUIDE-PLUGIN-CODE';
+
 /// The study guide, as a reader plugin: its data source, its preferences,
 /// its reading option ("Study guide view") and its pane beside the text
 /// ([StudyGuideBody]). Closed beta only: an app passes it to
@@ -33,5 +39,9 @@ class StudyGuidePlugin extends ReaderPlugin {
 
   @override
   Widget wrapBody(BuildContext context, ReaderScope scope, Widget text) =>
-      StudyGuideBody(scope: scope, text: text);
+      StudyGuideBody(
+        key: const ValueKey(studyGuideCodeMarker),
+        scope: scope,
+        text: text,
+      );
 }

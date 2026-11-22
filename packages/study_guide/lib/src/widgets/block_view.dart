@@ -74,6 +74,7 @@ class BlockView extends StatelessWidget {
     this.play,
     this.collapsed = false,
     this.onToggle,
+    this.above,
   });
 
   final StudyBlock block;
@@ -88,6 +89,11 @@ class BlockView extends StatelessWidget {
   /// A digression folded to its title ([onToggle] folds and unfolds it).
   final bool collapsed;
   final VoidCallback? onToggle;
+
+  /// Shown above the block, beside its play button and outside its tint
+  /// and rail (the translation of the line being read, while it is
+  /// current).
+  final Widget? above;
 
   static const marginWidth = 52.0;
 
@@ -119,26 +125,28 @@ class BlockView extends StatelessWidget {
               child: play == null ? null : _PlayButton(play!, isCurrent),
             ),
             Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                decoration: BoxDecoration(
-                  color: isCurrent && !_isCard
-                      ? reader.followFill.withValues(
-                          alpha: reader.followFill.a * 0.6,
+              child: _withAbove(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  decoration: BoxDecoration(
+                    color: isCurrent && !_isCard
+                        ? reader.followFill.withValues(
+                            alpha: reader.followFill.a * 0.6,
+                          )
+                        : reader.followFill.withValues(alpha: 0),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: isCurrent
+                      ? CustomPaint(
+                          painter: RailPainter(
+                            progress: progress,
+                            color: reader.followBar,
+                            textDirection: Directionality.of(context),
+                          ),
+                          child: content,
                         )
-                      : reader.followFill.withValues(alpha: 0),
-                  borderRadius: BorderRadius.circular(6),
+                      : content,
                 ),
-                child: isCurrent
-                    ? CustomPaint(
-                        painter: RailPainter(
-                          progress: progress,
-                          color: reader.followBar,
-                          textDirection: Directionality.of(context),
-                        ),
-                        child: content,
-                      )
-                    : content,
               ),
             ),
           ],
@@ -146,6 +154,20 @@ class BlockView extends StatelessWidget {
       ),
     );
   }
+
+  /// [block] under [above]; always a column, so the block keeps its state
+  /// when [above] comes and goes.
+  Widget _withAbove(Widget block) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (above case final above?)
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: above,
+        ),
+      block,
+    ],
+  );
 
   Widget _body(BuildContext context) {
     final theme = Theme.of(context);

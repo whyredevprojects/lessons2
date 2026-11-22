@@ -209,7 +209,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       plays: widget.scope.plays,
       progress: _progress,
       lineText: lineText,
-      lectureTitle: (id) => index?.lecture(id)?.title,
+      lectureTitle: (id) => lectureDividerTitle(id, index?.lecture(id)?.title),
       previous: at > 0 ? neighbour(at - 1) : null,
       next: at >= 0 ? neighbour(at + 1) : null,
       fontScale: scale,
@@ -278,6 +278,19 @@ String studyGuideAvailability(
 
 String _guidedList(List<StudySeries> guided) => [
   for (final s in guided)
-    '${s.title ?? s.teacher ?? s.id}: chapters '
+    '${studySeriesShortName(s)}: chapters '
         '${chapterRanges([for (final k in s.chapters.keys) ?chapterNumber(k)])}',
 ].join('; ');
+
+/// A series' name in a sentence: its title without the catalog's
+/// "Series (Level)" ("Rabbi Markel Series (Advanced)" reads "Rabbi Markel,
+/// Advanced"), else its teacher, else its id.
+String studySeriesShortName(StudySeries series) {
+  final title = series.title?.trim();
+  if (title == null || title.isEmpty) return series.teacher ?? series.id;
+  final m = RegExp(r'^(.*?)\s*(?:\bSeries\b\s*)?\(([^()]+)\)$')
+      .firstMatch(title);
+  if (m == null) return title.replaceFirst(RegExp(r'\s+Series$'), '');
+  final name = m.group(1)!.trim();
+  return name.isEmpty ? m.group(2)!.trim() : '$name, ${m.group(2)!.trim()}';
+}

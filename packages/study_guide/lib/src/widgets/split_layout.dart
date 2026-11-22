@@ -131,7 +131,7 @@ class SplitLayout extends StatelessWidget {
 /// The divider between the panes: a hairline with a grip on a 24 px hit
 /// area, dragged along [axis] to change the text's share ([ratio] of
 /// [available]), double-tapped to reset, and a slider to assistive
-/// technologies ("Text 33%", in 5% steps).
+/// technologies ("Text 38%", in 5% steps).
 class SplitDivider extends StatefulWidget {
   const SplitDivider({
     super.key,

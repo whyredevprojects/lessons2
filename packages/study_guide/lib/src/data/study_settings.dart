@@ -27,7 +27,9 @@ final studyGuidePrefs = <TextPref<Object>>[
   studySideRatioPref,
 ];
 
-const defaultStackRatio = 1 / 3;
+/// About a third of a phone's body, a little over: at a third, the chapter's
+/// heading left the text two or three lines at the top of a chapter.
+const defaultStackRatio = 0.38;
 const defaultSideRatio = 0.42;
 
 /// The smallest and largest share of the body the text pane takes.
