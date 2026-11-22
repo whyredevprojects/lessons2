@@ -251,6 +251,11 @@ Future<void> _openContents(WidgetTester tester) async {
 
 final _film = find.bySemanticsLabel('Mashal: The film in the projector');
 
+/// Taps a contents row at its start: its middle may be its play button.
+Future<void> _tapRow(WidgetTester tester, Finder row) => tester.tapAt(
+  tester.getTopLeft(row) + Offset(24, tester.getSize(row).height / 2),
+);
+
 void main() {
   group('the reading option', () {
     test('its subtitle says what it shows, or why it can\'t', () {
@@ -834,7 +839,7 @@ void main() {
       await _pump(tester, playing: (class058, const Duration(seconds: 10)));
       expect(_currentBlocks(tester), [0]);
       await _openContents(tester);
-      await tester.tap(_film);
+      await _tapRow(tester, _film);
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
       final pane = _pane(tester);
@@ -845,7 +850,7 @@ void main() {
 
       await _openContents(tester);
       expect(_markedRows(tester), ['study-contents-section-0']);
-      await tester.tap(_contentsRow('study-contents-section-0'));
+      await _tapRow(tester, _contentsRow('study-contents-section-0'));
       await tester.pumpAndSettle();
       expect(pane.isFollowPaused, isFalse);
       expect(chip, findsNothing);
@@ -856,7 +861,7 @@ void main() {
     testWidgets('a section\'s row shows its title at the top', (tester) async {
       await _pump(tester);
       await _openContents(tester);
-      await tester.tap(_contentsRow('study-contents-section-2'));
+      await _tapRow(tester, _contentsRow('study-contents-section-2'));
       await tester.pumpAndSettle();
       final pane = _pane(tester);
       final title = pane.items.items.indexWhere(
@@ -875,7 +880,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_block(4), findsNothing);
       await _openContents(tester);
-      await tester.tap(_film);
+      await _tapRow(tester, _film);
       await tester.pumpAndSettle();
       expect(_blockInView(tester, 4), isTrue);
       expect(
@@ -899,7 +904,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(_pane(tester).isFollowPaused, isTrue);
       await _openContents(tester);
-      await tester.tap(find.bySemanticsLabel('Play this mashal from 4:28'));
+      await tester.tap(
+        find.bySemanticsLabel('Play this mashal, class 1, from 4:28'),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
       final state = container.read(playbackProvider);
@@ -939,7 +946,7 @@ void main() {
       expect(_film, findsNothing);
       // A row tapped closes it too, and shows the block.
       await _openContents(tester);
-      await tester.tap(_film);
+      await _tapRow(tester, _film);
       await tester.pumpAndSettle();
       expect(_film, findsNothing);
       expect(_blockInView(tester, 4), isTrue);

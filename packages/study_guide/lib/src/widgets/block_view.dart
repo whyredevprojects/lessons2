@@ -362,11 +362,12 @@ class GuidePlayButton extends StatelessWidget {
           Tooltip(
             message: semantic,
             excludeFromSemantics: true,
+            // Its ink well's tap and focus kept: a screen reader can
+            // press it, and Tab reaches it.
             child: Semantics(
               container: true,
               button: true,
               label: semantic,
-              excludeSemantics: true,
               child: Material(
                 color: other != null ? Colors.transparent : reader.playFill,
                 shape: CircleBorder(
@@ -380,16 +381,20 @@ class GuidePlayButton extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: play.onPressed,
-                  child: SizedBox.square(
-                    dimension: dimension,
-                    child: Icon(
-                      isCurrent
-                          ? Icons.replay
-                          : other != null
-                          ? Icons.play_arrow_outlined
-                          : Icons.play_arrow_rounded,
-                      size: compact ? 18 : 24,
-                      color: other != null ? reader.otherIcon : reader.playIcon,
+                  child: ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: dimension,
+                      child: Icon(
+                        isCurrent
+                            ? Icons.replay
+                            : other != null
+                            ? Icons.play_arrow_outlined
+                            : Icons.play_arrow_rounded,
+                        size: compact ? 18 : 24,
+                        color: other != null
+                            ? reader.otherIcon
+                            : reader.playIcon,
+                      ),
                     ),
                   ),
                 ),

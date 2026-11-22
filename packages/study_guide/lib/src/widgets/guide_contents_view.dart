@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
@@ -166,6 +168,15 @@ class _GuideContentsViewState extends State<GuideContentsView> {
   }
 }
 
+/// The marked row's fill: the reader's, stronger on a light sheet, where
+/// at its own strength it barely shows on the sheet's tinted surface.
+Color _markFill(ReaderColors reader, ThemeData theme) {
+  final fill = reader.followFill;
+  return theme.brightness == Brightness.light
+      ? fill.withValues(alpha: math.min(1, fill.a * 2))
+      : fill;
+}
+
 /// The ink of [kind]'s label: its card's.
 Color _inkOf(BuildContext context, BlockKind kind) {
   final colors = StudyColors.of(context);
@@ -176,15 +187,16 @@ Color _inkOf(BuildContext context, BlockKind kind) {
   };
 }
 
-/// The play button's label: "Play this mashal from 4:28", "Play this
-/// section, class 065, from 22:26".
-String contentsPlayLabel(BlockPlay play, {BlockKind? kind}) {
+/// The play button's label: "Play this mashal from 4:28", or in a guide of
+/// more than one class the class its text names ([ordinal], its "Class 2 ·
+/// 4:28"): "Play this section, class 2, from 22:26", so what is spoken
+/// says what is shown.
+String contentsPlayLabel(BlockPlay play, {BlockKind? kind, int? ordinal}) {
   final what = kind == null ? 'section' : kindLabel(kind).toLowerCase();
   final time = clockTime(play.start);
-  return switch (play.otherClass) {
-    final other? => 'Play this $what, class $other, from $time',
-    null => 'Play this $what from $time',
-  };
+  return ordinal == null
+      ? 'Play this $what from $time'
+      : 'Play this $what, class $ordinal, from $time';
 }
 
 class _ContentsRow extends StatelessWidget {
@@ -270,18 +282,21 @@ class _ContentsRow extends StatelessWidget {
     final id = entry == null
         ? 'study-contents-section-${row.section}'
         : 'study-contents-block-${entry.firstBlock}';
-    final tappable = Semantics(
+    // The row's button fills the whole row, under its play button, so its
+    // hover and focus shade the row edge to edge; the title above it lets
+    // taps through. Its node keeps the ink well's tap and focus (Tab
+    // reaches it); the visible title is left to its label.
+    final button = Semantics(
       container: true,
       button: true,
       label: label,
       hint: entry == null ? 'Show in guide' : null,
       selected: marked,
       identifier: id,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        autofocus: autofocus,
+      child: InkWell(onTap: onTap, autofocus: autofocus),
+    );
+    final text = IgnorePointer(
+      child: ExcludeSemantics(
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: entry == null ? 48 : 44),
           child: Padding(
@@ -299,26 +314,33 @@ class _ContentsRow extends StatelessWidget {
         ),
       ),
     );
-    final pill = switch ((play, contents.pillText(contents.startOf(row)))) {
+    final start = contents.startOf(row);
+    final pill = switch ((play, contents.pillText(start))) {
       (final play?, final text?) => Padding(
         padding: const EdgeInsetsDirectional.only(top: 8, end: 12),
         child: PlayPill(
           play: play,
           text: text,
-          label: contentsPlayLabel(play, kind: entry?.kind),
+          label: contentsPlayLabel(
+            play,
+            kind: entry?.kind,
+            ordinal: contents.lectures.length > 1 && start != null
+                ? contents.ordinalOf(start.lecture)
+                : null,
+          ),
         ),
       ),
       _ => null,
     };
     // Large text: the pill under the title rather than squeezing it.
     final stacked = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final body = pill == null
-        ? tappable
+    final content = pill == null
+        ? text
         : stacked
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              tappable,
+              text,
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: Padding(
@@ -331,20 +353,30 @@ class _ContentsRow extends StatelessWidget {
         : Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: tappable),
+              Expanded(child: text),
               pill,
             ],
           );
-    if (!marked) return body;
-    return Container(
-      color: reader.followFill.withValues(alpha: reader.followFill.a * 0.6),
+    // The same widgets marked or not: the marker moving onto or off the
+    // row mustn't remount it (its ink well's focus would be lost).
+    // (A ColoredBox, not a Container: a Container without a colour leaves
+    // its box out, which would change the tree.)
+    return ColoredBox(
+      color: marked ? _markFill(reader, theme) : Colors.transparent,
       child: CustomPaint(
-        painter: RailPainter(
-          progress: null,
-          color: reader.followBar,
-          textDirection: Directionality.of(context),
+        painter: marked
+            ? RailPainter(
+                progress: null,
+                color: reader.followBar,
+                textDirection: Directionality.of(context),
+              )
+            : null,
+        child: Stack(
+          children: [
+            Positioned.fill(child: button),
+            content,
+          ],
         ),
-        child: body,
       ),
     );
   }

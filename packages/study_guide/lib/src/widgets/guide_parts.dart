@@ -546,18 +546,19 @@ class NowPlayingChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    button: true,
-    label: 'Back to now playing',
-    excludeSemantics: true,
-    child: ActionChip(
-      key: const ValueKey('study-now-playing'),
-      onPressed: onTap,
-      avatar: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
-      label: const Text('Now playing'),
-      elevation: 2,
+  // The chip's own node (its tap and focus), labelled for where it goes.
+  Widget build(BuildContext context) => ActionChip(
+    key: const ValueKey('study-now-playing'),
+    onPressed: onTap,
+    avatar: ExcludeSemantics(
+      child: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
     ),
+    label: Semantics(
+      label: 'Back to now playing',
+      excludeSemantics: true,
+      child: const Text('Now playing'),
+    ),
+    elevation: 2,
   );
 }
 
@@ -609,38 +610,45 @@ class SectionStrip extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
+            // Its ink well's tap and focus kept (Tab reaches it), the
+            // visible title left to the label.
             child: Semantics(
               container: true,
               button: true,
               label: '$title, open contents',
-              onTap: onContents,
-              excludeSemantics: true,
               child: InkWell(
                 key: const ValueKey('study-strip-contents'),
                 onTap: onContents,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.toc,
-                          size: 18,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
+                child: ExcludeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        8,
+                        4,
+                        8,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.toc,
+                            size: 18,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -695,11 +703,13 @@ class PlayPill extends StatelessWidget {
       child: Tooltip(
         message: semantic,
         excludeFromSemantics: true,
+        // The button's node keeps the ink well's tap and focus (so a
+        // screen reader can press it and Tab reaches it); only the
+        // visible text is left out, the label saying it.
         child: Semantics(
           container: true,
           button: true,
           label: semantic,
-          excludeSemantics: true,
           child: Material(
             color: other ? Colors.transparent : reader.playFill,
             shape: StadiumBorder(
@@ -711,29 +721,31 @@ class PlayPill extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: play.onPressed,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        other
-                            ? Icons.play_arrow_outlined
-                            : Icons.play_arrow_rounded,
-                        size: 18,
-                        color: other ? reader.otherIcon : reader.playIcon,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        text,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurface,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 32),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          other
+                              ? Icons.play_arrow_outlined
+                              : Icons.play_arrow_rounded,
+                          size: 18,
+                          color: other ? reader.otherIcon : reader.playIcon,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 2),
+                        Text(
+                          text,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

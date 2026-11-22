@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction, Tristate;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
@@ -77,6 +79,11 @@ StudyChapter _longGuide(int blocks) => StudyChapter(
         ],
       ),
   ],
+);
+
+/// Taps a contents row at its start: its middle may be its play button.
+Future<void> _tapRow(WidgetTester tester, Finder row) => tester.tapAt(
+  tester.getTopLeft(row) + Offset(24, tester.getSize(row).height / 2),
 );
 
 Widget _pane({
@@ -427,6 +434,33 @@ void main() {
       );
     });
 
+    testWidgets('folded from deep in a long section, its title lands on '
+        'top', (tester) async {
+      tester.view.physicalSize = const Size(390, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(_pane(guide: _longGuide(40))));
+      await tester.pumpAndSettle();
+      final list = find.byKey(const ValueKey('study-guide-list'));
+      for (var i = 0; i < 8; i++) {
+        await tester.drag(list, const Offset(0, -300));
+        await tester.pumpAndSettle();
+      }
+      final title = tester
+          .widget<SectionStrip>(find.byType(SectionStrip))
+          .title;
+      await tester.tap(find.byTooltip('Fold section'));
+      await tester.pumpAndSettle();
+      final heading = find.text(title, findRichText: true);
+      expect(heading, findsWidgets);
+      final top = tester.getTopLeft(list).dy;
+      expect(
+        tester.getTopLeft(heading.first).dy - top,
+        inInclusiveRange(0, 60),
+      );
+      expect(find.byType(SectionStrip), findsNothing);
+    });
+
     testWidgets('a play resumes following (the reader\'s plays)', (
       tester,
     ) async {
@@ -775,16 +809,16 @@ void main() {
       );
       expect(find.text('Class 1 · 4:28'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Play this mashal from 4:28'),
+        find.bySemanticsLabel('Play this mashal, class 1, from 4:28'),
         findsOneWidget,
       );
       expect(
-        find.bySemanticsLabel('Play this section from 0:07'),
+        find.bySemanticsLabel('Play this section, class 1, from 0:07'),
         findsOneWidget,
       );
-      // The last section is class 059's: a hollow pill that names it.
+      // The last section is class 059's, the guide's second: named so.
       expect(
-        find.bySemanticsLabel(RegExp('Play this section, class 059')),
+        find.bySemanticsLabel(RegExp('Play this section, class 2, ')),
         findsOneWidget,
       );
       // The section no class records: rows, no pills.
@@ -808,9 +842,12 @@ void main() {
       expect(selected(tester, 'study-contents-section-1'), isFalse);
       final dot = find.byKey(const ValueKey('study-contents-dot'));
       expect(dot, findsOneWidget);
+      // On its section's row.
       expect(
-        find.descendant(of: byId('study-contents-section-1'), matching: dot),
-        findsOneWidget,
+        tester
+            .getRect(byId('study-contents-section-1'))
+            .contains(tester.getCenter(dot)),
+        isTrue,
       );
       r.current.value = 8;
       await tester.pumpAndSettle();
@@ -824,15 +861,73 @@ void main() {
       }
     });
 
+    testWidgets('focus stays on a row as the marker moves onto and off '
+        'it', (tester) async {
+      final r = await pumpContents(tester);
+      // The row's ink well's focus node.
+      FocusNode focusOf(String id) {
+        final focus = find
+            .descendant(of: byId(id), matching: find.byType(Focus))
+            .first;
+        return Focus.of(
+          tester.element(
+            find
+                .descendant(of: focus, matching: find.byType(MouseRegion))
+                .first,
+          ),
+        );
+      }
+
+      final node = focusOf('study-contents-section-1');
+      node.requestFocus();
+      await tester.pump();
+      expect(node.hasPrimaryFocus, isTrue);
+      r.current.value = 3;
+      await tester.pumpAndSettle();
+      expect(selected(tester, 'study-contents-section-1'), isTrue);
+      expect(focusOf('study-contents-section-1'), same(node));
+      expect(node.hasPrimaryFocus, isTrue);
+      r.current.value = null;
+      await tester.pumpAndSettle();
+      expect(node.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('rows and pills can be pressed and focused by assistive '
+        'technology', (tester) async {
+      final handle = tester.ensureSemantics();
+      final r = await pumpContents(tester);
+      final pill = find.bySemanticsLabel(
+        'Play this mashal, class 1, from 4:28',
+      );
+      final row = find.bySemanticsLabel('Mashal: The film in the projector');
+      for (final f in [pill, row]) {
+        final data = tester.getSemantics(f).getSemanticsData();
+        expect(data.hasAction(SemanticsAction.tap), isTrue);
+        expect(data.flagsCollection.isFocused, isNot(Tristate.none));
+      }
+      tester.semantics.tap(
+        find.semantics.byLabel('Play this mashal, class 1, from 4:28'),
+      );
+      tester.semantics.tap(
+        find.semantics.byLabel('Mashal: The film in the projector'),
+      );
+      expect(r.plays, [(section: 1, entry: 0)]);
+      expect(r.jumps, [(section: 1, entry: 0)]);
+      handle.dispose();
+    });
+
     testWidgets('a row tapped asks to show it; its pill plays it', (
       tester,
     ) async {
       final r = await pumpContents(tester, onClose: () {});
-      await tester.tap(
+      await _tapRow(
+        tester,
         find.bySemanticsLabel('Mashal: The film in the projector'),
       );
-      await tester.tap(find.bySemanticsLabel(RegExp(r'^The answer is')));
-      await tester.tap(find.bySemanticsLabel('Play this mashal from 4:28'));
+      await _tapRow(tester, find.bySemanticsLabel(RegExp(r'^The answer is')));
+      await tester.tap(
+        find.bySemanticsLabel('Play this mashal, class 1, from 4:28'),
+      );
       expect(r.jumps, [(section: 1, entry: 0), (section: 1, entry: null)]);
       expect(r.plays, [(section: 1, entry: 0)]);
       expect(find.byTooltip('Close'), findsOneWidget);
@@ -905,7 +1000,7 @@ void main() {
       expect(find.byTooltip('Show the digression'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('study-strip-contents')));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Digression: The aquifer'));
+      await _tapRow(tester, find.bySemanticsLabel('Digression: The aquifer'));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.byTooltip('Show the digression'), findsNothing);

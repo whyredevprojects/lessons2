@@ -537,9 +537,22 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     return p.itemLeadingEdge >= -slack && p.itemTrailingEdge <= 1 + slack;
   }
 
+  /// Puts item [i]'s top at [alignment] of the pane, checking where it
+  /// landed a frame later: a jump that changes the item the list lays out
+  /// from can keep the old layout's offsets for the items after it (the
+  /// list's own children, reused) and land wherever correcting them
+  /// takes it, far off after a long section folded. Jumped once more,
+  /// now from that item, it lands exactly.
   void _jumpTo(int i, double alignment) {
     if (!_ready) return;
     _scroller.jumpTo(index: i, alignment: alignment);
+    _afterLayout(() {
+      final p = _positionOf(i);
+      if (_ready &&
+          (p == null || (p.itemLeadingEdge - alignment).abs() > 0.01)) {
+        _scroller.jumpTo(index: i, alignment: alignment);
+      }
+    });
   }
 
   /// Scrolls item [i]'s top to 15% down the pane (a jump under reduced
