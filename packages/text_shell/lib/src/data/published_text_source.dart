@@ -88,7 +88,7 @@ class PublishedTextSource implements TextSource {
 
   @override
   Future<List<String>> chapterKeys() async {
-    final listing = await _read('chapters/index.json', parseIndexListing);
+    final listing = await read('chapters/index.json', parseIndexListing);
     if (listing == null) {
       throw StateError('chapters/index.json is neither bundled nor reachable');
     }
@@ -97,7 +97,7 @@ class PublishedTextSource implements TextSource {
 
   @override
   Future<Chapter> chapter(String key) async {
-    final c = await _read(
+    final c = await read(
       'chapters/${encodePathSegment(key)}.json',
       parseChapter,
     );
@@ -109,14 +109,14 @@ class PublishedTextSource implements TextSource {
   /// (no class is aligned to it), so those chapters never hit the network.
   @override
   Future<ChapterAlignments?> chapterAlignments(String key) async {
-    final listing = await _read(
+    final listing = await read(
       'alignments/chapters/index.json',
       parseIndexListing,
     );
     if (listing != null && !listing.items.any((i) => i.id == key)) {
       return null;
     }
-    return _read(
+    return read(
       'alignments/chapters/${encodePathSegment(key)}.json',
       parseChapterAlignments,
     );
@@ -127,18 +127,24 @@ class PublishedTextSource implements TextSource {
   /// an app adapts it to app_core's `LectureTopicsSource`. Only classes in
   /// the published listing are requested.
   Future<Outline?> outline(String lectureId) async {
-    final listing = await _read('outlines/index.json', parseIndexListing);
+    final listing = await read('outlines/index.json', parseIndexListing);
     if (listing != null && !listing.items.any((i) => i.id == lectureId)) {
       return null;
     }
-    return _read('outlines/${encodePathSegment(lectureId)}.json', parseOutline);
+    return read('outlines/${encodePathSegment(lectureId)}.json', parseOutline);
   }
 
-  /// Parses [path] once per run, from cache, bundle or network.
+  /// The published file at [path] (under `/data/v1/`), parsed with [parse]
+  /// once per run, from cache, bundle or network, with the same refresh
+  /// and offline rules as the book's own files; null when it is neither
+  /// cached, bundled nor reachable, or [parse] throws a [FormatException].
   ///
-  /// Only found files are memoised: an absent one (offline, 404) is asked
-  /// for again next time, so going online later still finds it.
-  Future<T?> _read<T>(String path, T Function(String) parse) async {
+  /// For an extension's own published files (a study guide, a commentary):
+  /// it adapts this to its own data source rather than this class growing
+  /// a method per kind of file. Only found files are memoised: an absent one
+  /// (offline, 404) is asked for again next time, so going online later
+  /// still finds it.
+  Future<T?> read<T>(String path, T Function(String) parse) async {
     final value = await (_parsed[path] ??= _load<T>(path, parse));
     if (value == null) _parsed.remove(path);
     return value as T?;
