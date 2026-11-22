@@ -71,7 +71,8 @@ reason `app_core` was split out.
     What they do to the reader goes through `ReaderScope`'s actions
     (reveal a line, play a line or a class from a moment, a note), so the
     shell's rules (the chosen class, the intro offer, the quiet window)
-    stay its own.
+    stay its own; what they hear of it (the followed lines, each play the
+    reader asks for, the line it opened at) comes through it too.
   - **Both add their own reading options** (rows after the core's size and
     look: the layout's, then each plugin's) **and own their preferences**
     (`TextPref`, below). Per-track or per-app gating is the app's choice of
@@ -131,7 +132,8 @@ reason `app_core` was split out.
   One look for the whole app, never a separate one for the text. The shell
   owns the palettes and the reader's own colours (`ReaderColors`, a theme
   extension); reader colours come from there, never literals, so every
-  palette gets them. No Settings page yet; add one when there is more than
+  palette gets them. An extension with colours of its own picks them by
+  the palette `ReaderColors` names. No Settings page yet; add one when there is more than
   the look to put on it.
 - **No search, on purpose.** It is not a priority. If it is ever added, put
   it behind an overridable provider interface (query in, results out): other

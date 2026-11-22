@@ -66,6 +66,11 @@ class _Split extends ConsumerWidget {
                   builder: (_, current, _) =>
                       Text('following ${current.join(',')}'),
                 ),
+                ValueListenableBuilder(
+                  valueListenable: scope.plays,
+                  builder: (_, plays, _) => Text('plays $plays'),
+                ),
+                Text('opened at ${scope.openedAt}'),
                 TextButton(
                   onPressed: () => scope.revealLine('l25'),
                   child: const Text('Show l25'),
@@ -208,6 +213,7 @@ final _alignments = ChapterAlignments(
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool split = false,
+  String? lineId,
   double width = 420,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [_SplitPlugin()],
@@ -225,7 +231,7 @@ Future<ProviderContainer> _pump(
     content: content,
   );
   addTearDown(container.dispose);
-  await tester.pumpWidget(ReaderTestApp(container: container));
+  await tester.pumpWidget(ReaderTestApp(container: container, lineId: lineId));
   await tester.pumpAndSettle();
   return container;
 }
@@ -455,6 +461,50 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the plugin hears each play the reader asks for: a line, '
+      'playLine, playAt, a class chosen', (tester) async {
+    await _pump(tester, split: true);
+    expect(find.text('plays 0'), findsOneWidget);
+    expect(find.text('opened at null'), findsOneWidget);
+    await tester.tap(find.byType(LinePlayButton).first);
+    await tester.pumpAndSettle();
+    expect(find.text('plays 1'), findsOneWidget);
+    await tester.tap(find.text('Play l1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play A at 0:31'));
+    await tester.pumpAndSettle();
+    expect(find.text('plays 3'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reader-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Part A').last);
+    await tester.pumpAndSettle();
+    expect(find.text('plays 4'), findsOneWidget);
+  });
+
+  testWidgets('the plugin knows the line the reader was opened at', (
+    tester,
+  ) async {
+    await _pump(tester, split: true, lineId: 'l25');
+    expect(find.text('opened at l25'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  test('the shell\'s reader colours say which palette they are', () {
+    for (final palette in TextShellPalette.values) {
+      expect(
+        textShellTheme(palette).extension<ReaderColors>()!.palette,
+        palette,
+      );
+    }
+    final light = textShellTheme(TextShellPalette.light);
+    final dark = textShellTheme(TextShellPalette.dark);
+    final l = light.extension<ReaderColors>()!;
+    final d = dark.extension<ReaderColors>()!;
+    expect(l.lerp(d, 0.4).palette, TextShellPalette.light);
+    expect(l.lerp(d, 0.6).palette, TextShellPalette.dark);
+    expect(l.copyWith(followBar: Colors.red).palette, TextShellPalette.light);
   });
 
   for (final (mode, width) in [('sheet', 420.0), ('popover', 1000.0)]) {

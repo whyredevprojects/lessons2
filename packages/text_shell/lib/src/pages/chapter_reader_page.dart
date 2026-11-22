@@ -61,6 +61,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   final _scroller = LineScroller();
   final _selectionKey = GlobalKey<SelectionAreaState>();
   final _current = ValueNotifier<Set<String>>(const {});
+  final _plays = ValueNotifier<int>(0);
   final _marked = ValueNotifier<String?>(null);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
@@ -94,7 +95,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// options.
   late final ReaderScope _scope = ReaderScope(
     chapterKey: widget.chapterKey,
+    openedAt: widget.lineId,
     current: _current,
+    plays: _plays,
     reflow: (change) {
       _scroller.keepPlace();
       return change();
@@ -164,6 +167,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _place.dispose();
     _scroller.dispose();
     _current.dispose();
+    _plays.dispose();
     _marked.dispose();
     super.dispose();
   }
@@ -276,6 +280,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // A tap is the reader's latest choice: a class chosen before it is not
     // revealed any more.
     _revealFor = null;
+    _plays.value++;
     _place.queue(ReadingPlace(widget.chapterKey, lineId));
     final result = await ref
         .read(textPlaybackProvider)
@@ -309,6 +314,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   Future<bool> _playAt(String lectureId, Duration at) async {
     // The reader's latest choice: a class chosen before it is not revealed.
     _revealFor = null;
+    _plays.value++;
     ref.read(fromStartOfferProvider.notifier).clear();
     final ok = await ref
         .read(textPlaybackProvider)
@@ -382,6 +388,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// it stands ([_reveal]).
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
     _revealFor = lecture.id;
+    _plays.value++;
     final ok = await ref
         .read(textPlaybackProvider)
         .selectClass(widget.chapterKey, lecture.id);

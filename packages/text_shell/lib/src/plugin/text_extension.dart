@@ -91,7 +91,9 @@ abstract class ReadingOption {
 final class ReaderScope {
   const ReaderScope({
     required this.chapterKey,
+    this.openedAt,
     required this.current,
+    required this.plays,
     required this.reflow,
     required this.revealLine,
     required this.playLine,
@@ -102,8 +104,17 @@ final class ReaderScope {
   /// The chapter open in the reader.
   final String chapterKey;
 
+  /// The line the reader was opened at (`?line=`), if any: where a pane
+  /// beside the text starts too.
+  final String? openedAt;
+
   /// The lines followed now (follow along), as the reader highlights them.
   final ValueListenable<Set<String>> current;
+
+  /// Counts the plays the reader asks for here: a line tapped, a class
+  /// chosen, [playLine] and [playAt]. A pane that pauses its own following
+  /// while the reader scrolls it follows again on the next one.
+  final ValueListenable<int> plays;
 
   /// Runs [change] (one that reflows the text: a preference that changes
   /// the layout or the size of the text's pane) keeping the reader's place.

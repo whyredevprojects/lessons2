@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../text/text_shell_theme.dart';
+
 /// The site's discussion accent (side border of the line under discussion,
 /// play buttons).
 const readerAccent = Color(0xFFC08A2E);
@@ -20,6 +22,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
     required this.otherBorder,
     required this.otherIcon,
     this.toolbar,
+    this.palette,
   });
 
   /// Today's light look (the site's colours).
@@ -32,6 +35,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
     playIcon: const Color(0xFFA06F1C),
     otherBorder: const Color(0xFFCDBB98),
     otherIcon: const Color(0xFFB9A47E),
+    palette: TextShellPalette.light,
   );
 
   /// Dark grey page: a stronger, lighter amber so the highlight still shows,
@@ -46,6 +50,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
     playIcon: _darkAccent,
     otherBorder: const Color(0xFF5A5040),
     otherIcon: const Color(0xFF8C7D63),
+    palette: TextShellPalette.dark,
   );
 
   /// Warm paper: a stronger amber wash than light so it reads on the sepia
@@ -61,6 +66,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
     otherBorder: const Color(0xFFCDBB98),
     otherIcon: const Color(0xFFB9A47E),
     toolbar: scheme.surfaceContainer,
+    palette: TextShellPalette.paper,
   );
 
   static const _darkAccent = Color(0xFFD9A85A);
@@ -86,6 +92,10 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
   /// The reader toolbar's background; null leaves it on the page.
   final Color? toolbar;
 
+  /// Which of the shell's palettes these are, so an extension can pick its
+  /// own colours to match (null for colours made otherwise).
+  final TextShellPalette? palette;
+
   /// The theme's reader colours, or the light / dark defaults for its
   /// brightness when the theme has none.
   static ReaderColors of(BuildContext context) {
@@ -107,6 +117,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
     Color? otherBorder,
     Color? otherIcon,
     Color? toolbar,
+    TextShellPalette? palette,
   }) => ReaderColors(
     followFill: followFill ?? this.followFill,
     followBar: followBar ?? this.followBar,
@@ -117,6 +128,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
     otherBorder: otherBorder ?? this.otherBorder,
     otherIcon: otherIcon ?? this.otherIcon,
     toolbar: toolbar ?? this.toolbar,
+    palette: palette ?? this.palette,
   );
 
   @override
@@ -136,6 +148,7 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
       toolbar: toolbar == null && other.toolbar == null
           ? null
           : Color.lerp(toolbar, other.toolbar, t),
+      palette: t < 0.5 ? palette : other.palette,
     );
   }
 }
