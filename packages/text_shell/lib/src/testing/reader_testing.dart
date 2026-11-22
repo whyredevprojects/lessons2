@@ -116,12 +116,13 @@ class FakeReaderPlayback extends PlaybackNotifier {
 /// A container for the reader on [text], arranged by [layout], with
 /// [plugins]: the shell's overrides, a fake
 /// player ([FakeReaderPlayback]), catalog ([FakeContent]), downloads and
-/// user state. [prefs] seeds the settings store by key (extensions'
-/// preferences). With [playing], that class is already loaded, started
+/// user state. [chapterKeys] are the book's chapters (each [text]).
+/// [prefs] seeds the settings store by key (extensions' preferences). With [playing], that class is already loaded, started
 /// away from the text. The caller disposes it.
 Future<ProviderContainer> readerTestContainer({
   required Chapter text,
   ChapterAlignments? alignments,
+  List<String> chapterKeys = const ['chapter_01', 'chapter_02'],
   ReadingPlace? lastRead,
   Map<String, Object> prefs = const {},
   FakeDownloadService? downloads,
@@ -141,7 +142,11 @@ Future<ProviderContainer> readerTestContainer({
   final container = ProviderContainer(
     overrides: [
       ...textShellOverrides(
-        source: FakeTextSource(text: text, alignments: alignments),
+        source: FakeTextSource(
+          text: text,
+          alignments: alignments,
+          keys: chapterKeys,
+        ),
         settings: settings,
         title: 'T',
         layout: layout,
