@@ -675,6 +675,52 @@ void main() {
       await _drain(tester);
     });
 
+    testWidgets('a phrase\'s play button: the class from where he gives its '
+        'English; the phrase stays in view, highlighted with a replay '
+        'button, and its line is followed in the text', (tester) async {
+      final container = await _pump(tester);
+      final phrase = _guide.sections[0].passages[1].phrases[1];
+      expect(phrase.audio?.start, 169.3);
+      final button = find.bySemanticsLabel('Play from 2:49');
+      await _scrollTo(tester, button);
+      expect(button, findsOneWidget);
+      // A phrase he only reads has none.
+      final readOnly = _guide.sections[0].passages[1].phrases[0];
+      expect(readOnly.audio, isNull);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final state = container.read(playbackProvider);
+      expect(state.currentLecture?.id, class058);
+      expect(state.position, const Duration(milliseconds: 169300));
+      // Its block is current, but the guide stays on the phrase.
+      expect(container.read(studyNowProvider(_key))?.block, 1);
+      final row = find.ancestor(
+        of: find.text(phrase.he),
+        matching: find.byKey(const ValueKey('study-phrase-1')),
+      );
+      final list = tester.getRect(_guideList);
+      final r = tester.getRect(row);
+      expect(r.top, greaterThanOrEqualTo(list.top));
+      expect(r.bottom, lessThanOrEqualTo(list.bottom));
+      expect(_selectedAround(tester, find.text(phrase.he).first), isTrue);
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.replay)),
+        findsOneWidget,
+      );
+      // The text follows the class to the phrase's line.
+      final textLine = find.byWidgetPredicate(
+        (w) => w is ReaderLineView && w.line.id == '7l6qoalr',
+      );
+      final view = tester.getRect(_textView);
+      expect(tester.getRect(textLine).top, lessThan(view.bottom));
+      expect(tester.getRect(textLine).bottom, greaterThan(view.top));
+      // Once he has said it, following goes on to the block.
+      _player(container).at(const Duration(seconds: 178));
+      await tester.pumpAndSettle();
+      expect(_blockInView(tester, 1), isTrue);
+      await _drain(tester);
+    });
+
     testWidgets('the phrases of the line being read are highlighted', (
       tester,
     ) async {

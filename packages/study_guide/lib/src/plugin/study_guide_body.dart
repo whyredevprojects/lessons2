@@ -7,6 +7,7 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 import '../data/study_settings.dart';
+import '../logic/audio_anchors.dart';
 import '../logic/guide_choice.dart';
 import '../model/study_index.dart';
 import '../providers/study_providers.dart';
@@ -139,6 +140,9 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
   /// The current block's progress: only its rail repaints with it.
   final _progress = ValueNotifier<double?>(null);
 
+  /// The phrases the class is saying: only their rows listen to it.
+  final _said = ValueNotifier<PhrasesSaid?>(null);
+
   Chapter? _chapter;
   Map<String, String> _lineText = const {};
 
@@ -152,11 +156,17 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       (_, p) => _progress.value = p,
       fireImmediately: true,
     );
+    ref.listenManual(
+      studyPhrasesSaidProvider(_key),
+      (_, said) => _said.value = said,
+      fireImmediately: true,
+    );
   }
 
   @override
   void dispose() {
     _progress.dispose();
+    _said.dispose();
     super.dispose();
   }
 
@@ -208,6 +218,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       current: widget.scope.current,
       plays: widget.scope.plays,
       progress: _progress,
+      said: _said,
       lineText: lineText,
       lectureTitle: (id) => lectureDividerTitle(id, index?.lecture(id)?.title),
       previous: at > 0 ? neighbour(at - 1) : null,

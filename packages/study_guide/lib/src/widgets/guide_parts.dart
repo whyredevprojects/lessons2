@@ -25,8 +25,14 @@ String guideStatusLine({String? teacher, String? status, String? provenance}) {
   return [?teacher, parts.join(', ')].join(' · ');
 }
 
+/// One of the overview's play buttons: where class [lecture] (number
+/// [ordinal] of the guide's) sums the chapter up.
+typedef OverviewPlay = ({BlockPlay play, int ordinal, String lecture});
+
 /// The guide's header: its title, whose it is and how far along, and the
-/// chapter overview, folded until opened.
+/// chapter overview, folded until opened; opened, under it, "Hear him sum
+/// it up" with a play button for each place the class does
+/// ([overviewPlays]).
 class GuideHeader extends StatelessWidget {
   const GuideHeader({
     super.key,
@@ -35,8 +41,11 @@ class GuideHeader extends StatelessWidget {
     required this.fontScale,
     required this.overviewOpen,
     required this.onOverview,
+    this.overviewPlays = const [],
     this.compact = false,
   });
+
+  final List<OverviewPlay> overviewPlays;
 
   final StudyChapter guide;
   final String? teacher;
@@ -111,6 +120,30 @@ class GuideHeader extends StatelessWidget {
                   style: guideProseStyle(context, fontScale),
                 ),
               ),
+            if (overviewOpen && overviewPlays.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Hear him sum it up',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    for (final o in overviewPlays)
+                      PlayPill(
+                        play: o.play,
+                        text: overviewPlays.any((p) => p.lecture != o.lecture)
+                            ? 'Class ${o.ordinal} · ${clockTime(o.play.start)}'
+                            : clockTime(o.play.start),
+                      ),
+                  ],
+                ),
+              ),
           ],
         ],
       ),
@@ -129,11 +162,16 @@ class SectionTitle extends StatelessWidget {
     required this.fontScale,
     this.isCurrent = false,
     this.progress,
+    this.play,
   });
 
   final String title;
   final bool collapsed;
   final VoidCallback onToggle;
+
+  /// Plays the section from its first item the class says
+  /// (`sectionStart`), or null when none is anchored.
+  final BlockPlay? play;
   final double fontScale;
   final bool isCurrent;
   final ValueListenable<double?>? progress;
@@ -154,6 +192,20 @@ class SectionTitle extends StatelessWidget {
             ),
           ),
         ),
+        if (play case final play?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
+            child: PlayPill(
+              play: play,
+              text: clockTime(play.start),
+              label: switch (play.otherClass) {
+                final other? =>
+                  'Play this section, class $other, '
+                      'from ${clockTime(play.start)}',
+                null => 'Play this section from ${clockTime(play.start)}',
+              },
+            ),
+          ),
         Icon(collapsed ? Icons.expand_more : Icons.expand_less),
       ],
     );
@@ -549,6 +601,82 @@ class SectionStrip extends StatelessWidget {
                   ),
                   const Icon(Icons.expand_less, size: 20),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small play button with its [text] beside the icon (a section's, the
+/// overview's): filled for the class playing, hollow for another. Its
+/// semantics label is [label], by default the block buttons' ("Play from
+/// 4:28", "Play class 059 from 2:14").
+class PlayPill extends StatelessWidget {
+  const PlayPill({
+    super.key,
+    required this.play,
+    required this.text,
+    this.label,
+  });
+
+  final BlockPlay play;
+  final String text;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final reader = ReaderColors.of(context);
+    final theme = Theme.of(context);
+    final other = play.otherClass != null;
+    final semantic = label ?? GuidePlayButton.labelOf(play);
+    return SelectionContainer.disabled(
+      child: Tooltip(
+        message: semantic,
+        excludeFromSemantics: true,
+        child: Semantics(
+          container: true,
+          button: true,
+          label: semantic,
+          excludeSemantics: true,
+          child: Material(
+            color: other ? Colors.transparent : reader.playFill,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: other ? reader.otherBorder : reader.playBorder,
+                width: other ? 1.5 : 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: play.onPressed,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 32),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        other
+                            ? Icons.play_arrow_outlined
+                            : Icons.play_arrow_rounded,
+                        size: 18,
+                        color: other ? reader.otherIcon : reader.playIcon,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        text,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

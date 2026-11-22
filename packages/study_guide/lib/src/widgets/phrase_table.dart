@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
-import '../logic/study_now.dart';
+import '../logic/audio_anchors.dart';
 import '../model/study_chapter.dart';
 import 'block_view.dart';
 import 'prose.dart';
@@ -24,8 +24,14 @@ TextStyle guideHebrewStyle(BuildContext context, double fontScale) {
 /// disclosure: each phrase's Hebrew (small, muted, right-to-left) with its
 /// English, side by side in two columns when there is room (a phrase the
 /// class reads without translating is its Hebrew alone). A phrase of a
-/// line being followed ([current]) is highlighted with it; tapping one
-/// shows its line in the text ([onReveal]).
+/// line being followed ([current]) is highlighted with it, and so is one
+/// the class is saying ([said], by index; [highlightedPhrases]); tapping one shows its line in the text
+/// ([onReveal]).
+///
+/// A phrase with a play button ([playOf]: where the class gives its
+/// English) has it in the start margin, as a block does, with its time;
+/// one being said shows replay. The rest keep the margin empty, so every
+/// row's text starts in the same place.
 class PhraseTable extends StatelessWidget {
   const PhraseTable({
     super.key,
@@ -34,6 +40,8 @@ class PhraseTable extends StatelessWidget {
     required this.fontScale,
     required this.expanded,
     required this.onToggle,
+    this.said,
+    this.playOf,
     this.twoColumns = false,
     this.knownLines = const {},
     this.onReveal,
@@ -42,6 +50,12 @@ class PhraseTable extends StatelessWidget {
 
   final List<StudyPhrase> phrases;
   final ValueListenable<Set<String>> current;
+
+  /// The passage's phrases the class is saying now, by index.
+  final ValueListenable<Set<int>>? said;
+
+  /// Phrase [index]'s play button, or null for none.
+  final BlockPlay? Function(int index)? playOf;
   final double fontScale;
   final bool expanded;
 
@@ -68,16 +82,15 @@ class PhraseTable extends StatelessWidget {
     return Padding(
       // The end inset of the blocks' prose and cards, so a highlighted
       // row stops where they do.
-      padding: const EdgeInsetsDirectional.only(
-        start: BlockView.marginWidth,
-        end: 8,
-        top: 4,
-      ),
+      padding: const EdgeInsetsDirectional.only(end: 8, top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
+          Container(
             alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsetsDirectional.only(
+              start: BlockView.marginWidth,
+            ),
             child: SelectionContainer.disabled(
               child: MergeSemantics(
                 child: Semantics(
@@ -105,9 +118,13 @@ class PhraseTable extends StatelessWidget {
                 i,
                 _PhraseRow(
                   key: ValueKey('study-phrase-$i'),
-                  phrase: p,
+                  phrases: phrases,
+                  index: i,
                   wide: twoColumns,
                   current: current,
+                  said: said,
+                  margin: true,
+                  play: playOf?.call(i),
                   fontScale: fontScale,
                   reveal: switch (p.lines
                       .where(knownLines.contains)
@@ -138,6 +155,7 @@ class NowReadingPhrases extends StatefulWidget {
     required this.phrases,
     required this.current,
     required this.fontScale,
+    this.said,
     this.frozen = false,
     this.twoColumns = false,
     this.knownLines = const {},
@@ -146,6 +164,9 @@ class NowReadingPhrases extends StatefulWidget {
 
   final List<StudyPhrase> phrases;
   final ValueListenable<Set<String>> current;
+
+  /// The passage's phrases the class is saying now, by index.
+  final ValueListenable<Set<int>>? said;
   final double fontScale;
   final bool frozen;
   final bool twoColumns;
@@ -162,8 +183,11 @@ class _NowReadingPhrasesState extends State<NowReadingPhrases> {
 
   String _select() {
     if (!widget.frozen) {
-      final on = phrasesOnLines(widget.phrases, widget.current.value).toList()
-        ..sort();
+      final on = highlightedPhrases(
+        widget.phrases,
+        widget.current.value,
+        widget.said?.value ?? const {},
+      ).toList()..sort();
       _rows = on.join(',');
     }
     return _rows;
@@ -174,7 +198,7 @@ class _NowReadingPhrasesState extends State<NowReadingPhrases> {
     final theme = Theme.of(context);
     final phrases = widget.phrases;
     return ListenableSelector<String>(
-      listenable: widget.current,
+      listenable: Listenable.merge([widget.current, widget.said]),
       select: _select,
       builder: (context, key, _) {
         if (key.isEmpty) return const SizedBox.shrink();
@@ -197,9 +221,11 @@ class _NowReadingPhrasesState extends State<NowReadingPhrases> {
               for (final i in on)
                 if (i < phrases.length)
                   _PhraseRow(
-                    phrase: phrases[i],
+                    phrases: phrases,
+                    index: i,
                     wide: widget.twoColumns,
                     current: widget.current,
+                    said: widget.said,
                     fontScale: widget.fontScale,
                     reveal: switch (phrases[i].lines
                         .where(widget.knownLines.contains)
@@ -217,25 +243,39 @@ class _NowReadingPhrasesState extends State<NowReadingPhrases> {
   }
 }
 
+/// Phrase [index] of [phrases]: its Hebrew and English, highlighted while
+/// current; with [margin], the start margin before it holds its [play]
+/// button (or nothing).
 class _PhraseRow extends StatelessWidget {
   const _PhraseRow({
     super.key,
-    required this.phrase,
+    required this.phrases,
+    required this.index,
     required this.wide,
     required this.current,
     required this.fontScale,
+    this.said,
+    this.margin = false,
+    this.play,
     this.reveal,
   });
 
-  final StudyPhrase phrase;
+  final List<StudyPhrase> phrases;
+  final int index;
   final bool wide;
   final ValueListenable<Set<String>> current;
+  final ValueListenable<Set<int>>? said;
+  final bool margin;
+  final BlockPlay? play;
   final double fontScale;
   final VoidCallback? reveal;
+
+  StudyPhrase get phrase => phrases[index];
 
   @override
   Widget build(BuildContext context) {
     final reader = ReaderColors.of(context);
+    final listenable = Listenable.merge([current, said]);
     final hebrew = Directionality(
       textDirection: TextDirection.rtl,
       child: Text(
@@ -268,9 +308,13 @@ class _PhraseRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [hebrew, ?english],
           );
-    return ListenableSelector<bool>(
-      listenable: current,
-      select: () => phrasesOnLines([phrase], current.value).isNotEmpty,
+    final text = ListenableSelector<bool>(
+      listenable: listenable,
+      select: () => highlightedPhrases(
+        phrases,
+        current.value,
+        said?.value ?? const {},
+      ).contains(index),
       child: row,
       builder: (context, isCurrent, child) => Semantics(
         container: true,
@@ -298,5 +342,43 @@ class _PhraseRow extends StatelessWidget {
         ),
       ),
     );
+    if (!margin) return text;
+    final play = this.play;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: BlockView.marginWidth,
+          child: play == null
+              ? null
+              : Padding(
+                  // Level with the row's first line (inside its margin and
+                  // padding).
+                  padding: const EdgeInsets.only(top: 4),
+                  child: ListenableSelector<bool>(
+                    listenable: said ?? const _Never(),
+                    select: () => said?.value.contains(index) ?? false,
+                    builder: (context, saying, _) => GuidePlayButton(
+                      play: play,
+                      isCurrent: saying,
+                      compact: true,
+                    ),
+                  ),
+                ),
+        ),
+        Expanded(child: text),
+      ],
+    );
   }
+}
+
+/// A listenable that never notifies.
+class _Never implements Listenable {
+  const _Never();
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }

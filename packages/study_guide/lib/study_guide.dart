@@ -7,6 +7,7 @@ export 'src/data/published_study_source.dart';
 export 'src/data/study_cache.dart';
 export 'src/data/study_settings.dart';
 export 'src/data/study_source.dart';
+export 'src/logic/audio_anchors.dart';
 export 'src/logic/block_timeline.dart';
 export 'src/logic/guide_choice.dart';
 export 'src/logic/guide_items.dart';

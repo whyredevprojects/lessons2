@@ -3,8 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+import '../logic/audio_anchors.dart';
 import '../logic/guide_items.dart';
-import '../logic/study_now.dart';
 import '../model/study_chapter.dart';
 import 'block_view.dart';
 import 'guide_parts.dart';
@@ -27,6 +27,13 @@ String classShortName(String lectureId) =>
 /// back into view. Folded sections and digressions stay folded: the
 /// section's title carries the rail instead.
 ///
+/// Phrases, blocks, sections and the overview have play buttons where the
+/// guide knows where the class says them ([onPlay]). While the class is
+/// saying a phrase ([said]) that phrase is highlighted, and while its row
+/// is in view following leaves the list where it is (a play from a phrase
+/// keeps the phrase in view); once it is said, following goes on to the
+/// block.
+///
 /// A passage's phrases come before its blocks, so following leaves them
 /// above the view: while no highlighted row of them is wholly in view, the
 /// current block shows the translation of the line being read above it
@@ -46,6 +53,7 @@ class StudyGuidePane extends StatefulWidget {
     required this.onPlay,
     required this.onReveal,
     required this.onOpenChapter,
+    this.said,
     this.teacher,
     this.lectures = const [],
     this.playing,
@@ -70,8 +78,12 @@ class StudyGuidePane extends StatefulWidget {
   /// How far the class is through [currentBlock] (its rail).
   final ValueListenable<double?> progress;
 
-  /// A block's play button: class [lecture] from [start] seconds.
+  /// A play button (a block's, a phrase's, a section's, the overview's):
+  /// class [lecture] from [start] seconds.
   final void Function(String lecture, double start) onPlay;
+
+  /// The phrases the class is saying now (null for none).
+  final ValueListenable<PhrasesSaid?>? said;
 
   /// Shows a line in the text (a phrase or a passage's incipit tapped).
   final ValueChanged<String> onReveal;
@@ -168,6 +180,14 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   final _stripKey = GlobalKey();
   bool _echoScheduled = false;
 
+  /// What [StudyGuidePane.said] says of each passage, by (section,
+  /// passage): its phrases' highlight and replay buttons listen to their
+  /// own passage only.
+  final _saidIn = <(int, int), ValueNotifier<Set<int>>>{};
+
+  /// Whether a phrase was being said at the last change.
+  bool _wasSaying = false;
+
   /// Where the list starts (set before its first build).
   int _initialItem = 0;
   double _initialAlignment = 0;
@@ -209,6 +229,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     _setInitialPlace();
     widget.plays.addListener(_resume);
     widget.current.addListener(_onCurrentLines);
+    widget.said?.addListener(_onSaid);
     _positions.itemPositions.addListener(_onPositions);
   }
 
@@ -223,6 +244,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       old.current.removeListener(_onCurrentLines);
       widget.current.addListener(_onCurrentLines);
     }
+    if (old.said != widget.said) {
+      old.said?.removeListener(_onSaid);
+      widget.said?.addListener(_onSaid);
+      _updateSaid();
+    }
     if (old.lineText != widget.lineText) _knownLines = null;
     if (old.guide != widget.guide) {
       _collapsedSections.clear();
@@ -234,6 +260,10 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       _below = true;
       _overviewOpen = false;
       _echoBlock = null;
+      for (final n in _saidIn.values) {
+        n.dispose();
+      }
+      _saidIn.clear();
       _rebuildItems();
       _afterLayout(() => _jumpTo(_currentItem ?? 0, _followAlignment));
       return;
@@ -252,8 +282,40 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   void dispose() {
     widget.plays.removeListener(_resume);
     widget.current.removeListener(_onCurrentLines);
+    widget.said?.removeListener(_onSaid);
     _positions.itemPositions.removeListener(_onPositions);
+    for (final n in _saidIn.values) {
+      n.dispose();
+    }
     super.dispose();
+  }
+
+  /// Passage [passage] of section [section]'s phrases being said, by index.
+  ValueListenable<Set<int>> _saidOf(int section, int passage) =>
+      _saidIn.putIfAbsent(
+        (section, passage),
+        () => ValueNotifier(
+          widget.said?.value?.inPassage(section, passage) ?? const {},
+        ),
+      );
+
+  void _updateSaid() {
+    final said = widget.said?.value;
+    for (final MapEntry(key: (s, p), value: n) in _saidIn.entries) {
+      final now = said?.inPassage(s, p) ?? const <int>{};
+      if (!setEquals(now, n.value)) n.value = now;
+    }
+  }
+
+  /// The phrases said changed: their passages' rows, the translation above
+  /// the block, and, once a phrase is no longer said, following.
+  void _onSaid() {
+    _updateSaid();
+    final saying = !(widget.said?.value?.isEmpty ?? true);
+    final done = _wasSaying && !saying;
+    _wasSaying = saying;
+    _scheduleEcho();
+    if (done) _afterLayout(_follow);
   }
 
   void _afterLayout(VoidCallback f) =>
@@ -324,6 +386,30 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (b == null) return false;
     final phrases =
         widget.guide.sections[b.section].passages[b.passage].phrases;
+    final said = widget.said?.value?.inPassage(b.section, b.passage);
+    final rows = highlightedPhrases(
+      phrases,
+      widget.current.value,
+      said ?? const {},
+    );
+    return _anyRowInView([for (final i in rows) (b.section, b.passage, i)]);
+  }
+
+  /// Whether a phrase being said has its row in view (following then
+  /// stays where it is: the reader is on that phrase). A long row counts
+  /// while its top is in view with enough of it under it.
+  bool _saidRowInView() {
+    final said = widget.said?.value;
+    if (said == null || said.isEmpty) return false;
+    return _anyRowInView([
+      for (final k in said.keys) (k.section, k.passage, k.phrase),
+    ], partly: true);
+  }
+
+  /// Whether any of [rows] is built and wholly in view, under the pinned
+  /// strip; [partly]: or its top is, with at least 40% of the view's
+  /// height of it in view.
+  bool _anyRowInView(Iterable<(int, int, int)> rows, {bool partly = false}) {
     final list = _listKey.currentContext?.findRenderObject();
     if (list is! RenderBox || !list.hasSize) return false;
     var top = list.localToGlobal(Offset.zero).dy;
@@ -332,13 +418,15 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (strip is RenderBox && strip.hasSize) {
       top = strip.localToGlobal(Offset(0, strip.size.height)).dy;
     }
-    for (final i in phrasesOnLines(phrases, widget.current.value)) {
-      for (final context in _rows[(b.section, b.passage, i)] ?? const {}) {
+    for (final key in rows) {
+      for (final context in _rows[key] ?? const {}) {
         final row = context.findRenderObject();
         if (row is! RenderBox || !row.attached || !row.hasSize) continue;
         final rowTop = row.localToGlobal(Offset.zero).dy;
         final rowBottom = rowTop + row.size.height;
-        if (rowTop >= top - 2 && rowBottom <= bottom + 2) return true;
+        if (rowTop < top - 2) continue;
+        if (rowBottom <= bottom + 2) return true;
+        if (partly && bottom - rowTop >= 0.4 * (bottom - top)) return true;
       }
     }
     return false;
@@ -425,6 +513,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   void _follow() {
     final i = _currentItem;
     if (_paused || i == null || !_ready || _isVisible(i)) return;
+    if (_saidRowInView()) return;
     _show(i);
   }
 
@@ -515,12 +604,27 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (fromStrip && title != null) _afterLayout(() => _jumpTo(title, 0));
   }
 
-  void _play(StudyBlock block) {
-    final main = block.main;
-    final start = main?.start;
-    if (main == null || start == null) return;
-    _resume();
-    widget.onPlay(main.lecture, start);
+  /// The play button for [audio], or null without its start: hollow for
+  /// a class other than the one playing.
+  BlockPlay? _playOf(BlockAudio? audio) {
+    final start = audio?.start;
+    if (audio == null || start == null) return null;
+    return BlockPlay(
+      start: start,
+      onPressed: () {
+        _resume();
+        widget.onPlay(audio.lecture, start);
+      },
+      otherClass: widget.playing != null && audio.lecture != widget.playing
+          ? classShortName(audio.lecture)
+          : null,
+    );
+  }
+
+  /// The guide's classes' numbers ("Class 2"), in class order.
+  int _ordinalOf(String lecture) {
+    final i = widget.lectures.indexOf(lecture);
+    return i >= 0 ? i + 1 : widget.lectures.length + 1;
   }
 
   bool get _twoColumns =>
@@ -545,11 +649,17 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         compact: _width < 600,
         overviewOpen: _overviewOpen,
         onOverview: () => setState(() => _overviewOpen = !_overviewOpen),
+        overviewPlays: [
+          for (final a in guide.overviewAudio)
+            if (_playOf(a) case final play?)
+              (play: play, ordinal: _ordinalOf(a.lecture), lecture: a.lecture),
+        ],
       ),
       SectionTitleItem(:final section, :final collapsed) => SectionTitle(
         title: guide.sections[section].title,
         collapsed: collapsed,
         onToggle: () => _toggleSection(section),
+        play: _playOf(sectionStart(guide.sections[section], widget.lectures)),
         fontScale: scale,
         isCurrent: isCurrent,
         progress: isCurrent ? widget.progress : null,
@@ -578,6 +688,8 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           current: widget.current,
           fontScale: scale,
           expanded: open,
+          said: _saidOf(section, passage),
+          playOf: (i) => _playOf(p.phrases[i].audio),
           onToggle: () => setState(() {
             if (!_toggledTranslations.remove((section, passage))) {
               _toggledTranslations.add((section, passage));
@@ -594,8 +706,6 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       }(),
       BlockItem(:final section, :final passage, :final block) => () {
         final b = guide.blocks[block];
-        final main = b.main;
-        final start = main?.start;
         final phrases = guide.sections[section].passages[passage].phrases;
         return BlockView(
           above:
@@ -605,6 +715,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
               ? NowReadingPhrases(
                   phrases: phrases,
                   current: widget.current,
+                  said: _saidOf(section, passage),
                   frozen: _paused,
                   fontScale: scale,
                   twoColumns: _twoColumns,
@@ -617,16 +728,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           fontScale: scale,
           isCurrent: isCurrent,
           progress: isCurrent ? widget.progress : null,
-          play: main == null || start == null
-              ? null
-              : BlockPlay(
-                  start: start,
-                  onPressed: () => _play(b),
-                  otherClass:
-                      widget.playing != null && main.lecture != widget.playing
-                      ? classShortName(main.lecture)
-                      : null,
-                ),
+          play: _playOf(b.main),
           collapsed: _foldedDigressions.contains(block),
           onToggle: () => setState(() {
             if (!_foldedDigressions.remove(block))

@@ -36,9 +36,10 @@ before changing behaviour.
   teacher's, never a teacher's guide over another teacher's playing class),
   which block a class is on (the reader's follow-along rules: the intro
   holds the first block, a gap holds the last one started, past the last
-  block none, the first in document order wins an overlap) and the guide
-  flattened into list items. Widgets and the pane must use them, not
-  re-derive them.
+  block none, the first in document order wins an overlap), which phrases
+  it is saying and where a section starts in the classes
+  (`audio_anchors.dart`), and the guide flattened into list items.
+  Widgets and the pane must use them, not re-derive them.
 - **What it takes from the host** (spec §8) is text_shell's public seam
   only (`text_shell.dart`, `text_shell_plugin.dart`): its providers for
   what it reads, app_core's player, and `ReaderScope` for everything it

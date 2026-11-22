@@ -38,7 +38,8 @@ TextStyle guideProseStyle(BuildContext context, double fontScale) {
   );
 }
 
-/// A block's play button: plays the class from where the block was said.
+/// A play button of the guide (a block's, a phrase's, a section's, the
+/// overview's): plays the class from where it was said.
 final class BlockPlay {
   const BlockPlay({
     required this.start,
@@ -122,7 +123,9 @@ class BlockView extends StatelessWidget {
           children: [
             SizedBox(
               width: marginWidth,
-              child: play == null ? null : _PlayButton(play!, isCurrent),
+              child: play == null
+                  ? null
+                  : GuidePlayButton(play: play!, isCurrent: isCurrent),
             ),
             Expanded(
               child: _withAbove(
@@ -326,11 +329,28 @@ class BlockView extends StatelessWidget {
 int _words(String s) =>
     s.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
 
-class _PlayButton extends StatelessWidget {
-  const _PlayButton(this.play, this.isCurrent);
+/// A play button in the guide's start margin, with its time under it:
+/// filled for the class playing, hollow for another class (switching to
+/// it), and `replay` while it is what the class is on ([isCurrent]).
+/// [compact] is a phrase's: smaller, for a row of one or two lines.
+class GuidePlayButton extends StatelessWidget {
+  const GuidePlayButton({
+    super.key,
+    required this.play,
+    this.isCurrent = false,
+    this.compact = false,
+  });
 
   final BlockPlay play;
   final bool isCurrent;
+  final bool compact;
+
+  /// "Play from 4:28", or "Play class 059 from 2:14" for another class.
+  static String labelOf(BlockPlay play) {
+    final time = clockTime(play.start);
+    final other = play.otherClass;
+    return other == null ? 'Play from $time' : 'Play class $other from $time';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -338,11 +358,11 @@ class _PlayButton extends StatelessWidget {
     final theme = Theme.of(context);
     final time = clockTime(play.start);
     final other = play.otherClass;
-    final semantic = other == null
-        ? 'Play from $time'
-        : 'Play class $other from $time';
+    final semantic = labelOf(play);
+    final dimension = compact ? 30.0 : 40.0;
     return SelectionContainer.disabled(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Tooltip(
             message: semantic,
@@ -366,14 +386,14 @@ class _PlayButton extends StatelessWidget {
                 child: InkWell(
                   onTap: play.onPressed,
                   child: SizedBox.square(
-                    dimension: 40,
+                    dimension: dimension,
                     child: Icon(
                       isCurrent
                           ? Icons.replay
                           : other != null
                           ? Icons.play_arrow_outlined
                           : Icons.play_arrow_rounded,
-                      size: 24,
+                      size: compact ? 18 : 24,
                       color: other != null ? reader.otherIcon : reader.playIcon,
                     ),
                   ),
@@ -386,6 +406,8 @@ class _PlayButton extends StatelessWidget {
               time,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
+                fontSize: compact ? 10 : null,
+                height: compact ? 1.3 : null,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

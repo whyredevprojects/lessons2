@@ -137,7 +137,7 @@ Tint values. Each must be checked for 4.5:1 body-text contrast in every palette:
 
 Now-playing styles:
 - **Current block:** `followFill` at about 60% of its alpha over plain blocks; cards keep their own tint. A 3 px start rail in `followBar`. The rail fills from top to bottom as `(pos − start) / (end − start)`, and the unfilled part is drawn at 25% alpha.
-- **Current phrases:** a rounded `followFill` behind the English and Hebrew phrase text of the current line.
+- **Current phrases:** a rounded `followFill` behind the English and Hebrew phrase text of the current line, and of a phrase the class is saying (its time span holds the position).
 - **Passage header:** gets a small amber dot while it holds the current line, just before the incipit's Hebrew (beside its ⤴ button).
 
 Typography:
@@ -159,6 +159,7 @@ Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nes
   - This resumes guide follow and counts as an explicit choice, so the Hebrew pane reveals the class's line as with `_reveal`.
   - A tap on the current block's button restarts the block (icon `replay`).
   - Semantics labels: "Play from 4:28", or "Play class 059 from 2:14" for another class.
+- **Back to the spoken word (as implemented):** every place the guide knows where the class says something has a play button calling `playAt`, so an idea seen in the guide is one tap from hearing him say it. A phrase with audio (where the teacher gives its English) gets a compact button with its time in the same start margin as blocks (none for a phrase he only reads; its margin stays empty so the rows line up); the phrase being said shows `replay`. A section title has a small play pill from its first audio-anchored item in class order (`sectionStart`). The opened overview has "Hear him sum it up" with a pill per `overviewAudio` entry. Labels as for blocks ("Play from 0:39", "Play class 059 from 0:39"; a section's "Play this section from 0:07"). While a phrase being said has its row in view (a long row: its top, with 40% of the view of it), following leaves the list there; once he has said it, following goes on to the block.
 - **Phrase or incipit tap:** calls `host.revealLine(lineId)`, an explicit reveal that scrolls even inside the quiet window, and briefly marks the line (the host's existing 3 s mark). No audio. Lines are only ever played from the Hebrew pane, as today.
 - **Hebrew line tap:** unchanged (the host plays it). The block changes, so the guide follows, because a play action resumes guide follow.
 - **Guide follow:**
@@ -195,7 +196,7 @@ Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nes
   - The pane watches `playbackProvider.select((s) => (lectureId, currentAt(position).itemIndex, isPlaying && !isLoading))`, so it rebuilds only when the block changes.
   - As implemented: while the position is pending (the player loading or buffering, or playing at zero, which is what app_core reads until a newly loaded class's start is in place), the block and its rail hold what they showed, within the same guide. Otherwise a block play of a class not yet loaded would first show that class at zero (its intro, the first block), mark it and scroll there, then back.
   - Only the current block's rail listens to position, through a `ValueListenable<double>` fed by `ref.listen`.
-- **Current phrases:** come from the host's followed-span line IDs and `phrase.lines` (precomputed in the export, §6).
+- **Current phrases:** come from the host's followed-span line IDs and `phrase.lines` (precomputed in the export, §6), plus the phrases whose own audio span holds the playing class's position (`PhraseTimeline`, held while the position is pending like the block).
 - **Word-level highlighting: rejected.** Block prose is rewritten speech, so transcript words don't correspond to displayed words. A "Show what was said" transcript drawer per block is possible later (Markel transcripts are published), but it is out of scope.
 
 ## 5. Performance

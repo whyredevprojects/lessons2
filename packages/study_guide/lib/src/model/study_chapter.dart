@@ -22,6 +22,7 @@ final class StudyChapter {
     this.stale = false,
     this.provenance,
     this.overview,
+    this.overviewAudio = const [],
     required this.sections,
   }) : blocks = List.unmodifiable([
          for (final s in sections)
@@ -43,6 +44,10 @@ final class StudyChapter {
       stale: map['stale'] == true,
       provenance: asText(asMap(map['provenance'])?['method']),
       overview: _prose(map['overview']),
+      overviewAudio: [
+        for (final a in asList(map['overviewAudio']))
+          if (BlockAudio.fromJson(a) case final audio?) audio,
+      ],
       sections: [
         for (final s in asList(map['sections']))
           if (StudySection.fromJson(s) case final section?) section,
@@ -69,6 +74,10 @@ final class StudyChapter {
   final String? provenance;
 
   final InlineText? overview;
+
+  /// Where the class sums the chapter up (the overview's play buttons), in
+  /// the order the guide gives them.
+  final List<BlockAudio> overviewAudio;
   final List<StudySection> sections;
 
   /// Every block, in document order: what a block index counts.

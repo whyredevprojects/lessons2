@@ -4,6 +4,7 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 import '../data/study_source.dart';
+import '../logic/audio_anchors.dart';
 import '../logic/block_timeline.dart';
 import '../logic/guide_choice.dart';
 import '../logic/study_now.dart';
@@ -65,12 +66,17 @@ final class LoadedStudyGuide {
   final StudyChapter chapter;
 
   final _timelines = <String, BlockTimeline>{};
+  final _phraseTimelines = <String, PhraseTimeline>{};
 
   /// Which block class [lectureId] is on, at any moment of it.
   BlockTimeline timelineOf(String lectureId) => _timelines.putIfAbsent(
     lectureId,
     () => BlockTimeline(chapter, lectureId),
   );
+
+  /// Which phrases class [lectureId] is saying, at any moment of it.
+  PhraseTimeline phraseTimelineOf(String lectureId) => _phraseTimelines
+      .putIfAbsent(lectureId, () => PhraseTimeline(chapter, lectureId));
 }
 
 /// The guide chapter [key] shows, loaded; null when there is none or it
@@ -90,7 +96,10 @@ final studyGuideProvider = FutureProvider.autoDispose
 /// shows, with the guide's index entry; null with follow along off, no
 /// guide loaded, or a class the guide wasn't written from.
 final _playingTimelineProvider = Provider.autoDispose
-    .family<(BlockTimeline, StudyChapterEntry)?, String>((ref, key) {
+    .family<(LoadedStudyGuide, BlockTimeline, StudyChapterEntry)?, String>((
+      ref,
+      key,
+    ) {
       if (!ref.watch(textSettingsProvider.select((s) => s.followAlong))) {
         return null;
       }
@@ -101,7 +110,7 @@ final _playingTimelineProvider = Provider.autoDispose
       if (playing == null || guide == null || guide.ref != choice.guide) {
         return null;
       }
-      return (guide.timelineOf(playing), guide.ref.entry);
+      return (guide, guide.timelineOf(playing), guide.ref.entry);
     }, name: 'studyPlayingTimeline');
 
 /// Where the class in the player is in the guide chapter [key] shows
@@ -123,6 +132,16 @@ final studyBlockProgressProvider = NotifierProvider.autoDispose
     .family<StudyBlockProgressNotifier, double?, String>(
       StudyBlockProgressNotifier.new,
       name: 'studyBlockProgress',
+    );
+
+/// The phrases of the guide chapter [key] shows that the class in the
+/// player is saying now ([PhraseTimeline.at]): highlighted over the lines
+/// being read. Null when there are none; held, like
+/// [studyNowProvider], while the player is loading or seeking a class.
+final studyPhrasesSaidProvider = NotifierProvider.autoDispose
+    .family<StudyPhrasesSaidNotifier, PhrasesSaid?, String>(
+      StudyPhrasesSaidNotifier.new,
+      name: 'studyPhrasesSaid',
     );
 
 /// Whether the player's position for the class it holds is not yet where
@@ -147,18 +166,23 @@ abstract class _HeldWhilePending<T> extends Notifier<T?> {
   T? _held;
   StudyChapterEntry? _heldIn;
 
-  T? at(BlockTimeline timeline, StudyChapterEntry entry, double seconds);
+  T? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  );
 
   @override
   T? build() {
     final playing = ref.watch(_playingTimelineProvider(chapterKey));
     if (playing == null) return _hold(null, null);
-    final (timeline, entry) = playing;
+    final (guide, timeline, entry) = playing;
     final (pending, value) = ref.watch(
       playbackProvider.select((s) {
         if (s.currentLecture?.id != timeline.lectureId) return (false, null);
         if (isPositionPending(s)) return (true, null);
-        return (false, at(timeline, entry, secondsOf(s.position)));
+        return (false, at(guide, timeline, entry, secondsOf(s.position)));
       }),
     );
     if (pending) return identical(entry, _heldIn) ? _held : _hold(null, null);
@@ -178,6 +202,7 @@ class StudyNowNotifier extends _HeldWhilePending<StudyNow> {
 
   @override
   StudyNow? at(
+    LoadedStudyGuide guide,
     BlockTimeline timeline,
     StudyChapterEntry entry,
     double seconds,
@@ -189,6 +214,26 @@ class StudyBlockProgressNotifier extends _HeldWhilePending<double> {
   StudyBlockProgressNotifier(super.chapterKey);
 
   @override
-  double? at(BlockTimeline timeline, StudyChapterEntry entry, double seconds) =>
-      timeline.currentAt(seconds)?.progress;
+  double? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  ) => timeline.currentAt(seconds)?.progress;
+}
+
+/// [studyPhrasesSaidProvider]'s notifier.
+class StudyPhrasesSaidNotifier extends _HeldWhilePending<PhrasesSaid> {
+  StudyPhrasesSaidNotifier(super.chapterKey);
+
+  @override
+  PhrasesSaid? at(
+    LoadedStudyGuide guide,
+    BlockTimeline timeline,
+    StudyChapterEntry entry,
+    double seconds,
+  ) => switch (guide.phraseTimelineOf(timeline.lectureId).at(seconds)) {
+    final said when said.isEmpty => null,
+    final said => said,
+  };
 }
