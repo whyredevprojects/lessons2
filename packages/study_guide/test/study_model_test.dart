@@ -20,7 +20,7 @@ void main() {
       final first = guide.sections.first.passages.first;
       expect(first.lines, ['5ep26cuz', 'mhpqr22q', 'nhop5aai', 'ectxlaeg']);
       expect(first.phrases.first.he, startsWith('(ט) אך הנה לכאורה'));
-      expect(first.phrases.first.en.plain, startsWith('(9) Now, at first'));
+      expect(first.phrases.first.en!.plain, startsWith('(9) Now, at first'));
       expect(first.phrases.first.lines, ['5ep26cuz']);
       final block = first.blocks.single;
       expect(block.kind, BlockKind.explanation);
@@ -59,7 +59,8 @@ void main() {
                 'lines': ['aaaaaaaa', 3],
                 'phrases': [
                   {'he': 'א', 'en': '*a*', 'lines': 'x'},
-                  {'he': 'ב'},
+                  {'en': 'no Hebrew'},
+                  {'he': 'ב', 'lecture': 'L', 'start': 3.5, 'end': '9'},
                 ],
                 'blocks': [
                   {'kind': 'newKind', 'text': 'x', 'join': 'yes'},
@@ -93,7 +94,14 @@ void main() {
       expect(section.summary, isNull);
       final passage = section.passages.single;
       expect(passage.lines, ['aaaaaaaa']);
-      expect(passage.phrases.single.lines, isEmpty);
+      expect(passage.phrases.map((p) => p.he), ['א', 'ב']);
+      expect(passage.phrases.first.lines, isEmpty);
+      expect(passage.phrases.first.audio, isNull);
+      // A phrase he reads without translating: its Hebrew alone.
+      expect(passage.phrases.last.en, isNull);
+      expect(passage.phrases.last.audio!.lecture, 'L');
+      expect(passage.phrases.last.audio!.start, 3.5);
+      expect(passage.phrases.last.audio!.end, isNull);
       expect(passage.skip, PassageSkip.readOnly);
       expect(passage.blocks, hasLength(2));
       expect(passage.blocks.first.kind, BlockKind.explanation);
@@ -105,6 +113,28 @@ void main() {
       expect(q.audio.single.end, 9);
       expect(q.sensitivity!.omit, isTrue);
       expect(q.sensitivity!.categories, ['crude']);
+    });
+
+    test('a phrase carries where the class gives its English', () {
+      final phrase = StudyPhrase.fromJson({
+        'he': 'והתירוץ לכל זה הוא ענין הצמצום',
+        'en': 'The explanation is the matter of the *tzimtzum*',
+        'lecture': class058,
+        'start': 220.12,
+        'end': 222.88,
+        'lines': ['jgxhg273'],
+      })!;
+      expect(phrase.en!.plain, 'The explanation is the matter of the tzimtzum');
+      expect(phrase.audio!.lecture, class058);
+      expect(phrase.audio!.start, 220.12);
+      expect(phrase.audio!.end, 222.88);
+      expect(phrase.lines, ['jgxhg273']);
+      final hebrewOnly = StudyPhrase.fromJson({
+        'he': 'כידוע',
+        'lines': ['jgxhg273'],
+      })!;
+      expect(hebrewOnly.en, isNull);
+      expect(hebrewOnly.audio, isNull);
     });
 
     test('only schema version 1, and only an object', () {

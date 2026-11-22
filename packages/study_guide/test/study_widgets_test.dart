@@ -456,6 +456,44 @@ void main() {
   });
 
   group('the pane, more', () {
+    testWidgets('a phrase the class does not translate is its Hebrew '
+        'alone, on a phone and in two columns', (tester) async {
+      final phrases = [
+        const StudyPhrase(he: 'והתירוץ לכל זה', lines: ['a']),
+        StudyPhrase(
+          he: 'הוא ענין הצמצום',
+          en: InlineText('it is the matter of the *tzimtzum*'),
+          audio: const BlockAudio(lecture: 'L', start: 1, end: 2),
+          lines: const ['a'],
+        ),
+      ];
+      for (final two in [false, true]) {
+        await tester.pumpWidget(
+          _app(
+            PhraseTable(
+              phrases: phrases,
+              current: ValueNotifier(const {}),
+              fontScale: 1,
+              expanded: true,
+              onToggle: () {},
+              twoColumns: two,
+            ),
+          ),
+        );
+        expect(find.text('והתירוץ לכל זה'), findsOneWidget);
+        expect(find.text('הוא ענין הצמצום'), findsOneWidget);
+        final row = find.byKey(const ValueKey('study-phrase-0'));
+        expect(
+          find.descendant(of: row, matching: find.byType(RichText)),
+          findsOneWidget, // the Hebrew's, and no English
+        );
+        expect(
+          find.textContaining('it is the matter of the', findRichText: true),
+          findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('phrases\' Hebrew sits flush right on a phone as beside '
         'the English; a passage\'s dot is beside its incipit', (tester) async {
       tester.view.physicalSize = const Size(390, 800);

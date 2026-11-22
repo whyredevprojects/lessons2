@@ -22,7 +22,8 @@ TextStyle guideHebrewStyle(BuildContext context, double fontScale) {
 
 /// A passage's translation, phrase by phrase, under a "Translation"
 /// disclosure: each phrase's Hebrew (small, muted, right-to-left) with its
-/// English, side by side in two columns when there is room. A phrase of a
+/// English, side by side in two columns when there is room (a phrase the
+/// class reads without translating is its Hebrew alone). A phrase of a
 /// line being followed ([current]) is highlighted with it; tapping one
 /// shows its line in the text ([onReveal]).
 class PhraseTable extends StatelessWidget {
@@ -244,24 +245,28 @@ class _PhraseRow extends StatelessWidget {
         style: guideHebrewStyle(context, fontScale),
       ),
     );
-    final english = Text.rich(
-      TextSpan(
-        children: inlineSpans(phrase.en.paragraphs.expand((p) => p).toList()),
+    final english = switch (phrase.en) {
+      final en? => Text.rich(
+        TextSpan(
+          children: inlineSpans(en.paragraphs.expand((p) => p).toList()),
+        ),
+        style: guideProseStyle(context, fontScale),
       ),
-      style: guideProseStyle(context, fontScale),
-    );
+      null => null,
+    };
     final row = wide
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: english),
+              // An untranslated phrase keeps its Hebrew in the right column.
+              Expanded(child: english ?? const SizedBox.shrink()),
               const SizedBox(width: 16),
               Expanded(child: hebrew),
             ],
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [hebrew, english],
+            children: [hebrew, ?english],
           );
     return ListenableSelector<bool>(
       listenable: current,

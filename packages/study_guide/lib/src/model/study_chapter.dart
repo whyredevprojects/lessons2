@@ -156,30 +156,39 @@ final class StudyPassage {
   final PassageSkip? skip;
 }
 
-/// A phrase of the passage's Hebrew with its English, and the lines it
-/// overlaps (computed by the export).
+/// A phrase of the passage's Hebrew with the teacher's English, where he
+/// gives one in the class, and the lines it overlaps (computed by the
+/// export).
 final class StudyPhrase {
   const StudyPhrase({
     required this.he,
-    required this.en,
+    this.en,
+    this.audio,
     this.lines = const [],
   });
 
-  /// Null without its Hebrew or its English.
+  /// Null without its Hebrew. The export flattens the phrase's audio into
+  /// `lecture`, `start` and `end` on the phrase.
   static StudyPhrase? fromJson(Object? json) {
     final map = asMap(json);
     final he = asText(map?['he']);
-    final en = asText(map?['en']);
-    if (map == null || he == null || en == null) return null;
+    if (map == null || he == null) return null;
     return StudyPhrase(
       he: he,
-      en: InlineText(en),
+      en: _prose(map['en']),
+      audio: BlockAudio.fromJson(map),
       lines: asStrings(map['lines']),
     );
   }
 
   final String he;
-  final InlineText en;
+
+  /// The teacher's English for the phrase; null where he reads it without
+  /// translating (the row is the Hebrew alone).
+  final InlineText? en;
+
+  /// Where in the class he gives [en]; null when not said.
+  final BlockAudio? audio;
   final List<String> lines;
 }
 
