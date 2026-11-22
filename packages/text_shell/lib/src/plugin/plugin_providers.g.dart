@@ -52,4 +52,4 @@ final class TextLayoutProvider
   }
 }
 
-String _$textLayoutHash() => r'3b2bb69649e944cba4f94b8fddbe004e49d632e5';
+String _$textLayoutHash() => r'39347b6860f2c7fd5cddc0efce4dd552b70a9ed3';

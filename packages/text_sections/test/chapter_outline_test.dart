@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
-import 'package:text_shell/src/sections/chapter_outline.dart';
+import 'package:text_sections/text_sections.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 TextLine _line(String id) => TextLine(id: id, text: 'text $id');

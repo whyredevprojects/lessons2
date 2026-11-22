@@ -41,6 +41,9 @@ dependencies:
     path: ../../packages/app_shell
   text_shell:
     path: ../../packages/text_shell
+  # The book's labelled, nested sections: its layout of the text.
+  text_sections:
+    path: ../../packages/text_sections
   offline:
     path: ../../packages/offline
   flutter_riverpod: ^3.4.3

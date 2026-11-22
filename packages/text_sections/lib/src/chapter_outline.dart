@@ -1,6 +1,6 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
-import '../plugin/text_extension.dart';
 import 'sections.dart';
 
 /// A labelled section of a chapter, for the contents. The contents always

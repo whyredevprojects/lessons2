@@ -38,9 +38,6 @@ class TextSettingsNotifier extends _$TextSettingsNotifier {
   Future<void> setFontScale(double scale) =>
       _set(state.copyWith(fontScale: scale.clamp(0.7, 2.0)));
 
-  Future<void> setShowSectionHeadings(bool on) =>
-      _set(state.copyWith(showSectionHeadings: on));
-
   Future<void> setLastRead(ReadingPlace? place) {
     if (place == state.lastRead) return Future.value();
     return _set(state.copyWith(lastRead: () => place));

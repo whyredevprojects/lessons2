@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:text_shell/text_shell.dart';
 
-import '../providers/text_providers.dart';
 import 'sections.dart';
 
 part 'section_providers.g.dart';

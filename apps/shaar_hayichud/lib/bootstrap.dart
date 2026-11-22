@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
 import 'package:shaar_hayichud_snapshot/shaar_hayichud_snapshot.dart';
+import 'package:text_sections/text_sections.dart';
 import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
@@ -75,6 +76,9 @@ Future<void> bootstrapShaarHayichud() async {
           source: textSource,
           settings: textSettings,
           title: 'Shaar HaYichud',
+          // Labelled sections from the first chapter on: declared, so the
+          // headings option never waits on a scan of the book.
+          layout: const SectionedTextLayout(hasLabels: true),
         ),
       ],
       child: const ShaarHayichudApp(),

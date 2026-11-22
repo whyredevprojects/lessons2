@@ -5,12 +5,15 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts_lite.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 import '../../text_shell.dart';
+import '../../text_shell_plugin.dart';
 import '../pages/chapter_reader_page.dart';
+import '../pages/text_home_page.dart';
 import '../widgets/from_start_bar.dart';
 
 /// Tests never fetch fonts: text falls back to the test font. Call it from
@@ -125,6 +128,7 @@ Future<ProviderContainer> readerTestContainer({
   FakeUserStateDataSource? userState,
   ContentDataSource? content,
   (String, Duration)? playing,
+  TextLayout layout = const PlainTextLayout(),
   List<Override> overrides = const [],
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
@@ -139,6 +143,7 @@ Future<ProviderContainer> readerTestContainer({
         source: FakeTextSource(text: text, alignments: alignments),
         settings: settings,
         title: 'T',
+        layout: layout,
       ),
       contentDataSourceProvider.overrideWithValue(content ?? FakeContent()),
       playbackProvider.overrideWith(FakeReaderPlayback.new),
@@ -198,5 +203,51 @@ class ReaderTestApp extends StatelessWidget {
         );
       },
     ),
+  );
+}
+
+/// The book's home (the continue card and the contents) of [container]'s
+/// book. A chapter it opens is not built: its location is reported to
+/// [onOpen] (`/text/<key>?line=<id>`).
+class ContentsTestApp extends StatefulWidget {
+  const ContentsTestApp({super.key, required this.container, this.onOpen});
+
+  final ProviderContainer container;
+  final ValueChanged<String>? onOpen;
+
+  @override
+  State<ContentsTestApp> createState() => _ContentsTestAppState();
+}
+
+class _ContentsTestAppState extends State<ContentsTestApp> {
+  late final _router = GoRouter(
+    initialLocation: TextRoutes.home,
+    routes: [
+      GoRoute(
+        path: TextRoutes.home,
+        builder: (_, _) => const Scaffold(body: TextHomePage()),
+        routes: [
+          GoRoute(
+            path: ':key',
+            builder: (_, state) {
+              widget.onOpen?.call(state.uri.toString());
+              return const SizedBox();
+            },
+          ),
+        ],
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => UncontrolledProviderScope(
+    container: widget.container,
+    child: MaterialApp.router(routerConfig: _router),
   );
 }

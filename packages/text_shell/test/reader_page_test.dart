@@ -34,9 +34,6 @@ final _chapter = <TextNode>[
   ),
 ];
 
-/// [_chapter]'s lines with no section labels (a book without them).
-final _unlabelled = <TextNode>[TextNode(children: _chapter.single.children)];
-
 ChapterAlignmentsLecture _lecture(String id, String series) =>
     ChapterAlignmentsLecture(
       id: id,
@@ -108,7 +105,6 @@ Future<ProviderContainer> _pump(
   double width = 420,
   bool themed = false,
   List<TextNode>? text,
-  bool showSectionHeadings = true,
 }) async {
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
@@ -117,7 +113,6 @@ Future<ProviderContainer> _pump(
     text: text ?? _chapter,
     alignments: aligned ? alignments ?? _alignments : null,
     lastRead: lastRead,
-    prefs: {if (!showSectionHeadings) 'showSectionHeadings': false},
     downloads: downloads,
     userState: userState,
     content: content ?? FakeContent(missing: missing),
@@ -162,11 +157,22 @@ Finder _lineText(String text) =>
     find.textContaining(RegExp('${RegExp.escape(text)}\$'), findRichText: true);
 
 void main() {
-  testWidgets('renders numbered sections with digits stripped', (tester) async {
+  testWidgets('plain paragraphs, digits stripped, no numbers', (tester) async {
+    final handle = tester.ensureSemantics();
     await _pump(tester);
     expect(find.text('Chapter 1'), findsOneWidget);
     expect(_lineText('שורה ראשונה של הפרק'), findsOneWidget);
-    expect(find.text('1.2', findRichText: true), findsOneWidget);
+    // The core draws no section structure: no numbers, no labels (screen
+    // readers still get them) and no indents.
+    expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
+    expect(find.text('1.2', findRichText: true), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
+    expect(
+      tester.getTopRight(_lineText(_name(2))).dx,
+      tester.getTopRight(_lineText('שורה שניה')).dx,
+    );
+    expect(find.byType(ReaderLineView), findsNWidgets(30));
+    handle.dispose();
     // Play buttons on the aligned lines (l1, l2, l3, l25).
     expect(find.byType(LinePlayButton), findsNWidgets(4));
   });
@@ -281,80 +287,12 @@ void main() {
     expect(container.read(textSettingsProvider).fontScale, closeTo(0.9, 1e-9));
   });
 
-  group('section headings', () {
-    final headings = find.byKey(const ValueKey('reading-headings'));
-
-    Future<void> openOptions(WidgetTester tester) async {
-      await tester.tap(find.byTooltip('Reading options'));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('hidden from reading options: saved, the label goes, the '
-        'number and indent go too, screen readers still get it', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      final container = await _pump(tester);
-      expect(_drawn(tester), contains('1  הקדמה'));
-      await openOptions(tester);
-      expect(find.text('Section headings'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(headings).value, isTrue);
-      await tester.tap(headings);
-      await tester.pumpAndSettle();
-      expect(container.read(textSettingsProvider).showSectionHeadings, isFalse);
-      expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
-      expect(_drawn(tester), isNot(contains('1')));
-      // The sheet stays open, showing the new value.
-      expect(tester.widget<SwitchListTile>(headings).value, isFalse);
-      // Screen readers get the label once the sheet (which hides the page
-      // from them while open) is closed.
-      Navigator.of(tester.element(headings)).pop();
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
-      // Shown again.
-      await openOptions(tester);
-      await tester.tap(headings);
-      await tester.pumpAndSettle();
-      expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
-      expect(_drawn(tester), contains('1  הקדמה'));
-      handle.dispose();
-    });
-
-    testWidgets('a saved choice applies when the chapter opens', (
-      tester,
-    ) async {
-      await _pump(tester, showSectionHeadings: false);
-      expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
-      expect(_drawn(tester), isNot(contains('1.2')));
-      // No nesting indent: a nested section's line starts where the
-      // section above's does.
-      expect(
-        tester.getTopRight(_lineText(_name(2))).dx,
-        tester.getTopRight(_lineText('שורה שניה')).dx,
-      );
-    });
-
-    testWidgets('a book without labels offers no switch', (tester) async {
-      await _pump(tester, text: _unlabelled);
-      await openOptions(tester);
-      expect(find.byTooltip('Larger text'), findsOneWidget);
-      expect(headings, findsNothing);
-    });
-
-    testWidgets('hidden, the switch stays reachable to show them again', (
-      tester,
-    ) async {
-      final container = await _pump(
-        tester,
-        text: _unlabelled,
-        showSectionHeadings: false,
-      );
-      await openOptions(tester);
-      expect(headings, findsOneWidget);
-      await tester.tap(headings);
-      await tester.pumpAndSettle();
-      expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
-    });
+  testWidgets('the core offers no section headings option', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Reading options'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Larger text'), findsOneWidget);
+    expect(find.byKey(const ValueKey('reading-headings')), findsNothing);
   });
 
   testWidgets('reading options save the app-wide look', (tester) async {

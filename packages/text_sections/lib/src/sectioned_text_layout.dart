@@ -2,11 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
-import '../plugin/text_extension.dart';
-import '../providers/text_providers.dart';
-import '../reader/paragraph_text.dart';
-import '../text/chapter_lines.dart';
 import 'chapter_outline.dart';
 import 'section_providers.dart';
 import 'section_view.dart';
@@ -35,6 +32,9 @@ class SectionedTextLayout extends TextLayout {
   ];
 
   @override
+  List<TextPref<Object>> get prefs => [showSectionHeadings];
+
+  @override
   List<ReadingOption> get readingOptions => const [_HeadingsOption()];
 
   @override
@@ -44,6 +44,11 @@ class SectionedTextLayout extends TextLayout {
   @override
   ChapterContents contentsOf(Chapter chapter) => ChapterOutline.of(chapter);
 }
+
+/// Whether the reader shows the section headings (numbers, labels and
+/// nesting indents). Its key predates the `<id>.<name>` rule: it was a core
+/// setting, and users' saved choice stays under it.
+final showSectionHeadings = TextPref<bool>('showSectionHeadings', true);
 
 final _flat = Expando<List<ReaderSection>>('flattenChapter');
 
@@ -61,9 +66,7 @@ class _SectionedText extends ConsumerWidget {
     // time the reading options open and their headings row doesn't appear
     // late.
     ref.listen(bookHasLabelsProvider, (_, _) {});
-    final show = ref.watch(
-      textSettingsProvider.select((s) => s.showSectionHeadings),
-    );
+    final show = ref.watch(showSectionHeadings.provider);
     final sections = _sectionsOf(scope.chapter);
     final styles = show ? sectionHeadingStyles(context, scope.fontSize) : null;
     return Column(
@@ -98,9 +101,7 @@ class _HeadingsOption extends ReadingOption {
 
   @override
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
-    final show = ref.watch(
-      textSettingsProvider.select((s) => s.showSectionHeadings),
-    );
+    final show = ref.watch(showSectionHeadings.provider);
     final hasLabels =
         ref.watch(bookHasLabelsProvider).value ??
         (ref
@@ -114,8 +115,7 @@ class _HeadingsOption extends ReadingOption {
       title: const Text('Section headings'),
       value: show,
       onChanged: (on) => scope.reflow(
-        () =>
-            ref.read(textSettingsProvider.notifier).setShowSectionHeadings(on),
+        () => ref.read(showSectionHeadings.provider.notifier).set(on),
       ),
       contentPadding: EdgeInsets.zero,
     );

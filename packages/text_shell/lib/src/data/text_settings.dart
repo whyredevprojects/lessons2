@@ -19,13 +19,13 @@ final class ReadingPlace {
 
 /// The text shell's own preferences. Kept apart from app_core's
 /// `AppSettings` (a Hive type shared by every app) so text features never
-/// change shared persisted types.
+/// change shared persisted types. Only the core's: an extension's own
+/// preferences are `TextPref`s, stored beside these.
 final class TextSettings {
   const TextSettings({
     this.preferredSeriesId,
     this.followAlong = true,
     this.fontScale = 1.0,
-    this.showSectionHeadings = true,
     this.lastRead,
   });
 
@@ -39,10 +39,6 @@ final class TextSettings {
   /// Reader text size, relative to the theme's body text.
   final double fontScale;
 
-  /// Show the book's section structure in the reader: numbers, labels and
-  /// nesting indents (the contents page always shows it).
-  final bool showSectionHeadings;
-
   /// The last place read, for "continue where you left off".
   final ReadingPlace? lastRead;
 
@@ -50,7 +46,6 @@ final class TextSettings {
     String? Function()? preferredSeriesId,
     bool? followAlong,
     double? fontScale,
-    bool? showSectionHeadings,
     ReadingPlace? Function()? lastRead,
   }) => TextSettings(
     preferredSeriesId: preferredSeriesId != null
@@ -58,7 +53,6 @@ final class TextSettings {
         : this.preferredSeriesId,
     followAlong: followAlong ?? this.followAlong,
     fontScale: fontScale ?? this.fontScale,
-    showSectionHeadings: showSectionHeadings ?? this.showSectionHeadings,
     lastRead: lastRead != null ? lastRead() : this.lastRead,
   );
 }
@@ -69,7 +63,6 @@ const coreTextSettingsKeys = {
   'preferredSeriesId',
   'followAlong',
   'fontScale',
-  'showSectionHeadings',
   'lastReadChapter',
   'lastReadLine',
 };
@@ -101,7 +94,6 @@ abstract class _KeyValueTextSettingsStore implements TextSettingsStore {
       preferredSeriesId: readValue('preferredSeriesId') as String?,
       followAlong: readValue('followAlong') as bool? ?? true,
       fontScale: (readValue('fontScale') as num?)?.toDouble() ?? 1.0,
-      showSectionHeadings: readValue('showSectionHeadings') as bool? ?? true,
       lastRead: chapter == null
           ? null
           : ReadingPlace(chapter, readValue('lastReadLine') as String?),
@@ -115,7 +107,6 @@ abstract class _KeyValueTextSettingsStore implements TextSettingsStore {
     writeValue('preferredSeriesId', s.preferredSeriesId),
     writeValue('followAlong', s.followAlong),
     writeValue('fontScale', s.fontScale),
-    writeValue('showSectionHeadings', s.showSectionHeadings),
     writeValue('lastReadChapter', s.lastRead?.chapterKey),
     writeValue('lastReadLine', s.lastRead?.lineId),
   ]);

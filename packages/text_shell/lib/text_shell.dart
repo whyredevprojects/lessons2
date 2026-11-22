@@ -16,7 +16,7 @@ import 'src/data/text_source.dart';
 import 'src/plugin/plugin_providers.dart';
 import 'src/plugin/text_extension.dart';
 import 'src/plugin/text_pref.dart';
-import 'src/sections/sectioned_text_layout.dart';
+import 'src/plugin/plain_text_layout.dart';
 import 'src/providers/text_next_lecture_resolver.dart';
 import 'src/providers/text_providers.dart';
 import 'src/text/fonts.dart';
@@ -44,7 +44,7 @@ List<Override> textShellOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   required String title,
-  TextLayout layout = const SectionedTextLayout(),
+  TextLayout layout = const PlainTextLayout(),
 }) {
   registerFontLicenses();
   assert(_checkExtensions([layout]));

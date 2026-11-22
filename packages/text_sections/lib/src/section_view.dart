@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
-import '../text/chapter_lines.dart';
-import '../text/fonts.dart';
 import 'sections.dart';
 
 /// The styles of a section's heading at the reader's text size: its

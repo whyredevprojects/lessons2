@@ -1,6 +1,5 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
-
-import '../text/chapter_lines.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
 // The book's section structure, shared by the sectioned reader and its
 // contents so section numbers agree everywhere (and with the website's

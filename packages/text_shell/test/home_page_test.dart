@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/text_home_page.dart';
+import 'package:text_shell/src/plugin/plugin_providers.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
 final _chapters = <String, Chapter>{
   'chapter_01': [
@@ -30,6 +32,40 @@ final _chapters = <String, Chapter>{
     ),
   ],
 };
+
+/// Chapter 1's contents as a layout with sections would give them.
+final class _Chapter1Contents implements ChapterContents {
+  const _Chapter1Contents();
+
+  @override
+  List<ContentsEntry> get entries => const [
+    ContentsEntry(marker: '1', title: 'פתיחה', lineId: 'l1'),
+    ContentsEntry(marker: '2', title: 'בינה', lineId: 'l2'),
+    ContentsEntry(marker: '2.1', title: 'אורך', depth: 1, lineId: 'l2'),
+  ];
+
+  @override
+  String? get summary => 'פתיחה · בינה';
+
+  @override
+  ContentsEntry? entryAt(String lineId) => switch (lineId) {
+    'l1' => entries[0],
+    'l2' => entries[2],
+    _ => null,
+  };
+}
+
+/// The core's plain text, with contents for chapter 1: the home shows
+/// whatever contents the app's layout gives it.
+class _ContentsLayout extends PlainTextLayout {
+  const _ContentsLayout();
+
+  @override
+  ChapterContents contentsOf(Chapter chapter) =>
+      identical(chapter, _chapters['chapter_01'])
+      ? const _Chapter1Contents()
+      : ChapterContents.none;
+}
 
 class _Source implements TextSource {
   @override
@@ -85,6 +121,7 @@ void main() {
     ReadingPlace? lastRead,
     PlaybackState playback = const PlaybackState(),
     String? followed,
+    TextLayout layout = const _ContentsLayout(),
   }) async {
     visited = [];
     final settings = MemoryTextSettingsStore();
@@ -112,6 +149,7 @@ void main() {
         overrides: [
           textSourceProvider.overrideWithValue(_Source()),
           textSettingsStoreProvider.overrideWithValue(settings),
+          textLayoutProvider.overrideWithValue(layout),
           playbackProvider.overrideWith(() => _Playback(playback)),
           followedChapterProvider.overrideWith(() => _Followed(followed)),
         ],
@@ -151,6 +189,20 @@ void main() {
     await tester.tap(find.text('אורך'));
     await tester.pumpAndSettle();
     expect(visited, ['/text/chapter_01?line=l2']);
+  });
+
+  testWidgets('the core\'s plain layout: opening words, no outline', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      layout: const PlainTextLayout(),
+      lastRead: const ReadingPlace('chapter_01', 'l2'),
+    );
+    expect(find.text('שורה ראשונה של הפרק'), findsOneWidget);
+    expect(find.byTooltip('Show sections'), findsNothing);
+    expect(find.text('Chapter 1'), findsOneWidget);
+    expect(find.text('שורה שניה'), findsOneWidget);
   });
 
   testWidgets('continue card shows the place and opens it', (tester) async {
