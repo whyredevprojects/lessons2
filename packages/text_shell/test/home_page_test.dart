@@ -61,17 +61,6 @@ class _Source implements TextSource {
         );
 }
 
-class _Settings implements TextSettingsStore {
-  _Settings(this.s);
-  TextSettings s;
-
-  @override
-  TextSettings read() => s;
-
-  @override
-  Future<void> write(TextSettings settings) async => s = settings;
-}
-
 class _Playback extends PlaybackNotifier {
   _Playback(this.initial);
   final PlaybackState initial;
@@ -98,6 +87,8 @@ void main() {
     String? followed,
   }) async {
     visited = [];
+    final settings = MemoryTextSettingsStore();
+    await settings.write(TextSettings(lastRead: lastRead));
     final router = GoRouter(
       initialLocation: '/text',
       routes: [
@@ -120,9 +111,7 @@ void main() {
       ProviderScope(
         overrides: [
           textSourceProvider.overrideWithValue(_Source()),
-          textSettingsStoreProvider.overrideWithValue(
-            _Settings(TextSettings(lastRead: lastRead)),
-          ),
+          textSettingsStoreProvider.overrideWithValue(settings),
           playbackProvider.overrideWith(() => _Playback(playback)),
           followedChapterProvider.overrideWith(() => _Followed(followed)),
         ],

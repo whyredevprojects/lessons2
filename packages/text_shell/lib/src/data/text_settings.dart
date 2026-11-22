@@ -63,25 +63,85 @@ final class TextSettings {
   );
 }
 
-/// Persists [TextSettings].
+/// The store keys [TextSettingsStore.read] and [TextSettingsStore.write]
+/// own. A [TextPref] (an extension's own preference) never uses one.
+const coreTextSettingsKeys = {
+  'preferredSeriesId',
+  'followAlong',
+  'fontScale',
+  'showSectionHeadings',
+  'lastReadChapter',
+  'lastReadLine',
+};
+
+/// Persists [TextSettings], and, beside them, the plain values of
+/// extensions' own preferences ([readValue], [writeValue]), each under its
+/// own key in the same store.
 abstract interface class TextSettingsStore {
   TextSettings read();
+
+  /// Writes the core settings' keys only; other keys stay as they are.
   Future<void> write(TextSettings settings);
+
+  /// The value stored under [key], or null when none is: a bool, int,
+  /// double, String or list of Strings, as [writeValue] stored it.
+  Object? readValue(String key);
+
+  /// Stores [value] under [key]; null deletes it.
+  Future<void> writeValue(String key, Object? value);
 }
 
-class MemoryTextSettingsStore implements TextSettingsStore {
-  TextSettings _s = const TextSettings();
+/// A [TextSettingsStore] over flat plain values by key, the layout both
+/// stores share (so a test's memory store reads like the device's box).
+abstract class _KeyValueTextSettingsStore implements TextSettingsStore {
+  @override
+  TextSettings read() {
+    final chapter = readValue('lastReadChapter') as String?;
+    return TextSettings(
+      preferredSeriesId: readValue('preferredSeriesId') as String?,
+      followAlong: readValue('followAlong') as bool? ?? true,
+      fontScale: (readValue('fontScale') as num?)?.toDouble() ?? 1.0,
+      showSectionHeadings: readValue('showSectionHeadings') as bool? ?? true,
+      lastRead: chapter == null
+          ? null
+          : ReadingPlace(chapter, readValue('lastReadLine') as String?),
+    );
+  }
+
+  /// Starts every key's write at once, so a store whose [writeValue] takes
+  /// effect synchronously (memory) reads the new settings straight away.
+  @override
+  Future<void> write(TextSettings s) => Future.wait([
+    writeValue('preferredSeriesId', s.preferredSeriesId),
+    writeValue('followAlong', s.followAlong),
+    writeValue('fontScale', s.fontScale),
+    writeValue('showSectionHeadings', s.showSectionHeadings),
+    writeValue('lastReadChapter', s.lastRead?.chapterKey),
+    writeValue('lastReadLine', s.lastRead?.lineId),
+  ]);
+}
+
+/// [TextSettingsStore] in memory (tests, and the default before an app
+/// overrides it).
+class MemoryTextSettingsStore extends _KeyValueTextSettingsStore {
+  final _values = <String, Object>{};
 
   @override
-  TextSettings read() => _s;
+  Object? readValue(String key) => _values[key];
 
   @override
-  Future<void> write(TextSettings settings) async => _s = settings;
+  Future<void> writeValue(String key, Object? value) async {
+    if (value == null) {
+      _values.remove(key);
+    } else {
+      _values[key] = value;
+    }
+  }
 }
 
 /// [TextSettingsStore] in a Hive box of plain values (no adapters, so no
 /// type ids to keep stable). Hive must already be initialised.
-class HiveTextSettingsStore implements TextSettingsStore {
+class HiveTextSettingsStore extends _KeyValueTextSettingsStore {
   HiveTextSettingsStore._(this._box);
 
   static const boxName = 'text_settings';
@@ -92,28 +152,9 @@ class HiveTextSettingsStore implements TextSettingsStore {
       HiveTextSettingsStore._(await Hive.openBox<Object>(boxName));
 
   @override
-  TextSettings read() {
-    final chapter = _box.get('lastReadChapter') as String?;
-    return TextSettings(
-      preferredSeriesId: _box.get('preferredSeriesId') as String?,
-      followAlong: _box.get('followAlong') as bool? ?? true,
-      fontScale: (_box.get('fontScale') as num?)?.toDouble() ?? 1.0,
-      showSectionHeadings: _box.get('showSectionHeadings') as bool? ?? true,
-      lastRead: chapter == null
-          ? null
-          : ReadingPlace(chapter, _box.get('lastReadLine') as String?),
-    );
-  }
+  Object? readValue(String key) => _box.get(key);
 
   @override
-  Future<void> write(TextSettings s) async {
-    Future<void> put(String key, Object? value) =>
-        value == null ? _box.delete(key) : _box.put(key, value);
-    await put('preferredSeriesId', s.preferredSeriesId);
-    await put('followAlong', s.followAlong);
-    await put('fontScale', s.fontScale);
-    await put('showSectionHeadings', s.showSectionHeadings);
-    await put('lastReadChapter', s.lastRead?.chapterKey);
-    await put('lastReadLine', s.lastRead?.lineId);
-  }
+  Future<void> writeValue(String key, Object? value) =>
+      value == null ? _box.delete(key) : _box.put(key, value);
 }
