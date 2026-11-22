@@ -29,10 +29,10 @@ String guideStatusLine({String? teacher, String? status, String? provenance}) {
 /// [ordinal] of the guide's) sums the chapter up.
 typedef OverviewPlay = ({BlockPlay play, int ordinal, String lecture});
 
-/// The guide's header: its title, whose it is and how far along, and the
-/// chapter overview, folded until opened; opened, under it, "Hear him sum
-/// it up" with a play button for each place the class does
-/// ([overviewPlays]).
+/// The guide's header: its title, whose it is and how far along, the way
+/// into its contents ([onContents]), and the chapter overview, folded
+/// until opened; opened, under it, "Hear him sum it up" with a play
+/// button for each place the class does ([overviewPlays]).
 class GuideHeader extends StatelessWidget {
   const GuideHeader({
     super.key,
@@ -43,7 +43,11 @@ class GuideHeader extends StatelessWidget {
     required this.onOverview,
     this.overviewPlays = const [],
     this.compact = false,
+    this.onContents,
   });
+
+  /// Opens the guide's contents; null for none (a guide without sections).
+  final VoidCallback? onContents;
 
   final List<OverviewPlay> overviewPlays;
 
@@ -63,6 +67,10 @@ class GuideHeader extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final overview = guide.overview;
+    final button = TextButton.styleFrom(
+      minimumSize: const Size(40, 40),
+      padding: EdgeInsets.zero,
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 8, 4),
       child: Column(
@@ -93,25 +101,39 @@ class GuideHeader extends StatelessWidget {
               'The chapter\'s text has changed since this guide was written.',
               style: quiet,
             ),
-          if (overview != null) ...[
+          if (overview != null || onContents != null)
             SelectionContainer.disabled(
-              child: MergeSemantics(
-                child: Semantics(
-                  expanded: overviewOpen,
-                  child: TextButton.icon(
-                    onPressed: onOverview,
-                    icon: Icon(
-                      overviewOpen ? Icons.expand_less : Icons.chevron_right,
+              child: Wrap(
+                spacing: 16,
+                children: [
+                  if (overview != null)
+                    MergeSemantics(
+                      child: Semantics(
+                        expanded: overviewOpen,
+                        child: TextButton.icon(
+                          onPressed: onOverview,
+                          icon: Icon(
+                            overviewOpen
+                                ? Icons.expand_less
+                                : Icons.chevron_right,
+                          ),
+                          label: const Text('Chapter overview'),
+                          style: button,
+                        ),
+                      ),
                     ),
-                    label: const Text('Chapter overview'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(40, 40),
-                      padding: EdgeInsets.zero,
+                  if (onContents case final open?)
+                    TextButton.icon(
+                      key: const ValueKey('study-contents'),
+                      onPressed: open,
+                      icon: const Icon(Icons.toc),
+                      label: const Text('Contents'),
+                      style: button,
                     ),
-                  ),
-                ),
+                ],
               ),
             ),
+          if (overview != null) ...[
             if (overviewOpen)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -524,18 +546,19 @@ class NowPlayingChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    button: true,
-    label: 'Back to now playing',
-    excludeSemantics: true,
-    child: ActionChip(
-      key: const ValueKey('study-now-playing'),
-      onPressed: onTap,
-      avatar: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
-      label: const Text('Now playing'),
-      elevation: 2,
+  // The chip's own node (its tap and focus), labelled for where it goes.
+  Widget build(BuildContext context) => ActionChip(
+    key: const ValueKey('study-now-playing'),
+    onPressed: onTap,
+    avatar: ExcludeSemantics(
+      child: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
     ),
+    label: Semantics(
+      label: 'Back to now playing',
+      excludeSemantics: true,
+      child: const Text('Now playing'),
+    ),
+    elevation: 2,
   );
 }
 
@@ -564,47 +587,91 @@ class SectionStripFade extends StatelessWidget {
 }
 
 /// The strip pinned at the top of the guide: the title of the section
-/// being read, once its own title has scrolled away. Tapping it folds the
-/// section.
+/// being read, once its own title has scrolled away. Tapping it opens the
+/// guide's contents ([onContents]); its own button folds the section
+/// ([onFold]).
 class SectionStrip extends StatelessWidget {
-  const SectionStrip({super.key, required this.title, required this.onTap});
+  const SectionStrip({
+    super.key,
+    required this.title,
+    required this.onContents,
+    required this.onFold,
+  });
 
   final String title;
-  final VoidCallback onTap;
+  final VoidCallback onContents;
+  final VoidCallback onFold;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
       color: theme.colorScheme.surfaceContainer,
-      child: Semantics(
-        container: true,
-        button: true,
-        expanded: true,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+      child: Row(
+        children: [
+          Expanded(
+            // Its ink well's tap and focus kept (Tab reaches it), the
+            // visible title left to the label.
+            child: Semantics(
+              container: true,
+              button: true,
+              label: '$title, open contents',
+              child: InkWell(
+                key: const ValueKey('study-strip-contents'),
+                onTap: onContents,
+                child: ExcludeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        8,
+                        4,
+                        8,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.toc,
+                            size: 18,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const Icon(Icons.expand_less, size: 20),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+          MergeSemantics(
+            child: Semantics(
+              expanded: true,
+              child: IconButton(
+                onPressed: onFold,
+                tooltip: 'Fold section',
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.expand_less, size: 20),
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
     );
   }
@@ -636,11 +703,13 @@ class PlayPill extends StatelessWidget {
       child: Tooltip(
         message: semantic,
         excludeFromSemantics: true,
+        // The button's node keeps the ink well's tap and focus (so a
+        // screen reader can press it and Tab reaches it); only the
+        // visible text is left out, the label saying it.
         child: Semantics(
           container: true,
           button: true,
           label: semantic,
-          excludeSemantics: true,
           child: Material(
             color: other ? Colors.transparent : reader.playFill,
             shape: StadiumBorder(
@@ -652,29 +721,31 @@ class PlayPill extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: play.onPressed,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        other
-                            ? Icons.play_arrow_outlined
-                            : Icons.play_arrow_rounded,
-                        size: 18,
-                        color: other ? reader.otherIcon : reader.playIcon,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        text,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurface,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 32),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          other
+                              ? Icons.play_arrow_outlined
+                              : Icons.play_arrow_rounded,
+                          size: 18,
+                          color: other ? reader.otherIcon : reader.playIcon,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 2),
+                        Text(
+                          text,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

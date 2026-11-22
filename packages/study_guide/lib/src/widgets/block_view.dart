@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
+import '../logic/audio_anchors.dart' show clockTime;
 import '../model/study_chapter.dart';
 import 'prose.dart';
 import 'study_colors.dart';
+
+export '../logic/audio_anchors.dart' show clockTime;
 
 /// What a block's kind is called, for its lead and its semantics label.
 String kindLabel(BlockKind kind) => switch (kind) {
@@ -18,14 +21,6 @@ String kindLabel(BlockKind kind) => switch (kind) {
   BlockKind.digression => 'Digression',
   BlockKind.recap => 'Recap',
 };
-
-/// [seconds] as "4:28" (or "1:04:28").
-String clockTime(double seconds) {
-  final s = seconds.floor();
-  final h = s ~/ 3600, m = (s % 3600) ~/ 60, sec = s % 60;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '$m:${two(sec)}';
-}
 
 /// The guide's English at the reader's text size: the app's sans at
 /// bodyLarge, 16 at size 1, line height 1.5.
@@ -367,11 +362,12 @@ class GuidePlayButton extends StatelessWidget {
           Tooltip(
             message: semantic,
             excludeFromSemantics: true,
+            // Its ink well's tap and focus kept: a screen reader can
+            // press it, and Tab reaches it.
             child: Semantics(
               container: true,
               button: true,
               label: semantic,
-              excludeSemantics: true,
               child: Material(
                 color: other != null ? Colors.transparent : reader.playFill,
                 shape: CircleBorder(
@@ -385,16 +381,20 @@ class GuidePlayButton extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: play.onPressed,
-                  child: SizedBox.square(
-                    dimension: dimension,
-                    child: Icon(
-                      isCurrent
-                          ? Icons.replay
-                          : other != null
-                          ? Icons.play_arrow_outlined
-                          : Icons.play_arrow_rounded,
-                      size: compact ? 18 : 24,
-                      color: other != null ? reader.otherIcon : reader.playIcon,
+                  child: ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: dimension,
+                      child: Icon(
+                        isCurrent
+                            ? Icons.replay
+                            : other != null
+                            ? Icons.play_arrow_outlined
+                            : Icons.play_arrow_rounded,
+                        size: compact ? 18 : 24,
+                        color: other != null
+                            ? reader.otherIcon
+                            : reader.playIcon,
+                      ),
                     ),
                   ),
                 ),

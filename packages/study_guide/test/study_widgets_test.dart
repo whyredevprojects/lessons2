@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction, Tristate;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
@@ -77,6 +79,11 @@ StudyChapter _longGuide(int blocks) => StudyChapter(
         ],
       ),
   ],
+);
+
+/// Taps a contents row at its start: its middle may be its play button.
+Future<void> _tapRow(WidgetTester tester, Finder row) => tester.tapAt(
+  tester.getTopLeft(row) + Offset(24, tester.getSize(row).height / 2),
 );
 
 Widget _pane({
@@ -399,7 +406,7 @@ void main() {
     });
 
     testWidgets('scrolled into a section, its title is pinned on top; '
-        'tapping it folds the section', (tester) async {
+        'its fold button folds the section', (tester) async {
       tester.view.physicalSize = const Size(400, 600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -415,7 +422,7 @@ void main() {
       final strip = find.byType(SectionStrip);
       expect(strip, findsOneWidget);
       final title = tester.widget<SectionStrip>(strip).title;
-      await tester.tap(strip);
+      await tester.tap(find.byTooltip('Fold section'));
       await tester.pumpAndSettle();
       final state = tester.state<StudyGuidePaneState>(
         find.byType(StudyGuidePane),
@@ -425,6 +432,33 @@ void main() {
         state.items.items.whereType<SectionTitleItem>().elementAt(s).collapsed,
         isTrue,
       );
+    });
+
+    testWidgets('folded from deep in a long section, its title lands on '
+        'top', (tester) async {
+      tester.view.physicalSize = const Size(390, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(_pane(guide: _longGuide(40))));
+      await tester.pumpAndSettle();
+      final list = find.byKey(const ValueKey('study-guide-list'));
+      for (var i = 0; i < 8; i++) {
+        await tester.drag(list, const Offset(0, -300));
+        await tester.pumpAndSettle();
+      }
+      final title = tester
+          .widget<SectionStrip>(find.byType(SectionStrip))
+          .title;
+      await tester.tap(find.byTooltip('Fold section'));
+      await tester.pumpAndSettle();
+      final heading = find.text(title, findRichText: true);
+      expect(heading, findsWidgets);
+      final top = tester.getTopLeft(list).dy;
+      expect(
+        tester.getTopLeft(heading.first).dy - top,
+        inInclusiveRange(0, 60),
+      );
+      expect(find.byType(SectionStrip), findsNothing);
     });
 
     testWidgets('a play resumes following (the reader\'s plays)', (
@@ -665,6 +699,351 @@ void main() {
       await tester.pumpWidget(pane(45));
       await tester.pumpAndSettle();
       expect(state.firstInView, place);
+    });
+  });
+
+  group('the contents', () {
+    Finder byId(String id) => find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.identifier == id,
+    );
+    bool selected(WidgetTester tester, String id) =>
+        tester.widget<Semantics>(byId(id)).properties.selected ?? false;
+
+    /// Chapter 9's contents plus a section no class records.
+    StudyChapter guideWithSilentSection() {
+      final g = chapter09();
+      return StudyChapter(
+        series: g.series,
+        chapter: g.chapter,
+        title: g.title,
+        sections: [
+          ...g.sections,
+          StudySection(
+            title: 'Not recorded',
+            passages: [
+              StudyPassage(
+                lines: const ['x'],
+                blocks: [
+                  StudyBlock(
+                    kind: BlockKind.story,
+                    title: 'Untimed',
+                    text: InlineText('A story.'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    Future<
+      ({
+        ValueNotifier<int?> current,
+        List<GuideContentsRow> jumps,
+        List<GuideContentsRow> plays,
+      })
+    >
+    pumpContents(
+      WidgetTester tester, {
+      int? block,
+      VoidCallback? onClose,
+    }) async {
+      final contents = GuideContents.of(guideWithSilentSection(), const [
+        class058,
+        class059,
+      ]);
+      final current = ValueNotifier<int?>(block);
+      final jumps = <GuideContentsRow>[], plays = <GuideContentsRow>[];
+      await tester.pumpWidget(
+        _app(
+          GuideContentsView(
+            contents: contents,
+            current: current,
+            onJump: jumps.add,
+            onClose: onClose,
+            playOf: (row) => switch (contents.startOf(row)?.start) {
+              final start? => BlockPlay(
+                start: start,
+                onPressed: () => plays.add(row),
+                otherClass: contents.startOf(row)!.lecture == class059
+                    ? '059'
+                    : null,
+              ),
+              null => null,
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (current: current, jumps: jumps, plays: plays);
+    }
+
+    testWidgets('sections with their titled blocks nested; pills name the '
+        'class and time; none without a start', (tester) async {
+      await pumpContents(tester);
+      expect(find.text('Contents'), findsOneWidget);
+      final guide = chapter09();
+      for (final s in guide.sections) {
+        expect(find.text(s.title, findRichText: true), findsOneWidget);
+      }
+      final film = find.text(
+        'MASHAL · The film in the projector',
+        findRichText: true,
+      );
+      expect(film, findsOneWidget);
+      // Indented under its section.
+      expect(
+        tester.getTopLeft(film).dx,
+        greaterThan(
+          tester
+              .getTopLeft(
+                find.text(guide.sections[1].title, findRichText: true),
+              )
+              .dx,
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('Mashal: The film in the projector'),
+        findsOneWidget,
+      );
+      expect(find.text('Class 1 · 4:28'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Play this mashal, class 1, from 4:28'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Play this section, class 1, from 0:07'),
+        findsOneWidget,
+      );
+      // The last section is class 059's, the guide's second: named so.
+      expect(
+        find.bySemanticsLabel(RegExp('Play this section, class 2, ')),
+        findsOneWidget,
+      );
+      // The section no class records: rows, no pills.
+      expect(find.text('STORY · Untimed', findRichText: true), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Play this story')), findsNothing);
+      expect(byId('study-contents-section-4'), findsOneWidget);
+      expect(
+        tester
+            .widget<Semantics>(byId('study-contents-section-0'))
+            .properties
+            .hint,
+        'Show in guide',
+      );
+      expect(find.byTooltip('Close'), findsNothing);
+    });
+
+    testWidgets('the row the class is on is selected, its section dotted; '
+        'both move with it; none for no block', (tester) async {
+      final r = await pumpContents(tester, block: 4);
+      expect(selected(tester, 'study-contents-block-4'), isTrue);
+      expect(selected(tester, 'study-contents-section-1'), isFalse);
+      final dot = find.byKey(const ValueKey('study-contents-dot'));
+      expect(dot, findsOneWidget);
+      // On its section's row.
+      expect(
+        tester
+            .getRect(byId('study-contents-section-1'))
+            .contains(tester.getCenter(dot)),
+        isTrue,
+      );
+      r.current.value = 8;
+      await tester.pumpAndSettle();
+      expect(selected(tester, 'study-contents-block-4'), isFalse);
+      expect(selected(tester, 'study-contents-section-3'), isTrue);
+      expect(dot, findsNothing);
+      r.current.value = null;
+      await tester.pumpAndSettle();
+      for (var s = 0; s < 5; s++) {
+        expect(selected(tester, 'study-contents-section-$s'), isFalse);
+      }
+    });
+
+    testWidgets('focus stays on a row as the marker moves onto and off '
+        'it', (tester) async {
+      final r = await pumpContents(tester);
+      // The row's ink well's focus node.
+      FocusNode focusOf(String id) {
+        final focus = find
+            .descendant(of: byId(id), matching: find.byType(Focus))
+            .first;
+        return Focus.of(
+          tester.element(
+            find
+                .descendant(of: focus, matching: find.byType(MouseRegion))
+                .first,
+          ),
+        );
+      }
+
+      final node = focusOf('study-contents-section-1');
+      node.requestFocus();
+      await tester.pump();
+      expect(node.hasPrimaryFocus, isTrue);
+      r.current.value = 3;
+      await tester.pumpAndSettle();
+      expect(selected(tester, 'study-contents-section-1'), isTrue);
+      expect(focusOf('study-contents-section-1'), same(node));
+      expect(node.hasPrimaryFocus, isTrue);
+      r.current.value = null;
+      await tester.pumpAndSettle();
+      expect(node.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('rows and pills can be pressed and focused by assistive '
+        'technology', (tester) async {
+      final handle = tester.ensureSemantics();
+      final r = await pumpContents(tester);
+      final pill = find.bySemanticsLabel(
+        'Play this mashal, class 1, from 4:28',
+      );
+      final row = find.bySemanticsLabel('Mashal: The film in the projector');
+      for (final f in [pill, row]) {
+        final data = tester.getSemantics(f).getSemanticsData();
+        expect(data.hasAction(SemanticsAction.tap), isTrue);
+        expect(data.flagsCollection.isFocused, isNot(Tristate.none));
+      }
+      tester.semantics.tap(
+        find.semantics.byLabel('Play this mashal, class 1, from 4:28'),
+      );
+      tester.semantics.tap(
+        find.semantics.byLabel('Mashal: The film in the projector'),
+      );
+      expect(r.plays, [(section: 1, entry: 0)]);
+      expect(r.jumps, [(section: 1, entry: 0)]);
+      handle.dispose();
+    });
+
+    testWidgets('a row tapped asks to show it; its pill plays it', (
+      tester,
+    ) async {
+      final r = await pumpContents(tester, onClose: () {});
+      await _tapRow(
+        tester,
+        find.bySemanticsLabel('Mashal: The film in the projector'),
+      );
+      await _tapRow(tester, find.bySemanticsLabel(RegExp(r'^The answer is')));
+      await tester.tap(
+        find.bySemanticsLabel('Play this mashal, class 1, from 4:28'),
+      );
+      expect(r.jumps, [(section: 1, entry: 0), (section: 1, entry: null)]);
+      expect(r.plays, [(section: 1, entry: 0)]);
+      expect(find.byTooltip('Close'), findsOneWidget);
+    });
+
+    testWidgets('large text: the pill under its title', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpContents(tester);
+      final title = tester.getRect(
+        find.text('MASHAL · The film in the projector', findRichText: true),
+      );
+      final pill = tester.getRect(find.text('Class 1 · 4:28'));
+      expect(pill.top, greaterThanOrEqualTo(title.bottom));
+    });
+  });
+
+  group('the pane\'s contents', () {
+    StudyChapter withDigression() => StudyChapter(
+      series: 's',
+      chapter: 'chapter_01',
+      title: 'With a digression',
+      sections: [
+        for (var s = 0; s < 3; s++)
+          StudySection(
+            title: 'Section $s',
+            passages: [
+              StudyPassage(
+                lines: ['l$s'],
+                blocks: [
+                  for (var b = 0; b < 4; b++)
+                    StudyBlock(
+                      kind: s == 2 && b == 1
+                          ? BlockKind.digression
+                          : BlockKind.explanation,
+                      title: s == 2 && b == 1 ? 'The aquifer' : null,
+                      text: InlineText('Block $s.$b. ${'word ' * 80}'),
+                      audio: [
+                        BlockAudio(lecture: 'L', start: s * 400.0 + b * 100),
+                      ],
+                    ),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+
+    testWidgets('a folded digression is unfolded when the contents jump '
+        'to it', (tester) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(_pane(guide: withDigression())));
+      await tester.pumpAndSettle();
+      final list = find.byKey(const ValueKey('study-guide-list'));
+      final fold = find.byTooltip('Fold the digression');
+      await tester.scrollUntilVisible(
+        fold,
+        200,
+        scrollable: find
+            .descendant(of: list, matching: find.byType(Scrollable))
+            .first,
+      );
+      // Mid-pane, clear of the pinned strip.
+      await Scrollable.ensureVisible(tester.element(fold), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(fold);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Show the digression'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('study-strip-contents')));
+      await tester.pumpAndSettle();
+      await _tapRow(tester, find.bySemanticsLabel('Digression: The aquifer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byTooltip('Show the digression'), findsNothing);
+      expect(fold, findsOneWidget);
+      final pane = tester.state<StudyGuidePaneState>(
+        find.byType(StudyGuidePane),
+      );
+      expect(pane.topOf(pane.items.itemOfBlock(9)!), closeTo(0.15, 0.01));
+    });
+
+    testWidgets('a guide without sections has no "Contents"', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          _pane(
+            guide: StudyChapter(
+              series: 's',
+              chapter: 'c',
+              title: 'Empty',
+              sections: const [],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Empty'), findsOneWidget);
+      expect(find.byKey(const ValueKey('study-contents')), findsNothing);
+    });
+
+    testWidgets('handed another guide while open: the contents close', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(_pane(guide: chapter09())));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('study-contents')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.pumpWidget(_app(_pane(guide: withDigression())));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 
