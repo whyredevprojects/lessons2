@@ -73,7 +73,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
 │  ...והתירוץ לכל זה הוא ענין ▌│  (tap line = play, amber line highlight)
 │     הצמצום כידוע, דאם היה... │  ~1/3 of the body
 ├────────────═══───────────────┤  divider: 24 px hit area, 32x4 grip
-│ ≡ The answer is tzimtzum   ⌃ │  pinned strip: current section title (tap opens Contents; ⌃ folds)
+│ The answer is tzimtzum ⌃     │  pinned strip: current section title (tap collapses)
 │ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
 │ והתירוץ לכל זה…    ⤴         │  passage header: incipit (RTL serif); tap scrolls Hebrew pane
 │   והתירוץ לכל זה הוא ענין     │  phrase: Hebrew small, muted, end-aligned
@@ -101,7 +101,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
 ```
 
 ### 2.4 Guide pane item order
-1. **Header (always first):** the guide title (from `title`). Below it, small: "Rabbi Amiram Markel · AI draft, not reviewed" (from `status` and `provenance`; the demo's non-dismissible draft notice, shrunk). Then "Chapter overview ▸", collapsed, and beside it "≡ Contents" (§2.6; none for a guide without sections).
+1. **Header (always first):** the guide title (from `title`). Below it, small: "Rabbi Amiram Markel · AI draft, not reviewed" (from `status` and `provenance`; the demo's non-dismissible draft notice, shrunk). Then "Chapter overview ▸", collapsed.
 2. **Per section:**
    - A section title in titleMedium, bold. Tapping it collapses or expands the section (chevron, `expanded` semantics).
    - "In short:" plus the `summary`, as a quiet callout (the demo's style).
@@ -154,16 +154,6 @@ Directionality:
 
 Inline Markdown: a small hand-written parser in the package turns `**`, `*`, nesting and `\n\n` into `TextSpan`s. An unmatched `*` stays literal. Don't use `flutter_markdown`: it is discontinued and pulls in legacy material.
 
-### 2.6 Contents
-A quick way to see the guide's headings and move between the guide and the class. It opens from the header's "Contents" button and from the pinned strip's body (the strip's own ⌃ button folds the section and jumps to its title). Both live inside the pane: `ReaderPlugin` has no toolbar seam, and text_shell needs none.
-
-- **Presentation, the "Aa" rule (600 px window width):** a modal bottom sheet on a phone (root navigator, drag handle, height fitting its rows up to 85% of the screen, then scrolling); on a wider window a `MenuAnchor` popover at the pane's top-start, under the strip, `min(440, pane − 16)` wide and at most `min(70% of the window, pane − 24)` tall, with a ✕ (Esc and an outside tap close it too). Not a side panel.
-- **Rows** (pure: `logic/guide_contents.dart`): one per section, with its titled meshalim, stories and digressions nested under it. Consecutive blocks of the same kind and title in a section are one row (a long mashal cut into blocks), whatever untitled blocks lie between; a block of another title is its own row even when it runs on in the paragraph (`join`). Untitled ones and other kinds aren't listed. No class dividers: guide order isn't class order.
-- **Each row's trailing item is its `PlayPill`:** "Class 2 · 14:05" in a guide of more than one class (its place in the index's `lectures`), else "14:05"; filled for the playing class, hollow for another. A section's start is `sectionStart`, a row's its first block's main audio; without one, no pill.
-- **Where the class is:** the row whose blocks hold the current block, else its section's row, gets the current `SectionTitle`'s treatment (`followFill` at 60%, a static `followBar` rail); a marked titled row's section shows the passage header's amber dot. It moves live; none without a current block (nothing playing, another series, Follow along off).
-- **Opening:** the rows are built at once (some fifty at most); the list opens with the marked row a third of the way down (else the strip's section), and focus on it.
-- **Sizes:** section rows titleSmall w600, wrapping, at least 48 px; titled rows "MASHAL · {title}" (the label in its card's ink), two lines at most, indented 16 px, at least 44 px. At a text scale where a 14 px label passes 20 px, the pill drops under its title. The app's text scale, not the reader's `fontScale`.
-
 ## 3. Interactions
 - **Play from a block:**
   - Tapping the margin button calls `host.playAt(block.lecture, start)`. The class is loaded if it isn't already, then seeks and plays.
@@ -181,9 +171,6 @@ A quick way to see the guide's headings and move between the guide and the class
   - Follow resumes on a chip tap, on any play action, or when the current block becomes wholly visible through the user's own scrolling.
   - While paused, the highlight still moves; only the scrolling stops.
   - Scrolling the guide does not affect the Hebrew pane, and the reverse also holds.
-- **Contents, a row tapped:** the contents close and the row is shown in the guide (a section's title at the top, a titled row's first block 15% down), by a jump. It is explicit, so it unfolds its section, and a folded digression it lands on. With a block current, a jump elsewhere pauses guide follow like a scroll by hand (the chip shows); the marked row is "back to now playing": follow resumes on the current block, with no chip. The Hebrew pane never moves.
-- **Contents, ▶ on a row:** the contents close, its section unfolds and the class plays from there (`playAt`), which resumes follow; the guide follows once that block is current.
-- **Contents, the guide swapped while open** (another guide for the chapter): they close, their rows being the old guide's.
 - **Collapsed sections or digressions:** follow never expands them. When the current block is inside one, the header shows the rail and progress instead.
 - **Divider:**
   - Drag clamps the text pane to 20–70% of the body. Double-tap resets to the default (38% stacked, 42% side by side).
@@ -316,8 +303,6 @@ This is stated as needs, not current internals, because text_shell is being refa
 - **Phrases:** `selected` when their line is current.
 - **Controls:** the play button, the Now playing chip ("Back to now playing") and the section and digression toggles (with `expanded`) are buttons.
 - **Divider:** a slider with increase/decrease actions.
-- **Pinned strip:** its body is a button "<title>, open contents"; its fold button has the tooltip "Fold section" and `expanded` semantics.
-- **Contents:** the sheet or popover is a named route scope "Contents" with a "Contents" header. A section row is a button labelled with its title, hint "Show in guide", `identifier: 'study-contents-section-<s>'`; a titled row is labelled as its block is ("Mashal: The film in the projector"), `identifier: 'study-contents-block-<first block>'`. Only the marked row is `selected` (`aria-selected` on web); the dot is excluded. The pills are separate buttons after their rows: "Play this section from 0:07", "Play this mashal, class 065, from 22:26". Focus opens on the marked row and returns to the invoker on close; Esc and Back close.
 - **No live announcements** of block changes (too noisy).
 - **Hit areas:** every target is at least 40 px.
 - **Reduced motion:** honoured.
@@ -329,7 +314,6 @@ This is stated as needs, not current internals, because text_shell is being refa
 - Flattening and lecture dividers.
 - `guide_choice`: playing a guide series, another teacher, nothing playing with the teacher having a guide or not, index failed.
 - Lenient JSON parse.
-- Contents (`guide_contents_test.dart`): a row per section in order with `sectionStart`; only titled meshalim, stories and digressions, from their first block; same kind and title merged across other blocks and passages but not sections; another title (even `join`) its own row; untitled and other kinds skipped; no start, no pill; `rowAt`; the pill's "Class N · m:ss" and one-class forms. On the real export the rows come to chapter 6's 37 (of 48 titled blocks) and Walters' chapter 10's 31.
 - Phrase→line mapping: in `data/tools` tests (TypeScript), because the export computes it.
 
 **Widget tests** (fake playback from `app_core/testing`, an in-memory `StudyGuideSource`, a fixture trimmed from `chapter_09`):
@@ -344,8 +328,6 @@ This is stated as needs, not current internals, because text_shell is being refa
 - Follow along off means no `selected` and no scrolling.
 - Phrase tap calls `revealLine`.
 - Toggling the view keeps the Hebrew pane's scroll offset.
-- Contents, pure (`GuideContentsView`): kind labels, nesting and pills (none without a start); the marked row `selected` with its section's dot, both moving with the notifier, none for null; row and pill taps; labels, hints and identifiers; the pill under its title at large text.
-- Contents in the reader: at 400×800 the header's "Contents" and the strip's body open a bottom sheet and the strip's ⌃ folds; with a block current its row is marked and in view; a row tap closes the sheet and lands its block at 15%, pausing follow with the chip, and the marked row resumes it; a jump into a folded section (or to a folded digression) unfolds it; ▶ plays from there, resumes follow and unfolds; Follow along off marks nothing; at 1100×800 a popover, closed by Esc. A guide without sections has no "Contents"; a guide swapped while it is open closes it.
 - Optional goldens: a block card set in light, paper and dark.
 
 **Playwright** (as implemented, a closed-beta web build, `tool/ci/flutter_build.sh closed-beta build web --release`, served locally, or a debug run with `--dart-define=STUDY_GUIDE=true`: branch previews never have the feature. Use the repo's recipe: proxy, autoplay flag, hash route, click `flt-semantics-placeholder`. Until the site deploys the export, serve `/data/study-beta/**` from the sections repo's `data/dist/study-beta/`, with Playwright's `page.route`):
@@ -354,8 +336,7 @@ This is stated as needs, not current internals, because text_shell is being refa
 3. Click a later block's button and assert the selection moves.
 4. Scroll the guide region with the mouse wheel. Assert "Back to now playing" appears, then click it and assert it disappears.
 5. On a chapter with no guide (e.g. chapter 20), assert the normal reader and the explanatory subtitle.
-6. Contents: click "Contents", assert a row "Mashal: The film in the projector", click it; assert `study-block-<i>` is in view and the sheet gone. Play a block, open Contents, assert the matching `study-contents-block-*` is `aria-selected="true"`; tap another row and assert "Back to now playing". Tap a section's ▶ and assert the selection moves there. Again at 1280×800 for the popover; screenshots of both.
-7. On a production deploy or a branch preview, assert that the text "Study guide view" is absent (and `tool/ci/verify_gate.sh production build/web` passes on a production build).
+6. On a production deploy or a branch preview, assert that the text "Study guide view" is absent (and `tool/ci/verify_gate.sh production build/web` passes on a production build).
 
 ## 12. Build order
 1. Sections repo: the study-beta export, `_headers` and its tests.

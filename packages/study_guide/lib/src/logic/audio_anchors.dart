@@ -1,14 +1,6 @@
 import '../model/study_chapter.dart';
 import 'study_now.dart';
 
-/// [seconds] as "4:28" (or "1:04:28").
-String clockTime(double seconds) {
-  final s = seconds.floor();
-  final h = s ~/ 3600, m = (s % 3600) ~/ 60, sec = s % 60;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '$m:${two(sec)}';
-}
-
 /// A phrase of a guide: phrase [phrase] of passage [passage] of section
 /// [section].
 typedef PhraseKey = ({int section, int passage, int phrase});
