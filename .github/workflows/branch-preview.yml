@@ -22,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Where a preview's study guide reads /data/study-beta/ from (tool/ci/flutter_build.sh passes
-      # it to preview builds only): a shaar-hayichud-sections branch preview that already publishes
-      # the export, with CORS. A repository variable overrides it. Once that branch merges to the
-      # sections repo's master and its site deploys, make the default empty: the app's own site.
-      STUDY_DATA_BASE: ${{ vars.STUDY_DATA_BASE || 'https://claude-markel-transcription.shaar-hayichud-sections.pages.dev' }}
+      # it to preview builds only). Empty means the app's own site, which publishes the export. Set
+      # the repository variable to point previews at a shaar-hayichud-sections branch preview, to
+      # review study data that isn't on master yet.
+      STUDY_DATA_BASE: ${{ vars.STUDY_DATA_BASE || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -201,10 +201,10 @@ preview, **PREVIEW**), so testers and you can tell it from the store app. Develo
 `flutter run --dart-define=STUDY_GUIDE=true` (a debug build).
 
 The branch previews have the study guide, for the owner's review: their
-URLs are unlisted, not secret. Until the sections site publishes
-`/data/study-beta/`, a preview reads it from the site in `STUDY_DATA_BASE`
-(set in `branch-preview.yml`, overridable by a repository variable; empty
-means the app's own site). The production site never has it. There is no
+URLs are unlisted, not secret. A preview reads `/data/study-beta/` from
+the app's own site, unless the repository variable `STUDY_DATA_BASE`
+points it at another (say a shaar-hayichud-sections branch preview, to
+review study data not yet on master). The production app never shows it. There is no
 web beta for testers: if one is wanted, deploy it to
 a separate Cloudflare Pages project (say `lessons2-beta`) behind a
 Cloudflare Access policy on its production and preview hostnames, from a
