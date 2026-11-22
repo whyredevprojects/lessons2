@@ -1,12 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../logic/audio_anchors.dart';
+import '../logic/guide_contents.dart';
 import '../logic/guide_items.dart';
 import '../model/study_chapter.dart';
 import 'block_view.dart';
+import 'guide_contents_view.dart';
 import 'guide_parts.dart';
 import 'phrase_table.dart';
 
@@ -38,6 +42,14 @@ String classShortName(String lectureId) =>
 /// above the view: while no highlighted row of them is wholly in view, the
 /// current block shows the translation of the line being read above it
 /// ([NowReadingPhrases]).
+///
+/// Its contents ([GuideContentsView]: the sections and their titled
+/// meshalim, stories and digressions, each with where it starts in the
+/// classes) open from the header's "Contents" and from the pinned section
+/// strip: a bottom sheet on a phone, a popover at the pane's top on a wide
+/// screen. A row tapped is shown in the guide (unfolded: the reader asked
+/// for it), pausing following unless it is the row the class is on, which
+/// brings following back; its play button plays from there.
 ///
 /// The list is a `ScrollablePositionedList`: it lays out from the item it
 /// is sent to, so a jump to any item lands exactly, whatever the heights
@@ -145,6 +157,10 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       : 0;
   static const _followDuration = Duration(milliseconds: 350);
 
+  /// Narrower than this (the window), the contents open as a bottom sheet
+  /// (the reader's "Aa" rule).
+  static const contentsSheetBelowWidth = 600.0;
+
   final _scroller = ItemScrollController();
   final _positions = ItemPositionsListener.create();
 
@@ -194,6 +210,24 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
 
   bool _paused = false;
 
+  late GuideContents _contents;
+
+  /// [StudyGuidePane.currentBlock] for the open contents' marker, and a
+  /// count bumped when anything else they show changes (both set after the
+  /// frame: the sheet is another route).
+  final _currentBlockNote = ValueNotifier<int?>(null);
+  final _contentsRevision = ValueNotifier<int>(0);
+  final _contentsMenu = MenuController();
+
+  /// The contents' bottom sheet while it is open.
+  ModalRoute<void>? _contentsSheet;
+
+  /// What had focus when the popover opened (it gets it back).
+  FocusNode? _contentsInvoker;
+
+  /// The popover's anchor's height: under the pinned strip.
+  double _anchorTop = 0;
+
   /// Whether the current block is below the view (the chip's arrow).
   bool _below = true;
 
@@ -215,6 +249,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   /// The items, as the list shows them (for tests).
   GuideItems get items => _items;
 
+  /// The guide's contents (for tests).
+  GuideContents get contents => _contents;
+
   /// The first item in view and its top, as a share of the view (for
   /// tests).
   (int, double)? get firstInView => switch (_firstVisible()) {
@@ -226,6 +263,8 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   void initState() {
     super.initState();
     _rebuildItems();
+    _contents = GuideContents.of(widget.guide, widget.lectures);
+    _currentBlockNote.value = widget.currentBlock;
     _setInitialPlace();
     widget.plays.addListener(_resume);
     widget.current.addListener(_onCurrentLines);
@@ -250,7 +289,15 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       _updateSaid();
     }
     if (old.lineText != widget.lineText) _knownLines = null;
+    if (old.guide != widget.guide ||
+        !listEquals(old.lectures, widget.lectures)) {
+      _contents = GuideContents.of(widget.guide, widget.lectures);
+    }
+    // After this frame: the sheet is another route, not built under this.
+    _afterLayout(_syncContents);
     if (old.guide != widget.guide) {
+      // Its rows are the old guide's.
+      _afterLayout(_closeContents);
       _collapsedSections.clear();
       _foldedDigressions.clear();
       _toggledTranslations.clear();
@@ -287,6 +334,14 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     for (final n in _saidIn.values) {
       n.dispose();
     }
+    final sheet = _contentsSheet;
+    if (sheet != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (sheet.isActive) sheet.navigator?.removeRoute(sheet);
+      });
+    }
+    _currentBlockNote.dispose();
+    _contentsRevision.dispose();
     super.dispose();
   }
 
@@ -604,6 +659,117 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (fromStrip && title != null) _afterLayout(() => _jumpTo(title, 0));
   }
 
+  /// What the open contents show changed: the marker, the play buttons.
+  void _syncContents() {
+    _currentBlockNote.value = widget.currentBlock;
+    if (_contentsSheet != null || _contentsMenu.isOpen) {
+      _contentsRevision.value++;
+    }
+  }
+
+  /// Opens the contents: a bottom sheet on a phone, else the popover.
+  void _openContents() {
+    if (_contents.isEmpty) return;
+    _currentBlockNote.value = widget.currentBlock;
+    final window = MediaQuery.sizeOf(context);
+    if (window.width < contentsSheetBelowWidth) {
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+          maxWidth: 640,
+          maxHeight: window.height * 0.85,
+        ),
+        builder: (sheet) {
+          _contentsSheet = ModalRoute.of(sheet);
+          return ListenableBuilder(
+            listenable: _contentsRevision,
+            builder: (_, _) => _contentsView(),
+          );
+        },
+      ).whenComplete(() => _contentsSheet = null);
+      return;
+    }
+    if (_contentsMenu.isOpen) {
+      _contentsMenu.close();
+      return;
+    }
+    _contentsInvoker = FocusManager.instance.primaryFocus;
+    final strip = _stripKey.currentContext?.findRenderObject();
+    final top = strip is RenderBox && strip.hasSize
+        ? strip.size.height - SectionStripFade.height
+        : 0.0;
+    setState(() => _anchorTop = top);
+    _contentsMenu.open();
+  }
+
+  void _closeContents() {
+    if (_contentsMenu.isOpen) _contentsMenu.close();
+    final sheet = _contentsSheet;
+    _contentsSheet = null;
+    if (sheet != null && sheet.isActive) {
+      if (sheet.isCurrent) {
+        sheet.navigator?.pop();
+      } else {
+        sheet.navigator?.removeRoute(sheet);
+      }
+    }
+  }
+
+  Widget _contentsView({bool popover = false}) => GuideContentsView(
+    contents: _contents,
+    current: _currentBlockNote,
+    openAt: _strip,
+    onJump: _goTo,
+    playOf: (row) => switch (_playOf(_contents.startOf(row))) {
+      final play? => BlockPlay(
+        start: play.start,
+        otherClass: play.otherClass,
+        onPressed: () => _goTo(row, play: play),
+      ),
+      null => null,
+    },
+    onClose: popover ? _closeContents : null,
+  );
+
+  /// A row of the contents tapped ([play]: its play button): the contents
+  /// close and the row's section (and a folded digression of it) unfolds.
+  /// Tapped, the row is shown in the guide, and following pauses, unless
+  /// it is the row the class is on: then following resumes on the block.
+  /// Played, following resumes and lands on it once the class is there.
+  void _goTo(GuideContentsRow row, {BlockPlay? play}) {
+    _closeContents();
+    if (!mounted) return;
+    final entry = _contents.entryOf(row);
+    final current = widget.currentBlock;
+    final isMarked = current != null && _contents.rowAt(current) == row;
+    setState(() {
+      if (_collapsedSections.remove(row.section)) _rebuildItems();
+      if (entry != null) _foldedDigressions.removeAll(entry.blocks);
+      if (play == null && current != null && !isMarked) _paused = true;
+    });
+    if (play != null) {
+      play.onPressed();
+      return;
+    }
+    _afterLayout(() {
+      if (isMarked) {
+        setState(() => _paused = false);
+        final i = _currentItem;
+        if (i != null && !_isVisible(i)) _jumpTo(i, _followAlignment);
+      } else {
+        final target = entry == null
+            ? _sectionTitle[row.section]
+            : _items.itemOfBlock(entry.firstBlock);
+        if (target != null)
+          _jumpTo(target, entry == null ? 0 : _followAlignment);
+      }
+      _afterLayout(_onPositions);
+    });
+  }
+
   /// The play button for [audio], or null without its start: hollow for
   /// a class other than the one playing.
   BlockPlay? _playOf(BlockAudio? audio) {
@@ -647,6 +813,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         teacher: widget.teacher,
         fontScale: scale,
         compact: _width < 600,
+        onContents: _contents.isEmpty ? null : _openContents,
         overviewOpen: _overviewOpen,
         onOverview: () => setState(() => _overviewOpen = !_overviewOpen),
         overviewPlays: [
@@ -801,7 +968,8 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
                           children: [
                             SectionStrip(
                               title: widget.guide.sections[strip].title,
-                              onTap: () =>
+                              onContents: _openContents,
+                              onFold: () =>
                                   _toggleSection(strip, fromStrip: true),
                             ),
                             // The line the strip cuts through fades out
@@ -810,6 +978,45 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
                           ],
                         ),
                       ),
+                    // The contents' popover (wide screens), under the strip.
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      child: MenuAnchor(
+                        controller: _contentsMenu,
+                        alignmentOffset: const Offset(8, 4),
+                        style: const MenuStyle(
+                          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                        ),
+                        onClose: () {
+                          final invoker = _contentsInvoker;
+                          _contentsInvoker = null;
+                          if (invoker != null &&
+                              invoker.context != null &&
+                              invoker.canRequestFocus) {
+                            invoker.requestFocus();
+                          }
+                        },
+                        menuChildren: [
+                          SizedBox(
+                            width: math.min(440, _width - 16),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: math.max(
+                                  120,
+                                  math.min(
+                                    MediaQuery.sizeOf(context).height * 0.7,
+                                    box.maxHeight - 24,
+                                  ),
+                                ),
+                              ),
+                              child: _contentsView(popover: true),
+                            ),
+                          ),
+                        ],
+                        child: SizedBox(width: 0, height: _anchorTop),
+                      ),
+                    ),
                     if (_paused && current != null)
                       Positioned(
                         bottom: 12,

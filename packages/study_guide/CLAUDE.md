@@ -40,7 +40,8 @@ before changing behaviour.
   holds the first block, a gap holds the last one started, past the last
   block none, the first in document order wins an overlap), which phrases
   it is saying and where a section starts in the classes
-  (`audio_anchors.dart`), and the guide flattened into list items.
+  (`audio_anchors.dart`), the guide flattened into list items, and the
+  contents' rows and which one is current (`guide_contents.dart`).
   Widgets and the pane must use them, not re-derive them.
 - **What it takes from the host** (spec §8) is text_shell's public seam
   only (`text_shell.dart`, `text_shell_plugin.dart`): its providers for
@@ -62,14 +63,14 @@ before changing behaviour.
   a jump to a far item whose offset was still estimated, while this one
   lays out from the item it is sent to, so following lands exactly.
 - **Layering as elsewhere:** pure widgets (`lib/src/widgets/`: the pane,
-  the split, blocks, phrases) take data and callbacks; the plugin's
-  bindings (`lib/src/plugin/`) bind them to the providers
+  the split, blocks, phrases, the contents) take data and callbacks; the
+  plugin's bindings (`lib/src/plugin/`) bind them to the providers
   (`lib/src/providers/`) and the reader's scope.
 
 ## Testing
 
 Pure unit tests for the models, the inline Markdown, the timeline, the
-flattening, the choice and the source; provider tests on
+flattening, the contents, the choice and the source; provider tests on
 `text_shell_testing`'s container; widget tests of the pure widgets
 (`study_widgets_test.dart`) and of the view in the real reader
 (`study_guide_view_test.dart`, `text_shell_testing`'s harness). The fixtures are the sections repo's

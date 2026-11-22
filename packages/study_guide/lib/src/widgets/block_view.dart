@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
+import '../logic/audio_anchors.dart' show clockTime;
 import '../model/study_chapter.dart';
 import 'prose.dart';
 import 'study_colors.dart';
+
+export '../logic/audio_anchors.dart' show clockTime;
 
 /// What a block's kind is called, for its lead and its semantics label.
 String kindLabel(BlockKind kind) => switch (kind) {
@@ -18,14 +21,6 @@ String kindLabel(BlockKind kind) => switch (kind) {
   BlockKind.digression => 'Digression',
   BlockKind.recap => 'Recap',
 };
-
-/// [seconds] as "4:28" (or "1:04:28").
-String clockTime(double seconds) {
-  final s = seconds.floor();
-  final h = s ~/ 3600, m = (s % 3600) ~/ 60, sec = s % 60;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '$m:${two(sec)}';
-}
 
 /// The guide's English at the reader's text size: the app's sans at
 /// bodyLarge, 16 at size 1, line height 1.5.
