@@ -1,0 +1,27 @@
+# Builds the app for the web for one release channel and checks the build holds the study guide
+# only if the channel is closed-beta (tool/ci/verify_gate.sh). The output is
+# apps/shaar_hayichud/build/web. Used by the production deploy (deploy.yml, channel production) and
+# the branch previews (branch-preview.yml, channel preview); see "Closed beta" in
+# apps/shaar_hayichud/README.md.
+name: Build the web app
+description: Builds apps/shaar_hayichud for the web for a release channel and verifies the study guide gate.
+inputs:
+  channel:
+    description: The release channel (production, preview or closed-beta); tool/ci/flutter_build.sh sets the flags from it.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/flutter-setup
+      with:
+        melos: 'true'
+    - name: Build Flutter web
+      shell: bash
+      env:
+        CHANNEL: ${{ inputs.channel }}
+      run: tool/ci/flutter_build.sh "$CHANNEL" web --release --wasm --base-href=/
+    - name: Check the study guide gate
+      shell: bash
+      env:
+        CHANNEL: ${{ inputs.channel }}
+      run: tool/ci/verify_gate.sh "$CHANNEL" apps/shaar_hayichud/build/web

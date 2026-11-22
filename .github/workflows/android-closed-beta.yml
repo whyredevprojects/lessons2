@@ -1,0 +1,46 @@
+# Builds the closed beta of the Shaar HaYichud app for Android: the production app with the study
+# guide compiled in (packages/feature_flags), which may reach only the closed beta's testers until
+# permission is given. It goes to Google Play's alpha (closed testing) track, reserved for it, or
+# only builds (an APK to install by hand). Started by hand: Actions tab -> Run workflow. See
+# "Closed beta" in apps/shaar_hayichud/README.md.
+name: Android closed beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: apk installs directly on a tester's device; appbundle (.aab) is what Google Play takes.
+        type: choice
+        options: [apk, appbundle, both]
+        default: apk
+      track:
+        description: alpha publishes the app bundle to Google Play's closed testing track (the beta testers); none only builds.
+        type: choice
+        options: [none, alpha]
+        default: none
+      status:
+        description: The Google Play release's status; draft leaves it for you to roll out in Play Console.
+        type: choice
+        options: [completed, draft]
+        default: completed
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android closed beta
+    permissions:
+      contents: read
+      # The publish job's OIDC token for Workload Identity Federation.
+      id-token: write
+    uses: ./.github/workflows/_android.yml
+    with:
+      channel: closed-beta
+      format: ${{ inputs.format }}
+      track: ${{ inputs.track }}
+      status: ${{ inputs.status }}
+      # Its own run numbers would repeat android.yml's version codes; 100000 keeps them apart, marks
+      # a beta in every build list, and stays above production's, so testers keep the beta.
+      build-number-offset: 100000
+    secrets: inherit

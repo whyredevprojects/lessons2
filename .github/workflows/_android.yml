@@ -1,0 +1,286 @@
+# The Android build and Google Play upload, shared by the production workflow (android.yml) and
+# the closed beta's (android-closed-beta.yml) so the two never drift apart. Its callers choose the
+# release channel; the channel decides whether the study guide is compiled in
+# (tool/ci/flutter_build.sh), and the first step refuses a channel on a track it may not reach:
+# Google Play's alpha (closed testing) track is the closed beta's alone. The built app is checked
+# for the study guide before it is kept or uploaded (tool/ci/verify_gate.sh). See "Closed beta" in
+# apps/shaar_hayichud/README.md.
+name: Android build (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: The release channel, production or closed-beta.
+        type: string
+        required: true
+      format:
+        description: apk, appbundle or both.
+        type: string
+        required: true
+      track:
+        description: The Google Play track to publish the app bundle to, or none.
+        type: string
+        required: true
+      status:
+        description: The Google Play release's status, completed or draft.
+        type: string
+        default: completed
+      build-number-offset:
+        description: Added to the run number to make the version code.
+        type: number
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      build-number: ${{ steps.build-number.outputs.number }}
+    defaults:
+      run:
+        working-directory: apps/shaar_hayichud
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The gate's Google Play rule: the alpha (closed testing) track takes the closed beta and
+      # nothing else, and the closed beta goes nowhere else.
+      - name: Check the channel and track
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          case "$CHANNEL" in
+            production)
+              if [ "$TRACK" = alpha ]; then
+                echo "::error::Google Play's alpha track is reserved for the closed beta (android-closed-beta.yml)."
+                exit 1
+              fi ;;
+            closed-beta)
+              if [ "$TRACK" != none ] && [ "$TRACK" != alpha ]; then
+                echo "::error::The closed beta may go only to Google Play's alpha track (closed testing), not $TRACK."
+                exit 1
+              fi ;;
+            *)
+              echo "::error::Unknown channel '$CHANNEL' for Android: use production or closed-beta."
+              exit 1 ;;
+          esac
+      # Publishing takes the app bundle, so a publishing run builds one whatever the format says.
+      - id: formats
+        env:
+          FORMAT: ${{ inputs.format }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          apk=false
+          aab=false
+          case "$FORMAT" in
+            apk) apk=true ;;
+            appbundle) aab=true ;;
+            both) apk=true; aab=true ;;
+          esac
+          if [ "$TRACK" != none ]; then aab=true; fi
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "aab=$aab" >> "$GITHUB_OUTPUT"
+      # The version code, which Google Play and an installed copy need to grow with every build: the
+      # caller's run number plus its offset (android.yml's 59 makes its first run's 60, past the ones
+      # earlier Codemagic builds took; the closed beta's 100000 keeps its codes apart from those and
+      # above them, so a tester on the alpha track keeps the beta).
+      - id: build-number
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          OFFSET: ${{ inputs.build-number-offset }}
+        run: echo "number=$((RUN_NUMBER + OFFSET))" >> "$GITHUB_OUTPUT"
+      # The runner image has the Android SDK; its default Java changes with the image, so the JDK is
+      # the one the Android Gradle Plugin is built for.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            apps/shaar_hayichud/android/**/*.gradle*
+            apps/shaar_hayichud/android/**/gradle-wrapper.properties
+      - uses: ./.github/actions/flutter-setup
+      # app/build.gradle.kts signs with android/key.properties when it exists. The secrets reach
+      # the script through the environment, never through its text.
+      - name: Write the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ "$TRACK" != none ]; then
+              echo "::error::Publishing needs the upload key: set the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS secrets."
+              exit 1
+            fi
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret, so this build is signed with a debug key: fine for a test device, not for Google Play."
+            exit 0
+          fi
+          if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is set, so ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS must be too."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          # A PKCS12 keystore, keytool's default, has one password for the store and its key.
+          {
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+          } > android/key.properties
+      - name: Build the APK
+        if: steps.formats.outputs.apk == 'true'
+        env:
+          BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          ../../tool/ci/flutter_build.sh "$CHANNEL" apk --release --build-number="$BUILD_NUMBER"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.apk"
+      - name: Build the app bundle
+        if: steps.formats.outputs.aab == 'true'
+        env:
+          BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          ../../tool/ci/flutter_build.sh "$CHANNEL" appbundle --release --build-number="$BUILD_NUMBER"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.aab"
+      # Before anything is kept or uploaded: the study guide is in the build if and only if the
+      # channel is the closed beta.
+      - name: Check the study guide gate
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: ../../tool/ci/verify_gate.sh "$CHANNEL" "$RUNNER_TEMP"/out/*
+      # Unzipped, so each artifact downloads as the .apk or .aab itself, named after the file.
+      - if: steps.formats.outputs.apk == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/out/shaar-hayichud-${{ steps.build-number.outputs.number }}.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+      - if: steps.formats.outputs.aab == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/out/shaar-hayichud-${{ steps.build-number.outputs.number }}.aab
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  # Its own job so that only it can sign in to Google Play, and only after the google-play
+  # environment's protection rules (a required reviewer, if one is set) let it start.
+  publish:
+    name: Publish to Google Play
+    needs: [build]
+    if: inputs.track != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: google-play
+    # One upload at a time: Google Play rejects an edit when another one is open.
+    concurrency:
+      group: google-play
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # The OIDC token that Workload Identity Federation trades for the service account's.
+      id-token: write
+    steps:
+      - name: Check the Google Play settings
+        env:
+          WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$WORKLOAD_IDENTITY_PROVIDER" ] || [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::Set the GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER and GOOGLE_PLAY_SERVICE_ACCOUNT variables on the google-play environment."
+            exit 1
+          fi
+      # Only the release notes; the build job built the app.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/shaar_hayichud/release_notes.json
+          sparse-checkout-cone-mode: false
+      # release_notes.json holds one entry per store listing language; the upload takes one
+      # whatsnew-<language> file each. Google Play rejects notes over 500 characters, after the
+      # bundle has uploaded, so they are checked first. Empty notes mean the release has none.
+      - id: notes
+        name: Write the release notes
+        run: |
+          dir="$RUNNER_TEMP/whatsnew"
+          mkdir -p "$dir"
+          notes=apps/shaar_hayichud/release_notes.json
+          for language in $(jq -r '.[].language' "$notes"); do
+            jq -j --arg l "$language" '.[] | select(.language == $l) | .text' "$notes" > "$dir/whatsnew-$language"
+            length=$(LC_ALL=C.UTF-8 wc -m < "$dir/whatsnew-$language")
+            if [ "$length" -gt 500 ]; then
+              echo "::error file=apps/shaar_hayichud/release_notes.json::The $language notes are $length characters; Google Play takes at most 500."
+              exit 1
+            fi
+          done
+          if grep -qs '[^[:space:]]' "$dir"/whatsnew-*; then
+            echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The release notes are empty, so this release has none."
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          name: shaar-hayichud-${{ needs.build.outputs.build-number }}.aab
+          path: dist
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          # The credentials file is for the upload; the access token is for reading the track back.
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
+          # android/app/build.gradle.kts's applicationId.
+          packageName: org.yrappdev.shaar_hayichud
+          releaseFiles: dist/**/*.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
+          # A closed-beta release says what it is wherever Play Console lists it, so nobody promotes
+          # it to another track by mistake (CI can't stop that click). Empty names a production
+          # release after its version, as before.
+          releaseName: ${{ inputs.channel == 'closed-beta' && format('CLOSED BETA study guide {0} - DO NOT PROMOTE', needs.build.outputs.build-number) || '' }}
+          whatsNewDirectory: ${{ steps.notes.outputs.dir }}
+      # A committed edit only means Google accepted it: a production release waits on Google's
+      # review before it goes live, and Play Console's release history shows only live releases. So
+      # the run reads the track back and shows what's on it in its summary. Reading needs an edit
+      # of its own, which is deleted unchanged.
+      - name: Show the track
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          PACKAGE: org.yrappdev.shaar_hayichud
+          TRACK: ${{ inputs.track }}
+          VERSION_CODE: ${{ needs.build.outputs.build-number }}
+        run: |
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE/edits"
+          call() { curl -fsS -H "Authorization: Bearer $TOKEN" "$@"; }
+          edit=$(call -X POST "$api" | jq -r .id)
+          releases=$(call "$api/$edit/tracks/$TRACK" | jq '.releases // []')
+          call -X DELETE "$api/$edit" > /dev/null
+          {
+            echo "### Google Play $TRACK track"
+            echo
+            echo "| Release | Version codes | Status | Rollout |"
+            echo "| --- | --- | --- | --- |"
+            echo "$releases" | jq -r '.[] | "| \(.name // "") | \(.versionCodes // [] | join(", ")) | \(.status) | \(if .userFraction then "\(.userFraction * 100)%" else "" end) |"'
+            echo
+            echo "A production release is reviewed by Google before it goes live; Play Console's Publishing overview shows the review."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if ! echo "$releases" | jq -e --arg v "$VERSION_CODE" 'any(.[]; (.versionCodes // []) | index($v))' > /dev/null; then
+            echo "::error::Version code $VERSION_CODE isn't on the $TRACK track."
+            exit 1
+          fi

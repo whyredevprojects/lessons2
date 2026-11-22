@@ -1,0 +1,52 @@
+# Checks every pull request and every push to master: analysis and tests across the workspace, and
+# the study guide's closed-beta gate (apps/shaar_hayichud/README.md, "Closed beta"): the lint that
+# keeps the build flags in their one place, and the probe that the flag's logic and the compiler's
+# removal of the code behind it still hold. Make these checks required on master (Settings ->
+# Branches) so a change that weakens the gate can't merge.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Closed-beta gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Lint the gate
+        run: tool/ci/check_gate.sh
+      - uses: ./.github/actions/flutter-setup
+      - name: Fetch the workspace's packages
+        run: flutter pub get
+      - name: Probe the study guide flag
+        run: tool/ci/probe_gate.sh
+
+  analyze-test:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter-setup
+        with:
+          melos: 'true'
+      - name: Analyze
+        run: melos analyze
+      - name: Test
+        run: melos test

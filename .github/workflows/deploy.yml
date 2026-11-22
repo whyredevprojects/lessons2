@@ -20,24 +20,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      # Flutter, the build and the check that it leaves the study guide out (only the closed beta
+      # has it; tool/ci/verify_gate.sh).
+      - name: Build and check the web app
+        uses: ./.github/actions/build-web
         with:
-          channel: stable
-          cache: true
-
-      - name: Install Melos globally
-        run: dart pub global activate melos
-
-      - name: Add Dart global bin to PATH
-        run: echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
-
-      - name: Melos bootstrap
-        run: melos bootstrap
-
-      - name: Build Flutter web
-        working-directory: apps/shaar_hayichud
-        run: flutter build web --release --wasm --base-href="/"
+          channel: production
 
       - name: Deploy to Cloudflare Pages (production)
         uses: cloudflare/wrangler-action@v3

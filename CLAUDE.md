@@ -38,7 +38,9 @@ lessons2/
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
-│   └── text_sections/         # A text_shell layout: labelled, nested sections and their headings
+│   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
+│   └── feature_flags/         # Build-time flags (release channel, the study guide's closed-beta gate)
+├── tool/ci/                   # The build and deploy gate's scripts, used by .github/workflows
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
@@ -58,6 +60,7 @@ demo (apps/demo)
   └── data_mock ──> data_models
 
 shaar_hayichud (apps/shaar_hayichud)
+  ├── feature_flags (build-time flags; pure Dart, no dependencies)
   ├── text_sections (its layout of the text) ──> text_shell
   └── text_shell (routes + pages of its own)
         ├── app_shell's lecture-library pages (the Classes tab)
@@ -97,6 +100,9 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`text_sections`** is such a package: the layout for a book with
   labelled, nested sections (headings readers can hide, the contents'
   outline).
+- **`feature_flags`** is the one place build-time flags are read (the
+  release channel, the study guide's closed-beta gate); see "Build flags and
+  the closed beta" below.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
@@ -111,6 +117,21 @@ shaar_hayichud (apps/shaar_hayichud)
   app refreshes the data from the network in the background. Content edits
   happen in shaar-hayichud-sections, not here. No `data_mock`
   dependency.
+
+## Build flags and the closed beta
+
+Build-time flags (`--dart-define`) are read in `packages/feature_flags` and
+nowhere else, and only `tool/ci/flutter_build.sh` sets them, from the
+build's release channel. The upcoming study guide is compiled in only for
+the `closed-beta` channel (Google Play's `alpha` track, reserved for it, and
+TestFlight's internal testers); production, branch previews and local
+release builds can't have it, and `tool/ci/verify_gate.sh` fails any of
+their builds that does. `ci.yml` runs the gate's lint and probe with the
+workspace's analysis and tests on every PR. Workflows never run
+`flutter build` directly; shared steps live in `.github/actions/` and the
+reusable `_android.yml` / `_ios.yml`. How to cut a beta, and why no other
+path can ship the feature: "Closed beta" in
+[apps/shaar_hayichud/README.md](apps/shaar_hayichud/README.md).
 
 ## Material
 

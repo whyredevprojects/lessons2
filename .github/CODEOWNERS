@@ -1,0 +1,7 @@
+# The closed-beta deploy gate (apps/shaar_hayichud/README.md, "Closed beta"): a change to how the
+# app is built, deployed or flagged needs the owner's review. It takes effect with branch
+# protection on master requiring a code owner's review (Settings -> Branches).
+/.github/                               @yringler
+/tool/ci/                               @yringler
+/packages/feature_flags/                @yringler
+/apps/shaar_hayichud/ios/fastlane/      @yringler
