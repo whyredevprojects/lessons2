@@ -12,6 +12,7 @@ import 'package:text_shell/src/reader/chapter_text.dart';
 import 'package:text_shell/src/reader/class_sheet.dart';
 import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_testing.dart';
 import 'package:ui/ui.dart';
 
 /// A digit-free name for line [i] (digits are stripped from line text).
@@ -93,93 +94,6 @@ extension on ChapterAlignmentsLecture {
   );
 }
 
-class _Source implements TextSource {
-  _Source({this.aligned = true, this.alignments, this.text});
-
-  final bool aligned;
-  final ChapterAlignments? alignments;
-
-  /// Every chapter's text; [_chapter] when null.
-  final List<TextNode>? text;
-
-  @override
-  Future<List<String>> chapterKeys() async => ['chapter_01', 'chapter_02'];
-
-  @override
-  Future<Chapter> chapter(String key) async => text ?? _chapter;
-
-  @override
-  Future<ChapterAlignments?> chapterAlignments(String key) async =>
-      aligned ? alignments ?? _alignments : null;
-}
-
-class _Content implements ContentDataSource {
-  _Content({this.missing = const {}});
-
-  /// Classes not in the catalog.
-  final Set<String> missing;
-
-  /// Lookups held until completed (a slow catalog).
-  final gates = <String, Completer<void>>{};
-
-  @override
-  Future<Lecture> getLecture(String id) async {
-    await gates[id]?.future;
-    return _lectureOf(id);
-  }
-
-  Lecture _lectureOf(String id) => missing.contains(id)
-      ? throw StateError('no $id')
-      : Lecture(
-          id: id,
-          title: id,
-          durationSeconds: 1000,
-          representations: [
-            MediaRepresentation(
-              id: '${id}_a',
-              url: 'u/$id',
-              type: 'audio/mpeg',
-            ),
-          ],
-        );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// A player that "plays" at once from where it is loaded.
-class _FakePlayback extends PlaybackNotifier {
-  @override
-  PlaybackState build() => const PlaybackState();
-
-  @override
-  Future<void> load(
-    Lecture lecture, {
-    String? seriesId,
-    Duration? startAt,
-    bool startPlaying = true,
-  }) async {
-    state = PlaybackState(
-      currentLecture: lecture,
-      isPlaying: startPlaying,
-      position: startAt ?? Duration.zero,
-    );
-  }
-
-  @override
-  Future<void> seek(Duration position) async =>
-      state = state.copyWith(position: position);
-
-  @override
-  Future<void> play() async => state = state.copyWith(isPlaying: true);
-
-  void at(Duration position) => state = state.copyWith(position: position);
-
-  void pauseNow() => state = state.copyWith(isPlaying: false);
-
-  void loading(bool on) => state = state.copyWith(isLoading: on);
-}
-
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool aligned = true,
@@ -189,70 +103,29 @@ Future<ProviderContainer> _pump(
   FakeDownloadService? downloads,
   FakeUserStateDataSource? userState,
   Set<String> missing = const {},
-  _Content? content,
+  FakeContent? content,
   (String, Duration)? playing,
   double width = 420,
   bool themed = false,
   List<TextNode>? text,
   bool showSectionHeadings = true,
 }) async {
-  final fakeDownloads = downloads ?? FakeDownloadService();
-  final settings = MemoryTextSettingsStore();
-  await settings.write(
-    TextSettings(lastRead: lastRead, showSectionHeadings: showSectionHeadings),
-  );
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(
-    overrides: [
-      ...textShellOverrides(
-        source: _Source(aligned: aligned, alignments: alignments, text: text),
-        settings: settings,
-        title: 'T',
-      ),
-      contentDataSourceProvider.overrideWithValue(
-        content ?? _Content(missing: missing),
-      ),
-      playbackProvider.overrideWith(_FakePlayback.new),
-      downloadServiceProvider.overrideWithValue(fakeDownloads),
-      userStateDataSourceProvider.overrideWithValue(
-        userState ?? FakeUserStateDataSource(),
-      ),
-      allDownloadsProvider.overrideWith((ref) => fakeDownloads.watchAll()),
-    ],
+  final container = await readerTestContainer(
+    text: text ?? _chapter,
+    alignments: aligned ? alignments ?? _alignments : null,
+    lastRead: lastRead,
+    prefs: {if (!showSectionHeadings) 'showSectionHeadings': false},
+    downloads: downloads,
+    userState: userState,
+    content: content ?? FakeContent(missing: missing),
+    playing: playing,
   );
   addTearDown(container.dispose);
-  if (playing != null) {
-    // A class already playing, started away from the text.
-    final (id, at) = playing;
-    await container
-        .read(playbackProvider.notifier)
-        .load(
-          await container.read(contentDataSourceProvider).getLecture(id),
-          startAt: at,
-        );
-  }
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: Consumer(
-        builder: (context, ref, _) {
-          final t = themed
-              ? textShellThemes(ref.watch(appearanceModeProvider))
-              : null;
-          return MaterialApp(
-            theme: t?.theme,
-            darkTheme: t?.darkTheme,
-            themeMode: t?.themeMode ?? ThemeMode.system,
-            home: Scaffold(
-              body: ChapterReaderPage(chapterKey: 'chapter_01', lineId: lineId),
-              bottomNavigationBar: const FromStartBar(),
-            ),
-          );
-        },
-      ),
-    ),
+    ReaderTestApp(container: container, lineId: lineId, themed: themed),
   );
   await tester.pumpAndSettle();
   return container;
@@ -321,7 +194,7 @@ void main() {
     expect(_isCurrent(tester, 'l2'), isFalse);
 
     // Position moves on: the next line is current, and a far one scrolls in.
-    final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    final fake = container.read(playbackProvider.notifier) as FakeReaderPlayback;
     fake.at(const Duration(seconds: 21));
     await tester.pumpAndSettle();
     expect(_isCurrent(tester, 'l1'), isFalse);
@@ -915,7 +788,7 @@ void main() {
 
   testWidgets('a line tapped while a chosen class is looked up: the tap '
       'stands and the text does not go to the chosen class', (tester) async {
-    final content = _Content()..gates['C'] = Completer<void>();
+    final content = FakeContent()..gates['C'] = Completer<void>();
     final container = await _pump(
       tester,
       alignments: twoOfOneTeacher,
@@ -988,8 +861,8 @@ void main() {
       ],
     );
 
-    _FakePlayback player(ProviderContainer c) =>
-        c.read(playbackProvider.notifier) as _FakePlayback;
+    FakeReaderPlayback player(ProviderContainer c) =>
+        c.read(playbackProvider.notifier) as FakeReaderPlayback;
 
     testWidgets('waits after the reader scrolls, then follows again', (
       tester,
@@ -1285,7 +1158,7 @@ void main() {
     tester,
   ) async {
     final container = await _pump(tester, alignments: _withIntros);
-    final fake = container.read(playbackProvider.notifier) as _FakePlayback;
+    final fake = container.read(playbackProvider.notifier) as FakeReaderPlayback;
     const label = 'From start of class (1:04 earlier)';
     await tester.tap(playButtonOf('l1'));
     await tester.pumpAndSettle();
