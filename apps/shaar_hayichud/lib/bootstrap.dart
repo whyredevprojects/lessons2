@@ -65,13 +65,17 @@ Future<void> bootstrapShaarHayichud() async {
   );
   final textSettings = await HiveTextSettingsStore.open();
 
-  // The study guide, in the closed beta only: behind the constant flag, so
-  // every other build leaves it out. Its guides come from the same site as
-  // the book's files (DataUrls), cached in their own box.
+  // The study guide, in the closed beta and branch previews only: behind
+  // the constant flag, so every other build leaves it out. Its guides come
+  // from the same site as the book's files (DataUrls) unless the build named
+  // another (studyDataBase), cached in their own box.
   final plugins = [
     if (studyGuideEnabled)
       StudyGuidePlugin(
-        source: PublishedStudySource(cache: await HiveStudyCache.open()),
+        source: PublishedStudySource(
+          cache: await HiveStudyCache.open(),
+          urls: PublishedStudySource.siteUrls(studyDataBase),
+        ),
       ),
   ];
 

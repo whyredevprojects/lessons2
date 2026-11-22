@@ -38,7 +38,8 @@ I didn't modify either repo. Everything below comes from reading lessons2 (`CLAU
 - **D10 – Data:** the data build exports an enriched, unversioned copy to `/data/study-beta/`. The site deploy publishes it with `noindex`. The app fetches it only when the flag is compiled in and caches it in its own Hive box.
 - **D11 – Feature flag:** `studyGuideEnabled` in `packages/feature_flags`. The app registers the plugin only under it, so the code is tree-shaken from builds without the flag.
   - **As implemented (this replaces the original plan, which also turned it on for branch previews and the internal tracks):** only the `closed-beta` release channel has it (Play's `alpha` track and TestFlight's internal testers), plus a debug run on a developer's machine with `STUDY_GUIDE=true`. `tool/ci/flutter_build.sh` sets the flags from the channel.
-  - **Off:** production web (`deploy.yml`), branch previews (they are public), store releases and any local release build. `tool/ci/verify_gate.sh` fails any of their builds that holds the study guide's code.
+  - **Later, by the owner's decision:** branch previews (unlisted pages.dev URLs) have it too, so the owner can review the UI (channel `preview`, reading `/data/study-beta/` from `STUDY_DATA_BASE` when set).
+  - **Off:** production web (`deploy.yml`), store releases and any local release build. `tool/ci/verify_gate.sh` fails any of their builds that holds the study guide's code.
 - **D12 – Package:** `packages/study_guide` in lessons2, plugged into text_shell's reader seam. It owns its own Hive boxes and its own theme extension.
 - **Q1:** Should the beta show reviewers a small ⚑ on flagged blocks (reason as a tooltip)? Default is no.
 - **Q2:** Should the chapter overview appear (collapsed) at the top of the guide? Default is yes, collapsed. Terms, review questions, notes and omitted are never shown (no glossary).

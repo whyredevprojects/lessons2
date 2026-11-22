@@ -168,8 +168,10 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
 The study guide ([`packages/study_guide`](../../packages/study_guide/README.md),
 registered in `bootstrap.dart` behind the flag) may ship **only** to a closed
 group of beta testers until permission is given. It is compiled into a
-build only when that build's release channel is `closed-beta`; every other
-build has none of its code, because the flag is a compile-time constant and
+build only when that build's release channel is `closed-beta` or `preview`
+(the branch previews, on unlisted pages.dev URLs, for the owner's review of
+the UI); every other build (production web, every store release) has none
+of its code, because the flag is a compile-time constant and
 the compiler drops what it guards. There is no switch to flip by mistake:
 every other path refuses the flag or fails when it finds the feature.
 
@@ -194,12 +196,16 @@ they're set up as below), Actions tab → Run workflow:
   production's next, 67, is above it again). Give it to **internal testers
   only** (App Store Connect users).
 
-A closed-beta build shows a red **BETA** ribbon in a corner, so testers and
-you can tell it from the store app. Developers see the feature with
+A closed-beta build shows a red **BETA** ribbon in a corner (a branch
+preview, **PREVIEW**), so testers and you can tell it from the store app. Developers see the feature with
 `flutter run --dart-define=STUDY_GUIDE=true` (a debug build).
 
-There is no web beta: the production site and the branch previews (which
-are public URLs) never have the study guide. If one is wanted, deploy it to
+The branch previews have the study guide, for the owner's review: their
+URLs are unlisted, not secret. Until the sections site publishes
+`/data/study-beta/`, a preview reads it from the site in `STUDY_DATA_BASE`
+(set in `branch-preview.yml`, overridable by a repository variable; empty
+means the app's own site). The production site never has it. There is no
+web beta for testers: if one is wanted, deploy it to
 a separate Cloudflare Pages project (say `lessons2-beta`) behind a
 Cloudflare Access policy on its production and preview hostnames, from a
 `web-closed-beta.yml` that runs the `build-web` action with channel
@@ -210,11 +216,11 @@ master may use. Access on `lessons2` itself would gate every preview.
 
 | Layer | What it enforces |
 | --- | --- |
-| `packages/feature_flags` | `studyGuideEnabled` needs `STUDY_GUIDE=true` **and** `RELEASE_CHANNEL=closed-beta` (or a debug run); a local release build with only `STUDY_GUIDE=true` leaves it out. |
+| `packages/feature_flags` | `studyGuideEnabled` needs `STUDY_GUIDE=true` **and** `RELEASE_CHANNEL=closed-beta` or `preview` (or a debug run); a local release build with only `STUDY_GUIDE=true` leaves it out. |
 | `tool/ci/flutter_build.sh` | The only place CI runs `flutter build`. It sets both flags from the channel and refuses a caller's own. |
-| The workflows | Production (`deploy.yml`), previews (`branch-preview.yml`), `android.yml` and `ios.yml` pass channel `production`/`preview`. The reusable `_android.yml` refuses the closed beta on any track but `alpha`/`none`, and anything else on `alpha`; `_ios.yml` picks the lane from the channel. |
-| `tool/ci/verify_gate.sh` | After every build, before anything is uploaded, it searches the compiled code (web JS and wasm, `libapp.so` in an APK/bundle, `App.framework/App`) for the study guide's marker strings (feature_flags' marker, one in the study guide package's own plugin, and its data folder's path, so code of the package that escaped the flag is caught too): a non-beta build with any of them fails, and a beta build without all of them fails (which proves the check sees them). |
-| `ci.yml` on every PR | `tool/ci/check_gate.sh` fails a direct `flutter build` or a build flag in a workflow, the `closed-beta` channel outside the beta workflows, a flag read outside `feature_flags`, a build that skips `verify_gate.sh`, or a study guide package that ships assets or is used outside this app. `tool/ci/probe_gate.sh` compiles a probe with every flag combination and checks the marker is only in the beta's. |
+| The workflows | Production (`deploy.yml`), `android.yml` and `ios.yml` pass channel `production`; only the previews (`branch-preview.yml`) pass `preview`, which the store workflows refuse. The reusable `_android.yml` refuses the closed beta on any track but `alpha`/`none`, and anything else on `alpha`; `_ios.yml` picks the lane from the channel. |
+| `tool/ci/verify_gate.sh` | After every build, before anything is uploaded, it searches the compiled code (web JS and wasm, `libapp.so` in an APK/bundle, `App.framework/App`) for the study guide's marker strings (feature_flags' marker, one in the study guide package's own plugin, and its data folder's path, so code of the package that escaped the flag is caught too): a production build with any of them fails, and a beta or preview build without all of them fails (which proves the check sees them). |
+| `ci.yml` on every PR | `tool/ci/check_gate.sh` fails a direct `flutter build` or a build flag in a workflow, the `closed-beta` channel outside the beta workflows, the `preview` channel outside `branch-preview.yml`, a flag read outside `feature_flags`, a build that skips `verify_gate.sh`, or a study guide package that ships assets or is used outside this app. `tool/ci/probe_gate.sh` compiles a probe with every flag combination and checks the marker is only in the beta's and the preview's. |
 | GitHub settings | `CODEOWNERS` puts the gate's files under the owner's review; the store environments release only from master (below). |
 
 What CI can't block are clicks in the store consoles: **promoting** the

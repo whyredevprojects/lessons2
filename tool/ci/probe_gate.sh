@@ -2,7 +2,7 @@
 # Tests the study guide flag's logic and that the compiler removes the code behind it, in seconds:
 # compiles packages/feature_flags/tool/probe.dart ahead of time (a release build, like the app's)
 # with each combination of the build flags, and checks its marker is in the executable only for
-# the closed beta. ci.yml runs it; it needs the workspace's packages fetched (flutter pub get).
+# the closed beta and the branch previews. ci.yml runs it; it needs the workspace's packages fetched (flutter pub get).
 #
 #   tool/ci/probe_gate.sh
 set -euo pipefail
@@ -16,7 +16,8 @@ trap 'rm -rf "$out"' EXIT
 # tool/ci/flutter_build.sh: a release build of it must leave the study guide out too.
 cases="
 production true absent
-preview true absent
+preview true present
+preview false absent
 closed-beta false absent
 dev true absent
 dev false absent

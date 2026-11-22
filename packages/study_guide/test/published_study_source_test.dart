@@ -49,6 +49,24 @@ void main() {
     cache = MemoryStudyCache();
   });
 
+  test('a build\'s own study site, else the app\'s normal one', () {
+    expect(
+      PublishedStudySource.siteUrls('').siteBase,
+      const DataUrls().siteBase,
+    );
+    expect(
+      PublishedStudySource.siteUrls('  ').siteBase,
+      const DataUrls().siteBase,
+    );
+    final urls = PublishedStudySource.siteUrls(
+      'https://branch.sections.example.org/',
+    );
+    expect(
+      PublishedStudySource.baseOf(urls).toString(),
+      'https://branch.sections.example.org/data/study-beta/',
+    );
+  });
+
   test('beside the book\'s /data/v1, under /data/study-beta', () {
     final s = source(base: 'https://preview.example.org/');
     expect(

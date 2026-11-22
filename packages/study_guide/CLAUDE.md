@@ -13,8 +13,10 @@ before changing behaviour.
 - **Closed beta only.** An app registers `StudyGuidePlugin` (and builds
   its `PublishedStudySource`) only under `if (studyGuideEnabled)` from
   [`feature_flags`](../feature_flags/CLAUDE.md), so the code is removed
-  from every other build. Nothing here reads a flag. Production, branch
-  previews and local release builds never have it (spec D11). The
+  from every other build. Nothing here reads a flag. Branch previews have
+  it too, for the owner's review; production web, store releases and local
+  release builds never do. A build may name another site for the data
+  (`PublishedStudySource.siteUrls`, from feature_flags' `studyDataBase`). The
   plugin carries its own marker string (`studyGuideCodeMarker`), which
   `tool/ci/verify_gate.sh` looks for beside feature_flags' and the data
   folder's: keep it reached from the plugin's build path.

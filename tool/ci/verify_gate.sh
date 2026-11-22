@@ -3,9 +3,9 @@
 # code carries: feature_flags' marker (studyGuideBuildMarker, reached from code behind the flag),
 # the study guide package's own (studyGuideCodeMarker, its plugin's) and the folder its source
 # reads (PublishedStudySource.folder). The last two are in the study guide's code itself, so a
-# use of package:study_guide that escaped `if (studyGuideEnabled)` is caught too. A closed-beta
-# build must hold every one, which also proves this check can see them; every other build must
-# hold none.
+# use of package:study_guide that escaped `if (studyGuideEnabled)` is caught too. A closed-beta or
+# preview build must hold every one, which also proves this check can see them; every other build
+# (production web, the store releases) must hold none.
 #
 #   tool/ci/verify_gate.sh <channel> <artifact...>
 #
@@ -37,8 +37,8 @@ for i in "${!markers[@]}"; do
 done
 
 case "$channel" in
-  closed-beta) expected=present ;;
-  production | preview) expected=absent ;;
+  closed-beta | preview) expected=present ;;
+  production) expected=absent ;;
   *)
     echo "::error::Unknown release channel '$channel'."
     exit 1
@@ -114,9 +114,9 @@ for artifact in "$@"; do
   if [ "$found" != "$expected" ]; then
     failed=1
     if [ "$expected" = absent ]; then
-      echo "::error::$artifact holds the study guide ($found), which may ship only to the closed beta (packages/feature_flags)."
+      echo "::error::$artifact holds the study guide ($found), which may ship only to the closed beta and branch previews (packages/feature_flags)."
     else
-      echo "::error::$artifact is a closed-beta build without all of the study guide's markers ($found): the flag didn't reach the build, or verify_gate.sh can no longer see them."
+      echo "::error::$artifact is a $channel build without all of the study guide's markers ($found): the flag didn't reach the build, or verify_gate.sh can no longer see them."
     fi
   else
     echo "$artifact: study guide $found, as expected for $channel."

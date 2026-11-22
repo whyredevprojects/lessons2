@@ -1,5 +1,5 @@
 # Builds the app for the web for one release channel and checks the build holds the study guide
-# only if the channel is closed-beta (tool/ci/verify_gate.sh). The output is
+# only if the channel is closed-beta or preview (tool/ci/verify_gate.sh). The output is
 # apps/shaar_hayichud/build/web. Used by the production deploy (deploy.yml, channel production) and
 # the branch previews (branch-preview.yml, channel preview); see "Closed beta" in
 # apps/shaar_hayichud/README.md.

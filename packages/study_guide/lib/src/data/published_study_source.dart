@@ -36,6 +36,14 @@ class PublishedStudySource implements StudySource {
 
   final _refreshed = <String>{};
 
+  /// The site to read the guides from: [site] (a build's `studyDataBase`,
+  /// e.g. a sections branch preview that publishes the export before the
+  /// site does), or the app's normal site when it is empty.
+  static DataUrls siteUrls(String site) {
+    final trimmed = site.trim();
+    return trimmed.isEmpty ? const DataUrls() : DataUrls(siteBase: trimmed);
+  }
+
   /// The study files' folder on [urls]' site, with a trailing slash.
   static Uri baseOf(DataUrls urls) {
     var site = urls.siteBase;

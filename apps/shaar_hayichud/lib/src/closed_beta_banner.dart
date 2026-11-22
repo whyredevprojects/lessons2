@@ -1,9 +1,10 @@
 import 'package:feature_flags/feature_flags.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A "BETA" ribbon across a corner of the app, shown only in a closed-beta
-/// build (the app wraps itself in it behind `if (studyGuideEnabled)`), so
-/// testers and the owner can tell at a glance which build they are holding.
+/// A "BETA" ribbon across a corner of the app ("PREVIEW" in a branch
+/// preview), shown only in a build with the study guide (the app wraps
+/// itself in it behind `if (studyGuideEnabled)`), so testers and the owner
+/// can tell at a glance which build they are holding.
 ///
 /// It also carries [studyGuideBuildMarker] into the build, which CI
 /// (`tool/ci/verify_gate.sh`) looks for to prove a closed-beta build has the
@@ -16,7 +17,7 @@ class ClosedBetaBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Banner(
-    message: 'BETA',
+    message: releaseChannel == 'preview' ? 'PREVIEW' : 'BETA',
     location: BannerLocation.topEnd,
     child: KeyedSubtree(
       key: const ValueKey(studyGuideBuildMarker),

@@ -130,9 +130,11 @@ Build-time flags (`--dart-define`) are read in `packages/feature_flags` and
 nowhere else, and only `tool/ci/flutter_build.sh` sets them, from the
 build's release channel. The upcoming study guide is compiled in only for
 the `closed-beta` channel (Google Play's `alpha` track, reserved for it, and
-TestFlight's internal testers); production, branch previews and local
-release builds can't have it, and `tool/ci/verify_gate.sh` fails any of
-their builds that does. `ci.yml` runs the gate's lint and probe with the
+TestFlight's internal testers) and the `preview` channel (the branch
+previews: unlisted URLs, so the owner can review the UI; only
+`branch-preview.yml` builds it). Production web, the store releases and
+local release builds can't have it, and `tool/ci/verify_gate.sh` fails any
+of their builds that does. `ci.yml` runs the gate's lint and probe with the
 workspace's analysis and tests on every PR. Workflows never run
 `flutter build` directly; shared steps live in `.github/actions/` and the
 reusable `_android.yml` / `_ios.yml`. How to cut a beta, and why no other
