@@ -59,6 +59,9 @@ reason `app_core` was split out.
     scanned for them. Layouts for other books (a commentary beside the main
     text, say) are packages of their own, used only by the app that wants
     them; one can delegate to the sections layout inside its own package.
+    The layout also sets how wide the text column grows (`maxTextWidth`: a
+    760px reading column by default, null for the full width), so a layout
+    that puts columns beside the text can take the room it needs.
   - **`ReaderPlugin`s, in the app's order,** add things beside the text by
     wrapping the reader's body under the toolbar (`wrapBody`). Companion
     panes, such as a study guide synced to the class, live in plugin
@@ -76,7 +79,8 @@ reason `app_core` was split out.
     behaves alike in every app), the single scroll view holding every line
     of the text with its `LineScroller` (a layout puts every line in it; a
     plugin's pane brings its own scroller), the reading order (the format's
-    own walk, `chapterParagraphs`), the page, route, tabs, toolbar and the
+    own walk, `chapterParagraphs`), the page (its chapter heading and margins;
+    only the column's width is the layout's), route, tabs, toolbar and the
     size and look rows, and the core settings. Not built until a real
     consumer needs one: stacking or merging layouts, per-line decorators,
     option grouping or ordering APIs, a hook for another reading order, a

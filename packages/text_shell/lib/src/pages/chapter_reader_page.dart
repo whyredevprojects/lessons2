@@ -51,7 +51,6 @@ class ChapterReaderPage extends ConsumerStatefulWidget {
 }
 
 class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
-  static const _maxTextWidth = 760.0;
   static const _markFor = Duration(seconds: 3);
 
   /// The hint on a line marked as playing another teacher
@@ -401,6 +400,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       ),
     );
     final theme = Theme.of(context);
+    final maxTextWidth = ref.watch(
+      textLayoutProvider.select((l) => l.maxTextWidth),
+    );
 
     // Its own messenger and scaffold, so the reader's notes show at the foot
     // of the text, not over the shell's player area.
@@ -414,8 +416,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
               context,
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: _maxTextWidth + 32,
+                  constraints: BoxConstraints(
+                    maxWidth: switch (maxTextWidth) {
+                      final w? => w + 32,
+                      null => double.infinity,
+                    },
                   ),
                   child: ReaderToolbar(
                     series: index?.data.series ?? const [],
@@ -530,7 +535,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
           padding: const EdgeInsets.only(top: 8, bottom: 32),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxTextWidth),
+              constraints: BoxConstraints(
+                maxWidth: layout.maxTextWidth ?? double.infinity,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(

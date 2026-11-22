@@ -50,6 +50,12 @@ abstract class TextLayout extends TextShellExtension {
 
   /// What the contents show of [chapter]'s structure; none by default.
   ChapterContents contentsOf(Chapter chapter) => ChapterContents.none;
+
+  /// The widest the reader's text column (and its toolbar) grows, in
+  /// logical pixels, before it is centred with margins; null for the full
+  /// width (a commentary beside the main text, say). A reading column by
+  /// default.
+  double? get maxTextWidth => 760;
 }
 
 /// Something an app adds to the reader beside its text: a companion pane (a

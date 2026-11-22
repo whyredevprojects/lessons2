@@ -133,6 +133,14 @@ class _RowLayout extends PlainTextLayout {
   List<ReadingOption> get readingOptions => const [_Row('layout')];
 }
 
+/// A layout taking the full width (a commentary beside the text, say).
+class _WideLayout extends PlainTextLayout {
+  const _WideLayout();
+
+  @override
+  double? get maxTextWidth => null;
+}
+
 /// A digit-free name for line [i] (digits are stripped from line text).
 String _name(int i) =>
     'שורה ${String.fromCharCode(0x05D0 + i % 22)}${i >= 22 ? 'ת' : ''}';
@@ -344,6 +352,18 @@ void main() {
       expect(find.byType(SwitchListTile), findsOneWidget);
     });
   }
+
+  testWidgets('the layout sets the text column\'s width', (tester) async {
+    await _pump(tester, width: 1400, plugins: const []);
+    expect(tester.getSize(_line(0)).width, lessThanOrEqualTo(760));
+    await _pump(
+      tester,
+      width: 1400,
+      layout: const _WideLayout(),
+      plugins: const [],
+    );
+    expect(tester.getSize(_line(0)).width, greaterThan(1300));
+  });
 
   group('textShellOverrides checks the extensions', () {
     final source = FakeTextSource(text: _chapter);

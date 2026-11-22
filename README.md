@@ -9,7 +9,8 @@ focused packages that compose into a runnable demo app under `apps/demo`.
 ```
 lessons2/
 ├── apps/
-│   └── demo/                  Runnable Flutter demo app
+│   ├── demo/                  Runnable Flutter demo app
+│   └── shaar_hayichud/        Shaar HaYichud: the book's text first (text_shell), real CDN audio
 └── packages/
     ├── data_models/           Freezed models and the ContentDataSource interface
     ├── data_mock/             In-memory mock ContentDataSource for development
@@ -17,7 +18,9 @@ lessons2/
     ├── offline/               On-device lecture download management
     ├── ui/                    Pure Flutter widgets and screens (no Riverpod, no routing)
     ├── app_core/              Shell-independent providers: playback, progress, favorites, downloads, settings
-    └── app_shell/             Lecture-library shell: GoRouter, pages and scaffold over app_core
+    ├── app_shell/             Lecture-library shell: GoRouter, pages and scaffold over app_core
+    ├── text_shell/            Text-library shell: a book's text first, classes on its lines
+    └── text_sections/         A text_shell layout: labelled, nested sections and their headings
 ```
 
 Each package has its own `README.md` with more detail.
@@ -40,12 +43,24 @@ Each package has its own `README.md` with more detail.
   favorites, recents and downloads.
 - **`app_shell`** is the lecture-library shell: `GoRouter` configuration and
   page-level widgets that bind `app_core` providers to `ui` screens.
+- **`text_shell`** is the text-library shell, also over `app_core`: a book's
+  text is the main screen and classes attach to its lines, with the lecture
+  library as a secondary tab. What varies in how an app reads its book plugs
+  into its seam from packages of their own.
+- **`text_sections`** is such a package: the layout for a book with
+  labelled, nested sections (headings readers can hide, the contents'
+  outline).
 - **`apps/demo`** constructs the concrete data sources (mock content + local
   user state) and runs the app.
+- **`apps/shaar_hayichud`** reads the catalog and chapter text published by
+  shaar-hayichud-sections and runs the text shell, with the sections layout,
+  against real CDN audio.
 
 The dependency direction flows inward — `apps/demo` depends on `app_shell`,
 which depends on `ui` and `app_core`, which depends on `app_services`,
-`offline`, and `data_models`.
+`offline`, and `data_models`. `apps/shaar_hayichud` depends on `text_shell`
+and `text_sections` (which depends on `text_shell`); `text_shell` depends on
+`app_shell` (whose pages it mounts as the Classes tab) and `app_core`.
 
 ## Getting started
 
