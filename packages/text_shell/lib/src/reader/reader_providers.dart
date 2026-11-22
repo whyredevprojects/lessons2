@@ -9,31 +9,6 @@ import 'reader_model.dart';
 
 part 'reader_providers.g.dart';
 
-/// A chapter's sections, flattened for display.
-@riverpod
-Future<List<ReaderSection>> readerSections(Ref ref, String key) async =>
-    flattenChapter(await ref.watch(chapterProvider(key).future));
-
-/// Whether any chapter of the book has section labels: decides whether the
-/// reading options offer to hide them (book-wide, so the option doesn't come
-/// and go between chapters). Stops at the first labelled chapter.
-///
-/// A book with no labels loads every chapter to find that out (with a
-/// published source, each also refreshes from the network, and an
-/// unreachable chapter waits out its fetch timeout). Cheap for Shaar
-/// HaYichud, whose first chapter has labels; a book without any should get
-/// the flag declared up front instead (see "Section structure is optional"
-/// in this package's CLAUDE.md).
-@Riverpod(keepAlive: true)
-Future<bool> bookHasLabels(Ref ref) async {
-  for (final key in await ref.watch(chapterKeysProvider.future)) {
-    if (chapterHasLabels(await ref.watch(chapterProvider(key).future))) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /// A chapter's alignment index prepared for the reader; null when no class
 /// is aligned to it.
 @riverpod

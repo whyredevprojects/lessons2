@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/chapter_reader_page.dart';
-import 'package:text_shell/src/reader/chapter_text.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/src/reader/class_sheet.dart';
 import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
@@ -194,7 +194,8 @@ void main() {
     expect(_isCurrent(tester, 'l2'), isFalse);
 
     // Position moves on: the next line is current, and a far one scrolls in.
-    final fake = container.read(playbackProvider.notifier) as FakeReaderPlayback;
+    final fake =
+        container.read(playbackProvider.notifier) as FakeReaderPlayback;
     fake.at(const Duration(seconds: 21));
     await tester.pumpAndSettle();
     expect(_isCurrent(tester, 'l1'), isFalse);
@@ -303,9 +304,15 @@ void main() {
       expect(container.read(textSettingsProvider).showSectionHeadings, isFalse);
       expect(_drawn(tester).where((t) => t.contains('הקדמה')), isEmpty);
       expect(_drawn(tester), isNot(contains('1')));
-      expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
-      // The sheet stays open, showing the new value; shown again.
+      // The sheet stays open, showing the new value.
       expect(tester.widget<SwitchListTile>(headings).value, isFalse);
+      // Screen readers get the label once the sheet (which hides the page
+      // from them while open) is closed.
+      Navigator.of(tester.element(headings)).pop();
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp('הקדמה')), findsWidgets);
+      // Shown again.
+      await openOptions(tester);
       await tester.tap(headings);
       await tester.pumpAndSettle();
       expect(container.read(textSettingsProvider).showSectionHeadings, isTrue);
@@ -1158,7 +1165,8 @@ void main() {
     tester,
   ) async {
     final container = await _pump(tester, alignments: _withIntros);
-    final fake = container.read(playbackProvider.notifier) as FakeReaderPlayback;
+    final fake =
+        container.read(playbackProvider.notifier) as FakeReaderPlayback;
     const label = 'From start of class (1:04 earlier)';
     await tester.tap(playButtonOf('l1'));
     await tester.pumpAndSettle();

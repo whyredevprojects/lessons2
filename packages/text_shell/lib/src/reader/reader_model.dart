@@ -1,6 +1,6 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
-export '../text/chapter_layout.dart';
+export '../text/chapter_lines.dart';
 
 /// A chapter's alignment index prepared for the reader: which lines can
 /// play, and each class's follow-along spans, computed once per class.

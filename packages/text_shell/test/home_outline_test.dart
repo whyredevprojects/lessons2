@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
-import 'package:text_shell/src/home/chapter_outline.dart';
+import 'package:text_shell/src/sections/chapter_outline.dart';
+import 'package:text_shell/text_shell_plugin.dart';
 
 TextLine _line(String id) => TextLine(id: id, text: 'text $id');
 
@@ -54,10 +55,17 @@ void main() {
       expect(outline.sectionAt('missing'), isNull);
     });
 
-    test('line text and first line', () {
-      expect(outline.firstLineId, 'a');
-      expect(outline.lineText('c'), 'text c');
-      expect(outline.lineText('missing'), isNull);
+    test('as contents: an entry per labelled section, marked with its '
+        'number; the top labels sum it up', () {
+      expect(outline.entries, const [
+        ContentsEntry(marker: '1', title: 'פתיחה', lineId: 'a'),
+        ContentsEntry(marker: '2.1', title: 'משל', depth: 1, lineId: 'c'),
+        ContentsEntry(marker: '2.2', title: 'נמשל', depth: 1, lineId: 'd'),
+        ContentsEntry(marker: '3', title: 'סוף'),
+      ]);
+      expect(outline.summary, 'פתיחה · סוף');
+      expect(outline.entryAt('c'), outline.entries[1]);
+      expect(outline.entryAt('b'), isNull);
     });
 
     test('a label-only section starts at the next line', () {
@@ -72,43 +80,8 @@ void main() {
     test('an empty chapter', () {
       final o = ChapterOutline.of(const []);
       expect(o.sections, isEmpty);
-      expect(o.firstLineId, isNull);
+      expect(o.entries, isEmpty);
+      expect(o.summary, isNull);
     });
-  });
-
-  group('readableSnippet', () {
-    test('strips footnote digits and collapses spaces', () {
-      expect(readableSnippet(' אחד12  שנים\t3 שלש '), 'אחד שנים שלש');
-    });
-
-    test('cuts at a word boundary', () {
-      expect(readableSnippet('אבג דהו זחט', maxChars: 8), 'אבג דהו…');
-      expect(readableSnippet('אבגדהוזחט', maxChars: 4), 'אבגד…');
-      expect(readableSnippet('קצר', maxChars: 10), 'קצר');
-    });
-  });
-
-  test('ChapterClasses sums up an alignment index', () {
-    ChapterAlignmentsLecture l(String id, String series) =>
-        ChapterAlignmentsLecture(
-          id: id,
-          url: 'u',
-          title: id,
-          seriesId: series,
-          series: 'Teacher $series',
-          part: '',
-          durationSeconds: 1,
-          alignment: '',
-        );
-    final c = ChapterClasses.of(
-      ChapterAlignments(
-        chapter: 'c',
-        lectures: [l('1', 'A'), l('2', 'B'), l('3', 'A')],
-        lines: const [],
-      ),
-    );
-    expect(c.classes, 3);
-    expect(c.teachers, ['Teacher A', 'Teacher B']);
-    expect(c.description, '3 classes: Teacher A, Teacher B');
   });
 }

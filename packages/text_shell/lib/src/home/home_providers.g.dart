@@ -8,67 +8,67 @@ part of 'home_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// A chapter's outline, derived from its text. Read per row as the contents
-/// scroll, so no chapter is parsed before its row is shown. Kept alive like
-/// [chapterProvider] (the text is kept anyway, and rows scrolling back in
-/// should not flash a loading state).
+/// A chapter's contents, as the app's layout sees its structure. Read per
+/// row as the contents scroll, so no chapter is parsed before its row is
+/// shown. Kept alive like [chapterProvider] (the text is kept anyway, and
+/// rows scrolling back in should not flash a loading state).
 
-@ProviderFor(chapterOutline)
-final chapterOutlineProvider = ChapterOutlineFamily._();
+@ProviderFor(chapterContents)
+final chapterContentsProvider = ChapterContentsFamily._();
 
-/// A chapter's outline, derived from its text. Read per row as the contents
-/// scroll, so no chapter is parsed before its row is shown. Kept alive like
-/// [chapterProvider] (the text is kept anyway, and rows scrolling back in
-/// should not flash a loading state).
+/// A chapter's contents, as the app's layout sees its structure. Read per
+/// row as the contents scroll, so no chapter is parsed before its row is
+/// shown. Kept alive like [chapterProvider] (the text is kept anyway, and
+/// rows scrolling back in should not flash a loading state).
 
-final class ChapterOutlineProvider
+final class ChapterContentsProvider
     extends
         $FunctionalProvider<
-          AsyncValue<ChapterOutline>,
-          ChapterOutline,
-          FutureOr<ChapterOutline>
+          AsyncValue<ChapterContents>,
+          ChapterContents,
+          FutureOr<ChapterContents>
         >
-    with $FutureModifier<ChapterOutline>, $FutureProvider<ChapterOutline> {
-  /// A chapter's outline, derived from its text. Read per row as the contents
-  /// scroll, so no chapter is parsed before its row is shown. Kept alive like
-  /// [chapterProvider] (the text is kept anyway, and rows scrolling back in
-  /// should not flash a loading state).
-  ChapterOutlineProvider._({
-    required ChapterOutlineFamily super.from,
+    with $FutureModifier<ChapterContents>, $FutureProvider<ChapterContents> {
+  /// A chapter's contents, as the app's layout sees its structure. Read per
+  /// row as the contents scroll, so no chapter is parsed before its row is
+  /// shown. Kept alive like [chapterProvider] (the text is kept anyway, and
+  /// rows scrolling back in should not flash a loading state).
+  ChapterContentsProvider._({
+    required ChapterContentsFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'chapterOutlineProvider',
+         name: r'chapterContentsProvider',
          isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$chapterOutlineHash();
+  String debugGetCreateSourceHash() => _$chapterContentsHash();
 
   @override
   String toString() {
-    return r'chapterOutlineProvider'
+    return r'chapterContentsProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $FutureProviderElement<ChapterOutline> $createElement(
+  $FutureProviderElement<ChapterContents> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<ChapterOutline> create(Ref ref) {
+  FutureOr<ChapterContents> create(Ref ref) {
     final argument = this.argument as String;
-    return chapterOutline(ref, argument);
+    return chapterContents(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is ChapterOutlineProvider && other.argument == argument;
+    return other is ChapterContentsProvider && other.argument == argument;
   }
 
   @override
@@ -77,34 +77,125 @@ final class ChapterOutlineProvider
   }
 }
 
-String _$chapterOutlineHash() => r'd16243e18c0bdd807f50c716c559da1b8331343b';
+String _$chapterContentsHash() => r'0148692adb983e875c9588901e0e51b42333aa51';
 
-/// A chapter's outline, derived from its text. Read per row as the contents
-/// scroll, so no chapter is parsed before its row is shown. Kept alive like
-/// [chapterProvider] (the text is kept anyway, and rows scrolling back in
-/// should not flash a loading state).
+/// A chapter's contents, as the app's layout sees its structure. Read per
+/// row as the contents scroll, so no chapter is parsed before its row is
+/// shown. Kept alive like [chapterProvider] (the text is kept anyway, and
+/// rows scrolling back in should not flash a loading state).
 
-final class ChapterOutlineFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<ChapterOutline>, String> {
-  ChapterOutlineFamily._()
+final class ChapterContentsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ChapterContents>, String> {
+  ChapterContentsFamily._()
     : super(
         retry: null,
-        name: r'chapterOutlineProvider',
+        name: r'chapterContentsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: false,
       );
 
-  /// A chapter's outline, derived from its text. Read per row as the contents
-  /// scroll, so no chapter is parsed before its row is shown. Kept alive like
-  /// [chapterProvider] (the text is kept anyway, and rows scrolling back in
-  /// should not flash a loading state).
+  /// A chapter's contents, as the app's layout sees its structure. Read per
+  /// row as the contents scroll, so no chapter is parsed before its row is
+  /// shown. Kept alive like [chapterProvider] (the text is kept anyway, and
+  /// rows scrolling back in should not flash a loading state).
 
-  ChapterOutlineProvider call(String key) =>
-      ChapterOutlineProvider._(argument: key, from: this);
+  ChapterContentsProvider call(String key) =>
+      ChapterContentsProvider._(argument: key, from: this);
 
   @override
-  String toString() => r'chapterOutlineProvider';
+  String toString() => r'chapterContentsProvider';
+}
+
+/// A chapter's lines in reading order: id → display text (for the opening
+/// words and the place last read).
+
+@ProviderFor(chapterLines)
+final chapterLinesProvider = ChapterLinesFamily._();
+
+/// A chapter's lines in reading order: id → display text (for the opening
+/// words and the place last read).
+
+final class ChapterLinesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, String>>,
+          Map<String, String>,
+          FutureOr<Map<String, String>>
+        >
+    with
+        $FutureModifier<Map<String, String>>,
+        $FutureProvider<Map<String, String>> {
+  /// A chapter's lines in reading order: id → display text (for the opening
+  /// words and the place last read).
+  ChapterLinesProvider._({
+    required ChapterLinesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chapterLinesProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chapterLinesHash();
+
+  @override
+  String toString() {
+    return r'chapterLinesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, String>> create(Ref ref) {
+    final argument = this.argument as String;
+    return chapterLines(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChapterLinesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chapterLinesHash() => r'254971e223a9fd7eece9176afea143589614ffda';
+
+/// A chapter's lines in reading order: id → display text (for the opening
+/// words and the place last read).
+
+final class ChapterLinesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Map<String, String>>, String> {
+  ChapterLinesFamily._()
+    : super(
+        retry: null,
+        name: r'chapterLinesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// A chapter's lines in reading order: id → display text (for the opening
+  /// words and the place last read).
+
+  ChapterLinesProvider call(String key) =>
+      ChapterLinesProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'chapterLinesProvider';
 }
 
 /// The classes aligned to a chapter, or null when none is.

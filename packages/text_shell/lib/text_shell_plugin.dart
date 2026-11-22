@@ -1,7 +1,27 @@
-/// The text shell's seam for per-app features: what a package that adds to
-/// how the book is read (its own preferences, and later its layout and
-/// reader plugins) builds on. Such packages import this library and
-/// `text_shell.dart`, never `src/`.
+/// The text shell's seam for per-app features. A package that changes how
+/// the book is read (its layout, a companion pane, its own reading options
+/// and preferences) builds on this library and `text_shell.dart`, never on
+/// `src/`; an app passes its extensions to `textShellOverrides`.
 library;
 
+export 'src/plugin/plain_text_layout.dart';
+export 'src/plugin/text_extension.dart';
 export 'src/plugin/text_pref.dart';
+export 'src/reader/line_scroller.dart';
+export 'src/reader/line_view.dart'
+    show ReaderLineView, LinePlayButton, ListenableSelector, readerAccent;
+export 'src/reader/paragraph_text.dart';
+export 'src/reader/reader_colors.dart' show ReaderColors;
+export 'src/reader/reader_model.dart'
+    show ChapterFollowIndex, ScrollQuiet, secondsOf, durationOfSeconds;
+export 'src/reader/reader_providers.dart'
+    show
+        chapterFollowIndexProvider,
+        readerCurrentSpanProvider,
+        readerFollowedSpanProvider,
+        readerTeacherProvider,
+        readerClassChoiceProvider,
+        ReaderClassChoice;
+export 'src/text/chapter_lines.dart'
+    show ReaderLine, cleanLineText, TextGroup, chapterParagraphs;
+export 'src/text/fonts.dart' show hebrewStyle;

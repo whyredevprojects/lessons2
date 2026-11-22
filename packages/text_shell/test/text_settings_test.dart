@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
-import 'package:text_shell/src/reader/reader_providers.dart';
+import 'package:text_shell/src/sections/section_providers.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 

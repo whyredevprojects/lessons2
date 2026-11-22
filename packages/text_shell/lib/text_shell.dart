@@ -3,7 +3,9 @@
 ///
 /// An app overrides [textSourceProvider] (and, to persist preferences,
 /// [textSettingsStoreProvider]) with [textShellOverrides], and hands
-/// [textRouterProvider] to `MaterialApp.router`.
+/// [textRouterProvider] to `MaterialApp.router`. How the text is arranged,
+/// and what else the reader shows, comes from the extensions it passes
+/// there (`text_shell_plugin.dart`).
 library;
 
 import 'package:app_core/app_core.dart';
@@ -11,6 +13,10 @@ import 'package:flutter_riverpod/misc.dart';
 
 import 'src/data/text_settings.dart';
 import 'src/data/text_source.dart';
+import 'src/plugin/plugin_providers.dart';
+import 'src/plugin/text_extension.dart';
+import 'src/plugin/text_pref.dart';
+import 'src/sections/sectioned_text_layout.dart';
 import 'src/providers/text_next_lecture_resolver.dart';
 import 'src/providers/text_providers.dart';
 import 'src/text/fonts.dart';
@@ -31,18 +37,49 @@ export 'src/text/text_shell_theme.dart';
 
 /// The overrides an app on this shell passes to its `ProviderScope`, next to
 /// app_core's two infrastructure overrides: the book, where preferences
-/// persist, the title, and autoplay's within-the-chapter rule. Also lists the
-/// shell's fonts' licenses on the app's licenses page.
+/// persist, the title, autoplay's within-the-chapter rule, and the app's
+/// [layout] of the text with its own overrides. Also lists the shell's
+/// fonts' licenses on the app's licenses page.
 List<Override> textShellOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   required String title,
+  TextLayout layout = const SectionedTextLayout(),
 }) {
   registerFontLicenses();
+  assert(_checkExtensions([layout]));
   return [
     textSourceProvider.overrideWithValue(source),
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),
     textShellTitleProvider.overrideWithValue(title),
     nextLectureResolverProvider.overrideWith(TextNextLectureResolver.new),
+    textLayoutProvider.overrideWithValue(layout),
+    ...layout.overrides,
   ];
+}
+
+/// Extensions' ids are unique, and so are their preferences' keys, none of
+/// them a core setting's.
+bool _checkExtensions(List<TextShellExtension> extensions) {
+  final ids = <String>{};
+  final keys = <String, String>{};
+  for (final e in extensions) {
+    if (!ids.add(e.id)) {
+      throw AssertionError('Two text shell extensions have the id "${e.id}"');
+    }
+    for (final TextPref(:key) in e.prefs) {
+      if (coreTextSettingsKeys.contains(key)) {
+        throw AssertionError(
+          '${e.id}\'s preference "$key" is a core text setting\'s key',
+        );
+      }
+      if (keys[key] case final other?) {
+        throw AssertionError(
+          'The preference "$key" is both $other\'s and ${e.id}\'s',
+        );
+      }
+      keys[key] = e.id;
+    }
+  }
+  return true;
 }

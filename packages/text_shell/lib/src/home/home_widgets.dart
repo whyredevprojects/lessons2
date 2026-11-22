@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../text/fonts.dart';
-import 'chapter_outline.dart';
+import '../plugin/text_extension.dart';
+import 'chapter_classes.dart';
 
 /// "Continue reading": the chapter and place last read. Pure: data in, a
 /// tap out.
@@ -16,8 +17,8 @@ class ContinueReadingCard extends StatelessWidget {
 
   final int chapterNumber;
 
-  /// The labelled section around the place, when there is one.
-  final OutlineSection? section;
+  /// The contents entry around the place, when there is one.
+  final ContentsEntry? section;
 
   /// The line's text, when known.
   final String? snippet;
@@ -64,7 +65,7 @@ class ContinueReadingCard extends StatelessWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _Hebrew(
-                              '${section.number}  ${section.label}',
+                              '${section.marker}  ${section.title}',
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: scheme.onPrimaryContainer,
                               ),
@@ -163,15 +164,15 @@ class ListeningCard extends StatelessWidget {
 }
 
 /// One chapter in the contents: its number, a one-line Hebrew summary (the
-/// top-level section labels, else the opening words), a quiet indicator of
-/// the classes aligned to it, and, when it has labelled sections, an
+/// layout's, else the opening words), a quiet indicator of the classes
+/// aligned to it, and, when the layout gives it contents entries, an
 /// expandable outline. Pure: data in, taps out.
 class ChapterContentsTile extends StatelessWidget {
   const ChapterContentsTile({
     super.key,
     required this.number,
     this.summary,
-    this.sections = const [],
+    this.entries = const [],
     this.classes,
     this.expanded = false,
     this.onToggle,
@@ -184,14 +185,15 @@ class ChapterContentsTile extends StatelessWidget {
   /// Hebrew; null while the chapter loads (or when it is empty).
   final String? summary;
 
-  /// Labelled sections; the outline (and its toggle) shows only when any.
-  final List<OutlineSection> sections;
+  /// The chapter's contents; the outline (and its toggle) shows only when
+  /// any.
+  final List<ContentsEntry> entries;
 
   final ChapterClasses? classes;
   final bool expanded;
   final VoidCallback? onToggle;
   final VoidCallback onOpen;
-  final ValueChanged<OutlineSection> onOpenSection;
+  final ValueChanged<ContentsEntry> onOpenSection;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +201,7 @@ class ChapterContentsTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final classes = this.classes;
     final summary = this.summary;
-    final canExpand = sections.isNotEmpty;
+    final canExpand = entries.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -248,7 +250,7 @@ class ChapterContentsTile extends StatelessWidget {
           ),
         ),
         if (canExpand && expanded)
-          _Outline(sections: sections, onOpenSection: onOpenSection),
+          _Outline(entries: entries, onOpenSection: onOpenSection),
       ],
     );
   }
@@ -322,10 +324,10 @@ class _ClassesIndicator extends StatelessWidget {
 }
 
 class _Outline extends StatelessWidget {
-  const _Outline({required this.sections, required this.onOpenSection});
+  const _Outline({required this.entries, required this.onOpenSection});
 
-  final List<OutlineSection> sections;
-  final ValueChanged<OutlineSection> onOpenSection;
+  final List<ContentsEntry> entries;
+  final ValueChanged<ContentsEntry> onOpenSection;
 
   @override
   Widget build(BuildContext context) {
@@ -343,9 +345,9 @@ class _Outline extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final s in sections)
+            for (final s in entries)
               InkWell(
-                onTap: s.firstLineId == null ? null : () => onOpenSection(s),
+                onTap: s.lineId == null ? null : () => onOpenSection(s),
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
                     start: 16.0 + 18.0 * s.depth,
@@ -358,7 +360,7 @@ class _Outline extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        s.number,
+                        s.marker,
                         textDirection: TextDirection.ltr,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
@@ -368,7 +370,7 @@ class _Outline extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          s.label,
+                          s.title,
                           style: hebrewStyle(
                             s.depth == 0
                                 ? theme.textTheme.bodyLarge?.copyWith(

@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../text/text_shell_theme.dart';
 
-/// The reader's options: text size, the app's look and (when the book has
-/// them) section headings. Pure: the values in, the changes out. Every
-/// change applies at once to the page behind it, so there is no sample text
-/// and no Done button.
+/// The reader's options: text size, the app's look, then the rows the
+/// app's layout and plugins add ([extra]). Pure: the values in, the changes
+/// out. Every change applies at once to the page behind it, so there is no
+/// sample text and no Done button.
 class ReadingOptions extends StatelessWidget {
   const ReadingOptions({
     super.key,
@@ -14,8 +14,7 @@ class ReadingOptions extends StatelessWidget {
     required this.onFontScale,
     required this.appearance,
     required this.onAppearance,
-    this.showSectionHeadings,
-    this.onShowSectionHeadings,
+    this.extra = const [],
     this.minScale = 0.7,
     this.maxScale = 2.0,
     this.step = 0.1,
@@ -26,10 +25,8 @@ class ReadingOptions extends StatelessWidget {
   final AppearanceMode appearance;
   final ValueChanged<AppearanceMode> onAppearance;
 
-  /// Whether the book's section headings show; null when the book has none
-  /// to hide (no control then).
-  final bool? showSectionHeadings;
-  final ValueChanged<bool>? onShowSectionHeadings;
+  /// Rows after the look, in order (the extensions' options).
+  final List<Widget> extra;
   final double minScale;
   final double maxScale;
   final double step;
@@ -98,16 +95,7 @@ class ReadingOptions extends StatelessWidget {
                 ),
             ],
           ),
-          if (showSectionHeadings case final show?) ...[
-            const SizedBox(height: 8),
-            SwitchListTile(
-              key: const ValueKey('reading-headings'),
-              title: const Text('Section headings'),
-              value: show,
-              onChanged: onShowSectionHeadings,
-              contentPadding: EdgeInsets.zero,
-            ),
-          ],
+          for (final row in extra) ...[const SizedBox(height: 8), row],
         ],
       ),
     );

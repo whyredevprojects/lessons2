@@ -1,17 +1,27 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../plugin/plugin_providers.dart';
+import '../plugin/text_extension.dart';
 import '../providers/text_providers.dart';
-import 'chapter_outline.dart';
+import '../text/chapter_lines.dart';
+import 'chapter_classes.dart';
 
 part 'home_providers.g.dart';
 
-/// A chapter's outline, derived from its text. Read per row as the contents
-/// scroll, so no chapter is parsed before its row is shown. Kept alive like
-/// [chapterProvider] (the text is kept anyway, and rows scrolling back in
-/// should not flash a loading state).
+/// A chapter's contents, as the app's layout sees its structure. Read per
+/// row as the contents scroll, so no chapter is parsed before its row is
+/// shown. Kept alive like [chapterProvider] (the text is kept anyway, and
+/// rows scrolling back in should not flash a loading state).
 @Riverpod(keepAlive: true)
-Future<ChapterOutline> chapterOutline(Ref ref, String key) async =>
-    ChapterOutline.of(await ref.watch(chapterProvider(key).future));
+Future<ChapterContents> chapterContents(Ref ref, String key) async => ref
+    .watch(textLayoutProvider)
+    .contentsOf(await ref.watch(chapterProvider(key).future));
+
+/// A chapter's lines in reading order: id → display text (for the opening
+/// words and the place last read).
+@Riverpod(keepAlive: true)
+Future<Map<String, String>> chapterLines(Ref ref, String key) async =>
+    chapterLineTexts(await ref.watch(chapterProvider(key).future));
 
 /// The classes aligned to a chapter, or null when none is.
 @Riverpod(keepAlive: true)

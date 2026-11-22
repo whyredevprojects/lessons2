@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/reader/reader_model.dart';
+import 'package:text_shell/src/sections/sections.dart';
 
 TextLine _line(String id, String text) => TextLine(id: id, text: text);
 
@@ -107,6 +108,55 @@ void main() {
 
     test('an empty chapter flattens to nothing', () {
       expect(flattenChapter(const []), isEmpty);
+    });
+
+    test('lists the same lines, in the same order, as chapterParagraphs (the '
+        'reader\'s line order)', () {
+      List<String> flat(List<TextNode> c) => [
+        for (final s in flattenChapter(c))
+          for (final l in s.lines) l.id,
+      ];
+      List<String> plain(List<TextNode> c) => [
+        for (final g in chapterParagraphs(c))
+          for (final l in g.lines) l.id,
+      ];
+      final interleaved = <TextNode>[
+        TextNode(
+          label: 'א',
+          children: [
+            _line('a', 'אחת'),
+            TextNode(children: [_line('b', 'שתים')]),
+            _line('c', 'שלש'),
+            TextNode(
+              children: [
+                TextNode(label: 'ב', children: [_line('d', 'ארבע')]),
+                _line('e', 'חמש'),
+              ],
+            ),
+          ],
+        ),
+        const TextNode(label: 'ג', children: []),
+        TextNode(children: [_line('f', 'שש')]),
+      ];
+      final fixture = <TextNode>[
+        TextNode(
+          label: 'הקדמה',
+          children: [
+            _line('l0', 'שורה'),
+            _line('l1', 'שורה'),
+            for (var i = 2; i < 30; i++)
+              TextNode(children: [_line('l$i', 'שורה')]),
+          ],
+        ),
+      ];
+      for (final c in [interleaved, fixture]) {
+        expect(plain(c), flat(c));
+        expect(
+          [for (final s in flattenChapter(c)) s.label],
+          [for (final g in chapterParagraphs(c)) g.semanticLabel],
+        );
+      }
+      expect(plain(interleaved), ['a', 'c', 'b', 'e', 'd', 'f']);
     });
   });
 
