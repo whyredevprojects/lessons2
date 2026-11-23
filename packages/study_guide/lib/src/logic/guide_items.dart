@@ -1,4 +1,4 @@
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 
 /// One item of the guide pane's list, in the order it is shown: the guide
 /// flattened, so the pane can lay it out lazily and scroll to an item by
@@ -44,7 +44,7 @@ final class PhrasesItem extends GuideItem {
 }
 
 /// A block of the class's teaching ([block]: an index into
-/// [StudyChapter.blocks]).
+/// [StudyGuide.blocks]).
 final class BlockItem extends GuideItem {
   const BlockItem(this.section, this.passage, this.block);
 
@@ -91,7 +91,7 @@ final class GuideItems {
   /// index's list for the chapter); classes it leaves out are numbered
   /// after it, in the order the guide first cites them.
   factory GuideItems(
-    StudyChapter guide, {
+    StudyGuide guide, {
     List<String> lectures = const [],
     Set<int> collapsed = const {},
   }) {
@@ -114,7 +114,7 @@ final class GuideItems {
       final title = items.length;
       final isCollapsed = collapsed.contains(s);
       items.add(SectionTitleItem(s, collapsed: isCollapsed));
-      if (!isCollapsed && section.summary != null) {
+      if (!isCollapsed && section.summary.trim().isNotEmpty) {
         items.add(SectionSummaryItem(s));
       }
       for (final (p, passage) in section.passages.indexed) {
@@ -133,7 +133,7 @@ final class GuideItems {
         for (final line in passage.lines) {
           lineItem.putIfAbsent(line, () => header);
         }
-        if (passage.phrases.isNotEmpty) items.add(PhrasesItem(s, p));
+        if (passage.phraseList.isNotEmpty) items.add(PhrasesItem(s, p));
         for (final b in passage.blocks) {
           final lecture = b.main?.lecture;
           if (lecture != null) {

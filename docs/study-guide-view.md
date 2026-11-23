@@ -1,5 +1,16 @@
 # Study Guide View: design spec (lessons2, closed beta)
 
+> **Update (November 2026):** the study guide now ships in every build,
+> reading the public edition (`/data/v1/study/`) of the series whose
+> teacher allowed publication; only the beta export of every series stays
+> closed-beta only, behind `studyBetaEnabled` (`StudyEdition` in
+> `packages/study_guide`). The beta export is now in the same v1 shape, at
+> `/data/study-beta/v1/study/`, and both are read with
+> `shaar_hayichud_data`'s generated (strict) models: the hand-written
+> lenient models and the separate beta index format below (D10, §6) are
+> gone. The gate below describes that beta. Current rules: "Closed beta" in
+> `apps/shaar_hayichud/README.md` and `packages/study_guide/CLAUDE.md`.
+
 I didn't modify either repo. Everything below comes from reading lessons2 (`CLAUDE.md`, `packages/text_shell/CLAUDE.md`, `reader/*`, `pages/chapter_reader_page.dart`, the app_core playback state, the app bootstrap and the workflows), shaar-hayichud-sections (`data/study/*`, `STYLE.md`, `study.ts`, the README's Study guides section, the Dart loader and snapshot, the site headers) and the demo (`docs/spec.md`, `Unit.astro`, `Concept.astro`, `player.ts`, `global.css`).
 
 ## 0. Findings that shape the design
@@ -348,7 +359,7 @@ This is stated as needs, not current internals, because text_shell is being refa
 - Contents in the reader: at 400×800 the header's "Contents" and the strip's body open a bottom sheet and the strip's ⌃ folds; with a block current its row is marked and in view; a row tap closes the sheet and lands its block at 15%, pausing follow with the chip, and the marked row resumes it; a jump into a folded section (or to a folded digression) unfolds it; ▶ plays from there, resumes follow and unfolds; Follow along off marks nothing; at 1100×800 a popover, closed by Esc. A guide without sections has no "Contents"; a guide swapped while it is open closes it.
 - Optional goldens: a block card set in light, paper and dark.
 
-**Playwright** (as implemented, a closed-beta web build, `tool/ci/flutter_build.sh closed-beta build web --release`, served locally, or a debug run with `--dart-define=STUDY_GUIDE=true`: branch previews never have the feature. Use the repo's recipe: proxy, autoplay flag, hash route, click `flt-semantics-placeholder`. Until the site deploys the export, serve `/data/study-beta/**` from the sections repo's `data/dist/study-beta/`, with Playwright's `page.route`):
+**Playwright** (as implemented, a closed-beta web build, `tool/ci/flutter_build.sh closed-beta build web --release`, served locally, or a debug run with `--dart-define=STUDY_BETA=true`: branch previews never have the feature. Use the repo's recipe: proxy, autoplay flag, hash route, click `flt-semantics-placeholder`. Until the site deploys the export, serve `/data/study-beta/**` from the sections repo's `data/dist/study-beta/`, with Playwright's `page.route`):
 1. Open `/#/text/chapter_09`. Open Reading options and toggle "Study guide view". Assert the "Study guide" region exists.
 2. Click the "Play from …" button on the 2nd block. Wait for playing. Assert the `[flt-semantics-identifier="study-block-…"]` node has `aria-selected="true"`, and so does a Hebrew line. Take a screenshot.
 3. Click a later block's button and assert the selection moves.

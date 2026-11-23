@@ -3,8 +3,8 @@
 # with the App Store Connect API key from the app-store environment (apps/shaar_hayichud/README.md,
 # "iOS"), so no certificate or profile is stored anywhere.
 #
-# This is the production channel: the study guide is never in these builds. The job itself is in
-# _ios.yml, shared with the closed beta (ios-closed-beta.yml).
+# This is the production channel: its study guide shows only the series whose teacher allowed
+# publication (the study beta is never in these builds). The job itself is in _ios.yml, shared with the closed beta (ios-closed-beta.yml).
 name: iOS build
 
 on:

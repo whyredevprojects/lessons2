@@ -26,7 +26,7 @@ void main() {
     expect(c, isA<GuideShown>());
     c as GuideShown;
     expect(c.playing, class059);
-    expect(c.guide.entry.file, 'markel-advanced/chapter_09.json');
+    expect(c.guide.entry.path, 'study/markel-advanced/chapter_09.json');
   });
 
   test('whatever the teacher: the playing class decides', () {
@@ -115,7 +115,9 @@ void main() {
   });
 
   test('chapter ranges for the options\' note', () {
-    final numbers = markelOf(idx).chapters.keys.map(chapterNumber);
+    final numbers = markelOf(idx).chapters
+        .map((c) => c.chapter)
+        .map(chapterNumber);
     expect(chapterRanges(numbers.nonNulls), '1–19');
     expect(chapterRanges([1, 2, 3, 4, 5, 9, 10]), '1–5, 9, 10');
     expect(chapterRanges([10, 1, 9]), '1, 9, 10');

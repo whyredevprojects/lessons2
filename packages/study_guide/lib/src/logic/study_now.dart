@@ -1,5 +1,4 @@
-import '../model/study_chapter.dart';
-import '../model/study_index.dart';
+import '../model/study_model.dart';
 import 'block_timeline.dart';
 
 /// Where the class in the player is in the guide shown: on [block] (an index
@@ -29,11 +28,11 @@ final class StudyNow {
 
 /// The class [timeline] is of, at [seconds], in a guide whose index entry
 /// is [entry]: its block ([BlockTimeline.currentAt]), or past the last one,
-/// where it goes on to ([StudyLectureSpan.continuesIn]). Null when the class
+/// where it goes on to ([StudyIndexLecture.continuesIn]). Null when the class
 /// has no block in the guide.
 StudyNow? studyNowAt(
   BlockTimeline timeline,
-  StudyChapterEntry entry,
+  StudyIndexChapter entry,
   double seconds,
 ) {
   if (timeline.isEmpty) return null;
@@ -46,7 +45,7 @@ StudyNow? studyNowAt(
 /// The phrases of [phrases] (by index) on any of [lines]: the followed
 /// lines' translation, highlighted with them. A phrase the export mapped to
 /// no line is never on one.
-Set<int> phrasesOnLines(List<StudyPhrase> phrases, Set<String> lines) => {
+Set<int> phrasesOnLines(List<StudyGuidePhrase> phrases, Set<String> lines) => {
   if (lines.isNotEmpty)
     for (final (i, p) in phrases.indexed)
       if (p.lines.any(lines.contains)) i,

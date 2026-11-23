@@ -6,7 +6,7 @@ import 'package:shaar_hayichud/src/closed_beta_banner.dart';
 void main() {
   test('a test build is not the closed beta', () {
     // `flutter test` passes no --dart-define, so the app shows no banner.
-    expect(studyGuideEnabled, isFalse);
+    expect(studyBetaEnabled, isFalse);
   });
 
   testWidgets('the banner marks the build and lets taps through', (
@@ -26,7 +26,7 @@ void main() {
       ),
     );
     expect(find.byType(Banner), findsOneWidget);
-    expect(find.byKey(const ValueKey(studyGuideBuildMarker)), findsOneWidget);
+    expect(find.byKey(const ValueKey(studyBetaBuildMarker)), findsOneWidget);
     // The corner the ribbon crosses (top-end, the top-left in RTL).
     await tester.tapAt(const Offset(20, 20));
     expect(taps, 1);

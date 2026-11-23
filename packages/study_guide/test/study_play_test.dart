@@ -13,59 +13,65 @@ Widget _app(Widget child) => MaterialApp(home: Scaffold(body: child));
 const _a = '058 Tape014-Side2-Ch9.mp3';
 const _b = '059 Tape015-Side1-Ch9.mp3';
 
-StudyPhrase _phrase(String he, {String? en, BlockAudio? audio}) => StudyPhrase(
-  he: he,
-  en: en == null ? null : InlineText(en),
-  audio: audio,
-  lines: const ['l1'],
-);
+StudyGuidePhrase _phrase(String he, {String? en, StudyGuideAudio? audio}) =>
+    StudyGuidePhrase(
+      he: he,
+      en: en,
+      lecture: audio?.lecture,
+      start: audio?.start,
+      end: audio?.end,
+      lines: const ['l1'],
+    );
 
 /// A section read first by class [_b]'s phrases (at 30 s), then taught by
 /// a block of class [_a] (at 10 s); then a second section; with the class
 /// summing the chapter up in both classes.
-StudyChapter _guide() => StudyChapter(
+StudyGuide _guide() => StudyGuide(
+  status: StudyGuideStatus.draft,
   series: 's',
   chapter: 'chapter_09',
   title: 'Guide',
-  overview: InlineText('The chapter in short.'),
+  overview: 'The chapter in short.',
   overviewAudio: const [
-    BlockAudio(lecture: _a, start: 1.02, end: 93),
-    BlockAudio(lecture: _b, start: 1129.2, end: 1318.18),
+    StudyGuideAudio(lecture: _a, start: 1.02, end: 93),
+    StudyGuideAudio(lecture: _b, start: 1129.2, end: 1318.18),
   ],
   sections: [
-    StudySection(
+    StudyGuideSection(
+      summary: '',
       title: 'First',
       passages: [
-        StudyPassage(
+        StudyGuidePassage(
           lines: const ['l1'],
           phrases: [
             _phrase('והנה'),
             _phrase(
               'ידוע המאמר',
               en: 'It is known',
-              audio: const BlockAudio(lecture: _b, start: 30.5, end: 40),
+              audio: const StudyGuideAudio(lecture: _b, start: 30.5, end: 40),
             ),
           ],
           blocks: [
-            StudyBlock(
-              kind: BlockKind.explanation,
-              text: InlineText('An explanation.'),
-              audio: const [BlockAudio(lecture: _a, start: 70, end: 90)],
+            StudyGuideBlock(
+              kind: StudyGuideBlockKind.explanation,
+              text: 'An explanation.',
+              audio: const [StudyGuideAudio(lecture: _a, start: 70, end: 90)],
             ),
           ],
         ),
       ],
     ),
-    StudySection(
+    StudyGuideSection(
+      summary: '',
       title: 'Second',
       passages: [
-        StudyPassage(
+        StudyGuidePassage(
           lines: const ['l2'],
           blocks: [
-            StudyBlock(
-              kind: BlockKind.explanation,
-              text: InlineText('Another.'),
-              audio: const [BlockAudio(lecture: _a, start: 200, end: 260)],
+            StudyGuideBlock(
+              kind: StudyGuideBlockKind.explanation,
+              text: 'Another.',
+              audio: const [StudyGuideAudio(lecture: _a, start: 200, end: 260)],
             ),
           ],
         ),
@@ -75,7 +81,7 @@ StudyChapter _guide() => StudyChapter(
 );
 
 Widget _pane(
-  StudyChapter guide, {
+  StudyGuide guide, {
   void Function(String, double)? onPlay,
   ValueListenable<PhrasesSaid?>? said,
   String? playing,
@@ -97,26 +103,28 @@ Finder _row(int i) => find.byKey(ValueKey('study-phrase-$i'));
 
 void main() {
   group('the model and the rules', () {
-    test('the overview\'s audio is read, lenient like the rest', () {
-      final g = StudyChapter.parse(
-        jsonEncode({
-          'schemaVersion': 1,
-          'series': 's',
-          'chapter': 'chapter_10',
-          'title': 't',
-          'overview': 'o',
-          'overviewAudio': [
+    test('the overview\'s audio is read; none reads as empty', () {
+      Map<String, Object?> guide([List<Object>? audio]) => {
+        'schemaVersion': 1,
+        'series': 's',
+        'chapter': 'chapter_10',
+        'title': 't',
+        'status': 'draft',
+        'overview': 'o',
+        'overviewAudio': ?audio,
+        'sections': <Object>[],
+      };
+      final g = parseStudyGuide(
+        jsonEncode(
+          guide([
             {'lecture': _a, 'start': 1.02, 'end': 93},
-            {'start': 4},
-            'x',
-          ],
-          'sections': <Object>[],
-        }),
+          ]),
+        ),
       );
-      expect(g.overviewAudio, hasLength(1));
-      expect(g.overviewAudio.single.lecture, _a);
-      expect(g.overviewAudio.single.start, 1.02);
-      expect(StudyChapter.parse('{"schemaVersion":1}').overviewAudio, isEmpty);
+      expect(parseStudyGuide(jsonEncode(guide())).overviewAudios, isEmpty);
+      expect(g.overviewAudios, hasLength(1));
+      expect(g.overviewAudios.single.lecture, _a);
+      expect(g.overviewAudios.single.start, 1.02);
     });
 
     test('the phrases a class is saying: its own, while their stretch '
@@ -134,7 +142,7 @@ void main() {
     });
 
     test('highlighted: the phrases on the lines being read and those said', () {
-      final phrases = _guide().sections[0].passages[0].phrases;
+      final phrases = _guide().sections[0].passages[0].phraseList;
       expect(highlightedPhrases(phrases, const {}, const {}), isEmpty);
       expect(highlightedPhrases(phrases, const {'l1'}, const {}), {0, 1});
       expect(highlightedPhrases(phrases, const {}, const {1, 9}), {1});
@@ -149,10 +157,15 @@ void main() {
       expect(sectionStart(section, const [])?.lecture, _b);
       expect(
         sectionStart(
-          StudySection(
+          StudyGuideSection(
+            summary: '',
             title: 'none',
             passages: [
-              StudyPassage(lines: const ['x'], phrases: [_phrase('א')]),
+              StudyGuidePassage(
+                blocks: const [],
+                lines: const ['x'],
+                phrases: [_phrase('א')],
+              ),
             ],
           ),
           const [],
@@ -169,7 +182,7 @@ void main() {
                     'columns' : 'stacked'})', (tester) async {
         final played = <double>[];
         var revealed = 0;
-        final phrases = _guide().sections[0].passages[0].phrases;
+        final phrases = _guide().sections[0].passages[0].phraseList;
         await tester.pumpWidget(
           _app(
             PhraseTable(
@@ -294,15 +307,22 @@ void main() {
       expect(plays, [(_a, 70.0)]);
       expect(find.bySemanticsLabel('Play this section from 3:20'), findsOne);
 
-      final none = StudyChapter(
+      final none = StudyGuide(
+        overview: '',
+        status: StudyGuideStatus.draft,
         series: 's',
         chapter: 'chapter_09',
         title: 'Guide',
         sections: [
-          StudySection(
+          StudyGuideSection(
+            summary: '',
             title: 'Unrecorded',
             passages: [
-              StudyPassage(lines: const ['x'], phrases: [_phrase('א')]),
+              StudyGuidePassage(
+                blocks: const [],
+                lines: const ['x'],
+                phrases: [_phrase('א')],
+              ),
             ],
           ),
         ],
@@ -349,12 +369,13 @@ void main() {
       tester,
     ) async {
       final g = _guide();
-      final one = StudyChapter(
+      final one = StudyGuide(
+        status: StudyGuideStatus.draft,
         series: g.series,
         chapter: g.chapter,
         title: g.title,
         overview: g.overview,
-        overviewAudio: [g.overviewAudio.first],
+        overviewAudio: [g.overviewAudios.first],
         sections: g.sections,
       );
       await tester.pumpWidget(_app(_pane(one)));
@@ -364,7 +385,8 @@ void main() {
       expect(find.text('0:01'), findsOneWidget);
       expect(find.bySemanticsLabel('Play from 0:01'), findsOneWidget);
 
-      final none = StudyChapter(
+      final none = StudyGuide(
+        status: StudyGuideStatus.draft,
         series: g.series,
         chapter: g.chapter,
         title: g.title,

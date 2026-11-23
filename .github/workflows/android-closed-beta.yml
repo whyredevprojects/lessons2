@@ -1,6 +1,6 @@
 # Builds the closed beta of the Shaar HaYichud app for Android: the production app with the study
-# guide compiled in (packages/feature_flags), which may reach only the closed beta's testers until
-# permission is given. It goes to Google Play's alpha (closed testing) track, reserved for it, or
+# beta compiled in (packages/feature_flags): every series' study guide, which for a series whose
+# teacher hasn't allowed publication may reach only the closed beta's testers. It goes to Google Play's alpha (closed testing) track, reserved for it, or
 # only builds (an APK to install by hand). Started by hand: Actions tab -> Run workflow. See
 # "Closed beta" in apps/shaar_hayichud/README.md.
 name: Android closed beta

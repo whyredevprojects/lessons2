@@ -8,8 +8,7 @@ import '../logic/audio_anchors.dart';
 import '../logic/block_timeline.dart';
 import '../logic/guide_choice.dart';
 import '../logic/study_now.dart';
-import '../model/study_chapter.dart';
-import '../model/study_index.dart';
+import '../model/study_model.dart';
 
 /// Where the guides come from; [StudyGuidePlugin] overrides it with the
 /// app's source.
@@ -63,7 +62,7 @@ final class LoadedStudyGuide {
   LoadedStudyGuide(this.ref, this.chapter);
 
   final StudyGuideRef ref;
-  final StudyChapter chapter;
+  final StudyGuide chapter;
 
   final _timelines = <String, BlockTimeline>{};
   final _phraseTimelines = <String, PhraseTimeline>{};
@@ -88,7 +87,7 @@ final studyGuideProvider = FutureProvider.autoDispose
       if (guide == null) return null;
       final chapter = await ref
           .watch(studySourceProvider)
-          .chapter(guide.entry.file);
+          .chapter(guide.entry.path);
       return chapter == null ? null : LoadedStudyGuide(guide, chapter);
     }, name: 'studyGuide');
 
@@ -96,7 +95,7 @@ final studyGuideProvider = FutureProvider.autoDispose
 /// shows, with the guide's index entry; null with follow along off, no
 /// guide loaded, or a class the guide wasn't written from.
 final _playingTimelineProvider = Provider.autoDispose
-    .family<(LoadedStudyGuide, BlockTimeline, StudyChapterEntry)?, String>((
+    .family<(LoadedStudyGuide, BlockTimeline, StudyIndexChapter)?, String>((
       ref,
       key,
     ) {
@@ -164,12 +163,12 @@ abstract class _HeldWhilePending<T> extends Notifier<T?> {
   final String chapterKey;
 
   T? _held;
-  StudyChapterEntry? _heldIn;
+  StudyIndexChapter? _heldIn;
 
   T? at(
     LoadedStudyGuide guide,
     BlockTimeline timeline,
-    StudyChapterEntry entry,
+    StudyIndexChapter entry,
     double seconds,
   );
 
@@ -189,7 +188,7 @@ abstract class _HeldWhilePending<T> extends Notifier<T?> {
     return _hold(value, entry);
   }
 
-  T? _hold(T? value, StudyChapterEntry? entry) {
+  T? _hold(T? value, StudyIndexChapter? entry) {
     _held = value;
     _heldIn = value == null ? null : entry;
     return value;
@@ -204,7 +203,7 @@ class StudyNowNotifier extends _HeldWhilePending<StudyNow> {
   StudyNow? at(
     LoadedStudyGuide guide,
     BlockTimeline timeline,
-    StudyChapterEntry entry,
+    StudyIndexChapter entry,
     double seconds,
   ) => studyNowAt(timeline, entry, seconds);
 }
@@ -217,7 +216,7 @@ class StudyBlockProgressNotifier extends _HeldWhilePending<double> {
   double? at(
     LoadedStudyGuide guide,
     BlockTimeline timeline,
-    StudyChapterEntry entry,
+    StudyIndexChapter entry,
     double seconds,
   ) => timeline.currentAt(seconds)?.progress;
 }
@@ -230,7 +229,7 @@ class StudyPhrasesSaidNotifier extends _HeldWhilePending<PhrasesSaid> {
   PhrasesSaid? at(
     LoadedStudyGuide guide,
     BlockTimeline timeline,
-    StudyChapterEntry entry,
+    StudyIndexChapter entry,
     double seconds,
   ) => switch (guide.phraseTimelineOf(timeline.lectureId).at(seconds)) {
     final said when said.isEmpty => null,

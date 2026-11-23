@@ -1,4 +1,4 @@
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'study_now.dart';
 
 /// [seconds] as "4:28" (or "1:04:28").
@@ -20,11 +20,11 @@ typedef PhraseKey = ({int section, int passage, int phrase});
 final class PhraseTimeline {
   PhraseTimeline._(this.lectureId, this._entries);
 
-  factory PhraseTimeline(StudyChapter guide, String lectureId) {
+  factory PhraseTimeline(StudyGuide guide, String lectureId) {
     final entries = <({PhraseKey key, double start, double end})>[];
     for (final (s, section) in guide.sections.indexed) {
       for (final (p, passage) in section.passages.indexed) {
-        for (final (i, phrase) in passage.phrases.indexed) {
+        for (final (i, phrase) in passage.phraseList.indexed) {
           final a = phrase.audio;
           final start = a?.start, end = a?.end;
           if (a?.lecture != lectureId || start == null || end == null) {
@@ -94,7 +94,7 @@ final class PhrasesSaid {
 /// ([said], by index; where he gives a phrase's English, which can be after
 /// he has read on).
 Set<int> highlightedPhrases(
-  List<StudyPhrase> phrases,
+  List<StudyGuidePhrase> phrases,
   Set<String> lines,
   Set<int> said,
 ) => {
@@ -107,7 +107,10 @@ Set<int> highlightedPhrases(
 /// and blocks' (main) audio with a start, in class order (the guide's
 /// classes as [lectures] orders them; others after, in the order the
 /// section cites them), then by start. Null when none has one.
-BlockAudio? sectionStart(StudySection section, List<String> lectures) {
+StudyGuideAudio? sectionStart(
+  StudyGuideSection section,
+  List<String> lectures,
+) {
   final order = [...lectures];
   int rank(String lecture) {
     var i = order.indexOf(lecture);
@@ -118,8 +121,8 @@ BlockAudio? sectionStart(StudySection section, List<String> lectures) {
     return i;
   }
 
-  BlockAudio? best;
-  void consider(BlockAudio? a) {
+  StudyGuideAudio? best;
+  void consider(StudyGuideAudio? a) {
     final start = a?.start;
     if (a == null || start == null) return;
     final r = rank(a.lecture);
@@ -132,7 +135,7 @@ BlockAudio? sectionStart(StudySection section, List<String> lectures) {
   }
 
   for (final p in section.passages) {
-    for (final phrase in p.phrases) {
+    for (final phrase in p.phraseList) {
       consider(phrase.audio);
     }
     for (final b in p.blocks) {

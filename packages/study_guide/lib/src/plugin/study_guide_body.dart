@@ -9,7 +9,6 @@ import 'package:text_shell/text_shell_plugin.dart';
 import '../data/study_settings.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/guide_choice.dart';
-import '../model/study_index.dart';
 import '../providers/study_providers.dart';
 import '../widgets/guide_parts.dart';
 import '../widgets/split_layout.dart';
@@ -287,9 +286,9 @@ String studyGuideAvailability(
         'Turn it on and it shows when you play one.',
 };
 
-String _guidedList(List<StudySeries> guided) => [
+String _guidedList(List<StudyIndexSeries> guided) => [
   for (final s in guided)
-    if ([for (final k in s.chapters.keys) ?chapterNumber(k)] case final ns)
+    if ([for (final c in s.chapters) ?chapterNumber(c.chapter)] case final ns)
       '${studySeriesShortName(s)}: '
           '${ns.toSet().length == 1 ? 'chapter' : 'chapters'} '
           '${chapterRanges(ns)}',
@@ -298,9 +297,9 @@ String _guidedList(List<StudySeries> guided) => [
 /// A series' name in a sentence: its title without the catalog's
 /// "Series (Level)" ("Rabbi Markel Series (Advanced)" reads "Rabbi Markel,
 /// Advanced"), else its teacher, else its id.
-String studySeriesShortName(StudySeries series) {
-  final title = series.title?.trim();
-  if (title == null || title.isEmpty) return series.teacher ?? series.id;
+String studySeriesShortName(StudyIndexSeries series) {
+  final title = series.title.trim();
+  if (title.isEmpty) return series.teacher.isEmpty ? series.id : series.teacher;
   final m = RegExp(r'^(.*?)\s*(?:\bSeries\b\s*)?\(([^()]+)\)$')
       .firstMatch(title);
   if (m == null) return title.replaceFirst(RegExp(r'\s+Series$'), '');

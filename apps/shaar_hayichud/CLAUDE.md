@@ -16,7 +16,7 @@ the published v1 catalog (`/data/v1/catalog.json`) and a
 `PublishedTextSource` over the published chapters and alignments. The text
 is laid out by its sections
 ([`packages/text_sections`](../../packages/text_sections/CLAUDE.md)),
-declared to have labels; further reading features (a study guide, say) are
+declared to have labels; further reading features (the study guide) are
 added as extensions in `bootstrap.dart`, not in the shell.
 
 ## Where content comes from
@@ -82,14 +82,17 @@ and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
 `_android.yml` / `_ios.yml` with a release channel. The README's Android and iOS sections cover running them
 and the one-time store and GitHub setup.
 
-- **Closed beta:** the study guide ships only in `closed-beta` builds
-  (`android-closed-beta.yml` to Google Play's `alpha` track, reserved for it;
-  `ios-closed-beta.yml` to TestFlight's internal testers). The flag is a
-  compile-time constant from `packages/feature_flags`, set only by
-  `tool/ci/flutter_build.sh` and checked in every built artifact by
-  `tool/ci/verify_gate.sh`. Never read build flags elsewhere, never run
-  `flutter build` in a workflow directly, and never give the study guide
-  assets. The README's "Closed beta" explains every layer and how to cut one.
+- **Closed beta:** every build has the study guide, reading the public
+  edition (`/data/v1/study/`: the series whose teacher allowed publication).
+  The study beta (every series, from `/data/study-beta/v1/study/`) ships only in
+  `closed-beta` builds (`android-closed-beta.yml` to Google Play's `alpha`
+  track, reserved for it; `ios-closed-beta.yml` to TestFlight's internal
+  testers) and branch previews. The flag is a compile-time constant from
+  `packages/feature_flags`, set only by `tool/ci/flutter_build.sh` and
+  checked in every built artifact by `tool/ci/verify_gate.sh`. Never read
+  build flags elsewhere, never run `flutter build` in a workflow directly,
+  never name `StudyEdition.beta` outside `if (studyBetaEnabled)`, and never
+  give the study guide assets. The README's "Closed beta" explains every layer and how to cut one.
 - **Bundled data:** before a store release, cut a snapshot in
   shaar-hayichud-sections (push a `shaar_hayichud_snapshot-v1.<YYYYMMDD>.<n>`
   tag; its `packages/snapshot/README.md`), then run

@@ -30,7 +30,7 @@ final _text = <TextNode>[
                 TextLine(
                   id: id,
                   text: [
-                    for (final ph in p.phrases)
+                    for (final ph in p.phraseList)
                       if (ph.lines.contains(id)) ph.he,
                   ].join(' '),
                 ),
@@ -105,8 +105,8 @@ Future<ProviderContainer> _pump(
         source: MemoryStudySource(
           files ??
               {
-                'index.json': indexJson(),
-                'markel-advanced/$_key.json': chapter09Json(),
+                'study/index.json': indexJson(),
+                'study/markel-advanced/$_key.json': chapter09Json(),
               },
         ),
       ),
@@ -284,7 +284,7 @@ void main() {
           studyGuideAvailability(NoGuide(reason, guided: guided)),
           'Only for classes that have a study guide (Rabbi Markel, '
           'Advanced: chapters 1–19; Rabbi Benyamin Walters Original Class: '
-          'chapter 10). Turn it on and it shows when you play one.',
+          'chapters 1, 2, 10–32). Turn it on and it shows when you play one.',
         );
       }
     });
@@ -368,7 +368,7 @@ void main() {
       final he = tester.getRect(
         find.descendant(
           of: _guideList,
-          matching: find.text(_guide.sections[0].passages[0].phrases[1].he),
+          matching: find.text(_guide.sections[0].passages[0].phraseList[1].he),
         ),
       );
       final en = tester.getRect(
@@ -696,7 +696,7 @@ void main() {
 
     testWidgets('a phrase shows its line in the text', (tester) async {
       await _pump(tester);
-      final line = _guide.sections[1].passages[0].phrases[0];
+      final line = _guide.sections[1].passages[0].phraseList[0];
       final phrase = find.text(line.he);
       await _scrollTo(tester, phrase);
       final textLine = find.byWidgetPredicate(
@@ -715,13 +715,13 @@ void main() {
         'English; the phrase stays in view, highlighted with a replay '
         'button, and its line is followed in the text', (tester) async {
       final container = await _pump(tester);
-      final phrase = _guide.sections[0].passages[1].phrases[1];
+      final phrase = _guide.sections[0].passages[1].phraseList[1];
       expect(phrase.audio?.start, 169.3);
       final button = find.bySemanticsLabel('Play from 2:49');
       await _scrollTo(tester, button);
       expect(button, findsOneWidget);
       // A phrase he only reads has none.
-      final readOnly = _guide.sections[0].passages[1].phrases[0];
+      final readOnly = _guide.sections[0].passages[1].phraseList[0];
       expect(readOnly.audio, isNull);
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -766,7 +766,7 @@ void main() {
         tester,
         playing: (class058, const Duration(seconds: 170)),
       );
-      final phrases = _guide.sections[0].passages[1].phrases;
+      final phrases = _guide.sections[0].passages[1].phraseList;
       expect(phrases[0].en, isNull);
       expect(phrases[1].en, isNotNull);
       bool selected(int i) => _selectedAround(tester, find.text(phrases[i].he));
@@ -775,7 +775,7 @@ void main() {
       expect(selected(1), isTrue);
       expect(selected(2), isFalse);
       // The passage before it: not the line being read.
-      final before = _guide.sections[0].passages[0].phrases;
+      final before = _guide.sections[0].passages[0].phraseList;
       expect(_selectedAround(tester, find.text(before[1].he)), isFalse);
     });
   });

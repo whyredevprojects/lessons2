@@ -1,5 +1,4 @@
-import '../model/study_chapter.dart';
-import '../model/study_index.dart';
+import '../model/study_model.dart';
 
 /// Where the study guides come from. Nothing here throws for network
 /// reasons: what can't be read (offline with nothing cached, a 404, a file
@@ -11,14 +10,14 @@ abstract interface class StudySource {
 
   /// The guide at [file] (an index entry's file, relative to the index), or
   /// null when it can't be read.
-  Future<StudyChapter?> chapter(String file);
+  Future<StudyGuide?> chapter(String file);
 }
 
 /// [StudySource] over files held in memory (tests, demos), by path.
 class MemoryStudySource implements StudySource {
   MemoryStudySource(this.files);
 
-  /// JSON bodies by path (`index.json`, `<series>/<chapter>.json`).
+  /// JSON bodies by path (`study/index.json`, `study/<series>/<chapter>.json`).
   final Map<String, String> files;
 
   /// Paths asked for, in order.
@@ -36,9 +35,10 @@ class MemoryStudySource implements StudySource {
   }
 
   @override
-  Future<StudyIndex?> index() async => _parse('index.json', StudyIndex.parse);
+  Future<StudyIndex?> index() async =>
+      _parse('study/index.json', parseStudyIndex);
 
   @override
-  Future<StudyChapter?> chapter(String file) async =>
-      _parse(file, StudyChapter.parse);
+  Future<StudyGuide?> chapter(String file) async =>
+      _parse(file, parseStudyGuide);
 }

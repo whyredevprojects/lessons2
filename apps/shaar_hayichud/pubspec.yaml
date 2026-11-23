@@ -46,12 +46,12 @@ dependencies:
     path: ../../packages/text_sections
   offline:
     path: ../../packages/offline
-  # The build-time flags (the release channel, the study guide's closed-beta
+  # The build-time flags (the release channel, the study beta's closed-beta
   # gate); read them through it only.
   feature_flags:
     path: ../../packages/feature_flags
-  # The study guide (a reader plugin); registered only when the build's
-  # feature_flags.studyGuideEnabled is on (the closed beta).
+  # The study guide (a reader plugin), in every build: the public edition,
+  # or every series when feature_flags.studyBetaEnabled is on (the closed beta).
   study_guide:
     path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3
