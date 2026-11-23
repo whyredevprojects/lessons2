@@ -42,7 +42,8 @@ Store builds are GitHub Actions workflows you start by hand: Actions tab →
 `pubspec.yaml` and update `release_notes.json` first. The build number is
 the run number plus 59, so the first run builds 60, above the numbers
 earlier (Codemagic) builds took; a re-run reuses it, so start a new run to publish again.
-These are the production channel: they never contain the study guide (see
+These are the production channel: their study guide shows only the series
+whose teacher allowed publication, never the study beta (see
 [Closed beta](#closed-beta)). The jobs live in the reusable
 `.github/workflows/_android.yml` and `_ios.yml`, shared with the closed
 beta's workflows.
@@ -165,15 +166,24 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
 
 ## Closed beta
 
-The study guide ([`packages/study_guide`](../../packages/study_guide/README.md),
-registered in `bootstrap.dart` behind the flag) may ship **only** to a closed
-group of beta testers until permission is given. It is compiled into a
-build only when that build's release channel is `closed-beta` or `preview`
-(the branch previews, on unlisted pages.dev URLs, for the owner's review of
-the UI); every other build (production web, every store release) has none
-of its code, because the flag is a compile-time constant and
-the compiler drops what it guards. There is no switch to flip by mistake:
-every other path refuses the flag or fails when it finds the feature.
+Every build has the study guide
+([`packages/study_guide`](../../packages/study_guide/README.md), registered
+in `bootstrap.dart`), reading the **public edition** that
+shaar-hayichud-sections publishes at `/data/v1/study/`: only the series
+whose teacher allowed publication (`"public"` in that series'
+`series.json` there; today Rabbi Walters'), with the blocks flagged
+sensitive replaced or dropped. A series' permission is given there, in the
+data; it reaches every build without an app release.
+
+The **study beta** (every series as written, from the unlisted
+`/data/study-beta/` export) may ship **only** to a closed group of beta
+testers. It is compiled into a build only when that build's release channel
+is `closed-beta` or `preview` (the branch previews, on unlisted pages.dev
+URLs, for the owner's review); every other build (production web, every
+store release) has none of the code that reads the export, because the flag
+is a compile-time constant and the compiler drops what it guards. There is
+no switch to flip by mistake: every other path refuses the flag or fails
+when it finds it.
 
 ### Cutting a closed beta
 
@@ -197,14 +207,15 @@ they're set up as below), Actions tab → Run workflow:
   only** (App Store Connect users).
 
 A closed-beta build shows a red **BETA** ribbon in a corner (a branch
-preview, **PREVIEW**), so testers and you can tell it from the store app. Developers see the feature with
-`flutter run --dart-define=STUDY_GUIDE=true` (a debug build).
+preview, **PREVIEW**), so testers and you can tell it from the store app. Developers see the beta with
+`flutter run --dart-define=STUDY_BETA=true` (a debug build); a plain
+`flutter run` shows the public edition.
 
-The branch previews have the study guide, for the owner's review: their
+The branch previews have the study beta, for the owner's review: their
 URLs are unlisted, not secret. A preview reads `/data/study-beta/` from
 the app's own site, unless the repository variable `STUDY_DATA_BASE`
 points it at another (say a shaar-hayichud-sections branch preview, to
-review study data not yet on master). The production app never shows it. There is no
+review study data not yet on master). The production app never reads it. There is no
 web beta for testers: if one is wanted, deploy it to
 a separate Cloudflare Pages project (say `lessons2-beta`) behind a
 Cloudflare Access policy on its production and preview hostnames, from a
@@ -216,10 +227,10 @@ master may use. Access on `lessons2` itself would gate every preview.
 
 | Layer | What it enforces |
 | --- | --- |
-| `packages/feature_flags` | `studyGuideEnabled` needs `STUDY_GUIDE=true` **and** `RELEASE_CHANNEL=closed-beta` or `preview` (or a debug run); a local release build with only `STUDY_GUIDE=true` leaves it out. |
+| `packages/feature_flags` | `studyBetaEnabled` needs `STUDY_BETA=true` **and** `RELEASE_CHANNEL=closed-beta` or `preview` (or a debug run); a local release build with only `STUDY_BETA=true` leaves it out. |
 | `tool/ci/flutter_build.sh` | The only place CI runs `flutter build`. It sets both flags from the channel and refuses a caller's own. |
 | The workflows | Production (`deploy.yml`), `android.yml` and `ios.yml` pass channel `production`; only the previews (`branch-preview.yml`) pass `preview`, which the store workflows refuse. The reusable `_android.yml` refuses the closed beta on any track but `alpha`/`none`, and anything else on `alpha`; `_ios.yml` picks the lane from the channel. |
-| `tool/ci/verify_gate.sh` | After every build, before anything is uploaded, it searches the compiled code (web JS and wasm, `libapp.so` in an APK/bundle, `App.framework/App`) for the study guide's marker strings (feature_flags' marker, one in the study guide package's own plugin, and its data folder's path, so code of the package that escaped the flag is caught too): a production build with any of them fails, and a beta or preview build without all of them fails (which proves the check sees them). |
+| `tool/ci/verify_gate.sh` | After every build, before anything is uploaded, it searches the compiled code (web JS and wasm, `libapp.so` in an APK/bundle, `App.framework/App`) for the study beta's marker strings (feature_flags' marker and the beta export's folder path, `StudyEdition.beta`'s, so code that reads the export outside the flag is caught too): a production build with either fails, and a beta or preview build without both fails (which proves the check sees them). Every build must also hold the study guide plugin's own marker. |
 | `ci.yml` on every PR | `tool/ci/check_gate.sh` fails a direct `flutter build` or a build flag in a workflow, the `closed-beta` channel outside the beta workflows, the `preview` channel outside `branch-preview.yml`, a flag read outside `feature_flags`, a build that skips `verify_gate.sh`, or a study guide package that ships assets or is used outside this app. `tool/ci/probe_gate.sh` compiles a probe with every flag combination and checks the marker is only in the beta's and the preview's. |
 | GitHub settings | `CODEOWNERS` puts the gate's files under the owner's review; the store environments release only from master (below). |
 
@@ -233,13 +244,13 @@ both consoles. A beta under its own app id and bundle id (Android product
 flavors and an Xcode scheme, its own listing with no production track)
 would close this too; it isn't set up.
 
-The study guide's data stays out of the public, versioned data: never in
-sections' `/data/v1/` or its pub.dev packages. The beta reads it from the
-site's unlisted, unversioned `/data/study-beta/` (`noindex`), which exposes
-nothing the public sections repo doesn't already (the design's D10 and
-Q3, `docs/study-guide-view.md`). If the guides must become secret, serve
-that path from behind Cloudflare Access or compile them into the beta as
-Dart constants.
+Only the public edition is in the public, versioned data (sections'
+`/data/v1/study/`; never in its pub.dev packages, which carry the models
+only). The beta reads every series from the site's unlisted, unversioned
+`/data/study-beta/` (`noindex`), which exposes nothing the public sections
+repo doesn't already (the design's D10 and Q3, `docs/study-guide-view.md`).
+If the beta's guides must become secret, serve that path from behind
+Cloudflare Access.
 
 ### One-time setup (the owner)
 
@@ -258,12 +269,12 @@ Dart constants.
 - No new secrets or variables: both beta workflows use the same ones as
   production.
 
-### When permission is given
+### When a teacher gives permission
 
-In one PR: drop the channel condition from `studyGuideEnabled`
-(`packages/feature_flags`); have `tool/ci/flutter_build.sh` set
-`STUDY_GUIDE=true` for every channel and `verify_gate.sh` expect the
-marker everywhere; lift the `alpha` rules in `_android.yml`; raise
-`android.yml`'s `build-number-offset` above the beta's highest version code
-(say 200000) so production supersedes it; then delete the
-`*-closed-beta.yml` workflows and the ribbon.
+Nothing changes here: in shaar-hayichud-sections, add `"public"` (who gave
+permission, and when) to the series' `series.json`, and its public edition
+is published to `/data/v1/study/`, which every build reads. When no series
+is left for the beta, delete the `*-closed-beta.yml` workflows, the ribbon,
+the flag and the beta edition, lift the `alpha` rules in `_android.yml`,
+and raise `android.yml`'s `build-number-offset` above the beta's highest
+version code (say 200000) so production supersedes it.

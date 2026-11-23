@@ -15,8 +15,8 @@ platform :ios do
 
   # The closed beta's upload (.github/workflows/ios-closed-beta.yml): the same export, with "What to
   # Test" saying what the build is. It goes to internal testers only; adding it to an external or
-  # public-link group, or choosing it for an App Store version, would ship the study guide, which
-  # CI can't prevent (apps/shaar_hayichud/README.md, "Closed beta").
+  # public-link group, or choosing it for an App Store version, would ship the study guides of the
+  # series not yet allowed publication, which CI can't prevent (apps/shaar_hayichud/README.md, "Closed beta").
   desc "Sign the closed beta's archive and upload it to TestFlight for internal testers"
   lane :closed_beta do
     key = connect_api_key
@@ -24,7 +24,7 @@ platform :ios do
     upload_to_testflight(
       api_key: key[:api_key],
       skip_waiting_for_build_processing: true,
-      changelog: "CLOSED BETA - study guide. Internal testers only. Do not add to external groups or submit for review."
+      changelog: "CLOSED BETA - every series' study guide. Internal testers only. Do not add to external groups or submit for review."
     )
   end
 

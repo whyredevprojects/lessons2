@@ -35,8 +35,9 @@ class ShaarHayichudApp extends ConsumerWidget {
               ),
           child: PlaybackErrorListener(child: child ?? const SizedBox.shrink()),
         );
-        // A constant: every build but the closed beta's compiles this out.
-        if (studyGuideEnabled) return ClosedBetaBanner(child: app);
+        // A constant: every build but the closed beta's and the previews'
+        // compiles this out.
+        if (studyBetaEnabled) return ClosedBetaBanner(child: app);
         return app;
       },
     );

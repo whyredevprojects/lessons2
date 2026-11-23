@@ -11,6 +11,11 @@ String chapter09Json() =>
 /// The export's index, as it is.
 String indexJson() => File('test/fixtures/index.json').readAsStringSync();
 
+/// The public edition's index (`/data/v1/study/index.json`), as it is: the
+/// series whose teacher allowed publication (walters-original) only.
+String publicIndexJson() =>
+    File('test/fixtures/public_index.json').readAsStringSync();
+
 StudyChapter chapter09() => StudyChapter.parse(chapter09Json());
 
 StudyIndex index() => StudyIndex.parse(indexJson());

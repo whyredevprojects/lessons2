@@ -10,19 +10,26 @@ before changing behaviour.
 
 ## Boundaries
 
-- **Closed beta only.** An app registers `StudyGuidePlugin` (and builds
-  its `PublishedStudySource`) only under `if (studyGuideEnabled)` from
-  [`feature_flags`](../feature_flags/CLAUDE.md), so the code is removed
-  from every other build. Nothing here reads a flag. Branch previews have
-  it too, for the owner's review; production web, store releases and local
-  release builds never do. A build may name another site for the data
-  (`PublishedStudySource.siteUrls`, from feature_flags' `studyDataBase`). The
-  plugin carries its own marker string (`studyGuideCodeMarker`), which
-  `tool/ci/verify_gate.sh` looks for beside feature_flags' and the data
-  folder's: keep it reached from the plugin's build path.
-- **The data is the sections repo's unlisted export**, `/data/study-beta/`
-  on the site (an index and one file per series and chapter; spec §6),
-  never the public pub.dev packages or `/data/v1/`. The models here are
+- **Every build has it; the edition is gated.** An app always registers
+  `StudyGuidePlugin`. Its `PublishedStudySource` reads one
+  `StudyEdition`: `public` (the default) everywhere, or `beta` only under
+  `if (studyBetaEnabled)` from [`feature_flags`](../feature_flags/CLAUDE.md),
+  so the beta's code and folder name are removed from every other build.
+  Nothing here reads a flag. The closed beta and branch previews read the
+  beta; production web, store releases and local release builds never do.
+  A beta build may name another site for the data
+  (`PublishedStudySource.siteUrls`, from feature_flags' `studyDataBase`).
+  `tool/ci/verify_gate.sh` looks for the beta folder's name
+  (`StudyEdition.beta`, keep it a string literal there) beside
+  feature_flags' marker, and for the plugin's own marker
+  (`studyGuideCodeMarker`) in every build: keep it reached from the
+  plugin's build path.
+- **The data is the sections repo's two exports** (spec §6), never its
+  pub.dev packages: the public edition, `/data/v1/study/` (the series whose
+  teacher allowed publication, sensitive blocks replaced or dropped;
+  `chapters` listed with a `path`), and the unlisted beta export,
+  `/data/study-beta/` (every series as written; `chapters` by key with a
+  `file`). The chapter files have the same shape. The models here are
   hand-written and lenient: unknown keys ignored, an entry missing what it
   needs left out, a wrong type read as absent, and only a schema version
   other than 1 (or a file that isn't an object) refused. A file that can't
@@ -74,7 +81,8 @@ flattening, the contents, the choice and the source; provider tests on
 `text_shell_testing`'s container; widget tests of the pure widgets
 (`study_widgets_test.dart`) and of the view in the real reader
 (`study_guide_view_test.dart`, `text_shell_testing`'s harness). The fixtures are the sections repo's
-real export (its `data/dist/study-beta/`): the index as it is, and
+real exports (its `data/dist/study-beta/`): the beta index as it is, the
+public index (`data/dist/v1/study/index.json`) as it is, and
 markel-advanced's chapter 9 trimmed by `tool/trim_fixture.dart`. The export
 is the source of truth for the shapes: when it changes, rebuild the
 fixtures with that tool rather than editing them by hand.

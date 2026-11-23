@@ -2,7 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' hide StudyIndex;
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_testing.dart';

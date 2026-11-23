@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' as published;
 import 'package:study_guide/study_guide.dart';
 
 import 'fixtures.dart';
@@ -235,6 +236,54 @@ void main() {
         'walters-original',
       ]);
       expect(idx.guidesOf('chapter_20'), isEmpty);
+    });
+
+    test(
+      'reads the public edition\'s index: chapters listed with their path',
+      () {
+        final public = StudyIndex.parse(publicIndexJson());
+        expect(public.generated, isNull);
+        final walters = public.series.single;
+        expect(walters.id, 'walters-original');
+        expect(walters.catalogSeriesId, '0');
+        // The same guides as the published package's own reading of it.
+        final reference = published.parseStudyIndex(publicIndexJson());
+        final chapters = reference.series.single.chapters;
+        expect(walters.chapters.keys, [for (final c in chapters) c.chapter]);
+        for (final c in chapters) {
+          final entry = walters.chapters[c.chapter]!;
+          expect(entry.file, c.path);
+          expect(entry.lectures.map((l) => l.id), [
+            for (final l in c.lectures) l.id,
+          ]);
+        }
+        expect(
+          public.guidesOf('chapter_01').single.entry.file,
+          'study/walters-original/chapter_01.json',
+        );
+      },
+    );
+
+    test('a listed chapter without its key or path is left out; the first of '
+        'a key wins', () {
+      final idx = StudyIndex.fromJson({
+        'series': [
+          {
+            'id': 'a',
+            'catalogSeriesId': '0',
+            'chapters': [
+              {'chapter': 'chapter_01', 'path': 'study/a/chapter_01.json'},
+              {'path': 'study/a/chapter_02.json'},
+              {'chapter': 'chapter_03'},
+              {'chapter': 'chapter_01', 'path': 'study/a/other.json'},
+              'not an object',
+            ],
+          },
+        ],
+      });
+      final chapters = idx.series.single.chapters;
+      expect(chapters.keys, ['chapter_01']);
+      expect(chapters['chapter_01']!.file, 'study/a/chapter_01.json');
     });
 
     test('a version other than 1 is refused; none is taken as 1', () {

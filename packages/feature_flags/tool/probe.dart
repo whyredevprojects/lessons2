@@ -5,8 +5,8 @@
 import 'package:feature_flags/feature_flags.dart';
 
 void main() {
-  if (studyGuideEnabled) {
-    print(studyGuideBuildMarker);
+  if (studyBetaEnabled) {
+    print(studyBetaBuildMarker);
   }
   print('channel: $releaseChannel');
 }

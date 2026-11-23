@@ -1,4 +1,4 @@
-# Builds the closed beta of the Shaar HaYichud app for iOS, the production app with the study guide
+# Builds the closed beta of the Shaar HaYichud app for iOS, the production app with the study beta
 # compiled in (packages/feature_flags), and uploads it to TestFlight through fastlane's closed_beta
 # lane, for internal testers only. Started by hand: Actions tab -> Run workflow. See "Closed beta"
 # in apps/shaar_hayichud/README.md.

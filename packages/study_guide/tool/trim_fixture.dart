@@ -2,7 +2,9 @@
 //
 //   dart run tool/trim_fixture.dart <path to data/dist/study-beta>
 //
-// test/fixtures/index.json is the export's index as it is;
+// test/fixtures/index.json is the export's index as it is, and
+// test/fixtures/public_index.json the public edition's
+// (data/dist/v1/study/index.json, beside it);
 // test/fixtures/chapter_09.json is markel-advanced's chapter 9 trimmed to the
 // passages and blocks the tests use (every field as exported), so the tests
 // follow the export's real shape rather than a hand-written one.
@@ -26,6 +28,9 @@ void main(List<String> args) {
   final dir = args.single;
   File('test/fixtures/index.json')
       .writeAsStringSync(File('$dir/index.json').readAsStringSync());
+  File(
+    'test/fixtures/public_index.json',
+  ).writeAsStringSync(File('$dir/../v1/study/index.json').readAsStringSync());
 
   final chapter = jsonDecode(
     File('$dir/markel-advanced/chapter_09.json').readAsStringSync(),

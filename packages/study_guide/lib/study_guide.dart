@@ -1,6 +1,6 @@
 /// The study guide: a class series' guide of the chapter beside the text,
-/// synced to the playing class. A text shell reader plugin, closed beta
-/// only (see this package's CLAUDE.md).
+/// synced to the playing class. A text shell reader plugin (see this
+/// package's CLAUDE.md).
 library;
 
 export 'src/data/published_study_source.dart';

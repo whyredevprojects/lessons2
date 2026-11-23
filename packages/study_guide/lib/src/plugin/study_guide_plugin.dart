@@ -8,15 +8,15 @@ import 'study_guide_body.dart';
 
 /// A string in a compiled app only when the study guide's own code is: the
 /// plugin keys its body with it. CI (`tool/ci/verify_gate.sh`) searches
-/// every built artifact for it, beside feature_flags' marker: a build other
-/// than the closed beta that holds it fails, whatever let the code in.
+/// every built artifact for it, and fails one without it: every build has
+/// the study guide.
 const studyGuideCodeMarker = 'SHY-STUDY-GUIDE-PLUGIN-CODE';
 
 /// The study guide, as a reader plugin: its data source, its preferences,
 /// its reading option ("Study guide view") and its pane beside the text
-/// ([StudyGuideBody]). Closed beta only: an app passes it to
-/// `textShellOverrides` behind `if (studyGuideEnabled)` (feature_flags),
-/// never otherwise.
+/// ([StudyGuideBody]). Every build has it; what it shows is its [source]'s
+/// edition (`StudyEdition`): the public one, or the beta export in the
+/// closed beta.
 class StudyGuidePlugin extends ReaderPlugin {
   const StudyGuidePlugin({required this.source});
 

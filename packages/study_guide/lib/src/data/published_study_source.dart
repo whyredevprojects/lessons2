@@ -2,16 +2,41 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' show DataUrls;
 
 import '../model/study_chapter.dart';
 import '../model/study_index.dart';
 import 'study_cache.dart';
 import 'study_source.dart';
 
-/// [StudySource] over the guides the site publishes, unlisted and
-/// unversioned, under `<site>/data/study-beta/`, beside the book's
-/// `/data/v1/` ([DataUrls.siteBase]).
+/// Which of the site's two exports of the study guides to read.
+///
+/// The sections repo publishes the guides twice: [public], the series
+/// whose teacher allowed publication, in their public edition (sensitive
+/// blocks replaced or dropped), versioned beside the book under
+/// `/data/v1/study/`; and the beta export, every series as written, unlisted
+/// under `/data/study-beta/`. Every build reads [public]; only the closed
+/// beta and branch previews may read the beta export, which an app names
+/// with `StudyEdition.beta` behind `if (studyBetaEnabled)` (feature_flags),
+/// so the compiler drops it, folder name and all, from every other build.
+final class StudyEdition {
+  const StudyEdition._(this.folder, this.indexPath);
+
+  /// The public edition: `/data/v1/study/`.
+  static const public = StudyEdition._('data/v1', 'study/index.json');
+
+  /// The beta export: `/data/study-beta/`. Closed beta and previews only.
+  static const beta = StudyEdition._('data/study-beta', 'index.json');
+
+  /// The folder on the site its files' paths are relative to.
+  final String folder;
+
+  /// Its index's path in [folder].
+  final String indexPath;
+}
+
+/// [StudySource] over the guides the site publishes, in one
+/// [StudyEdition], beside the book's `/data/v1/` ([DataUrls.siteBase]).
 ///
 /// A cached copy is read first; each file is then refreshed in the
 /// background once per run, and the new copy is what the next read gets
@@ -21,15 +46,17 @@ import 'study_source.dart';
 class PublishedStudySource implements StudySource {
   PublishedStudySource({
     required this.cache,
+    this.edition = StudyEdition.public,
     this.urls = const DataUrls(),
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
   }) : _client = client ?? http.Client();
 
-  /// The folder on the site the study files are published in.
-  static const folder = 'data/study-beta';
-
   final StudyCache cache;
+
+  /// Which export it reads. Its paths (the cache's keys) differ between
+  /// the two, so neither ever reads the other's cached files.
+  final StudyEdition edition;
   final DataUrls urls;
   final Duration timeout;
   final http.Client _client;
@@ -44,19 +71,19 @@ class PublishedStudySource implements StudySource {
     return trimmed.isEmpty ? const DataUrls() : DataUrls(siteBase: trimmed);
   }
 
-  /// The study files' folder on [urls]' site, with a trailing slash.
-  static Uri baseOf(DataUrls urls) {
+  /// [edition]'s folder on [urls]' site, with a trailing slash.
+  static Uri baseOf(DataUrls urls, StudyEdition edition) {
     var site = urls.siteBase;
     while (site.endsWith('/')) {
       site = site.substring(0, site.length - 1);
     }
-    return Uri.parse('$site/$folder/');
+    return Uri.parse('$site/${edition.folder}/');
   }
 
   /// [path] (relative to the folder) on the site; null when it would leave
   /// the folder (an absolute URL, `..`).
   Uri? resolve(String path) {
-    final base = baseOf(urls);
+    final base = baseOf(urls, edition);
     final uri = base.resolve(path);
     final inside =
         uri.scheme == base.scheme &&
@@ -67,7 +94,7 @@ class PublishedStudySource implements StudySource {
   }
 
   @override
-  Future<StudyIndex?> index() => read('index.json', StudyIndex.parse);
+  Future<StudyIndex?> index() => read(edition.indexPath, StudyIndex.parse);
 
   @override
   Future<StudyChapter?> chapter(String file) => read(file, StudyChapter.parse);

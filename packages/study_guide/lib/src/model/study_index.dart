@@ -2,10 +2,15 @@ import 'dart:convert';
 
 import 'json_read.dart';
 
-/// The published list of study guides (`/data/study-beta/index.json`): every
-/// series with a guide, and for each chapter it covers, its file and the
-/// classes it was written from. The app finds a playing class's guide
-/// through this alone.
+/// A published list of study guides: every series with a guide, and for
+/// each chapter it covers, its file and the classes it was written from.
+/// The app finds a playing class's guide through this alone.
+///
+/// It reads both editions' indexes ([StudyEdition]): the public one
+/// (`/data/v1/study/index.json`, `chapters` a list of `{chapter, path}`)
+/// and the beta export (`/data/study-beta/index.json`, `chapters` a map by
+/// chapter key of `{file}`). A file is relative to the edition's folder
+/// either way.
 final class StudyIndex {
   const StudyIndex({this.generated, required this.series});
 
@@ -56,11 +61,24 @@ final class StudySeries {
     final catalog = asText(map?['catalogSeriesId']);
     if (map == null || id == null || catalog == null) return null;
     final chapters = <String, StudyChapterEntry>{};
-    for (final MapEntry(:key, :value)
-        in (asMap(map['chapters']) ?? const {}).entries) {
+    void add(String? key, Object? value) {
+      if (key == null || chapters.containsKey(key)) return;
       if (StudyChapterEntry.fromJson(value) case final entry?) {
         chapters[key] = entry;
       }
+    }
+
+    switch (map['chapters']) {
+      // The beta export's: by chapter key.
+      case final Map<Object?, Object?> byKey:
+        for (final MapEntry(:key, :value) in byKey.entries) {
+          add(asText(key), value);
+        }
+      // The public edition's: in chapter order, each naming its chapter.
+      case final List<Object?> list:
+        for (final value in list) {
+          add(asText(asMap(value)?['chapter']), value);
+        }
     }
     return StudySeries(
       id: id,
@@ -92,10 +110,11 @@ final class StudyChapterEntry {
     required this.lectures,
   });
 
-  /// Null without a file.
+  /// Null without a file (`file` in the beta export, `path` in the public
+  /// edition).
   static StudyChapterEntry? fromJson(Object? json) {
     final map = asMap(json);
-    final file = asText(map?['file']);
+    final file = asText(map?['file']) ?? asText(map?['path']);
     if (map == null || file == null) return null;
     return StudyChapterEntry(
       file: file,
@@ -108,7 +127,7 @@ final class StudyChapterEntry {
     );
   }
 
-  /// The guide's file, relative to the index.
+  /// The guide's file, relative to its edition's folder.
   final String file;
 
   /// `draft`, `edited` or `reviewed`, as written.

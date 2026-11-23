@@ -9,19 +9,19 @@ import 'package:study_guide/study_guide.dart';
 
 import 'fixtures.dart';
 
-/// A site serving [files] (paths under /data/study-beta/), counting
-/// requests; [offline] fails them all.
+/// A site serving [files] (paths under [prefix], /data/study-beta/ unless
+/// given), counting requests; [offline] fails them all.
 class _Site {
-  _Site(this.files);
+  _Site(this.files, {this.prefix = '/data/study-beta/'});
 
   final Map<String, String> files;
+  final String prefix;
   final requests = <Uri>[];
   bool offline = false;
 
   late final client = MockClient((req) async {
     requests.add(req.url);
     if (offline) throw http.ClientException('offline');
-    const prefix = '/data/study-beta/';
     final path = req.url.path.startsWith(prefix)
         ? req.url.path.substring(prefix.length)
         : null;
@@ -40,6 +40,7 @@ void main() {
   PublishedStudySource source({String base = 'https://example.org'}) =>
       PublishedStudySource(
         cache: cache,
+        edition: StudyEdition.beta,
         urls: DataUrls(siteBase: base),
         client: site.client,
       );
@@ -62,7 +63,7 @@ void main() {
       'https://branch.sections.example.org/',
     );
     expect(
-      PublishedStudySource.baseOf(urls).toString(),
+      PublishedStudySource.baseOf(urls, StudyEdition.beta).toString(),
       'https://branch.sections.example.org/data/study-beta/',
     );
   });
@@ -70,7 +71,7 @@ void main() {
   test('beside the book\'s /data/v1, under /data/study-beta', () {
     final s = source(base: 'https://preview.example.org/');
     expect(
-      PublishedStudySource.baseOf(s.urls).toString(),
+      PublishedStudySource.baseOf(s.urls, s.edition).toString(),
       'https://preview.example.org/data/study-beta/',
     );
     expect(
@@ -141,6 +142,36 @@ void main() {
     // A cached copy that no longer parses is fetched again.
     cache = MemoryStudyCache({'index.json': 'not json'});
     expect(await source().index(), isNotNull);
+  });
+
+  test('the public edition by default: /data/v1/study/, its own cache keys, '
+      'only the series allowed publication', () async {
+    site = _Site({
+      'study/index.json': publicIndexJson(),
+      'study/walters-original/chapter_01.json': chapter09Json(),
+    }, prefix: '/data/v1/');
+    final s = PublishedStudySource(
+      cache: cache,
+      urls: const DataUrls(siteBase: 'https://example.org'),
+      client: site.client,
+    );
+    expect(s.edition, StudyEdition.public);
+    expect(
+      s.resolve('study/index.json').toString(),
+      'https://example.org/data/v1/study/index.json',
+    );
+    final idx = await s.index();
+    expect(idx!.series.map((s) => s.id), ['walters-original']);
+    final file = idx.guidesOf('chapter_01').single.entry.file;
+    expect(file, 'study/walters-original/chapter_01.json');
+    expect(await s.chapter(file), isNotNull);
+    expect(site.requests.map((u) => u.path), [
+      '/data/v1/study/index.json',
+      '/data/v1/study/walters-original/chapter_01.json',
+    ]);
+    // Apart from the beta export's cached files.
+    expect(cache.read('study/index.json'), publicIndexJson());
+    expect(cache.read('index.json'), isNull);
   });
 
   test('a slow site times out as absent', () async {

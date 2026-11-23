@@ -1,9 +1,9 @@
 # The Android build and Google Play upload, shared by the production workflow (android.yml) and
 # the closed beta's (android-closed-beta.yml) so the two never drift apart. Its callers choose the
-# release channel; the channel decides whether the study guide is compiled in
+# release channel; the channel decides whether the study beta is compiled in
 # (tool/ci/flutter_build.sh), and the first step refuses a channel on a track it may not reach:
 # Google Play's alpha (closed testing) track is the closed beta's alone. The built app is checked
-# for the study guide before it is kept or uploaded (tool/ci/verify_gate.sh). See "Closed beta" in
+# for the study beta before it is kept or uploaded (tool/ci/verify_gate.sh). See "Closed beta" in
 # apps/shaar_hayichud/README.md.
 name: Android build (reusable)
 
@@ -153,9 +153,9 @@ jobs:
           ../../tool/ci/flutter_build.sh "$CHANNEL" appbundle --release --build-number="$BUILD_NUMBER"
           mkdir -p "$RUNNER_TEMP/out"
           cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.aab"
-      # Before anything is kept or uploaded: the study guide is in the build if and only if the
+      # Before anything is kept or uploaded: the study beta is in the build if and only if the
       # channel is the closed beta.
-      - name: Check the study guide gate
+      - name: Check the study beta gate
         env:
           CHANNEL: ${{ inputs.channel }}
         run: ../../tool/ci/verify_gate.sh "$CHANNEL" "$RUNNER_TEMP"/out/*
