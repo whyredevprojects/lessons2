@@ -84,7 +84,7 @@ final class GuideItems {
 
   /// [guide]'s items: its header; for each section its title and, unless
   /// [collapsed] (section indexes), its summary and passages (each a
-  /// header, its phrases when it has any and [phrases] is set, then its
+  /// header, its phrases when any is translated and [phrases] is set, then its
   /// blocks, with a lecture divider wherever the class changes); then the
   /// footer.
   ///
@@ -135,7 +135,7 @@ final class GuideItems {
         for (final line in passage.lines) {
           lineItem.putIfAbsent(line, () => header);
         }
-        if (phrases && passage.phraseList.isNotEmpty)
+        if (phrases && passage.hasTranslation)
           items.add(PhrasesItem(s, p));
         for (final b in passage.blocks) {
           final lecture = b.main?.lecture;

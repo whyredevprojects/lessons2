@@ -62,6 +62,11 @@ extension StudyGuideSectionReading on StudyGuideSection {
 extension StudyGuidePassageReading on StudyGuidePassage {
   List<StudyGuidePhrase> get phraseList => phrases ?? const [];
 
+  /// Whether any of its phrases has the teacher's English. A passage he
+  /// reads without translating (its phrases Hebrew only) has no
+  /// translation to show.
+  bool get hasTranslation => phraseList.any((p) => p.hasTranslation);
+
   /// Why it has no blocks, or null.
   StudyGuidePassageSkipReason? get skipReason => skip?.reason;
 }
@@ -69,9 +74,12 @@ extension StudyGuidePassageReading on StudyGuidePassage {
 extension StudyGuidePhraseReading on StudyGuidePhrase {
   /// The teacher's English; null where he reads it without translating.
   InlineText? get enText => switch (en) {
-    final s? => InlineText.of(s),
-    null => null,
+    final s? when s.trim().isNotEmpty => InlineText.of(s),
+    _ => null,
   };
+
+  /// Whether it has the teacher's English ([enText]).
+  bool get hasTranslation => en?.trim().isNotEmpty ?? false;
 
   /// Where in the class he gives [en] (the export flattens it onto the
   /// phrase); null when not said.
