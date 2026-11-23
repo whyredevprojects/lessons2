@@ -9,8 +9,9 @@ block's moment.
 The guides are published by shaar-hayichud-sections in two editions: the
 public one under `/data/v1/study/` (the series whose teacher allowed
 publication, Rabbi Walters' today) and an unlisted export of every series
-under `/data/study-beta/` (Rabbi Markel's too). The app caches them in its
-own box.
+under `/data/study-beta/v1/study/` (Rabbi Markel's too), in the same
+shape. The app reads both with the published `shaar_hayichud_data` models
+and caches them in its own box.
 
 An app adds `StudyGuidePlugin(source: PublishedStudySource(...))` to the
 `plugins` of `textShellOverrides`. The source reads the public edition

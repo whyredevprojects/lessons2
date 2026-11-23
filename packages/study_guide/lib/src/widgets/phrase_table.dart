@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 import '../logic/audio_anchors.dart';
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'block_view.dart';
 import 'prose.dart';
 
@@ -48,7 +48,7 @@ class PhraseTable extends StatelessWidget {
     this.wrapRow,
   });
 
-  final List<StudyPhrase> phrases;
+  final List<StudyGuidePhrase> phrases;
   final ValueListenable<Set<String>> current;
 
   /// The passage's phrases the class is saying now, by index.
@@ -162,7 +162,7 @@ class NowReadingPhrases extends StatefulWidget {
     this.onReveal,
   });
 
-  final List<StudyPhrase> phrases;
+  final List<StudyGuidePhrase> phrases;
   final ValueListenable<Set<String>> current;
 
   /// The passage's phrases the class is saying now, by index.
@@ -260,7 +260,7 @@ class _PhraseRow extends StatelessWidget {
     this.reveal,
   });
 
-  final List<StudyPhrase> phrases;
+  final List<StudyGuidePhrase> phrases;
   final int index;
   final bool wide;
   final ValueListenable<Set<String>> current;
@@ -270,7 +270,7 @@ class _PhraseRow extends StatelessWidget {
   final double fontScale;
   final VoidCallback? reveal;
 
-  StudyPhrase get phrase => phrases[index];
+  StudyGuidePhrase get phrase => phrases[index];
 
   @override
   Widget build(BuildContext context) {
@@ -285,7 +285,7 @@ class _PhraseRow extends StatelessWidget {
         style: guideHebrewStyle(context, fontScale),
       ),
     );
-    final english = switch (phrase.en) {
+    final english = switch (phrase.enText) {
       final en? => Text.rich(
         TextSpan(
           children: inlineSpans(en.paragraphs.expand((p) => p).toList()),

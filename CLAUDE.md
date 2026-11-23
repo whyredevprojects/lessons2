@@ -106,8 +106,8 @@ shaar_hayichud (apps/shaar_hayichud)
   study guide of the chapter beside the text, synced to the playing class,
   from the sections repo's public edition (`/data/v1/study/`: the series
   whose teacher allowed publication), or, in the closed beta only (behind
-  `studyBetaEnabled`), its unlisted `/data/study-beta/` export of every
-  series.
+  `studyBetaEnabled`), its unlisted `/data/study-beta/v1/study/` export of every
+  series, in the same shape; both read with `shaar_hayichud_data`'s models.
 - **`feature_flags`** is the one place build-time flags are read (the
   release channel, the study beta's closed-beta gate); see "Build flags and
   the closed beta" below.

@@ -3,23 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
 import '../logic/audio_anchors.dart' show clockTime;
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'prose.dart';
 import 'study_colors.dart';
 
 export '../logic/audio_anchors.dart' show clockTime;
 
 /// What a block's kind is called, for its lead and its semantics label.
-String kindLabel(BlockKind kind) => switch (kind) {
-  BlockKind.explanation => 'Explanation',
-  BlockKind.mashal => 'Mashal',
-  BlockKind.keyPoint => 'Key point',
-  BlockKind.question => 'Question',
-  BlockKind.story => 'Story',
-  BlockKind.avodah => 'In practice',
-  BlockKind.aside => 'Aside',
-  BlockKind.digression => 'Digression',
-  BlockKind.recap => 'Recap',
+String kindLabel(StudyGuideBlockKind kind) => switch (kind) {
+  StudyGuideBlockKind.explanation => 'Explanation',
+  StudyGuideBlockKind.mashal => 'Mashal',
+  StudyGuideBlockKind.keypoint => 'Key point',
+  StudyGuideBlockKind.question => 'Question',
+  StudyGuideBlockKind.story => 'Story',
+  StudyGuideBlockKind.avodah => 'In practice',
+  StudyGuideBlockKind.aside => 'Aside',
+  StudyGuideBlockKind.digression => 'Digression',
+  StudyGuideBlockKind.recap => 'Recap',
 };
 
 /// The guide's English at the reader's text size: the app's sans at
@@ -73,7 +73,7 @@ class BlockView extends StatelessWidget {
     this.above,
   });
 
-  final StudyBlock block;
+  final StudyGuideBlock block;
 
   /// Its index among the guide's blocks (its semantics identifier).
   final int index;
@@ -94,9 +94,9 @@ class BlockView extends StatelessWidget {
   static const marginWidth = 52.0;
 
   bool get _isCard =>
-      block.kind == BlockKind.mashal ||
-      block.kind == BlockKind.story ||
-      block.kind == BlockKind.digression;
+      block.kind == StudyGuideBlockKind.mashal ||
+      block.kind == StudyGuideBlockKind.story ||
+      block.kind == StudyGuideBlockKind.digression;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +107,7 @@ class BlockView extends StatelessWidget {
       child: _body(context),
     );
     return Padding(
-      padding: EdgeInsets.only(top: block.join ? 2 : 14),
+      padding: EdgeInsets.only(top: block.joins ? 2 : 14),
       child: Semantics(
         container: true,
         label: label,
@@ -212,22 +212,22 @@ class BlockView extends StatelessWidget {
     );
 
     return switch (block.kind) {
-      BlockKind.explanation => Prose(block.text, style: prose),
-      BlockKind.mashal => card(
+      StudyGuideBlockKind.explanation => Prose(block.textInline, style: prose),
+      StudyGuideBlockKind.mashal => card(
         colors.sageFill,
         column([
           lead('Mashal', colors.sageInk),
-          Prose(block.text, style: prose),
+          Prose(block.textInline, style: prose),
         ]),
       ),
-      BlockKind.story => card(
+      StudyGuideBlockKind.story => card(
         colors.slateFill,
         column([
           lead('Story', colors.slateInk),
-          Prose(block.text, style: prose),
+          Prose(block.textInline, style: prose),
         ]),
       ),
-      BlockKind.digression => card(
+      StudyGuideBlockKind.digression => card(
         null,
         border: scheme.outlineVariant,
         column([
@@ -254,23 +254,23 @@ class BlockView extends StatelessWidget {
             ],
           ),
           if (collapsed)
-            Text('${_words(block.text.plain)} words', style: quiet)
+            Text('${_words(block.textInline.plain)} words', style: quiet)
           else
-            Prose(block.text, style: prose),
+            Prose(block.textInline, style: prose),
         ]),
       ),
-      BlockKind.keyPoint => ruled(
+      StudyGuideBlockKind.keypoint => ruled(
         scheme.onSurface,
         Prose(
-          block.text,
+          block.textInline,
           style: prose,
           lead: TextSpan(text: 'Key point:', style: bold),
         ),
       ),
-      BlockKind.avodah => ruled(
+      StudyGuideBlockKind.avodah => ruled(
         colors.lilacRule,
         Prose(
-          block.text,
+          block.textInline,
           style: prose,
           lead: TextSpan(
             text: 'In practice:',
@@ -278,19 +278,20 @@ class BlockView extends StatelessWidget {
           ),
         ),
       ),
-      BlockKind.question => column([
+      StudyGuideBlockKind.question => column([
         Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: switch (block.askedBy) {
-                  AskedBy.student => 'Q (asked by a student): ',
-                  AskedBy.teacher => 'Q (the teacher\'s question): ',
+                  StudyGuideBlockAskedBy.student => 'Q (asked by a student): ',
+                  StudyGuideBlockAskedBy.teacher =>
+                    'Q (the teacher\'s question): ',
                   null => 'Q: ',
                 },
                 style: bold,
               ),
-              if (block.question case final q?)
+              if (block.questionText case final q?)
                 for (final p in q.paragraphs)
                   TextSpan(
                     style: const TextStyle(
@@ -304,16 +305,16 @@ class BlockView extends StatelessWidget {
           style: prose,
         ),
         const SizedBox(height: 6),
-        Prose(block.text, style: prose),
+        Prose(block.textInline, style: prose),
       ]),
-      BlockKind.aside => column([
+      StudyGuideBlockKind.aside => column([
         lead('Aside', scheme.onSurfaceVariant),
-        Prose(block.text, style: quiet),
+        Prose(block.textInline, style: quiet),
       ]),
-      BlockKind.recap => column([
+      StudyGuideBlockKind.recap => column([
         lead('Recap', scheme.onSurfaceVariant),
         Prose(
-          block.text,
+          block.textInline,
           style: prose.copyWith(color: scheme.onSurfaceVariant),
         ),
       ]),

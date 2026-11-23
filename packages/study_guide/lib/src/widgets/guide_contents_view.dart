@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
 import '../logic/guide_contents.dart';
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'block_view.dart';
 import 'guide_parts.dart';
 import 'study_colors.dart';
@@ -178,11 +178,11 @@ Color _markFill(ReaderColors reader, ThemeData theme) {
 }
 
 /// The ink of [kind]'s label: its card's.
-Color _inkOf(BuildContext context, BlockKind kind) {
+Color _inkOf(BuildContext context, StudyGuideBlockKind kind) {
   final colors = StudyColors.of(context);
   return switch (kind) {
-    BlockKind.mashal => colors.sageInk,
-    BlockKind.story => colors.slateInk,
+    StudyGuideBlockKind.mashal => colors.sageInk,
+    StudyGuideBlockKind.story => colors.slateInk,
     _ => Theme.of(context).colorScheme.onSurfaceVariant,
   };
 }
@@ -191,7 +191,11 @@ Color _inkOf(BuildContext context, BlockKind kind) {
 /// more than one class the class its text names ([ordinal], its "Class 2 ·
 /// 4:28"): "Play this section, class 2, from 22:26", so what is spoken
 /// says what is shown.
-String contentsPlayLabel(BlockPlay play, {BlockKind? kind, int? ordinal}) {
+String contentsPlayLabel(
+  BlockPlay play, {
+  StudyGuideBlockKind? kind,
+  int? ordinal,
+}) {
   final what = kind == null ? 'section' : kindLabel(kind).toLowerCase();
   final time = clockTime(play.start);
   return ordinal == null

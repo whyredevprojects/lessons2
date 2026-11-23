@@ -4,21 +4,24 @@ import 'package:study_guide/study_guide.dart';
 import 'fixtures.dart';
 
 /// A guide of one passage whose blocks are [audio], each block's entries.
-StudyChapter _guide(List<List<BlockAudio>> audio) => StudyChapter(
+StudyGuide _guide(List<List<StudyGuideAudio>> audio) => StudyGuide(
+  overview: '',
+  status: StudyGuideStatus.draft,
   series: 's',
   chapter: 'chapter_01',
   title: 'T',
   sections: [
-    StudySection(
+    StudyGuideSection(
+      summary: '',
       title: 'S',
       passages: [
-        StudyPassage(
+        StudyGuidePassage(
           lines: const ['aaaaaaaa'],
           blocks: [
             for (final a in audio)
-              StudyBlock(
-                kind: BlockKind.explanation,
-                text: InlineText('x'),
+              StudyGuideBlock(
+                kind: StudyGuideBlockKind.explanation,
+                text: 'x',
                 audio: a,
               ),
           ],
@@ -28,8 +31,8 @@ StudyChapter _guide(List<List<BlockAudio>> audio) => StudyChapter(
   ],
 );
 
-BlockAudio _a(double start, double end, [String lecture = 'L']) =>
-    BlockAudio(lecture: lecture, start: start, end: end);
+StudyGuideAudio _a(double start, double end, [String lecture = 'L']) =>
+    StudyGuideAudio(lecture: lecture, start: start, end: end);
 
 void main() {
   group('chapter 9, class 058', () {
@@ -132,8 +135,8 @@ void main() {
   test('entries without a start are left out; a missing end is a moment', () {
     final t = BlockTimeline(
       _guide([
-        [const BlockAudio(lecture: 'L', end: 5)],
-        [const BlockAudio(lecture: 'L', start: 10)],
+        [const StudyGuideAudio(lecture: 'L', end: 5)],
+        [const StudyGuideAudio(lecture: 'L', start: 10)],
         [_a(20, 30)],
       ]),
       'L',
@@ -146,13 +149,13 @@ void main() {
   group('studyNowAt', () {
     // The export's chapter 9 entry, with class 059 reading on into chapter
     // 10 (it doesn't: chapter 9's classes end with it).
-    final idx = StudyIndex.parse(
+    final idx = parseStudyIndex(
       indexJson().replaceFirst(
         '"end":1264.79}',
         '"end":1264.79,"continuesIn":"chapter_10"}',
       ),
     );
-    final entry = markelOf(idx).chapters['chapter_09']!;
+    final entry = chapterOf(markelOf(idx), 'chapter_09');
     final guide = chapter09();
 
     test('the block, then past the end where the class reads on', () {
@@ -177,12 +180,12 @@ void main() {
   test('phrases on the followed lines', () {
     final passages = chapter09().sections.first.passages;
     // A line of several phrases, and lines a phrase shares with another.
-    final phrases = passages[1].phrases;
+    final phrases = passages[1].phraseList;
     expect(phrasesOnLines(phrases, {'jsfqslxf'}), {2, 3, 4, 5});
     expect(phrasesOnLines(phrases, {'7l6qoalr', '4g45z7rj'}), {0, 1, 6, 7});
     // A phrase over two lines is on either.
-    expect(phrasesOnLines(passages[0].phrases, {'mhpqr22q'}), {0});
-    expect(phrasesOnLines(passages[0].phrases, {'nhop5aai'}), {1});
+    expect(phrasesOnLines(passages[0].phraseList, {'mhpqr22q'}), {0});
+    expect(phrasesOnLines(passages[0].phraseList, {'nhop5aai'}), {1});
     expect(phrasesOnLines(phrases, const {}), isEmpty);
     expect(phrasesOnLines(phrases, {'zzzzzzzz'}), isEmpty);
   });

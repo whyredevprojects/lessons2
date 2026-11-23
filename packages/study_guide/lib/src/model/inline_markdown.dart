@@ -41,6 +41,15 @@ typedef InlineParagraph = List<InlineRun>;
 final class InlineText {
   InlineText(this.source);
 
+  /// [source] parsed once and kept: the guides' prose comes from the models
+  /// as plain strings, and a widget asks for it on every build.
+  factory InlineText.of(String source) {
+    if (_cache.length > 4096) _cache.clear();
+    return _cache[source] ??= InlineText(source);
+  }
+
+  static final _cache = <String, InlineText>{};
+
   /// The text as written, Markdown and all.
   final String source;
 

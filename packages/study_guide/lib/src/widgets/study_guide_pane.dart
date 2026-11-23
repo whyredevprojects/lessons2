@@ -8,7 +8,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/guide_contents.dart';
 import '../logic/guide_items.dart';
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'block_view.dart';
 import 'guide_contents_view.dart';
 import 'guide_parts.dart';
@@ -79,7 +79,7 @@ class StudyGuidePane extends StatefulWidget {
     this.initialLine,
   });
 
-  final StudyChapter guide;
+  final StudyGuide guide;
 
   /// The lines being read (the reader's follow along).
   final ValueListenable<Set<String>> current;
@@ -440,7 +440,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     final b = _currentBlockItem;
     if (b == null) return false;
     final phrases =
-        widget.guide.sections[b.section].passages[b.passage].phrases;
+        widget.guide.sections[b.section].passages[b.passage].phraseList;
     final said = widget.said?.value?.inPassage(b.section, b.passage);
     final rows = highlightedPhrases(
       phrases,
@@ -512,7 +512,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   /// (open by default, folded where no recording covers the passage).
   bool _translationOpen(int section, int passage) =>
       (widget.guide.sections[section].passages[passage].skip !=
-          PassageSkip.noRecording) !=
+          StudyGuidePassageSkipReason.noRecording) !=
       _toggledTranslations.contains((section, passage));
 
   bool get _ready => mounted && _scroller.isAttached;
@@ -785,7 +785,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
 
   /// The play button for [audio], or null without its start: hollow for
   /// a class other than the one playing.
-  BlockPlay? _playOf(BlockAudio? audio) {
+  BlockPlay? _playOf(StudyGuideAudio? audio) {
     final start = audio?.start;
     if (audio == null || start == null) return null;
     return BlockPlay(
@@ -830,7 +830,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         overviewOpen: _overviewOpen,
         onOverview: () => setState(() => _overviewOpen = !_overviewOpen),
         overviewPlays: [
-          for (final a in guide.overviewAudio)
+          for (final a in guide.overviewAudios)
             if (_playOf(a) case final play?)
               (play: play, ordinal: _ordinalOf(a.lecture), lecture: a.lecture),
         ],
@@ -845,7 +845,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         progress: isCurrent ? widget.progress : null,
       ),
       SectionSummaryItem(:final section) => SectionSummary(
-        summary: guide.sections[section].summary!,
+        summary: guide.sections[section].summaryText,
         fontScale: scale,
       ),
       PassageHeaderItem(:final section, :final passage) => () {
@@ -857,19 +857,19 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           fontScale: scale,
           incipit: first == null ? null : incipitOf(widget.lineText[first]!),
           onReveal: first == null ? null : () => widget.onReveal(first),
-          skip: p.skip,
+          skip: p.skipReason,
         );
       }(),
       PhrasesItem(:final section, :final passage) => () {
         final p = guide.sections[section].passages[passage];
         final open = _translationOpen(section, passage);
         return PhraseTable(
-          phrases: p.phrases,
+          phrases: p.phraseList,
           current: widget.current,
           fontScale: scale,
           expanded: open,
           said: _saidOf(section, passage),
-          playOf: (i) => _playOf(p.phrases[i].audio),
+          playOf: (i) => _playOf(p.phraseList[i].audio),
           onToggle: () => setState(() {
             if (!_toggledTranslations.remove((section, passage))) {
               _toggledTranslations.add((section, passage));
@@ -886,7 +886,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       }(),
       BlockItem(:final section, :final passage, :final block) => () {
         final b = guide.blocks[block];
-        final phrases = guide.sections[section].passages[passage].phrases;
+        final phrases = guide.sections[section].passages[passage].phraseList;
         return BlockView(
           above:
               block == _echoBlock &&

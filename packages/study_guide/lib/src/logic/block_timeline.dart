@@ -1,7 +1,7 @@
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 
 /// Where one class is in a guide at a moment: on block [block] (an index
-/// into [StudyChapter.blocks]), [progress] of the way through it (0 to 1).
+/// into [StudyGuide.blocks]), [progress] of the way through it (0 to 1).
 final class BlockAt {
   const BlockAt(this.block, this.progress);
 
@@ -38,7 +38,7 @@ final class BlockTimeline {
   BlockTimeline._(this.lectureId, this.entries)
     : _maxEnd = _prefixMaxEnd(entries);
 
-  factory BlockTimeline(StudyChapter guide, String lectureId) {
+  factory BlockTimeline(StudyGuide guide, String lectureId) {
     final entries = <TimelineEntry>[];
     for (final (i, block) in guide.blocks.indexed) {
       for (final a in block.audio) {

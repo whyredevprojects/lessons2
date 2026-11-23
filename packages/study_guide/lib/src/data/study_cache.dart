@@ -1,8 +1,8 @@
 import 'package:hive_ce/hive_ce.dart';
 
-/// Keeps network copies of the study files between launches, by their path
-/// in their edition's folder (`StudyEdition`): `study/...` for the public
-/// edition, `index.json` and `<series>/...` for the beta export.
+/// Keeps network copies of the study files between launches, by their
+/// path on the site (`data/v1/study/...` for the public edition,
+/// `data/study-beta/v1/study/...` for the beta export).
 abstract interface class StudyCache {
   String? read(String path);
   Future<void> write(String path, String body);

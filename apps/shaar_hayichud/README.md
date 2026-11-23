@@ -176,7 +176,7 @@ sensitive replaced or dropped. A series' permission is given there, in the
 data; it reaches every build without an app release.
 
 The **study beta** (every series as written, from the unlisted
-`/data/study-beta/` export) may ship **only** to a closed group of beta
+`/data/study-beta/v1/study/` export) may ship **only** to a closed group of beta
 testers. It is compiled into a build only when that build's release channel
 is `closed-beta` or `preview` (the branch previews, on unlisted pages.dev
 URLs, for the owner's review); every other build (production web, every
@@ -212,7 +212,7 @@ preview, **PREVIEW**), so testers and you can tell it from the store app. Develo
 `flutter run` shows the public edition.
 
 The branch previews have the study beta, for the owner's review: their
-URLs are unlisted, not secret. A preview reads `/data/study-beta/` from
+URLs are unlisted, not secret. A preview reads `/data/study-beta/v1/study/` from
 the app's own site, unless the repository variable `STUDY_DATA_BASE`
 points it at another (say a shaar-hayichud-sections branch preview, to
 review study data not yet on master). The production app never reads it. There is no
@@ -247,7 +247,7 @@ would close this too; it isn't set up.
 Only the public edition is in the public, versioned data (sections'
 `/data/v1/study/`; never in its pub.dev packages, which carry the models
 only). The beta reads every series from the site's unlisted, unversioned
-`/data/study-beta/` (`noindex`), which exposes nothing the public sections
+`/data/study-beta/v1/study/` (`noindex`), which exposes nothing the public sections
 repo doesn't already (the design's D10 and Q3, `docs/study-guide-view.md`).
 If the beta's guides must become secret, serve that path from behind
 Cloudflare Access.

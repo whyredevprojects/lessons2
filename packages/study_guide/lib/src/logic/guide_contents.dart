@@ -1,10 +1,14 @@
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'audio_anchors.dart';
 
 /// The kinds of block the contents list by their titles: the cards the
 /// class tells (meshalim, stories, digressions), the guide's second level
 /// under its sections.
-const contentsKinds = {BlockKind.mashal, BlockKind.story, BlockKind.digression};
+const contentsKinds = {
+  StudyGuideBlockKind.mashal,
+  StudyGuideBlockKind.story,
+  StudyGuideBlockKind.digression,
+};
 
 /// A titled mashal, story or digression of the contents: the run of
 /// [blocks] (indexes into the guide's blocks, in order) that tell it.
@@ -19,7 +23,7 @@ final class GuideContentsEntry {
 
   /// Its section's index.
   final int section;
-  final BlockKind kind;
+  final StudyGuideBlockKind kind;
   final String title;
 
   /// Never empty; the first is where it starts.
@@ -27,7 +31,7 @@ final class GuideContentsEntry {
 
   /// Where the class starts telling it: its first block's main audio, or
   /// null without a start (no play button then).
-  final BlockAudio? start;
+  final StudyGuideAudio? start;
 
   int get firstBlock => blocks.first;
 }
@@ -44,7 +48,7 @@ final class GuideContentsSection {
 
   final int section;
   final String title;
-  final BlockAudio? start;
+  final StudyGuideAudio? start;
   final List<GuideContentsEntry> entries;
 }
 
@@ -69,14 +73,19 @@ final class GuideContents {
   /// [guide]'s contents; [lectures] orders its classes (the index's list
   /// for the chapter), for the sections' starts and the "Class 2" of the
   /// play buttons.
-  factory GuideContents.of(StudyChapter guide, List<String> lectures) {
+  factory GuideContents.of(StudyGuide guide, List<String> lectures) {
     final sections = <GuideContentsSection>[];
     final rowOfBlock = <int, GuideContentsRow>{};
     var block = 0;
     for (final (s, section) in guide.sections.indexed) {
       final entries = <GuideContentsEntry>[];
       // The entry being told and its blocks so far.
-      ({BlockKind kind, String title, List<int> blocks, BlockAudio? start})?
+      ({
+        StudyGuideBlockKind kind,
+        String title,
+        List<int> blocks,
+        StudyGuideAudio? start,
+      })?
       open;
       void close() {
         if (open case final o?) {
@@ -103,7 +112,7 @@ final class GuideContents {
           final continues =
               o != null &&
               o.kind == b.kind &&
-              (title.isEmpty ? b.join : title == o.title);
+              (title.isEmpty ? b.joins : title == o.title);
           if (continues) {
             o.blocks.add(i);
           } else if (title.isNotEmpty) {
@@ -150,7 +159,7 @@ final class GuideContents {
   };
 
   /// Where [row] starts in the classes.
-  BlockAudio? startOf(GuideContentsRow row) =>
+  StudyGuideAudio? startOf(GuideContentsRow row) =>
       entryOf(row)?.start ??
       (row.entry == null ? sections[row.section].start : null);
 
@@ -168,7 +177,7 @@ final class GuideContents {
 
   /// The text of a play button from [start]: "Class 2 · 14:05" in a guide
   /// of more than one class, else "14:05". Null without a start.
-  String? pillText(BlockAudio? start) {
+  String? pillText(StudyGuideAudio? start) {
     final at = start?.start;
     if (start == null || at == null) return null;
     return lectures.length > 1

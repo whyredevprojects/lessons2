@@ -84,7 +84,7 @@ and the one-time store and GitHub setup.
 
 - **Closed beta:** every build has the study guide, reading the public
   edition (`/data/v1/study/`: the series whose teacher allowed publication).
-  The study beta (every series, from `/data/study-beta/`) ships only in
+  The study beta (every series, from `/data/study-beta/v1/study/`) ships only in
   `closed-beta` builds (`android-closed-beta.yml` to Google Play's `alpha`
   track, reserved for it; `ios-closed-beta.yml` to TestFlight's internal
   testers) and branch previews. The flag is a compile-time constant from

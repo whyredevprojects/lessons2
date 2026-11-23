@@ -16,21 +16,21 @@ Widget _app(Widget child, {ThemeData? theme}) => MaterialApp(
   home: Scaffold(body: child),
 );
 
-StudyBlock _blockOf(
-  BlockKind kind, {
+StudyGuideBlock _blockOf(
+  StudyGuideBlockKind kind, {
   String text = 'The *tzimtzum* is **not** a hole.',
   String? title,
   String? question,
-  AskedBy? askedBy,
+  StudyGuideBlockAskedBy? askedBy,
   bool join = false,
-}) => StudyBlock(
+}) => StudyGuideBlock(
   kind: kind,
-  text: InlineText(text),
+  text: text,
   title: title,
-  question: question == null ? null : InlineText(question),
+  question: question,
   askedBy: askedBy,
   join: join,
-  audio: [const BlockAudio(lecture: '059 x.mp3', start: 134, end: 160)],
+  audio: [const StudyGuideAudio(lecture: '059 x.mp3', start: 134, end: 160)],
 );
 
 Semantics _semanticsOf(WidgetTester tester, int index) => tester.widget(
@@ -41,33 +41,31 @@ Semantics _semanticsOf(WidgetTester tester, int index) => tester.widget(
 
 /// [blocks] blocks in sections of ten, each said one after another for
 /// 60 s (a guide as long as chapter 10's).
-StudyChapter _longGuide(int blocks) => StudyChapter(
+StudyGuide _longGuide(int blocks) => StudyGuide(
+  overview: '',
+  status: StudyGuideStatus.draft,
   series: 's',
   chapter: 'chapter_10',
   title: 'Long',
   sections: [
     for (var s = 0; s < blocks / 10; s++)
-      StudySection(
+      StudyGuideSection(
         title: 'Section $s',
-        summary: InlineText('Summary $s'),
+        summary: 'Summary $s',
         passages: [
-          StudyPassage(
+          StudyGuidePassage(
             lines: ['line$s'],
             phrases: [
-              StudyPhrase(
-                he: 'שורה',
-                en: InlineText('A line'),
-                lines: ['line$s'],
-              ),
+              StudyGuidePhrase(he: 'שורה', en: 'A line', lines: ['line$s']),
             ],
             blocks: [
               for (var b = s * 10; b < s * 10 + 10 && b < blocks; b++)
-                StudyBlock(
-                  kind: BlockKind.explanation,
+                StudyGuideBlock(
+                  kind: StudyGuideBlockKind.explanation,
                   // Blocks of different lengths, as in the real guides.
-                  text: InlineText('Block $b. ${'word ' * (10 + b * 7 % 90)}'),
+                  text: 'Block $b. ${'word ' * (10 + b * 7 % 90)}',
                   audio: [
-                    BlockAudio(
+                    StudyGuideAudio(
                       lecture: 'L',
                       start: b * 60.0,
                       end: b * 60.0 + 59,
@@ -87,7 +85,7 @@ Future<void> _tapRow(WidgetTester tester, Finder row) => tester.tapAt(
 );
 
 Widget _pane({
-  required StudyChapter guide,
+  required StudyGuide guide,
   int? currentBlock,
   ChapterLink? continuesIn,
   ValueChanged<String>? onOpen,
@@ -112,7 +110,7 @@ void main() {
   group('blocks', () {
     Future<void> pumpBlock(
       WidgetTester tester,
-      StudyBlock block, {
+      StudyGuideBlock block, {
       bool isCurrent = false,
       BlockPlay? play,
       bool collapsed = false,
@@ -136,14 +134,14 @@ void main() {
 
     testWidgets('every kind renders, with its lead and title', (tester) async {
       final leads = {
-        BlockKind.explanation: null,
-        BlockKind.mashal: 'MASHAL · The film',
-        BlockKind.story: 'STORY · The film',
-        BlockKind.digression: 'DIGRESSION · The film',
-        BlockKind.keyPoint: 'Key point:',
-        BlockKind.avodah: 'In practice:',
-        BlockKind.aside: 'ASIDE · The film',
-        BlockKind.recap: 'RECAP · The film',
+        StudyGuideBlockKind.explanation: null,
+        StudyGuideBlockKind.mashal: 'MASHAL · The film',
+        StudyGuideBlockKind.story: 'STORY · The film',
+        StudyGuideBlockKind.digression: 'DIGRESSION · The film',
+        StudyGuideBlockKind.keypoint: 'Key point:',
+        StudyGuideBlockKind.avodah: 'In practice:',
+        StudyGuideBlockKind.aside: 'ASIDE · The film',
+        StudyGuideBlockKind.recap: 'RECAP · The film',
       };
       for (final MapEntry(key: kind, value: lead) in leads.entries) {
         await pumpBlock(tester, _blockOf(kind, title: 'The film'));
@@ -168,14 +166,14 @@ void main() {
       tester,
     ) async {
       for (final (asked, lead) in [
-        (AskedBy.student, 'Q (asked by a student): '),
-        (AskedBy.teacher, 'Q (the teacher\'s question): '),
+        (StudyGuideBlockAskedBy.student, 'Q (asked by a student): '),
+        (StudyGuideBlockAskedBy.teacher, 'Q (the teacher\'s question): '),
         (null, 'Q: '),
       ]) {
         await pumpBlock(
           tester,
           _blockOf(
-            BlockKind.question,
+            StudyGuideBlockKind.question,
             question: 'Is it a *hole*?',
             askedBy: asked,
             text: 'No.',
@@ -190,7 +188,7 @@ void main() {
     });
 
     testWidgets('bold and italic from the Markdown', (tester) async {
-      await pumpBlock(tester, _blockOf(BlockKind.explanation));
+      await pumpBlock(tester, _blockOf(StudyGuideBlockKind.explanation));
       final rich = tester.widget<RichText>(
         find.textContaining('is not a hole', findRichText: true),
       );
@@ -214,7 +212,7 @@ void main() {
     ) async {
       var toggled = 0;
       final block = _blockOf(
-        BlockKind.digression,
+        StudyGuideBlockKind.digression,
         title: 'Reb Hillel',
         text: 'one two three four',
       );
@@ -232,7 +230,7 @@ void main() {
       var played = 0;
       await pumpBlock(
         tester,
-        _blockOf(BlockKind.explanation),
+        _blockOf(StudyGuideBlockKind.explanation),
         play: BlockPlay(start: 134.6, onPressed: () => played++),
       );
       expect(find.text('2:14'), findsOneWidget);
@@ -249,7 +247,7 @@ void main() {
 
       await pumpBlock(
         tester,
-        _blockOf(BlockKind.explanation),
+        _blockOf(StudyGuideBlockKind.explanation),
         play: BlockPlay(start: 134, onPressed: () {}, otherClass: '059'),
       );
       expect(find.bySemanticsLabel('Play class 059 from 2:14'), findsOneWidget);
@@ -257,7 +255,7 @@ void main() {
 
       await pumpBlock(
         tester,
-        _blockOf(BlockKind.explanation),
+        _blockOf(StudyGuideBlockKind.explanation),
         isCurrent: true,
         play: BlockPlay(start: 134, onPressed: () {}),
       );
@@ -274,7 +272,11 @@ void main() {
     testWidgets('a block with no start has no play button', (tester) async {
       await pumpBlock(
         tester,
-        StudyBlock(kind: BlockKind.explanation, text: _text),
+        StudyGuideBlock(
+          audio: const [],
+          kind: StudyGuideBlockKind.explanation,
+          text: _text,
+        ),
       );
       expect(find.byType(InkWell), findsNothing);
     });
@@ -398,7 +400,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('AI draft, not reviewed'), findsOneWidget);
       expect(find.text('Chapter overview'), findsOneWidget);
-      final overview = chapter09().overview!.paragraphs.first.first.text;
+      final overview = chapter09().overviewText.paragraphs.first.first.text;
       expect(find.textContaining(overview, findRichText: true), findsNothing);
       await tester.tap(find.text('Chapter overview'));
       await tester.pumpAndSettle();
@@ -493,11 +495,13 @@ void main() {
     testWidgets('a phrase the class does not translate is its Hebrew '
         'alone, on a phone and in two columns', (tester) async {
       final phrases = [
-        const StudyPhrase(he: 'והתירוץ לכל זה', lines: ['a']),
-        StudyPhrase(
+        const StudyGuidePhrase(he: 'והתירוץ לכל זה', lines: ['a']),
+        StudyGuidePhrase(
           he: 'הוא ענין הצמצום',
-          en: InlineText('it is the matter of the *tzimtzum*'),
-          audio: const BlockAudio(lecture: 'L', start: 1, end: 2),
+          en: 'it is the matter of the *tzimtzum*',
+          lecture: 'L',
+          start: 1,
+          end: 2,
           lines: const ['a'],
         ),
       ];
@@ -534,7 +538,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final guide = chapter09();
-      final phrase = guide.sections[0].passages[0].phrases[0];
+      final phrase = guide.sections[0].passages[0].phraseList[0];
       for (final two in [false, true]) {
         await tester.pumpWidget(
           _app(
@@ -710,24 +714,28 @@ void main() {
         tester.widget<Semantics>(byId(id)).properties.selected ?? false;
 
     /// Chapter 9's contents plus a section no class records.
-    StudyChapter guideWithSilentSection() {
+    StudyGuide guideWithSilentSection() {
       final g = chapter09();
-      return StudyChapter(
+      return StudyGuide(
+        overview: '',
+        status: StudyGuideStatus.draft,
         series: g.series,
         chapter: g.chapter,
         title: g.title,
         sections: [
           ...g.sections,
-          StudySection(
+          StudyGuideSection(
+            summary: '',
             title: 'Not recorded',
             passages: [
-              StudyPassage(
+              StudyGuidePassage(
                 lines: const ['x'],
                 blocks: [
-                  StudyBlock(
-                    kind: BlockKind.story,
+                  StudyGuideBlock(
+                    audio: const [],
+                    kind: StudyGuideBlockKind.story,
                     title: 'Untimed',
-                    text: InlineText('A story.'),
+                    text: 'A story.',
                   ),
                 ],
               ),
@@ -946,27 +954,33 @@ void main() {
   });
 
   group('the pane\'s contents', () {
-    StudyChapter withDigression() => StudyChapter(
+    StudyGuide withDigression() => StudyGuide(
+      overview: '',
+      status: StudyGuideStatus.draft,
       series: 's',
       chapter: 'chapter_01',
       title: 'With a digression',
       sections: [
         for (var s = 0; s < 3; s++)
-          StudySection(
+          StudyGuideSection(
+            summary: '',
             title: 'Section $s',
             passages: [
-              StudyPassage(
+              StudyGuidePassage(
                 lines: ['l$s'],
                 blocks: [
                   for (var b = 0; b < 4; b++)
-                    StudyBlock(
+                    StudyGuideBlock(
                       kind: s == 2 && b == 1
-                          ? BlockKind.digression
-                          : BlockKind.explanation,
+                          ? StudyGuideBlockKind.digression
+                          : StudyGuideBlockKind.explanation,
                       title: s == 2 && b == 1 ? 'The aquifer' : null,
-                      text: InlineText('Block $s.$b. ${'word ' * 80}'),
+                      text: 'Block $s.$b. ${'word ' * 80}',
                       audio: [
-                        BlockAudio(lecture: 'L', start: s * 400.0 + b * 100),
+                        StudyGuideAudio(
+                          lecture: 'L',
+                          start: s * 400.0 + b * 100,
+                        ),
                       ],
                     ),
                 ],
@@ -1015,7 +1029,9 @@ void main() {
       await tester.pumpWidget(
         _app(
           _pane(
-            guide: StudyChapter(
+            guide: StudyGuide(
+              overview: '',
+              status: StudyGuideStatus.draft,
               series: 's',
               chapter: 'c',
               title: 'Empty',
@@ -1129,4 +1145,4 @@ void main() {
   });
 }
 
-final _text = InlineText('No audio.');
+const _text = 'No audio.';

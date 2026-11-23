@@ -22,18 +22,21 @@ Map<String, Object?> _block(
 };
 
 /// A guide of [sections], each a list of passages' blocks, through the
-/// lenient parser.
-StudyChapter _guide(List<List<List<Map<String, Object?>>>> sections) =>
-    StudyChapter.parse(
+/// published parser.
+StudyGuide _guide(List<List<List<Map<String, Object?>>>> sections) =>
+    parseStudyGuide(
       jsonEncode({
         'schemaVersion': 1,
         'series': 's',
         'chapter': 'chapter_01',
         'title': 'T',
+        'status': 'draft',
+        'overview': 'O',
         'sections': [
           for (final (s, passages) in sections.indexed)
             {
               'title': 'Section $s',
+              'summary': 'In short.',
               'passages': [
                 for (final (p, blocks) in passages.indexed)
                   {
@@ -100,18 +103,21 @@ void main() {
 
     test('pill text: the class and the time in a guide of two classes', () {
       expect(
-        contents.pillText(const BlockAudio(lecture: class059, start: 845)),
+        contents.pillText(const StudyGuideAudio(lecture: class059, start: 845)),
         'Class 2 · 14:05',
       );
       expect(
-        contents.pillText(const BlockAudio(lecture: 'other', start: 7)),
+        contents.pillText(const StudyGuideAudio(lecture: 'other', start: 7)),
         'Class 3 · 0:07',
       );
-      expect(contents.pillText(const BlockAudio(lecture: class058)), isNull);
+      expect(
+        contents.pillText(const StudyGuideAudio(lecture: class058)),
+        isNull,
+      );
       expect(contents.pillText(null), isNull);
       final one = GuideContents.of(guide, const [class058]);
       expect(
-        one.pillText(const BlockAudio(lecture: class058, start: 845)),
+        one.pillText(const StudyGuideAudio(lecture: class058, start: 845)),
         '14:05',
       );
     });

@@ -16,13 +16,17 @@ String indexJson() => File('test/fixtures/index.json').readAsStringSync();
 String publicIndexJson() =>
     File('test/fixtures/public_index.json').readAsStringSync();
 
-StudyChapter chapter09() => StudyChapter.parse(chapter09Json());
+StudyGuide chapter09() => parseStudyGuide(chapter09Json());
 
-StudyIndex index() => StudyIndex.parse(indexJson());
+StudyIndex index() => parseStudyIndex(indexJson());
 
 /// markel-advanced, the series of [chapter09], in [idx].
-StudySeries markelOf(StudyIndex idx) =>
+StudyIndexSeries markelOf(StudyIndex idx) =>
     idx.series.singleWhere((s) => s.id == 'markel-advanced');
 
 const class058 = '058 Tape014-Side2-Ch9.mp3';
 const class059 = '059 Tape015-Side1-Ch9.mp3';
+
+/// [series]' index entry for [chapterKey].
+StudyIndexChapter chapterOf(StudyIndexSeries series, String chapterKey) =>
+    series.chapters.singleWhere((c) => c.chapter == chapterKey);

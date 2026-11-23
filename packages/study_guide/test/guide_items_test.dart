@@ -102,31 +102,45 @@ void main() {
 
   test('passages without phrases have no phrase item; blocks without audio '
       'never divide', () {
-    final g = StudyChapter(
+    final g = StudyGuide(
+      overview: '',
+      status: StudyGuideStatus.draft,
       series: 's',
       chapter: 'chapter_01',
       title: 'T',
       sections: [
-        StudySection(
+        StudyGuideSection(
+          summary: '',
           title: 'S',
           passages: [
-            StudyPassage(
+            StudyGuidePassage(
+              blocks: const [],
               lines: const ['aaaaaaaa'],
-              skip: PassageSkip.noRecording,
+              skip: const StudyGuidePassageSkip(
+                reason: StudyGuidePassageSkipReason.noRecording,
+              ),
             ),
-            StudyPassage(
+            StudyGuidePassage(
               lines: const ['bbbbbbbb'],
               blocks: [
-                StudyBlock(
-                  kind: BlockKind.explanation,
-                  text: InlineText('a'),
-                  audio: const [BlockAudio(lecture: 'A', start: 0, end: 1)],
+                StudyGuideBlock(
+                  kind: StudyGuideBlockKind.explanation,
+                  text: 'a',
+                  audio: const [
+                    StudyGuideAudio(lecture: 'A', start: 0, end: 1),
+                  ],
                 ),
-                StudyBlock(kind: BlockKind.aside, text: InlineText('b')),
-                StudyBlock(
-                  kind: BlockKind.explanation,
-                  text: InlineText('c'),
-                  audio: const [BlockAudio(lecture: 'A', start: 1, end: 2)],
+                StudyGuideBlock(
+                  audio: const [],
+                  kind: StudyGuideBlockKind.aside,
+                  text: 'b',
+                ),
+                StudyGuideBlock(
+                  kind: StudyGuideBlockKind.explanation,
+                  text: 'c',
+                  audio: const [
+                    StudyGuideAudio(lecture: 'A', start: 1, end: 2),
+                  ],
                 ),
               ],
             ),

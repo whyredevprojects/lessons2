@@ -23,7 +23,7 @@ shift
 root="$(dirname "$0")/../.."
 # Each string, with the file that must define it: a string the code no longer has would make
 # every check below pass for nothing. The beta's markers, then the study guide's own.
-markers=(SHY-STUDY-BETA-BUILD data/study-beta)
+markers=(SHY-STUDY-BETA-BUILD data/study-beta/v1)
 sources=(
   packages/feature_flags/lib/feature_flags.dart
   packages/study_guide/lib/src/data/published_study_source.dart

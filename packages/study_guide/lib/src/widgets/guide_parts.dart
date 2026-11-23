@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 import '../model/inline_markdown.dart';
-import '../model/study_chapter.dart';
+import '../model/study_model.dart';
 import 'block_view.dart';
 import 'phrase_table.dart';
 import 'prose.dart';
@@ -51,7 +51,7 @@ class GuideHeader extends StatelessWidget {
 
   final List<OverviewPlay> overviewPlays;
 
-  final StudyChapter guide;
+  final StudyGuide guide;
   final String? teacher;
   final double fontScale;
 
@@ -66,7 +66,9 @@ class GuideHeader extends StatelessWidget {
     final quiet = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final overview = guide.overview;
+    final InlineText? overview = guide.overview.trim().isEmpty
+        ? null
+        : guide.overviewText;
     final button = TextButton.styleFrom(
       minimumSize: const Size(40, 40),
       padding: EdgeInsets.zero,
@@ -91,12 +93,12 @@ class GuideHeader extends StatelessWidget {
           Text(
             guideStatusLine(
               teacher: teacher,
-              status: guide.status,
-              provenance: guide.provenance,
+              status: guide.status.json,
+              provenance: guide.provenance?.method.json,
             ),
             style: quiet,
           ),
-          if (guide.stale)
+          if (guide.isStale)
             Text(
               'The chapter\'s text has changed since this guide was written.',
               style: quiet,
@@ -334,7 +336,7 @@ class PassageHeader extends StatelessWidget {
   /// Null when none of its lines is in the chapter (a stale guide).
   final String? incipit;
   final VoidCallback? onReveal;
-  final PassageSkip? skip;
+  final StudyGuidePassageSkipReason? skip;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +406,7 @@ class PassageHeader extends StatelessWidget {
                   const SizedBox(width: 8),
               ],
             ),
-          if (skip == PassageSkip.noRecording)
+          if (skip == StudyGuidePassageSkipReason.noRecording)
             Text('No class recording covers this passage', style: muted),
         ],
       ),

@@ -24,20 +24,25 @@ before changing behaviour.
   feature_flags' marker, and for the plugin's own marker
   (`studyGuideCodeMarker`) in every build: keep it reached from the
   plugin's build path.
-- **The data is the sections repo's two exports** (spec §6), never its
-  pub.dev packages: the public edition, `/data/v1/study/` (the series whose
-  teacher allowed publication, sensitive blocks replaced or dropped;
-  `chapters` listed with a `path`), and the unlisted beta export,
-  `/data/study-beta/` (every series as written; `chapters` by key with a
-  `file`). The chapter files have the same shape. The models here are
-  hand-written and lenient: unknown keys ignored, an entry missing what it
-  needs left out, a wrong type read as absent, and only a schema version
-  other than 1 (or a file that isn't an object) refused. A file that can't
-  be read is "no guide", never an error.
+- **One schema, the published one.** Both of the sections repo's
+  exports (spec §6) are in its v1 study shape: the public edition,
+  `/data/v1/study/` (the series whose teacher allowed publication,
+  sensitive blocks replaced or dropped), and the unlisted beta export,
+  `/data/study-beta/v1/study/` (every series as written, `sensitivity`
+  kept). They are read with `shaar_hayichud_data`'s generated models
+  (`StudyIndex`, `StudyGuide`), never models of this package's own;
+  `lib/src/model/study_model.dart` only adds what the app derives from
+  them (the flattened blocks, a block's main audio, parsed prose, a
+  chapter's guides). The models are strict: a file that doesn't match the
+  schema the package was generated from is a `FormatException`, read as
+  "no guide", until the app upgrades the package. A file that can't be read
+  is "no guide", never an error.
 - **No mid-view swaps.** The cached copy is read first and refreshed in the
   background once per run; the refreshed copy is what the next opening of
   a guide gets. The index is read once per run. Its own Hive box
-  (`study_cache`), plain strings.
+  (`study_cache`), plain strings, keyed by the path on the site, edition
+  folder included, so a build never reads the other edition's cached
+  files.
 - **Its preferences are `TextPref`s** in the shell's settings store, keys
   `studyGuide.<name>` (on users' devices: never change one).
 - **The now-playing rules are pure and tested** (`lib/src/logic/`): which
@@ -81,9 +86,10 @@ flattening, the contents, the choice and the source; provider tests on
 `text_shell_testing`'s container; widget tests of the pure widgets
 (`study_widgets_test.dart`) and of the view in the real reader
 (`study_guide_view_test.dart`, `text_shell_testing`'s harness). The fixtures are the sections repo's
-real exports (its `data/dist/study-beta/`): the beta index as it is, the
-public index (`data/dist/v1/study/index.json`) as it is, and
-markel-advanced's chapter 9 trimmed by `tool/trim_fixture.dart`. The export
+real exports (its `data/dist/`): the beta index
+(`study-beta/v1/study/index.json`) as it is, the public index
+(`v1/study/index.json`) as it is, and markel-advanced's chapter 9 trimmed
+by `tool/trim_fixture.dart`. The export
 is the source of truth for the shapes: when it changes, rebuild the
 fixtures with that tool rather than editing them by hand.
 

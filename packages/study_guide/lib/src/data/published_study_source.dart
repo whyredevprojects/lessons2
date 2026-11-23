@@ -4,35 +4,37 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' show DataUrls;
 
-import '../model/study_chapter.dart';
-import '../model/study_index.dart';
+import '../model/study_model.dart';
 import 'study_cache.dart';
 import 'study_source.dart';
 
-/// Which of the site's two exports of the study guides to read.
+/// Which of the site's two exports of the study guides to read. Both are
+/// in the same v1 shape, `study/index.json` and the files it lists, under
+/// their own root.
 ///
 /// The sections repo publishes the guides twice: [public], the series
 /// whose teacher allowed publication, in their public edition (sensitive
-/// blocks replaced or dropped), versioned beside the book under
-/// `/data/v1/study/`; and the beta export, every series as written, unlisted
-/// under `/data/study-beta/`. Every build reads [public]; only the closed
-/// beta and branch previews may read the beta export, which an app names
-/// with `StudyEdition.beta` behind `if (studyBetaEnabled)` (feature_flags),
-/// so the compiler drops it, folder name and all, from every other build.
+/// blocks replaced or dropped), beside the book under `/data/v1/`; and the
+/// beta export, every series as written, unlisted under
+/// `/data/study-beta/v1/`. Every build reads [public]; only the closed beta
+/// and branch previews may read the beta export, which an app names with
+/// `StudyEdition.beta` behind `if (studyBetaEnabled)` (feature_flags), so
+/// the compiler drops it, folder name and all, from every other build.
 final class StudyEdition {
-  const StudyEdition._(this.folder, this.indexPath);
+  const StudyEdition._(this.folder);
 
   /// The public edition: `/data/v1/study/`.
-  static const public = StudyEdition._('data/v1', 'study/index.json');
+  static const public = StudyEdition._('data/v1');
 
-  /// The beta export: `/data/study-beta/`. Closed beta and previews only.
-  static const beta = StudyEdition._('data/study-beta', 'index.json');
+  /// The beta export: `/data/study-beta/v1/study/`. Closed beta and
+  /// previews only.
+  static const beta = StudyEdition._('data/study-beta/v1');
 
   /// The folder on the site its files' paths are relative to.
   final String folder;
 
-  /// Its index's path in [folder].
-  final String indexPath;
+  /// The index's path in [folder].
+  static const indexPath = 'study/index.json';
 }
 
 /// [StudySource] over the guides the site publishes, in one
@@ -54,8 +56,9 @@ class PublishedStudySource implements StudySource {
 
   final StudyCache cache;
 
-  /// Which export it reads. Its paths (the cache's keys) differ between
-  /// the two, so neither ever reads the other's cached files.
+  /// Which export it reads. Both have the same paths, so the cache keys
+  /// them by the edition's folder ([cacheKey]): a build never reads the
+  /// other edition's cached files (a production build, the beta's).
   final StudyEdition edition;
   final DataUrls urls;
   final Duration timeout;
@@ -80,24 +83,27 @@ class PublishedStudySource implements StudySource {
     return Uri.parse('$site/${edition.folder}/');
   }
 
+  /// [path]'s key in [cache]: under the edition's folder.
+  String cacheKey(String path) => '${edition.folder}/$path';
+
   /// [path] (relative to the folder) on the site; null when it would leave
-  /// the folder (an absolute URL, `..`).
+  /// the edition's `study/` (an absolute URL, `..`, the book's files).
   Uri? resolve(String path) {
     final base = baseOf(urls, edition);
     final uri = base.resolve(path);
     final inside =
         uri.scheme == base.scheme &&
         uri.authority == base.authority &&
-        uri.path.startsWith(base.path) &&
+        uri.path.startsWith('${base.path}study/') &&
         !uri.pathSegments.contains('..');
     return inside ? uri : null;
   }
 
   @override
-  Future<StudyIndex?> index() => read(edition.indexPath, StudyIndex.parse);
+  Future<StudyIndex?> index() => read(StudyEdition.indexPath, parseStudyIndex);
 
   @override
-  Future<StudyChapter?> chapter(String file) => read(file, StudyChapter.parse);
+  Future<StudyGuide?> chapter(String file) => read(file, parseStudyGuide);
 
   /// The file at [path], parsed with [parse]: the cached copy (refreshed in
   /// the background), else fetched; null when neither works or it doesn't
@@ -112,7 +118,7 @@ class PublishedStudySource implements StudySource {
       }
     }
 
-    final cached = tryParse(cache.read(path));
+    final cached = tryParse(cache.read(cacheKey(path)));
     if (cached != null) {
       _refreshInBackground(path, parse);
       return cached;
@@ -120,7 +126,7 @@ class PublishedStudySource implements StudySource {
     _refreshed.add(path);
     final body = await _fetch(path);
     final fetched = tryParse(body);
-    if (fetched != null) await cache.write(path, body!);
+    if (fetched != null) await cache.write(cacheKey(path), body!);
     return fetched;
   }
 
@@ -134,7 +140,7 @@ class PublishedStudySource implements StudySource {
       } on FormatException {
         return;
       }
-      await cache.write(path, body);
+      await cache.write(cacheKey(path), body);
     }());
   }
 

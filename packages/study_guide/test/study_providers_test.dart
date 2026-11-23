@@ -70,8 +70,8 @@ Future<ProviderContainer> _container({
   final source = MemoryStudySource(
     files ??
         {
-          'index.json': indexJson(),
-          'markel-advanced/$_key.json': chapter09Json(),
+          'study/index.json': indexJson(),
+          'study/markel-advanced/$_key.json': chapter09Json(),
         },
   );
   final c = await readerTestContainer(
@@ -181,7 +181,7 @@ void main() {
 
   test('the guide file missing: no guide loaded', () async {
     final c = await _container(
-      files: {'index.json': indexJson()},
+      files: {'study/index.json': indexJson()},
       teacher: '37',
     );
     await _listen(c, studyGuideProvider(_key));
@@ -239,5 +239,5 @@ class _NoSource implements StudySource {
   Future<StudyIndex?> index() async => null;
 
   @override
-  Future<StudyChapter?> chapter(String file) async => null;
+  Future<StudyGuide?> chapter(String file) async => null;
 }

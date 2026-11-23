@@ -1,4 +1,4 @@
-import '../model/study_index.dart';
+import '../model/study_model.dart';
 
 /// Which study guide the reader shows on a chapter, or why none.
 sealed class GuideChoice {
@@ -34,7 +34,7 @@ final class NoGuide extends GuideChoice {
   /// The series that have guides, with the chapters they cover (for "Only
   /// for classes that have a study guide (…: chapters 1–5, 9, 10)"); empty
   /// until the index is known.
-  final List<StudySeries> guided;
+  final List<StudyIndexSeries> guided;
 
   @override
   bool operator ==(Object other) =>

@@ -2,11 +2,14 @@
 
 > **Update (November 2026):** the study guide now ships in every build,
 > reading the public edition (`/data/v1/study/`) of the series whose
-> teacher allowed publication; only the beta export of every series
-> (`/data/study-beta/`, below) stays closed-beta only, behind
-> `studyBetaEnabled` (`StudyEdition` in `packages/study_guide`). The gate
-> below describes that beta. Current rules: "Closed beta" in
-> `apps/shaar_hayichud/README.md`.
+> teacher allowed publication; only the beta export of every series stays
+> closed-beta only, behind `studyBetaEnabled` (`StudyEdition` in
+> `packages/study_guide`). The beta export is now in the same v1 shape, at
+> `/data/study-beta/v1/study/`, and both are read with
+> `shaar_hayichud_data`'s generated (strict) models: the hand-written
+> lenient models and the separate beta index format below (D10, §6) are
+> gone. The gate below describes that beta. Current rules: "Closed beta" in
+> `apps/shaar_hayichud/README.md` and `packages/study_guide/CLAUDE.md`.
 
 I didn't modify either repo. Everything below comes from reading lessons2 (`CLAUDE.md`, `packages/text_shell/CLAUDE.md`, `reader/*`, `pages/chapter_reader_page.dart`, the app_core playback state, the app bootstrap and the workflows), shaar-hayichud-sections (`data/study/*`, `STYLE.md`, `study.ts`, the README's Study guides section, the Dart loader and snapshot, the site headers) and the demo (`docs/spec.md`, `Unit.astro`, `Concept.astro`, `player.ts`, `global.css`).
 
