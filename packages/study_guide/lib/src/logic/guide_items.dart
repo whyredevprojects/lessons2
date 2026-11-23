@@ -84,8 +84,9 @@ final class GuideItems {
 
   /// [guide]'s items: its header; for each section its title and, unless
   /// [collapsed] (section indexes), its summary and passages (each a
-  /// header, its phrases when it has any, then its blocks, with a lecture
-  /// divider wherever the class changes); then the footer.
+  /// header, its phrases when it has any and [phrases] is set, then its
+  /// blocks, with a lecture divider wherever the class changes); then the
+  /// footer.
   ///
   /// [lectures] orders the guide's classes for the dividers' numbers (the
   /// index's list for the chapter); classes it leaves out are numbered
@@ -94,6 +95,7 @@ final class GuideItems {
     StudyGuide guide, {
     List<String> lectures = const [],
     Set<int> collapsed = const {},
+    bool phrases = true,
   }) {
     final items = <GuideItem>[const GuideHeaderItem()];
     final blockItem = <int, int>{};
@@ -133,7 +135,8 @@ final class GuideItems {
         for (final line in passage.lines) {
           lineItem.putIfAbsent(line, () => header);
         }
-        if (passage.phraseList.isNotEmpty) items.add(PhrasesItem(s, p));
+        if (phrases && passage.phraseList.isNotEmpty)
+          items.add(PhrasesItem(s, p));
         for (final b in passage.blocks) {
           final lecture = b.main?.lecture;
           if (lecture != null) {

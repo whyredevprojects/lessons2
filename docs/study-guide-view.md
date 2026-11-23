@@ -67,6 +67,8 @@ I didn't modify either repo. Everything below comes from reading lessons2 (`CLAU
  Study guide view                         [off]
    Translation and explanation of the class,
    under the text.                          <- available
+ Translation in the study guide           [on]   <- only while the view is on
+   The passages' English, phrase by phrase.
 ```
 The subtitle depends on the state:
 - **Unavailable for the current context:** "Only for classes that have a study guide (Rabbi Markel, Advanced: chapters 1–5, 9, 10). Turn it on and it shows when you play one." The chapter list comes from the index.
@@ -74,6 +76,8 @@ The subtitle depends on the state:
 - **Index unreachable and nothing cached:** "Needs a connection the first time."
 
 The row is contributed by the plugin through the host seam, with key `ValueKey('reading-study-guide')`.
+
+**As implemented**, a second row, "Translation in the study guide" (`ValueKey('reading-study-translation')`, stored preference `studyGuide.translation`, on by default), shows only while "Study guide view" is on. Off, the guide has no phrase tables and no "Now reading" line: its explanation alone, beside the text. Turning it off or on keeps the guide's place (the item at the top of the pane stays there; a phrase table that goes gives its place to its passage's header). The per-passage disclosure below still folds a single table while it is on.
 
 ### 2.2 Phone portrait (preference on, guide available)
 ```
@@ -118,7 +122,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
    - "In short:" plus the `summary`, as a quiet callout (the demo's style).
 3. **Per passage:**
    - **Header:** an incipit (the first ~5 Hebrew words of the passage's first line, from the host's chapter model) with a ⤴ "Show in text" icon.
-   - **Phrases:** a phrase table with a "Translation" disclosure, expanded by default.
+   - **Phrases:** a phrase table with a "Translation" disclosure, expanded by default (none at all with the "Translation in the study guide" option off, §2.1).
    - **Blocks.**
    - **`skip: no-recording`:** one muted line, "No class recording covers this passage", with any phrases collapsed.
    - **`skip: read-only`:** phrases only.

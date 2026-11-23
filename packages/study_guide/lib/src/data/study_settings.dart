@@ -7,6 +7,11 @@ import 'package:text_shell/text_shell_plugin.dart';
 /// Whether the reader shows the study guide view (where there is a guide).
 final studyGuideViewPref = TextPref<bool>('studyGuide.enabled', false);
 
+/// Whether the guide shows its passages' translation (the phrase tables,
+/// and the line being read's phrases above the current block). Off, the
+/// guide is its explanation alone.
+final studyTranslationPref = TextPref<bool>('studyGuide.translation', true);
+
 /// The text pane's share of the body when the panes are stacked (phones,
 /// portrait tablets).
 final studyStackRatioPref = TextPref<double>(
@@ -23,6 +28,7 @@ final studySideRatioPref = TextPref<double>(
 /// Every preference the plugin stores.
 final studyGuidePrefs = <TextPref<Object>>[
   studyGuideViewPref,
+  studyTranslationPref,
   studyStackRatioPref,
   studySideRatioPref,
 ];

@@ -224,6 +224,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       next: at >= 0 ? neighbour(at + 1) : null,
       fontScale: scale,
       initialLine: widget.scope.openedAt,
+      showTranslation: ref.watch(studyTranslationPref.provider),
       onPlay: (lecture, start) => widget.scope.playAt(
         lecture,
         Duration(milliseconds: (start * 1000).round()),
@@ -259,6 +260,25 @@ class StudyGuideOption extends ReadingOption {
       value: on,
       // The body reflows itself when the view comes or goes.
       onChanged: (v) => ref.read(studyGuideViewPref.provider.notifier).set(v),
+      contentPadding: EdgeInsets.zero,
+    );
+  }
+}
+
+/// "Translation" in the reading options, under "Study guide view" while
+/// that is on: whether the guide shows its passages' translation.
+class StudyTranslationOption extends ReadingOption {
+  const StudyTranslationOption();
+
+  @override
+  Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
+    if (!ref.watch(studyGuideViewPref.provider)) return null;
+    return SwitchListTile(
+      key: const ValueKey('reading-study-translation'),
+      title: const Text('Translation in the study guide'),
+      subtitle: const Text('The passages\' English, phrase by phrase.'),
+      value: ref.watch(studyTranslationPref.provider),
+      onChanged: (v) => ref.read(studyTranslationPref.provider.notifier).set(v),
       contentPadding: EdgeInsets.zero,
     );
   }

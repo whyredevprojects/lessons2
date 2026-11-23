@@ -13,7 +13,7 @@ import 'study_guide_body.dart';
 const studyGuideCodeMarker = 'SHY-STUDY-GUIDE-PLUGIN-CODE';
 
 /// The study guide, as a reader plugin: its data source, its preferences,
-/// its reading option ("Study guide view") and its pane beside the text
+/// its reading options ("Study guide view", and its "Translation") and its pane beside the text
 /// ([StudyGuideBody]). Every build has it; what it shows is its [source]'s
 /// edition (`StudyEdition`): the public one, or the beta export in the
 /// closed beta.
@@ -35,7 +35,10 @@ class StudyGuidePlugin extends ReaderPlugin {
   List<TextPref<Object>> get prefs => studyGuidePrefs;
 
   @override
-  List<ReadingOption> get readingOptions => const [StudyGuideOption()];
+  List<ReadingOption> get readingOptions => const [
+    StudyGuideOption(),
+    StudyTranslationOption(),
+  ];
 
   @override
   Widget wrapBody(BuildContext context, ReaderScope scope, Widget text) =>
