@@ -248,7 +248,7 @@ A quick way to see the guide's headings and move between the guide and the class
 - **`<series>/<chapter>.json`:** a trimmed, enriched copy of the study file.
   - **Kept:** title, status, overview, sections → passages → phrases and blocks, with `sensitivity` intact.
   - **Added:** `phrases[i].lines` (line IDs the phrase overlaps, computed from character offsets against the chapter text, which the tools already hold). Block `audio` keeps only `{lecture, start, end}`.
-  - **Phrases** carry only the teacher's own English from the class: `en` is absent where he reads a phrase without translating it (the row is the Hebrew alone), and a translated phrase has `lecture`, `start` and `end`, where in the class he gives it (parsed, not yet shown). A passage no class reads has no phrases.
+  - **Phrases** carry only the teacher's own English from the class: `en` is absent where he reads a phrase without translating it (the row is the Hebrew alone; a passage none of whose phrases he translates shows no translation at all, neither its table nor above the current block), and a translated phrase has `lecture`, `start` and `end`, where in the class he gives it (parsed, not yet shown). A passage no class reads has no phrases.
   - **Dropped:** `words`, `transcriptionId`, `provenance` details, `terms`, `reviewQuestions`, `omitted`, `notes`.
   - The export runs only on files that pass validation. "Stale" files are still exported, because a stale file only warns in the build.
 - **`site/hugo/static/_headers`:** add

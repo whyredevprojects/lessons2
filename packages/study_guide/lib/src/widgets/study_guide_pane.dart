@@ -925,12 +925,13 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       }(),
       BlockItem(:final section, :final passage, :final block) => () {
         final b = guide.blocks[block];
-        final phrases = guide.sections[section].passages[passage].phraseList;
+        final p = guide.sections[section].passages[passage];
+        final phrases = p.phraseList;
         return BlockView(
           above:
               block == _echoBlock &&
                   widget.showTranslation &&
-                  phrases.isNotEmpty &&
+                  p.hasTranslation &&
                   _translationOpen(section, passage)
               ? NowReadingPhrases(
                   phrases: phrases,

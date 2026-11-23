@@ -45,8 +45,8 @@ void main() {
       'B4',
       'T2',
       'S2',
+      // Read without translating: no phrase table.
       'P2.0',
-      'R',
       'B5',
       'B6',
       'D2',
@@ -108,6 +108,37 @@ void main() {
     expect(items.itemOfBlock(4), title);
     expect(items.itemOfLine('fqrwiien'), title);
     expect(items.itemOfBlock(5), short.indexOf('B5'));
+  });
+
+  test('a passage read without translating (Hebrew phrases only) has no '
+      'phrase item', () {
+    StudyGuidePassage passage(String line, {String? en}) => StudyGuidePassage(
+      lines: [line],
+      blocks: const [],
+      phrases: [StudyGuidePhrase(he: 'שורה', en: en, lines: [line])],
+    );
+    final g = StudyGuide(
+      overview: '',
+      status: StudyGuideStatus.draft,
+      series: 's',
+      chapter: 'chapter_01',
+      title: 'T',
+      sections: [
+        StudyGuideSection(
+          summary: '',
+          title: 'S',
+          passages: [
+            passage('aaaaaaaa'),
+            passage('bbbbbbbb', en: '  '),
+            passage('cccccccc', en: 'A line'),
+          ],
+        ),
+      ],
+    );
+    expect(g.sections[0].passages[0].hasTranslation, isFalse);
+    expect(g.sections[0].passages[1].hasTranslation, isFalse);
+    expect(g.sections[0].passages[2].hasTranslation, isTrue);
+    expect(_short(GuideItems(g)), ['H', 'T0', 'P0.0', 'P0.1', 'P0.2', 'R', 'F']);
   });
 
   test('passages without phrases have no phrase item; blocks without audio '

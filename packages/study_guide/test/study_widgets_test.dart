@@ -40,8 +40,9 @@ Semantics _semanticsOf(WidgetTester tester, int index) => tester.widget(
 );
 
 /// [blocks] blocks in sections of ten, each said one after another for
-/// 60 s (a guide as long as chapter 10's).
-StudyGuide _longGuide(int blocks) => StudyGuide(
+/// 60 s (a guide as long as chapter 10's). Unless [translated], its
+/// phrases are Hebrew only (read without translating).
+StudyGuide _longGuide(int blocks, {bool translated = true}) => StudyGuide(
   overview: '',
   status: StudyGuideStatus.draft,
   series: 's',
@@ -56,7 +57,11 @@ StudyGuide _longGuide(int blocks) => StudyGuide(
           StudyGuidePassage(
             lines: ['line$s'],
             phrases: [
-              StudyGuidePhrase(he: 'שורה', en: 'A line', lines: ['line$s']),
+              StudyGuidePhrase(
+                he: 'שורה',
+                en: translated ? 'A line' : null,
+                lines: ['line$s'],
+              ),
             ],
             blocks: [
               for (var b = s * 10; b < s * 10 + 10 && b < blocks; b++)
@@ -674,6 +679,26 @@ void main() {
       );
       expect(row.top, greaterThan(list.top));
       expect(row.bottom, lessThan(list.bottom));
+    });
+
+    testWidgets('a passage read without translating shows no translation, '
+        'in its place or above the current block', (tester) async {
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final guide = _longGuide(60, translated: false);
+      final current = ValueNotifier<Set<String>>({'line0'});
+      await tester.pumpWidget(_app(_pane(guide: guide, current: current)));
+      await tester.pumpAndSettle();
+      expect(find.text('Translation'), findsNothing);
+      expect(find.text('שורה'), findsNothing);
+      current.value = {'line3'};
+      await tester.pumpWidget(
+        _app(_pane(guide: guide, currentBlock: 38, current: current)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('study-now-reading')), findsNothing);
+      expect(find.text('שורה'), findsNothing);
     });
 
     testWidgets('while following is paused, the translation above the block '
