@@ -63,6 +63,16 @@ void main() {
     expect(divider.lectureId, class059);
   });
 
+  test('without the translation: no phrase tables, the rest the same', () {
+    final all = _short(GuideItems(guide));
+    final items = GuideItems(guide, phrases: false);
+    expect(_short(items), [
+      for (final i in all)
+        if (i != 'R') i,
+    ]);
+    expect(items.items[items.itemOfBlock(4)!], isA<BlockItem>());
+  });
+
   test('blocks and lines map to their items', () {
     final items = GuideItems(guide);
     expect(items.items[items.itemOfBlock(4)!], isA<BlockItem>());

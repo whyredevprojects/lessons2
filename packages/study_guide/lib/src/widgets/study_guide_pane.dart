@@ -41,7 +41,9 @@ String classShortName(String lectureId) =>
 /// A passage's phrases come before its blocks, so following leaves them
 /// above the view: while no highlighted row of them is wholly in view, the
 /// current block shows the translation of the line being read above it
-/// ([NowReadingPhrases]).
+/// ([NowReadingPhrases]). With [showTranslation] off there are neither:
+/// the guide is its explanation alone, and turning it off or on keeps the
+/// reader's place.
 ///
 /// Its contents ([GuideContentsView]: the sections and their titled
 /// meshalim, stories and digressions, each with where it starts in the
@@ -77,6 +79,7 @@ class StudyGuidePane extends StatefulWidget {
     this.next,
     this.fontScale = 1,
     this.initialLine,
+    this.showTranslation = true,
   });
 
   final StudyGuide guide;
@@ -128,6 +131,10 @@ class StudyGuidePane extends StatefulWidget {
   /// The line the reader opened at: where the guide starts when no block
   /// is current.
   final String? initialLine;
+
+  /// Whether passages show their translation (their phrase tables, and the
+  /// line being read's phrases above the current block).
+  final bool showTranslation;
 
   @override
   State<StudyGuidePane> createState() => StudyGuidePaneState();
@@ -315,7 +322,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       _afterLayout(() => _jumpTo(_currentItem ?? 0, _followAlignment));
       return;
     }
-    if (!listEquals(old.lectures, widget.lectures)) _rebuildItems();
+    if (old.showTranslation != widget.showTranslation) {
+      _translationShownChanged();
+    } else if (!listEquals(old.lectures, widget.lectures)) {
+      _rebuildItems();
+    }
     if (old.fontScale != widget.fontScale) _reanchor();
     if (old.currentBlock != widget.currentBlock) {
       _afterLayout(() {
@@ -383,6 +394,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       widget.guide,
       lectures: widget.lectures,
       collapsed: _collapsedSections,
+      phrases: widget.showTranslation,
     );
     _sectionOf = [];
     _sectionTitle = {};
@@ -400,6 +412,33 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         default:
       }
       _sectionOf.add(section);
+    }
+  }
+
+  /// The phrase tables came or went: the items are rebuilt, and the list
+  /// put back where it was (the item at its top, at the same place; a
+  /// phrase table gone, its passage's header at the top).
+  void _translationShownChanged() {
+    final old = _items.items;
+    final first = _firstVisible();
+    _echoBlock = null;
+    _rebuildItems();
+    _scheduleEcho();
+    if (first == null) return;
+    // The items other than phrase tables are the same, in the same order.
+    var kept = 0;
+    for (var i = 0; i < first.index; i++) {
+      if (old[i] is! PhrasesItem) kept++;
+    }
+    final wasPhrases = old[first.index] is PhrasesItem;
+    final target = wasPhrases ? kept - 1 : kept;
+    var n = -1;
+    for (final (i, item) in _items.items.indexed) {
+      if (item is PhrasesItem) continue;
+      if (++n == target) {
+        _afterLayout(() => _jumpTo(i, wasPhrases ? 0 : first.itemLeadingEdge));
+        return;
+      }
     }
   }
 
@@ -500,7 +539,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       _echoScheduled = false;
       if (_paused) return;
       final b = _currentBlockItem;
-      final echo = b == null || _currentRowInView()
+      final echo = !widget.showTranslation || b == null || _currentRowInView()
           ? null
           : widget.currentBlock;
       if (echo != _echoBlock) setState(() => _echoBlock = echo);
@@ -890,6 +929,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         return BlockView(
           above:
               block == _echoBlock &&
+                  widget.showTranslation &&
                   phrases.isNotEmpty &&
                   _translationOpen(section, passage)
               ? NowReadingPhrases(

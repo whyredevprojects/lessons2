@@ -316,6 +316,41 @@ void main() {
       expect(find.byType(StudyGuidePane), findsOneWidget);
     });
 
+    testWidgets('"Translation" shows only with the view on; off, the guide '
+        'has no phrase tables, and the place is kept', (tester) async {
+      final container = await _pump(tester, on: false);
+      await _openOptions(tester);
+      final row = find.byKey(const ValueKey('reading-study-translation'));
+      expect(row, findsNothing);
+      await tester.tap(find.byKey(const ValueKey('reading-study-guide')));
+      await tester.pumpAndSettle();
+      expect(row, findsOneWidget);
+      expect(_pane(tester).items.items.whereType<PhrasesItem>(), isNotEmpty);
+      final before = _pane(tester).firstInView!;
+      final firstBefore = _pane(tester).items.items[before.$1];
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(
+        container
+            .read(textSettingsStoreProvider)
+            .readValue(studyTranslationPref.key),
+        isFalse,
+      );
+      expect(find.byType(PhraseTable), findsNothing);
+      expect(_pane(tester).items.items.whereType<PhrasesItem>(), isEmpty);
+      if (firstBefore is! PhrasesItem) {
+        final after = _pane(tester).firstInView!;
+        expect(
+          _pane(tester).items.items[after.$1].runtimeType,
+          firstBefore.runtimeType,
+        );
+        expect(after.$2, moreOrLessEquals(before.$2, epsilon: 0.01));
+      }
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(_pane(tester).items.items.whereType<PhrasesItem>(), isNotEmpty);
+    });
+
     testWidgets('on a chapter whose teacher has no guide: why not', (
       tester,
     ) async {
