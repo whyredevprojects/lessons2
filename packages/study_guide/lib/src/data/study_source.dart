@@ -5,8 +5,13 @@ import '../model/study_model.dart';
 /// that doesn't parse) reads as absent, which the reader shows as "no
 /// guide".
 abstract interface class StudySource {
-  /// The index of the published guides, or null when it can't be read.
+  /// The index of the series whose teacher allowed publication, or null
+  /// when it can't be read.
   Future<StudyIndex?> index();
+
+  /// The index of the advanced series, which the reader shows only once
+  /// unlocked; null when it can't be read or isn't published.
+  Future<StudyIndex?> advancedIndex();
 
   /// The guide at [file] (an index entry's file, relative to the index), or
   /// null when it can't be read.
@@ -17,7 +22,8 @@ abstract interface class StudySource {
 class MemoryStudySource implements StudySource {
   MemoryStudySource(this.files);
 
-  /// JSON bodies by path (`study/index.json`, `study/<series>/<chapter>.json`).
+  /// JSON bodies by path (`study/index.json`, `study/index-advanced.json`,
+  /// `study/<series>/<chapter>.json`).
   final Map<String, String> files;
 
   /// Paths asked for, in order.
@@ -37,6 +43,10 @@ class MemoryStudySource implements StudySource {
   @override
   Future<StudyIndex?> index() async =>
       _parse('study/index.json', parseStudyIndex);
+
+  @override
+  Future<StudyIndex?> advancedIndex() async =>
+      _parse('study/index-advanced.json', parseStudyIndex);
 
   @override
   Future<StudyGuide?> chapter(String file) async =>

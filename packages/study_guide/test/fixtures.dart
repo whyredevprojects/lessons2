@@ -8,8 +8,10 @@ import 'package:study_guide/study_guide.dart';
 String chapter09Json() =>
     File('test/fixtures/chapter_09.json').readAsStringSync();
 
-/// The export's index, as it is.
-String indexJson() => File('test/fixtures/index.json').readAsStringSync();
+/// The advanced series' index (`/data/v1/study/index-advanced.json`), as
+/// it is: markel-advanced only.
+String advancedIndexJson() =>
+    File('test/fixtures/advanced_index.json').readAsStringSync();
 
 /// The public edition's index (`/data/v1/study/index.json`), as it is: the
 /// series whose teacher allowed publication (walters-original) only.
@@ -18,7 +20,12 @@ String publicIndexJson() =>
 
 StudyGuide chapter09() => parseStudyGuide(chapter09Json());
 
-StudyIndex index() => parseStudyIndex(indexJson());
+/// Both indexes as the reader reads them once the advanced series are
+/// unlocked and on: the public series, then the advanced.
+StudyIndex index() => StudyTiers(
+  public: parseStudyIndex(publicIndexJson()),
+  advanced: parseStudyIndex(advancedIndexJson()),
+).indexFor(withAdvanced: true)!;
 
 /// markel-advanced, the series of [chapter09], in [idx].
 StudyIndexSeries markelOf(StudyIndex idx) =>

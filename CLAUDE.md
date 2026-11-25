@@ -39,9 +39,7 @@ lessons2/
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
 │   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
-│   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class
-│   └── feature_flags/         # Build-time flags (release channel, the study beta's closed-beta gate)
-├── tool/ci/                   # The build and deploy gate's scripts, used by .github/workflows
+│   └── study_guide/           # A text_shell reader plugin: the study guide synced to the class
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
@@ -61,7 +59,6 @@ demo (apps/demo)
   └── data_mock ──> data_models
 
 shaar_hayichud (apps/shaar_hayichud)
-  ├── feature_flags (build-time flags; pure Dart, no dependencies)
   ├── text_sections (its layout of the text) ──> text_shell
   ├── study_guide (a reader plugin) ──> text_shell, app_core
   └── text_shell (routes + pages of its own)
@@ -104,13 +101,10 @@ shaar_hayichud (apps/shaar_hayichud)
   outline).
 - **`study_guide`** is a reader plugin on the same seam: a class series'
   study guide of the chapter beside the text, synced to the playing class,
-  from the sections repo's public edition (`/data/v1/study/`: the series
-  whose teacher allowed publication), or, in the closed beta only (behind
-  `studyBetaEnabled`), its unlisted `/data/study-beta/v1/study/` export of every
-  series, in the same shape; both read with `shaar_hayichud_data`'s models.
-- **`feature_flags`** is the one place build-time flags are read (the
-  release channel, the study beta's closed-beta gate); see "Build flags and
-  the closed beta" below.
+  from the sections repo's public edition (`/data/v1/study/`): the series
+  whose teacher allowed publication, and the advanced series, which stay
+  hidden until a reader unlocks them in the plugin; both read with
+  `shaar_hayichud_data`'s models.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
@@ -126,22 +120,12 @@ shaar_hayichud (apps/shaar_hayichud)
   happen in shaar-hayichud-sections, not here. No `data_mock`
   dependency.
 
-## Build flags and the closed beta
+## Releases
 
-Build-time flags (`--dart-define`) are read in `packages/feature_flags` and
-nowhere else, and only `tool/ci/flutter_build.sh` sets them, from the
-build's release channel. Every build has the study guide's public edition;
-the study beta (every series, including those whose teacher hasn't allowed
-publication) is compiled in only for the `closed-beta` channel (Google Play's `alpha` track, reserved for it, and
-TestFlight's internal testers) and the `preview` channel (the branch
-previews: unlisted URLs, so the owner can review the UI; only
-`branch-preview.yml` builds it). Production web, the store releases and
-local release builds can't have it, and `tool/ci/verify_gate.sh` fails any
-of their builds that does. `ci.yml` runs the gate's lint and probe with the
-workspace's analysis and tests on every PR. Workflows never run
-`flutter build` directly; shared steps live in `.github/actions/` and the
-reusable `_android.yml` / `_ios.yml`. How to cut a beta, and why no other
-path can ship the beta: "Closed beta" in
+Store builds and web deploys are GitHub Actions workflows; shared steps
+live in `.github/actions/` and the reusable `_android.yml` / `_ios.yml`.
+Every build is the same app: there are no build-time flags or release
+channels. How to run them: "Releasing" in
 [apps/shaar_hayichud/README.md](apps/shaar_hayichud/README.md).
 
 ## Material

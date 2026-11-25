@@ -64,30 +64,6 @@ void main() {
       expect(guide.blocks[7].main!.lecture, class059);
     });
 
-    test('the beta export keeps a block\'s sensitivity flag', () {
-      final g = parseStudyGuide(
-        jsonEncode(
-          _minimalGuide(
-            block: {
-              'kind': 'aside',
-              'text': 'as said',
-              'audio': [
-                {'lecture': 'L', 'start': 1, 'end': 2},
-              ],
-              'sensitivity': {
-                'categories': ['crude'],
-                'reason': 'r',
-                'action': 'omit',
-              },
-            },
-          ),
-        ),
-      );
-      final s = g.blocks.single.sensitivity!;
-      expect(s.action, StudyGuideSensitivityAction.omit);
-      expect(s.categories, [StudyGuideSensitivityCategory.crude]);
-    });
-
     test('strict: a file that doesn\'t match the schema is a '
         'FormatException, which the source reads as no guide', () {
       expect(
@@ -117,8 +93,8 @@ void main() {
 
   group('the index', () {
     for (final (name, idx) in [
-      ('the beta export\'s', index()),
-      ('the public edition\'s', parseStudyIndex(publicIndexJson())),
+      ('the advanced', parseStudyIndex(advancedIndexJson())),
+      ('the public', parseStudyIndex(publicIndexJson())),
     ]) {
       test('$name index lists its chapters in order, with their path', () {
         for (final s in idx.series) {
@@ -131,11 +107,10 @@ void main() {
       });
     }
 
-    test('the beta export has every series, the public edition only '
+    test('the advanced index has Markel\'s series, the public one '
         'Walters\'', () {
-      expect(index().series.map((s) => s.id), [
+      expect(parseStudyIndex(advancedIndexJson()).series.map((s) => s.id), [
         'markel-advanced',
-        'walters-original',
       ]);
       expect(parseStudyIndex(publicIndexJson()).series.map((s) => s.id), [
         'walters-original',
@@ -170,8 +145,8 @@ void main() {
       expect(idx.guidesOf('chapter_09').single.series.id, 'markel-advanced');
       // Two series teach chapter 10: both, in the index's order.
       expect(idx.guidesOf('chapter_10').map((g) => g.series.id), [
-        'markel-advanced',
         'walters-original',
+        'markel-advanced',
       ]);
       expect(idx.guidesOf('chapter_10').first.chapterKey, 'chapter_10');
       expect(idx.guidesOf('chapter_40'), isEmpty);

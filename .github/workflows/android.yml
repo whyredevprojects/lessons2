@@ -3,12 +3,8 @@
 # The builds are this run's artifacts either way. The upload key comes from the ANDROID_KEYSTORE_*
 # repository secrets; without them a build is signed with a throwaway debug key, which installs on a
 # test device but can't go to Google Play. Publishing signs in to Google Play through the
-# google-play environment's variables (apps/shaar_hayichud/README.md, "Android").
-#
-# This is the production channel: its study guide shows only the series whose teacher allowed
-# publication (the study beta is never in these builds), and Google Play's alpha
-# (closed testing) track is left to the closed beta (android-closed-beta.yml). The jobs themselves
-# are in _android.yml, shared with the closed beta.
+# google-play environment's variables (apps/shaar_hayichud/README.md, "Android"). The jobs
+# themselves are in _android.yml.
 name: Android build
 
 on:
@@ -20,9 +16,9 @@ on:
         options: [apk, appbundle, both]
         default: apk
       track:
-        description: The Google Play track to publish the app bundle to (beta is open testing; alpha is the closed beta's); none only builds.
+        description: The Google Play track to publish the app bundle to (alpha is closed testing, beta open testing); none only builds.
         type: choice
-        options: [none, internal, beta, production]
+        options: [none, internal, alpha, beta, production]
         default: none
       status:
         description: The Google Play release's status; draft leaves it for you to roll out in Play Console.
@@ -42,10 +38,10 @@ jobs:
       id-token: write
     uses: ./.github/workflows/_android.yml
     with:
-      channel: production
       format: ${{ inputs.format }}
       track: ${{ inputs.track }}
       status: ${{ inputs.status }}
-      # The first run's version code is 60, past the ones earlier (Codemagic) builds took.
-      build-number-offset: 59
+      # Above every version code the retired closed beta took (its run number plus 100000), so
+      # production supersedes it on the testers' devices.
+      build-number-offset: 200000
     secrets: inherit

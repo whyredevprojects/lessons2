@@ -1,5 +1,5 @@
 # Flutter for a workflow that builds or checks the app, set up the one way every workflow does it,
-# so the variants (production, preview, closed beta, CI) never drift apart.
+# so the variants (production, preview, the stores, CI) never drift apart.
 name: Set up Flutter
 description: Installs stable Flutter with caching and, if asked, Melos with a bootstrapped workspace.
 inputs:

@@ -96,7 +96,7 @@ void main() {
       'chapters', () {
     final c = choose(index: idx, teacher: '12');
     expect((c as NoGuide).reason, NoGuideReason.none);
-    expect(c.guided.map((s) => s.id), ['markel-advanced', 'walters-original']);
+    expect(c.guided.map((s) => s.id), ['walters-original', 'markel-advanced']);
     expect(
       choose(index: idx, chapter: 'chapter_20', teacher: '37'),
       isA<NoGuide>(),

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +15,7 @@ import '../logic/audio_anchors.dart';
 import '../logic/guide_choice.dart';
 import '../providers/study_providers.dart';
 import '../widgets/guide_parts.dart';
+import '../widgets/secret_hold.dart';
 import '../widgets/split_layout.dart';
 import '../widgets/study_guide_pane.dart';
 
@@ -236,30 +241,106 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
 }
 
 /// "Study guide view" in the reading options, with why it can or can't
-/// show here.
+/// show here. Held long enough ([SecretHold]), it unlocks the advanced
+/// series' guides, or locks them again; once unlocked, their switch
+/// ([StudyAdvancedSwitch]) shows under it.
 class StudyGuideOption extends ReadingOption {
-  const StudyGuideOption();
+  const StudyGuideOption({
+    this.claimAfter = const Duration(seconds: 1),
+    this.holdFor = const Duration(seconds: 20),
+  });
+
+  /// [SecretHold]'s durations.
+  final Duration claimAfter;
+  final Duration holdFor;
 
   @override
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
     final on = ref.watch(studyGuideViewPref.provider);
     final choice = ref.watch(studyGuideChoiceProvider(scope.chapterKey));
     final loaded = ref.watch(studyGuideProvider(scope.chapterKey));
+    final unlocked = ref.watch(studyAdvancedUnlockedPref.provider);
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    return SwitchListTile(
-      key: const ValueKey('reading-study-guide'),
-      title: const Text('Study guide view'),
-      subtitle: Text(
-        studyGuideAvailability(
-          choice,
-          guideLoaded: loaded.value != null,
-          guideLoading: loaded.isLoading,
-          wide: wide,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SecretHold(
+          claimAfter: claimAfter,
+          holdFor: holdFor,
+          onHeld: () => toggleStudyAdvancedUnlock(context, ref),
+          child: SwitchListTile(
+            key: const ValueKey('reading-study-guide'),
+            title: const Text('Study guide view'),
+            subtitle: Text(
+              studyGuideAvailability(
+                choice,
+                guideLoaded: loaded.value != null,
+                guideLoading: loaded.isLoading,
+                wide: wide,
+              ),
+            ),
+            value: on,
+            // The body reflows itself when the view comes or goes.
+            onChanged: (v) =>
+                ref.read(studyGuideViewPref.provider.notifier).set(v),
+            contentPadding: EdgeInsets.zero,
+          ),
         ),
-      ),
-      value: on,
-      // The body reflows itself when the view comes or goes.
-      onChanged: (v) => ref.read(studyGuideViewPref.provider.notifier).set(v),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          alignment: AlignmentDirectional.topCenter,
+          child: unlocked
+              ? const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: StudyAdvancedSwitch(),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
+}
+
+/// Unlocks the advanced series' guides (and turns them on), or, when they
+/// are unlocked, locks them again (and turns them off); says so with a
+/// buzz and to a screen reader.
+@visibleForTesting
+Future<void> toggleStudyAdvancedUnlock(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final unlock = !ref.read(studyAdvancedUnlockedPref.provider);
+  final view = View.of(context);
+  final direction = Directionality.of(context);
+  unawaited(HapticFeedback.heavyImpact());
+  await ref.read(studyAdvancedUnlockedPref.provider.notifier).set(unlock);
+  await ref.read(studyAdvancedPref.provider.notifier).set(unlock);
+  await SemanticsService.sendAnnouncement(
+    view,
+    unlock ? 'Advanced study guides unlocked' : 'Advanced study guides hidden',
+    direction,
+  );
+}
+
+/// "Advanced study guides": whether the guides of the advanced series
+/// (named under it) are shown. Only in the reading options once unlocked.
+class StudyAdvancedSwitch extends ConsumerWidget {
+  const StudyAdvancedSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final series = ref.watch(studyTiersProvider).value?.advancedSeries;
+    return SwitchListTile(
+      key: const ValueKey('reading-study-advanced'),
+      title: const Text('Advanced study guides'),
+      subtitle: Text(switch (series) {
+        null => 'Checking for advanced study guides…',
+        [] => 'None available yet.',
+        final s => s.map(studySeriesShortName).join('; '),
+      }),
+      value: ref.watch(studyAdvancedPref.provider),
+      onChanged: (v) => ref.read(studyAdvancedPref.provider.notifier).set(v),
       contentPadding: EdgeInsets.zero,
     );
   }

@@ -2,8 +2,8 @@ name: study_guide
 description: >-
   A reader plugin for the text shell: a class series' study guide of the
   chapter (translation phrase by phrase, the class's explanations), synced
-  to the playing class. Reads the public edition, or the closed beta's
-  export of every series.
+  to the playing class. Reads the public edition; the advanced series show
+  once unlocked.
 publish_to: none
 environment:
   sdk: ^3.13.0

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
-import 'package:feature_flags/feature_flags.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,22 +64,12 @@ Future<void> bootstrapShaarHayichud() async {
   );
   final textSettings = await HiveTextSettingsStore.open();
 
-  // The study guide, in every build: the public edition of the series
-  // whose teacher allowed publication (/data/v1/study/). The closed beta and
-  // branch previews read the unlisted export of every series instead
-  // (/data/study-beta/), behind the constant flag, so every other build
-  // leaves that out; a preview may read it from another site
-  // (studyDataBase). Cached in their own box, apart by path.
-  final studyCache = await HiveStudyCache.open();
+  // The study guide: the public edition of the series whose teacher allowed
+  // publication (/data/v1/study/), and the advanced series, which the reader
+  // shows only once unlocked. Cached in their own box.
   final plugins = [
     StudyGuidePlugin(
-      source: studyBetaEnabled
-          ? PublishedStudySource(
-              cache: studyCache,
-              edition: StudyEdition.beta,
-              urls: PublishedStudySource.siteUrls(studyDataBase),
-            )
-          : PublishedStudySource(cache: studyCache),
+      source: PublishedStudySource(cache: await HiveStudyCache.open()),
     ),
   ];
 

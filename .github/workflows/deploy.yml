@@ -20,12 +20,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Flutter, the build and the check that it leaves the study beta out (only the closed beta
-      # and previews have it; tool/ci/verify_gate.sh).
-      - name: Build and check the web app
+      - name: Build the web app
         uses: ./.github/actions/build-web
-        with:
-          channel: production
 
       - name: Deploy to Cloudflare Pages (production)
         uses: cloudflare/wrangler-action@v3

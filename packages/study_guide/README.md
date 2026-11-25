@@ -6,18 +6,15 @@ the study guide of the chapter for the playing class, scrolling on its
 own, highlighting where the class is, and playing the class from any
 block's moment.
 
-The guides are published by shaar-hayichud-sections in two editions: the
-public one under `/data/v1/study/` (the series whose teacher allowed
-publication, Rabbi Walters' today) and an unlisted export of every series
-under `/data/study-beta/v1/study/` (Rabbi Markel's too), in the same
-shape. The app reads both with the published `shaar_hayichud_data` models
-and caches them in its own box.
+The guides are published by shaar-hayichud-sections under
+`/data/v1/study/`, in their public edition: the series whose teacher
+allowed publication (Rabbi Walters' today), and the advanced series (Rabbi
+Markel's), listed in an index of their own and shown only once a reader
+unlocks them. The app reads them with the published `shaar_hayichud_data`
+models and caches them in its own box.
 
 An app adds `StudyGuidePlugin(source: PublishedStudySource(...))` to the
-`plugins` of `textShellOverrides`. The source reads the public edition
-unless given `edition: StudyEdition.beta`, which an app does only under
-`if (studyBetaEnabled)` (`packages/feature_flags`), so only the closed beta
-and branch previews contain it.
+`plugins` of `textShellOverrides`.
 
 With "Study guide view" on in the reading options and a guide for the
 chapter, the reader's body splits: the text above (a third, by default)

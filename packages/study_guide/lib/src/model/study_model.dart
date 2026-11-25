@@ -1,6 +1,6 @@
 /// The study guides' data: the published v1 study models from
 /// `shaar_hayichud_data` (generated from the sections repo's
-/// `schema/v1/study*.schema.json`), which both editions are written in, and
+/// `schema/v1/study*.schema.json`), which the public edition is written in, and
 /// the few things the app derives from them.
 ///
 /// The models are strict: a file that doesn't match the schema the package
@@ -25,9 +25,6 @@ export 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
         StudyGuidePhrase,
         StudyGuideProvenanceMethod,
         StudyGuideSection,
-        StudyGuideSensitivity,
-        StudyGuideSensitivityAction,
-        StudyGuideSensitivityCategory,
         StudyGuideStatus,
         StudyIndex,
         StudyIndexChapter,
