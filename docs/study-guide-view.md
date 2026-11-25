@@ -124,7 +124,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
 ```
 
 ### 2.4 Guide pane item order
-1. **Header (always first):** the guide title (from `title`). Below it, small: "Rabbi Amiram Markel · AI draft, not reviewed" (from `status` and `provenance`; the demo's non-dismissible draft notice, shrunk). Then "Chapter overview ▸", collapsed, and beside it "≡ Contents" (§2.6; none for a guide without sections).
+1. **Header (always first):** the guide title (from `title`). Below it, small: "Rabbi Yossi Markel · AI draft, not reviewed" (from `status` and `provenance`; the demo's non-dismissible draft notice, shrunk). Then "Chapter overview ▸", collapsed, and beside it "≡ Contents" (§2.6; none for a guide without sections).
 2. **Per section:**
    - A section title in titleMedium, bold. Tapping it collapses or expands the section (chevron, `expanded` semantics).
    - "In short:" plus the `summary`, as a quiet callout (the demo's style).
@@ -167,7 +167,7 @@ Now-playing styles:
 Typography:
 - English uses the app's sans: bodyLarge at 16 × the reader `fontScale`, line height 1.5.
 - Hebrew phrases and incipits use `hebrewStyle` at 0.85 × 21 × fontScale.
-- The guide's title is titleLarge, titleMedium in a pane under 600 px wide; the status line is short ("Rabbi Amiram Markel · AI draft, not reviewed").
+- The guide's title is titleLarge, titleMedium in a pane under 600 px wide; the status line is short ("Rabbi Yossi Markel · AI draft, not reviewed").
 - No third typeface, per text_shell's rule.
 
 Directionality:

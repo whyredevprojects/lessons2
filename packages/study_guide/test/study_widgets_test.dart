@@ -1153,11 +1153,11 @@ void main() {
   test('the status line', () {
     expect(
       guideStatusLine(
-        teacher: 'Rabbi Amiram Markel',
+        teacher: 'Rabbi Yossi Markel',
         status: 'draft',
         provenance: 'generated',
       ),
-      'Rabbi Amiram Markel · AI draft, not reviewed',
+      'Rabbi Yossi Markel · AI draft, not reviewed',
     );
     expect(guideStatusLine(status: 'reviewed'), 'Reviewed');
     expect(guideStatusLine(status: 'draft'), 'Draft, not reviewed');
