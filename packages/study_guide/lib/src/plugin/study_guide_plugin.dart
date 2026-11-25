@@ -8,7 +8,8 @@ import 'study_guide_body.dart';
 
 /// The study guide, as a reader plugin: its data source, its preferences,
 /// its reading options ("Study guide view", with the advanced series' switch
-/// once unlocked, and its "Translation") and its pane beside the text
+/// once unlocked, its "Translation" and "Keep text and guide together")
+/// and its pane beside the text
 /// ([StudyGuideBody]).
 class StudyGuidePlugin extends ReaderPlugin {
   const StudyGuidePlugin({required this.source});
@@ -31,6 +32,7 @@ class StudyGuidePlugin extends ReaderPlugin {
   List<ReadingOption> get readingOptions => const [
     StudyGuideOption(),
     StudyTranslationOption(),
+    StudyScrollTogetherOption(),
   ];
 
   @override

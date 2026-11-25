@@ -18,6 +18,7 @@ import '../widgets/guide_parts.dart';
 import '../widgets/secret_hold.dart';
 import '../widgets/split_layout.dart';
 import '../widgets/study_guide_pane.dart';
+import 'scroll_together.dart';
 
 /// Whether the reader shows the study guide view on chapter [key]: the
 /// preference on and a guide loaded for it.
@@ -36,7 +37,8 @@ const noGuideForClassNote = 'No study guide for this class; showing the text';
 /// text alone until the view is on and there is a guide, then the text and
 /// the guide split ([SplitLayout]). The text stays mounted either way; a
 /// change of layout or of the split goes through the reader's reflow, so
-/// the text keeps its place.
+/// the text keeps its place. With both panes in view and the preference
+/// on, they are kept scrolled together ([ScrollTogether]).
 class StudyGuideBody extends ConsumerStatefulWidget {
   const StudyGuideBody({super.key, required this.scope, required this.text});
 
@@ -56,6 +58,9 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
   /// Classes the "no study guide" note was shown for.
   final _noted = <String>{};
 
+  final _paneKey = GlobalKey<StudyGuidePaneState>();
+  late final _together = ScrollTogether(scope: widget.scope, pane: _paneKey);
+
   String get _key => widget.scope.chapterKey;
 
   @override
@@ -69,6 +74,12 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
       });
     });
     ref.listenManual(studyGuideChoiceProvider(_key), _onChoice);
+  }
+
+  @override
+  void dispose() {
+    _together.dispose();
+    super.dispose();
   }
 
   /// A class with no guide here took over from one with a guide: the view
@@ -101,10 +112,17 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_shown) return widget.text;
+    if (!_shown) {
+      _together.enabled = false;
+      return widget.text;
+    }
+    final linked = ref.watch(studyScrollTogetherPref.provider);
+    _together.jump = MediaQuery.disableAnimationsOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         final mode = splitModeFor(box.biggest);
+        // The guide alone: nothing to keep together.
+        _together.enabled = linked && mode != SplitMode.guideOnly;
         final pref = _prefFor(mode);
         final fallback = mode == SplitMode.sideBySide
             ? defaultSideRatio
@@ -116,11 +134,26 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
         return SplitLayout(
           mode: mode,
           ratio: ratio,
-          text: widget.text,
-          guide: StudyGuidePaneBinding(scope: widget.scope),
+          text: TogetherWatch(
+            together: _together,
+            pane: TogetherPane.text,
+            child: widget.text,
+          ),
+          guide: TogetherWatch(
+            together: _together,
+            pane: TogetherPane.guide,
+            child: StudyGuidePaneBinding(
+              scope: widget.scope,
+              paneKey: _paneKey,
+              onJumped: _together.contentsJump,
+            ),
+          ),
           onRatio: _drag,
           onRatioEnd: () => _save(mode, null),
           onReset: () => _save(mode, fallback),
+          linked: linked,
+          onLinked: (on) =>
+              ref.read(studyScrollTogetherPref.provider.notifier).set(on),
         );
       },
     );
@@ -131,9 +164,20 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
 /// reader: its plays, reveals and chapter links go through the reader's
 /// scope and routes.
 class StudyGuidePaneBinding extends ConsumerStatefulWidget {
-  const StudyGuidePaneBinding({super.key, required this.scope});
+  const StudyGuidePaneBinding({
+    super.key,
+    required this.scope,
+    this.paneKey,
+    this.onJumped,
+  });
 
   final ReaderScope scope;
+
+  /// The pane's key (its owner keeps it in step with the text).
+  final GlobalKey<StudyGuidePaneState>? paneKey;
+
+  /// A contents row shown in the guide: the item it went to.
+  final ValueChanged<int>? onJumped;
 
   @override
   ConsumerState<StudyGuidePaneBinding> createState() =>
@@ -213,6 +257,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
         ? (key: keys[i], label: 'Chapter ${i + 1}')
         : null;
     return StudyGuidePane(
+      key: widget.paneKey,
       guide: guide.chapter,
       teacher: guide.ref.series.teacher,
       lectures: [for (final l in guide.ref.entry.lectures) l.id],
@@ -237,6 +282,9 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       ),
       onReveal: widget.scope.revealLine,
       onOpenChapter: _open,
+      // Resumed here: the text's following too, if the guide held it.
+      onFollowResumed: widget.scope.resumeFollow,
+      onJumped: widget.onJumped,
     );
   }
 }
@@ -361,6 +409,29 @@ class StudyTranslationOption extends ReadingOption {
       subtitle: const Text('The passages\' English, phrase by phrase.'),
       value: ref.watch(studyTranslationPref.provider),
       onChanged: (v) => ref.read(studyTranslationPref.provider.notifier).set(v),
+      contentPadding: EdgeInsets.zero,
+    );
+  }
+}
+
+/// "Keep text and guide together" in the reading options, after
+/// "Translation" while the view is on: whether scrolling one pane brings
+/// the other to the same passage (the divider's chain link flips it too).
+class StudyScrollTogetherOption extends ReadingOption {
+  const StudyScrollTogetherOption();
+
+  @override
+  Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
+    if (!ref.watch(studyGuideViewPref.provider)) return null;
+    return SwitchListTile(
+      key: const ValueKey('reading-study-together'),
+      title: const Text(SplitLayout.linkLabel),
+      subtitle: const Text(
+        'Scrolling one brings the other to the same passage.',
+      ),
+      value: ref.watch(studyScrollTogetherPref.provider),
+      onChanged: (v) =>
+          ref.read(studyScrollTogetherPref.provider.notifier).set(v),
       contentPadding: EdgeInsets.zero,
     );
   }

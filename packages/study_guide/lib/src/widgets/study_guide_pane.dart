@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -59,6 +60,13 @@ String classShortName(String lectureId) =>
 /// for it), pausing following unless it is the row the class is on, which
 /// brings following back; its play button plays from there.
 ///
+/// Kept in step with the text (when its owner links them): the owner moves
+/// the guide to a passage of the text ([StudyGuidePaneState.showTogether]),
+/// which pauses following like a scroll by hand, and reads the passage at
+/// its anchor ([StudyGuidePaneState.anchorItem]). Following resumed here
+/// by the reader (the chip, or the block scrolled back into view) is told
+/// to [onFollowResumed], and a contents row shown to [onJumped].
+///
 /// The list is a `ScrollablePositionedList`: it lays out from the item it
 /// is sent to, so a jump to any item lands exactly, whatever the heights
 /// of the items before it (not yet measured), and it reports which items
@@ -87,6 +95,8 @@ class StudyGuidePane extends StatefulWidget {
     this.fontScale = 1,
     this.initialLine,
     this.showTranslation = true,
+    this.onFollowResumed,
+    this.onJumped,
   });
 
   final StudyGuide guide;
@@ -146,6 +156,13 @@ class StudyGuidePane extends StatefulWidget {
   /// line being read's phrases above the current block).
   final bool showTranslation;
 
+  /// Following resumed here by the reader: the chip, or the current block
+  /// scrolled back into view.
+  final VoidCallback? onFollowResumed;
+
+  /// A contents row was shown in the guide: the item it went to.
+  final ValueChanged<int>? onJumped;
+
   @override
   State<StudyGuidePane> createState() => StudyGuidePaneState();
 }
@@ -173,6 +190,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       ? 8
       : 0;
   static const _followDuration = Duration(milliseconds: 350);
+
+  /// How long a move to keep in step with the text takes.
+  static const _togetherDuration = Duration(milliseconds: 300);
 
   /// Narrower than this (the window), the contents open as a bottom sheet
   /// (the reader's "Aa" rule).
@@ -268,6 +288,67 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
 
   /// The guide's contents (for tests).
   GuideContents get contents => _contents;
+
+  /// The item at the guide's anchor, 15% down the pane (where following
+  /// puts a block): the one spanning it, else the last above it, else the
+  /// first in view. Null before the list is laid out.
+  int? get anchorItem {
+    ItemPosition? above;
+    for (final p in _positions.itemPositions.value) {
+      if (p.itemLeadingEdge <= _followAlignment + 0.001) {
+        if (p.itemTrailingEdge > _followAlignment) return p.index;
+        if (above == null || p.index > above.index) above = p;
+      }
+    }
+    return above?.index ?? _firstVisible()?.index;
+  }
+
+  /// Keeps the guide in step with the text: brings [item] (a passage's
+  /// header, or a folded section's title) 15% down the pane, over 300 ms
+  /// (a jump under reduced motion), unless it or its passage's first block
+  /// is wholly in view already. Never unfolds. With the current block then
+  /// out of view, following pauses as after a scroll by hand. Whether it
+  /// moved.
+  Future<bool> showTogether(int item) async {
+    if (!_ready || item < 0 || item >= _items.items.length) return false;
+    if (_togetherInView(item)) return false;
+    await _show(item, duration: _togetherDuration);
+    if (!mounted) return false;
+    // Where it landed, once the list is laid out there (never in a scroll
+    // end's handler: a long move's outgoing list reports its old place).
+    final landed = Completer<bool>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return landed.complete(false);
+      final current = _currentItem;
+      if (current != null && !_paused && !_isVisible(current)) {
+        setState(() => _paused = true);
+      }
+      _onPositions();
+      landed.complete(true);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+    return landed.future;
+  }
+
+  /// Following resumes, and catches up (the owner's chip, say).
+  void resumeFollowing() => _resume();
+
+  /// Whether [item], or the first block of the passage it heads, is
+  /// wholly in view.
+  bool _togetherInView(int item) {
+    if (_isVisible(item)) return true;
+    final items = _items.items;
+    for (var j = item + 1; j < items.length; j++) {
+      switch (items[j]) {
+        case BlockItem():
+          return _isVisible(j);
+        case PassageHeaderItem() || SectionTitleItem() || GuideFooterItem():
+          return false;
+        default:
+      }
+    }
+    return false;
+  }
 
   /// The first item in view and its top, as a share of the view (for
   /// tests).
@@ -610,9 +691,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     });
   }
 
-  /// Scrolls item [i]'s top to 15% down the pane (a jump under reduced
-  /// motion); done once it is there.
-  Future<void> _show(int i) async {
+  /// Scrolls item [i]'s top to 15% down the pane over [duration] (a jump
+  /// under reduced motion); done once it is there.
+  Future<void> _show(int i, {Duration duration = _followDuration}) async {
     if (!_ready) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _jumpTo(i, _followAlignment);
@@ -621,7 +702,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           .scrollTo(
             index: i,
             alignment: _followAlignment,
-            duration: _followDuration,
+            duration: duration,
             curve: Curves.easeInOut,
           )
           // Where it landed: whether its line's phrases are in view.
@@ -715,6 +796,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         if (_paused && current != null && _isVisible(current)) {
           setState(() => _paused = false);
           _onPositions();
+          widget.onFollowResumed?.call();
         }
       });
     }
@@ -859,12 +941,15 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         setState(() => _paused = false);
         final i = _currentItem;
         if (i != null && !_isVisible(i)) _jumpTo(i, _followAlignment);
+        if (i != null) widget.onJumped?.call(i);
       } else {
         final target = entry == null
             ? _sectionTitle[row.section]
             : _items.itemOfBlock(entry.firstBlock);
-        if (target != null)
+        if (target != null) {
           _jumpTo(target, entry == null ? 0 : _followAlignment);
+          widget.onJumped?.call(target);
+        }
       }
       _afterLayout(_onPositions);
     });
@@ -1131,6 +1216,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
                               setState(() => _paused = false);
                               _follow();
                               _onPositions();
+                              widget.onFollowResumed?.call();
                             },
                           ),
                         ),

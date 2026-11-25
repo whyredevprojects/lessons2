@@ -93,12 +93,13 @@ Future<ProviderContainer> _pump(
   String? lineId,
   Map<String, Object> prefs = const {},
   bool advanced = true,
+  Chapter? text,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = await readerTestContainer(
-    text: _text,
+    text: text ?? _text,
     alignments: _alignments,
     chapterKeys: const ['chapter_08', _key, 'chapter_10'],
     plugins: [
@@ -1091,6 +1092,405 @@ void main() {
       await tester.pumpAndSettle();
       expect(_film, findsNothing);
       expect(_blockInView(tester, 4), isTrue);
+    });
+  });
+
+  group('keeping text and guide together', () {
+    const linked = {'studyGuide.scrollTogether': true};
+
+    ReaderScope scope(WidgetTester tester) =>
+        tester.widget<StudyGuideBody>(find.byType(StudyGuideBody)).scope;
+
+    Finder textLine(String id) =>
+        find.byWidgetPredicate((w) => w is ReaderLineView && w.line.id == id);
+
+    /// Line [id]'s top as a share of the text's pane.
+    double textTop(WidgetTester tester, String id) {
+      final view = tester.getRect(_textView);
+      return (tester.getRect(textLine(id)).top - view.top) / view.height;
+    }
+
+    /// Whether line [id] shows in the text's pane.
+    bool inText(WidgetTester tester, String id) =>
+        tester.getRect(textLine(id)).overlaps(tester.getRect(_textView));
+
+    /// Lets a pane at rest move the other (the idle wait, then the move).
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+
+    /// The guide's item for the text's anchor line now.
+    int textAnchorItem(WidgetTester tester) {
+      final view = scope(tester).view.value;
+      return _pane(tester).items.itemOfTextLine(view.anchorLine!, view.order)!;
+    }
+
+    /// The first line (in the text) of the passage at the guide's anchor.
+    String guideAnchorLine(WidgetTester tester) {
+      final pane = _pane(tester);
+      final order = scope(tester).view.value.order;
+      return pane.items.linesOf(pane.anchorItem!).firstWhere(order.contains);
+    }
+
+    testWidgets('the preference is off by default: a drag moves only its '
+        'own pane', (tester) async {
+      final container = await _pump(tester);
+      expect(container.read(studyScrollTogetherPref.provider), isFalse);
+      final guide = _guidePlace(tester);
+      await tester.drag(_textView, const Offset(0, -400));
+      await settle(tester);
+      expect(_guidePlace(tester), guide);
+      final text = _textOffset(tester);
+      await tester.drag(_guideList, const Offset(0, -5000));
+      await settle(tester);
+      expect(_textOffset(tester), text);
+      await _drain(tester);
+    });
+
+    testWidgets('"Keep text and guide together" in the options, after '
+        '"Translation", only with the view on', (tester) async {
+      final container = await _pump(tester, on: false);
+      await _openOptions(tester);
+      final row = find.byKey(const ValueKey('reading-study-together'));
+      expect(row, findsNothing);
+      await tester.tap(find.byKey(const ValueKey('reading-study-guide')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(row).dy,
+        greaterThan(
+          tester
+              .getTopLeft(
+                find.byKey(const ValueKey('reading-study-translation')),
+              )
+              .dy,
+        ),
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text(
+            'Scrolling one brings the other to the same passage.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(container.read(studyScrollTogetherPref.provider), isTrue);
+      expect(
+        container
+            .read(textSettingsStoreProvider)
+            .readValue(studyScrollTogetherPref.key),
+        isTrue,
+      );
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(container.read(studyScrollTogetherPref.provider), isFalse);
+    });
+
+    testWidgets('the divider\'s chain link flips it, in both splits, and '
+        'says whether it is on', (tester) async {
+      for (final size in const [Size(400, 800), Size(1100, 800)]) {
+        final container = await _pump(tester, size: size);
+        final link = find.byKey(const ValueKey('study-link'));
+        expect(link, findsOneWidget);
+        expect(find.byIcon(Icons.link_off), findsOneWidget);
+        Semantics semantics() => tester.widget<Semantics>(link);
+        expect(semantics().properties.toggled, isFalse);
+        expect(semantics().properties.label, 'Keep text and guide together');
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is Tooltip && w.message == 'Keep text and guide together',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(container.read(studyScrollTogetherPref.provider), isTrue);
+        expect(semantics().properties.toggled, isTrue);
+        expect(find.byIcon(Icons.link), findsOneWidget);
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(container.read(studyScrollTogetherPref.provider), isFalse);
+      }
+      // The divider still drags from its middle, beside the link.
+      await _pump(tester);
+      final divider = find.byKey(const ValueKey('study-divider'));
+      final before = tester.getSize(_textView).height;
+      await tester.drag(divider, const Offset(0, 60));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(_textView).height, greaterThan(before + 20));
+    });
+
+    testWidgets('the guide alone: no link, and no syncing', (tester) async {
+      await _pump(tester, size: const Size(500, 280), prefs: linked);
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+      expect(find.byKey(const ValueKey('study-link')), findsNothing);
+      final text = tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byType(SingleChildScrollView, skipOffstage: false),
+              matching: find.byType(Scrollable, skipOffstage: false),
+            ),
+          )
+          .position;
+      expect(text.pixels, 0);
+      await tester.drag(_guideList, const Offset(0, -600));
+      await settle(tester);
+      expect(text.pixels, 0);
+    });
+
+    testWidgets('a text drag brings the guide\'s passage 15% down', (
+      tester,
+    ) async {
+      await _pump(tester, prefs: linked);
+      await tester.drag(_textView, const Offset(0, -500));
+      await settle(tester);
+      final item = textAnchorItem(tester);
+      expect(_pane(tester).items.items[item], isA<PassageHeaderItem>());
+      expect(_pane(tester).topOf(item), closeTo(0.15, 0.01));
+      // Not playing: nothing to pause.
+      expect(_pane(tester).isFollowPaused, isFalse);
+      await _drain(tester);
+    });
+
+    testWidgets('a text line no passage has goes with the passage before it', (
+      tester,
+    ) async {
+      // Six lines of the book's that the guide doesn't cover, after
+      // section 1's first passage.
+      final after = _guide.sections[1].passages[0].lines.last;
+      final gaps = [for (var i = 0; i < 6; i++) 'gap$i'];
+      final text = <TextNode>[
+        TextNode(
+          children: [
+            for (final s in _guide.sections)
+              for (final p in s.passages)
+                TextNode(
+                  children: [
+                    for (final id in p.lines)
+                      TextLine(
+                        id: id,
+                        text: [
+                          for (final ph in p.phraseList)
+                            if (ph.lines.contains(id)) ph.he,
+                        ].join(' '),
+                      ),
+                    if (p.lines.contains(after))
+                      for (final id in gaps)
+                        TextLine(id: id, text: 'שורה בלי ביאור'),
+                  ],
+                ),
+          ],
+        ),
+      ];
+      await _pump(tester, prefs: linked, text: text);
+      scope(tester).alignLine('gap3', alignment: 0.25, animate: false);
+      await tester.pumpAndSettle();
+      // A short drag by hand: the anchor stays among the gap lines.
+      await tester.drag(_textView, const Offset(0, -30));
+      await settle(tester);
+      expect(scope(tester).view.value.anchorLine, startsWith('gap'));
+      final pane = _pane(tester);
+      final header = pane.items.itemOfLine(after)!;
+      expect(pane.items.items[header], isA<PassageHeaderItem>());
+      expect(pane.topOf(header), closeTo(0.15, 0.01));
+      await _drain(tester);
+    });
+
+    testWidgets('a guide drag brings the text\'s line a quarter down, and '
+        'nothing echoes back', (tester) async {
+      await _pump(tester, prefs: linked);
+      await tester.drag(_guideList, const Offset(0, -5000));
+      await settle(tester);
+      final line = guideAnchorLine(tester);
+      expect(_textOffset(tester), greaterThan(0));
+      expect(textTop(tester, line), closeTo(0.25, 0.01));
+      final guide = _guidePlace(tester);
+      final text = _textOffset(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      expect(_guidePlace(tester), guide);
+      expect(_textOffset(tester), text);
+      await _drain(tester);
+    });
+
+    testWidgets('a long guide fling lands the text right', (tester) async {
+      await _pump(tester, prefs: linked);
+      await tester.fling(_guideList, const Offset(0, -1200), 4000);
+      await settle(tester);
+      expect(_textOffset(tester), greaterThan(0));
+      final line = guideAnchorLine(tester);
+      expect(textTop(tester, line), closeTo(0.25, 0.01));
+      await _drain(tester);
+    });
+
+    testWidgets('nothing moves when the other pane shows the passage already', (
+      tester,
+    ) async {
+      await _pump(tester, prefs: linked);
+      expect(_textOffset(tester), 0);
+      // The guide's first passage, whose lines open the text.
+      final pane = _pane(tester);
+      // Down to the first passage, a little at a time.
+      for (var i = 0; i < 20; i++) {
+        if (pane.items.linesOf(pane.anchorItem!).isNotEmpty) break;
+        await tester.drag(_guideList, const Offset(0, -40));
+        await settle(tester);
+      }
+      expect(
+        pane.items.linesOf(pane.anchorItem!),
+        _guide.sections[0].passages[0].lines,
+      );
+      expect(_textOffset(tester), 0);
+
+      // A short text drag within the passage the guide shows.
+      final guide = _guidePlace(tester);
+      await tester.drag(_textView, const Offset(0, -40));
+      await settle(tester);
+      expect(_guidePlace(tester), guide);
+      await _drain(tester);
+    });
+
+    testWidgets('nothing moves when the anchor\'s passage is the one last '
+        'matched', (tester) async {
+      await _pump(tester, prefs: linked);
+      await tester.drag(_guideList, const Offset(0, -5000));
+      await settle(tester);
+      final line = guideAnchorLine(tester);
+      expect(textTop(tester, line), closeTo(0.25, 0.01));
+      // The text moved elsewhere, not by the reader.
+      scope(tester).alignLine(
+        _guide.sections.last.passages.last.lines.last,
+        alignment: 0.5,
+        animate: false,
+      );
+      await tester.pumpAndSettle();
+      final text = _textOffset(tester);
+      // A nudge of the guide within the same passage.
+      await tester.drag(_guideList, const Offset(0, 30));
+      await settle(tester);
+      expect(guideAnchorLine(tester), line);
+      expect(_textOffset(tester), text);
+      await _drain(tester);
+    });
+
+    testWidgets('while a class plays, a text drag pauses the guide, which '
+        'resumes when the text\'s own following does', (tester) async {
+      await _pump(
+        tester,
+        prefs: linked,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      expect(_blockInView(tester, 0), isTrue);
+      await tester.drag(_textView, const Offset(0, -1500));
+      await settle(tester);
+      final pane = _pane(tester);
+      expect(pane.topOf(textAnchorItem(tester)), closeTo(0.15, 0.01));
+      expect(pane.isFollowPaused, isTrue);
+      expect(find.byKey(const ValueKey('study-now-playing')), findsOneWidget);
+      // Still held within the text's quiet window.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(pane.isFollowPaused, isTrue);
+      // The window over, the text catches up, and so does the guide.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(inText(tester, '5ep26cuz'), isTrue);
+      expect(pane.isFollowPaused, isFalse);
+      expect(_blockInView(tester, 0), isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('while a class plays, a guide drag holds the text past its '
+        'quiet window until the chip resumes both', (tester) async {
+      final container = await _pump(
+        tester,
+        prefs: linked,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      await tester.drag(_guideList, const Offset(0, -5000));
+      await settle(tester);
+      expect(_pane(tester).isFollowPaused, isTrue);
+      final line = guideAnchorLine(tester);
+      expect(textTop(tester, line), closeTo(0.25, 0.01));
+      expect(scope(tester).followPaused.value, isTrue);
+      final text = _textOffset(tester);
+      _player(container).at(const Duration(seconds: 40));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(_textOffset(tester), text);
+
+      await tester.tap(find.byKey(const ValueKey('study-now-playing')));
+      await tester.pumpAndSettle();
+      expect(scope(tester).followPaused.value, isFalse);
+      expect(_pane(tester).isFollowPaused, isFalse);
+      expect(inText(tester, 'mhpqr22q'), isTrue);
+      expect(_blockInView(tester, 0), isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('follow along moving the text moves nothing else', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        prefs: linked,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      _player(container).at(const Duration(seconds: 1700));
+      await tester.pumpAndSettle();
+      await settle(tester);
+      expect(inText(tester, 'q3unnzaj'), isTrue);
+      // The guide followed by itself: the block at 15%, nothing paused.
+      expect(_pane(tester).isFollowPaused, isFalse);
+      expect(
+        _blockTop(tester, 5),
+        closeTo(tester.getSize(_guideList).height * 0.15 + 14, 2),
+      );
+      expect(scope(tester).followPaused.value, isFalse);
+      await _drain(tester);
+    });
+
+    testWidgets('a line tapped in the text still moves only the guide', (
+      tester,
+    ) async {
+      await _pump(tester, prefs: linked);
+      final far = _guide.sections.last.passages.last.lines.first;
+      await tester.ensureVisible(textLine(far));
+      await tester.pumpAndSettle();
+      final text = _textOffset(tester);
+      await tester.tap(textLine(far));
+      await settle(tester);
+      final pane = _pane(tester);
+      expect(pane.topOf(pane.items.itemOfLine(far)!), closeTo(0.15, 0.01));
+      final guide = _guidePlace(tester);
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      expect(_textOffset(tester), text);
+      expect(_guidePlace(tester), guide);
+      await _drain(tester);
+    });
+
+    testWidgets('a contents row shown in the guide aligns the text', (
+      tester,
+    ) async {
+      await _pump(tester, prefs: linked);
+      await _openContents(tester);
+      await _tapRow(tester, _film);
+      await settle(tester);
+      final pane = _pane(tester);
+      final block = pane.items.itemOfBlock(4)!;
+      expect(pane.topOf(block), closeTo(0.15, 0.01));
+      final order = scope(tester).view.value.order;
+      final line = pane.items.linesOf(block).firstWhere(order.contains);
+      expect(textTop(tester, line), closeTo(0.25, 0.01));
+      await _drain(tester);
     });
   });
 }

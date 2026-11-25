@@ -84,6 +84,74 @@ void main() {
     expect(items.itemOfLine('zzzzzzzz'), isNull);
   });
 
+  test('each item stands for the lines of its passage', () {
+    final items = GuideItems(guide, lectures: const [class058, class059]);
+    final short = _short(items);
+    List<String> lines(int s, int p) => guide.sections[s].passages[p].lines;
+    expect(items.linesOf(short.indexOf('H')), isEmpty);
+    expect(items.linesOf(short.indexOf('F')), isEmpty);
+    expect(items.linesOf(-1), isEmpty);
+    expect(items.linesOf(short.length), isEmpty);
+    // A section's title and summary: its first passage.
+    expect(items.linesOf(short.indexOf('T1')), lines(1, 0));
+    expect(items.linesOf(short.indexOf('S1')), lines(1, 0));
+    // A passage's header, phrases and blocks: the passage.
+    final p01 = short.indexOf('P0.1');
+    expect(items.linesOf(p01), lines(0, 1));
+    expect(short[p01 + 1], 'R');
+    expect(items.linesOf(p01 + 1), lines(0, 1));
+    expect(items.linesOf(short.indexOf('B2')), lines(0, 1));
+    // A divider: the block after it.
+    final divider = short.indexOf('D2');
+    expect(short[divider + 1], 'B7');
+    expect(items.linesOf(divider), items.linesOf(divider + 1));
+    expect(items.linesOf(divider), isNotEmpty);
+    expect(items.firstLineOf(p01), lines(0, 1).first);
+    expect(items.firstLineOf(short.indexOf('H')), isNull);
+
+    // A folded section's title: its first passage.
+    final folded = GuideItems(guide, collapsed: const {1});
+    expect(folded.linesOf(_short(folded).indexOf('T1-')), lines(1, 0));
+  });
+
+  test('a passage\'s header (or a folded section\'s title) is the item of '
+      'its own first line', () {
+    for (final collapsed in [
+      const <int>{},
+      const {1, 3},
+    ]) {
+      final items = GuideItems(guide, collapsed: collapsed);
+      var checked = 0;
+      for (final (i, item) in items.items.indexed) {
+        if (item is PassageHeaderItem ||
+            (item is SectionTitleItem && item.collapsed)) {
+          expect(items.itemOfLine(items.firstLineOf(i)!), i, reason: '$i');
+          checked++;
+        }
+      }
+      expect(checked, greaterThan(3));
+    }
+  });
+
+  test('a text line no passage has counts as the passage before it, else '
+      'the first', () {
+    final items = GuideItems(guide);
+    final first = guide.sections[0].passages[0].lines.first;
+    final later = guide.sections[1].passages[0].lines.last;
+    final order = ['before', first, 'gap', later, 'after'];
+    expect(items.itemOfTextLine(first, order), items.itemOfLine(first));
+    expect(items.itemOfTextLine('gap', order), items.itemOfLine(first));
+    expect(items.itemOfTextLine('after', order), items.itemOfLine(later));
+    expect(items.itemOfTextLine('before', order), items.itemOfLine(first));
+    expect(items.itemOfTextLine('nowhere', order), items.itemOfLine(first));
+    // Folded: the section's title.
+    final folded = GuideItems(guide, collapsed: const {1});
+    expect(
+      folded.itemOfTextLine('after', order),
+      _short(folded).indexOf('T1-'),
+    );
+  });
+
   test('classes are numbered by the index\'s order, else as first cited', () {
     expect(
       GuideItems(guide).items.whereType<LectureDividerItem>().single.ordinal,

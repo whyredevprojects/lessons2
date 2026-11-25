@@ -16,6 +16,7 @@ export 'src/logic/study_now.dart';
 export 'src/logic/study_tiers.dart';
 export 'src/model/inline_markdown.dart';
 export 'src/model/study_model.dart';
+export 'src/plugin/scroll_together.dart';
 export 'src/plugin/study_guide_body.dart';
 export 'src/plugin/study_guide_plugin.dart';
 export 'src/providers/study_providers.dart';

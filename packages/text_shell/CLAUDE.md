@@ -72,8 +72,16 @@ reason `app_core` was split out.
     (reveal a line, play a line or a class from a moment, a note), so the
     shell's rules (the chosen class, the intro offer, the quiet window)
     stay its own; what they hear of it (the followed lines, each play the
-    reader asks for, each line tapped, the line it opened at) comes
-    through it too. **Only the play button plays.** A tap on a line's words
+    reader asks for, each line tapped, the line it opened at, and what is
+    in view with why the text last moved) comes through it too. A pane
+    kept in step with the text acts only on the reader's own scrolls:
+    every move the core makes (follow along, reveals, keeping its place,
+    opening at a line, a plugin's) is tagged with its cause where it
+    starts, and any other scroll is the reader's. The same seam lets a
+    plugin align the text to a line (unmarked, no quiet window) and hold
+    follow along while its pane leads; the core lets go of that hold by
+    itself on any play and when the reader scrolls the followed line back
+    into view, and without a plugin holding it follow along is unchanged. **Only the play button plays.** A tap on a line's words
     plays nothing and doesn't move the text; it only tells the plugins
     which line the reader pointed at (the study guide shows its place).
   - **Both add their own reading options** (rows after the core's size and
