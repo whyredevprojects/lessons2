@@ -70,6 +70,11 @@ class _Split extends ConsumerWidget {
                   valueListenable: scope.plays,
                   builder: (_, plays, _) => Text('plays $plays'),
                 ),
+                ValueListenableBuilder(
+                  valueListenable: scope.taps,
+                  builder: (_, tap, _) =>
+                      Text('tapped ${tap?.lineId} #${identityHashCode(tap)}'),
+                ),
                 Text('opened at ${scope.openedAt}'),
                 TextButton(
                   onPressed: () => scope.revealLine('l25'),
@@ -481,6 +486,28 @@ void main() {
     await tester.tap(find.text('Part A').last);
     await tester.pumpAndSettle();
     expect(find.text('plays 4'), findsOneWidget);
+  });
+
+  testWidgets('the plugin hears each line tapped in the text, the same one '
+      'again too; a tap plays nothing', (tester) async {
+    await _pump(tester, split: true);
+    expect(find.textContaining('tapped null'), findsOneWidget);
+    final line = find.byWidgetPredicate(
+      (w) => w is ReaderLineView && w.line.id == 'l2',
+    );
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    final first = find.textContaining('tapped l2 #');
+    expect(first, findsOneWidget);
+    final label = tester.widget<Text>(first).data;
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('tapped l2 #'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.textContaining('tapped l2 #')).data,
+      isNot(label),
+    );
+    expect(find.text('plays 0'), findsOneWidget);
   });
 
   testWidgets('the plugin knows the line the reader was opened at', (

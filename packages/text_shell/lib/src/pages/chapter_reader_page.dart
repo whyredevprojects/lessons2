@@ -62,6 +62,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   final _selectionKey = GlobalKey<SelectionAreaState>();
   final _current = ValueNotifier<Set<String>>(const {});
   final _plays = ValueNotifier<int>(0);
+  final _taps = ValueNotifier<LineTap?>(null);
   final _marked = ValueNotifier<String?>(null);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
@@ -98,6 +99,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     openedAt: widget.lineId,
     current: _current,
     plays: _plays,
+    taps: _taps,
     reflow: (change) {
       _scroller.keepPlace();
       return change();
@@ -168,6 +170,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _scroller.dispose();
     _current.dispose();
     _plays.dispose();
+    _taps.dispose();
     _marked.dispose();
     super.dispose();
   }
@@ -340,12 +343,14 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
 
   void _tapLine(String lineId) {
     if (_hasSelection) {
-      // A tap on selected text dismisses the selection, it does not play.
+      // A tap on selected text dismisses the selection, nothing more.
       _selectionKey.currentState?.selectableRegion.clearSelection();
       _hasSelection = false;
       return;
     }
-    _play(lineId);
+    // Only the play button plays; a tap on the words points at the line
+    // for the plugins (a study guide shows its place).
+    _taps.value = LineTap(lineId);
   }
 
   /// Shows [text] briefly at the foot of the reader, above the player area
@@ -505,10 +510,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   error: e,
                   onRetry: () => ref.invalidate(chapterProvider(key)),
                 ),
-                data: (chapter) => _body(
-                  context,
-                  _text(context, chapter, index, fontScale, follow),
-                ),
+                data: (chapter) =>
+                    _body(context, _text(context, chapter, index, fontScale)),
               ),
             ),
           ],
@@ -532,7 +535,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     Chapter chapter,
     ChapterFollowIndex? index,
     double fontScale,
-    bool follow,
   ) {
     _scroller.order = [
       for (final g in chapterParagraphs(chapter))
@@ -571,7 +573,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         marked: _marked,
         markHint: marked.contains(line.id) ? _otherTeacher : null,
         onPlay: plays ? () => _play(line.id) : null,
-        onTap: plays && follow ? () => _tapLine(line.id) : null,
+        onTap: () => _tapLine(line.id),
       );
     }
 

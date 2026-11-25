@@ -93,7 +93,7 @@ The row is contributed by the plugin through the host seam, with key `ValueKey('
 │ Toolbar (teacher · class · follow · Aa)
 ├──────────────────────────────┤
 │           Chapter 9          │  Hebrew pane: the host's reader, unchanged
-│  ...והתירוץ לכל זה הוא ענין ▌│  (tap line = play, amber line highlight)
+│  ...והתירוץ לכל זה הוא ענין ▌│  (▶ = play, tap = show in guide)
 │     הצמצום כידוע, דאם היה... │  ~1/3 of the body
 ├────────────═══───────────────┤  divider: 24 px hit area, 32x4 grip
 │ ≡ The answer is tzimtzum   ⌃ │  pinned strip: current section title (tap opens Contents; ⌃ folds)
@@ -195,7 +195,7 @@ A quick way to see the guide's headings and move between the guide and the class
   - Semantics labels: "Play from 4:28", or "Play class 059 from 2:14" for another class.
 - **Back to the spoken word (as implemented):** every place the guide knows where the class says something has a play button calling `playAt`, so an idea seen in the guide is one tap from hearing him say it. A phrase with audio (where the teacher gives its English) gets a compact button with its time in the same start margin as blocks (none for a phrase he only reads; its margin stays empty so the rows line up); the phrase being said shows `replay`. A section title has a small play pill from its first audio-anchored item in class order (`sectionStart`). The opened overview has "Hear him sum it up" with a pill per `overviewAudio` entry. Labels as for blocks ("Play from 0:39", "Play class 059 from 0:39"; a section's "Play this section from 0:07"). While a phrase being said has its row in view (a long row: its top, with 40% of the view of it), following leaves the list there; once he has said it, following goes on to the block.
 - **Phrase or incipit tap:** calls `host.revealLine(lineId)`, an explicit reveal that scrolls even inside the quiet window, and briefly marks the line (the host's existing 3 s mark). No audio. Lines are only ever played from the Hebrew pane, as today.
-- **Hebrew line tap:** unchanged (the host plays it). The block changes, so the guide follows, because a play action resumes guide follow.
+- **Hebrew line tap:** plays nothing; only the line's play button plays (and, being a play, resumes guide follow). A tap on the line's words (`ReaderScope.taps`) shows its passage in the guide, 15% down (unfolding a folded section), and pauses guide follow like a scroll by hand, unless it is a line being read, which resumes it. The Hebrew pane never moves.
 - **Guide follow:**
   - When the current block changes, or on resume, animate (350 ms, or a jump under `MediaQuery.disableAnimations`) so the block's top sits 15% down the pane. A block already wholly visible doesn't move.
   - A block taller than the pane aligns to its top, and there is no continuous scrolling within it.

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:text_shell/text_shell_plugin.dart' show LineTap;
 
 import '../logic/audio_anchors.dart';
 import '../logic/guide_contents.dart';
@@ -45,6 +46,11 @@ String classShortName(String lectureId) =>
 /// the guide is its explanation alone, and turning it off or on keeps the
 /// reader's place.
 ///
+/// A line tapped in the text ([taps]) is shown here: its passage scrolls
+/// to 15% down the pane (unfolding a folded section: the reader asked for
+/// it), pausing following like a scroll by hand, unless it is a line being
+/// read, which brings following back. A tap plays nothing.
+///
 /// Its contents ([GuideContentsView]: the sections and their titled
 /// meshalim, stories and digressions, each with where it starts in the
 /// classes) open from the header's "Contents" and from the pinned section
@@ -63,6 +69,7 @@ class StudyGuidePane extends StatefulWidget {
     required this.guide,
     required this.current,
     required this.plays,
+    this.taps,
     required this.progress,
     required this.onPlay,
     required this.onReveal,
@@ -89,6 +96,9 @@ class StudyGuidePane extends StatefulWidget {
 
   /// Notifies on each play the reader asks for: following resumes.
   final Listenable plays;
+
+  /// The lines the reader taps in the text: each is shown in the guide.
+  final ValueListenable<LineTap?>? taps;
 
   /// How far the class is through [currentBlock] (its rail).
   final ValueListenable<double?> progress;
@@ -274,6 +284,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     _currentBlockNote.value = widget.currentBlock;
     _setInitialPlace();
     widget.plays.addListener(_resume);
+    widget.taps?.addListener(_onTap);
     widget.current.addListener(_onCurrentLines);
     widget.said?.addListener(_onSaid);
     _positions.itemPositions.addListener(_onPositions);
@@ -285,6 +296,10 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (old.plays != widget.plays) {
       old.plays.removeListener(_resume);
       widget.plays.addListener(_resume);
+    }
+    if (old.taps != widget.taps) {
+      old.taps?.removeListener(_onTap);
+      widget.taps?.addListener(_onTap);
     }
     if (old.current != widget.current) {
       old.current.removeListener(_onCurrentLines);
@@ -339,6 +354,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   @override
   void dispose() {
     widget.plays.removeListener(_resume);
+    widget.taps?.removeListener(_onTap);
     widget.current.removeListener(_onCurrentLines);
     widget.said?.removeListener(_onSaid);
     _positions.itemPositions.removeListener(_onPositions);
@@ -595,13 +611,13 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   }
 
   /// Scrolls item [i]'s top to 15% down the pane (a jump under reduced
-  /// motion).
-  void _show(int i) {
+  /// motion); done once it is there.
+  Future<void> _show(int i) async {
     if (!_ready) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _jumpTo(i, _followAlignment);
     } else {
-      _scroller
+      await _scroller
           .scrollTo(
             index: i,
             alignment: _followAlignment,
@@ -631,6 +647,38 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     _afterLayout(() {
       _follow();
       _onPositions();
+    });
+  }
+
+  /// A line tapped in the text: its passage is shown (a folded section
+  /// unfolded first). Following pauses there, as after a scroll by hand,
+  /// unless the line is one being read: then following comes back.
+  void _onTap() {
+    final line = widget.taps?.value?.lineId;
+    if (!mounted || line == null) return;
+    var i = _items.itemOfLine(line);
+    if (i == null) return;
+    final section = _sectionOf[i];
+    if (section != null && _collapsedSections.contains(section)) {
+      setState(() {
+        _collapsedSections.remove(section);
+        _rebuildItems();
+      });
+      i = _items.itemOfLine(line);
+      if (i == null) return;
+    }
+    if (widget.current.value.contains(line)) {
+      _resume();
+      return;
+    }
+    final target = i;
+    _afterLayout(() async {
+      // Paused once there: a long scroll's list swap ends with the old
+      // list's place, where the block may still be in view.
+      if (!_isVisible(target)) await _show(target);
+      if (!mounted) return;
+      if (_currentItem != null) setState(() => _paused = true);
+      _afterLayout(_onPositions);
     });
   }
 

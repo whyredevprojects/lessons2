@@ -240,7 +240,7 @@ changing the player.
   played class, paused at its saved position (`PlaybackSessionHost` calls
   it once).
 - `load()` accepts `startAt`: when given, playback starts there instead of
-  at the saved position (the text shell plays a class from a tapped line).
+  at the saved position (the text shell plays a class from a line's play button).
 - Autoplay starts the next class from zero via `startAt`; only when it
   finds nothing does the player park at zero, paused.
 - `autoplayNextProvider` (`AutoplayNextNotifier`) is a thin `bool` projection

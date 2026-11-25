@@ -94,6 +94,7 @@ final class ReaderScope {
     this.openedAt,
     required this.current,
     required this.plays,
+    required this.taps,
     required this.reflow,
     required this.revealLine,
     required this.playLine,
@@ -111,10 +112,17 @@ final class ReaderScope {
   /// The lines followed now (follow along), as the reader highlights them.
   final ValueListenable<Set<String>> current;
 
-  /// Counts the plays the reader asks for here: a line tapped, a class
-  /// chosen, [playLine] and [playAt]. A pane that pauses its own following
-  /// while the reader scrolls it follows again on the next one.
+  /// Counts the plays the reader asks for here: a line's play button, a
+  /// class chosen, [playLine] and [playAt]. A pane that pauses its own
+  /// following while the reader scrolls it follows again on the next one.
   final ValueListenable<int> plays;
+
+  /// The latest line the reader tapped in the text (its words, not its play
+  /// button): a new [LineTap] on every tap, the same line again included.
+  /// A tap plays nothing and doesn't move the text; it is the reader
+  /// pointing at a line, for a pane beside the text to show its place
+  /// there. Null before the first.
+  final ValueListenable<LineTap?> taps;
 
   /// Runs [change] (one that reflows the text: a preference that changes
   /// the layout or the size of the text's pane) keeping the reader's place.
@@ -143,6 +151,17 @@ final class ReaderScope {
   /// Shows [message] briefly at the foot of the reader (its own notes'
   /// place, above the player).
   final void Function(String message) note;
+}
+
+/// A line tapped in the reader's text ([ReaderScope.taps]). Compared by
+/// identity, so each tap notifies, even of the same line.
+final class LineTap {
+  LineTap(this.lineId);
+
+  final String lineId;
+
+  @override
+  String toString() => 'LineTap($lineId)';
 }
 
 /// What [TextLayout.buildText] lays out, and how.

@@ -221,6 +221,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       continuesIn: _link(now?.continuesIn, keys),
       current: widget.scope.current,
       plays: widget.scope.plays,
+      taps: widget.scope.taps,
       progress: _progress,
       said: _said,
       lineText: lineText,

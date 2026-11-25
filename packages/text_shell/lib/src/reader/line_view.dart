@@ -30,6 +30,9 @@ class ReaderLineView extends StatelessWidget {
   final ValueListenable<Set<String>> current;
   final ValueListenable<String?> marked;
   final VoidCallback? onPlay;
+
+  /// A tap on the line's words (not its play button). It doesn't play, so
+  /// the line keeps the text cursor of selectable text.
   final VoidCallback? onTap;
 
   @override
@@ -57,10 +60,7 @@ class ReaderLineView extends StatelessWidget {
     );
     final body = onTap == null
         ? text
-        : MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(onTap: onTap, child: text),
-          );
+        : GestureDetector(onTap: onTap, child: text);
     final colors = ReaderColors.of(context);
     final clear = colors.followBar.withValues(alpha: 0);
     return ListenableSelector<(bool, bool)>(

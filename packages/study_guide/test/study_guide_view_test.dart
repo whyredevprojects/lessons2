@@ -799,6 +799,42 @@ void main() {
       await _drain(tester);
     });
 
+    testWidgets('a line tapped in the text: its passage is shown, following '
+        'paused, nothing played; a line being read brings following back', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final pane = _pane(tester);
+      final before = container.read(playbackProvider).position;
+      // Far from the block the class is on.
+      final far = _guide.sections.last.passages.last.lines.first;
+      final textLine = find.byWidgetPredicate(
+        (w) => w is ReaderLineView && w.line.id == far,
+      );
+      await tester.ensureVisible(textLine);
+      await tester.pumpAndSettle();
+      await tester.tap(textLine);
+      await tester.pumpAndSettle();
+      final header = pane.items.itemOfLine(far)!;
+      expect(pane.topOf(header), closeTo(0.15, 0.01));
+      expect(pane.isFollowPaused, isTrue);
+      expect(container.read(playbackProvider).position, before);
+
+      final reading = find.byWidgetPredicate(
+        (w) => w is ReaderLineView && w.current.value.contains(w.line.id),
+      );
+      await tester.ensureVisible(reading.first);
+      await tester.pumpAndSettle();
+      await tester.tap(reading.first);
+      await tester.pumpAndSettle();
+      expect(pane.isFollowPaused, isFalse);
+      expect(_blockInView(tester, 0), isTrue);
+      await _drain(tester);
+    });
+
     testWidgets('a phrase shows its line in the text', (tester) async {
       await _pump(tester);
       final line = _guide.sections[1].passages[0].phraseList[0];
