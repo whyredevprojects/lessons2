@@ -164,6 +164,57 @@ void main() {
     });
   });
 
+  group('ReadingOptionsButton popover', () {
+    testWidgets('on a tablet, a long subtitle wraps instead of widening the '
+        'popover past the screen', (tester) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: AppBar(
+              actions: [
+                ReadingOptionsButton(
+                  optionsBuilder: (_) => ReadingOptions(
+                    fontScale: 1,
+                    onFontScale: (_) {},
+                    appearance: AppearanceMode.system,
+                    onAppearance: (_) {},
+                    extra: [
+                      SwitchListTile(
+                        key: const ValueKey('long'),
+                        title: const Text('Study guide view'),
+                        subtitle: Text('A long subtitle ' * 30),
+                        value: true,
+                        onChanged: (_) {},
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('reader-options')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final width = tester.view.physicalSize.width;
+      final row = tester.getRect(find.byKey(const ValueKey('long')));
+      expect(row.width, lessThanOrEqualTo(ReadingOptionsButton.popoverWidth));
+      expect(row.left, greaterThanOrEqualTo(0));
+      expect(row.right, lessThanOrEqualTo(width));
+      for (final key in ['reading-larger', 'appearance-dark']) {
+        final r = tester.getRect(find.byKey(ValueKey(key)));
+        expect(r.right, lessThanOrEqualTo(width), reason: key);
+      }
+      final toggle = tester.getRect(find.byType(Switch));
+      expect(toggle.right, lessThanOrEqualTo(width));
+    });
+  });
+
   group('textShellThemes', () {
     test('system: light, with dark for the device to switch to', () {
       final t = textShellThemes(AppearanceMode.system);

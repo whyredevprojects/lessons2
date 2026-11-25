@@ -215,6 +215,12 @@ class ReadingOptionsButton extends StatefulWidget {
   /// bottom sheet.
   static const sheetBelowWidth = 600.0;
 
+  /// The popover's width. A menu panel sizes to its widest child's
+  /// intrinsic width, which for a row's subtitle is the whole subtitle on
+  /// one line; a fixed width makes long subtitles wrap instead of pushing
+  /// the panel (and its centred and trailing controls) off the screen.
+  static const popoverWidth = 400.0;
+
   @override
   State<ReadingOptionsButton> createState() => _ReadingOptionsButtonState();
 }
@@ -249,7 +255,10 @@ class _ReadingOptionsButtonState extends State<ReadingOptionsButton> {
       menuChildren: [
         Padding(
           padding: const EdgeInsets.only(top: 16),
-          child: Builder(builder: widget.optionsBuilder),
+          child: SizedBox(
+            width: ReadingOptionsButton.popoverWidth,
+            child: Builder(builder: widget.optionsBuilder),
+          ),
         ),
       ],
       child: IconButton(
