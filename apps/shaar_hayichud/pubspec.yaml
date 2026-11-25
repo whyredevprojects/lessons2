@@ -57,7 +57,7 @@ dependencies:
   http: ^1.2.0
   # Catalog models + loader for the published /data/v1 data, from
   # shaar-hayichud-sections. pubspec.lock pins the exact version.
-  shaar_hayichud_data: ^1.5.0
+  shaar_hayichud_data: ^2.0.0
   # The bundled data (catalog, chapter text, chapter alignment indexes), so
   # the app works offline from the first launch. Its assets are bundled under
   # packages/shaar_hayichud_snapshot/. Refresh before a release with

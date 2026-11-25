@@ -24,7 +24,7 @@ dependencies:
   hive_ce: ^2.19.3
   http: ^1.2.0
   # DataUrls: the site the study files are published on.
-  shaar_hayichud_data: ^1.7.0
+  shaar_hayichud_data: ^2.0.0
   # The guide's lazy list: jumps to any item exactly, and says which are
   # in view.
   scrollable_positioned_list: ^0.3.8
