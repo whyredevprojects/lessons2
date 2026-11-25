@@ -325,7 +325,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     if (n is ScrollEndNotification &&
         n.depth == 0 &&
         _followPaused.value &&
-        _scroller.view.value.cause == ReaderScrollCause.user) {
+        _scroller.lastCause == ReaderScrollCause.user) {
       final span = ref.read(readerFollowedSpanProvider(widget.chapterKey));
       final line = span?.keys.firstOrNull;
       if (line != null && _scroller.isVisible(line) == true) {

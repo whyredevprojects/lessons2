@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
@@ -535,6 +536,8 @@ void main() {
       void add() => views.add(scope.view.value);
       scope.view.addListener(add);
       addTearDown(() => scope.view.removeListener(add));
+      // The first listener has what is in view measured at once.
+      views.clear();
       return views;
     }
 
@@ -566,6 +569,53 @@ void main() {
       final e = last.visible[last.anchorLine]!;
       expect(e.top, closeTo(topShare(tester, anchor), 0.01));
       await _drain(tester);
+    });
+
+    testWidgets('nothing is measured until something listens; the first '
+        'listener gets what is in view at once', (tester) async {
+      await _pump(tester, split: true);
+      final scope = scopeOf(tester);
+      final unlistened = scope.view.value;
+      await tester.drag(_textView, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      expect(scope.view.value, same(unlistened));
+      void nothing() {}
+      scope.view.addListener(nothing);
+      addTearDown(() => scope.view.removeListener(nothing));
+      expect(scope.view.value.cause, ReaderScrollCause.user);
+      expect(scope.view.value.anchorLine, isNotNull);
+      await _drain(tester);
+    });
+
+    testWidgets('a wheel scroll during follow along\'s move is the '
+        'reader\'s: follow along waits out the quiet window', (tester) async {
+      final container = await _pump(tester, split: true);
+      final player =
+          container.read(playbackProvider.notifier) as FakeReaderPlayback;
+      final views = record(tester);
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      player.at(const Duration(seconds: 31));
+      // Follow along's move to l28 under way.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(views.last.cause, ReaderScrollCause.follow);
+      tester.binding.handlePointerEvent(
+        PointerScrollEvent(
+          position: tester.getCenter(_textView),
+          scrollDelta: const Offset(0, -2000),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(views.last.cause, ReaderScrollCause.user);
+      expect(_inView(tester, 28), isFalse);
+      // The class moves on: follow along waits, then catches up.
+      player.at(const Duration(seconds: 33));
+      await tester.pump(const Duration(seconds: 1));
+      expect(_inView(tester, 29), isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 29), isTrue);
     });
 
     testWidgets('follow along, a reveal and an open report their own '

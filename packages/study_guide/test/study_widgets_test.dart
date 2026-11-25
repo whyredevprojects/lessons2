@@ -98,6 +98,7 @@ Widget _pane({
   Listenable? plays,
   String? playing,
   ValueNotifier<Set<String>>? current,
+  VoidCallback? onFollowResumed,
 }) => StudyGuidePane(
   guide: guide,
   current: current ?? ValueNotifier(const {}),
@@ -109,6 +110,7 @@ Widget _pane({
   currentBlock: currentBlock,
   continuesIn: continuesIn,
   playing: playing,
+  onFollowResumed: onFollowResumed,
 );
 
 void main() {
@@ -497,6 +499,54 @@ void main() {
   });
 
   group('the pane, more', () {
+    testWidgets('every resume of following is told: the chip, a play, '
+        'another guide', (tester) async {
+      tester.view.physicalSize = const Size(400, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final plays = ValueNotifier(0);
+      var resumed = 0;
+      Widget pane(StudyGuide guide) => _app(
+        _pane(
+          guide: guide,
+          currentBlock: 30,
+          plays: plays,
+          onFollowResumed: () => resumed++,
+        ),
+      );
+      await tester.pumpWidget(pane(_longGuide(60)));
+      await tester.pumpAndSettle();
+      final state = tester.state<StudyGuidePaneState>(
+        find.byType(StudyGuidePane),
+      );
+      final list = find.byKey(const ValueKey('study-guide-list'));
+      Future<void> pause() async {
+        await tester.drag(list, const Offset(0, -1500));
+        await tester.pumpAndSettle();
+        expect(state.isFollowPaused, isTrue);
+      }
+
+      await pause();
+      final before = resumed;
+      await tester.tap(find.byKey(const ValueKey('study-now-playing')));
+      await tester.pumpAndSettle();
+      expect(state.isFollowPaused, isFalse);
+      expect(resumed, greaterThan(before));
+
+      await pause();
+      final beforePlay = resumed;
+      plays.value++;
+      await tester.pumpAndSettle();
+      expect(resumed, greaterThan(beforePlay));
+
+      await pause();
+      final beforeSwap = resumed;
+      await tester.pumpWidget(pane(_longGuide(50)));
+      await tester.pumpAndSettle();
+      expect(state.isFollowPaused, isFalse);
+      expect(resumed, greaterThan(beforeSwap));
+    });
+
     testWidgets('a phrase the class does not translate is its Hebrew '
         'alone, on a phone and in two columns', (tester) async {
       final phrases = [

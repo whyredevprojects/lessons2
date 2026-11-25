@@ -42,8 +42,14 @@ class LineScroller {
   List<String> order = const [];
 
   /// What the text shows and why it last moved, published as it scrolls
-  /// and settles.
-  final view = ValueNotifier<ReaderView>(const ReaderView());
+  /// and settles. Measured only while something listens (and once more when
+  /// the first listener comes): the reader without a pane kept in step with
+  /// it measures nothing as it scrolls.
+  late final view = _ViewNotifier(() => publish(_last, force: true));
+
+  /// Why the text last moved (kept whether or not [view] is listened to).
+  ReaderScrollCause get lastCause => _last;
+  ReaderScrollCause _last = ReaderScrollCause.open;
 
   /// The line opened at, kept in place across reflows (fonts arriving)
   /// until the reader scrolls.
@@ -95,11 +101,30 @@ class LineScroller {
 
   /// The first line whose bottom is below the viewport's top.
   String? topmostLine() {
-    for (final id in order) {
-      final e = _extent(id);
-      if (e != null && e.bottom > 8) return id;
+    for (var i = _firstBelow(8); i < order.length; i++) {
+      final e = _extent(order[i]);
+      if (e != null && e.bottom > 8) return order[i];
     }
     return null;
+  }
+
+  /// The index in [order] of the first line whose bottom is below [y] (in
+  /// the viewport): a binary search, the lines being laid out in reading
+  /// order down the page; a line not laid out stops it at the start.
+  int _firstBelow(double y) {
+    var lo = 0;
+    var hi = order.length;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      final e = _extent(order[mid]);
+      if (e == null) return 0;
+      if (e.bottom > y) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    return lo;
   }
 
   Future<void> _scrollTo(
@@ -190,9 +215,15 @@ class LineScroller {
     );
   }
 
-  /// Publishes what is in view now, moved for [cause] ([view]).
-  void publish(ReaderScrollCause cause, {bool settled = true}) {
-    if (_disposed) return;
+  /// Publishes what is in view now, moved for [cause] ([view]), when
+  /// anything listens to it (or [force]).
+  void publish(
+    ReaderScrollCause cause, {
+    bool settled = true,
+    bool force = false,
+  }) {
+    _last = cause;
+    if (_disposed || !(force || view.listened)) return;
     final vp = _viewport;
     if (vp == null || !vp.attached || !vp.hasSize || vp.size.height <= 0) {
       return;
@@ -201,7 +232,9 @@ class LineScroller {
     final visible = <String, LineExtent>{};
     String? top;
     String? anchor;
-    for (final id in order) {
+    // Only the lines in view are measured.
+    for (var i = _firstBelow(0); i < order.length; i++) {
+      final id = order[i];
       final e = _extent(id);
       if (e == null) continue;
       if (top == null && e.bottom > 8) top = id;
@@ -300,5 +333,22 @@ class LineScroller {
     _disposed = true;
     controller.dispose();
     view.dispose();
+  }
+}
+
+/// [LineScroller.view]: whether anything listens, and a fresh measure when
+/// the first listener comes.
+class _ViewNotifier extends ValueNotifier<ReaderView> {
+  _ViewNotifier(this._onFirstListener) : super(const ReaderView());
+
+  final VoidCallback _onFirstListener;
+
+  bool get listened => hasListeners;
+
+  @override
+  void addListener(VoidCallback listener) {
+    final first = !hasListeners;
+    super.addListener(listener);
+    if (first) _onFirstListener();
   }
 }

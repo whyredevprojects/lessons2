@@ -122,6 +122,7 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
       builder: (context, box) {
         final mode = splitModeFor(box.biggest);
         // The guide alone: nothing to keep together.
+        _together.layout = mode;
         _together.enabled = linked && mode != SplitMode.guideOnly;
         final pref = _prefFor(mode);
         final fallback = mode == SplitMode.sideBySide

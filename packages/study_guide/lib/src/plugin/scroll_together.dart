@@ -20,8 +20,12 @@ enum TogetherPane { text, guide }
 /// Matching is by passage, at fixed anchors: the text's line a quarter
 /// down its pane ([ReaderView.anchorLine]; a line no passage has counts
 /// as the passage before it), the guide's item 15% down
-/// ([StudyGuidePaneState.anchorItem]). Nothing moves when the anchor's
-/// passage is the one last matched, nor when the follower shows it already.
+/// ([StudyGuidePaneState.anchorItem]). Nothing moves when the follower
+/// shows the passage already: its own anchor is in it, or (the guide) its
+/// header or first block is wholly in view, or (the text) one of its lines
+/// is in the middle of the pane. Nothing is remembered between moves, so a
+/// pane moved some other way meanwhile (its following, a tap) is matched
+/// again on the next scroll.
 ///
 /// Only the reader's own scrolls lead: a pane leads from the last pointer
 /// down, wheel or key scroll in it ([TogetherWatch]), through its fling;
@@ -35,7 +39,6 @@ enum TogetherPane { text, guide }
 /// ([ReaderScope.pauseFollow]) until the guide resumes.
 class ScrollTogether {
   ScrollTogether({required this.scope, required this.pane}) {
-    scope.view.addListener(_onView);
     scope.followPaused.addListener(_onFollowPaused);
   }
 
@@ -59,9 +62,6 @@ class ScrollTogether {
   TogetherPane? _leader;
   Timer? _idle;
 
-  /// The passage last matched, by its first line ('' for the text's top).
-  String? _matched;
-
   /// The guide's following paused because the text led it away.
   bool _guideHeld = false;
 
@@ -75,10 +75,11 @@ class ScrollTogether {
   set enabled(bool on) {
     if (on == _enabled) return;
     _enabled = on;
+    _reset();
+    // What the text shows is measured only while linked (and not mid-build
+    // or mid-layout: the first listener has it measured at once).
+    scheduleMicrotask(_listen);
     if (on) return;
-    _idle?.cancel();
-    _leader = null;
-    _matched = null;
     _guideHeld = false;
     // Not mid-build: letting go moves the text and resumes the guide.
     scheduleMicrotask(() {
@@ -88,12 +89,43 @@ class ScrollTogether {
     });
   }
 
+  /// The split's layout: changed, the panes' listeners may have gone
+  /// mid-touch, so what they knew is forgotten.
+  set layout(Object? layout) {
+    if (layout == _layout) return;
+    _layout = layout;
+    _reset();
+  }
+
+  Object? _layout;
+
+  /// Forgets the leader, its wait and what the reader was doing.
+  void _reset() {
+    _idle?.cancel();
+    _leader = null;
+    _text.reset();
+    _guide.reset();
+  }
+
+  bool _listening = false;
+
+  void _listen() {
+    final listen = _enabled && !_disposed;
+    if (listen == _listening) return;
+    _listening = listen;
+    if (listen) {
+      scope.view.addListener(_onView);
+    } else {
+      scope.view.removeListener(_onView);
+    }
+  }
+
   bool _disposed = false;
 
   void dispose() {
     _disposed = true;
     _idle?.cancel();
-    scope.view.removeListener(_onView);
+    if (_listening) scope.view.removeListener(_onView);
     scope.followPaused.removeListener(_onFollowPaused);
   }
 
@@ -102,6 +134,8 @@ class ScrollTogether {
   void _lead(TogetherPane p) {
     if (_leader == p) return;
     _idle?.cancel();
+    // The other pane's touch may never report its end (its listener gone).
+    if (_leader != null) _of(_leader!).reset();
     _leader = p;
   }
 
@@ -182,8 +216,10 @@ class ScrollTogether {
     final items = guide.items;
     final item = items.itemOfTextLine(line, view.order);
     final passage = item == null ? null : items.firstLineOf(item);
-    if (item == null || passage == null || passage == _matched) return;
-    _matched = passage;
+    if (item == null || passage == null) return;
+    // The guide's anchor in that passage already (its phrases, say).
+    final at = guide.anchorItem;
+    if (at != null && items.firstLineOf(at) == passage) return;
     _guideHeld = false;
     // The text leads now: a hold the guide put on it is over (its quiet
     // window from the reader's scroll still applies).
@@ -208,9 +244,9 @@ class ScrollTogether {
   }
 
   /// The guide led to [item]: the text shows its passage's first line a
-  /// quarter down (the guide's header: the text's top), unless the passage
-  /// is the one last matched or (not [explicit]) already in the middle of
-  /// the text. With the guide's following paused, the text's holds.
+  /// quarter down (the guide's header: the text's top), unless (not
+  /// [explicit]) it is already in the middle of the text. With the guide's
+  /// following paused, the text's holds; else the text's is let go.
   void _alignText(int item, {required bool explicit}) {
     final guide = pane.currentState;
     if (guide == null) return;
@@ -224,19 +260,24 @@ class ScrollTogether {
             for (final l in items.linesOf(item))
               if (view.order.contains(l)) l,
           ];
-    final passage = top ? '' : items.firstLineOf(item);
-    if (lines.isEmpty || passage == null) return;
-    if (!explicit && passage == _matched) return;
-    _matched = passage;
+    if (lines.isEmpty) return;
     _guideHeld = false;
+    final anchor = view.anchorLine;
+    final textAt = anchor == null
+        ? null
+        : items.itemOfTextLine(anchor, view.order);
     final shown = top
         ? (view.visible[lines.first]?.top ?? -1) >= 0
-        : lines.any((l) {
-            final e = view.visible[l];
-            return e != null &&
-                e.top >= textMargin - 0.001 &&
-                e.bottom <= 1 - textMargin + 0.001;
-          });
+        // The text's anchor in that passage already, or one of its lines in
+        // the middle of the text.
+        : (textAt != null &&
+                  items.firstLineOf(textAt) == items.firstLineOf(item)) ||
+              lines.any((l) {
+                final e = view.visible[l];
+                return e != null &&
+                    e.top >= textMargin - 0.001 &&
+                    e.bottom <= 1 - textMargin + 0.001;
+              });
     if (explicit || !shown) {
       scope.alignLine(
         lines.first,
@@ -246,7 +287,11 @@ class ScrollTogether {
         animate: !jump,
       );
     }
-    if (guide.isFollowPaused) scope.pauseFollow();
+    if (guide.isFollowPaused) {
+      scope.pauseFollow();
+    } else if (scope.followPaused.value) {
+      scope.resumeFollow();
+    }
   }
 
   // ── The panes' own following ──
@@ -257,14 +302,22 @@ class ScrollTogether {
       return;
     }
     _guideHeld = false;
-    scheduleMicrotask(() => pane.currentState?.resumeFollowing());
+    scheduleMicrotask(_resumeGuide);
+  }
+
+  /// The guide follows again, if it was paused.
+  void _resumeGuide() {
+    final guide = pane.currentState;
+    if (guide != null && guide.mounted && guide.isFollowPaused) {
+      guide.resumeFollowing();
+    }
   }
 
   /// The text let go of its hold (a play, the followed line scrolled back
   /// into view, the guide resuming): so does the guide.
   void _onFollowPaused() {
     if (scope.followPaused.value || _textLeads) return;
-    scheduleMicrotask(() => pane.currentState?.resumeFollowing());
+    scheduleMicrotask(_resumeGuide);
   }
 }
 
@@ -280,6 +333,12 @@ class _Input {
   bool nudged = false;
 
   bool get user => dragging || nudged;
+
+  void reset() {
+    pointers = 0;
+    dragging = false;
+    nudged = false;
+  }
 }
 
 final _scrollKeys = {

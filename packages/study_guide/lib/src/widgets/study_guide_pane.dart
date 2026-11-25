@@ -63,9 +63,10 @@ String classShortName(String lectureId) =>
 /// Kept in step with the text (when its owner links them): the owner moves
 /// the guide to a passage of the text ([StudyGuidePaneState.showTogether]),
 /// which pauses following like a scroll by hand, and reads the passage at
-/// its anchor ([StudyGuidePaneState.anchorItem]). Following resumed here
-/// by the reader (the chip, or the block scrolled back into view) is told
-/// to [onFollowResumed], and a contents row shown to [onJumped].
+/// its anchor ([StudyGuidePaneState.anchorItem]). Following resumed here,
+/// however (the chip, the block scrolled back into view, a play, the marked
+/// contents row, a line being read tapped, another guide), is told to
+/// [onFollowResumed], and a contents row shown to [onJumped].
 ///
 /// The list is a `ScrollablePositionedList`: it lays out from the item it
 /// is sent to, so a jump to any item lands exactly, whatever the heights
@@ -156,8 +157,7 @@ class StudyGuidePane extends StatefulWidget {
   /// line being read's phrases above the current block).
   final bool showTranslation;
 
-  /// Following resumed here by the reader: the chip, or the current block
-  /// scrolled back into view.
+  /// Following resumed here, whatever resumed it (after the frame).
   final VoidCallback? onFollowResumed;
 
   /// A contents row was shown in the guide: the item it went to.
@@ -405,6 +405,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       _foldedDigressions.clear();
       _toggledTranslations.clear();
       _paused = false;
+      _resumed();
       // Of the old guide: its pinned section may not be in this one.
       _strip = null;
       _below = true;
@@ -481,10 +482,14 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (done) _afterLayout(_follow);
   }
 
-  void _afterLayout(VoidCallback f) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) f();
-      });
+  /// Runs [f] once this frame is laid out (asking for one: nothing else
+  /// may).
+  void _afterLayout(VoidCallback f) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) f();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
 
   void _rebuildItems() {
     _items = GuideItems(
@@ -721,10 +726,25 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     _show(i);
   }
 
+  /// Following was resumed (every way it is goes through here): its owner
+  /// hears of it once this frame is done.
+  void _resumed() {
+    if (_resumeNoted || widget.onFollowResumed == null) return;
+    _resumeNoted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _resumeNoted = false;
+      if (mounted && !_paused) widget.onFollowResumed?.call();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  bool _resumeNoted = false;
+
   /// Following resumes, and catches up.
   void _resume() {
     if (!mounted) return;
     if (_paused) setState(() => _paused = false);
+    _resumed();
     _afterLayout(() {
       _follow();
       _onPositions();
@@ -796,7 +816,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         if (_paused && current != null && _isVisible(current)) {
           setState(() => _paused = false);
           _onPositions();
-          widget.onFollowResumed?.call();
+          _resumed();
         }
       });
     }
@@ -939,6 +959,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     _afterLayout(() {
       if (isMarked) {
         setState(() => _paused = false);
+        _resumed();
         final i = _currentItem;
         if (i != null && !_isVisible(i)) _jumpTo(i, _followAlignment);
         if (i != null) widget.onJumped?.call(i);
@@ -1214,9 +1235,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
                             below: _below,
                             onTap: () {
                               setState(() => _paused = false);
+                              _resumed();
                               _follow();
                               _onPositions();
-                              widget.onFollowResumed?.call();
                             },
                           ),
                         ),
