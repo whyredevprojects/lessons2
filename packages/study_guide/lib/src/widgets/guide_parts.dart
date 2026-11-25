@@ -9,7 +9,7 @@ import 'phrase_table.dart';
 import 'prose.dart';
 import 'study_colors.dart';
 
-/// The guide's status line, short enough for a phone's pane: "Rabbi Amiram
+/// The guide's status line, short enough for a phone's pane: "Rabbi Yossi
 /// Markel · AI draft, not reviewed".
 String guideStatusLine({String? teacher, String? status, String? provenance}) {
   final ai = provenance == 'generated';

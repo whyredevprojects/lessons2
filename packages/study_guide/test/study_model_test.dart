@@ -120,7 +120,7 @@ void main() {
     test('reads a series and its chapter entries', () {
       final markel = markelOf(index());
       expect(markel.catalogSeriesId, '37');
-      expect(markel.teacher, 'Rabbi Amiram Markel');
+      expect(markel.teacher, 'Rabbi Yossi Markel');
       expect(markel.chapters.map((c) => c.chapter), [
         for (var n = 1; n <= 19; n++) 'chapter_${n.toString().padLeft(2, '0')}',
       ]);
