@@ -63,21 +63,27 @@ final _alignments = ChapterAlignments(
   ],
 );
 
+/// The published files: both indexes and Markel's chapter 9.
+Map<String, String> _files() => {
+  'study/index.json': publicIndexJson(),
+  'study/index-advanced.json': advancedIndexJson(),
+  'study/markel-advanced/$_key.json': chapter09Json(),
+};
+
+/// A reader over [files] (else [_files]), with the advanced series unlocked
+/// unless [advanced] is false.
 Future<ProviderContainer> _container({
   Map<String, String>? files,
   String? teacher,
+  bool advanced = true,
+  MemoryStudySource? source,
 }) async {
-  final source = MemoryStudySource(
-    files ??
-        {
-          'study/index.json': indexJson(),
-          'study/markel-advanced/$_key.json': chapter09Json(),
-        },
-  );
+  source ??= MemoryStudySource(files ?? _files());
   final c = await readerTestContainer(
     text: _text,
     alignments: _alignments,
     plugins: [StudyGuidePlugin(source: source)],
+    prefs: {if (advanced) studyAdvancedUnlockedPref.key: true},
   );
   addTearDown(c.dispose);
   if (teacher != null) {
@@ -181,12 +187,92 @@ void main() {
 
   test('the guide file missing: no guide loaded', () async {
     final c = await _container(
-      files: {'study/index.json': indexJson()},
+      files: {
+        'study/index.json': publicIndexJson(),
+        'study/index-advanced.json': advancedIndexJson(),
+      },
       teacher: '37',
     );
     await _listen(c, studyGuideProvider(_key));
     expect(c.read(studyGuideChoiceProvider(_key)), isA<GuideShown>());
     expect(c.read(studyGuideProvider(_key)).value, isNull);
+  });
+
+  group('the advanced series', () {
+    test('locked: never shown, even for their class playing, and not '
+        'among the guided series', () async {
+      final c = await _container(teacher: '37', advanced: false);
+      await _listen(c, studyGuideProvider(_key));
+      expect(c.read(studyAdvancedShownProvider), isFalse);
+      expect(
+        (c.read(studyGuideChoiceProvider(_key)) as NoGuide).reason,
+        NoGuideReason.none,
+      );
+      await _load(c, class058, const Duration(seconds: 20));
+      await _listen(c, studyGuideProvider(_key));
+      final choice = c.read(studyGuideChoiceProvider(_key)) as NoGuide;
+      expect(choice.reason, NoGuideReason.playingHasNone);
+      expect(choice.guided.map((s) => s.id), ['walters-original']);
+      expect(c.read(studyGuideProvider(_key)).value, isNull);
+    });
+
+    test('unlocked: their class shows their guide', () async {
+      final c = await _container(advanced: false);
+      await _listen(c, studyGuideProvider(_key));
+      await c.read(studyAdvancedUnlockedPref.provider.notifier).set(true);
+      await _load(c, class058, const Duration(seconds: 20));
+      await _listen(c, studyGuideProvider(_key));
+      expect(
+        c.read(studyGuideChoiceProvider(_key)),
+        isA<GuideShown>()
+            .having((g) => g.guide.series.id, 'series', 'markel-advanced')
+            .having((g) => g.playing, 'playing', class058),
+      );
+      expect(c.read(studyGuideProvider(_key)).value, isNotNull);
+    });
+
+    test('their switch off hides them again; on or off, the indexes are '
+        'read once and never pass through loading', () async {
+      final source = MemoryStudySource(_files());
+      final c = await _container(teacher: '37', source: source);
+      final states = <AsyncValue<StudyIndex?>>[];
+      final sub = c.listen(studyIndexProvider, (_, next) => states.add(next));
+      addTearDown(sub.close);
+      await _listen(c, studyGuideChoiceProvider(_key));
+      expect(c.read(studyGuideChoiceProvider(_key)), isA<GuideShown>());
+      states.clear();
+      await c.read(studyAdvancedPref.provider.notifier).set(false);
+      await pumpEventQueue();
+      expect(
+        (c.read(studyGuideChoiceProvider(_key)) as NoGuide).reason,
+        NoGuideReason.none,
+      );
+      await c.read(studyAdvancedPref.provider.notifier).set(true);
+      await pumpEventQueue();
+      expect(c.read(studyGuideChoiceProvider(_key)), isA<GuideShown>());
+      expect(states, isNotEmpty);
+      expect(states.any((s) => s.isLoading), isFalse);
+      expect(source.requests.where((r) => r.startsWith('study/index')), [
+        'study/index.json',
+        'study/index-advanced.json',
+      ]);
+    });
+
+    test('no advanced index published: the public series alone, no '
+        'error', () async {
+      final c = await _container(
+        teacher: '37',
+        files: {
+          'study/index.json': publicIndexJson(),
+          'study/markel-advanced/$_key.json': chapter09Json(),
+        },
+      );
+      await _listen(c, studyGuideChoiceProvider(_key));
+      final choice = c.read(studyGuideChoiceProvider(_key)) as NoGuide;
+      expect(choice.reason, NoGuideReason.none);
+      expect(choice.guided.map((s) => s.id), ['walters-original']);
+      expect(c.read(studyTiersProvider).value!.advancedSeries, isEmpty);
+    });
   });
 
   group('preferences', () {
@@ -214,7 +300,10 @@ void main() {
       );
       await c.read(studyGuideViewPref.provider.notifier).set(true);
       await c.read(studySideRatioPref.provider.notifier).set(0.5);
+      await c.read(studyAdvancedPref.provider.notifier).set(false);
       final store = c.read(textSettingsStoreProvider);
+      expect(store.readValue('studyGuide.advancedUnlocked'), true);
+      expect(store.readValue('studyGuide.advanced'), false);
       expect(store.readValue('studyGuide.enabled'), true);
       expect(store.readValue('studyGuide.sideRatio'), 0.5);
     });
@@ -237,6 +326,9 @@ class _NoSource implements StudySource {
 
   @override
   Future<StudyIndex?> index() async => null;
+
+  @override
+  Future<StudyIndex?> advancedIndex() async => null;
 
   @override
   Future<StudyGuide?> chapter(String file) async => null;

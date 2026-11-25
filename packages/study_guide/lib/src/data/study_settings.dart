@@ -12,6 +12,17 @@ final studyGuideViewPref = TextPref<bool>('studyGuide.enabled', false);
 /// guide is its explanation alone.
 final studyTranslationPref = TextPref<bool>('studyGuide.translation', true);
 
+/// Whether the reader has unlocked the advanced series' guides (a hidden
+/// gesture in the reading options; see `SecretHold`). Until then they are
+/// never shown, and their option is hidden.
+final studyAdvancedUnlockedPref = TextPref<bool>(
+  'studyGuide.advancedUnlocked',
+  false,
+);
+
+/// Whether the advanced series' guides are shown, once unlocked.
+final studyAdvancedPref = TextPref<bool>('studyGuide.advanced', true);
+
 /// The text pane's share of the body when the panes are stacked (phones,
 /// portrait tablets).
 final studyStackRatioPref = TextPref<double>(
@@ -29,6 +40,8 @@ final studySideRatioPref = TextPref<double>(
 final studyGuidePrefs = <TextPref<Object>>[
   studyGuideViewPref,
   studyTranslationPref,
+  studyAdvancedUnlockedPref,
+  studyAdvancedPref,
   studyStackRatioPref,
   studySideRatioPref,
 ];

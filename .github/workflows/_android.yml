@@ -1,19 +1,10 @@
-# The Android build and Google Play upload, shared by the production workflow (android.yml) and
-# the closed beta's (android-closed-beta.yml) so the two never drift apart. Its callers choose the
-# release channel; the channel decides whether the study beta is compiled in
-# (tool/ci/flutter_build.sh), and the first step refuses a channel on a track it may not reach:
-# Google Play's alpha (closed testing) track is the closed beta's alone. The built app is checked
-# for the study beta before it is kept or uploaded (tool/ci/verify_gate.sh). See "Closed beta" in
-# apps/shaar_hayichud/README.md.
+# The Android build and Google Play upload, called by android.yml (apps/shaar_hayichud/README.md,
+# "Android").
 name: Android build (reusable)
 
 on:
   workflow_call:
     inputs:
-      channel:
-        description: The release channel, production or closed-beta.
-        type: string
-        required: true
       format:
         description: apk, appbundle or both.
         type: string
@@ -48,28 +39,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # The gate's Google Play rule: the alpha (closed testing) track takes the closed beta and
-      # nothing else, and the closed beta goes nowhere else.
-      - name: Check the channel and track
-        env:
-          CHANNEL: ${{ inputs.channel }}
-          TRACK: ${{ inputs.track }}
-        run: |
-          case "$CHANNEL" in
-            production)
-              if [ "$TRACK" = alpha ]; then
-                echo "::error::Google Play's alpha track is reserved for the closed beta (android-closed-beta.yml)."
-                exit 1
-              fi ;;
-            closed-beta)
-              if [ "$TRACK" != none ] && [ "$TRACK" != alpha ]; then
-                echo "::error::The closed beta may go only to Google Play's alpha track (closed testing), not $TRACK."
-                exit 1
-              fi ;;
-            *)
-              echo "::error::Unknown channel '$CHANNEL' for Android: use production or closed-beta."
-              exit 1 ;;
-          esac
       # Publishing takes the app bundle, so a publishing run builds one whatever the format says.
       - id: formats
         env:
@@ -87,9 +56,7 @@ jobs:
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
           echo "aab=$aab" >> "$GITHUB_OUTPUT"
       # The version code, which Google Play and an installed copy need to grow with every build: the
-      # caller's run number plus its offset (android.yml's 59 makes its first run's 60, past the ones
-      # earlier Codemagic builds took; the closed beta's 100000 keeps its codes apart from those and
-      # above them, so a tester on the alpha track keeps the beta).
+      # caller's run number plus its offset (android.yml's).
       - id: build-number
         env:
           RUN_NUMBER: ${{ github.run_number }}
@@ -139,26 +106,18 @@ jobs:
         if: steps.formats.outputs.apk == 'true'
         env:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
-          CHANNEL: ${{ inputs.channel }}
         run: |
-          ../../tool/ci/flutter_build.sh "$CHANNEL" apk --release --build-number="$BUILD_NUMBER"
+          flutter build apk --release --build-number="$BUILD_NUMBER"
           mkdir -p "$RUNNER_TEMP/out"
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.apk"
       - name: Build the app bundle
         if: steps.formats.outputs.aab == 'true'
         env:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
-          CHANNEL: ${{ inputs.channel }}
         run: |
-          ../../tool/ci/flutter_build.sh "$CHANNEL" appbundle --release --build-number="$BUILD_NUMBER"
+          flutter build appbundle --release --build-number="$BUILD_NUMBER"
           mkdir -p "$RUNNER_TEMP/out"
           cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.aab"
-      # Before anything is kept or uploaded: the study beta is in the build if and only if the
-      # channel is the closed beta.
-      - name: Check the study beta gate
-        env:
-          CHANNEL: ${{ inputs.channel }}
-        run: ../../tool/ci/verify_gate.sh "$CHANNEL" "$RUNNER_TEMP"/out/*
       # Unzipped, so each artifact downloads as the .apk or .aab itself, named after the file.
       - if: steps.formats.outputs.apk == 'true'
         uses: actions/upload-artifact@v7
@@ -250,10 +209,6 @@ jobs:
           releaseFiles: dist/**/*.aab
           track: ${{ inputs.track }}
           status: ${{ inputs.status }}
-          # A closed-beta release says what it is wherever Play Console lists it, so nobody promotes
-          # it to another track by mistake (CI can't stop that click). Empty names a production
-          # release after its version, as before.
-          releaseName: ${{ inputs.channel == 'closed-beta' && format('CLOSED BETA study guide {0} - DO NOT PROMOTE', needs.build.outputs.build-number) || '' }}
           whatsNewDirectory: ${{ steps.notes.outputs.dir }}
       # A committed edit only means Google accepted it: a production release waits on Google's
       # review before it goes live, and Play Console's release history shows only live releases. So

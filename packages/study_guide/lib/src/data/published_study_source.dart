@@ -8,37 +8,11 @@ import '../model/study_model.dart';
 import 'study_cache.dart';
 import 'study_source.dart';
 
-/// Which of the site's two exports of the study guides to read. Both are
-/// in the same v1 shape, `study/index.json` and the files it lists, under
-/// their own root.
-///
-/// The sections repo publishes the guides twice: [public], the series
-/// whose teacher allowed publication, in their public edition (sensitive
-/// blocks replaced or dropped), beside the book under `/data/v1/`; and the
-/// beta export, every series as written, unlisted under
-/// `/data/study-beta/v1/`. Every build reads [public]; only the closed beta
-/// and branch previews may read the beta export, which an app names with
-/// `StudyEdition.beta` behind `if (studyBetaEnabled)` (feature_flags), so
-/// the compiler drops it, folder name and all, from every other build.
-final class StudyEdition {
-  const StudyEdition._(this.folder);
-
-  /// The public edition: `/data/v1/study/`.
-  static const public = StudyEdition._('data/v1');
-
-  /// The beta export: `/data/study-beta/v1/study/`. Closed beta and
-  /// previews only.
-  static const beta = StudyEdition._('data/study-beta/v1');
-
-  /// The folder on the site its files' paths are relative to.
-  final String folder;
-
-  /// The index's path in [folder].
-  static const indexPath = 'study/index.json';
-}
-
-/// [StudySource] over the guides the site publishes, in one
-/// [StudyEdition], beside the book's `/data/v1/` ([DataUrls.siteBase]).
+/// [StudySource] over the guides the site publishes beside the book, under
+/// `/data/v1/study/` on [DataUrls.siteBase]: the index of the series whose
+/// teacher allowed publication ([indexPath]), the index of the advanced
+/// series ([advancedIndexPath]), and the chapter files both list, all in
+/// their public edition and the same v1 shape.
 ///
 /// A cached copy is read first; each file is then refreshed in the
 /// background once per run, and the new copy is what the next read gets
@@ -48,48 +22,43 @@ final class StudyEdition {
 class PublishedStudySource implements StudySource {
   PublishedStudySource({
     required this.cache,
-    this.edition = StudyEdition.public,
     this.urls = const DataUrls(),
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
   }) : _client = client ?? http.Client();
 
   final StudyCache cache;
-
-  /// Which export it reads. Both have the same paths, so the cache keys
-  /// them by the edition's folder ([cacheKey]): a build never reads the
-  /// other edition's cached files (a production build, the beta's).
-  final StudyEdition edition;
   final DataUrls urls;
   final Duration timeout;
   final http.Client _client;
 
   final _refreshed = <String>{};
 
-  /// The site to read the guides from: [site] (a build's `studyDataBase`,
-  /// e.g. a sections branch preview that publishes the export before the
-  /// site does), or the app's normal site when it is empty.
-  static DataUrls siteUrls(String site) {
-    final trimmed = site.trim();
-    return trimmed.isEmpty ? const DataUrls() : DataUrls(siteBase: trimmed);
-  }
+  /// The folder on the site the files' paths are relative to.
+  static const folder = 'data/v1';
 
-  /// [edition]'s folder on [urls]' site, with a trailing slash.
-  static Uri baseOf(DataUrls urls, StudyEdition edition) {
+  /// The index of the series whose teacher allowed publication, in [folder].
+  static const indexPath = 'study/index.json';
+
+  /// The index of the advanced series, in [folder].
+  static const advancedIndexPath = 'study/index-advanced.json';
+
+  /// [folder] on [urls]' site, with a trailing slash.
+  static Uri baseOf(DataUrls urls) {
     var site = urls.siteBase;
     while (site.endsWith('/')) {
       site = site.substring(0, site.length - 1);
     }
-    return Uri.parse('$site/${edition.folder}/');
+    return Uri.parse('$site/$folder/');
   }
 
-  /// [path]'s key in [cache]: under the edition's folder.
-  String cacheKey(String path) => '${edition.folder}/$path';
+  /// [path]'s key in [cache]: its path on the site.
+  String cacheKey(String path) => '$folder/$path';
 
-  /// [path] (relative to the folder) on the site; null when it would leave
-  /// the edition's `study/` (an absolute URL, `..`, the book's files).
+  /// [path] (relative to [folder]) on the site; null when it would leave
+  /// `study/` (an absolute URL, `..`, the book's files).
   Uri? resolve(String path) {
-    final base = baseOf(urls, edition);
+    final base = baseOf(urls);
     final uri = base.resolve(path);
     final inside =
         uri.scheme == base.scheme &&
@@ -100,7 +69,11 @@ class PublishedStudySource implements StudySource {
   }
 
   @override
-  Future<StudyIndex?> index() => read(StudyEdition.indexPath, parseStudyIndex);
+  Future<StudyIndex?> index() => read(indexPath, parseStudyIndex);
+
+  @override
+  Future<StudyIndex?> advancedIndex() =>
+      read(advancedIndexPath, parseStudyIndex);
 
   @override
   Future<StudyGuide?> chapter(String file) => read(file, parseStudyGuide);

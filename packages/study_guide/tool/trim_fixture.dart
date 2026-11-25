@@ -2,9 +2,9 @@
 //
 //   dart run tool/trim_fixture.dart <path to data/dist>
 //
-// test/fixtures/index.json is the beta export's index as it is
-// (dist/study-beta/v1/study/index.json), and test/fixtures/public_index.json
-// the public edition's (dist/v1/study/index.json);
+// test/fixtures/public_index.json is the public series' index as it is
+// (dist/v1/study/index.json), and test/fixtures/advanced_index.json the
+// advanced series' (dist/v1/study/index-advanced.json);
 // test/fixtures/chapter_09.json is markel-advanced's chapter 9 trimmed to the
 // passages and blocks the tests use (every field as exported), so the tests
 // follow the export's real shape rather than a hand-written one.
@@ -25,15 +25,14 @@ void main(List<String> args) {
     stderr.writeln('usage: dart run tool/trim_fixture.dart <data/dist dir>');
     exit(64);
   }
-  final dist = args.single;
-  final beta = '$dist/study-beta/v1';
-  File('test/fixtures/index.json')
-      .writeAsStringSync(File('$beta/study/index.json').readAsStringSync());
+  final study = '${args.single}/v1/study';
   File('test/fixtures/public_index.json')
-      .writeAsStringSync(File('$dist/v1/study/index.json').readAsStringSync());
+      .writeAsStringSync(File('$study/index.json').readAsStringSync());
+  File('test/fixtures/advanced_index.json')
+      .writeAsStringSync(File('$study/index-advanced.json').readAsStringSync());
 
   final chapter = jsonDecode(
-    File('$beta/study/markel-advanced/chapter_09.json').readAsStringSync(),
+    File('$study/markel-advanced/chapter_09.json').readAsStringSync(),
   ) as Map<String, Object?>;
   final sections = <Object?>[];
   for (final s in chapter['sections']! as List) {

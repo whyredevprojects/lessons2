@@ -46,12 +46,8 @@ dependencies:
     path: ../../packages/text_sections
   offline:
     path: ../../packages/offline
-  # The build-time flags (the release channel, the study beta's closed-beta
-  # gate); read them through it only.
-  feature_flags:
-    path: ../../packages/feature_flags
-  # The study guide (a reader plugin), in every build: the public edition,
-  # or every series when feature_flags.studyBetaEnabled is on (the closed beta).
+  # The study guide (a reader plugin): the public edition, and the advanced
+  # series once the reader unlocks them.
   study_guide:
     path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3
@@ -61,7 +57,7 @@ dependencies:
   http: ^1.2.0
   # Catalog models + loader for the published /data/v1 data, from
   # shaar-hayichud-sections. pubspec.lock pins the exact version.
-  shaar_hayichud_data: ^1.5.0
+  shaar_hayichud_data: ^2.0.0
   # The bundled data (catalog, chapter text, chapter alignment indexes), so
   # the app works offline from the first launch. Its assets are bundled under
   # packages/shaar_hayichud_snapshot/. Refresh before a release with

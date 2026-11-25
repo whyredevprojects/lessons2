@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
+import '../data/study_settings.dart';
 import '../data/study_source.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/block_timeline.dart';
 import '../logic/guide_choice.dart';
 import '../logic/study_now.dart';
+import '../logic/study_tiers.dart';
 import '../model/study_model.dart';
 
 /// Where the guides come from; [StudyGuidePlugin] overrides it with the
@@ -19,10 +21,38 @@ final studySourceProvider = Provider<StudySource>(
   name: 'studySource',
 );
 
-/// The index of the published guides, read once per run (the cached copy
-/// when there is one); null when it can't be read.
-final studyIndexProvider = FutureProvider<StudyIndex?>(
-  (ref) => ref.watch(studySourceProvider).index(),
+/// Both published indexes ([StudyTiers]), read once per run (the cached
+/// copies when there are some).
+final studyTiersProvider = FutureProvider<StudyTiers>((ref) async {
+  final source = ref.watch(studySourceProvider);
+  final (public, advanced) = await (
+    source.index(),
+    source.advancedIndex(),
+  ).wait;
+  return StudyTiers(public: public, advanced: advanced);
+}, name: 'studyTiers');
+
+/// Whether the advanced series' guides are shown: unlocked, and their
+/// option on.
+final studyAdvancedShownProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(studyAdvancedUnlockedPref.provider) &&
+      ref.watch(studyAdvancedPref.provider),
+  name: 'studyAdvancedShown',
+);
+
+/// The index the reader chooses guides from ([StudyTiers.indexFor]): the
+/// public series, and the advanced ones while shown. Derived without a
+/// fetch, so turning the advanced series on or off neither reads the
+/// indexes again nor passes through loading. Its value is null when it
+/// can't be read.
+final studyIndexProvider = Provider<AsyncValue<StudyIndex?>>(
+  (ref) => ref
+      .watch(studyTiersProvider)
+      .whenData(
+        (tiers) =>
+            tiers.indexFor(withAdvanced: ref.watch(studyAdvancedShownProvider)),
+      ),
   name: 'studyIndex',
 );
 

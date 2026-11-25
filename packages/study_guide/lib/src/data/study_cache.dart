@@ -1,8 +1,7 @@
 import 'package:hive_ce/hive_ce.dart';
 
 /// Keeps network copies of the study files between launches, by their
-/// path on the site (`data/v1/study/...` for the public edition,
-/// `data/study-beta/v1/study/...` for the beta export).
+/// path on the site (`data/v1/study/...`).
 abstract interface class StudyCache {
   String? read(String path);
   Future<void> write(String path, String body);
@@ -30,8 +29,18 @@ class HiveStudyCache implements StudyCache {
 
   final Box<String> _box;
 
-  static Future<HiveStudyCache> open() async =>
-      HiveStudyCache._(await Hive.openBox<String>(boxName));
+  /// Where the retired closed beta's copies were kept: removed on [open].
+  static const _retiredPrefix = 'data/study-beta/';
+
+  static Future<HiveStudyCache> open() async {
+    final box = await Hive.openBox<String>(boxName);
+    final retired = [
+      for (final k in box.keys)
+        if (k is String && k.startsWith(_retiredPrefix)) k,
+    ];
+    if (retired.isNotEmpty) await box.deleteAll(retired);
+    return HiveStudyCache._(box);
+  }
 
   @override
   String? read(String path) => _box.get(path);

@@ -78,28 +78,19 @@ saved user state would be orphaned.
 Store builds come from GitHub Actions workflows started by hand
 (Actions tab → Run workflow): `.github/workflows/android.yml` (Google Play)
 and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
-`ios/fastlane/`), and their closed-beta twins; all four call the reusable
-`_android.yml` / `_ios.yml` with a release channel. The README's Android and iOS sections cover running them
-and the one-time store and GitHub setup.
+`ios/fastlane/`), which call the reusable `_android.yml` / `_ios.yml`. The
+README's Android and iOS sections cover running them and the one-time store
+and GitHub setup. Every build is the same app (no build flags); the study
+guide reads the public edition, its advanced series hidden until unlocked
+(`packages/study_guide`). Never give the study guide assets.
 
-- **Closed beta:** every build has the study guide, reading the public
-  edition (`/data/v1/study/`: the series whose teacher allowed publication).
-  The study beta (every series, from `/data/study-beta/v1/study/`) ships only in
-  `closed-beta` builds (`android-closed-beta.yml` to Google Play's `alpha`
-  track, reserved for it; `ios-closed-beta.yml` to TestFlight's internal
-  testers) and branch previews. The flag is a compile-time constant from
-  `packages/feature_flags`, set only by `tool/ci/flutter_build.sh` and
-  checked in every built artifact by `tool/ci/verify_gate.sh`. Never read
-  build flags elsewhere, never run `flutter build` in a workflow directly,
-  never name `StudyEdition.beta` outside `if (studyBetaEnabled)`, and never
-  give the study guide assets. The README's "Closed beta" explains every layer and how to cut one.
 - **Bundled data:** before a store release, cut a snapshot in
   shaar-hayichud-sections (push a `shaar_hayichud_snapshot-v1.<YYYYMMDD>.<n>`
   tag; its `packages/snapshot/README.md`), then run
   `dart pub upgrade shaar_hayichud_snapshot` here and commit `pubspec.lock`.
 - **Version:** bump the version name in `pubspec.yaml` for a new store
-  release. The build number is the workflow's run number plus 59 (the first
-  run is 60, past the numbers earlier builds took), not set here.
+  release. The build number comes from the workflow's run number (plus an
+  offset each workflow sets), not from here.
 - **Release notes:** `release_notes.json` is what Google Play shows as
   "What's new" (the Android workflow publishes it with the build; App Store
   notes are entered when submitting in App Store Connect). Keep it current.

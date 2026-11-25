@@ -20,12 +20,6 @@ permissions:
 jobs:
   build-and-preview:
     runs-on: ubuntu-latest
-    env:
-      # Where a preview's study beta reads /data/study-beta/ from (tool/ci/flutter_build.sh passes
-      # it to preview builds only). Empty means the app's own site, which publishes the export. Set
-      # the repository variable to point previews at a shaar-hayichud-sections branch preview, to
-      # review study data that isn't on master yet.
-      STUDY_DATA_BASE: ${{ vars.STUDY_DATA_BASE || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,13 +33,8 @@ jobs:
           SAFE="${SAFE,,}"
           echo "name=$SAFE" >> "$GITHUB_OUTPUT"
 
-      # Flutter, the build and the check that it has the study beta: previews (unlisted URLs)
-      # carry it for the owner's review, unlike production web and the stores
-      # (tool/ci/verify_gate.sh).
-      - name: Build and check the web app
+      - name: Build the web app
         uses: ./.github/actions/build-web
-        with:
-          channel: preview
 
       - name: Deploy to Cloudflare Pages
         id: deploy

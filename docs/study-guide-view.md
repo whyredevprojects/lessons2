@@ -1,5 +1,13 @@
 # Study Guide View: design spec (lessons2, closed beta)
 
+> **Superseded (later in November 2026):** the closed beta, its build flag,
+> release channels and CI gate, and the study-beta export are gone. Every
+> build reads `/data/v1/study/`: the public series' index and the advanced
+> series' (`index-advanced.json`), both public edition; the advanced series
+> are hidden until a reader unlocks them in the plugin. Everything below
+> about the beta, `feature_flags`, `tool/ci/` and `/data/study-beta/` is
+> history. Current rules: `packages/study_guide/CLAUDE.md`.
+>
 > **Update (November 2026):** the study guide now ships in every build,
 > reading the public edition (`/data/v1/study/`) of the series whose
 > teacher allowed publication; only the beta export of every series stays
