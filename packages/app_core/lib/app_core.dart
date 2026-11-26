@@ -2,6 +2,7 @@
 library;
 
 export 'src/appearance.dart';
+export 'src/content/extra_content.dart';
 export 'src/downloads/auto_download_controller.dart';
 export 'src/downloads/auto_download_policy.dart';
 export 'src/downloads/bulk_download.dart';
@@ -10,6 +11,7 @@ export 'src/playback/position_rules.dart';
 export 'src/playback/resume_point.dart';
 export 'src/providers/app_settings_provider.dart';
 export 'src/providers/content_providers.dart';
+export 'src/providers/extra_providers.dart';
 export 'src/providers/favorites_providers.dart';
 export 'src/providers/home_providers.dart';
 export 'src/providers/infrastructure_providers.dart';

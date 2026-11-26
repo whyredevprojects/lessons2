@@ -60,6 +60,26 @@ Simple read-through providers: `lecture(id)`, `series(id)`,
 `breadcrumbs` derives the trail by walking the destination's `parentId` chain
 recursively — breadcrumbs are not stored in favorites/recents.
 
+### Extra items (`content/extra_content.dart`, `extra_providers.dart`)
+An item marked `extra` in `data_models` is still published and reachable,
+but not offered by default (lists put it behind "More"). The flag is
+literal; **"effectively extra" (the item or any ancestor in its `parentId`
+chain is marked) is derived here, in one place**, and every rule about
+extras uses it rather than re-walking the tree: `isEffectivelyExtraProvider`
+(and the plain helpers beside it for code without Riverpod), the extra
+root of an item, and `playingInsideExtraOfProvider` (which extra child of a
+list holds the loaded class, so a page can open its "More" group). Extras
+are never nested, so inside a list that is not extra the child's own flag
+is the effective one. Rules that follow from it:
+- Autoplay and its look-ahead (`NextLectureFinder`) never move from normal
+  content into extras; from an extra class they continue inside its extra
+  root and skip extras again once out of it.
+- Progress leaves extras out of a module that is not extra (totals and
+  "Next up"); an extra module counts everything in it and, like every
+  module, appears only once started.
+- A home tile's own flag is for the home list; the tag it targets carries
+  the flag that everything else reads.
+
 ### `favorites_providers.dart`
 `FavoritesNotifier` (stream over `watchFavorites()`, `add` / `remove` methods)
 and `isFavorited(target)` stream.
@@ -113,6 +133,8 @@ progress. Net effect:
 - A lecture reachable *only* through a meta tag is silently excluded from
   every per-tag denominator. If such a lecture should count, surface it
   through the navigation tree as well.
+- Extra items under a module that is not extra are excluded too (see
+  "Extra items" above).
 
 The fixture test
 `packages/app_core/test/progress_providers_test.dart`
