@@ -19,6 +19,9 @@ class ShaarHayichudContent {
 
   /// Maps a catalog into nav tags (`#` / `##`), series (`###`) and lectures.
   ///
+  /// The catalog's `extra` flag is carried onto the marked node only, as in
+  /// the catalog; app_core derives that its descendants are extra too.
+  ///
   /// Throws [FormatException] if the catalog violates the structure the app
   /// relies on (unknown nesting, duplicate IDs), so a bad network copy can be
   /// rejected in favour of the bundled snapshot.
@@ -47,6 +50,7 @@ class ShaarHayichudContent {
         ],
         parentId: parentId,
         displayOrder: l.displayOrder,
+        extra: l.isExtra,
       );
       lectures[l.id] = lecture;
       return lecture;
@@ -72,6 +76,7 @@ class ShaarHayichudContent {
         lectureRefs: refs,
         parentId: parentId,
         displayOrder: s.displayOrder,
+        extra: s.isExtra,
       );
     }
 
@@ -89,6 +94,7 @@ class ShaarHayichudContent {
               title: item.title,
               parentId: tag.id,
               displayOrder: item.displayOrder,
+              extra: item.isExtra,
             );
             addTagChildren(item, allowSubTags: false);
           case CatalogSection():
@@ -107,12 +113,19 @@ class ShaarHayichudContent {
         );
       }
       claimSectionId(top.id);
-      navTags[top.id] = NavigationTag(id: top.id, title: top.title);
+      navTags[top.id] = NavigationTag(
+        id: top.id,
+        title: top.title,
+        extra: top.isExtra,
+      );
+      // The home list sees only the tile's flag, so a top-level extra marks
+      // both the tile and the tag it opens.
       topLevelItems.add(
         TopLevelItem(
           id: 'top_${top.id}',
           title: top.title,
           target: TopLevelTarget.navigationTag(top.id),
+          extra: top.isExtra,
         ),
       );
       addTagChildren(top, allowSubTags: true);

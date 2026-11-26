@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shaar_hayichud/shaar_hayichud.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 import 'bundled_snapshot.dart';
 
@@ -26,10 +27,16 @@ class _MemoryCache implements CatalogCache {
 
 void main() {
   final bundled = readBundledSnapshot('catalog.json');
+  // The bundled snapshot's top-level series, whatever it currently holds.
+  final bundledTopIds = [
+    for (final s in parseCatalog(bundled).series) 'top_${s.id}',
+  ];
   // A valid catalog that differs from the bundled one: drop the last series.
-  final live = bundled.replaceFirst(
-    RegExp(r',\{"type":"section","id":"73".*\]\}$'),
-    ']}',
+  final live = jsonEncode(
+    (jsonDecode(bundled) as Map<String, dynamic>)..update(
+      'series',
+      (series) => (series as List).sublist(0, series.length - 1),
+    ),
   );
 
   CatalogLoader loader(_MemoryCache cache, http.Client client) =>
@@ -42,8 +49,8 @@ void main() {
       loader(
         cache,
         MockClient((_) async => http.Response('', 500)),
-      ).load().topLevelItems,
-      hasLength(3),
+      ).load().topLevelItems.map((t) => t.id),
+      bundledTopIds.sublist(0, bundledTopIds.length - 1),
     );
   });
 
@@ -52,12 +59,7 @@ void main() {
       _MemoryCache(),
       MockClient((_) async => http.Response('', 500)),
     ).load();
-    expect(content.topLevelItems.map((t) => t.id), [
-      'top_0',
-      'top_37',
-      'top_75',
-      'top_73',
-    ]);
+    expect(content.topLevelItems.map((t) => t.id), bundledTopIds);
   });
 
   test('load ignores an invalid cached copy', () {
@@ -65,7 +67,7 @@ void main() {
       _MemoryCache('<html>not json</html>'),
       MockClient((_) async => http.Response('', 500)),
     ).load();
-    expect(content.topLevelItems, hasLength(4));
+    expect(content.topLevelItems.map((t) => t.id), bundledTopIds);
   });
 
   test('refresh caches a valid 200 response from the live URL', () async {
