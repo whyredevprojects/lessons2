@@ -16,7 +16,7 @@ dependencies:
   flutter_riverpod: ^3.4.3
   riverpod_annotation: ^4.0.7
   # The v1 data format (the section tree).
-  shaar_hayichud_data: ^2.0.0
+  shaar_hayichud_data: ^2.1.0
 dev_dependencies:
   app_core:
     path: ../app_core

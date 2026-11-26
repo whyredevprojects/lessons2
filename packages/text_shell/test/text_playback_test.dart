@@ -6,6 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_plugin.dart';
+
+/// Series 0 is teacher W's; 7 is teacher M's (9, not on the chapter, is W's
+/// too in the tests that say so).
+const _teachers = {'0': 'W', '7': 'M'};
 
 ChapterAlignmentsLecture _l(String id, String series) =>
     ChapterAlignmentsLecture(
@@ -14,6 +19,7 @@ ChapterAlignmentsLecture _l(String id, String series) =>
       title: 'Part $id',
       seriesId: series,
       series: 'Teacher $series',
+      teacher: _teachers[series],
       part: '',
       durationSeconds: 600,
       alignment: '',
@@ -107,6 +113,7 @@ class _Playback extends PlaybackNotifier {
 
 Future<(ProviderContainer, _Playback)> _container({
   String? teacher,
+  String? savedTeacher,
   Set<String> missing = const {},
   _Content? content,
 }) async {
@@ -122,7 +129,9 @@ Future<(ProviderContainer, _Playback)> _container({
   );
   addTearDown(c.dispose);
   if (teacher != null) {
-    await c.read(textSettingsProvider.notifier).setPreferredSeries(teacher);
+    await c
+        .read(textSettingsProvider.notifier)
+        .setPreferredSeries(teacher, teacher: savedTeacher);
   }
   return (c, playback);
 }
@@ -207,6 +216,30 @@ void main() {
           .playLine('chapter_01', _data, 'l1');
       expect(result?.lectureId, 'A');
       expect(result?.note, LinePlayNote.teacherNotOnChapter);
+    });
+
+    test('the saved series not on the chapter but another series of its '
+        'teacher is: that one plays, with no note', () async {
+      final (c, _) = await _container(teacher: '9', savedTeacher: 'M');
+      expect(c.read(readerTeacherProvider('chapter_01')), isNull);
+      await c.read(chapterFollowIndexProvider('chapter_01').future);
+      expect(c.read(readerTeacherProvider('chapter_01'))?.id, '7');
+      final result = await c
+          .read(textPlaybackProvider)
+          .playLine('chapter_01', _data, 'l3');
+      expect(result?.lectureId, 'B');
+      expect(result?.note, LinePlayNote.none);
+    });
+
+    test('learnTeacher fills in the teacher of a series saved without one, '
+        'from a chapter that has it', () async {
+      final (c, _) = await _container(teacher: '7');
+      final settings = c.read(textSettingsProvider.notifier);
+      expect(c.read(textSettingsProvider).preferredTeacher, isNull);
+      await settings.learnTeacher(_data.series);
+      expect(c.read(textSettingsProvider).preferredTeacher, 'M');
+      await settings.setPreferredSeries(null);
+      expect(c.read(textSettingsProvider).preferredTeacher, isNull);
     });
 
     test('a class chosen: the saved teacher missing from the chapter is no '

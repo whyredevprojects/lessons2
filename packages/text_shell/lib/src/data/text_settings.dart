@@ -24,6 +24,7 @@ final class ReadingPlace {
 final class TextSettings {
   const TextSettings({
     this.preferredSeriesId,
+    this.preferredTeacher,
     this.followAlong = true,
     this.fontScale = 1.0,
     this.lastRead,
@@ -32,6 +33,12 @@ final class TextSettings {
   /// The teacher (catalog series id) chosen in the reader; null until one is
   /// picked (the default teacher plays then).
   final String? preferredSeriesId;
+
+  /// The teacher of [preferredSeriesId], when known: where that series has
+  /// no classes on a chapter, another series of the same teacher there is
+  /// chosen quietly. Null for a choice saved before series had teachers,
+  /// until a chapter with that series fills it in.
+  final String? preferredTeacher;
 
   /// Highlight and scroll to the line being discussed while a class plays.
   final bool followAlong;
@@ -44,6 +51,7 @@ final class TextSettings {
 
   TextSettings copyWith({
     String? Function()? preferredSeriesId,
+    String? Function()? preferredTeacher,
     bool? followAlong,
     double? fontScale,
     ReadingPlace? Function()? lastRead,
@@ -51,6 +59,9 @@ final class TextSettings {
     preferredSeriesId: preferredSeriesId != null
         ? preferredSeriesId()
         : this.preferredSeriesId,
+    preferredTeacher: preferredTeacher != null
+        ? preferredTeacher()
+        : this.preferredTeacher,
     followAlong: followAlong ?? this.followAlong,
     fontScale: fontScale ?? this.fontScale,
     lastRead: lastRead != null ? lastRead() : this.lastRead,
@@ -61,6 +72,7 @@ final class TextSettings {
 /// own. A [TextPref] (an extension's own preference) never uses one.
 const coreTextSettingsKeys = {
   'preferredSeriesId',
+  'preferredTeacher',
   'followAlong',
   'fontScale',
   'lastReadChapter',
@@ -92,6 +104,7 @@ abstract class _KeyValueTextSettingsStore implements TextSettingsStore {
     final chapter = readValue('lastReadChapter') as String?;
     return TextSettings(
       preferredSeriesId: readValue('preferredSeriesId') as String?,
+      preferredTeacher: readValue('preferredTeacher') as String?,
       followAlong: readValue('followAlong') as bool? ?? true,
       fontScale: (readValue('fontScale') as num?)?.toDouble() ?? 1.0,
       lastRead: chapter == null
@@ -105,6 +118,7 @@ abstract class _KeyValueTextSettingsStore implements TextSettingsStore {
   @override
   Future<void> write(TextSettings s) => Future.wait([
     writeValue('preferredSeriesId', s.preferredSeriesId),
+    writeValue('preferredTeacher', s.preferredTeacher),
     writeValue('followAlong', s.followAlong),
     writeValue('fontScale', s.fontScale),
     writeValue('lastReadChapter', s.lastRead?.chapterKey),

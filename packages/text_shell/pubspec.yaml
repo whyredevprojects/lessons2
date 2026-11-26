@@ -28,7 +28,7 @@ dependencies:
   hive_ce: ^2.19.3
   http: ^1.2.0
   # The v1 data format and the follow-along logic shared with the site.
-  shaar_hayichud_data: ^2.0.0
+  shaar_hayichud_data: ^2.1.0
   clock: ^1.1.2
 dev_dependencies:
   # A small catalog for the routing tests.
