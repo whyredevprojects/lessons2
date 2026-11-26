@@ -976,10 +976,10 @@ packages:
     dependency: transitive
     description:
       name: shaar_hayichud_snapshot
-      sha256: e3cc32d5a622ed18af2e5bc58c6890a1cbe42f7ac5936a08ff5b1f592fd4b7f3
+      sha256: b514bbe37a4b25607a63ac0fa3bf784164f4d9085921c8fc5074bd114e060a53
       url: "https://pub.dev"
     source: hosted
-    version: "1.20261110.0"
+    version: "1.20261126.0"
   shelf:
     dependency: transitive
     description:
