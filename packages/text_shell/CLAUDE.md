@@ -1,8 +1,8 @@
 # CLAUDE.md — packages/text_shell
 
 The text-library shell. A book's text is the main screen; classes attach to
-its lines (tap a line to play or continue from it, follow along while a class
-plays); the lecture library (`app_shell`'s pages) is a secondary Classes
+its lines (a line's play button plays or continues from it, follow along
+while a class plays); the lecture library (`app_shell`'s pages) is a secondary Classes
 tab. Built on [`app_core`](../app_core/CLAUDE.md) like `app_shell`, and the
 reason `app_core` was split out.
 
@@ -72,13 +72,24 @@ reason `app_core` was split out.
     (reveal a line, play a line or a class from a moment, a note), so the
     shell's rules (the chosen class, the intro offer, the quiet window)
     stay its own; what they hear of it (the followed lines, each play the
-    reader asks for, the line it opened at) comes through it too.
+    reader asks for, each line tapped, the line it opened at, and what is
+    in view with why the text last moved) comes through it too. A pane
+    kept in step with the text acts only on the reader's own scrolls:
+    every move the core makes (follow along, reveals, keeping its place,
+    opening at a line, a plugin's) is tagged with its cause where it
+    starts, and any other scroll is the reader's. The same seam lets a
+    plugin align the text to a line (unmarked, no quiet window) and hold
+    follow along while its pane leads; the core lets go of that hold by
+    itself on any play and when the reader scrolls the followed line back
+    into view, and without a plugin holding it follow along is unchanged. **Only the play button plays.** A tap on a line's words
+    plays nothing and doesn't move the text; it only tells the plugins
+    which line the reader pointed at (the study guide shows its place).
   - **Both add their own reading options** (rows after the core's size and
     look: the layout's, then each plugin's) **and own their preferences**
     (`TextPref`, below). Per-track or per-app gating is the app's choice of
     which extensions it passes; there is no feature-flag mechanism.
   - **Fixed in the core, on purpose:** the line cell (its play button, the
-    follow-along and marked highlight, tap to play: a layout places lines
+    follow-along and marked highlight, the tap on its words: a layout places lines
     through `ReaderTextScope.line` but cannot redraw them, so follow along
     behaves alike in every app), the single scroll view holding every line
     of the text with its `LineScroller` (a layout puts every line in it; a

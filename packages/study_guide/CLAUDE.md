@@ -59,6 +59,17 @@ before changing behaviour.
   offstage) so it stays mounted, and only through `reflow`, so it keeps
   its place. Its follow-along (and quiet window) are the host's; the
   guide's own follow is the pane's and never moves the text.
+- **Keeping text and guide together is opt-in** (a preference, flipped
+  from the reading options or the divider's chain link; never in the
+  guide-alone layout). It matches passages, not offsets, once the
+  pane the reader scrolled comes to rest, and it moves the other pane
+  only through the seam (aligning the text, holding its follow along).
+  Only the reader's own scrolls lead, never a pane's following, a reveal
+  or the other pane's move, so nothing echoes. The coordination lives in
+  the plugin's bindings (`lib/src/plugin/scroll_together.dart`); the
+  pane and the split only take what they need as data and callbacks, and
+  what a guide item stands for in the text is `GuideItems`'. The design
+  is §3 of the spec.
 - **Amber means now playing**, nothing else: the guide's tints
   (`StudyColors`) stay apart from `ReaderColors.followFill`/`followBar`.
 - **The guide's list is `scrollable_positioned_list`**, the spec's

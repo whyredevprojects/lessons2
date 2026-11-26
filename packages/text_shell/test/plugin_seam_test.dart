@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
@@ -69,6 +70,11 @@ class _Split extends ConsumerWidget {
                 ValueListenableBuilder(
                   valueListenable: scope.plays,
                   builder: (_, plays, _) => Text('plays $plays'),
+                ),
+                ValueListenableBuilder(
+                  valueListenable: scope.taps,
+                  builder: (_, tap, _) =>
+                      Text('tapped ${tap?.lineId} #${identityHashCode(tap)}'),
                 ),
                 Text('opened at ${scope.openedAt}'),
                 TextButton(
@@ -254,6 +260,12 @@ double _offset(WidgetTester tester) => tester
     .state<ScrollableState>(find.byType(Scrollable).first)
     .position
     .pixels;
+
+/// Lets the reader's timers (quiet window, marks) run out.
+Future<void> _drain(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 6));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _openOptions(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Reading options'));
@@ -483,12 +495,276 @@ void main() {
     expect(find.text('plays 4'), findsOneWidget);
   });
 
+  testWidgets('the plugin hears each line tapped in the text, the same one '
+      'again too; a tap plays nothing', (tester) async {
+    await _pump(tester, split: true);
+    expect(find.textContaining('tapped null'), findsOneWidget);
+    final line = find.byWidgetPredicate(
+      (w) => w is ReaderLineView && w.line.id == 'l2',
+    );
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    final first = find.textContaining('tapped l2 #');
+    expect(first, findsOneWidget);
+    final label = tester.widget<Text>(first).data;
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('tapped l2 #'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.textContaining('tapped l2 #')).data,
+      isNot(label),
+    );
+    expect(find.text('plays 0'), findsOneWidget);
+  });
+
   testWidgets('the plugin knows the line the reader was opened at', (
     tester,
   ) async {
     await _pump(tester, split: true, lineId: 'l25');
     expect(find.text('opened at l25'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  group('what the text shows, aligning it and holding follow along', () {
+    ReaderScope scopeOf(WidgetTester tester) =>
+        tester.widget<_Split>(find.byType(_Split)).scope;
+
+    /// Every view the scope publishes from now on.
+    List<ReaderView> record(WidgetTester tester) {
+      final views = <ReaderView>[];
+      final scope = scopeOf(tester);
+      void add() => views.add(scope.view.value);
+      scope.view.addListener(add);
+      addTearDown(() => scope.view.removeListener(add));
+      // The first listener has what is in view measured at once.
+      views.clear();
+      return views;
+    }
+
+    /// Line [i]'s top as a share of the text's pane.
+    double topShare(WidgetTester tester, int i) {
+      final view = tester.getRect(_textView);
+      return (tester.getRect(_line(i)).top - view.top) / view.height;
+    }
+
+    testWidgets('a drag reports the reader\'s own scroll, then its rest, '
+        'with what is in view', (tester) async {
+      await _pump(tester, split: true);
+      final views = record(tester);
+      await tester.drag(_textView, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      expect(views.where((v) => !v.settled).map((v) => v.cause).toSet(), {
+        ReaderScrollCause.user,
+      });
+      final last = views.last;
+      expect(last.cause, ReaderScrollCause.user);
+      expect(last.settled, isTrue);
+      expect(last.order, [for (var i = 0; i < 30; i++) 'l$i']);
+      expect(last.visible, isNotEmpty);
+      expect(last.visible.keys.first, last.topLine);
+      // The anchor: the first line at or below a quarter down.
+      final anchor = int.parse(last.anchorLine!.substring(1));
+      expect(topShare(tester, anchor), greaterThanOrEqualTo(0.249));
+      expect(topShare(tester, anchor - 1), lessThan(0.25));
+      final e = last.visible[last.anchorLine]!;
+      expect(e.top, closeTo(topShare(tester, anchor), 0.01));
+      await _drain(tester);
+    });
+
+    testWidgets('nothing is measured until something listens; the first '
+        'listener gets what is in view at once', (tester) async {
+      await _pump(tester, split: true);
+      final scope = scopeOf(tester);
+      final unlistened = scope.view.value;
+      await tester.drag(_textView, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      expect(scope.view.value, same(unlistened));
+      void nothing() {}
+      scope.view.addListener(nothing);
+      addTearDown(() => scope.view.removeListener(nothing));
+      expect(scope.view.value.cause, ReaderScrollCause.user);
+      expect(scope.view.value.anchorLine, isNotNull);
+      await _drain(tester);
+    });
+
+    testWidgets('a wheel scroll during follow along\'s move is the '
+        'reader\'s: follow along waits out the quiet window', (tester) async {
+      final container = await _pump(tester, split: true);
+      final player =
+          container.read(playbackProvider.notifier) as FakeReaderPlayback;
+      final views = record(tester);
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      player.at(const Duration(seconds: 31));
+      // Follow along's move to l28 under way.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(views.last.cause, ReaderScrollCause.follow);
+      tester.binding.handlePointerEvent(
+        PointerScrollEvent(
+          position: tester.getCenter(_textView),
+          scrollDelta: const Offset(0, -2000),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(views.last.cause, ReaderScrollCause.user);
+      expect(_inView(tester, 28), isFalse);
+      // The class moves on: follow along waits, then catches up.
+      player.at(const Duration(seconds: 33));
+      await tester.pump(const Duration(seconds: 1));
+      expect(_inView(tester, 29), isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 29), isTrue);
+    });
+
+    testWidgets('follow along, a reveal and an open report their own '
+        'causes', (tester) async {
+      await _pump(tester, split: true, lineId: 'l20');
+      expect(scopeOf(tester).view.value.cause, isNot(ReaderScrollCause.user));
+      await _drain(tester);
+      // Opened at once more, in the same chapter.
+      final opened = record(tester);
+      await tester.pumpWidget(
+        ReaderTestApp(
+          container: ProviderScope.containerOf(
+            tester.element(find.byType(_Split)),
+          ),
+          lineId: 'l2',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(opened.map((v) => v.cause), contains(ReaderScrollCause.open));
+      expect(
+        opened.map((v) => v.cause),
+        isNot(contains(ReaderScrollCause.user)),
+      );
+      await _drain(tester);
+
+      final views = record(tester);
+      await tester.tap(find.text('Show l25'));
+      await tester.pumpAndSettle();
+      expect(views.map((v) => v.cause).toSet(), {ReaderScrollCause.reveal});
+      await _drain(tester);
+
+      views.clear();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(_Split)),
+      );
+      final player =
+          container.read(playbackProvider.notifier) as FakeReaderPlayback;
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      views.clear();
+      player.at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 28), isTrue);
+      expect(views, isNotEmpty);
+      expect(views.map((v) => v.cause).toSet(), {ReaderScrollCause.follow});
+      await _drain(tester);
+    });
+
+    testWidgets('alignLine puts the line at its alignment, unmarked, even '
+        'when it is in view, and ignores a line not in the chapter', (
+      tester,
+    ) async {
+      await _pump(tester, split: true);
+      final scope = scopeOf(tester);
+      expect(_inView(tester, 3), isTrue);
+      final views = record(tester);
+      scope.alignLine('l3', alignment: 0.25);
+      await tester.pumpAndSettle();
+      expect(topShare(tester, 3), closeTo(0.25, 0.01));
+      expect(views.map((v) => v.cause).toSet(), {ReaderScrollCause.plugin});
+      expect(views.last.anchorLine, 'l3');
+      final view = tester.widget<ReaderLineView>(
+        find.byWidgetPredicate((w) => w is ReaderLineView && w.line.id == 'l3'),
+      );
+      expect(view.marked.value, isNull);
+
+      scope.alignLine('l12', alignment: 0.5, animate: false);
+      await tester.pump();
+      expect(topShare(tester, 12), closeTo(0.5, 0.01));
+
+      final before = _offset(tester);
+      scope.alignLine('nope', alignment: 0.25);
+      await tester.pumpAndSettle();
+      expect(_offset(tester), before);
+    });
+
+    testWidgets('alignLine leaves follow along free: no quiet window', (
+      tester,
+    ) async {
+      final container = await _pump(tester, split: true);
+      final player =
+          container.read(playbackProvider.notifier) as FakeReaderPlayback;
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      scopeOf(tester).alignLine('l15', alignment: 0.25);
+      await tester.pumpAndSettle();
+      player.at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 28), isTrue);
+    });
+
+    testWidgets('pauseFollow holds the text past the quiet window; a play '
+        'lets go', (tester) async {
+      final container = await _pump(tester, split: true);
+      final player =
+          container.read(playbackProvider.notifier) as FakeReaderPlayback;
+      final scope = scopeOf(tester);
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      scope.pauseFollow();
+      expect(scope.followPaused.value, isTrue);
+      player.at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 28), isFalse);
+
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      expect(scope.followPaused.value, isFalse);
+      player.at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 28), isTrue);
+    });
+
+    testWidgets('pauseFollow is let go by scrolling the followed line back '
+        'into view, and by resumeFollow', (tester) async {
+      final container = await _pump(tester, split: true);
+      final player =
+          container.read(playbackProvider.notifier) as FakeReaderPlayback;
+      final scope = scopeOf(tester);
+      await tester.tap(find.text('Play l1'));
+      await tester.pumpAndSettle();
+      scope.pauseFollow();
+      player.at(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 28), isFalse);
+      // Elsewhere: still held.
+      await tester.drag(_textView, const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(scope.followPaused.value, isTrue);
+      // To the end, where l28 is.
+      await tester.drag(_textView, const Offset(0, -3000));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 28), isTrue);
+      expect(scope.followPaused.value, isFalse);
+      await _drain(tester);
+
+      scope.alignLine('l2', alignment: 0.25);
+      await tester.pumpAndSettle();
+      scope.pauseFollow();
+      player.at(const Duration(seconds: 33));
+      await tester.pumpAndSettle();
+      expect(_inView(tester, 29), isFalse);
+      scope.resumeFollow();
+      await tester.pumpAndSettle();
+      expect(scope.followPaused.value, isFalse);
+      expect(_inView(tester, 29), isTrue);
+    });
   });
 
   test('the shell\'s reader colours say which palette they are', () {

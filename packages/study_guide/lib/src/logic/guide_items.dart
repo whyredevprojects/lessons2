@@ -78,9 +78,10 @@ final class GuideFooterItem extends GuideItem {
   const GuideFooterItem();
 }
 
-/// A guide flattened into [items], with where each block and line went.
+/// A guide flattened into [items], with where each block and line went,
+/// and the lines of the text each item stands for.
 final class GuideItems {
-  GuideItems._(this.items, this._blockItem, this._lineItem);
+  GuideItems._(this.items, this._blockItem, this._lineItem, this._itemLines);
 
   /// [guide]'s items: its header; for each section its title and, unless
   /// [collapsed] (section indexes), its summary and passages (each a
@@ -100,6 +101,13 @@ final class GuideItems {
     final items = <GuideItem>[const GuideHeaderItem()];
     final blockItem = <int, int>{};
     final lineItem = <String, int>{};
+    // Each item's passage's lines, in step with items.
+    final itemLines = <List<String>>[const []];
+    void add(GuideItem item, List<String> lines) {
+      items.add(item);
+      itemLines.add(lines);
+    }
+
     final order = [...lectures];
     int ordinal(String lecture) {
       var i = order.indexOf(lecture);
@@ -115,9 +123,11 @@ final class GuideItems {
     for (final (s, section) in guide.sections.indexed) {
       final title = items.length;
       final isCollapsed = collapsed.contains(s);
-      items.add(SectionTitleItem(s, collapsed: isCollapsed));
+      // A section's title and summary stand for its first passage.
+      final opening = section.passages.firstOrNull?.lines ?? const <String>[];
+      add(SectionTitleItem(s, collapsed: isCollapsed), opening);
       if (!isCollapsed && section.summary.trim().isNotEmpty) {
-        items.add(SectionSummaryItem(s));
+        add(SectionSummaryItem(s), opening);
       }
       for (final (p, passage) in section.passages.indexed) {
         if (isCollapsed) {
@@ -131,34 +141,41 @@ final class GuideItems {
           continue;
         }
         final header = items.length;
-        items.add(PassageHeaderItem(s, p));
-        for (final line in passage.lines) {
+        final lines = passage.lines;
+        add(PassageHeaderItem(s, p), lines);
+        for (final line in lines) {
           lineItem.putIfAbsent(line, () => header);
         }
-        if (phrases && passage.hasTranslation)
-          items.add(PhrasesItem(s, p));
+        if (phrases && passage.hasTranslation) add(PhrasesItem(s, p), lines);
         for (final b in passage.blocks) {
           final lecture = b.main?.lecture;
           if (lecture != null) {
             if (previousLecture != null && lecture != previousLecture) {
-              items.add(LectureDividerItem(lecture, ordinal(lecture)));
+              // Stands for the block after it.
+              add(LectureDividerItem(lecture, ordinal(lecture)), lines);
             } else {
               ordinal(lecture);
             }
             previousLecture = lecture;
           }
           blockItem[block] = items.length;
-          items.add(BlockItem(s, p, block++));
+          add(BlockItem(s, p, block++), lines);
         }
       }
     }
-    items.add(const GuideFooterItem());
-    return GuideItems._(List.unmodifiable(items), blockItem, lineItem);
+    add(const GuideFooterItem(), const []);
+    return GuideItems._(
+      List.unmodifiable(items),
+      blockItem,
+      lineItem,
+      List.unmodifiable(itemLines),
+    );
   }
 
   final List<GuideItem> items;
   final Map<int, int> _blockItem;
   final Map<String, int> _lineItem;
+  final List<List<String>> _itemLines;
 
   /// The item showing block [block]: its own, or its section's title when
   /// the section is collapsed; null for no such block.
@@ -167,4 +184,34 @@ final class GuideItems {
   /// The item of the passage holding [lineId] (its header, or its
   /// section's title when collapsed); null for a line no passage has.
   int? itemOfLine(String lineId) => _lineItem[lineId];
+
+  /// The lines of the text item [item] stands for: a passage's header,
+  /// phrases and blocks their passage's; a section's title (folded or not)
+  /// and summary its first passage's; a lecture divider the block after
+  /// it's. None for the header, the footer or no such item.
+  List<String> linesOf(int item) =>
+      item >= 0 && item < _itemLines.length ? _itemLines[item] : const [];
+
+  /// The first of [linesOf] [item], or null for none: the passage it stands
+  /// for, by its first line (`itemOfLine(firstLineOf(i)) == i` for a
+  /// passage's header, or a folded section's title).
+  String? firstLineOf(int item) => linesOf(item).firstOrNull;
+
+  /// The item of the passage holding [lineId] ([itemOfLine]); for a line no
+  /// passage has, the passage of the nearest line before it in the text's
+  /// [order] that one has, else the guide's first passage. Null for a guide
+  /// with no lines.
+  int? itemOfTextLine(String lineId, List<String> order) {
+    final own = _lineItem[lineId];
+    if (own != null) return own;
+    for (var i = order.indexOf(lineId) - 1; i >= 0; i--) {
+      final item = _lineItem[order[i]];
+      if (item != null) return item;
+    }
+    // The first passage: the first item any line maps to.
+    return _lineItem.values.fold<int?>(
+      null,
+      (first, i) => first == null || i < first ? i : first,
+    );
+  }
 }

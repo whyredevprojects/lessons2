@@ -62,6 +62,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   final _selectionKey = GlobalKey<SelectionAreaState>();
   final _current = ValueNotifier<Set<String>>(const {});
   final _plays = ValueNotifier<int>(0);
+  final _taps = ValueNotifier<LineTap?>(null);
+
+  /// Follow along held by a plugin ([ReaderScope.pauseFollow]).
+  final _followPaused = ValueNotifier<bool>(false);
   final _marked = ValueNotifier<String?>(null);
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
@@ -99,11 +103,17 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     openedAt: widget.lineId,
     current: _current,
     plays: _plays,
+    taps: _taps,
+    view: _scroller.view,
+    followPaused: _followPaused,
     reflow: (change) {
       _scroller.keepPlace();
       return change();
     },
     revealLine: _revealLine,
+    alignLine: _alignLine,
+    pauseFollow: _pauseFollow,
+    resumeFollow: _resumeFollow,
     playLine: _play,
     playAt: _playAt,
     note: _note,
@@ -179,6 +189,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _scroller.dispose();
     _current.dispose();
     _plays.dispose();
+    _taps.dispose();
+    _followPaused.dispose();
     _marked.dispose();
     super.dispose();
   }
@@ -198,11 +210,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// revealed. After the reader scrolls by hand it waits out the quiet
   /// window, then catches up, rather than waiting for the next line (which
   /// can be minutes of explanation away). Before the text is laid out, the
-  /// first layout catches up.
+  /// first layout catches up. Not while a plugin holds it
+  /// ([_followPaused]).
   void _follow() {
     _followTimer?.cancel();
     _followTimer = null;
-    if (!mounted || _revealFor != null) return;
+    if (!mounted || _revealFor != null || _followPaused.value) return;
     final span = ref.read(readerFollowedSpanProvider(widget.chapterKey));
     if (span == null || span.keys.isEmpty) return;
     final playback = ref.read(playbackProvider);
@@ -213,8 +226,33 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       return;
     }
     if (!_scroller.isLaidOut(span.keys.first)) return;
-    _scroller.bringIntoView(span.keys.first);
+    if (!_scroller.bringIntoView(
+      span.keys.first,
+      cause: ReaderScrollCause.follow,
+    )) {
+      // Already in view: follow along has caught up all the same.
+      _scroller.publish(ReaderScrollCause.follow);
+    }
   }
+
+  /// A plugin holds follow along ([ReaderScope.pauseFollow]).
+  void _pauseFollow() {
+    if (!mounted) return;
+    _followTimer?.cancel();
+    _followTimer = null;
+    _followPaused.value = true;
+  }
+
+  /// A plugin lets follow along go on ([ReaderScope.resumeFollow]).
+  void _resumeFollow() {
+    if (!mounted || !_followPaused.value) return;
+    _followPaused.value = false;
+    _follow();
+  }
+
+  /// Any play the reader asks for lets go of a plugin's hold (the play's
+  /// own reveal and follow-along then apply).
+  void _releaseFollow() => _followPaused.value = false;
 
   // ── Opening at a line, keeping the place ──
 
@@ -251,6 +289,21 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     });
   }
 
+  /// A plugin aligning the text to its pane ([ReaderScope.alignLine]): no
+  /// mark, and the quiet window left as it is.
+  void _alignLine(
+    String lineId, {
+    double alignment = LineScroller.anchorAlignment,
+    bool animate = true,
+  }) {
+    if (!mounted ||
+        !_scroller.order.contains(lineId) ||
+        !_scroller.isLaidOut(lineId)) {
+      return;
+    }
+    _scroller.alignLine(lineId, alignment: alignment, animate: animate);
+  }
+
   /// A plugin's explicit reveal ([ReaderScope.revealLine]): scrolls to
   /// [lineId] whatever the quiet window, marks it, and has follow-along
   /// wait as after a scroll by hand when the line is not the followed one.
@@ -278,6 +331,18 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       n,
       onSettled: (top) => _place.queue(ReadingPlace(widget.chapterKey, top)),
     );
+    // The reader scrolled the followed line back into view: a plugin's
+    // hold is over.
+    if (n is ScrollEndNotification &&
+        n.depth == 0 &&
+        _followPaused.value &&
+        _scroller.lastCause == ReaderScrollCause.user) {
+      final span = ref.read(readerFollowedSpanProvider(widget.chapterKey));
+      final line = span?.keys.firstOrNull;
+      if (line != null && _scroller.isVisible(line) == true) {
+        _followPaused.value = false;
+      }
+    }
     // A scroll by hand: follow-along comes back once the quiet window ends.
     if (!_scroller.isQuiet) _follow();
     return handled;
@@ -291,6 +356,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // A tap is the reader's latest choice: a class chosen before it is not
     // revealed any more.
     _revealFor = null;
+    _releaseFollow();
     _plays.value++;
     _place.queue(ReadingPlace(widget.chapterKey, lineId));
     final result = await ref
@@ -325,6 +391,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   Future<bool> _playAt(String lectureId, Duration at) async {
     // The reader's latest choice: a class chosen before it is not revealed.
     _revealFor = null;
+    _releaseFollow();
     _plays.value++;
     ref.read(fromStartOfferProvider.notifier).clear();
     final ok = await ref
@@ -351,12 +418,14 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
 
   void _tapLine(String lineId) {
     if (_hasSelection) {
-      // A tap on selected text dismisses the selection, it does not play.
+      // A tap on selected text dismisses the selection, nothing more.
       _selectionKey.currentState?.selectableRegion.clearSelection();
       _hasSelection = false;
       return;
     }
-    _play(lineId);
+    // Only the play button plays; a tap on the words points at the line
+    // for the plugins (a study guide shows its place).
+    _taps.value = LineTap(lineId);
   }
 
   /// Shows [text] briefly at the foot of the reader, above the player area
@@ -399,6 +468,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// it stands ([_reveal]).
   Future<void> _chooseClass(ChapterAlignmentsLecture lecture) async {
     _revealFor = lecture.id;
+    _releaseFollow();
     _plays.value++;
     final ok = await ref
         .read(textPlaybackProvider)
@@ -516,10 +586,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   error: e,
                   onRetry: () => ref.invalidate(chapterProvider(key)),
                 ),
-                data: (chapter) => _body(
-                  context,
-                  _text(context, chapter, index, fontScale, follow),
-                ),
+                data: (chapter) =>
+                    _body(context, _text(context, chapter, index, fontScale)),
               ),
             ),
           ],
@@ -531,7 +599,14 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// The text's scroll view as the app's plugins wrap it (a companion pane
   /// beside it, say), in their order.
   Widget _body(BuildContext context, Widget text) {
-    Widget body = KeyedSubtree(key: _textPaneKey, child: text);
+    Widget body = KeyedSubtree(
+      key: _textPaneKey,
+      // Its pane resized: what is in view is published again.
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: _scroller.onMetrics,
+        child: text,
+      ),
+    );
     for (final plugin in ref.watch(readerPluginsProvider)) {
       body = plugin.wrapBody(context, _scope, body);
     }
@@ -543,7 +618,6 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     Chapter chapter,
     ChapterFollowIndex? index,
     double fontScale,
-    bool follow,
   ) {
     _scroller.order = [
       for (final g in chapterParagraphs(chapter))
@@ -582,7 +656,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         marked: _marked,
         markHint: marked.contains(line.id) ? _otherTeacher : null,
         onPlay: plays ? () => _play(line.id) : null,
-        onTap: plays && follow ? () => _tapLine(line.id) : null,
+        onTap: () => _tapLine(line.id),
       );
     }
 

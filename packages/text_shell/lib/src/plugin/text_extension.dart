@@ -94,8 +94,14 @@ final class ReaderScope {
     this.openedAt,
     required this.current,
     required this.plays,
+    required this.taps,
+    required this.view,
+    required this.followPaused,
     required this.reflow,
     required this.revealLine,
+    required this.alignLine,
+    required this.pauseFollow,
+    required this.resumeFollow,
     required this.playLine,
     required this.playAt,
     required this.note,
@@ -111,10 +117,27 @@ final class ReaderScope {
   /// The lines followed now (follow along), as the reader highlights them.
   final ValueListenable<Set<String>> current;
 
-  /// Counts the plays the reader asks for here: a line tapped, a class
-  /// chosen, [playLine] and [playAt]. A pane that pauses its own following
-  /// while the reader scrolls it follows again on the next one.
+  /// Counts the plays the reader asks for here: a line's play button, a
+  /// class chosen, [playLine] and [playAt]. A pane that pauses its own
+  /// following while the reader scrolls it follows again on the next one.
   final ValueListenable<int> plays;
+
+  /// The latest line the reader tapped in the text (its words, not its play
+  /// button): a new [LineTap] on every tap, the same line again included.
+  /// A tap plays nothing and doesn't move the text; it is the reader
+  /// pointing at a line, for a pane beside the text to show its place
+  /// there. Null before the first.
+  final ValueListenable<LineTap?> taps;
+
+  /// What the text shows now and why it last moved ([ReaderView]): updated
+  /// as it scrolls, when it settles, and when its pane is resized. A pane
+  /// beside the text that keeps itself in step with it acts on the reader's
+  /// own scrolls ([ReaderScrollCause.user]) and ignores the rest.
+  final ValueListenable<ReaderView> view;
+
+  /// Whether follow along is held ([pauseFollow]): the text stays where it
+  /// is while the class moves on.
+  final ValueListenable<bool> followPaused;
 
   /// Runs [change] (one that reflows the text: a preference that changes
   /// the layout or the size of the text's pane) keeping the reader's place.
@@ -126,6 +149,26 @@ final class ReaderScope {
   /// along waits as after a scroll by hand before it moves away from it.
   /// A line not in the chapter is ignored. Plays nothing.
   final void Function(String lineId) revealLine;
+
+  /// Scrolls the text so [lineId] sits at [alignment] of its pane (0 the
+  /// top, 1 the bottom; a quarter down by default), even when it is already
+  /// in view: a pane beside the text bringing it to the same place. Unlike
+  /// [revealLine] it marks nothing and leaves the quiet window alone (so
+  /// follow along may move on from it; [pauseFollow] holds it). [animate]:
+  /// a short animation, else a jump. The move reports
+  /// [ReaderScrollCause.plugin]. A line not in the chapter is ignored.
+  final void Function(String lineId, {double alignment, bool animate})
+  alignLine;
+
+  /// Holds follow along ([followPaused]): until [resumeFollow], the text
+  /// stays where it is while the class moves on, past the quiet window.
+  /// The reader lets go by itself on any play it asks for ([plays]) and
+  /// when the reader scrolls the followed line back into view.
+  final VoidCallback pauseFollow;
+
+  /// Lets follow along go on ([followPaused] false), catching up at once
+  /// unless the reader has just scrolled by hand.
+  final VoidCallback resumeFollow;
 
   /// Plays the best class from [lineId], as a tap on its play button does
   /// (with the same notes).
@@ -143,6 +186,83 @@ final class ReaderScope {
   /// Shows [message] briefly at the foot of the reader (its own notes'
   /// place, above the player).
   final void Function(String message) note;
+}
+
+/// Why the reader's text last moved ([ReaderView.cause]), tagged where the
+/// move starts.
+enum ReaderScrollCause {
+  /// The reader: a drag, the wheel or a trackpad, the keyboard, or anything
+  /// else the reader didn't start itself.
+  user,
+
+  /// Follow along: the followed line brought into view (or found already
+  /// in view once the quiet window is over).
+  follow,
+
+  /// An explicit reveal: [ReaderScope.revealLine], a class chosen or
+  /// played from a moment.
+  reveal,
+
+  /// A plugin's [ReaderScope.alignLine].
+  plugin,
+
+  /// The reader keeping its place as the text reflows or its pane resizes.
+  reflow,
+
+  /// Opening at a line.
+  open,
+}
+
+/// A line's extent in the text's pane, as shares of its height (0 the top,
+/// 1 the bottom; beyond either when partly out of view).
+typedef LineExtent = ({double top, double bottom});
+
+/// What the reader's text shows ([ReaderScope.view]).
+final class ReaderView {
+  const ReaderView({
+    this.cause = ReaderScrollCause.open,
+    this.settled = true,
+    this.order = const [],
+    this.visible = const {},
+    this.topLine,
+    this.anchorLine,
+  });
+
+  /// Why the text last moved.
+  final ReaderScrollCause cause;
+
+  /// Whether the text is at rest (false while it scrolls).
+  final bool settled;
+
+  /// The chapter's line ids in reading order.
+  final List<String> order;
+
+  /// The lines at least partly in view, in reading order, with where each
+  /// is.
+  final Map<String, LineExtent> visible;
+
+  /// The first line whose bottom is in view.
+  final String? topLine;
+
+  /// The line the reader's eye is on: the first whose top is at or below a
+  /// quarter of the pane (`LineScroller.anchorAlignment`, where a line
+  /// opened at goes); null past the last.
+  final String? anchorLine;
+
+  @override
+  String toString() =>
+      'ReaderView($cause, settled: $settled, anchor: $anchorLine)';
+}
+
+/// A line tapped in the reader's text ([ReaderScope.taps]). Compared by
+/// identity, so each tap notifies, even of the same line.
+final class LineTap {
+  LineTap(this.lineId);
+
+  final String lineId;
+
+  @override
+  String toString() => 'LineTap($lineId)';
 }
 
 /// What [TextLayout.buildText] lays out, and how.

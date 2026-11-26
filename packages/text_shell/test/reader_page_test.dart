@@ -213,31 +213,26 @@ void main() {
     expect(_lineText(_name(25)).hitTestable(), findsOneWidget);
   });
 
-  testWidgets('follow along off: no highlight, tapping text does nothing', (
-    tester,
-  ) async {
-    final container = await _pump(tester);
-    await container.read(textSettingsProvider.notifier).setFollowAlong(false);
-    await tester.pumpAndSettle();
-    await tester.tap(_lineText('שורה שניה'));
-    await tester.pumpAndSettle();
-    expect(container.read(playbackProvider).currentLecture, isNull);
-    await tester.tap(find.byType(LinePlayButton).first);
-    await tester.pumpAndSettle();
-    expect(container.read(playbackProvider).currentLecture?.id, 'A');
-    expect(_isCurrent(tester, 'l1'), isFalse);
-  });
-
-  testWidgets('follow along on: tapping an aligned line plays it', (
+  testWidgets('tapping a line\'s words plays nothing; its play button does', (
     tester,
   ) async {
     final container = await _pump(tester);
     await tester.tap(_lineText(_name(2)));
     await tester.pumpAndSettle();
-    expect(
-      container.read(playbackProvider).position,
-      const Duration(seconds: 20),
-    );
+    expect(container.read(playbackProvider).currentLecture, isNull);
+    await tester.tap(find.byType(LinePlayButton).first);
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+  });
+
+  testWidgets('follow along off: no highlight', (tester) async {
+    final container = await _pump(tester);
+    await container.read(textSettingsProvider.notifier).setFollowAlong(false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(LinePlayButton).first);
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    expect(_isCurrent(tester, 'l1'), isFalse);
   });
 
   testWidgets('teacher picker saves the choice; fallback is noted', (

@@ -36,6 +36,10 @@ SplitMode splitModeFor(Size size) {
 /// [text] is placed exactly once in every mode (it is the reader's own
 /// scroll view and must stay mounted). Each pane is a labelled region, the
 /// text first in traversal order wherever it sits.
+///
+/// With [onLinked], the divider carries a chain-link toggle beside its
+/// grip, [linked] or not (the panes kept scrolled together); never in
+/// [SplitMode.guideOnly], which has no divider.
 class SplitLayout extends StatelessWidget {
   const SplitLayout({
     super.key,
@@ -46,6 +50,8 @@ class SplitLayout extends StatelessWidget {
     required this.onRatio,
     required this.onRatioEnd,
     required this.onReset,
+    this.linked = false,
+    this.onLinked,
   });
 
   final SplitMode mode;
@@ -64,6 +70,15 @@ class SplitLayout extends StatelessWidget {
 
   /// The divider double-tapped: back to the default share.
   final VoidCallback onReset;
+
+  /// Whether the panes are kept scrolled together (the divider's toggle).
+  final bool linked;
+
+  /// The divider's link toggle flipped; null for no toggle.
+  final ValueChanged<bool>? onLinked;
+
+  /// The link toggle's name, tooltip and label.
+  static const linkLabel = 'Keep text and guide together';
 
   static const dividerExtent = 24.0;
 
@@ -104,6 +119,8 @@ class SplitLayout extends StatelessWidget {
           onRatio: onRatio,
           onRatioEnd: onRatioEnd,
           onReset: onReset,
+          linked: linked,
+          onLinked: onLinked,
         );
         if (axis == Axis.vertical) {
           return Column(
@@ -131,7 +148,9 @@ class SplitLayout extends StatelessWidget {
 /// The divider between the panes: a hairline with a grip on a 24 px hit
 /// area, dragged along [axis] to change the text's share ([ratio] of
 /// [available]), double-tapped to reset, and a slider to assistive
-/// technologies ("Text 38%", in 5% steps).
+/// technologies ("Text 38%", in 5% steps). With [onLinked], a chain-link
+/// toggle beside the grip ([linked] or not), apart from the divider's own
+/// gestures.
 class SplitDivider extends StatefulWidget {
   const SplitDivider({
     super.key,
@@ -141,6 +160,8 @@ class SplitDivider extends StatefulWidget {
     required this.onRatio,
     required this.onRatioEnd,
     required this.onReset,
+    this.linked = false,
+    this.onLinked,
   });
 
   /// The axis the panes are laid along (vertical: stacked).
@@ -150,6 +171,8 @@ class SplitDivider extends StatefulWidget {
   final ValueChanged<double> onRatio;
   final VoidCallback onRatioEnd;
   final VoidCallback onReset;
+  final bool linked;
+  final ValueChanged<bool>? onLinked;
 
   static const step = 0.05;
 
@@ -202,7 +225,7 @@ class _SplitDividerState extends State<SplitDivider> {
         borderRadius: BorderRadius.circular(2),
       ),
     );
-    return Semantics(
+    final divider = Semantics(
       container: true,
       key: const ValueKey('study-divider'),
       slider: true,
@@ -239,6 +262,65 @@ class _SplitDividerState extends State<SplitDivider> {
                   VerticalDivider(width: 1, color: scheme.outlineVariant),
                 grip,
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final onLinked = widget.onLinked;
+    if (onLinked == null) return divider;
+    // Beside the grip, over the divider (not inside its gesture detector,
+    // whose double tap would hold a tap back).
+    const gap = 20.0;
+    final toggle = _LinkToggle(
+      linked: widget.linked,
+      onPressed: () => onLinked(!widget.linked),
+    );
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        divider,
+        Transform.translate(
+          offset: vertical
+              ? const Offset(16 + gap, 0)
+              : const Offset(0, 16 + gap),
+          child: toggle,
+        ),
+      ],
+    );
+  }
+}
+
+/// The divider's chain link: whether the panes scroll together.
+class _LinkToggle extends StatelessWidget {
+  const _LinkToggle({required this.linked, required this.onPressed});
+
+  final bool linked;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      key: const ValueKey('study-link'),
+      container: true,
+      button: true,
+      toggled: linked,
+      label: SplitLayout.linkLabel,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: SplitLayout.linkLabel,
+        excludeFromSemantics: true,
+        child: InkResponse(
+          onTap: onPressed,
+          radius: 16,
+          child: SizedBox.square(
+            dimension: SplitLayout.dividerExtent,
+            child: Icon(
+              linked ? Icons.link : Icons.link_off,
+              size: 18,
+              color: linked ? scheme.primary : scheme.outline,
             ),
           ),
         ),

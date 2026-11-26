@@ -12,6 +12,14 @@ final studyGuideViewPref = TextPref<bool>('studyGuide.enabled', false);
 /// guide is its explanation alone.
 final studyTranslationPref = TextPref<bool>('studyGuide.translation', true);
 
+/// Whether the text and the guide are kept scrolled together: scrolling one
+/// brings the other to the same passage once it comes to rest. Off by
+/// default.
+final studyScrollTogetherPref = TextPref<bool>(
+  'studyGuide.scrollTogether',
+  false,
+);
+
 /// Whether the reader has unlocked the advanced series' guides (a hidden
 /// gesture in the reading options; see `SecretHold`). Until then they are
 /// never shown, and their option is hidden.
@@ -40,6 +48,7 @@ final studySideRatioPref = TextPref<double>(
 final studyGuidePrefs = <TextPref<Object>>[
   studyGuideViewPref,
   studyTranslationPref,
+  studyScrollTogetherPref,
   studyAdvancedUnlockedPref,
   studyAdvancedPref,
   studyStackRatioPref,
