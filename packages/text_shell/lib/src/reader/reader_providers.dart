@@ -55,17 +55,19 @@ int? readerSelectedClass(Ref ref, String key) {
   return index == null ? null : chosenClassIn(index.data, id);
 }
 
-/// The teacher picked on chapter [key]: the saved one when it has classes
-/// here, else the default teacher, else the first; null when no class is
-/// aligned to the chapter.
+/// The teacher picked on chapter [key]: the saved series when it has
+/// classes here, else another series of its teacher here, else the default
+/// teacher, else the first; null when no class is aligned to the chapter.
 @riverpod
 ChapterSeries? readerTeacher(Ref ref, String key) {
   final index = ref.watch(chapterFollowIndexProvider(key)).value;
   if (index == null) return null;
   final saved = ref.watch(
-    textSettingsProvider.select((s) => s.preferredSeriesId),
+    textSettingsProvider.select(
+      (s) => (id: s.preferredSeriesId, teacher: s.preferredTeacher),
+    ),
   );
-  return index.data.chooseSeries(saved).series;
+  return index.data.chooseSeries(saved.id, savedTeacher: saved.teacher).series;
 }
 
 /// Lines of chapter [key] whose play button plays another teacher than the

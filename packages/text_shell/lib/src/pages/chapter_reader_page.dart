@@ -72,6 +72,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   late final ReadingPlaceSaver _place;
   late final ProviderSubscription<Span?> _spanSub;
   late final ProviderSubscription<String?> _chosenLineSub;
+  late final ProviderSubscription<AsyncValue<ChapterFollowIndex?>> _teacherSub;
   late final ProviderSubscription<bool> _underWaySub;
 
   /// A class the reader just chose, to scroll to once where it stands is
@@ -132,6 +133,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       readerChosenClassLineProvider(widget.chapterKey),
       (_, line) => _reveal(line),
     );
+    // A teacher saved before series had teachers learns it here.
+    _teacherSub = ref.listenManual(
+      chapterFollowIndexProvider(widget.chapterKey),
+      (_, index) {
+        final series = index.value?.data.series;
+        if (series != null) unawaited(_settings.learnTeacher(series));
+      },
+      fireImmediately: true,
+    );
     _saveOpened();
   }
 
@@ -161,6 +171,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
     _spanSub.close();
     _chosenLineSub.close();
+    _teacherSub.close();
     _underWaySub.close();
     _markTimer?.cancel();
     _followTimer?.cancel();
@@ -426,7 +437,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// Makes [series] the teacher, loading their first class on this chapter
   /// when another teacher's class is chosen ([classOnTeacherPick]).
   Future<void> _chooseTeacher(ChapterSeries series) async {
-    await _settings.setPreferredSeries(series.id);
+    await _settings.setPreferredSeries(series.id, teacher: series.teacher);
     final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
     if (index == null || !mounted) return;
     final first = classOnTeacherPick(

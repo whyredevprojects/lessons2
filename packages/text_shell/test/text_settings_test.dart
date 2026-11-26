@@ -129,6 +129,19 @@ void main() {
       expect(reopened.readValue('showSectionHeadings'), isFalse);
       expect(reopened.read().fontScale, 1.4);
       expect(reopened.read().preferredSeriesId, 's1');
+      expect(reopened.read().preferredTeacher, isNull);
+    });
+
+    test('keeps the saved series\' teacher', () async {
+      _hiveInTemp();
+      var store = await HiveTextSettingsStore.open();
+      await store.write(
+        const TextSettings(preferredSeriesId: '90', preferredTeacher: 'W'),
+      );
+      await Hive.close();
+      store = await HiveTextSettingsStore.open();
+      expect(store.read().preferredSeriesId, '90');
+      expect(store.read().preferredTeacher, 'W');
     });
   });
 }

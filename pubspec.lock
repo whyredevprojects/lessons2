@@ -968,18 +968,18 @@ packages:
     dependency: transitive
     description:
       name: shaar_hayichud_data
-      sha256: "3a9fc2c827e3a981760378b0617029accca18a55f575f495a5ec1829463eee18"
+      sha256: "46db4491ccb1cb0bd7937fbb189b2a7757f5ecadac4fb9edabf7f5c96dfdaed0"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0"
+    version: "2.1.0"
   shaar_hayichud_snapshot:
     dependency: transitive
     description:
       name: shaar_hayichud_snapshot
-      sha256: e3cc32d5a622ed18af2e5bc58c6890a1cbe42f7ac5936a08ff5b1f592fd4b7f3
+      sha256: "492d22a6f1e7de9b17f3406c99d90dd99afb0dbc94ae56f210f314ec3d63d310"
       url: "https://pub.dev"
     source: hosted
-    version: "1.20261110.0"
+    version: "1.20261126.1"
   shelf:
     dependency: transitive
     description:

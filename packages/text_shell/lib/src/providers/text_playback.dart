@@ -170,8 +170,10 @@ class TextPlayback {
       data,
       _ref.read(playbackProvider).currentLecture?.id,
     );
+    final settings = _ref.read(textSettingsProvider);
     final teacher = data.chooseSeries(
-      _ref.read(textSettingsProvider).preferredSeriesId,
+      settings.preferredSeriesId,
+      savedTeacher: settings.preferredTeacher,
     );
     final own = teacherInEffect(data, selected, teacher.series?.id);
     final ranked = _ranked(data, line, own, selected);

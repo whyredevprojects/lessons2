@@ -30,8 +30,27 @@ class TextSettingsNotifier extends _$TextSettingsNotifier {
     await ref.read(textSettingsStoreProvider).write(s);
   }
 
-  Future<void> setPreferredSeries(String? seriesId) =>
-      _set(state.copyWith(preferredSeriesId: () => seriesId));
+  /// Saves the teacher picked in the reader: the series and, when known,
+  /// its teacher (see [TextSettings.preferredTeacher]).
+  Future<void> setPreferredSeries(String? seriesId, {String? teacher}) => _set(
+    state.copyWith(
+      preferredSeriesId: () => seriesId,
+      preferredTeacher: () => seriesId == null ? null : teacher,
+    ),
+  );
+
+  /// Fills in the saved series' teacher from [here] (a chapter's series)
+  /// when it was saved without one and that series is among them.
+  Future<void> learnTeacher(List<ChapterSeries> here) async {
+    final id = state.preferredSeriesId;
+    if (id == null || state.preferredTeacher != null) return;
+    for (final s in here) {
+      if (s.id == id && s.teacher != null) {
+        await _set(state.copyWith(preferredTeacher: () => s.teacher));
+        return;
+      }
+    }
+  }
 
   Future<void> setFollowAlong(bool on) => _set(state.copyWith(followAlong: on));
 
