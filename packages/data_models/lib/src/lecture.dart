@@ -19,6 +19,12 @@ abstract class Lecture with _$Lecture {
     String? parentId,
     @Default(0) int displayOrder,
     @Default([]) List<String> metaTagIds,
+
+    /// Reachable, but not offered by default: lists show it behind a
+    /// "More" group. Set on the marked item itself and never inherited; an
+    /// item under a marked ancestor is extra too ("effectively extra", which
+    /// `app_core` derives by walking the `parentId` chain).
+    @Default(false) bool extra,
   }) = _Lecture;
 
   factory Lecture.fromJson(Map<String, dynamic> json) =>

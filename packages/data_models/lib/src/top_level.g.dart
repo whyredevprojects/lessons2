@@ -31,6 +31,7 @@ _TopLevelItem _$TopLevelItemFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       imageUrl: json['imageUrl'] as String?,
       target: TopLevelTarget.fromJson(json['target'] as Map<String, dynamic>),
+      extra: json['extra'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$TopLevelItemToJson(_TopLevelItem instance) =>
@@ -39,6 +40,7 @@ Map<String, dynamic> _$TopLevelItemToJson(_TopLevelItem instance) =>
       'title': instance.title,
       'imageUrl': instance.imageUrl,
       'target': instance.target,
+      'extra': instance.extra,
     };
 
 _HomeData _$HomeDataFromJson(Map<String, dynamic> json) => _HomeData(

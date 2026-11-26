@@ -16,7 +16,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Series {
 
- String get id; String get title; String? get subtitle; String? get description; List<String> get lectureRefs; String? get parentId; int get displayOrder; List<String> get metaTagIds;
+ String get id; String get title; String? get subtitle; String? get description; List<String> get lectureRefs; String? get parentId; int get displayOrder; List<String> get metaTagIds;/// Reachable, but not offered by default: lists show it behind a
+/// "More" group. Set on the marked item itself and never inherited; an
+/// item under a marked ancestor is extra too ("effectively extra", which
+/// `app_core` derives by walking the `parentId` chain).
+ bool get extra;
 /// Create a copy of Series
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +34,20 @@ $SeriesCopyWith<Series> get copyWith => _$SeriesCopyWithImpl<Series>(this as Ser
 @override
 bool operator ==(Object other) {
   final _this = this as Series;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Series&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.lectureRefs, _this.lectureRefs)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.displayOrder, _this.displayOrder) || other.displayOrder == _this.displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, _this.metaTagIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Series&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.lectureRefs, _this.lectureRefs)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.displayOrder, _this.displayOrder) || other.displayOrder == _this.displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, _this.metaTagIds)&&(identical(other.extra, _this.extra) || other.extra == _this.extra));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Series;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.subtitle,_this.description,const DeepCollectionEquality().hash(_this.lectureRefs),_this.parentId,_this.displayOrder,const DeepCollectionEquality().hash(_this.metaTagIds));
+  return Object.hash(runtimeType,_this.id,_this.title,_this.subtitle,_this.description,const DeepCollectionEquality().hash(_this.lectureRefs),_this.parentId,_this.displayOrder,const DeepCollectionEquality().hash(_this.metaTagIds),_this.extra);
 }
 
 @override
 String toString() {
   final _this = this as Series;
-  return 'Series(id: ${_this.id}, title: ${_this.title}, subtitle: ${_this.subtitle}, description: ${_this.description}, lectureRefs: ${_this.lectureRefs}, parentId: ${_this.parentId}, displayOrder: ${_this.displayOrder}, metaTagIds: ${_this.metaTagIds})';
+  return 'Series(id: ${_this.id}, title: ${_this.title}, subtitle: ${_this.subtitle}, description: ${_this.description}, lectureRefs: ${_this.lectureRefs}, parentId: ${_this.parentId}, displayOrder: ${_this.displayOrder}, metaTagIds: ${_this.metaTagIds}, extra: ${_this.extra})';
 }
 
 
@@ -54,7 +58,7 @@ abstract mixin class $SeriesCopyWith<$Res>  {
   factory $SeriesCopyWith(Series value, $Res Function(Series) _then) = _$SeriesCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, List<String> lectureRefs, String? parentId, int displayOrder, List<String> metaTagIds
+ String id, String title, String? subtitle, String? description, List<String> lectureRefs, String? parentId, int displayOrder, List<String> metaTagIds, bool extra
 });
 
 
@@ -71,7 +75,7 @@ class _$SeriesCopyWithImpl<$Res>
 
 /// Create a copy of Series
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,Object? extra = null,}) {
   return _then(Series(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -81,7 +85,8 @@ as String?,lectureRefs: null == lectureRefs ? _self.lectureRefs : lectureRefs //
 as List<String>,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
 as String?,displayOrder: null == displayOrder ? _self.displayOrder : displayOrder // ignore: cast_nullable_to_non_nullable
 as int,metaTagIds: null == metaTagIds ? _self.metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,extra: null == extra ? _self.extra : extra // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -166,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  String? parentId,  int displayOrder,  List<String> metaTagIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  String? parentId,  int displayOrder,  List<String> metaTagIds,  bool extra)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Series() when $default != null:
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.parentId,_that.displayOrder,_that.metaTagIds);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.parentId,_that.displayOrder,_that.metaTagIds,_that.extra);case _:
   return orElse();
 
 }
@@ -187,10 +192,10 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lect
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  String? parentId,  int displayOrder,  List<String> metaTagIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  String? parentId,  int displayOrder,  List<String> metaTagIds,  bool extra)  $default,) {final _that = this;
 switch (_that) {
 case _Series():
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.parentId,_that.displayOrder,_that.metaTagIds);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.parentId,_that.displayOrder,_that.metaTagIds,_that.extra);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +212,10 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lect
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  String? parentId,  int displayOrder,  List<String> metaTagIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? subtitle,  String? description,  List<String> lectureRefs,  String? parentId,  int displayOrder,  List<String> metaTagIds,  bool extra)?  $default,) {final _that = this;
 switch (_that) {
 case _Series() when $default != null:
-return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.parentId,_that.displayOrder,_that.metaTagIds);case _:
+return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lectureRefs,_that.parentId,_that.displayOrder,_that.metaTagIds,_that.extra);case _:
   return null;
 
 }
@@ -222,7 +227,7 @@ return $default(_that.id,_that.title,_that.subtitle,_that.description,_that.lect
 @JsonSerializable()
 
 class _Series implements Series {
-  const _Series({required this.id, required this.title, this.subtitle, this.description,  List<String> lectureRefs = const [], this.parentId, this.displayOrder = 0,  List<String> metaTagIds = const []}): _lectureRefs = lectureRefs,_metaTagIds = metaTagIds;
+  const _Series({required this.id, required this.title, this.subtitle, this.description,  List<String> lectureRefs = const [], this.parentId, this.displayOrder = 0,  List<String> metaTagIds = const [], this.extra = false}): _lectureRefs = lectureRefs,_metaTagIds = metaTagIds;
   factory _Series.fromJson(Map<String, dynamic> json) => _$SeriesFromJson(json);
 
 @override final  String id;
@@ -245,6 +250,11 @@ class _Series implements Series {
   return EqualUnmodifiableListView(_metaTagIds);
 }
 
+/// Reachable, but not offered by default: lists show it behind a
+/// "More" group. Set on the marked item itself and never inherited; an
+/// item under a marked ancestor is extra too ("effectively extra", which
+/// `app_core` derives by walking the `parentId` chain).
+@override@JsonKey() final  bool extra;
 
 /// Create a copy of Series
 /// with the given fields replaced by the non-null parameter values.
@@ -259,18 +269,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.lectureRefs, _lectureRefs)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, _metaTagIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Series&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.lectureRefs, _lectureRefs)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.displayOrder, displayOrder) || other.displayOrder == displayOrder)&&const DeepCollectionEquality().equals(other.metaTagIds, _metaTagIds)&&(identical(other.extra, extra) || other.extra == extra));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(_lectureRefs),parentId,displayOrder,const DeepCollectionEquality().hash(_metaTagIds));
+    return Object.hash(runtimeType,id,title,subtitle,description,const DeepCollectionEquality().hash(_lectureRefs),parentId,displayOrder,const DeepCollectionEquality().hash(_metaTagIds),extra);
 }
 
 @override
 String toString() {
-    return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds)';
+    return 'Series(id: $id, title: $title, subtitle: $subtitle, description: $description, lectureRefs: $lectureRefs, parentId: $parentId, displayOrder: $displayOrder, metaTagIds: $metaTagIds, extra: $extra)';
 }
 
 
@@ -281,7 +291,7 @@ abstract mixin class _$SeriesCopyWith<$Res> implements $SeriesCopyWith<$Res> {
   factory _$SeriesCopyWith(_Series value, $Res Function(_Series) _then) = __$SeriesCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String? subtitle, String? description, List<String> lectureRefs, String? parentId, int displayOrder, List<String> metaTagIds
+ String id, String title, String? subtitle, String? description, List<String> lectureRefs, String? parentId, int displayOrder, List<String> metaTagIds, bool extra
 });
 
 
@@ -298,7 +308,7 @@ class __$SeriesCopyWithImpl<$Res>
 
 /// Create a copy of Series
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? subtitle = freezed,Object? description = freezed,Object? lectureRefs = null,Object? parentId = freezed,Object? displayOrder = null,Object? metaTagIds = null,Object? extra = null,}) {
   return _then(_Series(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -308,7 +318,8 @@ as String?,lectureRefs: null == lectureRefs ? _self._lectureRefs : lectureRefs /
 as List<String>,parentId: freezed == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
 as String?,displayOrder: null == displayOrder ? _self.displayOrder : displayOrder // ignore: cast_nullable_to_non_nullable
 as int,metaTagIds: null == metaTagIds ? _self._metaTagIds : metaTagIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,extra: null == extra ? _self.extra : extra // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

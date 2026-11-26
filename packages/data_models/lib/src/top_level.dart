@@ -20,6 +20,12 @@ abstract class TopLevelItem with _$TopLevelItem {
     required String title,
     String? imageUrl,
     required TopLevelTarget target,
+
+    /// Reachable, but not offered by default: the home list shows this tile
+    /// behind a "More" group. Literal, like the content models' own flag;
+    /// the tag a tile targets carries its own `extra` too, which is what
+    /// everything else (autoplay, progress, extra-content notices) reads.
+    @Default(false) bool extra,
   }) = _TopLevelItem;
 
   factory TopLevelItem.fromJson(Map<String, dynamic> json) =>

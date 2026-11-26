@@ -38,6 +38,11 @@ Content types:
 - `NavigationTag` — a navigable category; has a single optional `parentId`
   and an `int displayOrder` that positions it among its siblings. The content
   graph is a tree, not a DAG.
+- `Lecture`, `Series`, `NavigationTag` and `TopLevelItem` carry a literal
+  `extra` flag: reachable, but not offered by default (shown behind a
+  "More" group). It is set on the marked item only and never stamped on
+  descendants; "effectively extra" (an ancestor is marked) is derived in
+  `app_core`. `NavigationChild.extra` reads the wrapped item's flag.
 - `MetaTag` — non-navigational metadata (speaker, topic, …).
 - `MediaRepresentation` — `{ id, url, type }` pairing an audio/video source
   with a media type string (`'audio'`, `'video'`, …).
