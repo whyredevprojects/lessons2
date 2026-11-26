@@ -50,6 +50,13 @@ holidays       (top-level nav)
 Rabbi Cohen    (top-level meta: speaker_cohen) → lec1, lec2, lec4, lec5, lec8, lec10, series1
 ```
 
+Extra items (behind "More"), one of each kind: the top-level tag `archive`
+(its home tile is last and marked too) → lec12; the sub-tag
+`genesis_drafts` under torah → lec13; the series
+`series_philosophy_unedited` under philosophy → lec14; and lec11, the last
+lecture of series1. A lecture whose `parentId` is a series is listed only
+by that series.
+
 MetaTag `speaker_cohen` is wired onto lectures via `metaTagIds` and exposed as a
 top-level tile so the `MetaTagPage` feature is exercisable in the demo.
 

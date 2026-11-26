@@ -52,6 +52,21 @@ class MockContentDataSource implements ContentDataSource {
       parentId: 'holidays',
       displayOrder: 1,
     ),
+    // Extra items: reachable, but listed behind "More".
+    'archive': const NavigationTag(
+      id: 'archive',
+      title: 'Archive',
+      description: 'Older recordings, kept available',
+      extra: true,
+    ),
+    'genesis_drafts': const NavigationTag(
+      id: 'genesis_drafts',
+      title: 'Genesis: Early Recordings',
+      description: 'First takes of the Genesis classes',
+      parentId: 'torah',
+      displayOrder: 2,
+      extra: true,
+    ),
   };
 
   // --- Meta Tags ---
@@ -257,6 +272,74 @@ class MockContentDataSource implements ContentDataSource {
       displayOrder: 0,
       metaTagIds: ['speaker_cohen', 'topic_ethics'],
     ),
+    // --- Extra lectures (behind "More") ---
+    'lec11': const Lecture(
+      id: 'lec11',
+      title: 'Commandments: Listener Questions',
+      subtitle: 'An unedited Q&A session',
+      description:
+          'Questions from listeners after the Ten Commandments series.',
+      durationSeconds: 1500,
+      representations: [
+        MediaRepresentation(
+          id: 'lec11_audio',
+          url: '${_sampleAudio}sample_tone_b.mp3',
+          type: 'audio',
+        ),
+      ],
+      parentId: 'series1',
+      displayOrder: 3,
+      metaTagIds: ['speaker_cohen'],
+      extra: true,
+    ),
+    'lec12': const Lecture(
+      id: 'lec12',
+      title: 'An Early Talk on Creation',
+      subtitle: 'From the archive',
+      description: 'A first recording of the creation class.',
+      durationSeconds: 2000,
+      representations: [
+        MediaRepresentation(
+          id: 'lec12_audio',
+          url: '${_sampleAudio}sample_tone_c.mp3',
+          type: 'audio',
+        ),
+      ],
+      parentId: 'archive',
+      displayOrder: 0,
+    ),
+    'lec13': const Lecture(
+      id: 'lec13',
+      title: 'In the Beginning (first take)',
+      subtitle: 'Early recording',
+      description: 'The first recording of the opening Genesis class.',
+      durationSeconds: 2650,
+      representations: [
+        MediaRepresentation(
+          id: 'lec13_audio',
+          url: '${_sampleAudio}sample_tone_a.mp3',
+          type: 'audio',
+        ),
+      ],
+      parentId: 'genesis_drafts',
+      displayOrder: 0,
+    ),
+    'lec14': const Lecture(
+      id: 'lec14',
+      title: 'Free Will: Unedited',
+      subtitle: 'The full session',
+      description: 'The free will class as recorded, before editing.',
+      durationSeconds: 3000,
+      representations: [
+        MediaRepresentation(
+          id: 'lec14_audio',
+          url: '${_sampleAudio}sample_tone_b.mp3',
+          type: 'audio',
+        ),
+      ],
+      parentId: 'series_philosophy_unedited',
+      displayOrder: 0,
+    ),
   };
 
   // --- Series ---
@@ -266,10 +349,21 @@ class MockContentDataSource implements ContentDataSource {
       title: 'The Ten Commandments',
       subtitle: 'A three-part exploration',
       description: 'An in-depth series examining all ten commandments and their relevance today.',
-      lectureRefs: ['lec4', 'lec5', 'lec6'],
+      lectureRefs: ['lec4', 'lec5', 'lec6', 'lec11'],
       parentId: 'exodus',
       displayOrder: 3,
       metaTagIds: ['speaker_cohen', 'topic_ethics'],
+    ),
+    'series_philosophy_unedited': Series(
+      id: 'series_philosophy_unedited',
+      title: 'Philosophy Sessions (unedited)',
+      subtitle: 'As recorded',
+      description: 'The philosophy classes before editing.',
+      lectureRefs: ['lec14'],
+      parentId: 'philosophy',
+      displayOrder: 1,
+      metaTagIds: ['speaker_cohen'],
+      extra: true,
     ),
   };
 
@@ -290,7 +384,9 @@ class MockContentDataSource implements ContentDataSource {
       }
     }
     for (final lec in _lectures.values) {
-      if (lec.parentId != null) {
+      // A lecture whose parent is a series is listed by the series, not as
+      // a child of a navigation tag.
+      if (lec.parentId != null && !_series.containsKey(lec.parentId)) {
         add(lec.parentId!, NavigationChild.lecture(lec), lec.displayOrder);
       }
     }
@@ -374,6 +470,12 @@ class MockContentDataSource implements ContentDataSource {
           id: 'top_speaker_cohen',
           title: 'Rabbi Cohen',
           target: TopLevelTarget.metaTag('speaker_cohen'),
+        ),
+        TopLevelItem(
+          id: 'top_archive',
+          title: 'Archive',
+          target: TopLevelTarget.navigationTag('archive'),
+          extra: true,
         ),
       ],
     );
