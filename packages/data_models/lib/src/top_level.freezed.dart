@@ -388,7 +388,11 @@ as String,
 /// @nodoc
 mixin _$TopLevelItem {
 
- String get id; String get title; String? get imageUrl; TopLevelTarget get target;
+ String get id; String get title; String? get imageUrl; TopLevelTarget get target;/// Reachable, but not offered by default: the home list shows this tile
+/// behind a "More" group. Literal, like the content models' own flag;
+/// the tag a tile targets carries its own `extra` too, which is what
+/// everything else (autoplay, progress, extra-content notices) reads.
+ bool get extra;
 /// Create a copy of TopLevelItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -402,20 +406,20 @@ $TopLevelItemCopyWith<TopLevelItem> get copyWith => _$TopLevelItemCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TopLevelItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopLevelItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.target, _this.target) || other.target == _this.target));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopLevelItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.target, _this.target) || other.target == _this.target)&&(identical(other.extra, _this.extra) || other.extra == _this.extra));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TopLevelItem;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.imageUrl,_this.target);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.imageUrl,_this.target,_this.extra);
 }
 
 @override
 String toString() {
   final _this = this as TopLevelItem;
-  return 'TopLevelItem(id: ${_this.id}, title: ${_this.title}, imageUrl: ${_this.imageUrl}, target: ${_this.target})';
+  return 'TopLevelItem(id: ${_this.id}, title: ${_this.title}, imageUrl: ${_this.imageUrl}, target: ${_this.target}, extra: ${_this.extra})';
 }
 
 
@@ -426,7 +430,7 @@ abstract mixin class $TopLevelItemCopyWith<$Res>  {
   factory $TopLevelItemCopyWith(TopLevelItem value, $Res Function(TopLevelItem) _then) = _$TopLevelItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String? imageUrl, TopLevelTarget target
+ String id, String title, String? imageUrl, TopLevelTarget target, bool extra
 });
 
 
@@ -443,13 +447,14 @@ class _$TopLevelItemCopyWithImpl<$Res>
 
 /// Create a copy of TopLevelItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? imageUrl = freezed,Object? target = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? imageUrl = freezed,Object? target = null,Object? extra = null,}) {
   return _then(TopLevelItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
-as TopLevelTarget,
+as TopLevelTarget,extra: null == extra ? _self.extra : extra // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of TopLevelItem
@@ -543,10 +548,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? imageUrl,  TopLevelTarget target)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? imageUrl,  TopLevelTarget target,  bool extra)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TopLevelItem() when $default != null:
-return $default(_that.id,_that.title,_that.imageUrl,_that.target);case _:
+return $default(_that.id,_that.title,_that.imageUrl,_that.target,_that.extra);case _:
   return orElse();
 
 }
@@ -564,10 +569,10 @@ return $default(_that.id,_that.title,_that.imageUrl,_that.target);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? imageUrl,  TopLevelTarget target)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? imageUrl,  TopLevelTarget target,  bool extra)  $default,) {final _that = this;
 switch (_that) {
 case _TopLevelItem():
-return $default(_that.id,_that.title,_that.imageUrl,_that.target);case _:
+return $default(_that.id,_that.title,_that.imageUrl,_that.target,_that.extra);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -584,10 +589,10 @@ return $default(_that.id,_that.title,_that.imageUrl,_that.target);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? imageUrl,  TopLevelTarget target)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? imageUrl,  TopLevelTarget target,  bool extra)?  $default,) {final _that = this;
 switch (_that) {
 case _TopLevelItem() when $default != null:
-return $default(_that.id,_that.title,_that.imageUrl,_that.target);case _:
+return $default(_that.id,_that.title,_that.imageUrl,_that.target,_that.extra);case _:
   return null;
 
 }
@@ -599,13 +604,18 @@ return $default(_that.id,_that.title,_that.imageUrl,_that.target);case _:
 @JsonSerializable()
 
 class _TopLevelItem implements TopLevelItem {
-  const _TopLevelItem({required this.id, required this.title, this.imageUrl, required this.target});
+  const _TopLevelItem({required this.id, required this.title, this.imageUrl, required this.target, this.extra = false});
   factory _TopLevelItem.fromJson(Map<String, dynamic> json) => _$TopLevelItemFromJson(json);
 
 @override final  String id;
 @override final  String title;
 @override final  String? imageUrl;
 @override final  TopLevelTarget target;
+/// Reachable, but not offered by default: the home list shows this tile
+/// behind a "More" group. Literal, like the content models' own flag;
+/// the tag a tile targets carries its own `extra` too, which is what
+/// everything else (autoplay, progress, extra-content notices) reads.
+@override@JsonKey() final  bool extra;
 
 /// Create a copy of TopLevelItem
 /// with the given fields replaced by the non-null parameter values.
@@ -620,18 +630,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TopLevelItem&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.target, target) || other.target == target));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TopLevelItem&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.target, target) || other.target == target)&&(identical(other.extra, extra) || other.extra == extra));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,imageUrl,target);
+    return Object.hash(runtimeType,id,title,imageUrl,target,extra);
 }
 
 @override
 String toString() {
-    return 'TopLevelItem(id: $id, title: $title, imageUrl: $imageUrl, target: $target)';
+    return 'TopLevelItem(id: $id, title: $title, imageUrl: $imageUrl, target: $target, extra: $extra)';
 }
 
 
@@ -642,7 +652,7 @@ abstract mixin class _$TopLevelItemCopyWith<$Res> implements $TopLevelItemCopyWi
   factory _$TopLevelItemCopyWith(_TopLevelItem value, $Res Function(_TopLevelItem) _then) = __$TopLevelItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String? imageUrl, TopLevelTarget target
+ String id, String title, String? imageUrl, TopLevelTarget target, bool extra
 });
 
 
@@ -659,13 +669,14 @@ class __$TopLevelItemCopyWithImpl<$Res>
 
 /// Create a copy of TopLevelItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? imageUrl = freezed,Object? target = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? imageUrl = freezed,Object? target = null,Object? extra = null,}) {
   return _then(_TopLevelItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
-as TopLevelTarget,
+as TopLevelTarget,extra: null == extra ? _self.extra : extra // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

@@ -34,6 +34,11 @@ class LecturePage extends ConsumerWidget {
     });
 
     final lectureAsync = ref.watch(lectureProvider(lectureId));
+    final isExtraContent =
+        ref
+            .watch(isEffectivelyExtraProvider(UserTarget.lecture(lectureId)))
+            .value ??
+        false;
     final favAsync = ref.watch(
       isFavoritedProvider(UserTarget.lecture(lectureId)),
     );
@@ -121,6 +126,7 @@ class LecturePage extends ConsumerWidget {
 
           return LectureScreen(
             lecture: lecture,
+            notice: isExtraContent ? const ExtraContentNotice() : null,
             isFavorited: favAsync.value,
             isPlaying: isCurrentlyPlaying,
             isLoading: live?.isLoading ?? false,

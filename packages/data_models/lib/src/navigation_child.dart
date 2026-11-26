@@ -26,4 +26,14 @@ sealed class NavigationChild with _$NavigationChild {
     SeriesChild(:final series) => series.title,
     MetaTagChild(:final tag) => tag.title,
   };
+
+  /// The wrapped item's own (literal) `extra` flag; a meta tag is never
+  /// extra. Inside a list whose owner is not extra this is also whether the
+  /// child is effectively extra (extras are never nested).
+  bool get extra => switch (this) {
+    SubTagChild(:final tag) => tag.extra,
+    LectureChild(:final lecture) => lecture.extra,
+    SeriesChild(:final series) => series.extra,
+    MetaTagChild() => false,
+  };
 }

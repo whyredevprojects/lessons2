@@ -36,6 +36,10 @@ abstract class TestKeys {
   static Key seriesLectureTile(String lectureId) =>
       Key('series_lecture_tile_$lectureId');
 
+  // "More" group (one per screen) and the extra-content notice
+  static const moreGroupToggle = Key('more_group_toggle');
+  static const extraContentNotice = Key('extra_content_notice');
+
   // Favorites screen
   static Key favoriteItemTile(String userTargetKey) =>
       Key('favorite_item_tile_$userTargetKey');

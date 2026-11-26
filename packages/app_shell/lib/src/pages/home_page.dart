@@ -17,6 +17,9 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final homeAsync = ref.watch(homeDataProvider);
     final recentsAsync = ref.watch(recentsProvider);
+    // Open "More" when the class being played is under one of its items.
+    final playingInExtra =
+        ref.watch(playingInsideExtraOfProvider(null)).value != null;
 
     return PageScaffold(
       pageId: PageId.home,
@@ -29,6 +32,7 @@ class HomePage extends ConsumerWidget {
           return HomeScreen(
             homeData: homeData,
             recentItems: cappedRecents,
+            moreInitiallyExpanded: playingInExtra,
             onTopLevelItemTapped: (item) {
               context.push(switch (item.target) {
                 NavigationTagTarget(:final tagId) => LibraryPaths.navigationTag(

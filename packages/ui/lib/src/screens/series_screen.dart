@@ -6,6 +6,7 @@ import 'package:ui/src/utils/responsive_utils.dart';
 import '../test_keys.dart';
 import '../widgets/download_button.dart';
 import '../widgets/lecture_length_with_download_mark.dart';
+import '../widgets/more_group.dart';
 
 class SeriesScreen extends StatelessWidget {
   final Series series;
@@ -23,6 +24,16 @@ class SeriesScreen extends StatelessWidget {
   /// Each class's download state, marked on its row (null: not shown).
   final DownloadStatus? Function(Lecture)? downloadStatusOf;
 
+  /// Shown first, above the title (e.g. an [ExtraContentNotice]).
+  final Widget? notice;
+
+  /// The "More" group's label (its count is appended); it holds the
+  /// lectures marked `extra`.
+  final String moreLabel;
+
+  /// Opens the "More" group (e.g. when the class being played is in it).
+  final bool moreInitiallyExpanded;
+
   const SeriesScreen({
     super.key,
     required this.series,
@@ -33,6 +44,9 @@ class SeriesScreen extends StatelessWidget {
     required this.onToggleFavorite,
     this.header,
     this.downloadStatusOf,
+    this.notice,
+    this.moreLabel = 'More',
+    this.moreInitiallyExpanded = false,
   });
 
   @override
@@ -40,78 +54,128 @@ class SeriesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final hPad = horizontalPaddingFor(screenSizeOf(context));
 
+    final main = [
+      for (final l in lectures)
+        if (!l.extra) l,
+    ];
+    final extras = [
+      for (final l in lectures)
+        if (l.extra) l,
+    ];
+    final partsText = main.isEmpty || extras.isEmpty
+        ? '${lectures.length} parts'
+        : '${main.length} parts · ${extras.length} more';
+
+    // Numbered on from the main list, so numbers stay unique.
+    Widget row(Lecture lecture, int number) {
+      final status = downloadStatusOf?.call(lecture);
+      return ListTile(
+        key: TestKeys.seriesLectureTile(lecture.id),
+        leading: CircleAvatar(radius: 16, child: Text('$number')),
+        title: Text(lecture.title),
+        subtitle: LectureLengthWithDownloadMark.orNull(
+          durationSeconds: lecture.durationSeconds,
+          status: status,
+        ),
+        trailing: onPlayLectureTapped != null
+            ? IconButton(
+                icon: const Icon(Icons.play_circle_outline),
+                onPressed: () => onPlayLectureTapped!(lecture),
+              )
+            : const Icon(Icons.play_circle_outline),
+        onTap: () => onLectureTapped(lecture),
+        contentPadding: EdgeInsets.zero,
+      );
+    }
+
     return ContentConstraint(
-      child: ListView(
-        padding: EdgeInsets.all(hPad),
-        children: [
-          // Header
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(series.title, style: theme.textTheme.headlineSmall),
-                    if (series.subtitle != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        series.subtitle!,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(hPad, hPad, hPad, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (notice != null) ...[notice!, const SizedBox(height: 12)],
+                  // Header
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              series.title,
+                              style: theme.textTheme.headlineSmall,
+                            ),
+                            if (series.subtitle != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                series.subtitle!,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        key: TestKeys.favoriteToggle,
+                        onPressed: isFavorited == null
+                            ? null
+                            : onToggleFavorite,
+                        icon: Icon(
+                          (isFavorited ?? false)
+                              ? Icons.favorite
+                              : Icons.favorite_outline,
+                          color: (isFavorited ?? false)
+                              ? theme.colorScheme.error
+                              : null,
                         ),
                       ),
                     ],
+                  ),
+
+                  if (series.description != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      series.description!,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ],
-                ),
+                  const SizedBox(height: 8),
+                  Text(partsText, style: theme.textTheme.bodySmall),
+                  if (header != null) ...[const SizedBox(height: 8), header!],
+                  const SizedBox(height: 16),
+                  const Divider(),
+                ],
               ),
-              IconButton(
-                key: TestKeys.favoriteToggle,
-                onPressed: isFavorited == null ? null : onToggleFavorite,
-                icon: Icon(
-                  (isFavorited ?? false)
-                      ? Icons.favorite
-                      : Icons.favorite_outline,
-                  color: (isFavorited ?? false)
-                      ? theme.colorScheme.error
-                      : null,
-                ),
-              ),
-            ],
+            ),
           ),
 
-          if (series.description != null) ...[
-            const SizedBox(height: 12),
-            Text(series.description!, style: theme.textTheme.bodyMedium),
-          ],
-          const SizedBox(height: 8),
-          Text('${lectures.length} parts', style: theme.textTheme.bodySmall),
-          if (header != null) ...[const SizedBox(height: 8), header!],
-          const SizedBox(height: 16),
-          const Divider(),
-
           // Lecture list
-          ...List.generate(lectures.length, (index) {
-            final lecture = lectures[index];
-            final status = downloadStatusOf?.call(lecture);
-            return ListTile(
-              key: TestKeys.seriesLectureTile(lecture.id),
-              leading: CircleAvatar(radius: 16, child: Text('${index + 1}')),
-              title: Text(lecture.title),
-              subtitle: LectureLengthWithDownloadMark.orNull(
-                durationSeconds: lecture.durationSeconds,
-                status: status,
-              ),
-              trailing: onPlayLectureTapped != null
-                  ? IconButton(
-                      icon: const Icon(Icons.play_circle_outline),
-                      onPressed: () => onPlayLectureTapped!(lecture),
-                    )
-                  : const Icon(Icons.play_circle_outline),
-              onTap: () => onLectureTapped(lecture),
-              contentPadding: EdgeInsets.zero,
-            );
-          }),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: hPad),
+            sliver: SliverList.builder(
+              itemCount: main.length,
+              itemBuilder: (context, index) => row(main[index], index + 1),
+            ),
+          ),
+          if (extras.isNotEmpty)
+            SliverMoreGroup(
+              itemCount: extras.length,
+              label: moreLabel,
+              initiallyExpanded: moreInitiallyExpanded,
+              collapsible: main.isNotEmpty,
+              togglePadding: EdgeInsets.symmetric(horizontal: hPad),
+              itemsPadding: EdgeInsets.symmetric(horizontal: hPad),
+              itemBuilder: (context, index) =>
+                  row(extras[index], main.length + index + 1),
+            ),
+          SliverPadding(padding: EdgeInsets.only(bottom: hPad)),
         ],
       ),
     );

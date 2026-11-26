@@ -29,6 +29,7 @@ _Lecture _$LectureFromJson(Map<String, dynamic> json) => _Lecture(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  extra: json['extra'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$LectureToJson(_Lecture instance) => <String, dynamic>{
@@ -42,4 +43,5 @@ Map<String, dynamic> _$LectureToJson(_Lecture instance) => <String, dynamic>{
   'parentId': instance.parentId,
   'displayOrder': instance.displayOrder,
   'metaTagIds': instance.metaTagIds,
+  'extra': instance.extra,
 };

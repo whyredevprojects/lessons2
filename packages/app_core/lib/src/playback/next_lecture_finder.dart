@@ -1,39 +1,70 @@
 import 'package:data_models/data_models.dart';
 
+import '../content/extra_content.dart';
 import 'next_lecture_resolver.dart';
 
 /// Locates the next playable [Lecture] after a finished one by walking the
 /// single-parent tree. Returns `(lecture, seriesId)` where `seriesId` is
 /// non-null when the next lecture lives inside a series.
+///
+/// Extra items (reachable, but behind "More") are skipped: from a class that
+/// is not effectively extra, at every level of the walk; from an extra class,
+/// the walk goes on normally while it stays inside the class's extra root,
+/// and skips extras again once it climbs out of it.
 class NextLectureFinder implements NextLectureResolver {
   final ContentDataSource _source;
 
   NextLectureFinder(this._source);
 
+  @override
   Future<(Lecture, String?)?> findNext(
     Lecture finished, {
     String? seriesId,
   }) async {
+    final insideRoot = await _containersInsideExtraRoot(finished, seriesId);
     if (seriesId != null) {
-      return _findNextInSeries(finished, seriesId);
+      return _findNextInSeries(finished, seriesId, insideRoot);
     }
     return _findNextInNavTree(
       finished.id,
       finished.parentId,
+      insideRoot: insideRoot,
       visited: <String>{},
     );
+  }
+
+  /// Keys of the containers (series, tags) between [finished] and its extra
+  /// root, the root included: inside them extras are not skipped. Empty when
+  /// [finished] is not effectively extra, or is its own extra root.
+  Future<Set<String>> _containersInsideExtraRoot(
+    Lecture finished,
+    String? seriesId,
+  ) async {
+    final List<ExtraChainLink> chain;
+    try {
+      chain = await extraChainOfLecture(_source, finished, seriesId: seriesId);
+    } catch (_) {
+      // Ancestry unknown: treat the class as not extra.
+      return const {};
+    }
+    final rootIndex = chain.indexWhere((l) => l.extra);
+    if (rootIndex <= 0) return const {};
+    return {for (final l in chain.sublist(1, rootIndex + 1)) l.target.key};
   }
 
   Future<(Lecture, String?)?> _findNextInSeries(
     Lecture finished,
     String seriesId,
+    Set<String> insideRoot,
   ) async {
     final series = await _source.getSeries(seriesId);
     final idx = series.lectureRefs.indexOf(finished.id);
     if (idx < 0) return null;
 
-    if (idx + 1 < series.lectureRefs.length) {
-      final next = await _source.getLecture(series.lectureRefs[idx + 1]);
+    final skipExtras = !insideRoot.contains(UserTarget.series(seriesId).key);
+    for (final id in series.lectureRefs.sublist(idx + 1)) {
+      final next = await _source.getLecture(id);
+      if (skipExtras && next.extra) continue;
       return (next, seriesId);
     }
 
@@ -42,6 +73,7 @@ class NextLectureFinder implements NextLectureResolver {
       seriesId,
       series.parentId,
       isSeriesCursor: true,
+      insideRoot: insideRoot,
       visited: <String>{},
     );
   }
@@ -50,6 +82,7 @@ class NextLectureFinder implements NextLectureResolver {
     String cursorId,
     String? parentId, {
     bool isSeriesCursor = false,
+    required Set<String> insideRoot,
     required Set<String> visited,
   }) async {
     if (parentId == null) return null;
@@ -61,14 +94,23 @@ class NextLectureFinder implements NextLectureResolver {
     final idx = _indexOfCursor(children, cursorId, isSeriesCursor);
     if (idx < 0) return null;
 
+    final skipExtras = !insideRoot.contains(
+      UserTarget.navigationTag(parentId).key,
+    );
     for (final sibling in children.sublist(idx + 1)) {
-      final found = await _firstPlayableIn(sibling);
+      if (skipExtras && sibling.extra) continue;
+      final found = await _firstPlayableIn(sibling, skipExtras: skipExtras);
       if (found != null) return found;
     }
 
     // Nothing after cursor in this tag — walk up one level.
     final grandParentId = await _getTagParentId(parentId);
-    return _findNextInNavTree(parentId, grandParentId, visited: visited);
+    return _findNextInNavTree(
+      parentId,
+      grandParentId,
+      insideRoot: insideRoot,
+      visited: visited,
+    );
   }
 
   int _indexOfCursor(
@@ -96,29 +138,41 @@ class NextLectureFinder implements NextLectureResolver {
     return -1;
   }
 
-  Future<(Lecture, String?)?> _firstPlayableIn(NavigationChild child) async {
+  /// The first playable lecture in [child] (not itself skipped). With
+  /// [skipExtras], extras inside it are skipped too.
+  Future<(Lecture, String?)?> _firstPlayableIn(
+    NavigationChild child, {
+    required bool skipExtras,
+  }) async {
     return switch (child) {
       LectureChild(:final lecture) when lecture.playableMedia != null => (
         lecture,
         null,
       ),
       LectureChild() => null,
-      SeriesChild(:final series) => _firstInSeries(series),
-      SubTagChild(:final tag) => _firstInTag(tag.id),
+      SeriesChild(:final series) => _firstInSeries(series, skipExtras),
+      SubTagChild(:final tag) => _firstInTag(tag.id, skipExtras),
       MetaTagChild() => null,
     };
   }
 
-  Future<(Lecture, String?)?> _firstInSeries(Series series) async {
-    if (series.lectureRefs.isEmpty) return null;
-    final lecture = await _source.getLecture(series.lectureRefs.first);
-    return lecture.playableMedia == null ? null : (lecture, series.id);
+  Future<(Lecture, String?)?> _firstInSeries(
+    Series series,
+    bool skipExtras,
+  ) async {
+    for (final id in series.lectureRefs) {
+      final lecture = await _source.getLecture(id);
+      if (skipExtras && lecture.extra) continue;
+      return lecture.playableMedia == null ? null : (lecture, series.id);
+    }
+    return null;
   }
 
-  Future<(Lecture, String?)?> _firstInTag(String tagId) async {
+  Future<(Lecture, String?)?> _firstInTag(String tagId, bool skipExtras) async {
     final children = await _source.getChildren(UserTarget.navigationTag(tagId));
     for (final child in children) {
-      final found = await _firstPlayableIn(child);
+      if (skipExtras && child.extra) continue;
+      final found = await _firstPlayableIn(child, skipExtras: skipExtras);
       if (found != null) return found;
     }
     return null;

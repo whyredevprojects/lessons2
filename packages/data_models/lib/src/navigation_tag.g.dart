@@ -14,6 +14,7 @@ _NavigationTag _$NavigationTagFromJson(Map<String, dynamic> json) =>
       description: json['description'] as String?,
       parentId: json['parentId'] as String?,
       displayOrder: (json['displayOrder'] as num?)?.toInt() ?? 0,
+      extra: json['extra'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$NavigationTagToJson(_NavigationTag instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$NavigationTagToJson(_NavigationTag instance) =>
       'description': instance.description,
       'parentId': instance.parentId,
       'displayOrder': instance.displayOrder,
+      'extra': instance.extra,
     };

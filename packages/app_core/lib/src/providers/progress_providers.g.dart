@@ -252,7 +252,7 @@ final class ProgressIndexProvider
   }
 }
 
-String _$progressIndexHash() => r'f6a5dd41f84eee3deebf805580f6d2e264e06742';
+String _$progressIndexHash() => r'2f47d4758dcd109100d7db2e3a77bed061a08b94';
 
 /// Set of module tag IDs that the user has at least one completion in.
 

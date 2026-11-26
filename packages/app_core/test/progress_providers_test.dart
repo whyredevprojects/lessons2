@@ -4,6 +4,8 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/extra_tree_fixture.dart';
+
 void main() {
   group('lectureIdsUnderTag (via progressIndex)', () {
     test(
@@ -150,6 +152,67 @@ void main() {
       final started = await container.read(startedModuleIdsProvider.future);
       expect(started, {'tagA'});
       expect(started, isNot(contains('tagB')));
+    });
+  });
+
+  group('extra items', () {
+    ProviderContainer containerWith(List<String> completed) {
+      final container = ProviderContainer(
+        overrides: [
+          contentDataSourceProvider.overrideWithValue(ExtraTreeFixture()),
+          userStateDataSourceProvider.overrideWithValue(
+            FakeUserStateDataSource(
+              completions: [
+                for (final id in completed)
+                  CompletionItem(lectureId: id, completedAt: DateTime(2024)),
+              ],
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test(
+      'a non-extra module leaves its extra items out of its totals',
+      () async {
+        final container = containerWith(const ['a1', 'x1', 's2']);
+        final ids = await container.read(
+          lectureIdsUnderTagProvider('R').future,
+        );
+        expect(ids, ['a1', 's1', 's3', 'a2', 'a3', 'b1']);
+        final stats = await container.read(tagProgressProvider('R').future);
+        expect(stats.totalLectures, 6);
+        expect(stats.completedCount, 1);
+      },
+    );
+
+    test('"Next up" in a non-extra module never points at an extra', () async {
+      final container = containerWith(const ['a1', 's1']);
+      final next = await container.read(
+        nextUpLectureForTagProvider('R').future,
+      );
+      expect(next?.id, 's3');
+    });
+
+    test('an extra module counts everything in it', () async {
+      final container = containerWith(const []);
+      expect(await container.read(lectureIdsUnderTagProvider('E').future), [
+        'e1',
+      ]);
+    });
+
+    test('an extra module is started only by its own classes', () async {
+      expect(
+        await containerWith(const ['x1']).read(startedModuleIdsProvider.future),
+        isEmpty,
+        reason: 'an extra class under R does not start R',
+      );
+      expect(
+        await containerWith(const ['e1']).read(startedModuleIdsProvider.future),
+        {'E'},
+      );
     });
   });
 }

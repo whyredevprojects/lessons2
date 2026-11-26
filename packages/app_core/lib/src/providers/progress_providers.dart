@@ -55,6 +55,12 @@ Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
 // count, surface it through the navigation tree as well. See
 // `packages/app_core/CLAUDE.md` ("Progress denominators") for the
 // product rationale.
+//
+// Extra items (behind "More") stay out of a non-extra module: its extra
+// sub-tags, series and lectures are not indexed, so they count neither
+// toward its totals nor its "Next up", and completing one does not start
+// it. An extra module counts everything in it. Extras are never nested, so
+// inside a non-extra module the literal flag is the effective one.
 
 /// In-memory index built once per app session over all progress-tracked
 /// modules. Un-started modules pay only their share of this single tree
@@ -86,10 +92,12 @@ Future<ProgressIndex> progressIndex(Ref ref) async {
   Future<void> walk(
     String moduleId,
     UserTarget target,
-    LinkedHashMap<String, Lecture> seen,
-  ) async {
+    LinkedHashMap<String, Lecture> seen, {
+    required bool skipExtras,
+  }) async {
     final children = await ds.getChildren(target);
     for (final child in children) {
+      if (skipExtras && child.extra) continue;
       switch (child) {
         case LectureChild(:final lecture):
           seen.putIfAbsent(lecture.id, () => lecture);
@@ -97,11 +105,17 @@ Future<ProgressIndex> progressIndex(Ref ref) async {
         case SeriesChild(:final series):
           final lectures = await ds.getSeriesLectures(series.id);
           for (final l in lectures) {
+            if (skipExtras && l.extra) continue;
             seen.putIfAbsent(l.id, () => l);
             moduleByLecture.putIfAbsent(l.id, () => moduleId);
           }
         case SubTagChild(:final tag):
-          await walk(moduleId, UserTarget.navigationTag(tag.id), seen);
+          await walk(
+            moduleId,
+            UserTarget.navigationTag(tag.id),
+            seen,
+            skipExtras: skipExtras,
+          );
         case MetaTagChild():
           break;
       }
@@ -112,7 +126,12 @@ Future<ProgressIndex> progressIndex(Ref ref) async {
   // Parallelizing with Future.wait would race on putIfAbsent.
   for (final module in modules) {
     final seen = LinkedHashMap<String, Lecture>();
-    await walk(module.id, UserTarget.navigationTag(module.id), seen);
+    await walk(
+      module.id,
+      UserTarget.navigationTag(module.id),
+      seen,
+      skipExtras: !module.extra,
+    );
     lecturesByModule[module.id] = seen.values.toList();
   }
 

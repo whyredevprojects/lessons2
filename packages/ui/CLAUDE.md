@@ -59,6 +59,18 @@ likes.
   icon button.
   When given the current topic and a show-topics callback it adds a "Now: …"
   line and a topics button (`TopicList` renders the list).
+- `SliverMoreGroup` — the "More (N)" group at the end of a list, holding
+  the items marked `extra` (kept available, not offered by default):
+  closed per visit, opened by a tap or by the page (`initiallyExpanded`),
+  never closed on its own. A sliver, so its state survives scrolling;
+  screens that use it are `CustomScrollView`s. Callers omit it with no
+  extras and pass `collapsible: false` when a list has only extras.
+  `ExtraContentNotice` is the strip a page of extra content shows at its
+  top. `HomeScreen`, `NavigationTagScreen` and `SeriesScreen` split their
+  items into the main list and this group themselves (from the models'
+  `extra` flag, or `NavigationTagScreen.isExtra`); `SeriesScreen` and
+  `LectureScreen` take a `notice` slot. Which pages are extra content is
+  app_shell's call, not this package's.
 - `SpeedMenu`, `SeekSlider`, `LectureLengthWithDownloadMark` — player and
   class-row pieces shared by `MiniPlayer`, `LectureScreen` and the class lists.
 
