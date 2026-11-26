@@ -27,22 +27,22 @@ class _MemoryCache implements CatalogCache {
 
 void main() {
   final bundled = readBundledSnapshot('catalog.json');
-  // The bundled snapshot's top-level series, whatever it currently holds.
-  final bundledTopIds = [
-    for (final s in parseCatalog(bundled).series) 'top_${s.id}',
-  ];
+  // Expectations come from the bundled catalog itself, so a new snapshot
+  // with more (or reordered) series doesn't break them.
+  final bundledSeries = parseCatalog(bundled).series;
+  final bundledTopIds = [for (final s in bundledSeries) 'top_${s.id}'];
   // A valid catalog that differs from the bundled one: drop the last series.
-  final live = jsonEncode(
-    (jsonDecode(bundled) as Map<String, dynamic>)..update(
-      'series',
-      (series) => (series as List).sublist(0, series.length - 1),
-    ),
-  );
+  final live = () {
+    final json = jsonDecode(bundled) as Map<String, dynamic>;
+    (json['series'] as List).removeLast();
+    return jsonEncode(json);
+  }();
 
   CatalogLoader loader(_MemoryCache cache, http.Client client) =>
       CatalogLoader(bundled: bundled, cache: cache, client: client);
 
   test('live fixture is a valid, smaller catalog', () {
+    expect(bundledSeries.length, greaterThan(1));
     expect(live, isNot(bundled));
     final cache = _MemoryCache(live);
     expect(
@@ -60,6 +60,12 @@ void main() {
       MockClient((_) async => http.Response('', 500)),
     ).load();
     expect(content.topLevelItems.map((t) => t.id), bundledTopIds);
+  });
+
+  test('extra series are listed after the others', () {
+    final extra = bundledSeries.map((s) => s.isExtra).toList();
+    expect(extra, contains(true));
+    expect(extra.skipWhile((e) => !e), everyElement(isTrue));
   });
 
   test('load ignores an invalid cached copy', () {
