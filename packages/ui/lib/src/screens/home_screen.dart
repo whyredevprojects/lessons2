@@ -5,6 +5,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/more_group.dart';
 
 class HomeScreen extends StatelessWidget {
   final HomeData homeData;
@@ -13,6 +14,13 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<RecentItem> onRecentItemTapped;
   final VoidCallback? onViewAllRecents;
 
+  /// The "More" group's label (its count is appended); it holds the
+  /// top-level items marked `extra`.
+  final String moreLabel;
+
+  /// Opens the "More" group (e.g. when the class being played is in it).
+  final bool moreInitiallyExpanded;
+
   const HomeScreen({
     super.key,
     required this.homeData,
@@ -20,6 +28,8 @@ class HomeScreen extends StatelessWidget {
     required this.onTopLevelItemTapped,
     required this.onRecentItemTapped,
     this.onViewAllRecents,
+    this.moreLabel = 'More',
+    this.moreInitiallyExpanded = false,
   });
 
   @override
@@ -33,6 +43,29 @@ class HomeScreen extends StatelessWidget {
       ScreenSize.medium => 260.0,
       ScreenSize.expanded => 320.0,
     };
+    final main = [
+      for (final item in homeData.topLevelItems)
+        if (!item.extra) item,
+    ];
+    final extras = [
+      for (final item in homeData.topLevelItems)
+        if (item.extra) item,
+    ];
+    final gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: columns,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      childAspectRatio: 3 / 2,
+    );
+    Widget listCard(TopLevelItem item) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _TopLevelCard(item: item, onTap: () => onTopLevelItemTapped(item)),
+    );
+    Widget gridCard(TopLevelItem item) => _TopLevelCard(
+      item: item,
+      onTap: () => onTopLevelItemTapped(item),
+      gridMode: true,
+    );
 
     return ContentConstraint(
       child: CustomScrollView(
@@ -106,38 +139,44 @@ class HomeScreen extends StatelessWidget {
           if (columns == 1)
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: hPad),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final item = homeData.topLevelItems[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _TopLevelCard(
-                      item: item,
-                      onTap: () => onTopLevelItemTapped(item),
-                    ),
-                  );
-                }, childCount: homeData.topLevelItems.length),
+              sliver: SliverList.builder(
+                itemCount: main.length,
+                itemBuilder: (context, index) => listCard(main[index]),
               ),
             )
           else
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: hPad),
-              sliver: SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 3 / 2,
-                ),
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final item = homeData.topLevelItems[index];
-                  return _TopLevelCard(
-                    item: item,
-                    onTap: () => onTopLevelItemTapped(item),
-                    gridMode: true,
-                  );
-                }, childCount: homeData.topLevelItems.length),
+              sliver: SliverGrid.builder(
+                gridDelegate: gridDelegate,
+                itemCount: main.length,
+                itemBuilder: (context, index) => gridCard(main[index]),
               ),
+            ),
+
+          // Extra items, behind "More"
+          if (extras.isNotEmpty)
+            SliverMoreGroup(
+              itemCount: extras.length,
+              label: moreLabel,
+              initiallyExpanded: moreInitiallyExpanded,
+              collapsible: main.isNotEmpty,
+              gridDelegate: columns == 1 ? null : gridDelegate,
+              togglePadding: EdgeInsets.fromLTRB(
+                hPad,
+                columns == 1 ? 0 : 12,
+                hPad,
+                0,
+              ),
+              itemsPadding: EdgeInsets.fromLTRB(
+                hPad,
+                columns == 1 || main.isEmpty ? 0 : 8,
+                hPad,
+                0,
+              ),
+              itemBuilder: (context, index) => columns == 1
+                  ? listCard(extras[index])
+                  : gridCard(extras[index]),
             ),
 
           const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
@@ -232,6 +271,12 @@ const _previewHomeData = HomeData(
       id: 'top_holidays',
       title: 'Holidays & Shabbat',
       target: TopLevelTarget.navigationTag('holidays'),
+    ),
+    TopLevelItem(
+      id: 'top_archive',
+      title: 'Archive',
+      target: TopLevelTarget.navigationTag('archive'),
+      extra: true,
     ),
   ],
 );

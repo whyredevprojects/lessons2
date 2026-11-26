@@ -16,6 +16,7 @@ export 'src/widgets/download_button.dart';
 export 'src/widgets/lecture_length_with_download_mark.dart';
 export 'src/widgets/lecture_tile_view.dart';
 export 'src/widgets/mini_player.dart';
+export 'src/widgets/more_group.dart';
 export 'src/widgets/seek_slider.dart';
 export 'src/widgets/speed_menu.dart';
 export 'src/widgets/topic_list.dart';

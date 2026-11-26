@@ -36,6 +36,9 @@ class LectureScreen extends StatelessWidget {
   final bool? isCompleted;
   final VoidCallback? onToggleCompleted;
 
+  /// Shown first in the body (e.g. an [ExtraContentNotice]).
+  final Widget? notice;
+
   const LectureScreen({
     super.key,
     required this.lecture,
@@ -59,6 +62,7 @@ class LectureScreen extends StatelessWidget {
     this.onToggleAutoplay,
     this.isCompleted,
     this.onToggleCompleted,
+    this.notice,
   });
 
   @override
@@ -70,41 +74,47 @@ class LectureScreen extends StatelessWidget {
       return ContentConstraint(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(hPad),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                flex: 3,
-                child: _LectureInfo(
-                  lecture: lecture,
-                  isFavorited: isFavorited,
-                  isPlaying: isPlaying,
-                  isLoading: isLoading,
-                  isCurrentLecture: isCurrentLecture,
-                  position: position,
-                  duration: duration,
-                  speed: speed,
-                  onPlayPause: onPlayPause,
-                  onToggleFavorite: onToggleFavorite,
-                  onStop: onStop,
-                  onSkipForward: onSkipForward,
-                  onSkipBackward: onSkipBackward,
-                  onSeek: onSeek,
-                  onSetSpeed: onSetSpeed,
-                  downloadButton: downloadButton,
-                  autoplayNext: autoplayNext,
-                  onToggleAutoplay: onToggleAutoplay,
-                  isCompleted: isCompleted,
-                  onToggleCompleted: onToggleCompleted,
-                ),
-              ),
-              const SizedBox(width: 32),
-              Expanded(
-                flex: 2,
-                child: _ResourcesPanel(
-                  lecture: lecture,
-                  onResourceTapped: onResourceTapped,
-                ),
+              if (notice != null) ...[notice!, const SizedBox(height: 16)],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: _LectureInfo(
+                      lecture: lecture,
+                      isFavorited: isFavorited,
+                      isPlaying: isPlaying,
+                      isLoading: isLoading,
+                      isCurrentLecture: isCurrentLecture,
+                      position: position,
+                      duration: duration,
+                      speed: speed,
+                      onPlayPause: onPlayPause,
+                      onToggleFavorite: onToggleFavorite,
+                      onStop: onStop,
+                      onSkipForward: onSkipForward,
+                      onSkipBackward: onSkipBackward,
+                      onSeek: onSeek,
+                      onSetSpeed: onSetSpeed,
+                      downloadButton: downloadButton,
+                      autoplayNext: autoplayNext,
+                      onToggleAutoplay: onToggleAutoplay,
+                      isCompleted: isCompleted,
+                      onToggleCompleted: onToggleCompleted,
+                    ),
+                  ),
+                  const SizedBox(width: 32),
+                  Expanded(
+                    flex: 2,
+                    child: _ResourcesPanel(
+                      lecture: lecture,
+                      onResourceTapped: onResourceTapped,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -117,6 +127,7 @@ class LectureScreen extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.all(hPad),
         children: [
+          if (notice != null) ...[notice!, const SizedBox(height: 16)],
           _LectureInfo(
             lecture: lecture,
             isFavorited: isFavorited,

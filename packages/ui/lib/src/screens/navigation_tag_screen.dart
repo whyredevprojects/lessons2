@@ -5,6 +5,7 @@ import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/more_group.dart';
 
 class NavigationTagScreen extends StatelessWidget {
   final List<NavigationChild> children;
@@ -19,6 +20,16 @@ class NavigationTagScreen extends StatelessWidget {
   /// section's own classes).
   final Widget? header;
 
+  /// Which children go behind "More" (default: those marked `extra`,
+  /// `NavigationChild.extra`). Order is kept within each part.
+  final bool Function(NavigationChild)? isExtra;
+
+  /// The "More" group's label (its count is appended).
+  final String moreLabel;
+
+  /// Opens the "More" group (e.g. when the class being played is in it).
+  final bool moreInitiallyExpanded;
+
   const NavigationTagScreen({
     super.key,
     required this.children,
@@ -26,7 +37,12 @@ class NavigationTagScreen extends StatelessWidget {
     this.onPlayTapped,
     this.lectureTileBuilder,
     this.header,
+    this.isExtra,
+    this.moreLabel = 'More',
+    this.moreInitiallyExpanded = false,
   });
+
+  static bool _literalExtra(NavigationChild child) => child.extra;
 
   @override
   Widget build(BuildContext context) {
@@ -37,55 +53,76 @@ class NavigationTagScreen extends StatelessWidget {
     final screenSize = screenSizeOf(context);
     final columns = gridColumnsFor(screenSize);
     final hPad = horizontalPaddingFor(screenSize);
+    final isExtra = this.isExtra ?? _literalExtra;
+    final main = [
+      for (final c in children)
+        if (!isExtra(c)) c,
+    ];
+    final extras = [
+      for (final c in children)
+        if (isExtra(c)) c,
+    ];
 
-    Widget tileAt(int index) => _NavigationChildTile(
-      child: children[index],
-      onTap: () => onChildTapped(children[index]),
-      onPlayTapped: onPlayTapped != null && children[index] is LectureChild
-          ? () => onPlayTapped!(children[index] as LectureChild)
+    Widget tile(NavigationChild child) => _NavigationChildTile(
+      child: child,
+      onTap: () => onChildTapped(child),
+      onPlayTapped: onPlayTapped != null && child is LectureChild
+          ? () => onPlayTapped!(child)
           : null,
       lectureTileBuilder: lectureTileBuilder,
     );
 
     final header = this.header;
-    if (columns == 1) {
-      final offset = header == null ? 0 : 1;
-      return ContentConstraint(
-        child: ListView.builder(
-          itemCount: children.length + offset,
-          itemBuilder: (context, index) {
-            if (index < offset) {
-              return Padding(
-                padding: EdgeInsets.symmetric(horizontal: hPad),
-                child: header,
-              );
-            }
-            return tileAt(index - offset);
-          },
-        ),
-      );
-    }
+    final grid = columns == 1
+        ? null
+        : SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            childAspectRatio: 3.5,
+          );
     return ContentConstraint(
       child: CustomScrollView(
         slivers: [
           if (header != null)
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(hPad, hPad / 2, hPad, 0),
+              padding: grid == null
+                  ? EdgeInsets.symmetric(horizontal: hPad)
+                  : EdgeInsets.fromLTRB(hPad, hPad / 2, hPad, 0),
               sliver: SliverToBoxAdapter(child: header),
             ),
-          SliverPadding(
-            padding: EdgeInsets.all(hPad),
-            sliver: SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: 3.5,
+          if (grid == null)
+            SliverList.builder(
+              itemCount: main.length,
+              itemBuilder: (context, index) => tile(main[index]),
+            )
+          else if (main.isNotEmpty)
+            SliverPadding(
+              padding: EdgeInsets.all(hPad),
+              sliver: SliverGrid.builder(
+                gridDelegate: grid,
+                itemCount: main.length,
+                itemBuilder: (context, index) => tile(main[index]),
               ),
-              itemCount: children.length,
-              itemBuilder: (context, index) => tileAt(index),
             ),
-          ),
+          if (extras.isNotEmpty)
+            SliverMoreGroup(
+              itemCount: extras.length,
+              label: moreLabel,
+              initiallyExpanded: moreInitiallyExpanded,
+              collapsible: main.isNotEmpty,
+              gridDelegate: grid,
+              togglePadding: EdgeInsets.symmetric(horizontal: hPad),
+              itemsPadding: grid == null
+                  ? EdgeInsets.zero
+                  : EdgeInsets.fromLTRB(
+                      hPad,
+                      main.isEmpty ? hPad : 8,
+                      hPad,
+                      hPad,
+                    ),
+              itemBuilder: (context, index) => tile(extras[index]),
+            ),
         ],
       ),
     );
@@ -209,6 +246,14 @@ Widget previewNavigationTagMixed() => NavigationTagScreen(
         id: 'series1',
         title: 'The Ten Commandments',
         lectureRefs: ['lec4', 'lec5', 'lec6'],
+      ),
+    ),
+    NavigationChild.series(
+      Series(
+        id: 'series1_unedited',
+        title: 'The Ten Commandments (unedited)',
+        lectureRefs: ['lec4', 'lec5', 'lec6'],
+        extra: true,
       ),
     ),
   ],
