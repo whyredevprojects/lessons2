@@ -88,6 +88,13 @@ links from other tabs (favorites, progress, the mini player elsewhere) jump:
 the library's tab is left at its home and the target. Back at the root of
 another tab goes to the start tab; at the start tab's root it leaves the app.
 
+## Extra items
+
+Items the catalog marks `extra` stay reachable but sit behind a collapsed
+"More" group at the end of each list; their pages say they are listed
+there. The group opens by itself only when the class being played is in
+it. "Download all" leaves them out.
+
 ## Code generation
 
 ```sh

@@ -105,7 +105,8 @@ The download bindings every shell shares: the Downloads app-bar action
 (on every page, both shells), the per-class download button, the bar that
 downloads a group of classes (confirming and capping through app_core's
 bulk helpers), and the remove confirmation. Sections offer their direct
-classes only, and say so when they also have sub-sections or series.
+classes only, and say so when they also have sub-sections, series or
+classes under "More".
 
 ## Pages (`lib/src/pages/`)
 
@@ -131,6 +132,18 @@ call and `PageId.metaTag`. Both pages reuse `NavigationTagScreen` from `ui`.
 Pages navigate only through `navigation_utils.dart` and `LibraryPaths`
 (see the navigation contract above).
 
+### Extra items ("More")
+
+The screens put the items marked `extra` behind a "More" group; the pages
+decide the rest from app_core's extra providers. A page of extra content
+(`isEffectivelyExtraProvider`) shows `ExtraContentNotice`. A list opens its
+group only when the loaded class is under one of its extra items
+(`playingInsideExtraOfProvider`); deep links open nothing. `MetaTagPage`
+tells the screen which children are effectively extra, since a meta tag
+cuts across the tree. "Download all" on tag and series pages takes the
+non-extra classes only and says so; on a page of extra content it takes
+everything. Favorites, Recents and Progress show extras like any item.
+
 ## Code generation
 
 ```sh
@@ -141,9 +154,10 @@ Generates `app_router.g.dart`.
 
 ## Tests
 
-`test/navigation_test.dart` (Back, the back button, jumps, Downloads) and
-`test/library_paths_test.dart` (ids that need encoding) run the real router
-over `data_mock`'s catalog or small fakes.
+`test/navigation_test.dart` (Back, the back button, jumps, Downloads),
+`test/extra_items_test.dart` (the "More" group, notices and download bars
+on the pages) and `test/library_paths_test.dart` (ids that need encoding)
+run the real router over `data_mock`'s catalog or small fakes.
 
 ## Do not
 

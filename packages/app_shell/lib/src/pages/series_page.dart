@@ -25,6 +25,16 @@ class SeriesPage extends ConsumerWidget {
       isRecentProvider(UserTarget.series(seriesId)),
     );
     final downloads = ref.watch(downloadsSupportedProvider);
+    final isExtraContent =
+        ref
+            .watch(isEffectivelyExtraProvider(UserTarget.series(seriesId)))
+            .value ??
+        false;
+    final playingInExtra =
+        ref
+            .watch(playingInsideExtraOfProvider(UserTarget.series(seriesId)))
+            .value !=
+        null;
     final downloadIndex = downloads
         ? ref.watch(downloadIndexProvider)
         : const <String, Never>{};
@@ -55,15 +65,10 @@ class SeriesPage extends ConsumerWidget {
             series: series,
             lectures: lectures,
             isFavorited: favAsync.value,
-            header: downloads && lectures.isNotEmpty
-                ? GroupDownloadBar(
-                    title: lectures.length == 1
-                        ? '1 class in this series'
-                        : '${lectures.length} classes in this series',
-                    items: downloadItemsOf(lectures),
-                    lectureFor: (id) async =>
-                        lectures.where((l) => l.id == id).firstOrNull,
-                  )
+            notice: isExtraContent ? const ExtraContentNotice() : null,
+            moreInitiallyExpanded: playingInExtra,
+            header: downloads
+                ? _seriesDownloadBar(lectures, isExtraContent: isExtraContent)
                 : null,
             downloadStatusOf: (lecture) =>
                 downloadMarkOf(downloadIndex[lecture.id]),
@@ -86,4 +91,31 @@ class SeriesPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The bar that downloads a series' classes, or null when it has none.
+/// Those behind "More" are left out, and the bar says so, unless the
+/// series is itself extra content (then nothing in it is extra relative
+/// to it).
+Widget? _seriesDownloadBar(
+  List<Lecture> lectures, {
+  required bool isExtraContent,
+}) {
+  final listed = isExtraContent
+      ? lectures
+      : [
+          for (final l in lectures)
+            if (!l.extra) l,
+        ];
+  if (listed.isEmpty) return null;
+  return GroupDownloadBar(
+    title: listed.length == 1
+        ? '1 class in this series'
+        : '${listed.length} classes in this series',
+    items: downloadItemsOf(listed),
+    lectureFor: (id) async => listed.where((l) => l.id == id).firstOrNull,
+    caveat: listed.length < lectures.length
+        ? "Classes under More aren't included."
+        : null,
+  );
 }
