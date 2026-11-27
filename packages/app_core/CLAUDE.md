@@ -266,8 +266,8 @@ changing the player.
 - Autoplay starts the next class from zero via `startAt`. When it finds
   nothing (or is off, or fails) playback stops where it ended: paused at the
   finished class's end, never back at its start, and nothing saves its tail
-  back over the cleared position. Pressing play then replays it from the
-  start; seeking within it makes its position worth saving again.
+  back over the cleared position. Pressing play then does nothing; seeking
+  within it makes play work again and its position worth saving again.
 - `autoplayNextProvider` (`AutoplayNextNotifier`) is a thin `bool` projection
   over `appSettingsProvider.autoplayNext` with a `toggle()` method.
   `LecturePage` watches it and renders a toggle in `LectureScreen`.

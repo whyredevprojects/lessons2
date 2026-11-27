@@ -344,7 +344,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// it ended, at the class's end. Never back at its start, which would set
   /// the finished class up to play again (and just_audio, still `playing`
   /// after completing, would really start it until the pause landed);
-  /// pressing play replays it ([play]).
+  /// pressing play does nothing ([play]).
   void _stopAtEnd() {
     // Where the player says it ended (its last tick), not the catalog's
     // length, which is rounded and can differ from the audio's.
@@ -399,12 +399,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     }
   }
 
-  /// Plays the class loaded. One that played to its end (nothing came
-  /// after it) plays again from its start.
+  /// Plays the class loaded. Does nothing for one that played to its end
+  /// with nothing after it: playback stays stopped there until the listener
+  /// moves within it ([seek], [playFrom]) or loads another class.
   Future<void> play() async {
-    if (_current != null && _current?.lecture.id == _finishedId) {
-      await seek(Duration.zero);
-    }
+    if (_current != null && _current?.lecture.id == _finishedId) return;
     await ref.read(audioSessionPortProvider).setActive(true);
     await _port.play();
   }

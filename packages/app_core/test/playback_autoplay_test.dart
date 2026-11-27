@@ -84,14 +84,31 @@ void main() {
       expect(h.userState.completions, ['markCompleted:a@100']);
     });
 
-    test('pressing play after the end replays the class from its start; '
-        'its position is then kept again', () async {
+    test('pressing play after the end does nothing', () async {
+      final h = PlaybackHarness(resolver: StubResolver());
+      addTearDown(h.dispose);
+      await h.load(a);
+      h.player.emitPosition(const Duration(seconds: 99));
+      await pumpEventQueue();
+      await finish(h);
+      await h.notifier.play();
+      await pumpEventQueue();
+      expect(h.player.seekCalls, isEmpty);
+      expect(h.player.playCount, 1);
+      expect(h.state.isPlaying, isFalse);
+      expect(h.state.position, const Duration(seconds: 99));
+      expect(h.userState.positions['a'], isNull);
+    });
+
+    test('seeking within a finished class lets play start again, and its '
+        'position is then kept', () async {
       final h = PlaybackHarness(resolver: StubResolver());
       addTearDown(h.dispose);
       await h.load(a);
       await finish(h);
+      await h.notifier.seek(const Duration(seconds: 20));
       await h.notifier.play();
-      expect(h.player.seekCalls, [Duration.zero]);
+      expect(h.player.seekCalls, [const Duration(seconds: 20)]);
       expect(h.player.playCount, 2);
       h.player.emitPosition(const Duration(seconds: 30));
       await pumpEventQueue();
