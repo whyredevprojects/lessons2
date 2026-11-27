@@ -107,10 +107,16 @@ reason `app_core` was split out.
   site's rule): a short lead-in is played; a longer one plays the line and
   offers the earlier start as a small "From start of class" button attached
   to the player (the site's button and rules: it goes when taken, on the
-  next tap, in another class, or once playback is past the line; nothing
-  else times it out). The offer is shell state, not the reader's, so it
-  shows on every page with the mini player. Every other line plays from
-  itself.
+  next tap, in another class, or once playback reaches the class's next
+  line, never sooner than a short floor after the tapped one; nothing else
+  times it out). The offer is shell state, not the reader's, so it shows
+  on every page with the mini player. Every other line plays from itself.
+  Because that offer is easy to miss, the line cell itself also shows the
+  start, above the first line of each class of the teacher in effect that
+  `playStart` would offer one for (`readerClassStarts`); it plays like a
+  plugin's play at a moment. Which classes get it and where it starts are
+  `playStart`'s rule, never re-derived here. The follow-along is unchanged:
+  the first line stays current through the intro.
 - **Downloads from the text.** The class picker opens a sheet listing the
   teacher's classes on the chapter, each with its download button, and a
   bar downloading them all when there are two or more. The Downloads page

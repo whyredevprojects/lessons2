@@ -19,9 +19,14 @@ class ReaderLineView extends StatelessWidget {
     this.markHint,
     this.onPlay,
     this.onTap,
+    this.classStart,
   });
 
   final ReaderLine line;
+
+  /// Set on a class's first line on the chapter when the class talks a
+  /// while before it: a row above the words plays the class from its start.
+  final LineClassStart? classStart;
 
   /// Set when this line plays other than what the reader chose: the play
   /// button is marked and its tooltip says this.
@@ -58,9 +63,20 @@ class ReaderLineView extends StatelessWidget {
       ),
       style: style,
     );
-    final body = onTap == null
+    final words = onTap == null
         ? text
         : GestureDetector(onTap: onTap, child: text);
+    final start = classStart;
+    final body = start == null
+        ? words
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ClassStartRow(start: start, size: size),
+              words,
+            ],
+          );
     final colors = ReaderColors.of(context);
     final clear = colors.followBar.withValues(alpha: 0);
     return ListenableSelector<(bool, bool)>(
@@ -91,6 +107,77 @@ class ReaderLineView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// What [ReaderLineView] shows above a class's first line on a chapter
+/// when the class starts well before it: [label] says how much earlier,
+/// [onPlay] plays the class from there.
+@immutable
+class LineClassStart {
+  const LineClassStart({required this.label, required this.onPlay});
+
+  final String label;
+  final VoidCallback onPlay;
+}
+
+/// The compact "Start of class" row above a line: a small play icon and
+/// its label, in the play button's colours. Not part of a text selection.
+class _ClassStartRow extends StatelessWidget {
+  const _ClassStartRow({required this.start, required this.size});
+
+  final LineClassStart start;
+
+  /// The line's font size; the row is drawn smaller.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ReaderColors.of(context);
+    final theme = Theme.of(context);
+    final style = (theme.textTheme.labelMedium ?? const TextStyle()).copyWith(
+      color: colors.playIcon,
+      fontSize: (size * 0.62).clamp(11.0, 16.0),
+    );
+    final iconSize = (style.fontSize ?? 12) * 1.3;
+    return SelectionContainer.disabled(
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          container: true,
+          button: true,
+          label: start.label,
+          excludeSemantics: true,
+          onTap: start.onPlay,
+          child: InkWell(
+            key: const ValueKey('reader-class-start'),
+            onTap: start.onPlay,
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.play_circle_outline_rounded,
+                    size: iconSize,
+                    color: colors.playIcon,
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      start.label,
+                      style: style,
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

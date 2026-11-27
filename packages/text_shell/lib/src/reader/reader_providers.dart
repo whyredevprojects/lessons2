@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
@@ -108,6 +109,104 @@ String? readerChosenClassLine(Ref ref, String key) {
     index.data,
     selected,
     resumePoint(saved.value) ?? Duration.zero,
+  );
+}
+
+/// Where a class starts on a chapter, before its first line there: offered
+/// on that line ([readerClassStarts]).
+@immutable
+final class ClassStart {
+  const ClassStart({
+    required this.lectureId,
+    required this.start,
+    required this.earlier,
+  });
+
+  /// The class.
+  final String lectureId;
+
+  /// Where it plays from: 0 for the class's start, else the start of its
+  /// part on the chapter (a tape that reads two chapters).
+  final Duration start;
+
+  /// How long before its first line here that is.
+  final Duration earlier;
+
+  /// Whether [start] is the class's very start (else its part's start).
+  bool get isClassStart => start == Duration.zero;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClassStart &&
+      other.lectureId == lectureId &&
+      other.start == start &&
+      other.earlier == earlier;
+
+  @override
+  int get hashCode => Object.hash(lectureId, start, earlier);
+
+  @override
+  String toString() => 'ClassStart($lectureId, $start, $earlier)';
+}
+
+/// The classes of the reader's teacher ([teacherInEffect], as a line tap
+/// plays them) that talk a while before their first line on [data]'s
+/// chapter (an intro, a recap, the hand-off from the previous chapter), by
+/// that first line's id. Only where `playStart` (the site's rule) offers
+/// the earlier start: a short lead-in is played from the line anyway, and
+/// a hand-set chapter start is respected. The chosen class ([selected])
+/// comes first when two classes start on the same line.
+Map<String, ClassStart> classStartsOn(
+  ChapterAlignments data,
+  int? selected,
+  String? teacherId,
+) {
+  final own = teacherInEffect(data, selected, teacherId);
+  if (own == null) return const {};
+  final first = <int, (String, ChapterAlignmentsRef)>{};
+  for (final line in data.lines) {
+    for (final r in line.refs) {
+      if (data.lectures[r.lecture].seriesId != own) continue;
+      final best = first[r.lecture];
+      if (best == null || r.startSeconds < best.$2.startSeconds) {
+        first[r.lecture] = (line.lineId, r);
+      }
+    }
+  }
+  final order = [
+    if (selected != null && first.containsKey(selected)) selected,
+    for (final i in first.keys.toList()..sort())
+      if (i != selected) i,
+  ];
+  final starts = <String, ClassStart>{};
+  for (final i in order) {
+    final (lineId, ref) = first[i]!;
+    final offer = data.playStart(ref).offerStartSeconds;
+    if (offer == null) continue;
+    final start = durationOfSeconds(offer);
+    starts.putIfAbsent(
+      lineId,
+      () => ClassStart(
+        lectureId: data.lectures[i].id,
+        start: start,
+        earlier: durationOfSeconds(ref.startSeconds) - start,
+      ),
+    );
+  }
+  return starts;
+}
+
+/// [classStartsOn] for chapter [key]: the reader's teacher's classes that
+/// start well before their first line here, by that line's id, so the line
+/// offers the class's start.
+@riverpod
+Map<String, ClassStart> readerClassStarts(Ref ref, String key) {
+  final index = ref.watch(chapterFollowIndexProvider(key)).value;
+  if (index == null) return const {};
+  return classStartsOn(
+    index.data,
+    ref.watch(readerSelectedClassProvider(key)),
+    ref.watch(readerTeacherProvider(key))?.id,
   );
 }
 
