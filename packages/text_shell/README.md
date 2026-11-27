@@ -9,6 +9,10 @@ It reads the book in the published v1 format of
 (chapter text with stable line IDs and per-chapter alignment indexes),
 bundled for offline use and refreshed from the network.
 
+Many classes talk for a while (an overview, a recap of the last class)
+before they read their first line. Such a line shows where its class
+starts, so a reader who plays from the text can hear the introduction too.
+
 How the text is arranged and what the reader shows beside it vary between
 apps, so they come from extensions an app passes in (a layout, reader
 plugins: `lib/text_shell_plugin.dart`); the core arranges a chapter as plain

@@ -12,7 +12,12 @@ export 'src/plugin/text_extension.dart';
 export 'src/plugin/text_pref.dart';
 export 'src/reader/line_scroller.dart';
 export 'src/reader/line_view.dart'
-    show ReaderLineView, LinePlayButton, ListenableSelector, readerAccent;
+    show
+        ReaderLineView,
+        LineClassStart,
+        LinePlayButton,
+        ListenableSelector,
+        readerAccent;
 export 'src/reader/paragraph_text.dart';
 export 'src/reader/reader_colors.dart' show ReaderColors;
 export 'src/reader/reader_model.dart'

@@ -644,10 +644,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       ),
     );
     final playable = index?.playableLines ?? const <String>{};
+    final starts = ref.watch(readerClassStartsProvider(widget.chapterKey));
     // The core's line: the layout places it, the page scrolls to it,
     // highlights it and plays from it.
     Widget line(ReaderLine line, {TextStyle? style}) {
       final plays = index != null && playable.contains(line.id);
+      final start = plays ? starts[line.id] : null;
       return ReaderLineView(
         key: _scroller.keyFor(line.id),
         line: line,
@@ -657,6 +659,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         markHint: marked.contains(line.id) ? _otherTeacher : null,
         onPlay: plays ? () => _play(line.id) : null,
         onTap: () => _tapLine(line.id),
+        classStart: start == null
+            ? null
+            : LineClassStart(
+                label: _classStartLabel(start),
+                onPlay: () => _playAt(start.lectureId, start.start),
+              ),
       );
     }
 
@@ -839,3 +847,10 @@ class _ChapterNav extends StatelessWidget {
     );
   }
 }
+
+/// What a class's first line says of its start ([readerClassStarts]): the
+/// class's start, or its part's on a tape that reads two chapters (as the
+/// player's intro offer says), and how much earlier than the line.
+String _classStartLabel(ClassStart start) =>
+    '${start.isClassStart ? 'Start of class' : 'Start of this chapter in the class'}'
+    ' · ${clockTime(start.earlier)} before this line';

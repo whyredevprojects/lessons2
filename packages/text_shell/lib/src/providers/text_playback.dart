@@ -95,6 +95,31 @@ String? classLineAt(ChapterAlignments data, int lecture, Duration at) {
   return span.keys.firstOrNull;
 }
 
+/// How long a line tap's [StartOffer] on [ref] (a class's first line on
+/// [data]'s chapter) stands: until the class reaches its next line on the
+/// chapter, and at least [startOfferFloor] past the line's start, so it
+/// doesn't go before the reader has noticed it (else, with no next line,
+/// until the line's end).
+Duration startOfferUntil(ChapterAlignments data, ChapterAlignmentsRef ref) {
+  double? next;
+  for (final line in data.lines) {
+    for (final r in line.refs) {
+      if (r.lecture == ref.lecture &&
+          r.startSeconds > ref.startSeconds &&
+          (next == null || r.startSeconds < next)) {
+        next = r.startSeconds;
+      }
+    }
+  }
+  final until = next ?? ref.endSeconds;
+  final floor = ref.startSeconds + startOfferFloor.inMicroseconds / 1e6;
+  return durationOfSeconds(until > floor ? until : floor);
+}
+
+/// The least time a line tap's [StartOffer] stands past the line's start
+/// ([startOfferUntil]).
+const startOfferFloor = Duration(seconds: 45);
+
 /// Plays classes from the text: the bridge between a chapter's alignment
 /// index and app_core's player.
 class TextPlayback {
@@ -185,13 +210,7 @@ class TextPlayback {
     final offerStart = from.offerStartSeconds == null
         ? null
         : durationOfSeconds(from.offerStartSeconds!);
-    final offerUntil = offerStart == null
-        ? null
-        : durationOfSeconds(
-            best.endSeconds > best.startSeconds + 10
-                ? best.endSeconds
-                : best.startSeconds + 10,
-          );
+    final offerUntil = offerStart == null ? null : startOfferUntil(data, best);
     final played = await _play(
       chapterKey,
       lectureId,
