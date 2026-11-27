@@ -93,6 +93,22 @@ class _Split extends ConsumerWidget {
                   child: const Text('Play A at 0:31'),
                 ),
                 TextButton(
+                  onPressed: () async => _played = await scope.playAt(
+                    'A',
+                    const Duration(seconds: 31),
+                    first: true,
+                  ),
+                  child: const Text('Play A first at 0:31'),
+                ),
+                TextButton(
+                  onPressed: () async => _played = await scope.playAt(
+                    'A',
+                    const Duration(seconds: 8),
+                    first: true,
+                  ),
+                  child: const Text('Play A first at 0:08'),
+                ),
+                TextButton(
                   onPressed: () async =>
                       _played = await scope.playAt('gone', Duration.zero),
                   child: const Text('Play gone'),
@@ -194,10 +210,11 @@ ChapterAlignmentsRef _ref(double start, double end) => ChapterAlignmentsRef(
   confidence: 1,
 );
 
-/// Class A reads l1, then l28 (30-32 s) and l29 (32-40 s), far down.
-final _alignments = ChapterAlignments(
+/// Class A reads l1, then l28 (30-32 s) and l29 (32-40 s), far down; its
+/// part on the chapter starts at [chapterStart] when given.
+ChapterAlignments _alignmentsOf({double? chapterStart}) => ChapterAlignments(
   chapter: 'chapter_01',
-  lectures: const [
+  lectures: [
     ChapterAlignmentsLecture(
       id: 'A',
       url: 'u/A',
@@ -207,6 +224,7 @@ final _alignments = ChapterAlignments(
       part: '',
       durationSeconds: 1000,
       alignment: '',
+      chapterStartSeconds: chapterStart,
     ),
   ],
   lines: [
@@ -216,6 +234,8 @@ final _alignments = ChapterAlignments(
   ],
 );
 
+final _alignments = _alignmentsOf();
+
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool split = false,
@@ -224,13 +244,14 @@ Future<ProviderContainer> _pump(
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [_SplitPlugin()],
   FakeContent? content,
+  ChapterAlignments? alignments,
 }) async {
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = await readerTestContainer(
     text: _chapter,
-    alignments: _alignments,
+    alignments: alignments ?? _alignments,
     layout: layout,
     plugins: plugins,
     prefs: {if (split) _split.key: true},
@@ -415,6 +436,48 @@ void main() {
     // The quiet window from the scroll by hand runs out.
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('played from the first of a class the plugin shows, the '
+      'line\'s intro rule: a short lead-in played, a longer one offered', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      split: true,
+      alignments: _alignmentsOf(chapterStart: 0),
+    );
+    // 8 s into the class: under the snap, so from the class's start.
+    _played = null;
+    await tester.tap(find.text('Play A first at 0:08'));
+    await tester.pumpAndSettle();
+    expect(_played, isTrue);
+    expect(container.read(playbackProvider).position, Duration.zero);
+    expect(container.read(fromStartOfferProvider), isNull);
+
+    // 31 s in: from there, with the class's start offered until its next
+    // line, at least 45 s on.
+    await tester.tap(find.text('Play A first at 0:31'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(playbackProvider).position,
+      const Duration(seconds: 31),
+    );
+    expect(
+      container.read(fromStartOfferProvider),
+      const StartOffer(
+        lectureId: 'A',
+        start: Duration.zero,
+        lineStart: Duration(seconds: 31),
+        until: Duration(seconds: 76),
+      ),
+    );
+
+    // A plain play from a moment takes the offer away.
+    await tester.tap(find.text('Play A at 0:31'));
+    await tester.pumpAndSettle();
+    expect(container.read(fromStartOfferProvider), isNull);
+    await _drain(tester);
   });
 
   testWidgets('with follow along off, playing from a moment does not scroll', (

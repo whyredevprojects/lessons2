@@ -196,6 +196,26 @@ Map<String, ClassStart> classStartsOn(
   return starts;
 }
 
+/// Where class [lectureId] starts on [data]'s chapter when the first of it
+/// that a plugin shows there is at [first] (its first block in a pane
+/// beside the text), for the plugin's own "Start of class" row: only where
+/// `playStartAt` (the text's rule) offers the earlier start, as
+/// [classStartsOn] does for a class's first line. Null when it doesn't (a
+/// short lead-in, which a play from [first] plays anyway, no earlier start,
+/// or a class that doesn't read the chapter).
+ClassStart? classStartAt(
+  ChapterAlignments data,
+  String lectureId,
+  Duration first,
+) {
+  final lecture = data.lectureIndex(lectureId);
+  if (lecture == null) return null;
+  final offer = playStartAt(data, lecture, secondsOf(first)).offerStartSeconds;
+  if (offer == null) return null;
+  final start = durationOfSeconds(offer);
+  return ClassStart(lectureId: lectureId, start: start, earlier: first - start);
+}
+
 /// [classStartsOn] for chapter [key]: the reader's teacher's classes that
 /// start well before their first line here, by that line's id, so the line
 /// offers the class's start.

@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:ui/ui.dart' show clockTime;
+
 import '../text/chapter_lines.dart';
+import 'reader_providers.dart' show ClassStart;
 import 'reader_colors.dart';
 
 export 'reader_colors.dart' show readerAccent;
@@ -73,7 +76,7 @@ class ReaderLineView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _ClassStartRow(start: start, size: size),
+              ClassStartRow(start: start, size: size),
               words,
             ],
           );
@@ -122,14 +125,24 @@ class LineClassStart {
   final VoidCallback onPlay;
 }
 
-/// The compact "Start of class" row above a line: a small play icon and
-/// its label, in the play button's colours. Not part of a text selection.
-class _ClassStartRow extends StatelessWidget {
-  const _ClassStartRow({required this.start, required this.size});
+/// What a class's start row says ([classStartsOn], [classStartAt]): the
+/// class's start, or its part's on a tape that reads two chapters (as the
+/// player's intro offer says), and how much earlier than [before] (what the
+/// row stands above) that is.
+String classStartLabel(ClassStart start, {String before = 'this line'}) =>
+    '${start.isClassStart ? 'Start of class' : 'Start of this chapter in the class'}'
+    ' · ${clockTime(start.earlier)} before $before';
+
+/// The compact "Start of class" row above a class's first line (or, in a
+/// plugin's pane, above the first of the class it shows): a small play icon
+/// and its label, in the play button's colours. Not part of a text
+/// selection.
+class ClassStartRow extends StatelessWidget {
+  const ClassStartRow({super.key, required this.start, required this.size});
 
   final LineClassStart start;
 
-  /// The line's font size; the row is drawn smaller.
+  /// The font size of what it stands above; the row is drawn smaller.
   final double size;
 
   @override

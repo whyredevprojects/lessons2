@@ -14,9 +14,11 @@ export 'src/reader/line_scroller.dart';
 export 'src/reader/line_view.dart'
     show
         ReaderLineView,
+        ClassStartRow,
         LineClassStart,
         LinePlayButton,
         ListenableSelector,
+        classStartLabel,
         readerAccent;
 export 'src/reader/paragraph_text.dart';
 export 'src/reader/reader_colors.dart' show ReaderColors;
@@ -29,7 +31,9 @@ export 'src/reader/reader_providers.dart'
         readerFollowedSpanProvider,
         readerTeacherProvider,
         readerClassChoiceProvider,
-        ReaderClassChoice;
+        ReaderClassChoice,
+        ClassStart,
+        classStartAt;
 export 'src/text/chapter_lines.dart'
     show ReaderLine, cleanLineText, TextGroup, chapterParagraphs;
 export 'src/text/fonts.dart' show hebrewStyle;

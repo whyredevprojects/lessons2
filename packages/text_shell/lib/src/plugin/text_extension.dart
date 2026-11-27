@@ -181,7 +181,16 @@ final class ReaderScope {
   /// the class is at [at] in the text, as choosing a class does. False
   /// (after the reader's "not available" note) when the class is not in
   /// the catalog. Like a line tap, it does not wait for the audio.
-  final Future<bool> Function(String lectureId, Duration at) playAt;
+  ///
+  /// [first]: [at] is the first of the class the plugin shows on the
+  /// chapter (its first block there, say), so the shell's rule for a
+  /// class's first line applies: a short lead-in from the class's start
+  /// (its part's on the chapter) is played, and a longer one (an intro)
+  /// plays from [at] and offers the start ("From start of class") as a
+  /// line tap does. `classStartAt` says where that start is, for a row of
+  /// the plugin's own (`ClassStartRow`) like the text's.
+  final Future<bool> Function(String lectureId, Duration at, {bool first})
+  playAt;
 
   /// Shows [message] briefly at the foot of the reader (its own notes'
   /// place, above the player).

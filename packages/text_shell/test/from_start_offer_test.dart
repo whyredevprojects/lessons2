@@ -374,6 +374,49 @@ void main() {
     );
   });
 
+  test('from a moment known to be the first of a class (a plugin\'s), '
+      'the same rule without the text\'s lines', () {
+    // A: part from 0, first line at 64 s; C: part from 40 s.
+    expect(playStartAt(_alignments, 0, 10), (
+      seekSeconds: 0.0,
+      offerStartSeconds: null,
+    ));
+    expect(playStartAt(_alignments, 0, 30), (
+      seekSeconds: 30.0,
+      offerStartSeconds: 0.0,
+    ));
+    // Before the class's first line too: only the part's start counts.
+    expect(playStartAt(_alignments, 2, 50), (
+      seekSeconds: 40.0,
+      offerStartSeconds: null,
+    ));
+    expect(playStartAt(_alignments, 2, 100), (
+      seekSeconds: 100.0,
+      offerStartSeconds: 40.0,
+    ));
+    // At or before the part's start: from there, nothing offered.
+    expect(playStartAt(_alignments, 2, 40), (
+      seekSeconds: 40.0,
+      offerStartSeconds: null,
+    ));
+    // Until the class's next line after the moment, at least 45 s on.
+    expect(startOfferUntilAt(_alignments, 0, 30), const Duration(seconds: 75));
+    expect(startOfferUntilAt(_alignments, 0, 20), const Duration(seconds: 65));
+    expect(startOfferUntilAt(_alignments, 0, 80), const Duration(seconds: 125));
+    // Where the plugin's own start row says the class starts.
+    expect(
+      classStartAt(_alignments, 'C', const Duration(seconds: 100)),
+      const ClassStart(
+        lectureId: 'C',
+        start: Duration(seconds: 40),
+        earlier: Duration(seconds: 60),
+      ),
+    );
+    expect(classStartAt(_alignments, 'C', const Duration(seconds: 50)), isNull);
+    expect(classStartAt(_alignments, 'B', const Duration(seconds: 10)), isNull);
+    expect(classStartAt(_alignments, 'X', const Duration(seconds: 90)), isNull);
+  });
+
   testWidgets('a note and the offer both show, the note above the player', (
     tester,
   ) async {

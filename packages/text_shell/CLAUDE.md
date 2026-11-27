@@ -116,7 +116,11 @@ reason `app_core` was split out.
   `playStart` would offer one for (`readerClassStarts`); it plays like a
   plugin's play at a moment. Which classes get it and where it starts are
   `playStart`'s rule, never re-derived here. The follow-along is unchanged:
-  the first line stays current through the intro.
+  the first line stays current through the intro. A plugin's pane that
+  starts a class elsewhere than its first line (a study guide's first
+  block) gets the same rule through the seam: it says a play is the first
+  of the class it shows (`ReaderScope.playAt`'s `first`) and the shell
+  snaps or offers; `classStartAt` and `ClassStartRow` give it the row.
 - **Downloads from the text.** The class picker opens a sheet listing the
   teacher's classes on the chapter, each with its download button, and a
   bar downloading them all when there are two or more. The Downloads page

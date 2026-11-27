@@ -9,6 +9,7 @@ export 'src/data/study_settings.dart';
 export 'src/data/study_source.dart';
 export 'src/logic/audio_anchors.dart';
 export 'src/logic/block_timeline.dart';
+export 'src/logic/class_starts.dart';
 export 'src/logic/guide_contents.dart';
 export 'src/logic/guide_choice.dart';
 export 'src/logic/guide_items.dart';

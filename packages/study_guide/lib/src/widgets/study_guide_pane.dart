@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
-import 'package:text_shell/text_shell_plugin.dart' show LineTap;
+import 'package:text_shell/text_shell_plugin.dart' show LineClassStart, LineTap;
 
 import '../logic/audio_anchors.dart';
 import '../logic/guide_contents.dart';
@@ -98,6 +98,7 @@ class StudyGuidePane extends StatefulWidget {
     this.showTranslation = true,
     this.onFollowResumed,
     this.onJumped,
+    this.classStarts = const {},
   });
 
   final StudyGuide guide;
@@ -117,6 +118,11 @@ class StudyGuidePane extends StatefulWidget {
   /// A play button (a block's, a phrase's, a section's, the overview's):
   /// class [lecture] from [start] seconds.
   final void Function(String lecture, double start) onPlay;
+
+  /// The "Start of class" rows, by the block they stand above: a class's
+  /// first block here when the class talks well before it (the text's
+  /// row above a class's first line).
+  final Map<int, LineClassStart> classStarts;
 
   /// The phrases the class is saying now (null for none).
   final ValueListenable<PhrasesSaid?>? said;
@@ -1104,6 +1110,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           isCurrent: isCurrent,
           progress: isCurrent ? widget.progress : null,
           play: _playOf(b.main),
+          classStart: widget.classStarts[block],
           collapsed: _foldedDigressions.contains(block),
           onToggle: () => setState(() {
             if (!_foldedDigressions.remove(block))

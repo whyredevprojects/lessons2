@@ -387,16 +387,29 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   }
 
   /// A plugin's play ([ReaderScope.playAt]): [lectureId] from [at], an
-  /// explicit choice, so the text shows where the class is then.
-  Future<bool> _playAt(String lectureId, Duration at) async {
+  /// explicit choice, so the text shows where the class is then; with
+  /// [first], the intro rule of a class's first line
+  /// ([TextPlayback.playFirstAt]).
+  Future<bool> _playAt(
+    String lectureId,
+    Duration at, {
+    bool first = false,
+  }) async {
     // The reader's latest choice: a class chosen before it is not revealed.
     _revealFor = null;
     _releaseFollow();
     _plays.value++;
     ref.read(fromStartOfferProvider.notifier).clear();
-    final ok = await ref
-        .read(textPlaybackProvider)
-        .playLecture(widget.chapterKey, lectureId, at);
+    final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    final playback = ref.read(textPlaybackProvider);
+    final ok = first && index != null
+        ? await playback.playFirstAt(
+            widget.chapterKey,
+            index.data,
+            lectureId,
+            at,
+          )
+        : await playback.playLecture(widget.chapterKey, lectureId, at);
     if (!mounted) return ok;
     if (!ok) {
       _note('That class is not available right now.');
@@ -662,7 +675,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         classStart: start == null
             ? null
             : LineClassStart(
-                label: _classStartLabel(start),
+                label: classStartLabel(start),
                 onPlay: () => _playAt(start.lectureId, start.start),
               ),
       );
@@ -847,10 +860,3 @@ class _ChapterNav extends StatelessWidget {
     );
   }
 }
-
-/// What a class's first line says of its start ([readerClassStarts]): the
-/// class's start, or its part's on a tape that reads two chapters (as the
-/// player's intro offer says), and how much earlier than the line.
-String _classStartLabel(ClassStart start) =>
-    '${start.isClassStart ? 'Start of class' : 'Start of this chapter in the class'}'
-    ' · ${clockTime(start.earlier)} before this line';

@@ -7,6 +7,7 @@ import '../data/study_settings.dart';
 import '../data/study_source.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/block_timeline.dart';
+import '../logic/class_starts.dart';
 import '../logic/guide_choice.dart';
 import '../logic/study_now.dart';
 import '../logic/study_tiers.dart';
@@ -120,6 +121,24 @@ final studyGuideProvider = FutureProvider.autoDispose
           .chapter(guide.entry.path);
       return chapter == null ? null : LoadedStudyGuide(guide, chapter);
     }, name: 'studyGuide');
+
+/// The classes of the guide chapter [key] shows that talk well before
+/// their first block there, by that block ([guideClassStarts]): each gets
+/// a "Start of class" row above it. Empty until the guide and the
+/// chapter's alignments are loaded.
+final studyClassStartsProvider = Provider.autoDispose
+    .family<Map<int, ClassStart>, String>((ref, key) {
+      final guide = ref.watch(studyGuideProvider(key)).value;
+      final index = ref.watch(chapterFollowIndexProvider(key)).value;
+      if (guide == null || index == null) return const {};
+      final choice = ref.watch(studyGuideChoiceProvider(key));
+      return guideClassStarts(
+        guide.chapter,
+        index.data,
+        guide.timelineOf,
+        playing: choice is GuideShown ? choice.playing : null,
+      );
+    }, name: 'studyClassStarts');
 
 /// The timeline of the class in the player in the guide chapter [key]
 /// shows, with the guide's index entry; null with follow along off, no

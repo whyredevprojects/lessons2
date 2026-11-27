@@ -12,6 +12,7 @@ import 'package:text_shell/text_shell_plugin.dart';
 
 import '../data/study_settings.dart';
 import '../logic/audio_anchors.dart';
+import '../logic/class_starts.dart';
 import '../logic/guide_choice.dart';
 import '../providers/study_providers.dart';
 import '../widgets/guide_parts.dart';
@@ -277,9 +278,20 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       fontScale: scale,
       initialLine: widget.scope.openedAt,
       showTranslation: ref.watch(studyTranslationPref.provider),
+      classStarts: {
+        for (final MapEntry(key: block, value: start)
+            in ref.watch(studyClassStartsProvider(_key)).entries)
+          block: LineClassStart(
+            label: classStartLabel(start, before: 'this block'),
+            onPlay: () => widget.scope.playAt(start.lectureId, start.start),
+          ),
+      },
+      // From the first of a class here, the text's rule for a class's
+      // first line: a short lead-in is played, a longer one offered.
       onPlay: (lecture, start) => widget.scope.playAt(
         lecture,
         Duration(milliseconds: (start * 1000).round()),
+        first: isFirstInGuide(guide.timelineOf(lecture), start),
       ),
       onReveal: widget.scope.revealLine,
       onOpenChapter: _open,

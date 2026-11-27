@@ -100,20 +100,61 @@ String? classLineAt(ChapterAlignments data, int lecture, Duration at) {
 /// chapter, and at least [startOfferFloor] past the line's start, so it
 /// doesn't go before the reader has noticed it (else, with no next line,
 /// until the line's end).
-Duration startOfferUntil(ChapterAlignments data, ChapterAlignmentsRef ref) {
+Duration startOfferUntil(ChapterAlignments data, ChapterAlignmentsRef ref) =>
+    _offerUntil(data, ref.lecture, ref.startSeconds, ref.endSeconds);
+
+/// [startOfferUntil] for a play of class [lecture] from [at] seconds
+/// ([playStartAt]): until the class reaches its next line on the chapter
+/// after [at], at least [startOfferFloor] past [at].
+Duration startOfferUntilAt(ChapterAlignments data, int lecture, double at) =>
+    _offerUntil(data, lecture, at, at);
+
+Duration _offerUntil(
+  ChapterAlignments data,
+  int lecture,
+  double start,
+  double end,
+) {
   double? next;
   for (final line in data.lines) {
     for (final r in line.refs) {
-      if (r.lecture == ref.lecture &&
-          r.startSeconds > ref.startSeconds &&
+      if (r.lecture == lecture &&
+          r.startSeconds > start &&
           (next == null || r.startSeconds < next)) {
         next = r.startSeconds;
       }
     }
   }
-  final until = next ?? ref.endSeconds;
-  final floor = ref.startSeconds + startOfferFloor.inMicroseconds / 1e6;
+  final until = next ?? end;
+  final floor = start + startOfferFloor.inMicroseconds / 1e6;
   return durationOfSeconds(until > floor ? until : floor);
+}
+
+/// `playStart`'s rule (the site's, from `shaar_hayichud_data`) for a play
+/// of class [lecture] from [at] seconds that the caller knows is the first
+/// of the class it shows on [data]'s chapter: a plugin's pane beside the
+/// text playing the class's first block there, which can come before or
+/// after the class's first line. With the class's part on the chapter
+/// ([ChapterAlignmentsLecture.chapterStartSeconds]) starting before [at], a
+/// lead-in shorter than [snap] plays from the part's start, and a longer
+/// one plays from [at] and offers the part's start; otherwise [at], nothing
+/// offered.
+({double seekSeconds, double? offerStartSeconds}) playStartAt(
+  ChapterAlignments data,
+  int lecture,
+  double at, {
+  double snap = introSnapSeconds,
+}) {
+  final lectures = data.lectures;
+  final part = lecture >= 0 && lecture < lectures.length
+      ? lectures[lecture].chapterStartSeconds
+      : null;
+  if (part == null || part >= at) {
+    return (seekSeconds: at, offerStartSeconds: null);
+  }
+  return at - part < snap
+      ? (seekSeconds: part, offerStartSeconds: null)
+      : (seekSeconds: at, offerStartSeconds: part);
 }
 
 /// The least time a line tap's [StartOffer] stands past the line's start
@@ -231,6 +272,41 @@ class TextPlayback {
         ? LinePlayNote.teacherNotOnChapter
         : LinePlayNote.none;
     return (lectureId: lectureId, note: note);
+  }
+
+  /// Plays [lectureId] from [at], the first of the class that a plugin
+  /// shows on [data]'s chapter ([playStartAt]): a short lead-in before it
+  /// is played, and a longer one (an intro) is offered through
+  /// [fromStartOfferProvider] as on a class's first line, standing until
+  /// the class reaches its next line after [at] ([startOfferUntilAt]).
+  /// A class that doesn't read the chapter plays from [at]. False when the
+  /// class is not in the catalog. Like [playLecture], it does not wait for
+  /// the audio.
+  Future<bool> playFirstAt(
+    String chapterKey,
+    ChapterAlignments data,
+    String lectureId,
+    Duration at,
+  ) {
+    _ref.read(fromStartOfferProvider.notifier).clear();
+    final lecture = data.lectureIndex(lectureId);
+    if (lecture == null) return _play(chapterKey, lectureId, at);
+    final from = playStartAt(data, lecture, secondsOf(at));
+    final start = durationOfSeconds(from.seekSeconds);
+    final offer = from.offerStartSeconds;
+    return _play(
+      chapterKey,
+      lectureId,
+      start,
+      offer: offer == null
+          ? null
+          : StartOffer(
+              lectureId: lectureId,
+              start: durationOfSeconds(offer),
+              lineStart: start,
+              until: startOfferUntilAt(data, lecture, from.seekSeconds),
+            ),
+    );
   }
 
   /// Plays [lectureId] from [start] (seeking when it is already loaded) and

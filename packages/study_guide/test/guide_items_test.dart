@@ -183,7 +183,9 @@ void main() {
     StudyGuidePassage passage(String line, {String? en}) => StudyGuidePassage(
       lines: [line],
       blocks: const [],
-      phrases: [StudyGuidePhrase(he: 'שורה', en: en, lines: [line])],
+      phrases: [
+        StudyGuidePhrase(he: 'שורה', en: en, lines: [line]),
+      ],
     );
     final g = StudyGuide(
       overview: '',
@@ -206,7 +208,15 @@ void main() {
     expect(g.sections[0].passages[0].hasTranslation, isFalse);
     expect(g.sections[0].passages[1].hasTranslation, isFalse);
     expect(g.sections[0].passages[2].hasTranslation, isTrue);
-    expect(_short(GuideItems(g)), ['H', 'T0', 'P0.0', 'P0.1', 'P0.2', 'R', 'F']);
+    expect(_short(GuideItems(g)), [
+      'H',
+      'T0',
+      'P0.0',
+      'P0.1',
+      'P0.2',
+      'R',
+      'F',
+    ]);
   });
 
   test('passages without phrases have no phrase item; blocks without audio '
