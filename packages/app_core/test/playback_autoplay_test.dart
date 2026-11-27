@@ -61,43 +61,102 @@ void main() {
       expect(h.userState.completions, ['markCompleted:a@100']);
     });
 
-    test('the resolver finding nothing parks at zero, paused', () async {
+    test('the resolver finding nothing stops in place at the class\'s end, '
+        'never back at its start', () async {
+      final h = PlaybackHarness(resolver: StubResolver());
+      addTearDown(h.dispose);
+      await h.load(a);
+      h.player.emitPosition(const Duration(seconds: 99));
+      await pumpEventQueue();
+      await finish(h);
+      expect(h.player.setSourceCalls, hasLength(1));
+      expect(h.player.seekCalls, isEmpty);
+      expect(h.player.pauseCount, 1);
+      expect(h.player.playCount, 1);
+      expect(h.state.isPlaying, isFalse);
+      expect(h.state.currentLecture?.id, 'a');
+      // Where the player last said it was: its end, not back at zero.
+      expect(h.state.position, const Duration(seconds: 99));
+      // Pausing at the end saves nothing back over the cleared position:
+      // the finished class is not set up to resume (or replay) anywhere.
+      await pumpEventQueue();
+      expect(h.userState.positions['a'], isNull);
+      expect(h.userState.completions, ['markCompleted:a@100']);
+    });
+
+    test('pressing play after the end replays the class from its start; '
+        'its position is then kept again', () async {
       final h = PlaybackHarness(resolver: StubResolver());
       addTearDown(h.dispose);
       await h.load(a);
       await finish(h);
-      expect(h.player.setSourceCalls, hasLength(1));
+      await h.notifier.play();
       expect(h.player.seekCalls, [Duration.zero]);
-      expect(h.player.pauseCount, 1);
-      expect(h.state.isPlaying, isFalse);
-      expect(h.state.currentLecture?.id, 'a');
+      expect(h.player.playCount, 2);
+      h.player.emitPosition(const Duration(seconds: 30));
+      await pumpEventQueue();
+      await h.notifier.pause();
+      await pumpEventQueue();
+      expect(h.userState.positions['a']?.position, const Duration(seconds: 30));
     });
 
-    test('a next class without media parks and loads nothing', () async {
-      final h = PlaybackHarness(
-        resolver: StubResolver({'a': (lec('b', media: false), null)}),
-      );
+    test('seeking back within a finished class plays from there, not from '
+        'its start', () async {
+      final h = PlaybackHarness(resolver: StubResolver());
       addTearDown(h.dispose);
       await h.load(a);
       await finish(h);
-      expect(h.player.setSourceCalls, hasLength(1));
-      expect(h.player.seekCalls, [Duration.zero]);
-      expect(h.player.pauseCount, 1);
-      expect(h.state.currentLecture?.id, 'a');
+      await h.notifier.playFrom(const Duration(seconds: 40));
+      expect(h.player.seekCalls, [const Duration(seconds: 40)]);
+      expect(h.player.playCount, 2);
     });
 
-    test('a resolver that throws parks, with no error shown', () async {
-      final resolver = StubResolver()..error = StateError('offline');
-      final h = PlaybackHarness(resolver: resolver);
+    test('a class the listener loaded while "next" was looked up is not '
+        'stopped', () async {
+      final h = PlaybackHarness(resolver: StubResolver());
       addTearDown(h.dispose);
       await h.load(a);
+      h.resolver.gate = Completer<void>();
       await finish(h);
-      expect(h.player.setSourceCalls, hasLength(1));
-      expect(h.player.seekCalls, [Duration.zero]);
-      expect(h.player.pauseCount, 1);
-      expect(h.state.error, isNull);
-      expect(h.userState.completions, ['markCompleted:a@100']);
+      await h.load(b);
+      h.resolver.gate!.complete();
+      await pumpEventQueue();
+      expect(h.state.currentLecture?.id, 'b');
+      expect(h.player.pauseCount, 0);
+      expect(h.state.isPlaying, isTrue);
     });
+
+    test(
+      'a next class without media stops in place and loads nothing',
+      () async {
+        final h = PlaybackHarness(
+          resolver: StubResolver({'a': (lec('b', media: false), null)}),
+        );
+        addTearDown(h.dispose);
+        await h.load(a);
+        await finish(h);
+        expect(h.player.setSourceCalls, hasLength(1));
+        expect(h.player.seekCalls, isEmpty);
+        expect(h.player.pauseCount, 1);
+        expect(h.state.currentLecture?.id, 'a');
+      },
+    );
+
+    test(
+      'a resolver that throws stops in place, with no error shown',
+      () async {
+        final resolver = StubResolver()..error = StateError('offline');
+        final h = PlaybackHarness(resolver: resolver);
+        addTearDown(h.dispose);
+        await h.load(a);
+        await finish(h);
+        expect(h.player.setSourceCalls, hasLength(1));
+        expect(h.player.seekCalls, isEmpty);
+        expect(h.player.pauseCount, 1);
+        expect(h.state.error, isNull);
+        expect(h.userState.completions, ['markCompleted:a@100']);
+      },
+    );
 
     test('completed twice while autoplay is in flight loads the next class '
         'and records completion once', () async {
@@ -116,14 +175,14 @@ void main() {
     });
   });
 
-  test('autoplay off parks at zero, paused, and still records the class '
+  test('autoplay off stops in place, paused, and still records the class '
       'finished', () async {
     final h = harness(autoplay: false);
     await h.load(a);
     await finish(h);
     expect(h.resolver.calls, isEmpty);
     expect(h.player.setSourceCalls, hasLength(1));
-    expect(h.player.seekCalls, [Duration.zero]);
+    expect(h.player.seekCalls, isEmpty);
     expect(h.player.pauseCount, 1);
     expect(h.state.isPlaying, isFalse);
     expect(
@@ -135,12 +194,12 @@ void main() {
   });
 
   test(
-    'completed with nothing loaded parks and leaves user data alone',
+    'completed with nothing loaded pauses and leaves user data alone',
     () async {
       final h = harness();
       h.notifier; // build
       await finish(h);
-      expect(h.player.seekCalls, [Duration.zero]);
+      expect(h.player.seekCalls, isEmpty);
       expect(h.player.pauseCount, 1);
       expect(h.userState.calls, isEmpty);
       expect(h.resolver.calls, isEmpty);

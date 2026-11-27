@@ -119,11 +119,13 @@ reason `app_core` was split out.
   "next" (so it stops at the chapter's end, like autoplay).
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
-- **Autoplay next stays within the followed chapter** (the site's rule); this
+- **Autoplay next stays within one chapter** (the site's rule): the chapter
+  where the finished class's audio ends, so a class that reads on into the
+  next chapter goes on there even though it was followed in the first. This
   shell overrides app_core's `nextLectureResolverProvider` to do it.
-- **Which chapter a class is in** is one rule, `chapterFor` (the followed
-  chapter when the class reads it, else its first); autoplay next and the
-  follow-along both use it.
+- **Which chapter a class is followed in** is one rule, `chapterFor` (the
+  followed chapter when the class reads it, else its first); the
+  follow-along uses it.
 - **Text preferences live in the shell's own Hive box** (`text_settings`,
   plain values, no adapters), never in app_core's shared `AppSettings`:
   the core's (`TextSettings`: text size, follow along, the teacher, the
