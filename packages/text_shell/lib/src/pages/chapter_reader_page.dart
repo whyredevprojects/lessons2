@@ -387,16 +387,29 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   }
 
   /// A plugin's play ([ReaderScope.playAt]): [lectureId] from [at], an
-  /// explicit choice, so the text shows where the class is then.
-  Future<bool> _playAt(String lectureId, Duration at) async {
+  /// explicit choice, so the text shows where the class is then; with
+  /// [first], the intro rule of a class's first line
+  /// ([TextPlayback.playFirstAt]).
+  Future<bool> _playAt(
+    String lectureId,
+    Duration at, {
+    bool first = false,
+  }) async {
     // The reader's latest choice: a class chosen before it is not revealed.
     _revealFor = null;
     _releaseFollow();
     _plays.value++;
     ref.read(fromStartOfferProvider.notifier).clear();
-    final ok = await ref
-        .read(textPlaybackProvider)
-        .playLecture(widget.chapterKey, lectureId, at);
+    final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    final playback = ref.read(textPlaybackProvider);
+    final ok = first && index != null
+        ? await playback.playFirstAt(
+            widget.chapterKey,
+            index.data,
+            lectureId,
+            at,
+          )
+        : await playback.playLecture(widget.chapterKey, lectureId, at);
     if (!mounted) return ok;
     if (!ok) {
       _note('That class is not available right now.');
@@ -644,10 +657,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       ),
     );
     final playable = index?.playableLines ?? const <String>{};
+    final starts = ref.watch(readerClassStartsProvider(widget.chapterKey));
     // The core's line: the layout places it, the page scrolls to it,
     // highlights it and plays from it.
     Widget line(ReaderLine line, {TextStyle? style}) {
       final plays = index != null && playable.contains(line.id);
+      final start = plays ? starts[line.id] : null;
       return ReaderLineView(
         key: _scroller.keyFor(line.id),
         line: line,
@@ -657,6 +672,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         markHint: marked.contains(line.id) ? _otherTeacher : null,
         onPlay: plays ? () => _play(line.id) : null,
         onTap: () => _tapLine(line.id),
+        classStart: start == null
+            ? null
+            : LineClassStart(
+                label: classStartLabel(start),
+                onPlay: () => _playAt(start.lectureId, start.start),
+              ),
       );
     }
 

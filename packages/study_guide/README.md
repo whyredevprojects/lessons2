@@ -23,7 +23,9 @@ right on wide screens, with a draggable divider. The guide is a lazy list
 (sections, passages with their translation phrase by phrase, the class's
 blocks drawn by kind) that follows the class block by block, pauses while
 the reader scrolls it ("Now playing" brings it back), and plays the class
-from any block's play button. Optionally ("Keep text and guide
+from any block's play button. A class that talks a while before the
+first block the guide has of it shows where it starts above that block,
+as the text does above the class's first line. Optionally ("Keep text and guide
 together", or the chain link on the divider), scrolling one pane brings
 the other to the same passage. See `CLAUDE.md` for its boundaries and
 `docs/study-guide-view.md` for the design.

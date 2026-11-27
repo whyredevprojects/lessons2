@@ -54,6 +54,14 @@ before changing behaviour.
   shell's `ReaderColors` (whose palette picks `StudyColors`' set; the app
   registers no theme extension) and `hebrewStyle`. If it needs more, widen
   the seam generically in text_shell, not with study-guide code there.
+- **A class's intro is the text's rule, applied at its first block.**
+  Many classes talk a while before the first block the guide was written
+  from. A play from that block (or anything of the class before it) tells
+  the shell it is the first of the class here (`playAt`'s `first`), so a
+  short lead-in plays and a longer one is offered, as from the class's
+  first line in the text; the block shows the shell's "Start of class"
+  row when the shell would offer one (`lib/src/logic/class_starts.dart`).
+  Never re-derive the snap or the offer here.
 - **The text pane is the host's, untouched.** `wrapBody` places it once in
   every layout (stacked, side by side, guide alone with the text
   offstage) so it stays mounted, and only through `reflow`, so it keeps

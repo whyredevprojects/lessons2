@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:text_shell/text_shell_plugin.dart'
+    show ClassStartRow, LineClassStart;
 
 import '../logic/audio_anchors.dart' show clockTime;
 import '../model/study_model.dart';
@@ -71,6 +73,7 @@ class BlockView extends StatelessWidget {
     this.collapsed = false,
     this.onToggle,
     this.above,
+    this.classStart,
   });
 
   final StudyGuideBlock block;
@@ -91,6 +94,10 @@ class BlockView extends StatelessWidget {
   /// current).
   final Widget? above;
 
+  /// The "Start of class" row above everything, on a class's first block
+  /// here when the class talks well before it.
+  final LineClassStart? classStart;
+
   static const marginWidth = 52.0;
 
   bool get _isCard =>
@@ -106,49 +113,73 @@ class BlockView extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
       child: _body(context),
     );
+    // Always a column, so the block keeps its state when the start row
+    // comes and goes.
     return Padding(
       padding: EdgeInsets.only(top: block.joins ? 2 : 14),
-      child: Semantics(
-        container: true,
-        label: label,
-        selected: isCurrent,
-        identifier: 'study-block-$index',
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: marginWidth,
-              child: play == null
-                  ? null
-                  : GuidePlayButton(play: play!, isCurrent: isCurrent),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (classStart case final start?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: marginWidth + 8,
+                bottom: 2,
+              ),
+              child: ClassStartRow(start: start, size: 16 * fontScale),
             ),
-            Expanded(
-              child: _withAbove(
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  decoration: BoxDecoration(
-                    color: isCurrent && !_isCard
-                        ? reader.followFill.withValues(
-                            alpha: reader.followFill.a * 0.6,
-                          )
-                        : reader.followFill.withValues(alpha: 0),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: isCurrent
-                      ? CustomPaint(
-                          painter: RailPainter(
-                            progress: progress,
-                            color: reader.followBar,
-                            textDirection: Directionality.of(context),
-                          ),
-                          child: content,
+          _block(context, label, content, reader),
+        ],
+      ),
+    );
+  }
+
+  Widget _block(
+    BuildContext context,
+    String label,
+    Widget content,
+    ReaderColors reader,
+  ) {
+    return Semantics(
+      container: true,
+      label: label,
+      selected: isCurrent,
+      identifier: 'study-block-$index',
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: marginWidth,
+            child: play == null
+                ? null
+                : GuidePlayButton(play: play!, isCurrent: isCurrent),
+          ),
+          Expanded(
+            child: _withAbove(
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                decoration: BoxDecoration(
+                  color: isCurrent && !_isCard
+                      ? reader.followFill.withValues(
+                          alpha: reader.followFill.a * 0.6,
                         )
-                      : content,
+                      : reader.followFill.withValues(alpha: 0),
+                  borderRadius: BorderRadius.circular(6),
                 ),
+                child: isCurrent
+                    ? CustomPaint(
+                        painter: RailPainter(
+                          progress: progress,
+                          color: reader.followBar,
+                          textDirection: Directionality.of(context),
+                        ),
+                        child: content,
+                      )
+                    : content,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

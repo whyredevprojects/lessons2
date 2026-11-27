@@ -219,14 +219,25 @@ void main() {
     expect(find.text(_label), findsNothing);
   });
 
-  testWidgets('the offer goes once playback is past the line', (tester) async {
+  testWidgets('the offer stands through the class\'s next line, at least '
+      '45 s past the line, then goes', (tester) async {
     final (container, fake) = await _pumpShell(tester);
     await _tapLine(tester, 'l1');
     expect(find.text(_label), findsOneWidget);
-    fake.at(const Duration(seconds: 73));
+    // A's next line (l2) is at 90 s, under the 45 s floor: until 109 s.
+    expect(
+      container.read(fromStartOfferProvider)?.until,
+      const Duration(seconds: 109),
+    );
+    fake.at(const Duration(seconds: 64));
+    await tester.pump();
+    fake.at(const Duration(seconds: 95));
     await tester.pump();
     expect(find.text(_label), findsOneWidget);
-    fake.at(const Duration(seconds: 75));
+    fake.at(const Duration(seconds: 109));
+    await tester.pump();
+    expect(find.text(_label), findsOneWidget);
+    fake.at(const Duration(seconds: 110));
     await tester.pump();
     expect(find.text(_label), findsNothing);
     expect(container.read(fromStartOfferProvider), isNull);
@@ -299,7 +310,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(container.read(playbackProvider).position.inSeconds, 300);
     expect(find.text(_label), findsOneWidget);
-    // Further stale positions, past `until` (74 s), still don't count.
+    // Further stale positions, past `until` (109 s), still don't count.
     fake.at(const Duration(seconds: 301));
     await tester.pump();
     expect(find.text(_label), findsOneWidget);
@@ -311,10 +322,99 @@ void main() {
     fake.at(const Duration(seconds: 64));
     await tester.pump();
     expect(find.text(_label), findsOneWidget);
-    fake.at(const Duration(seconds: 75));
+    fake.at(const Duration(seconds: 110));
     await tester.pump();
     expect(find.text(_label), findsNothing);
     expect(container.read(fromStartOfferProvider), isNull);
+  });
+
+  test('the offer stands until the class\'s next line on the chapter, with '
+      'a floor of 45 s past the line', () {
+    ChapterAlignments data(List<ChapterAlignmentsLine> lines) =>
+        ChapterAlignments(
+          chapter: 'chapter_01',
+          lectures: [_lecture('A'), _lecture('B')],
+          lines: lines,
+        );
+    // The next line is well after the floor: until it starts.
+    final far = data([
+      ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+      // Another class's line in between doesn't count.
+      ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(1, 80, 90)]),
+      ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(0, 200, 210)]),
+      ChapterAlignmentsLine(lineId: 'l4', refs: [_ref(0, 150, 160)]),
+    ]);
+    expect(
+      startOfferUntil(far, far.lines.first.refs.first),
+      const Duration(seconds: 150),
+    );
+    // The next line comes soon: the floor.
+    final near = data([
+      ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+      ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 72, 80)]),
+    ]);
+    expect(
+      startOfferUntil(near, near.lines.first.refs.first),
+      const Duration(seconds: 109),
+    );
+    // No next line: the line's end, or the floor.
+    final last = data([
+      ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 200)]),
+    ]);
+    expect(
+      startOfferUntil(last, last.lines.first.refs.first),
+      const Duration(seconds: 200),
+    );
+    final short = data([
+      ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+    ]);
+    expect(
+      startOfferUntil(short, short.lines.first.refs.first),
+      const Duration(seconds: 109),
+    );
+  });
+
+  test('from a moment known to be the first of a class (a plugin\'s), '
+      'the same rule without the text\'s lines', () {
+    // A: part from 0, first line at 64 s; C: part from 40 s.
+    expect(playStartAt(_alignments, 0, 10), (
+      seekSeconds: 0.0,
+      offerStartSeconds: null,
+    ));
+    expect(playStartAt(_alignments, 0, 30), (
+      seekSeconds: 30.0,
+      offerStartSeconds: 0.0,
+    ));
+    // Before the class's first line too: only the part's start counts.
+    expect(playStartAt(_alignments, 2, 50), (
+      seekSeconds: 40.0,
+      offerStartSeconds: null,
+    ));
+    expect(playStartAt(_alignments, 2, 100), (
+      seekSeconds: 100.0,
+      offerStartSeconds: 40.0,
+    ));
+    // At or before the part's start: from there, nothing offered.
+    expect(playStartAt(_alignments, 2, 40), (
+      seekSeconds: 40.0,
+      offerStartSeconds: null,
+    ));
+    // Until the class's next line after the moment, at least 45 s on.
+    expect(startOfferUntilAt(_alignments, 0, 30), const Duration(seconds: 75));
+    expect(startOfferUntilAt(_alignments, 0, 20), const Duration(seconds: 65));
+    expect(startOfferUntilAt(_alignments, 0, 80), const Duration(seconds: 125));
+    // Where the plugin's own start row says the class starts.
+    expect(
+      classStartAt(_alignments, 'C', const Duration(seconds: 100)),
+      const ClassStart(
+        lectureId: 'C',
+        start: Duration(seconds: 40),
+        earlier: Duration(seconds: 60),
+      ),
+    );
+    expect(classStartAt(_alignments, 'C', const Duration(seconds: 50)), isNull);
+    expect(classStartAt(_alignments, 'B', const Duration(seconds: 10)), isNull);
+    expect(classStartAt(_alignments, 'X', const Duration(seconds: 90)), isNull);
   });
 
   testWidgets('a note and the offer both show, the note above the player', (

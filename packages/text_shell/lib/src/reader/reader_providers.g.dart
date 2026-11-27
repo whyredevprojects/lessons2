@@ -405,23 +405,23 @@ final class ReaderSelectedClassFamily extends $Family
   String toString() => r'readerSelectedClassProvider';
 }
 
-/// The teacher picked on chapter [key]: the saved one when it has classes
-/// here, else the default teacher, else the first; null when no class is
-/// aligned to the chapter.
+/// The teacher picked on chapter [key]: the saved series when it has
+/// classes here, else another series of its teacher here, else the default
+/// teacher, else the first; null when no class is aligned to the chapter.
 
 @ProviderFor(readerTeacher)
 final readerTeacherProvider = ReaderTeacherFamily._();
 
-/// The teacher picked on chapter [key]: the saved one when it has classes
-/// here, else the default teacher, else the first; null when no class is
-/// aligned to the chapter.
+/// The teacher picked on chapter [key]: the saved series when it has
+/// classes here, else another series of its teacher here, else the default
+/// teacher, else the first; null when no class is aligned to the chapter.
 
 final class ReaderTeacherProvider
     extends $FunctionalProvider<ChapterSeries?, ChapterSeries?, ChapterSeries?>
     with $Provider<ChapterSeries?> {
-  /// The teacher picked on chapter [key]: the saved one when it has classes
-  /// here, else the default teacher, else the first; null when no class is
-  /// aligned to the chapter.
+  /// The teacher picked on chapter [key]: the saved series when it has
+  /// classes here, else another series of its teacher here, else the default
+  /// teacher, else the first; null when no class is aligned to the chapter.
   ReaderTeacherProvider._({
     required ReaderTeacherFamily super.from,
     required String super.argument,
@@ -473,11 +473,11 @@ final class ReaderTeacherProvider
   }
 }
 
-String _$readerTeacherHash() => r'09e8d36c704a7146b62a451660e38bc8ff3510ae';
+String _$readerTeacherHash() => r'2bd2be3a0414d43627ad52f881db95716a53145d';
 
-/// The teacher picked on chapter [key]: the saved one when it has classes
-/// here, else the default teacher, else the first; null when no class is
-/// aligned to the chapter.
+/// The teacher picked on chapter [key]: the saved series when it has
+/// classes here, else another series of its teacher here, else the default
+/// teacher, else the first; null when no class is aligned to the chapter.
 
 final class ReaderTeacherFamily extends $Family
     with $FunctionalFamilyOverride<ChapterSeries?, String> {
@@ -490,9 +490,9 @@ final class ReaderTeacherFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The teacher picked on chapter [key]: the saved one when it has classes
-  /// here, else the default teacher, else the first; null when no class is
-  /// aligned to the chapter.
+  /// The teacher picked on chapter [key]: the saved series when it has
+  /// classes here, else another series of its teacher here, else the default
+  /// teacher, else the first; null when no class is aligned to the chapter.
 
   ReaderTeacherProvider call(String key) =>
       ReaderTeacherProvider._(argument: key, from: this);
@@ -727,6 +727,108 @@ final class ReaderChosenClassLineFamily extends $Family
 
   @override
   String toString() => r'readerChosenClassLineProvider';
+}
+
+/// [classStartsOn] for chapter [key]: the reader's teacher's classes that
+/// start well before their first line here, by that line's id, so the line
+/// offers the class's start.
+
+@ProviderFor(readerClassStarts)
+final readerClassStartsProvider = ReaderClassStartsFamily._();
+
+/// [classStartsOn] for chapter [key]: the reader's teacher's classes that
+/// start well before their first line here, by that line's id, so the line
+/// offers the class's start.
+
+final class ReaderClassStartsProvider
+    extends
+        $FunctionalProvider<
+          Map<String, ClassStart>,
+          Map<String, ClassStart>,
+          Map<String, ClassStart>
+        >
+    with $Provider<Map<String, ClassStart>> {
+  /// [classStartsOn] for chapter [key]: the reader's teacher's classes that
+  /// start well before their first line here, by that line's id, so the line
+  /// offers the class's start.
+  ReaderClassStartsProvider._({
+    required ReaderClassStartsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'readerClassStartsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerClassStartsHash();
+
+  @override
+  String toString() {
+    return r'readerClassStartsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<Map<String, ClassStart>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<String, ClassStart> create(Ref ref) {
+    final argument = this.argument as String;
+    return readerClassStarts(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, ClassStart> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, ClassStart>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderClassStartsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$readerClassStartsHash() => r'208fd01460e73ec7a258ab645a3dbd34273357f1';
+
+/// [classStartsOn] for chapter [key]: the reader's teacher's classes that
+/// start well before their first line here, by that line's id, so the line
+/// offers the class's start.
+
+final class ReaderClassStartsFamily extends $Family
+    with $FunctionalFamilyOverride<Map<String, ClassStart>, String> {
+  ReaderClassStartsFamily._()
+    : super(
+        retry: null,
+        name: r'readerClassStartsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// [classStartsOn] for chapter [key]: the reader's teacher's classes that
+  /// start well before their first line here, by that line's id, so the line
+  /// offers the class's start.
+
+  ReaderClassStartsProvider call(String key) =>
+      ReaderClassStartsProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'readerClassStartsProvider';
 }
 
 /// What the reader's class picker shows on chapter [key]: the teacher, the

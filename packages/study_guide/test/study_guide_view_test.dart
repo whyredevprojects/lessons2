@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/gestures.dart';
@@ -41,17 +43,22 @@ final _text = <TextNode>[
   ),
 ];
 
-ChapterAlignmentsLecture _lecture(String id, String series, String title) =>
-    ChapterAlignmentsLecture(
-      id: id,
-      url: 'u/$id',
-      title: title,
-      seriesId: series,
-      series: 'Teacher $series',
-      part: '',
-      durationSeconds: 2000,
-      alignment: '',
-    );
+ChapterAlignmentsLecture _lecture(
+  String id,
+  String series,
+  String title, {
+  double? chapterStart,
+}) => ChapterAlignmentsLecture(
+  id: id,
+  url: 'u/$id',
+  title: title,
+  seriesId: series,
+  series: 'Teacher $series',
+  part: '',
+  durationSeconds: 2000,
+  alignment: '',
+  chapterStartSeconds: chapterStart,
+);
 
 ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
     ChapterAlignmentsRef(
@@ -62,11 +69,12 @@ ChapterAlignmentsRef _ref(int lecture, double start, double end) =>
     );
 
 /// Markel's two classes (series 37) read the lines where the guide's
-/// blocks are; another teacher's class reads the first line.
-final _alignments = ChapterAlignments(
+/// blocks are; another teacher's class reads the first line. Class 058's
+/// part on the chapter starts at [start058] when given.
+ChapterAlignments _alignmentsOf({double? start058}) => ChapterAlignments(
   chapter: _key,
   lectures: [
-    _lecture(class058, '37', 'Tape 14, side 2'),
+    _lecture(class058, '37', 'Tape 14, side 2', chapterStart: start058),
     _lecture(class059, '37', 'Tape 15, side 1'),
     _lecture('other.mp3', '5', 'Other'),
   ],
@@ -84,6 +92,23 @@ final _alignments = ChapterAlignments(
   ],
 );
 
+final _alignments = _alignmentsOf();
+
+/// The guide with class 058's first block (block 0) said from [start]
+/// seconds instead of 7.5: a long talk before it the guide wasn't written
+/// from.
+String _firstBlockAt(double start) {
+  final json = jsonDecode(chapter09Json()) as Map<String, dynamic>;
+  final sections = json['sections'] as List<dynamic>;
+  final passages = (sections.first as Map<String, dynamic>)['passages'];
+  final blocks = (passages as List<dynamic>).first['blocks'] as List<dynamic>;
+  final audio = (blocks.first as Map<String, dynamic>)['audio'] as List;
+  (audio.first as Map<String, dynamic>)
+    ..['start'] = start
+    ..['end'] = start + 20;
+  return jsonEncode(json);
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   bool on = true,
@@ -95,13 +120,14 @@ Future<ProviderContainer> _pump(
   Map<String, Object> prefs = const {},
   bool advanced = true,
   Chapter? text,
+  ChapterAlignments? alignments,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = await readerTestContainer(
     text: text ?? _text,
-    alignments: _alignments,
+    alignments: alignments ?? _alignments,
     chapterKeys: const ['chapter_08', _key, 'chapter_10'],
     plugins: [
       StudyGuidePlugin(
@@ -736,6 +762,89 @@ void main() {
       expect(state.currentLecture?.id, class058);
       expect(state.position, const Duration(milliseconds: 160500));
       expect(_currentBlocks(tester), [1]);
+      await _drain(tester);
+    });
+
+    testWidgets('a class\'s first block, a short way into its part on the '
+        'chapter: played from the part\'s start, as the text\'s first line', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        alignments: _alignmentsOf(start058: 0),
+      );
+      expect(find.textContaining('Start of class'), findsNothing);
+      final button = find.bySemanticsLabel('Play from 0:07');
+      await _scrollTo(tester, button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final state = container.read(playbackProvider);
+      expect(state.currentLecture?.id, class058);
+      expect(state.position, Duration.zero);
+      expect(container.read(fromStartOfferProvider), isNull);
+      // Once under way (at zero the guide waits for the seek), the intro
+      // holds the first block.
+      _player(container).at(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(_currentBlocks(tester), [0]);
+      await _drain(tester);
+    });
+
+    testWidgets('a class\'s first block long after its part starts: a '
+        '"Start of class" row above it; its play button plays the block and '
+        'offers the start, as the text\'s first line does', (tester) async {
+      final container = await _pump(
+        tester,
+        alignments: _alignmentsOf(start058: 0),
+        files: {
+          'study/index.json': publicIndexJson(),
+          'study/index-advanced.json': advancedIndexJson(),
+          'study/markel-advanced/$_key.json': _firstBlockAt(75),
+        },
+      );
+      final row = find.text('Start of class · 1:15 before this block');
+      await _scrollTo(tester, row);
+      expect(row, findsOneWidget);
+      // Above class 058's first block, the only one with a long lead-in.
+      expect(
+        tester.getBottomLeft(row).dy,
+        lessThanOrEqualTo(tester.getTopLeft(_block(0)).dy),
+      );
+      expect(find.textContaining('Start of class'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Play from 1:15'));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(playbackProvider).position,
+        const Duration(seconds: 75),
+      );
+      // Until 058's next line in the text (160 s).
+      expect(
+        container.read(fromStartOfferProvider),
+        const StartOffer(
+          lectureId: class058,
+          start: Duration.zero,
+          lineStart: Duration(seconds: 75),
+          until: Duration(seconds: 160),
+        ),
+      );
+      // A later block plays from itself, the offer gone.
+      final later = find.bySemanticsLabel('Play from 2:40');
+      await _scrollTo(tester, later);
+      await tester.tap(later);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(playbackProvider).position,
+        const Duration(milliseconds: 160500),
+      );
+      expect(container.read(fromStartOfferProvider), isNull);
+
+      // The row plays the class from its start.
+      await _scrollTo(tester, row, by: -200);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(container.read(playbackProvider).position, Duration.zero);
+      expect(container.read(fromStartOfferProvider), isNull);
       await _drain(tester);
     });
 

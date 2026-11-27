@@ -17,25 +17,30 @@ ChapterAlignmentsLecture _l(String id, String series) =>
       alignment: '',
     );
 
-ChapterAlignments _chapter(String key, List<ChapterAlignmentsLecture> ls) =>
-    ChapterAlignments(
-      chapter: key,
-      lectures: ls,
-      lines: [
-        ChapterAlignmentsLine(
-          lineId: '$key-line',
-          refs: [
-            for (var i = 0; i < ls.length; i++)
-              ChapterAlignmentsRef(
-                lecture: i,
-                startSeconds: 0,
-                endSeconds: 5,
-                confidence: 1,
-              ),
-          ],
-        ),
+/// [key]'s alignments: one line every class reads, from 0 s to 5 s into
+/// it, or as [ends] gives (lecture id → end of its part on this chapter).
+ChapterAlignments _chapter(
+  String key,
+  List<ChapterAlignmentsLecture> ls, {
+  Map<String, double> ends = const {},
+}) => ChapterAlignments(
+  chapter: key,
+  lectures: ls,
+  lines: [
+    ChapterAlignmentsLine(
+      lineId: '$key-line',
+      refs: [
+        for (var i = 0; i < ls.length; i++)
+          ChapterAlignmentsRef(
+            lecture: i,
+            startSeconds: (ends[ls[i].id] ?? 5) - 5,
+            endSeconds: ends[ls[i].id] ?? 5,
+            confidence: 1,
+          ),
       ],
-    );
+    ),
+  ],
+);
 
 class _Source implements TextSource {
   _Source(this.alignments);
@@ -80,15 +85,48 @@ void main() {
         textSourceProvider.overrideWithValue(
           _Source({
             // Walters (0): w1, w2 on ch1; w2 also reads into ch2, then w3.
-            'chapter_01': _chapter('chapter_01', [
-              _l('w1', '0'),
-              _l('m1', '37'),
-              _l('w2', '0'),
-            ]),
-            'chapter_02': _chapter('chapter_02', [
-              _l('w2', '0'),
-              _l('w3', '0'),
-            ]),
+            'chapter_01': _chapter(
+              'chapter_01',
+              [_l('w1', '0'), _l('m1', '37'), _l('w2', '0')],
+              ends: {'w2': 50},
+            ),
+            // w2 reads on into chapter 2 (50-90 s) and ends there.
+            'chapter_02': _chapter(
+              'chapter_02',
+              [_l('w2', '0'), _l('w3', '0')],
+              ends: {'w2': 90},
+            ),
+            // A class with a gap of lines no class reads before the next
+            // one: autoplay does not look at lines between classes.
+            'chapter_03': ChapterAlignments(
+              chapter: 'chapter_03',
+              lectures: [_l('g1', '0'), _l('g2', '0')],
+              lines: [
+                ChapterAlignmentsLine(
+                  lineId: 'c3-a',
+                  refs: [
+                    ChapterAlignmentsRef(
+                      lecture: 0,
+                      startSeconds: 0,
+                      endSeconds: 9,
+                      confidence: 1,
+                    ),
+                  ],
+                ),
+                ChapterAlignmentsLine(lineId: 'c3-gap', refs: []),
+                ChapterAlignmentsLine(
+                  lineId: 'c3-b',
+                  refs: [
+                    ChapterAlignmentsRef(
+                      lecture: 1,
+                      startSeconds: 3,
+                      endSeconds: 9,
+                      confidence: 1,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           }),
         ),
         contentDataSourceProvider.overrideWithValue(_Content()),
@@ -111,20 +149,22 @@ void main() {
     },
   );
 
-  test('stops after the teacher\'s last class on the chapter', () async {
+  test('stops after the series\' last class on the chapter', () async {
     expect(await next('m1'), isNull);
-    // Followed in chapter 1, w2 is the last Walters class there.
-    container.read(followedChapterProvider.notifier).set('chapter_01');
-    expect(await next('w2'), isNull);
+    expect(await next('w3'), isNull);
   });
 
-  test(
-    'a class read across chapters goes on in the followed chapter',
-    () async {
-      container.read(followedChapterProvider.notifier).set('chapter_02');
-      expect(await next('w2'), 'w3');
-    },
-  );
+  test('a class read across chapters goes on in the chapter where it ends, '
+      'even followed in the first', () async {
+    container.read(followedChapterProvider.notifier).set('chapter_01');
+    expect(await next('w2'), 'w3');
+    container.read(followedChapterProvider.notifier).set('chapter_02');
+    expect(await next('w2'), 'w3');
+  });
+
+  test('goes on to the next class across lines no class reads', () async {
+    expect(await next('g1'), 'g2');
+  });
 
   test('a class without an alignment stops', () async {
     expect(await next('unaligned'), isNull);

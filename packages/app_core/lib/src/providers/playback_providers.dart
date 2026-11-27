@@ -67,9 +67,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// than shown or saved as the new class's.
   bool _positionPending = false;
 
-  /// The class that just played to its end: its saved position is cleared
-  /// (it starts over next time), so switching away from it must not save
-  /// its tail back.
+  /// The class that just played to its end and is still loaded: its saved
+  /// position is cleared (it starts over next time), so nothing may save
+  /// its tail back (pausing at the end, switching away). Cleared once the
+  /// listener moves within it again ([seek], or [play] replaying it).
   String? _finishedId;
   // Set when an interruption (a call, another app) paused playback, so its
   // end resumes only what it paused. Cleared by anything that supersedes it.
@@ -124,7 +125,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           final finishedLecture = state.currentLecture;
           _finishedId = finishedLecture?.id;
           if (finishedLecture == null) {
-            _parkAtEnd();
+            _stopAtEnd();
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
             // Read the duration now: autoplay's load() of the next class
@@ -133,14 +134,21 @@ class PlaybackNotifier extends _$PlaybackNotifier {
             unawaited(
               _recordLectureFinished(finishedLecture, durationSeconds: seconds),
             );
+            // Stops only the class that ended: the listener may have
+            // loaded another one while "next" was being looked up.
+            void stopIfStillLoaded() {
+              if (_current?.lecture.id == finishedLecture.id) _stopAtEnd();
+            }
+
             _maybeAutoplayNext(finishedLecture)
                 .then((didAutoplay) {
                   _autoplayInFlight = false;
-                  if (!didAutoplay) _parkAtEnd();
+                  if (!didAutoplay) stopIfStillLoaded();
                 })
-                .catchError((Object _, StackTrace __) {
+                .catchError((Object e, StackTrace _) {
                   _autoplayInFlight = false;
-                  _parkAtEnd();
+                  debugPrint('Autoplay next failed: $e');
+                  stopIfStillLoaded();
                 });
           }
         }
@@ -189,6 +197,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   void _savePosition({bool force = false}) {
     final current = _current;
     if (current == null || current.position <= Duration.zero) return;
+    if (current.lecture.id == _finishedId) return;
     final now = DateTime.now();
     final last = _lastSavedAt;
     if (!force &&
@@ -230,7 +239,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _resumeAfterInterruption = false;
     // The outgoing class keeps where it got to (the periodic save may be up
     // to an interval behind), unless it just finished.
-    if (_current?.lecture.id != _finishedId) _savePosition(force: true);
+    _savePosition(force: true);
     _finishedId = null;
     final duration = Duration(seconds: lecture.durationSeconds.round());
     _current = _Current(lecture, duration);
@@ -331,9 +340,18 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
   }
 
-  void _parkAtEnd() {
-    state = state.copyWith(isPlaying: false);
-    _port.seek(Duration.zero);
+  /// Nothing plays after the class that just ended: playback stops where
+  /// it ended, at the class's end. Never back at its start, which would set
+  /// the finished class up to play again (and just_audio, still `playing`
+  /// after completing, would really start it until the pause landed);
+  /// pressing play does nothing ([play]).
+  void _stopAtEnd() {
+    // Where the player says it ended (its last tick), not the catalog's
+    // length, which is rounded and can differ from the audio's.
+    state = state.copyWith(
+      isPlaying: false,
+      position: _current?.position ?? state.position,
+    );
     _port.pause();
   }
 
@@ -381,7 +399,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     }
   }
 
+  /// Plays the class loaded. Does nothing for one that played to its end
+  /// with nothing after it: playback stays stopped there until the listener
+  /// moves within it ([seek], [playFrom]) or loads another class.
   Future<void> play() async {
+    if (_current != null && _current?.lecture.id == _finishedId) return;
     await ref.read(audioSessionPortProvider).setActive(true);
     await _port.play();
   }
@@ -403,7 +425,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     state = const PlaybackState();
   }
 
-  Future<void> seek(Duration position) async => _port.seek(position);
+  /// Moves within the class loaded. Moving within a finished class makes
+  /// its position worth keeping again.
+  Future<void> seek(Duration position) async {
+    if (_current?.lecture.id == _finishedId) _finishedId = null;
+    await _port.seek(position);
+  }
 
   /// Seeks to [position] and plays from there (a paused class starts; a
   /// playing one just moves).
@@ -415,10 +442,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   static const skipAmount = Duration(seconds: 10);
 
   Future<void> skipForward() async =>
-      _port.seek(skipTarget(state.position, skipAmount, state.duration));
+      seek(skipTarget(state.position, skipAmount, state.duration));
 
   Future<void> skipBackward() async =>
-      _port.seek(skipTarget(state.position, -skipAmount, state.duration));
+      seek(skipTarget(state.position, -skipAmount, state.duration));
 
   Future<void> setSpeed(double speed) async {
     await _port.setSpeed(speed);

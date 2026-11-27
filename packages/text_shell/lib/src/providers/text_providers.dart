@@ -107,14 +107,15 @@ class FollowedChapter extends _$FollowedChapter {
 
 /// The chapter a class is followed in, of its aligned [chapters] (reading
 /// order): [followed] when the class reads it, else its first; null when it
-/// reads none. The one rule autoplay next and the follow-along both use.
+/// reads none. The follow-along's rule; autoplay next goes on in the
+/// chapter where the class ends instead (`endingAlignment`).
 String? chapterFor(List<String> chapters, String? followed) =>
     chapters.contains(followed) ? followed : chapters.firstOrNull;
 
 /// Where [lectureId] is followed: the chapter [chapterFor] picks (from the
 /// followed chapter), that chapter's alignments, and the class's index in
 /// them (null when the chapter has none or lacks the class). Null when the
-/// class reads no chapter. Autoplay next and the follow-along both use it.
+/// class reads no chapter.
 Future<({String key, ChapterAlignments? data, int? index})?> followedAlignment(
   Ref ref,
   String lectureId,

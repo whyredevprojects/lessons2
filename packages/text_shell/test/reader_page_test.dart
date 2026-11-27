@@ -1094,7 +1094,7 @@ void main() {
   });
 
   testWidgets('a class\'s first line after an intro plays the line and '
-      'offers the start; the offer goes once playback is past the line', (
+      'offers the start; the offer goes once playback is well past it', (
     tester,
   ) async {
     final container = await _pump(tester, alignments: _withIntros);
@@ -1113,7 +1113,7 @@ void main() {
         lectureId: 'A',
         start: Duration.zero,
         lineStart: Duration(seconds: 64),
-        until: Duration(seconds: 74),
+        until: Duration(seconds: 109),
       ),
     );
     expect(find.text(label), findsOneWidget);
@@ -1123,14 +1123,15 @@ void main() {
     expect(container.read(playbackProvider).position, Duration.zero);
     expect(find.text(label), findsNothing);
 
-    // Offered again; gone once playback is 10 s past the line's start.
+    // Offered again; it stands through the class's next line (l2, 90 s),
+    // at least 45 s past the line's start, then goes.
     await tester.tap(playButtonOf('l1'));
     await tester.pumpAndSettle();
     expect(find.text(label), findsOneWidget);
-    fake.at(const Duration(seconds: 70));
+    fake.at(const Duration(seconds: 95));
     await tester.pumpAndSettle();
     expect(find.text(label), findsOneWidget);
-    fake.at(const Duration(seconds: 75));
+    fake.at(const Duration(seconds: 110));
     await tester.pumpAndSettle();
     expect(find.text(label), findsNothing);
 
@@ -1188,5 +1189,147 @@ void main() {
     expect(state.position, Duration.zero);
     expect(container.read(fromStartOfferProvider), isNull);
     expect(find.byKey(FromStartBar.buttonKey), findsNothing);
+  });
+
+  group('a class\'s start on its first line', () {
+    const label = 'Start of class · 1:04 before this line';
+
+    Finder lineView(String id) => find.byWidgetPredicate(
+      (w) => w is ReaderLineView && w.line.id == id,
+      skipOffstage: false,
+    );
+
+    Finder startRowOf(String id) => find.descendant(
+      of: lineView(id),
+      matching: find.byKey(const ValueKey('reader-class-start')),
+      skipOffstage: false,
+    );
+
+    testWidgets('shows above the class\'s first line, inside its cell', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, alignments: _withIntros);
+      // A talks 64 s before l1; B's 12 s lead-in is played anyway.
+      expect(find.text(label), findsOneWidget);
+      expect(startRowOf('l1'), findsOneWidget);
+      expect(startRowOf('l2'), findsNothing);
+      expect(startRowOf('l3'), findsNothing);
+      expect(
+        find.descendant(of: lineView('l1'), matching: find.text(label)),
+        findsOneWidget,
+      );
+      // Above the line's words, inside the highlighted cell.
+      final row = tester.getRect(startRowOf('l1'));
+      final words = tester.getRect(_lineText('שורה שניה'));
+      expect(row.bottom, lessThanOrEqualTo(words.top));
+      final cell = tester.getRect(
+        find.descendant(
+          of: lineView('l1'),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(cell.top, lessThanOrEqualTo(row.top));
+      expect(cell.bottom, greaterThanOrEqualTo(words.bottom));
+      expect(
+        tester.getSemantics(startRowOf('l1')),
+        matchesSemantics(label: label, isButton: true, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a tap plays the class from its start and clears the offer', (
+      tester,
+    ) async {
+      final container = await _pump(tester, alignments: _withIntros);
+      await tester.tap(playButtonOf('l1'));
+      await tester.pumpAndSettle();
+      expect(container.read(fromStartOfferProvider), isNotNull);
+      expect(
+        container.read(playbackProvider).position,
+        const Duration(seconds: 64),
+      );
+
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final state = container.read(playbackProvider);
+      expect(state.currentLecture?.id, 'A');
+      expect(state.position, Duration.zero);
+      expect(container.read(fromStartOfferProvider), isNull);
+      expect(find.byKey(FromStartBar.buttonKey), findsNothing);
+      // The intro keeps the first line current.
+      expect(_isCurrent(tester, 'l1'), isTrue);
+    });
+
+    testWidgets('a tap with nothing playing loads the class from its start', (
+      tester,
+    ) async {
+      final container = await _pump(tester, alignments: _withIntros);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final state = container.read(playbackProvider);
+      expect(state.currentLecture?.id, 'A');
+      expect(state.position, Duration.zero);
+      expect(container.read(followedChapterProvider), 'chapter_01');
+      expect(_isCurrent(tester, 'l1'), isTrue);
+    });
+
+    testWidgets('mid-chapter, on a tape\'s second chapter: from its part', (
+      tester,
+    ) async {
+      final container = await _pump(
+        tester,
+        alignments: ChapterAlignments(
+          chapter: 'chapter_01',
+          lectures: [_lecture('A', '0').withStart(44)],
+          lines: [
+            ChapterAlignmentsLine(lineId: 'l20', refs: [_ref(0, 64, 70)]),
+          ],
+        ),
+      );
+      const part = 'Start of this chapter in the class · 0:20 before this line';
+      expect(startRowOf('l20'), findsOneWidget);
+      await tester.ensureVisible(find.text(part));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(part));
+      await tester.pumpAndSettle();
+      expect(
+        container.read(playbackProvider).position,
+        const Duration(seconds: 44),
+      );
+      expect(container.read(playbackProvider).currentLecture?.id, 'A');
+    });
+
+    testWidgets('follows the teacher of the chosen class', (tester) async {
+      final container = await _pump(
+        tester,
+        alignments: ChapterAlignments(
+          chapter: 'chapter_01',
+          lectures: [
+            _lecture('A', '0').withStart(0),
+            _lecture('B', '7').withStart(0),
+          ],
+          lines: [
+            ChapterAlignmentsLine(lineId: 'l1', refs: [_ref(0, 64, 70)]),
+            ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(1, 50, 60)]),
+          ],
+        ),
+      );
+      // Teacher 0's class only.
+      expect(startRowOf('l1'), findsOneWidget);
+      expect(startRowOf('l3'), findsNothing);
+
+      // Class B (teacher 7) chosen: its start shows, A's goes.
+      await tester.ensureVisible(playButtonOf('l3'));
+      await tester.tap(playButtonOf('l3'));
+      await tester.pumpAndSettle();
+      expect(container.read(playbackProvider).currentLecture?.id, 'B');
+      expect(startRowOf('l1'), findsNothing);
+      expect(startRowOf('l3'), findsOneWidget);
+      expect(
+        find.text('Start of class · 0:50 before this line'),
+        findsOneWidget,
+      );
+    });
   });
 }

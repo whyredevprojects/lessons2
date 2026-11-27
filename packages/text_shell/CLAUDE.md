@@ -107,10 +107,20 @@ reason `app_core` was split out.
   site's rule): a short lead-in is played; a longer one plays the line and
   offers the earlier start as a small "From start of class" button attached
   to the player (the site's button and rules: it goes when taken, on the
-  next tap, in another class, or once playback is past the line; nothing
-  else times it out). The offer is shell state, not the reader's, so it
-  shows on every page with the mini player. Every other line plays from
-  itself.
+  next tap, in another class, or once playback reaches the class's next
+  line, never sooner than a short floor after the tapped one; nothing else
+  times it out). The offer is shell state, not the reader's, so it shows
+  on every page with the mini player. Every other line plays from itself.
+  Because that offer is easy to miss, the line cell itself also shows the
+  start, above the first line of each class of the teacher in effect that
+  `playStart` would offer one for (`readerClassStarts`); it plays like a
+  plugin's play at a moment. Which classes get it and where it starts are
+  `playStart`'s rule, never re-derived here. The follow-along is unchanged:
+  the first line stays current through the intro. A plugin's pane that
+  starts a class elsewhere than its first line (a study guide's first
+  block) gets the same rule through the seam: it says a play is the first
+  of the class it shows (`ReaderScope.playAt`'s `first`) and the shell
+  snaps or offers; `classStartAt` and `ClassStartRow` give it the row.
 - **Downloads from the text.** The class picker opens a sheet listing the
   teacher's classes on the chapter, each with its download button, and a
   bar downloading them all when there are two or more. The Downloads page
@@ -119,11 +129,13 @@ reason `app_core` was split out.
   "next" (so it stops at the chapter's end, like autoplay).
 - **Only aligned classes take part in the text.** There is no UI for classes
   without a published alignment beyond the Classes tab.
-- **Autoplay next stays within the followed chapter** (the site's rule); this
+- **Autoplay next stays within one chapter** (the site's rule): the chapter
+  where the finished class's audio ends, so a class that reads on into the
+  next chapter goes on there even though it was followed in the first. This
   shell overrides app_core's `nextLectureResolverProvider` to do it.
-- **Which chapter a class is in** is one rule, `chapterFor` (the followed
-  chapter when the class reads it, else its first); autoplay next and the
-  follow-along both use it.
+- **Which chapter a class is followed in** is one rule, `chapterFor` (the
+  followed chapter when the class reads it, else its first); the
+  follow-along uses it.
 - **Text preferences live in the shell's own Hive box** (`text_settings`,
   plain values, no adapters), never in app_core's shared `AppSettings`:
   the core's (`TextSettings`: text size, follow along, the teacher, the

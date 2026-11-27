@@ -263,8 +263,11 @@ changing the player.
   it once).
 - `load()` accepts `startAt`: when given, playback starts there instead of
   at the saved position (the text shell plays a class from a line's play button).
-- Autoplay starts the next class from zero via `startAt`; only when it
-  finds nothing does the player park at zero, paused.
+- Autoplay starts the next class from zero via `startAt`. When it finds
+  nothing (or is off, or fails) playback stops where it ended: paused at the
+  finished class's end, never back at its start, and nothing saves its tail
+  back over the cleared position. Pressing play then does nothing; seeking
+  within it makes play work again and its position worth saving again.
 - `autoplayNextProvider` (`AutoplayNextNotifier`) is a thin `bool` projection
   over `appSettingsProvider.autoplayNext` with a `toggle()` method.
   `LecturePage` watches it and renders a toggle in `LectureScreen`.
