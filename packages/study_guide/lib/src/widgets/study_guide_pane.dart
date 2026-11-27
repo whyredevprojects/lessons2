@@ -8,6 +8,8 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:text_shell/text_shell_plugin.dart' show LineClassStart, LineTap;
 
 import '../logic/audio_anchors.dart';
+import '../logic/block_timeline.dart';
+import '../logic/guide_focus.dart';
 import '../logic/guide_contents.dart';
 import '../logic/guide_items.dart';
 import '../model/study_model.dart';
@@ -21,6 +23,18 @@ import 'phrase_table.dart';
 String classShortName(String lectureId) =>
     RegExp(r'^\d+').firstMatch(lectureId)?.group(0) ?? lectureId;
 
+/// A "Start of class" row above a block: class [lecture] plays from
+/// [start] seconds, as is (no intro rule: it is the class's start).
+typedef GuideClassStart = ({String lecture, double start, String label});
+
+/// A play asked for from the guide: class [lecture] from [start] seconds;
+/// [asIs]: from there exactly (a "Start of class" row). Whether it plays.
+typedef GuidePlay = FutureOr<bool> Function(
+  String lecture,
+  double start, {
+  bool asIs,
+});
+
 /// The study guide of a chapter as a lazy list (the guide flattened,
 /// [GuideItems]), synced to the class: the block the class is on
 /// ([currentBlock]) is marked and kept in view, the phrases of the lines
@@ -29,16 +43,20 @@ String classShortName(String lectureId) =>
 /// Following: when the block changes, the list scrolls it to 15% down the
 /// pane (unless it is wholly in view already). A scroll by hand pauses
 /// that (the "Now playing" chip then brings it back); following resumes on
-/// the chip, on any play ([plays]) and when the reader scrolls the block
-/// back into view. Folded sections and digressions stay folded: the
-/// section's title carries the rail instead.
+/// the chip, on a play from the text ([plays]) and when the reader scrolls
+/// the block back into view. Folded sections and digressions stay folded:
+/// the section's title carries the rail instead.
 ///
 /// Phrases, blocks, sections and the overview have play buttons where the
 /// guide knows where the class says them ([onPlay]). While the class is
-/// saying a phrase ([said]) that phrase is highlighted, and while its row
-/// is in view following leaves the list where it is (a play from a phrase
-/// keeps the phrase in view); once it is said, following goes on to the
-/// block.
+/// saying a phrase ([said]) that phrase is highlighted.
+///
+/// A play from the guide keeps what was played where it is: the guide holds
+/// on it (its focus, [GuideFocus]) while the class is in it ([playerAt];
+/// through the wait for the seek, too), laying the list out from it so
+/// nothing above it moves it, and following resumes once the class leaves
+/// it (moving only if the block it is on then is out of view). A scroll by
+/// hand, a play from the text, a line or contents row tapped end it.
 ///
 /// A passage's phrases come before its blocks, so following leaves them
 /// above the view: while no highlighted row of them is wholly in view, the
@@ -99,6 +117,8 @@ class StudyGuidePane extends StatefulWidget {
     this.onFollowResumed,
     this.onJumped,
     this.classStarts = const {},
+    this.playerAt,
+    this.timelineOf,
   });
 
   final StudyGuide guide;
@@ -115,14 +135,24 @@ class StudyGuidePane extends StatefulWidget {
   /// How far the class is through [currentBlock] (its rail).
   final ValueListenable<double?> progress;
 
-  /// A play button (a block's, a phrase's, a section's, the overview's):
-  /// class [lecture] from [start] seconds.
-  final void Function(String lecture, double start) onPlay;
+  /// A play button (a block's, a phrase's, a section's, the overview's, a
+  /// "Start of class" row's): class [lecture] from [start] seconds.
+  final GuidePlay onPlay;
 
   /// The "Start of class" rows, by the block they stand above: a class's
   /// first block here when the class talks well before it (the text's
   /// row above a class's first line).
-  final Map<int, LineClassStart> classStarts;
+  final Map<int, GuideClassStart> classStarts;
+
+  /// The class in the player and where it is, in seconds (null while that
+  /// isn't known yet: loading, or a seek on its way). Without it a play
+  /// from the guide resumes following instead of holding on what was
+  /// played.
+  final ValueListenable<(String?, double?)>? playerAt;
+
+  /// A class's blocks in the guide, by time: how long a play from the guide
+  /// holds on what was played ([focusOf]).
+  final BlockTimeline Function(String lecture)? timelineOf;
 
   /// The phrases the class is saying now (null for none).
   final ValueListenable<PhrasesSaid?>? said;
@@ -244,8 +274,20 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   /// own passage only.
   final _saidIn = <(int, int), ValueNotifier<Set<int>>>{};
 
-  /// Whether a phrase was being said at the last change.
-  bool _wasSaying = false;
+  /// What a play from the guide holds on, while the class is in it.
+  GuideFocus? _focus;
+
+  /// While a play from the guide is asked for: the plays it makes are its
+  /// own, not the text's.
+  bool _ownPlay = false;
+
+  /// A focus the player never lands in ends after this long without news
+  /// of a seek on its way.
+  Timer? _landing;
+  static const _landingWithin = Duration(seconds: 5);
+
+  /// Plays from the guide so far (a play's result is for the latest only).
+  int _plays = 0;
 
   /// Where the list starts (set before its first build).
   int _initialItem = 0;
@@ -285,6 +327,25 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   /// Whether following is paused by a scroll by hand (for tests).
   bool get isFollowPaused => _paused;
 
+  /// Whether a play from the guide holds it on what was played (for tests).
+  bool get hasFocus => _focus != null;
+
+  /// The item the guide holds on (for tests).
+  int? get focusItem => _focusItem;
+
+  int? get _focusItem => switch (_focus?.target) {
+    null => null,
+    final FocusTarget t => _itemOf(t),
+  };
+
+  int? _itemOf(FocusTarget target) => switch (target) {
+    BlockFocus(:final block) => _items.itemOfBlock(block),
+    PhraseFocus(:final section, :final passage) =>
+      _phrasesItem[(section, passage)],
+    SectionFocus(:final section) => _sectionTitle[section],
+    OverviewFocus() => 0,
+  };
+
   /// Where item [item]'s top is, as a share of the view, or null when it
   /// isn't laid out (for tests).
   double? topOf(int item) => _positionOf(item)?.itemLeadingEdge;
@@ -318,6 +379,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   Future<bool> showTogether(int item) async {
     if (!_ready || item < 0 || item >= _items.items.length) return false;
     if (_togetherInView(item)) return false;
+    _endFocus(follow: false);
     await _show(item, duration: _togetherDuration);
     if (!mounted) return false;
     // Where it landed, once the list is laid out there (never in a scroll
@@ -337,7 +399,10 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   }
 
   /// Following resumes, and catches up (the owner's chip, say).
-  void resumeFollowing() => _resume();
+  void resumeFollowing() {
+    _endFocus(follow: false);
+    _resume();
+  }
 
   /// Whether [item], or the first block of the passage it heads, is
   /// wholly in view.
@@ -370,10 +435,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     _contents = GuideContents.of(widget.guide, widget.lectures);
     _currentBlockNote.value = widget.currentBlock;
     _setInitialPlace();
-    widget.plays.addListener(_resume);
+    widget.plays.addListener(_onPlays);
     widget.taps?.addListener(_onTap);
     widget.current.addListener(_onCurrentLines);
     widget.said?.addListener(_onSaid);
+    widget.playerAt?.addListener(_onPlayerAt);
     _positions.itemPositions.addListener(_onPositions);
   }
 
@@ -381,8 +447,12 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   void didUpdateWidget(StudyGuidePane old) {
     super.didUpdateWidget(old);
     if (old.plays != widget.plays) {
-      old.plays.removeListener(_resume);
-      widget.plays.addListener(_resume);
+      old.plays.removeListener(_onPlays);
+      widget.plays.addListener(_onPlays);
+    }
+    if (old.playerAt != widget.playerAt) {
+      old.playerAt?.removeListener(_onPlayerAt);
+      widget.playerAt?.addListener(_onPlayerAt);
     }
     if (old.taps != widget.taps) {
       old.taps?.removeListener(_onTap);
@@ -411,6 +481,8 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       _foldedDigressions.clear();
       _toggledTranslations.clear();
       _paused = false;
+      _focus = null;
+      _landing?.cancel();
       _resumed();
       // Of the old guide: its pinned section may not be in this one.
       _strip = null;
@@ -441,10 +513,12 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
 
   @override
   void dispose() {
-    widget.plays.removeListener(_resume);
+    widget.plays.removeListener(_onPlays);
     widget.taps?.removeListener(_onTap);
     widget.current.removeListener(_onCurrentLines);
     widget.said?.removeListener(_onSaid);
+    widget.playerAt?.removeListener(_onPlayerAt);
+    _landing?.cancel();
     _positions.itemPositions.removeListener(_onPositions);
     for (final n in _saidIn.values) {
       n.dispose();
@@ -477,15 +551,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     }
   }
 
-  /// The phrases said changed: their passages' rows, the translation above
-  /// the block, and, once a phrase is no longer said, following.
+  /// The phrases said changed: their passages' rows, and the translation
+  /// above the block.
   void _onSaid() {
     _updateSaid();
-    final saying = !(widget.said?.value?.isEmpty ?? true);
-    final done = _wasSaying && !saying;
-    _wasSaying = saying;
     _scheduleEcho();
-    if (done) _afterLayout(_follow);
   }
 
   /// Runs [f] once this frame is laid out (asking for one: nothing else
@@ -520,6 +590,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         default:
       }
       _sectionOf.add(section);
+    }
+    // What the guide held on is gone (its phrases hidden): it holds no more.
+    if (_focus != null && _focusItem == null) {
+      _focus = null;
+      _landing?.cancel();
     }
   }
 
@@ -597,21 +672,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     return _anyRowInView([for (final i in rows) (b.section, b.passage, i)]);
   }
 
-  /// Whether a phrase being said has its row in view (following then
-  /// stays where it is: the reader is on that phrase). A long row counts
-  /// while its top is in view with enough of it under it.
-  bool _saidRowInView() {
-    final said = widget.said?.value;
-    if (said == null || said.isEmpty) return false;
-    return _anyRowInView([
-      for (final k in said.keys) (k.section, k.passage, k.phrase),
-    ], partly: true);
-  }
-
   /// Whether any of [rows] is built and wholly in view, under the pinned
-  /// strip; [partly]: or its top is, with at least 40% of the view's
-  /// height of it in view.
-  bool _anyRowInView(Iterable<(int, int, int)> rows, {bool partly = false}) {
+  /// strip.
+  bool _anyRowInView(Iterable<(int, int, int)> rows) {
     final list = _listKey.currentContext?.findRenderObject();
     if (list is! RenderBox || !list.hasSize) return false;
     var top = list.localToGlobal(Offset.zero).dy;
@@ -628,7 +691,6 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         final rowBottom = rowTop + row.size.height;
         if (rowTop < top - 2) continue;
         if (rowBottom <= bottom + 2) return true;
-        if (partly && bottom - rowTop >= 0.4 * (bottom - top)) return true;
       }
     }
     return false;
@@ -639,13 +701,14 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
 
   /// Places the translation of the line being read ([_echoBlock]) once
   /// this frame is laid out (it measures the rows), unless following is
-  /// paused.
+  /// paused or the guide holds on what was played (it stays where it is,
+  /// so nothing changes height under the reader).
   void _scheduleEcho() {
     if (_echoScheduled) return;
     _echoScheduled = true;
     _afterLayout(() {
       _echoScheduled = false;
-      if (_paused) return;
+      if (_paused || _focus != null) return;
       final b = _currentBlockItem;
       final echo = !widget.showTranslation || b == null || _currentRowInView()
           ? null
@@ -709,6 +772,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     if (MediaQuery.disableAnimationsOf(context)) {
       _jumpTo(i, _followAlignment);
     } else {
+      // One scroll there at a time (two asked for in a frame overshoot).
+      if (_showing == i) return;
+      _showing = i;
       await _scroller
           .scrollTo(
             index: i,
@@ -718,18 +784,140 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           )
           // Where it landed: whether its line's phrases are in view.
           .then((_) {
+            if (_showing == i) _showing = null;
             if (mounted) _scheduleEcho();
           });
     }
   }
 
-  /// Brings the current block into view, unless following is paused or it
-  /// is already in view.
+  /// The item a scroll ([_show]) is on its way to.
+  int? _showing;
+
+  /// Brings the current block into view, unless following is paused, the
+  /// guide holds on what was played, or the block is already in view.
   void _follow() {
     final i = _currentItem;
-    if (_paused || i == null || !_ready || _isVisible(i)) return;
-    if (_saidRowInView()) return;
+    if (_paused || _focus != null || i == null || !_ready || _isVisible(i)) {
+      return;
+    }
     _show(i);
+  }
+
+  /// A play asked for here or in the text: the text's (a line's play, a
+  /// class chosen) ends the guide's hold and resumes following.
+  void _onPlays() {
+    if (_ownPlay) return;
+    _endFocus(follow: false);
+    _resume();
+  }
+
+  /// A play from the guide of [target]: class [lecture] from [start]
+  /// seconds (its audio ending at [end]). The guide holds on it, where it
+  /// is ([pinAt]: or shown there), while the class is in it
+  /// ([GuideFocus]). Without the player's position ([StudyGuidePane.
+  /// playerAt]) following resumes instead.
+  void _playFrom(
+    FocusTarget target,
+    String lecture,
+    double start, {
+    double? end,
+    bool asIs = false,
+    double? pinAt,
+  }) {
+    if (widget.playerAt == null) {
+      _resume();
+      widget.onPlay(lecture, start, asIs: asIs);
+      return;
+    }
+    // Shown at [pinAt] (a contents row played). Otherwise the list stays
+    // as it is: nothing above what was played changes height while the
+    // guide holds on it (no following, the line being read's translation
+    // kept where it is).
+    final i = _itemOf(target);
+    if (i != null && pinAt != null && _ready) _jumpTo(i, pinAt);
+    final wasPaused = _paused;
+    final play = ++_plays;
+    final timeline = widget.timelineOf?.call(lecture);
+    setState(() {
+      _focus = focusOf(
+        target,
+        lecture: lecture,
+        start: start,
+        end: end,
+        timeline: timeline,
+      );
+      _paused = false;
+    });
+    _resumed();
+    _armLanding();
+    final FutureOr<bool> played;
+    _ownPlay = true;
+    try {
+      played = widget.onPlay(lecture, start, asIs: asIs);
+    } finally {
+      _ownPlay = false;
+    }
+    void done(bool ok) {
+      // Played, or another play since.
+      if (ok || !mounted || play != _plays) return;
+      // Not played: the guide as it was.
+      _landing?.cancel();
+      setState(() {
+        _focus = null;
+        _paused = wasPaused && _currentItem != null;
+      });
+    }
+
+    if (played is Future<bool>) {
+      played.then(done);
+    } else {
+      done(played);
+    }
+    // The player may already be there (a replay within it).
+    _onPlayerAt();
+  }
+
+  /// A focus not landed in yet ends if no news of the player comes for a
+  /// while (a seek that failed, the player sent elsewhere).
+  void _armLanding() {
+    _landing?.cancel();
+    _landing = Timer(_landingWithin, () {
+      if (mounted && _focus?.landed == false) _endFocus();
+    });
+  }
+
+  /// The player moved: the focus lands, holds, or is over.
+  void _onPlayerAt() {
+    final focus = _focus;
+    final at = widget.playerAt;
+    if (focus == null || at == null || !mounted) return;
+    final (lecture, seconds) = at.value;
+    if (seconds == null) {
+      if (!focus.landed) _armLanding();
+      return;
+    }
+    final next = focus.at(lecture, seconds);
+    if (next == null) {
+      _endFocus();
+    } else if (!identical(next, focus)) {
+      _focus = next;
+      if (next.landed) _landing?.cancel();
+    }
+  }
+
+  /// The guide holds no more on what was played: the translation of the
+  /// line being read comes back, and, with [follow], following catches up
+  /// (moving only if the current block is out of view).
+  void _endFocus({bool follow = true}) {
+    _landing?.cancel();
+    _landing = null;
+    if (_focus == null || !mounted) return;
+    setState(() => _focus = null);
+    _afterLayout(() {
+      _scheduleEcho();
+      if (follow) _follow();
+      _onPositions();
+    });
   }
 
   /// Following was resumed (every way it is goes through here): its owner
@@ -763,6 +951,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   void _onTap() {
     final line = widget.taps?.value?.lineId;
     if (!mounted || line == null) return;
+    _endFocus(follow: false);
     var i = _items.itemOfLine(line);
     if (i == null) return;
     final section = _sectionOf[i];
@@ -792,7 +981,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   /// Keeps the first item in view where it was when the guide reflows (the
   /// text size changed).
   void _reanchor() {
-    final first = _firstVisible();
+    final focus = switch (_focusItem) {
+      final i? => _positionOf(i),
+      null => null,
+    };
+    final first = focus ?? _firstVisible();
     if (first == null) return;
     _afterLayout(() => _jumpTo(first.index, first.itemLeadingEdge));
   }
@@ -807,11 +1000,9 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
   }
 
   bool _onScroll(ScrollNotification n) {
-    if (n is UserScrollNotification &&
-        n.direction != ScrollDirection.idle &&
-        _currentItem != null &&
-        !_paused) {
-      setState(() => _paused = true);
+    if (n is UserScrollNotification && n.direction != ScrollDirection.idle) {
+      _endFocus(follow: false);
+      if (_currentItem != null && !_paused) setState(() => _paused = true);
     }
     if (n is ScrollEndNotification && !_paused) _scheduleEcho();
     if (n is ScrollEndNotification && _paused) {
@@ -931,7 +1122,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     current: _currentBlockNote,
     openAt: _strip,
     onJump: _goTo,
-    playOf: (row) => switch (_playOf(_contents.startOf(row))) {
+    playOf: (row) => switch (_playOf(_contents.startOf(row), _rowTarget(row))) {
       final play? => BlockPlay(
         start: play.start,
         otherClass: play.otherClass,
@@ -942,14 +1133,24 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
     onClose: popover ? _closeContents : null,
   );
 
+  /// What a contents row stands for in the guide: its titled block, else
+  /// its section's title.
+  FocusTarget _rowTarget(GuideContentsRow row) =>
+      switch (_contents.entryOf(row)) {
+        final e? => BlockFocus(e.firstBlock),
+        null => SectionFocus(row.section),
+      };
+
   /// A row of the contents tapped ([play]: its play button): the contents
   /// close and the row's section (and a folded digression of it) unfolds.
   /// Tapped, the row is shown in the guide, and following pauses, unless
   /// it is the row the class is on: then following resumes on the block.
-  /// Played, following resumes and lands on it once the class is there.
+  /// Played, it is shown at once and the guide holds on it while the class
+  /// is in it (a play from the guide).
   void _goTo(GuideContentsRow row, {BlockPlay? play}) {
     _closeContents();
     if (!mounted) return;
+    if (play == null) _endFocus(follow: false);
     final entry = _contents.entryOf(row);
     final current = widget.currentBlock;
     final isMarked = current != null && _contents.rowAt(current) == row;
@@ -959,7 +1160,17 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       if (play == null && current != null && !isMarked) _paused = true;
     });
     if (play != null) {
-      play.onPressed();
+      final audio = _contents.startOf(row);
+      final start = audio?.start;
+      if (audio == null || start == null) return;
+      // Shown there at once (the jump lays the list out from it).
+      _playFrom(
+        _rowTarget(row),
+        audio.lecture,
+        start,
+        end: audio.end,
+        pinAt: entry == null ? 0.0 : _followAlignment,
+      );
       return;
     }
     _afterLayout(() {
@@ -984,15 +1195,12 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
 
   /// The play button for [audio], or null without its start: hollow for
   /// a class other than the one playing.
-  BlockPlay? _playOf(StudyGuideAudio? audio) {
+  BlockPlay? _playOf(StudyGuideAudio? audio, FocusTarget target) {
     final start = audio?.start;
     if (audio == null || start == null) return null;
     return BlockPlay(
       start: start,
-      onPressed: () {
-        _resume();
-        widget.onPlay(audio.lecture, start);
-      },
+      onPressed: () => _playFrom(target, audio.lecture, start, end: audio.end),
       otherClass: widget.playing != null && audio.lecture != widget.playing
           ? classShortName(audio.lecture)
           : null,
@@ -1030,7 +1238,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         onOverview: () => setState(() => _overviewOpen = !_overviewOpen),
         overviewPlays: [
           for (final a in guide.overviewAudios)
-            if (_playOf(a) case final play?)
+            if (_playOf(a, const OverviewFocus()) case final play?)
               (play: play, ordinal: _ordinalOf(a.lecture), lecture: a.lecture),
         ],
       ),
@@ -1038,7 +1246,10 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         title: guide.sections[section].title,
         collapsed: collapsed,
         onToggle: () => _toggleSection(section),
-        play: _playOf(sectionStart(guide.sections[section], widget.lectures)),
+        play: _playOf(
+          sectionStart(guide.sections[section], widget.lectures),
+          SectionFocus(section),
+        ),
         fontScale: scale,
         isCurrent: isCurrent,
         progress: isCurrent ? widget.progress : null,
@@ -1068,7 +1279,8 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           fontScale: scale,
           expanded: open,
           said: _saidOf(section, passage),
-          playOf: (i) => _playOf(p.phraseList[i].audio),
+          playOf: (i) =>
+              _playOf(p.phraseList[i].audio, PhraseFocus(section, passage, i)),
           onToggle: () => setState(() {
             if (!_toggledTranslations.remove((section, passage))) {
               _toggledTranslations.add((section, passage));
@@ -1097,7 +1309,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
                   phrases: phrases,
                   current: widget.current,
                   said: _saidOf(section, passage),
-                  frozen: _paused,
+                  frozen: _paused || _focus != null,
                   fontScale: scale,
                   twoColumns: _twoColumns,
                   knownLines: _known,
@@ -1109,8 +1321,15 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
           fontScale: scale,
           isCurrent: isCurrent,
           progress: isCurrent ? widget.progress : null,
-          play: _playOf(b.main),
-          classStart: widget.classStarts[block],
+          play: _playOf(b.main, BlockFocus(block)),
+          classStart: switch (widget.classStarts[block]) {
+            final s? => LineClassStart(
+              label: s.label,
+              onPlay: () =>
+                  _playFrom(BlockFocus(block), s.lecture, s.start, asIs: true),
+            ),
+            null => null,
+          },
           collapsed: _foldedDigressions.contains(block),
           onToggle: () => setState(() {
             if (!_foldedDigressions.remove(block))

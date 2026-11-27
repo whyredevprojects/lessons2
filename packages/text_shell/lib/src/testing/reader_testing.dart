@@ -118,7 +118,8 @@ class FakeReaderPlayback extends PlaybackNotifier {
 /// player ([FakeReaderPlayback]), catalog ([FakeContent]), downloads and
 /// user state. [chapterKeys] are the book's chapters (each [text]).
 /// [prefs] seeds the settings store by key (extensions' preferences). With [playing], that class is already loaded, started
-/// away from the text. The caller disposes it.
+/// away from the text. [player] makes the fake player (a subclass that,
+/// say, lands seeks later). The caller disposes it.
 Future<ProviderContainer> readerTestContainer({
   required Chapter text,
   ChapterAlignments? alignments,
@@ -132,6 +133,7 @@ Future<ProviderContainer> readerTestContainer({
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
   List<Override> overrides = const [],
+  FakeReaderPlayback Function() player = FakeReaderPlayback.new,
 }) async {
   final fakeDownloads = downloads ?? FakeDownloadService();
   final settings = MemoryTextSettingsStore();
@@ -153,7 +155,7 @@ Future<ProviderContainer> readerTestContainer({
         plugins: plugins,
       ),
       contentDataSourceProvider.overrideWithValue(content ?? FakeContent()),
-      playbackProvider.overrideWith(FakeReaderPlayback.new),
+      playbackProvider.overrideWith(player),
       downloadServiceProvider.overrideWithValue(fakeDownloads),
       userStateDataSourceProvider.overrideWithValue(
         userState ?? FakeUserStateDataSource(),

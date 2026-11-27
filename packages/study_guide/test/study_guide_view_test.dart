@@ -121,6 +121,7 @@ Future<ProviderContainer> _pump(
   bool advanced = true,
   Chapter? text,
   ChapterAlignments? alignments,
+  FakeReaderPlayback Function() player = FakeReaderPlayback.new,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -147,6 +148,7 @@ Future<ProviderContainer> _pump(
       ...prefs,
     },
     playing: playing,
+    player: player,
   );
   addTearDown(container.dispose);
   if (teacher != null) {
@@ -161,6 +163,22 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
+/// A player whose seeks land only when told ([land]), as a real one's
+/// position comes later than the seek asked for.
+class _SlowSeeks extends FakeReaderPlayback {
+  Duration? _seek;
+
+  @override
+  Future<void> seek(Duration position) async => _seek = position;
+
+  /// The seek asked for lands.
+  void land() {
+    final p = _seek;
+    _seek = null;
+    if (p != null) at(p);
+  }
+}
+
 FakeReaderPlayback _player(ProviderContainer c) =>
     c.read(playbackProvider.notifier) as FakeReaderPlayback;
 
@@ -170,6 +188,10 @@ Future<void> _load(ProviderContainer c, String id, Duration at) async {
 }
 
 final _guideList = find.byKey(const ValueKey('study-guide-list'));
+
+/// Where class 058 says block [block] in the guide.
+double _entryStart(int block) =>
+    _guide.blocks[block].audio.firstWhere((a) => a.lecture == class058).start!;
 final _textView = find.byType(SingleChildScrollView);
 
 Finder _block(int i) => find.byWidgetPredicate(
@@ -964,8 +986,10 @@ void main() {
     });
 
     testWidgets('a phrase\'s play button: the class from where he gives its '
-        'English; the phrase stays in view, highlighted with a replay '
-        'button, and its line is followed in the text', (tester) async {
+        'English; the phrase stays in view through its block, highlighted '
+        'with a replay button, and its line is followed in the text', (
+      tester,
+    ) async {
       final container = await _pump(tester);
       final phrase = _guide.sections[0].passages[1].phraseList[1];
       expect(phrase.audio?.start, 169.3);
@@ -1002,10 +1026,19 @@ void main() {
       final view = tester.getRect(_textView);
       expect(tester.getRect(textLine).top, lessThan(view.bottom));
       expect(tester.getRect(textLine).bottom, greaterThan(view.top));
-      // Once he has said it, following goes on to the block.
+      // Once he has said it, the guide stays on it through its block (a
+      // play from the guide holds on what was played)…
+      final at = tester.getTopLeft(row).dy;
       _player(container).at(const Duration(seconds: 178));
       await tester.pumpAndSettle();
-      expect(_blockInView(tester, 1), isTrue);
+      expect(tester.getTopLeft(row).dy, closeTo(at, 1));
+      expect(_pane(tester).hasFocus, isTrue);
+      // …and following goes on with the next block.
+      _player(container).at(const Duration(seconds: 198));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isFalse);
+      expect(_currentBlocks(tester), [2]);
+      expect(_block(2), findsOneWidget);
       await _drain(tester);
     });
 
@@ -1770,6 +1803,281 @@ void main() {
       final order = scope(tester).view.value.order;
       final line = pane.items.linesOf(block).firstWhere(order.contains);
       expect(textTop(tester, line), closeTo(0.25, 0.01));
+      await _drain(tester);
+    });
+  });
+
+  group('a play from the guide keeps its place', () {
+    /// Taps [button] with the player's latency ([_SlowSeeks]): for half a
+    /// second it still reports where it was, ticking on from [old], then
+    /// the seek lands. The top of [track] (by default the button) within
+    /// the guide's list on every frame, from before the tap until all is
+    /// settled (null where it isn't built).
+    Future<List<double?>> playWithLatency(
+      WidgetTester tester,
+      ProviderContainer c,
+      Finder button, {
+      required Duration old,
+      Finder? track,
+    }) async {
+      final f = track ?? button;
+      final list = tester.getRect(_guideList).top;
+      double? top() =>
+          f.evaluate().isEmpty ? null : tester.getTopLeft(f.first).dy - list;
+      final tops = <double?>[top()];
+      await tester.tap(button.first);
+      for (var i = 0; i < 10; i++) {
+        _player(c).at(old + Duration(milliseconds: 50 * i));
+        await tester.pump(const Duration(milliseconds: 50));
+        tops.add(top());
+      }
+      (_player(c) as _SlowSeeks).land();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        tops.add(top());
+      }
+      await tester.pumpAndSettle();
+      tops.add(top());
+      return tops;
+    }
+
+    void expectStill(List<double?> tops) {
+      expect(tops.first, isNotNull);
+      for (final (i, t) in tops.indexed) {
+        expect(t, isNotNull, reason: 'frame $i: not built ($tops)');
+        expect(t!, closeTo(tops.first!, 1), reason: 'frame $i ($tops)');
+      }
+    }
+
+    testWidgets('a block\'s play: the block stays where it was, the guide '
+        'never goes back to the old block, no "Now reading" above it', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+        player: _SlowSeeks.new,
+      );
+      final button = find.bySemanticsLabel('Play from 4:28');
+      await _scrollTo(tester, button);
+      expect(_pane(tester).isFollowPaused, isTrue);
+      var sawOld = false;
+      final tops = await playWithLatency(
+        tester,
+        c,
+        button,
+        old: const Duration(seconds: 10),
+      );
+      expectStill(tops);
+      sawOld = _blockInView(tester, 0);
+      expect(sawOld, isFalse);
+      expect(
+        find.descendant(
+          of: _block(4),
+          matching: find.byType(NowReadingPhrases),
+        ),
+        findsNothing,
+      );
+      expect(_currentBlocks(tester), [4]);
+      expect(_pane(tester).isFollowPaused, isFalse);
+      expect(find.byType(NowPlayingChip), findsNothing);
+      expect(_pane(tester).hasFocus, isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('a phrase\'s play: its row stays put through its block; '
+        'after the block, following goes on', (tester) async {
+      final c = await _pump(
+        tester,
+        player: _SlowSeeks.new,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final button = find.bySemanticsLabel('Play from 4:17');
+      await _scrollTo(tester, button);
+      final tops = await playWithLatency(
+        tester,
+        c,
+        button,
+        old: const Duration(seconds: 10),
+      );
+      expectStill(tops);
+      final list = tester.getRect(_guideList).top;
+      double top() => tester.getTopLeft(button.first).dy - list;
+      // Said, and on through its block: still where it was.
+      for (final s in [262, 266]) {
+        _player(c).at(Duration(seconds: s));
+        await tester.pumpAndSettle();
+        expect(top(), closeTo(tops.first!, 1), reason: 'at ${s}s');
+      }
+      // The next block: the focus is over, following goes on to it.
+      _player(c).at(const Duration(seconds: 270));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isFalse);
+      expect(_pane(tester).isFollowPaused, isFalse);
+      expect(_currentBlocks(tester), [4]);
+      expect(button, findsNothing);
+      expect(_block(4), findsOneWidget);
+      await _drain(tester);
+    });
+
+    testWidgets('following, not paused: the current block played stays put, '
+        'the translation of the line being read kept as it is', (tester) async {
+      final c = await _pump(
+        tester,
+        player: _SlowSeeks.new,
+        playing: (class058, const Duration(seconds: 170)),
+      );
+      expect(_pane(tester).isFollowPaused, isFalse);
+      // The current block's own button, in view, under the translation of
+      // the line being read.
+      expect(_blockInView(tester, 1), isTrue);
+      final echoes = find.byType(NowReadingPhrases);
+      final button = find.descendant(
+        of: _block(1),
+        matching: find.byType(GuidePlayButton),
+      );
+      expect(button, findsOneWidget);
+      final echoCount = echoes.evaluate().length;
+      final tops = await playWithLatency(
+        tester,
+        c,
+        button,
+        old: const Duration(seconds: 170),
+      );
+      expectStill(tops);
+      expect(echoes.evaluate().length, echoCount);
+      await _drain(tester);
+    });
+
+    testWidgets('a section title\'s play: the title stays put', (tester) async {
+      final c = await _pump(
+        tester,
+        player: _SlowSeeks.new,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final title = find.widgetWithText(SectionTitle, _guide.sections[1].title);
+      await _scrollTo(tester, title);
+      final button = find.descendant(
+        of: title,
+        matching: find.byType(PlayPill),
+      );
+      expect(button, findsOneWidget);
+      final tops = await playWithLatency(
+        tester,
+        c,
+        button,
+        old: const Duration(seconds: 10),
+        track: title,
+      );
+      expectStill(tops);
+      await _drain(tester);
+    });
+
+    testWidgets('a block of a class not yet loaded: it stays put while the '
+        'class loads, never showing that class\'s first block', (tester) async {
+      final c = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final button = find.bySemanticsLabel('Play class 059 from 0:19');
+      await _scrollTo(tester, button);
+      final list = tester.getRect(_guideList).top;
+      final track = _block(8);
+      double? top() =>
+          track.evaluate().isEmpty ? null : tester.getTopLeft(track).dy - list;
+      final before = top()!;
+      await tester.tap(button);
+      // The class loads (at zero) before the seek lands.
+      _player(c).loading(true);
+      _player(c).at(Duration.zero);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(top(), closeTo(before, 1));
+      }
+      _player(c).loading(false);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(top(), closeTo(before, 1));
+      _player(c).at(const Duration(milliseconds: 19800));
+      await tester.pumpAndSettle();
+      expect(top(), closeTo(before, 1));
+      expect(_currentBlocks(tester), [8]);
+      await _drain(tester);
+    });
+
+    testWidgets('a play from the text ends the focus: following resumes', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final button = find.bySemanticsLabel('Play from 4:28');
+      await _scrollTo(tester, button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isTrue);
+      final line = find.byType(LinePlayButton).first;
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isTrue);
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isFalse);
+      expect(_pane(tester).isFollowPaused, isFalse);
+      expect(c.read(playbackProvider).position.inSeconds, 7);
+      expect(_blockInView(tester, 0), isTrue);
+      await _drain(tester);
+    });
+
+    testWidgets('a scroll by hand ends the focus and pauses following', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final button = find.bySemanticsLabel('Play from 4:28');
+      await _scrollTo(tester, button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.drag(_guideList, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isFalse);
+      expect(_pane(tester).isFollowPaused, isTrue);
+      final place = _guidePlace(tester);
+      _player(c).at(const Duration(seconds: 400));
+      await tester.pumpAndSettle();
+      expect(_guidePlace(tester), place);
+      await _drain(tester);
+    });
+
+    testWidgets('the focus over with the next block in view: no scroll to it', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        size: const Size(400, 2600),
+        playing: (class058, const Duration(seconds: 10)),
+      );
+      final start = _guide.blocks[3].main!.start!;
+      final t = start.floor();
+      final label = '${t ~/ 60}:${(t % 60).toString().padLeft(2, '0')}';
+      final button = find.bySemanticsLabel('Play from $label');
+      await _scrollTo(tester, button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isTrue);
+      // The block after it is in view.
+      expect(_blockInView(tester, 4), isTrue);
+      final place = _guidePlace(tester);
+      _player(c).at(Duration(milliseconds: (_entryStart(4) * 1000).ceil()));
+      await tester.pumpAndSettle();
+      expect(_pane(tester).hasFocus, isFalse);
+      expect(_currentBlocks(tester), [4]);
+      // Following doesn't move the list there (the translation of the line
+      // being read moving to the block may still reflow it a little).
+      expect(_blockInView(tester, 4), isTrue);
+      expect(_guidePlace(tester)!.$1, place!.$1);
       await _drain(tester);
     });
   });

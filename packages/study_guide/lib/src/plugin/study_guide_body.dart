@@ -193,6 +193,10 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
   /// The phrases the class is saying: only their rows listen to it.
   final _said = ValueNotifier<PhrasesSaid?>(null);
 
+  /// The class in the player and its position (null while pending): what a
+  /// play from the guide holds on lasts while the class is in it.
+  final _playerAt = ValueNotifier<(String?, double?)>((null, null));
+
   Chapter? _chapter;
   Map<String, String> _lineText = const {};
 
@@ -211,12 +215,23 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       (_, said) => _said.value = said,
       fireImmediately: true,
     );
+    ref.listenManual(
+      playbackProvider.select(
+        (s) => (
+          s.currentLecture?.id,
+          isPositionPending(s) ? null : secondsOf(s.position),
+        ),
+      ),
+      (_, at) => _playerAt.value = at,
+      fireImmediately: true,
+    );
   }
 
   @override
   void dispose() {
     _progress.dispose();
     _said.dispose();
+    _playerAt.dispose();
     super.dispose();
   }
 
@@ -281,17 +296,21 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       classStarts: {
         for (final MapEntry(key: block, value: start)
             in ref.watch(studyClassStartsProvider(_key)).entries)
-          block: LineClassStart(
+          block: (
+            lecture: start.lectureId,
+            start: secondsOf(start.start),
             label: classStartLabel(start, before: 'this block'),
-            onPlay: () => widget.scope.playAt(start.lectureId, start.start),
           ),
       },
+      playerAt: _playerAt,
+      timelineOf: guide.timelineOf,
       // From the first of a class here, the text's rule for a class's
-      // first line: a short lead-in is played, a longer one offered.
-      onPlay: (lecture, start) => widget.scope.playAt(
+      // first line: a short lead-in is played, a longer one offered; a
+      // "Start of class" row plays from there as is.
+      onPlay: (lecture, start, {asIs = false}) => widget.scope.playAt(
         lecture,
         Duration(milliseconds: (start * 1000).round()),
-        first: isFirstInGuide(guide.timelineOf(lecture), start),
+        first: !asIs && isFirstInGuide(guide.timelineOf(lecture), start),
       ),
       onReveal: widget.scope.revealLine,
       onOpenChapter: _open,
