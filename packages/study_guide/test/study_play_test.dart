@@ -91,7 +91,10 @@ Widget _pane(
   current: ValueNotifier(const {}),
   plays: ValueNotifier(0),
   progress: ValueNotifier(null),
-  onPlay: onPlay ?? (_, _) {},
+  onPlay: (l, s, {asIs = false}) {
+    onPlay?.call(l, s);
+    return true;
+  },
   onReveal: (_) {},
   onOpenChapter: (_) {},
   said: said,

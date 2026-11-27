@@ -44,8 +44,11 @@ before changing behaviour.
   block none, the first in document order wins an overlap), which phrases
   it is saying and where a section starts in the classes
   (`audio_anchors.dart`), the guide flattened into list items, and the
-  contents' rows and which one is current (`guide_contents.dart`).
-  Widgets and the pane must use them, not re-derive them.
+  contents' rows and which one is current (`guide_contents.dart`), and
+  what a play from the guide holds the guide on, and until when
+  (`guide_focus.dart`: what the listener played stays where it is while
+  the class is in it). Widgets and the pane must use them, not re-derive
+  them.
 - **What it takes from the host** (spec §8) is text_shell's public seam
   only (`text_shell.dart`, `text_shell_plugin.dart`): its providers for
   what it reads, app_core's player, and `ReaderScope` for everything it
