@@ -47,11 +47,16 @@ void main() {
         sampleGroup('tanya-en', kind: EmunasGroupKind.series, [
           sampleClass('t1', perek: 'ב'),
           sampleClass('t2'),
+          // The catalog's perek is wrong for this one.
+          sampleClass('en-tanya-en-33', perek: 'ט"ז'),
         ]),
         sampleGroup('avos', [sampleClass('a1', perek: 'ב')]),
       ]),
     ]);
-    expect(tanyaChapters(catalog), {'t1': 'chapter-2'});
+    expect(tanyaChapters(catalog), {
+      't1': 'chapter-2',
+      'en-tanya-en-33': 'chapter-15',
+    });
   });
 
   group('the bundled Tanya', () {

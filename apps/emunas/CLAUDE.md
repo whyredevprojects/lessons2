@@ -30,8 +30,8 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
 - **The Tanya is `seforim_offline`'s** (Sefaria's text), and the app's pubspec
   lists the one book it ships. Its license is CC BY-NC: the app stays
   non-commercial, and the credit stays under the text and in About.
-- Which chapter a class opens comes from the catalog; `tanya_text.dart` fills
-  in only the classes the catalog names none for. No class is aligned to the
+- Which chapter a class opens comes from the catalog; `tanya_text.dart` sets
+  only the classes the catalog names none for, or a wrong one. No class is aligned to the
   lines yet, so the text neither plays nor follows a class.
 
 ## Invariants

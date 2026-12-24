@@ -152,7 +152,7 @@ class TanyaTextPlugin extends LecturePagePlugin {
 const _series = {'tanya-en', 'tanya-yi'};
 
 /// The chapter each class of the Tanya series opens, by class id: the first
-/// one the catalog names for it ("א-ב" opens chapter 1).
+/// one the catalog names for it ("א-ב" opens chapter 1), but for [_heard].
 Map<String, String> tanyaChapters(EmunasCatalog catalog) {
   final out = <String, String>{};
   void walk(Iterable<EmunasItem> items) {
@@ -160,9 +160,9 @@ Map<String, String> tanyaChapters(EmunasCatalog catalog) {
       if (item is! EmunasGroup) continue;
       if (_series.contains(item.id)) {
         for (final c in item.classes) {
-          final key = c.perek == null
-              ? _unnamed[c.id]
-              : tanyaChapterKey(c.perek!);
+          final key =
+              _heard[c.id] ??
+              (c.perek == null ? null : tanyaChapterKey(c.perek!));
           if (key != null) out[c.id] = key;
         }
       }
@@ -176,9 +176,20 @@ Map<String, String> tanyaChapters(EmunasCatalog catalog) {
   return out;
 }
 
-/// The classes the catalog names no chapter for, by the chapter their notes
-/// say they learn.
-final _unnamed = {
+/// The classes whose chapter the catalog doesn't name, or names wrongly, by
+/// the one they start in. Their notes and a match of the recording's
+/// transcript to the text agree on it (for the last, the notes alone).
+final _heard = {
+  // The catalog names another.
+  'en-tanya-en-33': TanyaChapters.key(15),
+  'en-tanya-en-35': TanyaChapters.key(16),
+  'yi-tanya-1-10': TanyaChapters.key(3),
+  'yi-tanya-1-15': TanyaChapters.key(4),
+  'yi-tanya-1-26': TanyaChapters.key(9),
+  'yi-tanya-1-31': TanyaChapters.key(15),
+  'yi-tanya-1-32': TanyaChapters.key(14),
+  'yi-tanya-1-37': TanyaChapters.key(18),
+  // It names none.
   'en-tanya-en-10': TanyaChapters.key(4),
   'en-tanya-en-29': TanyaChapters.key(13),
   'en-tanya-en-30': TanyaChapters.key(13),
