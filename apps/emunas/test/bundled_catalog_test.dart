@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:data_models/data_models.dart';
 import 'package:emunas/src/emunas_content_data_source.dart';
+import 'package:emunas/src/tanya_chapters.dart';
 import 'package:emunas/src/tanya_text.dart';
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seforim_offline/seforim_offline.dart';
+import 'package:text_shell/text_shell_plugin.dart' show chapterParagraphs;
 
 import 'support/package_root.dart';
 
@@ -64,5 +67,39 @@ void main() {
     final tanya = catalog.classes.where((c) => c.id.contains('-tanya-'));
     expect(tanya, isNotEmpty);
     expect(tanya.where((c) => !chapters.containsKey(c.id)), isEmpty);
+  });
+
+  test('every timed Tanya class reads lines of the chapter it opens', () async {
+    final timings = parseTanyaTimings(
+      File.fromUri(
+        packageRoot('emunas_snapshot')
+            .resolve('data/v1/tanya-timings.json.gzip'),
+      ).readAsBytesSync(),
+    );
+    final books = packageRoot('seforim_offline').resolve('lib/books/');
+    final tanya = TanyaTextSource(
+      SeforimLibrary(
+        (key) => File.fromUri(
+          books.resolve(key.split('packages/seforim_offline/books/').last),
+        ).readAsString(),
+      ),
+    );
+    final lines = {
+      for (final key in TanyaChapters.keys)
+        key: {
+          for (final group in chapterParagraphs(await tanya.chapter(key)))
+            for (final line in group.lines) line.id,
+        },
+    };
+    final opens = tanyaChapters(parseCatalog(file.readAsBytesSync()));
+
+    expect(timings.classes, isNotEmpty);
+    for (final MapEntry(key: id, value: readings) in timings.classes.entries) {
+      final read = {for (final r in readings) TanyaChapters.keys[r.chapter]};
+      expect(read, contains(opens[id]), reason: id);
+      for (final r in readings) {
+        expect(lines[TanyaChapters.keys[r.chapter]], contains(r.lineId));
+      }
+    }
   });
 }

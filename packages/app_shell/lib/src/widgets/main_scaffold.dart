@@ -116,26 +116,32 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           },
           appBarActions: const [DownloadsAction()],
           bottomBar: showMiniPlayer
-              ? PlaybackMiniPlayer(
-                  // On the class's own page, back up to its player. In the
-                  // library's tab, back to its page or opened over the
-                  // current one; from another tab, a jump to the library's
-                  // tab.
-                  onTap: () {
-                    if (showPagePlayer != null) return showPagePlayer();
-                    final playing = UserTarget.lecture(currentLecture.id);
-                    inLibrary
-                        ? returnToTarget(
-                            context,
-                            shell
-                                .route
-                                .branches[shell.currentIndex]
-                                .navigatorKey
-                                .currentState,
-                            playing,
-                          )
-                        : jumpToTarget(context, playing);
-                  },
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PlaybackMiniPlayer(
+                      // On the class's own page, back up to its player. In the
+                      // library's tab, back to its page or opened over the
+                      // current one; from another tab, a jump to the library's
+                      // tab.
+                      onTap: () {
+                        if (showPagePlayer != null) return showPagePlayer();
+                        final playing = UserTarget.lecture(currentLecture.id);
+                        inLibrary
+                            ? returnToTarget(
+                                context,
+                                shell
+                                    .route
+                                    .branches[shell.currentIndex]
+                                    .navigatorKey
+                                    .currentState,
+                                playing,
+                              )
+                            : jumpToTarget(context, playing);
+                      },
+                    ),
+                    ?config.underMiniPlayer?.call(context),
+                  ],
                 )
               : null,
           body: shell,

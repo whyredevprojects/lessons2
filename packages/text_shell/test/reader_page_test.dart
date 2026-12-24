@@ -10,7 +10,6 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/chapter_reader_page.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/src/reader/class_sheet.dart';
-import 'package:text_shell/src/widgets/from_start_bar.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_testing.dart';
 import 'package:ui/ui.dart';

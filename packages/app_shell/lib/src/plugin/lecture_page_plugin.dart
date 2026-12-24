@@ -35,11 +35,15 @@ final class LectureLink {
     required this.label,
     required this.icon,
     required this.location,
+    this.onOpen,
   });
 
   final String label;
   final IconData icon;
   final String location;
+
+  /// Called as the button opens [location], to prepare what it shows.
+  final VoidCallback? onOpen;
 }
 
 /// The open class page, for a plugin. All playing goes through it, so the

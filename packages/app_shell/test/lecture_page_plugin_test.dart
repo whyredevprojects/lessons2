@@ -84,14 +84,17 @@ class _Other extends LecturePagePlugin {
 
 /// A button to a page of the app's own.
 class _Link extends LecturePagePlugin {
-  const _Link();
+  _Link();
+
+  int opened = 0;
 
   @override
-  List<LectureLink> links(WidgetRef ref, LecturePageScope scope) => const [
+  List<LectureLink> links(WidgetRef ref, LecturePageScope scope) => [
     LectureLink(
       label: 'Open the text',
       icon: Icons.menu_book_outlined,
       location: '/text/one',
+      onOpen: () => opened++,
     ),
   ];
 }
@@ -123,6 +126,7 @@ class _App {
         libraryConfigProvider.overrideWithValue(
           LibraryConfig(
             lecturePagePlugins: plugins,
+            underMiniPlayer: (_) => const Text('an offer'),
             routes: [
               GoRoute(
                 path: 'text/one',
@@ -166,13 +170,18 @@ void main() {
 
   testWidgets("a link opens the app's page over the class", (tester) async {
     final app = _App();
-    await app.pump(tester, plugins: const [_Link()]);
+    final link = _Link();
+    await app.pump(tester, plugins: [link]);
     expect(find.byType(TabBar), findsNothing);
+    expect(link.opened, 0);
     await tester.tap(_playButton);
     await settle(tester);
     await tester.tap(find.text('Open the text'));
     await settle(tester);
     expect(find.text('the text itself'), findsOneWidget);
+    expect(link.opened, 1);
+    // What the app attaches to the mini player comes with it.
+    expect(find.text('an offer'), findsOneWidget);
 
     // The mini player goes back to the class rather than opening it again.
     await tester.tap(
@@ -263,6 +272,7 @@ void main() {
     notes.scope!.playFrom(Duration.zero);
     await settle(tester);
     expect(_miniPlayer, findsNothing);
+    expect(find.text('an offer'), findsNothing);
 
     await _drag(tester, -700);
     expect(find.byKey(TestKeys.lectureTabs).hitTestable(), findsOneWidget);

@@ -18,8 +18,8 @@ falling back to `home`.
 
 **What an app sets or adds** goes through one value, `LibraryConfig`
 (`library_config.dart`, overridden by the app): the title, the home page's
-header, the menu, About, the class page's plugins, and pages of its own in
-the library's tab. Its defaults add
+header, the menu, About, the class page's plugins, something under the mini
+player, and pages of its own in the library's tab. Its defaults add
 nothing; keep it that way, so an app that sets none sees no change.
 
 ### The class page's slot (`lib/lecture_page_plugin.dart`)
