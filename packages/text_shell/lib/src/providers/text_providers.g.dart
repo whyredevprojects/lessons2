@@ -256,6 +256,58 @@ final class ChapterMarkProvider
 
 String _$chapterMarkHash() => r'62445482193682a316bd4450bca6357ba15ca3b5';
 
+/// What the reader calls the choice between a chapter's series of classes;
+/// overridden by an app whose series differ in something else than the
+/// teacher (the language, say).
+
+@ProviderFor(seriesWording)
+final seriesWordingProvider = SeriesWordingProvider._();
+
+/// What the reader calls the choice between a chapter's series of classes;
+/// overridden by an app whose series differ in something else than the
+/// teacher (the language, say).
+
+final class SeriesWordingProvider
+    extends $FunctionalProvider<SeriesWording, SeriesWording, SeriesWording>
+    with $Provider<SeriesWording> {
+  /// What the reader calls the choice between a chapter's series of classes;
+  /// overridden by an app whose series differ in something else than the
+  /// teacher (the language, say).
+  SeriesWordingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'seriesWordingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$seriesWordingHash();
+
+  @$internal
+  @override
+  $ProviderElement<SeriesWording> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SeriesWording create(Ref ref) {
+    return seriesWording(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SeriesWording value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SeriesWording>(value),
+    );
+  }
+}
+
+String _$seriesWordingHash() => r'916a3d1e6a16b93e0920c64c2191d13e3020ddb2';
+
 @ProviderFor(TextSettingsNotifier)
 final textSettingsProvider = TextSettingsNotifierProvider._();
 

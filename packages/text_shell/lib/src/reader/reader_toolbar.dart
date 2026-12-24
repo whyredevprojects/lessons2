@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../providers/text_providers.dart' show SeriesWording;
 import 'reading_options.dart';
 
 /// The reader's toolbar: the teacher whose classes play from the text, the
@@ -13,6 +14,7 @@ class ReaderToolbar extends StatelessWidget {
     super.key,
     this.series = const [],
     this.teacher,
+    this.seriesName = 'Teacher',
     this.onTeacher,
     this.classes = const [],
     this.selectedClass,
@@ -25,6 +27,9 @@ class ReaderToolbar extends StatelessWidget {
 
   final List<ChapterSeries> series;
   final ChapterSeries? teacher;
+
+  /// What a series is to the listener ([SeriesWording.name]).
+  final String seriesName;
   final ValueChanged<ChapterSeries>? onTeacher;
 
   /// The classes offered by the class picker (the teacher's on this
@@ -48,6 +53,7 @@ class ReaderToolbar extends StatelessWidget {
         child: TeacherPicker(
           series: series,
           teacher: teacher,
+          name: seriesName,
           onSelected: onTeacher,
         ),
       ),
@@ -188,11 +194,15 @@ class TeacherPicker extends StatelessWidget {
     super.key,
     required this.series,
     this.teacher,
+    this.name = 'Teacher',
     this.onSelected,
   });
 
   final List<ChapterSeries> series;
   final ChapterSeries? teacher;
+
+  /// What a series is to the listener ([SeriesWording.name]).
+  final String name;
   final ValueChanged<ChapterSeries>? onSelected;
 
   @override
@@ -209,7 +219,7 @@ class TeacherPicker extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            teacher?.title ?? 'Teacher',
+            teacher?.title ?? name,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelLarge,
           ),
@@ -219,13 +229,13 @@ class TeacherPicker extends StatelessWidget {
     );
     if (series.length < 2 || onSelected == null) {
       return Tooltip(
-        message: 'Teacher',
+        message: name,
         child: Padding(padding: const EdgeInsets.all(8), child: label),
       );
     }
     return PopupMenuButton<ChapterSeries>(
       key: const ValueKey('reader-teacher'),
-      tooltip: 'Teacher',
+      tooltip: name,
       initialValue: teacher,
       onSelected: onSelected,
       itemBuilder: (_) => [

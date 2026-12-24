@@ -59,7 +59,7 @@ class TanyaTextSource implements TextSource {
     ];
   }
 
-  /// None here: they depend on the listener's language, so `TanyaAlignments`
+  /// None here: their order depends on the listener's language, so `TanyaAlignments`
   /// overrides the provider that asks for them.
   @override
   Future<text.ChapterAlignments?> chapterAlignments(String key) async => null;
@@ -111,9 +111,15 @@ const tanyaCredit = 'Kehot Publication Society, from Sefaria (CC BY-NC)';
 
 /// The button on a Tanya class that opens the chapter it learns.
 class TanyaTextPlugin extends LecturePagePlugin {
-  TanyaTextPlugin(EmunasCatalog catalog) : _chapters = tanyaChapters(catalog);
+  TanyaTextPlugin(EmunasCatalog catalog)
+    : _chapters = tanyaChapters(catalog),
+      _series = {
+        for (final (area: _, :series) in tanyaSeries(catalog))
+          for (final c in series.classes) c.id: series.id,
+      };
 
   final Map<String, String> _chapters;
+  final Map<String, String> _series;
 
   @override
   List<LectureLink> links(WidgetRef ref, LecturePageScope scope) => [
@@ -126,6 +132,10 @@ class TanyaTextPlugin extends LecturePagePlugin {
         // this one, unless the listener is hearing something.
         onOpen: () {
           if (ref.read(playbackProvider).isPlaying) return;
+          // Its language, too, over one picked in the reader before.
+          ref
+              .read(textSettingsProvider.notifier)
+              .setPreferredSeries(_series[scope.lecture.id]);
           ref.read(textPlaybackProvider).selectClass(key, scope.lecture.id);
         },
       ),

@@ -30,8 +30,10 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
   sets only the classes the catalog names none for, or a wrong one.
 - **When a class reads each line comes with the data** (the Tanya timings),
   for the classes that read enough of the text; the others only open it.
-  The reader gets one language's classes at a time
-  (`tanya_alignments.dart`): to it, any class it is given may play a line.
+  The reader gets every language's classes, a series each
+  (`tanya_alignments.dart`), so its series picker chooses the language and
+  the text never depends on a choice made on Home, which only sets the
+  language it starts with. A line only another language reads is marked.
 
 - **The Tanya's study guide is the classes' write-ups**
   ([`packages/study_guide`](../../packages/study_guide/CLAUDE.md), filled by

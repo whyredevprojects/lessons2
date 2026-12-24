@@ -35,6 +35,33 @@ ChapterName chapterMark(Ref ref) =>
 
 typedef ChapterName = String Function(String key, int index);
 
+/// What the reader calls the choice between a chapter's series of classes;
+/// overridden by an app whose series differ in something else than the
+/// teacher (the language, say).
+@Riverpod(keepAlive: true)
+SeriesWording seriesWording(Ref ref) => const SeriesWording();
+
+/// The reader's words for a class series, the one picked and the others: by
+/// default, each is a teacher.
+final class SeriesWording {
+  const SeriesWording({
+    this.name = 'Teacher',
+    this.another = 'another teacher',
+    this.noneOnLine = 'Your teacher has no class on this line',
+    this.noneOnChapter = 'Your teacher has no classes on this chapter',
+  });
+
+  /// What is being picked.
+  final String name;
+
+  /// A series other than the one picked, when its own title isn't known.
+  final String another;
+
+  /// On a line, or a chapter, that only another series reads.
+  final String noneOnLine;
+  final String noneOnChapter;
+}
+
 @Riverpod(keepAlive: true)
 class TextSettingsNotifier extends _$TextSettingsNotifier {
   @override

@@ -54,10 +54,6 @@ class ChapterReaderPage extends ConsumerStatefulWidget {
 class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   static const _markFor = Duration(seconds: 3);
 
-  /// The hint on a line marked as playing another teacher
-  /// ([readerMarkedLinesProvider]), and the note when a tap does so.
-  static const _otherTeacher = 'Your teacher has no class on this line';
-
   final _scroller = LineScroller();
   final _selectionKey = GlobalKey<SelectionAreaState>();
   final _current = ValueNotifier<Set<String>>(const {});
@@ -370,18 +366,19 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       return;
     }
     final now = index.lecture(result.lectureId);
+    final words = ref.read(seriesWordingProvider);
     switch (result.note) {
       case LinePlayNote.none:
         break;
       case LinePlayNote.otherTeacher:
         _note(
-          '$_otherTeacher; playing '
-          '${now == null ? 'another teacher' : '${now.series}: ${now.title}'}.',
+          '${words.noneOnLine}; playing '
+          '${now == null ? words.another : '${now.series}: ${now.title}'}.',
         );
       case LinePlayNote.teacherNotOnChapter:
         _note(
-          'Your teacher has no classes on this chapter; playing '
-          '${now?.series ?? 'another teacher'}.',
+          '${words.noneOnChapter}; playing '
+          '${now?.series ?? words.another}.',
         );
     }
   }
@@ -576,6 +573,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   child: ReaderToolbar(
                     series: index?.data.series ?? const [],
                     teacher: teacher,
+                    seriesName: ref.watch(
+                      seriesWordingProvider.select((w) => w.name),
+                    ),
                     onTeacher: _chooseTeacher,
                     classes: classes,
                     selectedClass: chosen,
@@ -652,6 +652,9 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       open: () => context.go(TextRoutes.chapter(keys[i])),
     );
     final marked = ref.watch(readerMarkedLinesProvider(widget.chapterKey));
+    final markHint = ref.watch(
+      seriesWordingProvider.select((w) => w.noneOnLine),
+    );
     final layout = ref.watch(textLayoutProvider);
     final theme = Theme.of(context);
     final textStyle = hebrewStyle(
@@ -674,7 +677,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         style: style ?? textStyle,
         current: _current,
         marked: _marked,
-        markHint: marked.contains(line.id) ? _otherTeacher : null,
+        markHint: marked.contains(line.id) ? markHint : null,
         onPlay: plays ? () => _play(line.id) : null,
         onTap: () => _tapLine(line.id),
         classStart: start == null
