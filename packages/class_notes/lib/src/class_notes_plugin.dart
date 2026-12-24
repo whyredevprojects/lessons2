@@ -1,0 +1,81 @@
+import 'package:app_shell/lecture_page_plugin.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'class_notes_source.dart';
+import 'model.dart';
+import 'notes_language_store.dart';
+import 'notes_slivers.dart';
+
+/// Shows the notes [source] has on a class, in up to four tabs of its page:
+/// Summary, Chapters, Write-up and More. A class without notes gets none.
+///
+/// Create it once (it holds its providers), not in a build method.
+class ClassNotesPlugin extends LecturePagePlugin {
+  ClassNotesPlugin({required this.source, required this.languages});
+
+  final ClassNotesSource source;
+  final NotesLanguageStore languages;
+
+  late final _notes = FutureProvider.autoDispose.family<ClassNotes?, String>(
+    (ref, lectureId) => source.notesFor(lectureId),
+  );
+
+  /// The language picked, by the notes' default language.
+  late final _language =
+      NotifierProvider.family<_PickedLanguage, String?, String>(
+        (defaultLanguage) => _PickedLanguage(languages, defaultLanguage),
+      );
+
+  @override
+  List<LectureTab> tabs(WidgetRef ref, LecturePageScope scope) {
+    final notes = ref.watch(_notes(scope.lecture.id)).value;
+    if (notes == null) return const [];
+    final picked = _language(notes.defaultLanguage);
+    final edition = notes.edition(ref.watch(picked));
+    if (edition == null) return const [];
+
+    LectureTab tab(String id, String label, NotesTabContent content) =>
+        LectureTab(
+          id: 'class_notes_$id',
+          label: label,
+          slivers: (_) => [
+            NotesTabSliver(
+              edition: edition,
+              languages: [for (final e in notes.editions) e.language],
+              onLanguage: (l) => ref.read(picked.notifier).pick(l.code),
+              onPlay: scope.playFrom,
+              position: scope.position,
+              content: content,
+            ),
+          ],
+        );
+
+    bool any(List<NoteSection> sections) =>
+        sections.any((s) => s.items.isNotEmpty);
+
+    return [
+      if (edition.summary != null || any(edition.highlights))
+        tab('summary', 'Summary', NotesTabContent.summary),
+      if (edition.chapters.isNotEmpty)
+        tab('chapters', 'Chapters', NotesTabContent.chapters),
+      if (any(edition.writeup))
+        tab('writeup', 'Write-up', NotesTabContent.writeup),
+      if (any(edition.more)) tab('more', 'More', NotesTabContent.more),
+    ];
+  }
+}
+
+class _PickedLanguage extends Notifier<String?> {
+  _PickedLanguage(this._store, this._defaultLanguage);
+
+  final NotesLanguageStore _store;
+  final String _defaultLanguage;
+
+  @override
+  String? build() => _store.read(_defaultLanguage);
+
+  void pick(String code) {
+    state = code;
+    _store.write(_defaultLanguage, code);
+  }
+}

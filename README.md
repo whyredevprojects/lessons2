@@ -20,7 +20,8 @@ lessons2/
     ├── app_core/              Shell-independent providers: playback, progress, favorites, downloads, settings
     ├── app_shell/             Lecture-library shell: GoRouter, pages and scaffold over app_core
     ├── text_shell/            Text-library shell: a book's text first, classes on its lines
-    └── text_sections/         A text_shell layout: labelled, nested sections and their headings
+    ├── text_sections/         A text_shell layout: labelled, nested sections and their headings
+    └── class_notes/           An app_shell class page plugin: notes on a class, in tabs by its player
 ```
 
 Each package has its own `README.md` with more detail.
@@ -50,6 +51,8 @@ Each package has its own `README.md` with more detail.
 - **`text_sections`** is such a package: the layout for a book with
   labelled, nested sections (headings readers can hide, the contents'
   outline).
+- **`class_notes`** is a plugin for `app_shell`'s class page: notes on a class
+  (summary, chapters, write-up, lists), supplied by the app.
 - **`apps/demo`** constructs the concrete data sources (mock content + local
   user state) and runs the app.
 - **`apps/shaar_hayichud`** reads the catalog and chapter text published by
