@@ -8,13 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/package_root.dart';
 
-/// The whole catalog of `emunas_snapshot`. Skipped where the package has no
-/// data: it is not in git (README.md, "The data").
+/// The whole catalog of `emunas_snapshot`.
 void main() {
   final file = File.fromUri(
     packageRoot('emunas_snapshot').resolve('data/v1/catalog.json.gzip'),
   );
-  final skip = file.existsSync() ? null : 'emunas_snapshot has no data';
 
   test('every class is reached once, under a title of its own', () async {
     final catalog = parseCatalog(file.readAsBytesSync());
@@ -58,7 +56,7 @@ void main() {
       (byTitle[l.title] ??= []).add(l.id);
     }
     expect(byTitle.entries.where((e) => e.value.length > 1), isEmpty);
-  }, skip: skip);
+  });
 
   test('every class of the Tanya series opens its chapter', () {
     final catalog = parseCatalog(file.readAsBytesSync());
@@ -66,5 +64,5 @@ void main() {
     final tanya = catalog.classes.where((c) => c.id.contains('-tanya-'));
     expect(tanya, isNotEmpty);
     expect(tanya.where((c) => !chapters.containsKey(c.id)), isEmpty);
-  }, skip: skip);
+  });
 }
