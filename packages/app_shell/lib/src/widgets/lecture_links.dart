@@ -18,7 +18,10 @@ class LectureLinks extends StatelessWidget {
       children: [
         for (final link in links)
           OutlinedButton.icon(
-            onPressed: () => context.push(link.location),
+            onPressed: () {
+              link.onOpen?.call();
+              context.push(link.location);
+            },
             icon: Icon(link.icon),
             label: Text(link.label),
           ),

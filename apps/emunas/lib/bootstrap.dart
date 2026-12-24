@@ -17,6 +17,8 @@ import 'src/emunas_audio.dart';
 import 'src/emunas_content_data_source.dart';
 import 'src/emunas_library.dart';
 import 'src/emunas_notes_source.dart';
+import 'src/tanya_alignments.dart';
+import 'src/tanya_chapters.dart';
 import 'src/tanya_text.dart';
 
 Future<void> bootstrapEmunas() async {
@@ -46,6 +48,10 @@ Future<void> bootstrapEmunas() async {
   );
 
   final tanya = TanyaTextSource(SeforimLibrary(rootBundle.loadString));
+  final alignments = TanyaAlignments(
+    catalog,
+    em.parseTanyaTimings(await _asset(tanyaTimingsAsset)),
+  );
 
   runApp(
     ProviderScope(
@@ -62,6 +68,7 @@ Future<void> bootstrapEmunas() async {
           chapterName: (key, _) => TanyaChapters.name(key),
           layout: TanyaLayout(tanya),
         ),
+        alignments.override,
         alternateAudioProvider.overrideWithValue(improvedAudio),
         lectureTopicsSourceProvider.overrideWithValue(
           ChapterTopicsSource(

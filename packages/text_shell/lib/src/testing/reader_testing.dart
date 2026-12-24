@@ -13,7 +13,6 @@ import '../../text_shell.dart';
 import '../../text_shell_plugin.dart';
 import '../pages/chapter_reader_page.dart';
 import '../pages/text_home_page.dart';
-import '../widgets/from_start_bar.dart';
 
 /// Tests never fetch fonts: text falls back to the test font. Call it from
 /// a package's `flutter_test_config.dart`.

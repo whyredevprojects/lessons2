@@ -35,6 +35,7 @@ export 'src/router/text_tabs.dart';
 export 'src/reader/reader_colors.dart' show ReaderColors;
 export 'src/text/fonts.dart' show textShellTextTheme;
 export 'src/text/text_shell_theme.dart';
+export 'src/widgets/from_start_bar.dart' show FromStartBar;
 
 /// The overrides an app on this shell passes to its `ProviderScope`, next to
 /// app_core's two infrastructure overrides: the book, where preferences

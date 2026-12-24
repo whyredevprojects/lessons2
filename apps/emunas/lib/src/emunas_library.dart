@@ -1,7 +1,8 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:text_shell/text_shell.dart' show chapterReaderRoute;
+import 'package:text_shell/text_shell.dart'
+    show FromStartBar, chapterReaderRoute;
 
 import 'tanya_text.dart' show tanyaCredit;
 
@@ -14,6 +15,7 @@ LibraryConfig emunasLibrary({List<LecturePagePlugin> plugins = const []}) =>
       homeHeader: (_) => const MashgiachHeader(),
       onAbout: showEmunasAbout,
       lecturePagePlugins: plugins,
+      underMiniPlayer: (_) => const FromStartBar(),
       routes: [chapterReaderRoute()],
     );
 

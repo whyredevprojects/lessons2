@@ -197,10 +197,10 @@ reason `app_core` was split out.
 An app on the lecture shell can show the text its classes learn: it mounts
 `chapterReaderRoute` among its own routes and passes `textReaderOverrides`
 instead of `textShellOverrides`, which leaves autoplay to its own shell.
-Chapter names are the app's (`chapterNameProvider`); the book's home and the
-scaffold's "From start of class" offer are not there, so an app whose classes
-are aligned to the text needs that offer mounted first. `apps/emunas` does
-this, with no alignments.
+Chapter names are the app's (`chapterNameProvider`). The book's home is not
+there, and neither is the scaffold's "From start of class" offer: an app whose
+classes are aligned to the text puts `FromStartBar` under its own mini player.
+`apps/emunas` does all this.
 
 ## Contract with an app
 

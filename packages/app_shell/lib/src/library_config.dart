@@ -15,6 +15,7 @@ final class LibraryConfig {
     this.homeHeader,
     this.onAbout,
     this.lecturePagePlugins = const [],
+    this.underMiniPlayer,
     this.routes = const [],
   });
 
@@ -35,6 +36,10 @@ final class LibraryConfig {
 
   /// What the app adds to a class's page, in order.
   final List<LecturePagePlugin> lecturePagePlugins;
+
+  /// Attached under the mini player and shown with it, on every page (an
+  /// offer about the class playing, say); empty when it has nothing to show.
+  final WidgetBuilder? underMiniPlayer;
 
   /// Pages of the app's own in the library's tab, beside the library's under
   /// `/` (so their paths are relative), for a [LectureLink] to open. Read

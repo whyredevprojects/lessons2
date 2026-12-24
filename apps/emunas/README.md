@@ -26,7 +26,8 @@ git-ignored `pubspec_overrides.yaml` at this workspace's root to it.
 
 The text comes from the pub.dev package
 [seforim_offline](https://pub.dev/packages/seforim_offline); the app's
-pubspec lists the one book it ships.
+pubspec lists the one book it ships. The times at which classes read its lines
+are in `emunas_snapshot`.
 
 ## Web preview
 
