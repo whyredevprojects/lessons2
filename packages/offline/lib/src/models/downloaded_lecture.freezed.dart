@@ -26,7 +26,9 @@ mixin _$DownloadedLecture {
 /// and removed oldest first; a user's Download turns one into theirs.
  bool get isAuto;/// When an automatic download was last wanted (listened to, or due up
 /// next); falls back to [downloadedAt]. Picks which go first.
- DateTime? get lastUsedAt;
+ DateTime? get lastUsedAt;/// The `MediaRepresentation.version` of the file; null for the
+/// original. It plays as saved, whatever is preferred later.
+ String? get audioVersion;
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -38,20 +40,20 @@ $DownloadedLectureCopyWith<DownloadedLecture> get copyWith => _$DownloadedLectur
 @override
 bool operator ==(Object other) {
   final _this = this as DownloadedLecture;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadedLecture&&(identical(other.lectureId, _this.lectureId) || other.lectureId == _this.lectureId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.filePath, _this.filePath) || other.filePath == _this.filePath)&&(identical(other.downloadedAt, _this.downloadedAt) || other.downloadedAt == _this.downloadedAt)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.fileUri, _this.fileUri) || other.fileUri == _this.fileUri)&&(identical(other.folderUri, _this.folderUri) || other.folderUri == _this.folderUri)&&(identical(other.isAuto, _this.isAuto) || other.isAuto == _this.isAuto)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadedLecture&&(identical(other.lectureId, _this.lectureId) || other.lectureId == _this.lectureId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.filePath, _this.filePath) || other.filePath == _this.filePath)&&(identical(other.downloadedAt, _this.downloadedAt) || other.downloadedAt == _this.downloadedAt)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.fileUri, _this.fileUri) || other.fileUri == _this.fileUri)&&(identical(other.folderUri, _this.folderUri) || other.folderUri == _this.folderUri)&&(identical(other.isAuto, _this.isAuto) || other.isAuto == _this.isAuto)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.audioVersion, _this.audioVersion) || other.audioVersion == _this.audioVersion));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DownloadedLecture;
-  return Object.hash(runtimeType,_this.lectureId,_this.title,_this.filePath,_this.downloadedAt,_this.taskId,_this.progress,_this.fileUri,_this.folderUri,_this.isAuto,_this.lastUsedAt);
+  return Object.hash(runtimeType,_this.lectureId,_this.title,_this.filePath,_this.downloadedAt,_this.taskId,_this.progress,_this.fileUri,_this.folderUri,_this.isAuto,_this.lastUsedAt,_this.audioVersion);
 }
 
 @override
 String toString() {
   final _this = this as DownloadedLecture;
-  return 'DownloadedLecture(lectureId: ${_this.lectureId}, title: ${_this.title}, filePath: ${_this.filePath}, downloadedAt: ${_this.downloadedAt}, taskId: ${_this.taskId}, progress: ${_this.progress}, fileUri: ${_this.fileUri}, folderUri: ${_this.folderUri}, isAuto: ${_this.isAuto}, lastUsedAt: ${_this.lastUsedAt})';
+  return 'DownloadedLecture(lectureId: ${_this.lectureId}, title: ${_this.title}, filePath: ${_this.filePath}, downloadedAt: ${_this.downloadedAt}, taskId: ${_this.taskId}, progress: ${_this.progress}, fileUri: ${_this.fileUri}, folderUri: ${_this.folderUri}, isAuto: ${_this.isAuto}, lastUsedAt: ${_this.lastUsedAt}, audioVersion: ${_this.audioVersion})';
 }
 
 
@@ -62,7 +64,7 @@ abstract mixin class $DownloadedLectureCopyWith<$Res>  {
   factory $DownloadedLectureCopyWith(DownloadedLecture value, $Res Function(DownloadedLecture) _then) = _$DownloadedLectureCopyWithImpl;
 @useResult
 $Res call({
- String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress, String? fileUri, String? folderUri, bool isAuto, DateTime? lastUsedAt
+ String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress, String? fileUri, String? folderUri, bool isAuto, DateTime? lastUsedAt, String? audioVersion
 });
 
 
@@ -79,7 +81,7 @@ class _$DownloadedLectureCopyWithImpl<$Res>
 
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,Object? fileUri = freezed,Object? folderUri = freezed,Object? isAuto = null,Object? lastUsedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,Object? fileUri = freezed,Object? folderUri = freezed,Object? isAuto = null,Object? lastUsedAt = freezed,Object? audioVersion = freezed,}) {
   return _then(DownloadedLecture(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -91,7 +93,8 @@ as double?,fileUri: freezed == fileUri ? _self.fileUri : fileUri // ignore: cast
 as String?,folderUri: freezed == folderUri ? _self.folderUri : folderUri // ignore: cast_nullable_to_non_nullable
 as String?,isAuto: null == isAuto ? _self.isAuto : isAuto // ignore: cast_nullable_to_non_nullable
 as bool,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,audioVersion: freezed == audioVersion ? _self.audioVersion : audioVersion // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -176,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri,  bool isAuto,  DateTime? lastUsedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri,  bool isAuto,  DateTime? lastUsedAt,  String? audioVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DownloadedLecture() when $default != null:
-return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri,_that.isAuto,_that.lastUsedAt);case _:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri,_that.isAuto,_that.lastUsedAt,_that.audioVersion);case _:
   return orElse();
 
 }
@@ -197,10 +200,10 @@ return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri,  bool isAuto,  DateTime? lastUsedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri,  bool isAuto,  DateTime? lastUsedAt,  String? audioVersion)  $default,) {final _that = this;
 switch (_that) {
 case _DownloadedLecture():
-return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri,_that.isAuto,_that.lastUsedAt);case _:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri,_that.isAuto,_that.lastUsedAt,_that.audioVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +220,10 @@ return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri,  bool isAuto,  DateTime? lastUsedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String lectureId,  String title,  String filePath,  DateTime downloadedAt,  String? taskId,  double? progress,  String? fileUri,  String? folderUri,  bool isAuto,  DateTime? lastUsedAt,  String? audioVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _DownloadedLecture() when $default != null:
-return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri,_that.isAuto,_that.lastUsedAt);case _:
+return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_that.taskId,_that.progress,_that.fileUri,_that.folderUri,_that.isAuto,_that.lastUsedAt,_that.audioVersion);case _:
   return null;
 
 }
@@ -232,7 +235,7 @@ return $default(_that.lectureId,_that.title,_that.filePath,_that.downloadedAt,_t
 
 
 class _DownloadedLecture implements DownloadedLecture {
-  const _DownloadedLecture({required this.lectureId, required this.title, required this.filePath, required this.downloadedAt, this.taskId, this.progress, this.fileUri, this.folderUri, this.isAuto = false, this.lastUsedAt});
+  const _DownloadedLecture({required this.lectureId, required this.title, required this.filePath, required this.downloadedAt, this.taskId, this.progress, this.fileUri, this.folderUri, this.isAuto = false, this.lastUsedAt, this.audioVersion});
   
 
 @override final  String lectureId;
@@ -256,6 +259,9 @@ class _DownloadedLecture implements DownloadedLecture {
 /// When an automatic download was last wanted (listened to, or due up
 /// next); falls back to [downloadedAt]. Picks which go first.
 @override final  DateTime? lastUsedAt;
+/// The `MediaRepresentation.version` of the file; null for the
+/// original. It plays as saved, whatever is preferred later.
+@override final  String? audioVersion;
 
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
@@ -267,18 +273,18 @@ _$DownloadedLectureCopyWith<_DownloadedLecture> get copyWith => __$DownloadedLec
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.fileUri, fileUri) || other.fileUri == fileUri)&&(identical(other.folderUri, folderUri) || other.folderUri == folderUri)&&(identical(other.isAuto, isAuto) || other.isAuto == isAuto)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadedLecture&&(identical(other.lectureId, lectureId) || other.lectureId == lectureId)&&(identical(other.title, title) || other.title == title)&&(identical(other.filePath, filePath) || other.filePath == filePath)&&(identical(other.downloadedAt, downloadedAt) || other.downloadedAt == downloadedAt)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.fileUri, fileUri) || other.fileUri == fileUri)&&(identical(other.folderUri, folderUri) || other.folderUri == folderUri)&&(identical(other.isAuto, isAuto) || other.isAuto == isAuto)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.audioVersion, audioVersion) || other.audioVersion == audioVersion));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress,fileUri,folderUri,isAuto,lastUsedAt);
+    return Object.hash(runtimeType,lectureId,title,filePath,downloadedAt,taskId,progress,fileUri,folderUri,isAuto,lastUsedAt,audioVersion);
 }
 
 @override
 String toString() {
-    return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress, fileUri: $fileUri, folderUri: $folderUri, isAuto: $isAuto, lastUsedAt: $lastUsedAt)';
+    return 'DownloadedLecture(lectureId: $lectureId, title: $title, filePath: $filePath, downloadedAt: $downloadedAt, taskId: $taskId, progress: $progress, fileUri: $fileUri, folderUri: $folderUri, isAuto: $isAuto, lastUsedAt: $lastUsedAt, audioVersion: $audioVersion)';
 }
 
 
@@ -289,7 +295,7 @@ abstract mixin class _$DownloadedLectureCopyWith<$Res> implements $DownloadedLec
   factory _$DownloadedLectureCopyWith(_DownloadedLecture value, $Res Function(_DownloadedLecture) _then) = __$DownloadedLectureCopyWithImpl;
 @override @useResult
 $Res call({
- String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress, String? fileUri, String? folderUri, bool isAuto, DateTime? lastUsedAt
+ String lectureId, String title, String filePath, DateTime downloadedAt, String? taskId, double? progress, String? fileUri, String? folderUri, bool isAuto, DateTime? lastUsedAt, String? audioVersion
 });
 
 
@@ -306,7 +312,7 @@ class __$DownloadedLectureCopyWithImpl<$Res>
 
 /// Create a copy of DownloadedLecture
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,Object? fileUri = freezed,Object? folderUri = freezed,Object? isAuto = null,Object? lastUsedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lectureId = null,Object? title = null,Object? filePath = null,Object? downloadedAt = null,Object? taskId = freezed,Object? progress = freezed,Object? fileUri = freezed,Object? folderUri = freezed,Object? isAuto = null,Object? lastUsedAt = freezed,Object? audioVersion = freezed,}) {
   return _then(_DownloadedLecture(
 lectureId: null == lectureId ? _self.lectureId : lectureId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -318,7 +324,8 @@ as double?,fileUri: freezed == fileUri ? _self.fileUri : fileUri // ignore: cast
 as String?,folderUri: freezed == folderUri ? _self.folderUri : folderUri // ignore: cast_nullable_to_non_nullable
 as String?,isAuto: null == isAuto ? _self.isAuto : isAuto // ignore: cast_nullable_to_non_nullable
 as bool,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,audioVersion: freezed == audioVersion ? _self.audioVersion : audioVersion // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

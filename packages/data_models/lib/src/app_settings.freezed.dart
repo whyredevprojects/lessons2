@@ -25,7 +25,9 @@ mixin _$AppSettings {
 /// names read as 'system'.
  String get appearance;/// The id of the catalog area being browsed (see `HomeData.areas`);
 /// null until the listener chooses.
- String? get areaId;
+ String? get areaId;/// The [MediaRepresentation.version] preferred for every class that has
+/// it; null for the original.
+ String? get audioVersion;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -37,20 +39,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.startDestination, _this.startDestination) || other.startDestination == _this.startDestination)&&(identical(other.autoplayNext, _this.autoplayNext) || other.autoplayNext == _this.autoplayNext)&&(identical(other.autoDownload, _this.autoDownload) || other.autoDownload == _this.autoDownload)&&(identical(other.autoDownloadLookAhead, _this.autoDownloadLookAhead) || other.autoDownloadLookAhead == _this.autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, _this.autoDownloadMaxKept) || other.autoDownloadMaxKept == _this.autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, _this.autoDownloadWifiOnly) || other.autoDownloadWifiOnly == _this.autoDownloadWifiOnly)&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&(identical(other.areaId, _this.areaId) || other.areaId == _this.areaId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.startDestination, _this.startDestination) || other.startDestination == _this.startDestination)&&(identical(other.autoplayNext, _this.autoplayNext) || other.autoplayNext == _this.autoplayNext)&&(identical(other.autoDownload, _this.autoDownload) || other.autoDownload == _this.autoDownload)&&(identical(other.autoDownloadLookAhead, _this.autoDownloadLookAhead) || other.autoDownloadLookAhead == _this.autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, _this.autoDownloadMaxKept) || other.autoDownloadMaxKept == _this.autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, _this.autoDownloadWifiOnly) || other.autoDownloadWifiOnly == _this.autoDownloadWifiOnly)&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&(identical(other.areaId, _this.areaId) || other.areaId == _this.areaId)&&(identical(other.audioVersion, _this.audioVersion) || other.audioVersion == _this.audioVersion));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.startDestination,_this.autoplayNext,_this.autoDownload,_this.autoDownloadLookAhead,_this.autoDownloadMaxKept,_this.autoDownloadWifiOnly,_this.appearance,_this.areaId);
+  return Object.hash(runtimeType,_this.startDestination,_this.autoplayNext,_this.autoDownload,_this.autoDownloadLookAhead,_this.autoDownloadMaxKept,_this.autoDownloadWifiOnly,_this.appearance,_this.areaId,_this.audioVersion);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(startDestination: ${_this.startDestination}, autoplayNext: ${_this.autoplayNext}, autoDownload: ${_this.autoDownload}, autoDownloadLookAhead: ${_this.autoDownloadLookAhead}, autoDownloadMaxKept: ${_this.autoDownloadMaxKept}, autoDownloadWifiOnly: ${_this.autoDownloadWifiOnly}, appearance: ${_this.appearance}, areaId: ${_this.areaId})';
+  return 'AppSettings(startDestination: ${_this.startDestination}, autoplayNext: ${_this.autoplayNext}, autoDownload: ${_this.autoDownload}, autoDownloadLookAhead: ${_this.autoDownloadLookAhead}, autoDownloadMaxKept: ${_this.autoDownloadMaxKept}, autoDownloadWifiOnly: ${_this.autoDownloadWifiOnly}, appearance: ${_this.appearance}, areaId: ${_this.areaId}, audioVersion: ${_this.audioVersion})';
 }
 
 
@@ -61,7 +63,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- String startDestination, bool autoplayNext, bool autoDownload, int autoDownloadLookAhead, int autoDownloadMaxKept, bool autoDownloadWifiOnly, String appearance, String? areaId
+ String startDestination, bool autoplayNext, bool autoDownload, int autoDownloadLookAhead, int autoDownloadMaxKept, bool autoDownloadWifiOnly, String appearance, String? areaId, String? audioVersion
 });
 
 
@@ -78,7 +80,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,Object? appearance = null,Object? areaId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,Object? appearance = null,Object? areaId = freezed,Object? audioVersion = freezed,}) {
   return _then(AppSettings(
 startDestination: null == startDestination ? _self.startDestination : startDestination // ignore: cast_nullable_to_non_nullable
 as String,autoplayNext: null == autoplayNext ? _self.autoplayNext : autoplayNext // ignore: cast_nullable_to_non_nullable
@@ -88,6 +90,7 @@ as int,autoDownloadMaxKept: null == autoDownloadMaxKept ? _self.autoDownloadMaxK
 as int,autoDownloadWifiOnly: null == autoDownloadWifiOnly ? _self.autoDownloadWifiOnly : autoDownloadWifiOnly // ignore: cast_nullable_to_non_nullable
 as bool,appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
 as String,areaId: freezed == areaId ? _self.areaId : areaId // ignore: cast_nullable_to_non_nullable
+as String?,audioVersion: freezed == audioVersion ? _self.audioVersion : audioVersion // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -173,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly,  String appearance,  String? areaId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly,  String appearance,  String? areaId,  String? audioVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly,_that.appearance,_that.areaId);case _:
+return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly,_that.appearance,_that.areaId,_that.audioVersion);case _:
   return orElse();
 
 }
@@ -194,10 +197,10 @@ return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly,  String appearance,  String? areaId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly,  String appearance,  String? areaId,  String? audioVersion)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly,_that.appearance,_that.areaId);case _:
+return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly,_that.appearance,_that.areaId,_that.audioVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -214,10 +217,10 @@ return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly,  String appearance,  String? areaId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String startDestination,  bool autoplayNext,  bool autoDownload,  int autoDownloadLookAhead,  int autoDownloadMaxKept,  bool autoDownloadWifiOnly,  String appearance,  String? areaId,  String? audioVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly,_that.appearance,_that.areaId);case _:
+return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_that.autoDownloadLookAhead,_that.autoDownloadMaxKept,_that.autoDownloadWifiOnly,_that.appearance,_that.areaId,_that.audioVersion);case _:
   return null;
 
 }
@@ -229,7 +232,7 @@ return $default(_that.startDestination,_that.autoplayNext,_that.autoDownload,_th
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.startDestination = 'home', this.autoplayNext = true, this.autoDownload = false, this.autoDownloadLookAhead = 2, this.autoDownloadMaxKept = 10, this.autoDownloadWifiOnly = true, this.appearance = 'system', this.areaId});
+  const _AppSettings({this.startDestination = 'home', this.autoplayNext = true, this.autoDownload = false, this.autoDownloadLookAhead = 2, this.autoDownloadMaxKept = 10, this.autoDownloadWifiOnly = true, this.appearance = 'system', this.areaId, this.audioVersion});
   
 
 @override@JsonKey() final  String startDestination;
@@ -250,6 +253,9 @@ class _AppSettings implements AppSettings {
 /// The id of the catalog area being browsed (see `HomeData.areas`);
 /// null until the listener chooses.
 @override final  String? areaId;
+/// The [MediaRepresentation.version] preferred for every class that has
+/// it; null for the original.
+@override final  String? audioVersion;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -261,18 +267,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly)&&(identical(other.appearance, appearance) || other.appearance == appearance)&&(identical(other.areaId, areaId) || other.areaId == areaId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.startDestination, startDestination) || other.startDestination == startDestination)&&(identical(other.autoplayNext, autoplayNext) || other.autoplayNext == autoplayNext)&&(identical(other.autoDownload, autoDownload) || other.autoDownload == autoDownload)&&(identical(other.autoDownloadLookAhead, autoDownloadLookAhead) || other.autoDownloadLookAhead == autoDownloadLookAhead)&&(identical(other.autoDownloadMaxKept, autoDownloadMaxKept) || other.autoDownloadMaxKept == autoDownloadMaxKept)&&(identical(other.autoDownloadWifiOnly, autoDownloadWifiOnly) || other.autoDownloadWifiOnly == autoDownloadWifiOnly)&&(identical(other.appearance, appearance) || other.appearance == appearance)&&(identical(other.areaId, areaId) || other.areaId == areaId)&&(identical(other.audioVersion, audioVersion) || other.audioVersion == audioVersion));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly,appearance,areaId);
+    return Object.hash(runtimeType,startDestination,autoplayNext,autoDownload,autoDownloadLookAhead,autoDownloadMaxKept,autoDownloadWifiOnly,appearance,areaId,audioVersion);
 }
 
 @override
 String toString() {
-    return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly, appearance: $appearance, areaId: $areaId)';
+    return 'AppSettings(startDestination: $startDestination, autoplayNext: $autoplayNext, autoDownload: $autoDownload, autoDownloadLookAhead: $autoDownloadLookAhead, autoDownloadMaxKept: $autoDownloadMaxKept, autoDownloadWifiOnly: $autoDownloadWifiOnly, appearance: $appearance, areaId: $areaId, audioVersion: $audioVersion)';
 }
 
 
@@ -283,7 +289,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String startDestination, bool autoplayNext, bool autoDownload, int autoDownloadLookAhead, int autoDownloadMaxKept, bool autoDownloadWifiOnly, String appearance, String? areaId
+ String startDestination, bool autoplayNext, bool autoDownload, int autoDownloadLookAhead, int autoDownloadMaxKept, bool autoDownloadWifiOnly, String appearance, String? areaId, String? audioVersion
 });
 
 
@@ -300,7 +306,7 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,Object? appearance = null,Object? areaId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startDestination = null,Object? autoplayNext = null,Object? autoDownload = null,Object? autoDownloadLookAhead = null,Object? autoDownloadMaxKept = null,Object? autoDownloadWifiOnly = null,Object? appearance = null,Object? areaId = freezed,Object? audioVersion = freezed,}) {
   return _then(_AppSettings(
 startDestination: null == startDestination ? _self.startDestination : startDestination // ignore: cast_nullable_to_non_nullable
 as String,autoplayNext: null == autoplayNext ? _self.autoplayNext : autoplayNext // ignore: cast_nullable_to_non_nullable
@@ -310,6 +316,7 @@ as int,autoDownloadMaxKept: null == autoDownloadMaxKept ? _self.autoDownloadMaxK
 as int,autoDownloadWifiOnly: null == autoDownloadWifiOnly ? _self.autoDownloadWifiOnly : autoDownloadWifiOnly // ignore: cast_nullable_to_non_nullable
 as bool,appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
 as String,areaId: freezed == areaId ? _self.areaId : areaId // ignore: cast_nullable_to_non_nullable
+as String?,audioVersion: freezed == audioVersion ? _self.audioVersion : audioVersion // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

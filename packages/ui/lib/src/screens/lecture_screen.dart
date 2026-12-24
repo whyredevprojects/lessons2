@@ -40,6 +40,9 @@ class LectureScreen extends StatefulWidget {
   /// Shown first in the body (e.g. an [ExtraContentNotice]).
   final Widget? notice;
 
+  /// Shown right under the player (e.g. an [AudioVersionNote]).
+  final Widget? playerNote;
+
   /// What the app adds about the class, in tabs under the player (beside it
   /// on a wide screen). With none the page has no tab bar.
   final List<LectureTab> tabs;
@@ -72,6 +75,7 @@ class LectureScreen extends StatefulWidget {
     this.isCompleted,
     this.onToggleCompleted,
     this.notice,
+    this.playerNote,
     this.tabs = const [],
     this.onPlayerHidden,
   });
@@ -91,6 +95,7 @@ class _LectureScreenState extends State<LectureScreen> {
     final notice = widget.notice;
     final info = _LectureInfo(
       playButtonKey: _playButtonKey,
+      playerNote: widget.playerNote,
       lecture: lecture,
       isFavorited: widget.isFavorited,
       isPlaying: widget.isPlaying,
@@ -197,11 +202,14 @@ class _LectureInfo extends StatelessWidget {
   final bool? isCompleted;
   final VoidCallback? onToggleCompleted;
 
+  final Widget? playerNote;
+
   /// On the row with play / pause.
   final Key playButtonKey;
 
   const _LectureInfo({
     required this.playButtonKey,
+    this.playerNote,
     required this.lecture,
     this.isFavorited,
     required this.isPlaying,
@@ -309,6 +317,7 @@ class _LectureInfo extends StatelessWidget {
           autoplayNext: autoplayNext,
           onToggleAutoplay: onToggleAutoplay,
         ),
+        ?playerNote,
         if (lecture.description != null) ...[
           const SizedBox(height: 24),
           Text('About', style: theme.textTheme.titleSmall),

@@ -14,11 +14,15 @@ class FakeDownloadService implements DownloadService {
   FakeDownloadService({
     Iterable<DownloadedLecture> initial = const [],
     this.locations,
+    this.audioVersion,
   }) {
     for (final d in initial) {
       _records[d.lectureId] = d;
     }
   }
+
+  /// The audio version preferred now, as the real service is given it.
+  String? Function()? audioVersion;
 
   final _records = <String, DownloadedLecture>{};
   final _changes = StreamController<void>.broadcast();
@@ -74,14 +78,15 @@ class FakeDownloadService implements DownloadService {
     downloaded.add(lecture.id);
     requests.add((id: lecture.id, auto: auto, wifiOnly: wifiOnly));
     final existing = _records[lecture.id];
-    switch (downloadActionFor(existing, auto: auto)) {
+    final version = lecture.mediaFor(audioVersion?.call())?.version;
+    switch (downloadActionFor(existing, auto: auto, audioVersion: version)) {
       case DownloadAction.none:
         return;
       case DownloadAction.touch:
         _records[lecture.id] = existing!.copyWith(lastUsedAt: now);
       case DownloadAction.promote:
         _records[lecture.id] = existing!.copyWith(isAuto: false);
-      case DownloadAction.create:
+      case DownloadAction.create || DownloadAction.replace:
         _records[lecture.id] = DownloadedLecture(
           lectureId: lecture.id,
           title: lecture.title,
@@ -91,10 +96,14 @@ class FakeDownloadService implements DownloadService {
           progress: 0,
           isAuto: auto,
           lastUsedAt: auto ? now : null,
+          audioVersion: version,
         );
     }
     _changes.add(null);
   }
+
+  @override
+  DownloadedLecture? record(String lectureId) => _records[lectureId];
 
   @override
   List<DownloadedLecture> currentRecords() => records;

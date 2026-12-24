@@ -119,16 +119,17 @@ void main() {
     expect(settings.autoDownloadMaxKept, 7);
   });
 
-  test('the appearance and the area survive a restart', () async {
+  test('later settings survive a restart', () async {
     Hive.registerAdapter(AppSettingsAdapter(), override: true);
     final first = await LocalUserStateDataSource.initWithPath(tmpDir.path);
     await first.updateAppSettings(
-      const AppSettings(appearance: 'paper', areaId: 'yi'),
+      const AppSettings(appearance: 'paper', areaId: 'yi', audioVersion: 'v'),
     );
     await Hive.close();
 
     final again = await LocalUserStateDataSource.initWithPath(tmpDir.path);
     expect(again.appSettings.appearance, 'paper');
     expect(again.appSettings.areaId, 'yi');
+    expect(again.appSettings.audioVersion, 'v');
   });
 }

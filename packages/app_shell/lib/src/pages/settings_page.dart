@@ -10,7 +10,8 @@ import '../widgets/main_scaffold.dart';
 import 'auto_download_settings_page.dart';
 
 /// The app's settings, opened from the menu: a full-screen page over the
-/// shell. Shows only what the app offers (areas, downloads).
+/// shell. Shows only what the app offers (areas, a
+/// second audio version, downloads).
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key, this.homeLocation = '/'});
 
@@ -23,6 +24,7 @@ class SettingsPage extends ConsumerWidget {
     final areas =
         ref.watch(homeDataProvider).value?.areas ?? const <ContentArea>[];
     final area = ref.watch(currentAreaProvider);
+    final alternate = ref.watch(alternateAudioProvider);
     final autoplay = ref.watch(
       appSettingsProvider.select((s) => s.autoplayNext),
     );
@@ -61,6 +63,15 @@ class SettingsPage extends ConsumerWidget {
               ),
             ],
             const _SectionHeader('Listening'),
+            if (alternate != null)
+              SwitchListTile(
+                key: TestKeys.settingsAudioVersion,
+                title: Text(alternate.title),
+                subtitle: Text(alternate.description),
+                value: ref.watch(preferredAudioVersionProvider) != null,
+                onChanged: (on) =>
+                    notifier.setAudioVersion(on ? alternate.id : null),
+              ),
             SwitchListTile(
               key: TestKeys.settingsAutoplay,
               title: const Text('Autoplay'),

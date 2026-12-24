@@ -125,6 +125,7 @@ class PlaybackHarness {
     StubCatalog? catalog,
     FakeDownloadService? downloads,
     bool autoplay = true,
+    AlternateAudio? alternateAudio,
   }) : userState =
            userState ??
            RecordingUserState(settings: AppSettings(autoplayNext: autoplay)),
@@ -140,6 +141,8 @@ class PlaybackHarness {
         downloadServiceProvider.overrideWithValue(this.downloads),
         contentDataSourceProvider.overrideWithValue(this.catalog),
         nextLectureResolverProvider.overrideWithValue(this.resolver),
+        if (alternateAudio != null)
+          alternateAudioProvider.overrideWithValue(alternateAudio),
       ],
     );
   }

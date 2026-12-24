@@ -16,9 +16,11 @@ import 'download_tasks_io.dart';
 DownloadService createDownloadService({
   required DownloadRepository downloadRepository,
   required DownloadSettingsRepository settingsRepository,
+  String? Function()? audioVersion,
 }) => IoDownloadService(
   downloadRepository: downloadRepository,
   settingsRepository: settingsRepository,
+  audioVersion: audioVersion,
 );
 
 // FileDownloader().updates is a single-subscription stream for the process
@@ -45,6 +47,7 @@ class IoDownloadService implements DownloadService {
   IoDownloadService({
     required DownloadRepository downloadRepository,
     required DownloadSettingsRepository settingsRepository,
+    this._audioVersion,
   }) : _downloads = downloadRepository,
        _settings = settingsRepository,
        _files = DownloadFiles();
@@ -52,6 +55,9 @@ class IoDownloadService implements DownloadService {
   final DownloadRepository _downloads;
 
   final DownloadFiles _files;
+
+  /// The audio version preferred now; null for the original.
+  final String? Function()? _audioVersion;
 
   final DownloadSettingsRepository _settings;
 
@@ -216,8 +222,14 @@ class IoDownloadService implements DownloadService {
     bool wifiOnly = false,
   }) async {
     await _ready.future;
+    final media = lecture.mediaFor(_audioVersion?.call());
+    if (media == null) return;
     final existing = _downloads.get(lecture.id);
-    switch (downloadActionFor(existing, auto: auto)) {
+    switch (downloadActionFor(
+      existing,
+      auto: auto,
+      audioVersion: media.version,
+    )) {
       case DownloadAction.none:
         return;
       case DownloadAction.touch:
@@ -226,6 +238,10 @@ class IoDownloadService implements DownloadService {
       case DownloadAction.promote:
         await _promote(lecture, existing!);
         return;
+      case DownloadAction.replace:
+        await _remove(existing!, deleteFile: true);
+        // From the start: another call may have come in meanwhile.
+        return download(lecture, auto: auto, wifiOnly: wifiOnly);
       case DownloadAction.create:
         break;
     }
@@ -235,11 +251,11 @@ class IoDownloadService implements DownloadService {
         : _settings.getLocationUri();
     final task = taskFor(
       lecture,
+      media,
       locationUri: locationUri,
       auto: auto,
       wifiOnly: wifiOnly,
     );
-    if (task == null) return;
 
     // isAuto is on the first record saved: setting it later would race the
     // task's updates.
@@ -254,6 +270,7 @@ class IoDownloadService implements DownloadService {
         folderUri: locationUri,
         isAuto: auto,
         lastUsedAt: auto ? DateTime.now() : null,
+        audioVersion: media.version,
       ),
     );
 
@@ -284,14 +301,14 @@ class IoDownloadService implements DownloadService {
       if (fresh == null) await download(lecture);
       return;
     }
-    final task = taskFor(lecture);
-    if (status == TaskStatus.running || task == null) {
+    final media = lecture.mediaFor(fresh.audioVersion);
+    if (status == TaskStatus.running || media == null) {
       await _downloads.save(fresh.copyWith(isAuto: false));
       return;
     }
     await _replaceWaitingTask(
       fresh,
-      task,
+      taskFor(lecture, media),
       (r) => r.copyWith(isAuto: false, downloadedAt: DateTime.now()),
       status: status,
     );
@@ -322,6 +339,9 @@ class IoDownloadService implements DownloadService {
     await FileDownloader().cancelTaskWithId(oldTaskId);
     await _enqueue(record.lectureId, replacement);
   }
+
+  @override
+  DownloadedLecture? record(String lectureId) => _downloads.get(lectureId);
 
   @override
   List<DownloadedLecture> currentRecords() => _downloads.getAll();

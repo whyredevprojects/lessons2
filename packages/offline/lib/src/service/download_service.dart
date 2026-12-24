@@ -7,7 +7,8 @@ abstract class DownloadService {
   Future<void> init();
   Future<void> dispose();
 
-  /// Downloads [lecture]; see [downloadActionFor] for what happens when it
+  /// Downloads [lecture], in the audio version preferred now (the service
+  /// is created with it, so no caller can forget it); see [downloadActionFor] for what happens when it
   /// already has a record. [auto] marks an automatic download: always saved
   /// in app storage (never a picked folder), behind the user's downloads,
   /// and waiting for Wi-Fi when [wifiOnly].
@@ -27,6 +28,9 @@ abstract class DownloadService {
 
   /// Every download record (the user's and automatic), read now.
   List<DownloadedLecture> currentRecords();
+
+  /// [lectureId]'s download record (the user's or automatic), read now.
+  DownloadedLecture? record(String lectureId);
 
   /// Removes [lectureId]'s download only if it is still automatic: cancels
   /// it if in progress, deletes its file if finished. Checks and removes

@@ -89,7 +89,8 @@ shaar_hayichud (apps/shaar_hayichud)
   `GoRouter` config, the scaffold and the pages that bind `app_core`
   providers to `ui` screens. It re-exports `app_core`, and offers its pages
   and routes (`lecture_library.dart`) to a shell that shows the catalog as
-  one of its tabs.
+  one of its tabs. An app adds to a class's page (notes, say) through its
+  `LecturePagePlugin` slot, from a package of its own.
 - **`text_shell`** is the text-library shell: a book's text is the main
   screen and classes attach to its lines. A shell is chosen per app; new
   kinds of app get a shell beside the others on the same core rather than

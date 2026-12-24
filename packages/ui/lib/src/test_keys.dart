@@ -12,6 +12,10 @@ abstract class TestKeys {
   static const showTopics = Key('show_topics');
   static const topicsSheet = Key('topics_sheet');
 
+  // Which version of the audio plays (under a class's player)
+  static const audioVersionNote = Key('audio_version_note');
+  static const audioVersionAction = Key('audio_version_action');
+
   // Favorites
   static const favoriteToggle = Key('favorite_toggle_button');
 
@@ -78,6 +82,7 @@ abstract class TestKeys {
 
   // Settings
   static Key settingsArea(String areaId) => Key('settings_area_$areaId');
+  static const settingsAudioVersion = Key('settings_audio_version');
   static const settingsAutoplay = Key('settings_autoplay');
 
   // Downloads

@@ -88,6 +88,7 @@ class _Harness {
     List<DownloadedLecture> initial = const [],
     FakeDownloadService? downloads,
     DownloadService? service,
+    AlternateAudio? alternateAudio,
   }) : downloads = downloads ?? FakeDownloadService(initial: initial),
        userState = _UserState(
          AppSettings(
@@ -112,6 +113,8 @@ class _Harness {
           const Duration(seconds: 1),
         ),
         downloadsSupportedProvider.overrideWithValue(supported),
+        if (alternateAudio != null)
+          alternateAudioProvider.overrideWithValue(alternateAudio),
       ],
     );
   }
@@ -171,6 +174,44 @@ void main() {
       'l2',
       'l3',
     });
+  });
+
+  test('another audio version chosen: downloads the class and the next N '
+      'again in it', () async {
+    Lecture both(String id) => _lec(id).copyWith(
+      representations: [
+        ..._lec(id).representations,
+        MediaRepresentation(
+          id: '${id}_c',
+          url: 'https://x/$id-clean.mp3',
+          type: 'audio',
+          version: 'clean',
+        ),
+      ],
+    );
+    final h = _Harness(
+      lookAhead: 1,
+      alternateAudio: const AlternateAudio(
+        id: 'clean',
+        title: '',
+        description: '',
+        offer: '',
+        active: '',
+      ),
+    )..start();
+    addTearDown(h.dispose);
+    h.downloads.audioVersion = () =>
+        h.container.read(preferredAudioVersionProvider);
+    h.resolver.next['l1'] = both('l2');
+    await h.listen(both('l1'));
+    expect(h.downloads.records.map((r) => r.audioVersion), [null, null]);
+
+    await h.container
+        .read(appSettingsProvider.notifier)
+        .setAudioVersion('clean');
+    await pumpEventQueue();
+    expect(h.recordIds, {'l1', 'l2'});
+    expect(h.downloads.records.map((r) => r.audioVersion), ['clean', 'clean']);
   });
 
   test('before the threshold nothing is downloaded', () async {
@@ -415,13 +456,16 @@ class _FailingDownloads extends FakeDownloadService {
   }
 }
 
-/// Answers only what playback needs (no file); anything else is a test
+/// Answers only what playback needs (no record, no file); anything else is a test
 /// failure: the controller must not use the service.
 class _UntouchableDownloads implements DownloadService {
   final touched = <Symbol>[];
 
   @override
   Future<Uri?> localUri(String lectureId) async => null;
+
+  @override
+  DownloadedLecture? record(String lectureId) => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {

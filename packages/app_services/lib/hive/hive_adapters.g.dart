@@ -188,13 +188,14 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       autoDownloadWifiOnly: fields[5] == null ? true : fields[5] as bool,
       appearance: fields[6] == null ? 'system' : fields[6] as String,
       areaId: fields[7] as String?,
+      audioVersion: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.startDestination)
       ..writeByte(1)
@@ -210,7 +211,9 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(6)
       ..write(obj.appearance)
       ..writeByte(7)
-      ..write(obj.areaId);
+      ..write(obj.areaId)
+      ..writeByte(8)
+      ..write(obj.audioVersion);
   }
 
   @override

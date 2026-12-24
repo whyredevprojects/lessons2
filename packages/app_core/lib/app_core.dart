@@ -10,6 +10,7 @@ export 'src/playback/next_lecture_resolver.dart';
 export 'src/playback/position_rules.dart';
 export 'src/playback/resume_point.dart';
 export 'src/providers/app_settings_provider.dart';
+export 'src/providers/audio_version_providers.dart';
 export 'src/providers/content_providers.dart';
 export 'src/providers/extra_providers.dart';
 export 'src/providers/favorites_providers.dart';

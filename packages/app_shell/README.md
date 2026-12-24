@@ -11,6 +11,15 @@ to `MaterialApp.router`.
 
 ## What you get
 
+- `LibraryConfig` — what an app sets about the library: title, home header,
+  menu, About, and `LecturePagePlugin`s that add tabs to a class's page:
+
+  ```dart
+  libraryConfigProvider.overrideWithValue(
+    LibraryConfig(title: 'My classes', showMenu: true,
+        lecturePagePlugins: [MyNotesPlugin()]),
+  )
+  ```
 - `appRouterProvider` — preconfigured `GoRouter` with routes for home,
   favorites, recents, navigation tags, lectures, series, and download
   settings.

@@ -69,6 +69,8 @@ void main() {
       // Every download before automatic ones was the user's.
       expect(read.isAuto, isFalse);
       expect(read.lastUsedAt, isNull);
+      // Before audio versions, every file was the original.
+      expect(read.audioVersion, isNull);
     },
   );
 }

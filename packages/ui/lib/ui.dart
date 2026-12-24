@@ -10,6 +10,7 @@ export 'src/screens/recents_screen.dart';
 export 'src/screens/series_screen.dart';
 export 'src/widgets/app_scaffold.dart';
 export 'src/widgets/area_widgets.dart';
+export 'src/widgets/audio_version_note.dart';
 export 'src/widgets/bulk_download_bar.dart';
 export 'src/widgets/content_error_widget.dart';
 export 'src/widgets/content_loading_indicator.dart';

@@ -27,13 +27,14 @@ class DownloadedLectureAdapter extends TypeAdapter<DownloadedLecture> {
       folderUri: fields[7] as String?,
       isAuto: fields[8] == null ? false : fields[8] as bool,
       lastUsedAt: fields[9] as DateTime?,
+      audioVersion: fields[10] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, DownloadedLecture obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.lectureId)
       ..writeByte(1)
@@ -53,7 +54,9 @@ class DownloadedLectureAdapter extends TypeAdapter<DownloadedLecture> {
       ..writeByte(8)
       ..write(obj.isAuto)
       ..writeByte(9)
-      ..write(obj.lastUsedAt);
+      ..write(obj.lastUsedAt)
+      ..writeByte(10)
+      ..write(obj.audioVersion);
   }
 
   @override

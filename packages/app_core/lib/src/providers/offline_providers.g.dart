@@ -201,7 +201,7 @@ final class DownloadServiceProvider
   }
 }
 
-String _$downloadServiceHash() => r'91c630b710c6ca6e88b305deb9d3068fe360bf84';
+String _$downloadServiceHash() => r'b579f631110930a4bf390fefbd995e25a0817813';
 
 /// Where new downloads are saved, kept current: the picked folder, or both
 /// null for app storage (always, where downloads are not supported or the

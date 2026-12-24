@@ -14,6 +14,7 @@ _MediaRepresentation _$MediaRepresentationFromJson(Map<String, dynamic> json) =>
       codec: json['codec'] as String?,
       qualityLabel: json['qualityLabel'] as String?,
       fileSizeBytes: (json['fileSizeBytes'] as num?)?.toInt(),
+      version: json['version'] as String?,
     );
 
 Map<String, dynamic> _$MediaRepresentationToJson(
@@ -25,4 +26,5 @@ Map<String, dynamic> _$MediaRepresentationToJson(
   'codec': instance.codec,
   'qualityLabel': instance.qualityLabel,
   'fileSizeBytes': instance.fileSizeBytes,
+  'version': instance.version,
 };

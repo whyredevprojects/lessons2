@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:offline/offline.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'audio_version_providers.dart';
+
 // Shells reach downloads through app_core alone, never `offline` itself.
 export 'package:offline/offline.dart'
     show
@@ -32,6 +34,8 @@ DownloadService downloadService(Ref ref) {
   final service = createDownloadService(
     downloadRepository: ref.watch(downloadRepositoryProvider),
     settingsRepository: ref.watch(downloadSettingsRepositoryProvider),
+    // Read at each download: a change must not make a new service.
+    audioVersion: () => ref.read(preferredAudioVersionProvider),
   );
   service.init();
   ref.onDispose(service.dispose);

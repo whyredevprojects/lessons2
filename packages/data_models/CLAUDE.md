@@ -31,8 +31,11 @@ Content types:
 - `Lecture` — single audio lecture, with `representations` (playable media)
   and `resources` (PDF / web links).
   - Which representation is played and downloaded is decided in one place,
-    the `playableMedia` extension (`lecture_media.dart`); use it rather than
-    picking from `representations` directly.
+    the extension in `lecture_media.dart`; use it rather than picking from
+    `representations` directly. `playableMedia` is the original and answers
+    "can this play at all"; `mediaFor(version)` is the file for a listener
+    who prefers a `MediaRepresentation.version`. Versions run to the same
+    clock.
   - **`durationSeconds` is always populated** (non-zero) for valid content. Code may rely on this — never null/zero in real data; tests use 0 only as a placeholder.
 - `Series` — an ordered collection of lectures (`lectureRefs` are lecture IDs).
 - `NavigationTag` — a navigable category; has a single optional `parentId`
@@ -52,6 +55,11 @@ Content types:
 - `NavigationCrumb` — `{ title, target: NavigationChild }`, used to render
   breadcrumb trails.
 - `HomeData` + `TopLevelItem` + `TopLevelTarget` — the home screen feed.
+- `ContentArea` — a part of the catalog to choose from (one language's
+  classes, say): a named set of home tiles in `HomeData.areas`, never a
+  separate catalog. All areas share one content tree, so a saved id resolves
+  whichever area is chosen. Which area shows, and "every tile", are decided
+  in `home_areas.dart`.
 - `TopLevelTarget` is a sealed union of `NavigationTagTarget | MetaTagTarget`.
 
 User state types (stored in Hive by `app_services`):

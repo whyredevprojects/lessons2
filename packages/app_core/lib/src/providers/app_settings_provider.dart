@@ -58,6 +58,10 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
   /// Saves the catalog area to browse, by id.
   Future<void> setArea(String id) => _update((s) => s.copyWith(areaId: id));
 
+  /// Saves the audio version to prefer; null for the original.
+  Future<void> setAudioVersion(String? version) =>
+      _update((s) => s.copyWith(audioVersion: version));
+
   /// Applies [change] to the stored settings, read now rather than from
   /// [state] (which follows the store asynchronously): two quick changes to
   /// different fields must not lose one.

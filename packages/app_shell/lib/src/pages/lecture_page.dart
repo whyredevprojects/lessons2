@@ -10,6 +10,7 @@ import '../library_config.dart';
 import '../plugin/lecture_page_plugin.dart';
 import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
+import '../widgets/audio_version_line.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/hidden_player.dart';
 import '../widgets/main_scaffold.dart';
@@ -229,6 +230,7 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
           return LectureScreen(
             tabs: tabs,
             onPlayerHidden: _onPlayerHidden,
+            playerNote: AudioVersionLine(lecture: lecture),
             lecture: lecture,
             notice: isExtraContent ? const ExtraContentNotice() : null,
             isFavorited: favAsync.value,

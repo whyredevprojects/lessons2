@@ -47,7 +47,7 @@ types:
         index: 2
   AppSettings:
     typeId: 6
-    nextIndex: 8
+    nextIndex: 9
     fields:
       startDestination:
         index: 0
@@ -65,3 +65,5 @@ types:
         index: 6
       areaId:
         index: 7
+      audioVersion:
+        index: 8

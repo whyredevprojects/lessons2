@@ -31,5 +31,9 @@ abstract class DownloadedLecture with _$DownloadedLecture {
     /// When an automatic download was last wanted (listened to, or due up
     /// next); falls back to [downloadedAt]. Picks which go first.
     DateTime? lastUsedAt,
+
+    /// The `MediaRepresentation.version` of the file; null for the
+    /// original. It plays as saved, whatever is preferred later.
+    String? audioVersion,
   }) = _DownloadedLecture;
 }
