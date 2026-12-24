@@ -38,9 +38,9 @@ their versions, and delete that action and its step in
 
 ### The Tanya
 
-The text comes from [seforim_offline](https://github.com/whyredevprojects/seforim_offline),
-pinned to a commit until it is on pub.dev. While that repository is private,
-`dart pub get` needs git access to it.
+The text comes from the pub.dev package
+[seforim_offline](https://pub.dev/packages/seforim_offline); the app's
+pubspec lists the one book it ships.
 
 ## Web preview
 

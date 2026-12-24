@@ -43,12 +43,8 @@ dependencies:
       url: https://github.com/whyredevprojects/emunas.git
       ref: 611de1ea7160645b2f07fe2e969b21ee2d37b27b
       path: dart/emunas_snapshot
-  # The Tanya, from Sefaria. Until it is on pub.dev (then: ^0.1.0) it comes
-  # from its repository.
-  seforim_offline:
-    git:
-      url: https://github.com/whyredevprojects/seforim_offline.git
-      ref: 41f33ad4e11b0f3fc00814404d1898658dfda401
+  # The Tanya, from Sefaria.
+  seforim_offline: ^0.1.0
 
 dev_dependencies:
   flutter_test:
