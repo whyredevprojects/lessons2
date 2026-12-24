@@ -7,16 +7,14 @@ import 'package:app_core/app_core.dart';
 
 import '../library_config.dart';
 import '../router/library_paths.dart';
+import '../router/library_tab.dart';
 import '../router/navigation_utils.dart';
 import 'app_menu.dart';
 import 'download_actions.dart';
 import 'hidden_player.dart';
-import 'nav_destination.dart';
 import 'playback_mini_player.dart';
 import 'shell_back.dart';
 import 'start_screen_dialog.dart';
-
-export 'nav_destination.dart' show NavDestination;
 
 /// The shell wrapper built by [StatefulShellRoute].
 class AppShellWrapper extends ConsumerStatefulWidget {
@@ -34,40 +32,29 @@ class AppShellWrapper extends ConsumerStatefulWidget {
 }
 
 class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
-  Future<void> _onNavLongPress(BuildContext context, int index) async {
-    final destination = NavDestination.fromIndex(index) ?? NavDestination.home;
-    if (await confirmStartScreen(context, destination.displayName)) {
+  Future<void> _onNavLongPress(BuildContext context, LibraryTab tab) async {
+    if (await confirmStartScreen(context, tab.label)) {
       await ref
           .read(appSettingsProvider.notifier)
-          .setStartDestination(destination.name);
+          .setStartDestination(tab.name);
     }
   }
 
-  static final _navTabs = List<NavTab>.unmodifiable([
-    for (final d in NavDestination.values)
-      NavTab(
-        icon: d.icon,
-        selectedIcon: d.selectedIcon,
-        label: d.displayName,
-        destinationKey: d.testKey,
-      ),
-  ]);
+  late final _tabs = ref.read(libraryTabsProvider);
+  late final _navTabs = List<NavTab>.unmodifiable(_tabs.map((t) => t.navTab));
 
   @override
   Widget build(BuildContext context) {
     final shell = widget.navigationShell;
-    assert(
-      shell.route.branches.length == NavDestination.values.length,
-      'One branch per NavDestination, in its order',
-    );
     final config = ref.watch(libraryConfigProvider);
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
-    final startIndex = NavDestination.byName(
+    final startIndex = _tabs.startIndex(
       ref.watch(appSettingsProvider.select((s) => s.startDestination)),
-    ).navIndex;
-    final inLibrary = shell.currentIndex == NavDestination.home.navIndex;
+    );
+    // The library's own tab is the first.
+    final inLibrary = shell.currentIndex == 0;
 
     final target = deriveTarget(widget.state);
     final breadcrumbsAsync = target != null
@@ -98,7 +85,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           currentNavIndex: shell.currentIndex,
           onNavIndexChanged: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          onNavLongPress: (i) => _onNavLongPress(context, i),
+          onNavLongPress: (i) => _onNavLongPress(context, _tabs[i]),
           onBack: tabBack(context),
           // Back to the crumb's page when the tab has it, else a jump to it.
           onBreadcrumbTapped: (index) {

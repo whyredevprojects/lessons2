@@ -17,6 +17,17 @@ List<InlineSpan> inlineSpans(InlineParagraph runs) => [
     ),
 ];
 
+/// The direction of the guide's own words [text]: a guide may be written in
+/// Hebrew or Yiddish, in the app's left-to-right interface. By most of its
+/// letters, since an English sentence can open with a Hebrew word.
+TextDirection guideTextDirection(String text) =>
+    _hebrew.allMatches(text).length > _latin.allMatches(text).length
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
+final _hebrew = RegExp('[\u05D0-\u05F2]');
+final _latin = RegExp('[A-Za-z]');
+
 /// A prose field of the guide in [style], paragraph by paragraph, with
 /// [lead] (a "Key point:", say) run into the first paragraph.
 class Prose extends StatelessWidget {
@@ -31,6 +42,7 @@ class Prose extends StatelessWidget {
     final paragraphs = text.paragraphs;
     if (paragraphs.isEmpty && lead == null) return const SizedBox.shrink();
     final gap = (style.fontSize ?? 16) * 0.6;
+    final direction = guideTextDirection(text.source);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -49,6 +61,7 @@ class Prose extends StatelessWidget {
                 ],
               ),
               style: style,
+              textDirection: direction,
             ),
           ),
       ],

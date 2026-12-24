@@ -192,14 +192,16 @@ reason `app_core` was split out.
   settings, the player and the chapter's alignments; the page only watches
   them and turns taps and changes into actions (play, scroll).
 
-## The reader in another shell
+## The book in another shell
 
-An app on the lecture shell can show the text its classes learn: it mounts
-`chapterReaderRoute` among its own routes and passes `textReaderOverrides`
-instead of `textShellOverrides`, which leaves autoplay to its own shell.
-Chapter names are the app's (`chapterNameProvider`). The book's home is not
-there, and neither is the scaffold's "From start of class" offer: an app whose
-classes are aligned to the text puts `FromStartBar` under its own mini player.
+An app on the lecture shell can show the text its classes learn: it makes
+`bookRoute` (the contents, with the reader under them) one of its tabs and
+passes `textReaderOverrides` instead of `textShellOverrides`, which leaves
+autoplay to its own shell. Reader plugins work there as here. Chapter names
+and their marks in the contents are the app's (`chapterNameProvider`,
+`chapterMarkProvider`). The scaffold's "From start of class" offer isn't
+there: an app whose classes are aligned to the text puts `FromStartBar` under
+its own mini player.
 `apps/emunas` does all this.
 
 ## Contract with an app

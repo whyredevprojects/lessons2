@@ -13,13 +13,13 @@ series → class. The providers, playback and persistence it uses live in
 `lib/app_shell_testing.dart` re-exports `app_core_testing` (test-only).
 
 The persisted start destination (`AppSettings.startDestination`) is a
-`NavDestination` name; the router resolves it with `NavDestination.byName`,
-falling back to `home`.
+`LibraryTab`'s name (so a tab's name never changes); a name no tab has
+opens the library.
 
 **What an app sets or adds** goes through one value, `LibraryConfig`
 (`library_config.dart`, overridden by the app): the title, the home page's
 header, the menu, About, the class page's plugins, something under the mini
-player, and pages of its own in the library's tab. Its defaults add
+player, and tabs of its own after the library's. Its defaults add
 nothing; keep it that way, so an app that sets none sees no change.
 
 ### The class page's slot (`lib/lecture_page_plugin.dart`)
@@ -29,9 +29,9 @@ player, or beside it on a wide screen. It is how notes on a class get on its
 page without the shell knowing what a note is; a plugin lives in a package of
 its own that imports only this entry point.
 - All playing goes through the plugin's `LecturePageScope`, never the player.
-- A plugin can also put buttons under the player that open the app's own
-  pages (the text a class learns). They open over the class, and the mini
-  player goes back to the class's page when it is still under them.
+- A plugin can also put buttons under the player that jump to a page in one
+  of the app's own tabs (the text a class learns). The class's page stays
+  open in the library's tab.
 - Tabs are built apart from the page's player, so the player's ticks don't
   rebuild them; a tab that follows the class listens to the scope's position.
 - While the page's own player is scrolled out of view the shell's mini player
@@ -40,7 +40,7 @@ its own that imports only this entry point.
 
 ## Widgets
 
-### `src/widgets/main_scaffold.dart` + `src/widgets/nav_destination.dart`
+### `src/widgets/main_scaffold.dart` + `src/router/library_tab.dart`
 `AppShellWrapper` is the scaffold the `StatefulShellRoute` builds around
 every tab: bottom-nav routing, breadcrumbs, the Downloads action, the
 long-press "Set start screen" dialog, and the mini player. It hides the
@@ -55,16 +55,11 @@ The player chrome every shell shares: `PlaybackMiniPlayer` binds `ui`'s
 sheet. The start-screen confirmation sits in its own small file. Both are
 exported through `lecture_library.dart` for other shells.
 
-**`NavDestination`** (in `nav_destination.dart`) is the single source of truth
-for top-level nav presentation and routing — it pairs each tab's index,
-route, display name, icon, selected icon, and test key in one enum.
-`AppShellWrapper` materialises the `AppScaffold.tabs` list from
-`NavDestination.values`; the router uses `NavDestination.byName(...).route`
-to resolve the persisted start-destination string back to a route, falling
-back to `home` for unknown values.
+**`libraryTabsProvider`** is the single source of truth for the tabs, the
+shell's own and the app's (`LibraryConfig.tabs`): the router's branches, the
+tab bar and the start screen all come from that one list of `LibraryTab`s.
 
-**`PageId`** identifies each page (its test key). The branch list must follow `NavDestination`'s order (the
-scaffold asserts it).
+**`PageId`** identifies each page (its test key).
 
 ## Router (`lib/src/router/app_router.dart`)
 

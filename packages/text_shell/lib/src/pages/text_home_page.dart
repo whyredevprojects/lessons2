@@ -79,7 +79,7 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
             return _ChapterRow(
               key: ValueKey(key),
               chapterKey: key,
-              number: index + 1,
+              index: index,
               expanded: _expanded.contains(key),
               onToggle: () => setState(() {
                 if (!_expanded.remove(key)) _expanded.add(key);
@@ -104,6 +104,7 @@ class _ResumeCards extends ConsumerWidget {
     final lecture = ref.watch(playbackProvider.select((s) => s.currentLecture));
     final isPlaying = ref.watch(playbackProvider.select((s) => s.isPlaying));
     final followed = ref.watch(playingChapterProvider);
+    final name = ref.watch(chapterNameProvider);
 
     final readIndex = lastRead == null ? -1 : keys.indexOf(lastRead.chapterKey);
     final followedIndex = followed == null ? -1 : keys.indexOf(followed);
@@ -113,12 +114,12 @@ class _ResumeCards extends ConsumerWidget {
         _ContinueCard(
           chapterKey: lastRead.chapterKey,
           lineId: lastRead.lineId,
-          number: readIndex + 1,
+          name: name(lastRead.chapterKey, readIndex),
         ),
       if (lecture != null && followed != null && followedIndex >= 0)
         ListeningCard(
           lectureTitle: lecture.title,
-          chapterNumber: followedIndex + 1,
+          chapterName: name(followed, followedIndex),
           isPlaying: isPlaying,
           onTap: () async {
             final place = await ref.read(textPlaybackProvider).placeOfPlaying();
@@ -148,12 +149,12 @@ class _ContinueCard extends ConsumerWidget {
   const _ContinueCard({
     required this.chapterKey,
     required this.lineId,
-    required this.number,
+    required this.name,
   });
 
   final String chapterKey;
   final String? lineId;
-  final int number;
+  final String name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,7 +166,7 @@ class _ContinueCard extends ConsumerWidget {
     // chapter at its start rather than at a missing anchor.
     final known = lines == null || text != null;
     return ContinueReadingCard(
-      chapterNumber: number,
+      chapterName: name,
       section: lineId == null ? null : contents?.entryAt(lineId),
       snippet: text == null ? null : readableSnippet(text, maxChars: 160),
       onTap: () => context.go(
@@ -179,13 +180,13 @@ class _ChapterRow extends ConsumerWidget {
   const _ChapterRow({
     super.key,
     required this.chapterKey,
-    required this.number,
+    required this.index,
     required this.expanded,
     required this.onToggle,
   });
 
   final String chapterKey;
-  final int number;
+  final int index;
   final bool expanded;
   final VoidCallback onToggle;
 
@@ -195,7 +196,8 @@ class _ChapterRow extends ConsumerWidget {
     final lines = ref.watch(chapterLinesProvider(chapterKey)).value;
     final classes = ref.watch(chapterClassesProvider(chapterKey)).value;
     return ChapterContentsTile(
-      number: number,
+      name: ref.watch(chapterNameProvider)(chapterKey, index),
+      mark: ref.watch(chapterMarkProvider)(chapterKey, index),
       summary: contents == null || lines == null
           ? null
           : _summary(contents, lines),

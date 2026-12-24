@@ -310,30 +310,35 @@ class BlockView extends StatelessWidget {
         ),
       ),
       StudyGuideBlockKind.question => column([
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: switch (block.askedBy) {
-                  StudyGuideBlockAskedBy.student => 'Q (asked by a student): ',
-                  StudyGuideBlockAskedBy.teacher =>
-                    'Q (the teacher\'s question): ',
-                  null => 'Q: ',
-                },
-                style: bold,
-              ),
-              if (block.questionText case final q?)
-                for (final p in q.paragraphs)
-                  TextSpan(
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontStyle: FontStyle.italic,
+        SizedBox(
+          width: double.infinity,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: switch (block.askedBy) {
+                    StudyGuideBlockAskedBy.student =>
+                      'Q (asked by a student): ',
+                    StudyGuideBlockAskedBy.teacher =>
+                      'Q (the teacher\'s question): ',
+                    null => 'Q: ',
+                  },
+                  style: bold,
+                ),
+                if (block.questionText case final q?)
+                  for (final p in q.paragraphs)
+                    TextSpan(
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      children: inlineSpans(p),
                     ),
-                    children: inlineSpans(p),
-                  ),
-            ],
+              ],
+            ),
+            style: prose,
+            textDirection: guideTextDirection(block.question ?? ''),
           ),
-          style: prose,
         ),
         const SizedBox(height: 6),
         Prose(block.textInline, style: prose),

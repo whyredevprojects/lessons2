@@ -20,9 +20,11 @@ import 'guide_parts.dart';
 import 'phrase_table.dart';
 
 /// A class's short name for "Play class 059 from 2:14": the leading number
-/// of its id, else its id.
-String classShortName(String lectureId) =>
-    RegExp(r'^\d+').firstMatch(lectureId)?.group(0) ?? lectureId;
+/// of its id, else its [ordinal] among the guide's classes, else its id.
+String classShortName(String lectureId, {int? ordinal}) =>
+    RegExp(r'^\d+').firstMatch(lectureId)?.group(0) ??
+    ordinal?.toString() ??
+    lectureId;
 
 /// A "Start of class" row above a block: class [lecture] plays from
 /// [start] seconds, as is (no intro rule: it is the class's start).
@@ -1203,7 +1205,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       start: start,
       onPressed: () => _playFrom(target, audio.lecture, start, end: audio.end),
       otherClass: widget.playing != null && audio.lecture != widget.playing
-          ? classShortName(audio.lecture)
+          ? classShortName(audio.lecture, ordinal: _ordinalOf(audio.lecture))
           : null,
     );
   }

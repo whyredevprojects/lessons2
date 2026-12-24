@@ -28,6 +28,13 @@ before changing behaviour.
   schema the package was generated from is a `FormatException`, read as
   "no guide", until the app upgrades the package. A file that can't be read
   is "no guide", never an error.
+- **An app can fill the guides itself** with a `StudySource` of its own over
+  the same models (`apps/emunas` makes them from its classes' notes). What
+  such guides lack is said once, to `StudyGuidePlugin` (no translation),
+  and a chapter none of the text's classes read takes its guide from the
+  series the app names. A guide can be in Hebrew letters: its own prose takes
+  its direction from its text (`guideTextDirection`), and chapters go by
+  the host's names.
 - **No mid-view swaps.** The cached copy is read first and refreshed in the
   background once per run; the refreshed copy is what the next opening of
   a guide gets. The indexes are read once per run. Its own Hive box

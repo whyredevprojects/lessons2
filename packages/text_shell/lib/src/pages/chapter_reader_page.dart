@@ -27,12 +27,6 @@ import '../reader/reading_place_saver.dart';
 import '../router/text_routes.dart';
 import '../text/fonts.dart';
 
-typedef OpenChapter = void Function(BuildContext context, String chapterKey);
-
-/// This shell's own [OpenChapter]: the Text tab keeps the contents under it.
-void goToChapter(BuildContext context, String chapterKey) =>
-    context.go(TextRoutes.chapter(chapterKey));
-
 /// A chapter's text, the app's main screen: read it, tap a line to hear the
 /// best class explain it, follow along as the class plays. The app's
 /// [TextLayout] arranges the text; the page owns the lines (the core's
@@ -48,18 +42,10 @@ void goToChapter(BuildContext context, String chapterKey) =>
 /// (`Scrollable.ensureVisible` on its key) and finding the topmost visible
 /// line a plain walk, with no offset estimates.
 class ChapterReaderPage extends ConsumerStatefulWidget {
-  const ChapterReaderPage({
-    super.key,
-    required this.chapterKey,
-    this.lineId,
-    this.openChapter = goToChapter,
-  });
+  const ChapterReaderPage({super.key, required this.chapterKey, this.lineId});
 
   final String chapterKey;
   final String? lineId;
-
-  /// Opens another chapter (the links at the end of the text).
-  final OpenChapter openChapter;
 
   @override
   ConsumerState<ChapterReaderPage> createState() => _ChapterReaderPageState();
@@ -663,7 +649,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     final name = ref.watch(chapterNameProvider);
     _ChapterLink link(int i) => (
       name: name(keys![i], i),
-      open: () => widget.openChapter(context, keys[i]),
+      open: () => context.go(TextRoutes.chapter(keys[i])),
     );
     final marked = ref.watch(readerMarkedLinesProvider(widget.chapterKey));
     final layout = ref.watch(textLayoutProvider);

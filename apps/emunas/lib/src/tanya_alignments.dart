@@ -22,6 +22,7 @@ class TanyaAlignments {
     for (final (:area, series: group) in tanyaSeries(catalog)) {
       final title = group.title.pick(catalog.language(area.id)).value;
       final chapters = _areas[area.id] ??= {};
+      _seriesOf[area.id] = group.id;
       for (final c in group.classes) {
         _areaOf[c.id] = area.id;
         final readings = timings.classes[c.id] ?? const <TanyaReading>[];
@@ -62,6 +63,7 @@ class TanyaAlignments {
   }
 
   final _areas = <String, Map<String, _Chapter>>{};
+  final _seriesOf = <String, String>{};
   final _areaOf = <String, String>{};
 
   /// The classes of [area] that read [chapterKey]; null when none does. The
@@ -81,7 +83,7 @@ class TanyaAlignments {
 
   /// The area whose classes the text goes with: the one of the Tanya class
   /// in the player, else the one the listener chose.
-  late final _area = Provider<String?>(
+  late final area = Provider<String?>(
     (ref) =>
         _areaOf[ref.watch(
           playbackProvider.select((s) => s.currentLecture?.id),
@@ -89,9 +91,12 @@ class TanyaAlignments {
         ref.watch(currentAreaProvider)?.id,
   );
 
+  /// The Tanya series of [area].
+  late final series = Provider<String?>((ref) => _seriesOf[ref.watch(area)]);
+
   /// Gives the text reader these alignments, after `textReaderOverrides`.
   late final Override override = chapterAlignmentsProvider.overrideWith(
-    (ref, key) async => of(key, area: ref.watch(_area)),
+    (ref, key) async => of(key, area: ref.watch(area)),
   );
 }
 

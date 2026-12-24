@@ -292,12 +292,20 @@ void main() {
       expect(find.byType(InkWell), findsNothing);
     });
 
+    test('a guide in Hebrew letters reads right to left', () {
+      expect(guideTextDirection('דער בינוני'), TextDirection.rtl);
+      expect(guideTextDirection('The beinoni'), TextDirection.ltr);
+      // An English sentence that opens with a Hebrew word.
+      expect(guideTextDirection('בינוני is his word'), TextDirection.ltr);
+    });
+
     test('clock times', () {
       expect(clockTime(0), '0:00');
       expect(clockTime(268.8), '4:28');
       expect(clockTime(3868), '1:04:28');
       expect(classShortName('059 Tape015-Side1-Ch9.mp3'), '059');
       expect(classShortName('Intro.mp3'), 'Intro.mp3');
+      expect(classShortName('Intro.mp3', ordinal: 2), '2');
     });
   });
 

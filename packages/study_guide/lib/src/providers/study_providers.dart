@@ -57,6 +57,14 @@ final studyIndexProvider = Provider<AsyncValue<StudyIndex?>>(
   name: 'studyIndex',
 );
 
+/// The catalog series whose guide a chapter shows when the reader has no
+/// teacher there, because no class reads its lines; none unless the app
+/// says ([StudyGuidePlugin.defaultSeries]).
+final studyDefaultSeriesProvider = Provider<String?>(
+  (ref) => null,
+  name: 'studyDefaultSeries',
+);
+
 /// Which guide chapter [key] shows, or why none ([chooseGuide]): for the
 /// class in the player and the reader's teacher. Also the reason the
 /// reading options give when there is none.
@@ -73,7 +81,9 @@ final studyGuideChoiceProvider = Provider.autoDispose
         loadedReadsChapter: ref.watch(
           readerClassChoiceProvider(key).select((c) => c.chosen != null),
         ),
-        teacherId: ref.watch(readerTeacherProvider(key).select((t) => t?.id)),
+        teacherId:
+            ref.watch(readerTeacherProvider(key).select((t) => t?.id)) ??
+            ref.watch(studyDefaultSeriesProvider),
       );
     }, name: 'studyGuideChoice');
 

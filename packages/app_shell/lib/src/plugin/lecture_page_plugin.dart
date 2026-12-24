@@ -26,9 +26,9 @@ abstract class LecturePagePlugin {
   List<LectureLink> links(WidgetRef ref, LecturePageScope scope) => const [];
 }
 
-/// A button on a class's page that opens [location] over it, so Back returns
-/// to the class: a page of the library's tab, the app's own ones
-/// (`LibraryConfig.routes`) included.
+/// A button on a class's page that jumps to [location], a page in one of the
+/// app's own tabs (`LibraryConfig.tabs`). The class's page stays open in the
+/// library's tab.
 @immutable
 final class LectureLink {
   const LectureLink({

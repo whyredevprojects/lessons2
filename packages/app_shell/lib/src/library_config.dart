@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'plugin/lecture_page_plugin.dart';
+import 'router/library_tab.dart';
 
 part 'library_config.g.dart';
 
@@ -16,7 +16,7 @@ final class LibraryConfig {
     this.onAbout,
     this.lecturePagePlugins = const [],
     this.underMiniPlayer,
-    this.routes = const [],
+    this.tabs = const [],
   });
 
   /// The app bar's title.
@@ -41,10 +41,10 @@ final class LibraryConfig {
   /// offer about the class playing, say); empty when it has nothing to show.
   final WidgetBuilder? underMiniPlayer;
 
-  /// Pages of the app's own in the library's tab, beside the library's under
-  /// `/` (so their paths are relative), for a [LectureLink] to open. Read
-  /// once, when the router is made.
-  final List<RouteBase> routes;
+  /// Tabs of the app's own, after the library's (the text its classes learn,
+  /// say). A [LectureLink] can open their pages. Read once, when the router
+  /// is made.
+  final List<LibraryTab> tabs;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

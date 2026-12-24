@@ -21,6 +21,9 @@ abstract final class TanyaChapters {
     return i < 1 ? null : i;
   }
 
+  /// What stands for the chapter in the contents: its number.
+  static String mark(String key) => number(key)?.toString() ?? 'הק׳';
+
   static String name(String key) => switch (number(key)) {
     final n? => 'Tanya, Perek $n',
     null => 'Tanya, Hakdamah',

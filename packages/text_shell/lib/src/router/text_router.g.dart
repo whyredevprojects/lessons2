@@ -61,4 +61,4 @@ final class TextRouterProvider
   }
 }
 
-String _$textRouterHash() => r'7cc4f4c0fed88f76efcbf00f2d4967412026a0d5';
+String _$textRouterHash() => r'4af25c747a49a63ac00872acbc31669f81e5f245';

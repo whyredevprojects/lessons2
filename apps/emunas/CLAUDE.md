@@ -5,8 +5,8 @@ library shell ([`packages/app_shell`](../../packages/app_shell/CLAUDE.md)),
 with the AI-made notes of each class
 ([`packages/class_notes`](../../packages/class_notes/CLAUDE.md)) on its page,
 and the text of the Tanya
-([`packages/text_shell`](../../packages/text_shell/CLAUDE.md)'s reader) from
-the classes that learn it.
+([`packages/text_shell`](../../packages/text_shell/CLAUDE.md)'s contents and
+reader) as a tab, opened from the classes that learn it too.
 
 ## How to refer to him
 
@@ -32,6 +32,13 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
   for the classes that read enough of the text; the others only open it.
   The reader gets one language's classes at a time
   (`tanya_alignments.dart`): to it, any class it is given may play a line.
+
+- **The Tanya's study guide is the classes' write-ups**
+  ([`packages/study_guide`](../../packages/study_guide/CLAUDE.md), filled by
+  `tanya_study_guide.dart`): arranged by chapter, with the timings saying
+  which lines each part goes with and where a class moves to the next
+  chapter. There is no translation of the text to show. It is read in the
+  language picked for the same classes' notes.
 
 ## Invariants
 
