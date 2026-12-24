@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'plugin/lecture_page_plugin.dart';
+
 part 'library_config.g.dart';
 
 /// What an app sets about the lecture library, beside its data: its name
@@ -11,6 +13,7 @@ final class LibraryConfig {
     this.showMenu = false,
     this.homeHeader,
     this.onAbout,
+    this.lecturePagePlugins = const [],
   });
 
   /// The app bar's title.
@@ -27,6 +30,9 @@ final class LibraryConfig {
 
   /// Opens the app's About, from the menu.
   final void Function(BuildContext context)? onAbout;
+
+  /// What the app adds to a class's page, in order.
+  final List<LecturePagePlugin> lecturePagePlugins;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

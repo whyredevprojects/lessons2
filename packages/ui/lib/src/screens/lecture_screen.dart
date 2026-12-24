@@ -5,10 +5,11 @@ import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/lecture_tabs_view.dart';
 import '../widgets/seek_slider.dart';
 import '../widgets/speed_menu.dart';
 
-class LectureScreen extends StatelessWidget {
+class LectureScreen extends StatefulWidget {
   final Lecture lecture;
 
   /// null while the favorite state is loading (shows disabled neutral icon).
@@ -39,6 +40,14 @@ class LectureScreen extends StatelessWidget {
   /// Shown first in the body (e.g. an [ExtraContentNotice]).
   final Widget? notice;
 
+  /// What the app adds about the class, in tabs under the player (beside it
+  /// on a wide screen). With none the page has no tab bar.
+  final List<LectureTab> tabs;
+
+  /// With [tabs], told when play / pause scrolls out of view (see
+  /// [LectureTabsView.onPlayerHidden]).
+  final ValueChanged<VoidCallback?>? onPlayerHidden;
+
   const LectureScreen({
     super.key,
     required this.lecture,
@@ -63,12 +72,69 @@ class LectureScreen extends StatelessWidget {
     this.isCompleted,
     this.onToggleCompleted,
     this.notice,
+    this.tabs = const [],
+    this.onPlayerHidden,
   });
+
+  @override
+  State<LectureScreen> createState() => _LectureScreenState();
+}
+
+class _LectureScreenState extends State<LectureScreen> {
+  final _playButtonKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
     final screenSize = screenSizeOf(context);
     final hPad = horizontalPaddingFor(screenSize);
+    final lecture = widget.lecture;
+    final notice = widget.notice;
+    final info = _LectureInfo(
+      playButtonKey: _playButtonKey,
+      lecture: lecture,
+      isFavorited: widget.isFavorited,
+      isPlaying: widget.isPlaying,
+      isLoading: widget.isLoading,
+      isCurrentLecture: widget.isCurrentLecture,
+      position: widget.position,
+      duration: widget.duration,
+      speed: widget.speed,
+      onPlayPause: widget.onPlayPause,
+      onToggleFavorite: widget.onToggleFavorite,
+      onStop: widget.onStop,
+      onSkipForward: widget.onSkipForward,
+      onSkipBackward: widget.onSkipBackward,
+      onSeek: widget.onSeek,
+      onSetSpeed: widget.onSetSpeed,
+      downloadButton: widget.downloadButton,
+      autoplayNext: widget.autoplayNext,
+      onToggleAutoplay: widget.onToggleAutoplay,
+      isCompleted: widget.isCompleted,
+      onToggleCompleted: widget.onToggleCompleted,
+    );
+    final resources = _ResourcesPanel(
+      lecture: lecture,
+      onResourceTapped: widget.onResourceTapped,
+    );
+
+    if (widget.tabs.isNotEmpty) {
+      return LectureTabsView(
+        tabs: widget.tabs,
+        playButtonKey: _playButtonKey,
+        onPlayerHidden: widget.onPlayerHidden,
+        lead: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (notice != null) ...[notice, const SizedBox(height: 16)],
+            info,
+            if (lecture.resources.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              resources,
+            ],
+          ],
+        ),
+      );
+    }
 
     if (screenSize == ScreenSize.expanded && lecture.resources.isNotEmpty) {
       return ContentConstraint(
@@ -77,43 +143,13 @@ class LectureScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (notice != null) ...[notice!, const SizedBox(height: 16)],
+              if (notice != null) ...[notice, const SizedBox(height: 16)],
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 3,
-                    child: _LectureInfo(
-                      lecture: lecture,
-                      isFavorited: isFavorited,
-                      isPlaying: isPlaying,
-                      isLoading: isLoading,
-                      isCurrentLecture: isCurrentLecture,
-                      position: position,
-                      duration: duration,
-                      speed: speed,
-                      onPlayPause: onPlayPause,
-                      onToggleFavorite: onToggleFavorite,
-                      onStop: onStop,
-                      onSkipForward: onSkipForward,
-                      onSkipBackward: onSkipBackward,
-                      onSeek: onSeek,
-                      onSetSpeed: onSetSpeed,
-                      downloadButton: downloadButton,
-                      autoplayNext: autoplayNext,
-                      onToggleAutoplay: onToggleAutoplay,
-                      isCompleted: isCompleted,
-                      onToggleCompleted: onToggleCompleted,
-                    ),
-                  ),
+                  Expanded(flex: 3, child: info),
                   const SizedBox(width: 32),
-                  Expanded(
-                    flex: 2,
-                    child: _ResourcesPanel(
-                      lecture: lecture,
-                      onResourceTapped: onResourceTapped,
-                    ),
-                  ),
+                  Expanded(flex: 2, child: resources),
                 ],
               ),
             ],
@@ -127,35 +163,11 @@ class LectureScreen extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.all(hPad),
         children: [
-          if (notice != null) ...[notice!, const SizedBox(height: 16)],
-          _LectureInfo(
-            lecture: lecture,
-            isFavorited: isFavorited,
-            isPlaying: isPlaying,
-            isLoading: isLoading,
-            isCurrentLecture: isCurrentLecture,
-            position: position,
-            duration: duration,
-            speed: speed,
-            onPlayPause: onPlayPause,
-            onToggleFavorite: onToggleFavorite,
-            onStop: onStop,
-            onSkipForward: onSkipForward,
-            onSkipBackward: onSkipBackward,
-            onSeek: onSeek,
-            onSetSpeed: onSetSpeed,
-            downloadButton: downloadButton,
-            autoplayNext: autoplayNext,
-            onToggleAutoplay: onToggleAutoplay,
-            isCompleted: isCompleted,
-            onToggleCompleted: onToggleCompleted,
-          ),
+          if (notice != null) ...[notice, const SizedBox(height: 16)],
+          info,
           if (lecture.resources.isNotEmpty) ...[
             const SizedBox(height: 24),
-            _ResourcesPanel(
-              lecture: lecture,
-              onResourceTapped: onResourceTapped,
-            ),
+            resources,
           ],
         ],
       ),
@@ -185,7 +197,11 @@ class _LectureInfo extends StatelessWidget {
   final bool? isCompleted;
   final VoidCallback? onToggleCompleted;
 
+  /// On the row with play / pause.
+  final Key playButtonKey;
+
   const _LectureInfo({
+    required this.playButtonKey,
     required this.lecture,
     this.isFavorited,
     required this.isPlaying,
@@ -233,6 +249,7 @@ class _LectureInfo extends StatelessWidget {
           ),
         const SizedBox(height: 24),
         Row(
+          key: playButtonKey,
           children: [
             FilledButton.icon(
               key: TestKeys.playPause,

@@ -36,6 +36,10 @@ abstract class TestKeys {
   static Key seriesLectureTile(String lectureId) =>
       Key('series_lecture_tile_$lectureId');
 
+  // A class page's tabs
+  static const lectureTabs = Key('lecture_tabs');
+  static Key lectureTab(String tabId) => Key('lecture_tab_$tabId');
+
   // "More" group (one per screen) and the extra-content notice
   static const moreGroupToggle = Key('more_group_toggle');
   static const extraContentNotice = Key('extra_content_notice');

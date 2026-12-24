@@ -21,6 +21,7 @@ export 'src/router/settings_route.dart';
 export 'src/router/shell_router.dart';
 export 'src/router/tab_routes.dart';
 export 'src/widgets/download_actions.dart';
+export 'src/widgets/hidden_player.dart' show hiddenPlayersProvider;
 export 'src/widgets/playback_mini_player.dart' show PlaybackMiniPlayer;
 export 'src/widgets/shell_back.dart';
 export 'src/widgets/start_screen_dialog.dart' show confirmStartScreen;

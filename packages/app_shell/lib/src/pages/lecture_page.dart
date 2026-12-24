@@ -6,19 +6,121 @@ import 'package:ui/ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:app_core/app_core.dart';
 
+import '../library_config.dart';
+import '../plugin/lecture_page_plugin.dart';
 import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/download_actions.dart';
+import '../widgets/hidden_player.dart';
 import '../widgets/main_scaffold.dart';
 import 'missing_content_actions.dart';
 
-class LecturePage extends ConsumerWidget {
+class LecturePage extends StatelessWidget {
   final String lectureId;
 
   const LecturePage({super.key, required this.lectureId});
 
+  // Keyed by class: following autoplay replaces the page in place, and the
+  // next class starts with a state of its own.
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) =>
+      _LecturePage(key: ValueKey(lectureId), lectureId: lectureId);
+}
+
+class _LecturePage extends ConsumerStatefulWidget {
+  const _LecturePage({super.key, required this.lectureId});
+
+  final String lectureId;
+
+  @override
+  ConsumerState<_LecturePage> createState() => _LecturePageState();
+}
+
+class _LecturePageState extends ConsumerState<_LecturePage> {
+  String get lectureId => widget.lectureId;
+
+  /// [LecturePageScope.position].
+  final _position = ValueNotifier<Duration?>(null);
+
+  // Kept for dispose, where ref can no longer be used.
+  late final HiddenPlayers _hiddenPlayers;
+
+  @override
+  void initState() {
+    super.initState();
+    _hiddenPlayers = ref.read(hiddenPlayersProvider.notifier);
+    ref.listenManual(
+      playbackProvider.select(
+        (s) => s.currentLecture?.id == lectureId ? s.position : null,
+      ),
+      (_, position) => _position.value = position,
+      fireImmediately: true,
+    );
+  }
+
+  @override
+  void dispose() {
+    _position.dispose();
+    // Not now: providers can't change while the tree is being torn down.
+    final (players, id) = (_hiddenPlayers, lectureId);
+    if (_playerHidden) {
+      Future.microtask(() => players.show(id));
+    }
+    super.dispose();
+  }
+
+  bool _playerHidden = false;
+
+  void _onPlayerHidden(VoidCallback? show) {
+    // After the frame: this can come from the page's own layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _playerHidden = show != null;
+      show == null
+          ? _hiddenPlayers.show(lectureId)
+          : _hiddenPlayers.hide(lectureId, show);
+    });
+  }
+
+  void _playFrom(Lecture lecture, Duration at) {
+    final playback = ref.read(playbackProvider);
+    final notifier = ref.read(playbackProvider.notifier);
+    // Seek only within a class that is actually loaded: one still loading,
+    // or whose load failed, is loaded again at the new start.
+    if (playback.currentLecture?.id == lecture.id &&
+        !playback.isLoading &&
+        playback.error == null) {
+      notifier.playFrom(at);
+    } else {
+      notifier.load(lecture, startAt: at);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Built apart from the page around them, which follows the player: the
+    // same tabs while it ticks.
+    final plugins = ref.watch(
+      libraryConfigProvider.select((c) => c.lecturePagePlugins),
+    );
+    final lecture = plugins.isEmpty
+        ? null
+        : ref.watch(lectureProvider(lectureId)).value;
+    final tabs = <LectureTab>[];
+    if (lecture != null) {
+      final scope = LecturePageScope(
+        lecture: lecture,
+        position: _position,
+        playFrom: (at) => _playFrom(lecture, at),
+      );
+      for (final plugin in plugins) {
+        tabs.addAll(plugin.tabs(ref, scope));
+      }
+    }
+    return Consumer(builder: (context, ref, _) => _page(context, ref, tabs));
+  }
+
+  Widget _page(BuildContext context, WidgetRef ref, List<LectureTab> tabs) {
     // Autoplay moved on from this class: follow it, but only while this
     // page is the one on screen (not in a tab in the background, not under
     // Downloads), and in place, so Back still goes where it went before.
@@ -125,6 +227,8 @@ class LecturePage extends ConsumerWidget {
           }
 
           return LectureScreen(
+            tabs: tabs,
+            onPlayerHidden: _onPlayerHidden,
             lecture: lecture,
             notice: isExtraContent ? const ExtraContentNotice() : null,
             isFavorited: favAsync.value,
