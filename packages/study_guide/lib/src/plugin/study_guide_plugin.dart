@@ -36,9 +36,9 @@ class StudyGuidePlugin extends ReaderPlugin {
   /// without it, no option or description offers one.
   final bool hasTranslation;
 
-  /// The catalog series whose guide shows on a chapter none of the text's
+  /// The catalog series whose guide shows on a chapter (by its key) none of the text's
   /// classes read ([studyDefaultSeriesProvider]).
-  final String? Function(Ref ref)? defaultSeries;
+  final String? Function(Ref ref, String chapterKey)? defaultSeries;
 
   @override
   String get id => 'studyGuide';

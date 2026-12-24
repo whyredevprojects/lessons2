@@ -6,7 +6,8 @@ import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
-import 'package:text_shell/text_shell.dart' show chapterAlignmentsProvider;
+import 'package:text_shell/text_shell.dart'
+    show chapterAlignmentsProvider, textSettingsProvider;
 
 import 'support/sample_catalog.dart';
 
@@ -60,21 +61,38 @@ final _timings = TanyaTimings({
 void main() {
   final alignments = TanyaAlignments(_catalog, _timings);
 
-  test("a chapter has its area's classes only, in the catalog's order", () {
-    Iterable<String>? classes(String key, String area) =>
-        alignments.of(key, area: area)?.lectures.map((l) => l.id);
-    expect(classes('chapter-1', 'en'), ['en1', 'en2']);
-    expect(classes('chapter-2', 'en'), ['en1']);
-    expect(classes('chapter-1', 'yi'), ['yi1']);
-    expect(classes('foreword', 'yi'), ['yi1']);
-    expect(classes('foreword', 'en'), isNull);
-    expect(alignments.of('chapter-1', area: null), isNull);
+  test('a chapter has the classes of every language, the first one leading, '
+      "in the catalog's order", () {
+    Iterable<String>? classes(String key, String? first) =>
+        alignments.of(key, first: first)?.lectures.map((l) => l.id);
+    expect(classes('chapter-1', 'en'), ['en1', 'en2', 'yi1']);
+    expect(classes('chapter-1', 'yi'), ['yi1', 'en1', 'en2']);
+    expect(classes('chapter-1', null), ['en1', 'en2', 'yi1']);
+    // Only one language has a class here, whichever is wanted.
+    expect(classes('chapter-2', 'yi'), ['en1']);
+    expect(classes('foreword', 'en'), ['yi1']);
+    expect(classes('chapter-3', 'en'), isNull);
+  });
+
+  test('the languages are the series to pick from, and a line knows which '
+      'of them read it', () {
+    final data = alignments.of('chapter-1', first: 'yi')!;
+    expect(data.series.map((s) => s.id), ['tanya-yi', 'tanya-en']);
+    final a = data.lines.singleWhere((l) => l.lineId == 'a');
+    expect(a.refs.map((r) => data.lectures[r.lecture].id), [
+      'yi1',
+      'en1',
+      'en1',
+    ]);
+    final b = data.lines.singleWhere((l) => l.lineId == 'b');
+    expect(b.refs.map((r) => data.lectures[r.lecture].id), ['en1', 'en2']);
   });
 
   test('a line plays from the reading that opens with its beginning', () {
-    final data = alignments.of('chapter-1', area: 'en')!;
+    final data = alignments.of('chapter-1', first: 'en')!;
     final line = data.lines.singleWhere((l) => l.lineId == 'a');
-    expect(line.refs.map((r) => r.startSeconds), [90, 150]);
+    // The class's own two readings, then the other language's.
+    expect(line.refs.map((r) => r.startSeconds), [90, 150, 60]);
     expect(
       data.playableRefs(line, const RefPreference(), null).first.startSeconds,
       150,
@@ -83,7 +101,7 @@ void main() {
 
   test("the start of the class is offered on its first chapter only", () {
     double? offered(String key) {
-      final data = alignments.of(key, area: 'en')!;
+      final data = alignments.of(key, first: 'en')!;
       return data.playStart(data.lines.first.refs.first).offerStartSeconds;
     }
 
@@ -91,7 +109,8 @@ void main() {
     expect(offered('chapter-2'), isNull);
   });
 
-  test('the text goes with the Tanya class playing, else the area', () async {
+  test('the text starts with the language of the Tanya class playing, else '
+      'the area, else the first', () async {
     final content = EmunasContentDataSource(_catalog);
     final container = ProviderContainer(
       overrides: [
@@ -117,12 +136,22 @@ void main() {
         .read(playbackProvider.notifier)
         .load(await content.getLecture(id), startPlaying: false);
 
-    await container.read(appSettingsProvider.notifier).setArea('en');
-    expect(await classes(), ['en1', 'en2']);
-    await load('yi1');
-    expect(await classes(), ['yi1']);
+    // Nothing chosen on the home page.
+    expect(await classes(), ['en1', 'en2', 'yi1']);
+    await container.read(appSettingsProvider.notifier).setArea('yi');
+    expect(await classes(), ['yi1', 'en1', 'en2']);
+    await load('en1');
+    expect(await classes(), ['en1', 'en2', 'yi1']);
     // Not of the Tanya: the area again.
     await load('yi9');
-    expect(await classes(), ['en1', 'en2']);
+    expect(await classes(), ['yi1', 'en1', 'en2']);
+
+    // The guide of a chapter no class reads line by line goes by the
+    // language picked in the reader first.
+    expect(container.read(alignments.seriesInOrder), ['tanya-yi', 'tanya-en']);
+    await container
+        .read(textSettingsProvider.notifier)
+        .setPreferredSeries('tanya-en');
+    expect(container.read(alignments.seriesInOrder), ['tanya-en', 'tanya-yi']);
   });
 }

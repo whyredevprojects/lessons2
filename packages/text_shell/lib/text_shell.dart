@@ -64,12 +64,14 @@ List<Override> textShellOverrides({
 /// that mounts [bookRoute]. Autoplay stays that shell's:
 /// [TextNextLectureResolver] would stop it after every class the text
 /// doesn't follow. [chapterName] and [chapterMark] name the chapters
-/// ([chapterNameProvider], [chapterMarkProvider]).
+/// ([chapterNameProvider], [chapterMarkProvider]), and [seriesWording] says
+/// what tells the classes' series apart ([seriesWordingProvider]).
 List<Override> textReaderOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   ChapterName? chapterName,
   ChapterName? chapterMark,
+  SeriesWording? seriesWording,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
 }) {
@@ -80,6 +82,8 @@ List<Override> textReaderOverrides({
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),
     if (chapterName != null) chapterNameProvider.overrideWithValue(chapterName),
     if (chapterMark != null) chapterMarkProvider.overrideWithValue(chapterMark),
+    if (seriesWording != null)
+      seriesWordingProvider.overrideWithValue(seriesWording),
     textLayoutProvider.overrideWithValue(layout),
     readerPluginsProvider.overrideWithValue(List.unmodifiable(plugins)),
     ...layout.overrides,

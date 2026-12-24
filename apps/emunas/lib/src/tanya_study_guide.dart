@@ -86,6 +86,10 @@ class TanyaStudyGuides {
     ];
   }
 
+  /// Whether [seriesId] has a guide of [chapterKey].
+  bool has(String seriesId, String chapterKey) =>
+      _series[seriesId]?.chapters.containsKey(chapterKey) ?? false;
+
   StudyIndex get _index => StudyIndex(
     series: [
       for (final MapEntry(key: id, value: series) in _series.entries)
@@ -335,8 +339,12 @@ StudyGuidePlugin tanyaStudyGuide(
     return guides.source(languageOf: (own) => picked[own] ?? own);
   },
   hasTranslation: false,
-  // The other chapters show the classes in the listener's language too.
-  defaultSeries: (ref) => ref.watch(alignments.series),
+  // The chapters no class reads line by line: the listener's language when
+  // its classes learn the chapter, else one that does.
+  defaultSeries: (ref, key) => ref
+      .watch(alignments.seriesInOrder)
+      .where((id) => guides.has(id, key))
+      .firstOrNull,
 );
 
 /// "Study guide language" in the reading options, while the guide is on: the
@@ -366,8 +374,10 @@ class _LanguageOption extends ReadingOption {
 
   @override
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
-    final own = ref.watch(plugin.alignments.area);
-    if (own == null || !ref.watch(studyGuideViewPref.provider)) return null;
+    if (!ref.watch(studyGuideViewPref.provider)) return null;
+    final guide = ref.watch(studyGuideRefProvider(scope.chapterKey));
+    final own = plugin.alignments.areaOfSeries(guide?.series.catalogSeriesId);
+    if (own == null) return null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,

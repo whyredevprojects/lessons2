@@ -302,7 +302,7 @@ void main() {
         plugin: (source) => StudyGuidePlugin.watching((ref) {
           built.add(ref.watch(series));
           return source;
-        }, defaultSeries: (ref) => '37'),
+        }, defaultSeries: (ref, key) => '37'),
       );
       await _listen(c, studyGuideProvider(_key));
       expect(c.read(studyGuideProvider(_key)).value, isNotNull);

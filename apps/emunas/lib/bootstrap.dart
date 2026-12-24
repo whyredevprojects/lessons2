@@ -62,6 +62,7 @@ Future<void> bootstrapEmunas() async {
           settings: await HiveTextSettingsStore.open(),
           chapterName: (key, _) => TanyaChapters.name(key),
           chapterMark: (key, _) => TanyaChapters.mark(key),
+          seriesWording: tanyaSeriesWording,
           layout: TanyaLayout(tanya),
           plugins: [
             tanyaStudyGuide(

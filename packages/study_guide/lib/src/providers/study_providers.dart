@@ -57,11 +57,11 @@ final studyIndexProvider = Provider<AsyncValue<StudyIndex?>>(
   name: 'studyIndex',
 );
 
-/// The catalog series whose guide a chapter shows when the reader has no
+/// The catalog series whose guide chapter [key] shows when the reader has no
 /// teacher there, because no class reads its lines; none unless the app
 /// says ([StudyGuidePlugin.defaultSeries]).
-final studyDefaultSeriesProvider = Provider<String?>(
-  (ref) => null,
+final studyDefaultSeriesProvider = Provider.autoDispose.family<String?, String>(
+  (ref, key) => null,
   name: 'studyDefaultSeries',
 );
 
@@ -83,7 +83,7 @@ final studyGuideChoiceProvider = Provider.autoDispose
         ),
         teacherId:
             ref.watch(readerTeacherProvider(key).select((t) => t?.id)) ??
-            ref.watch(studyDefaultSeriesProvider),
+            ref.watch(studyDefaultSeriesProvider(key)),
       );
     }, name: 'studyGuideChoice');
 

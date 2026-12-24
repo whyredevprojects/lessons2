@@ -199,7 +199,9 @@ An app on the lecture shell can show the text its classes learn: it makes
 passes `textReaderOverrides` instead of `textShellOverrides`, which leaves
 autoplay to its own shell. Reader plugins work there as here. Chapter names
 and their marks in the contents are the app's (`chapterNameProvider`,
-`chapterMarkProvider`). The scaffold's "From start of class" offer isn't
+`chapterMarkProvider`), and so are the words for picking a series of classes
+when what tells them apart isn't the teacher (`seriesWordingProvider`). The
+scaffold's "From start of class" offer isn't
 there: an app whose classes are aligned to the text puts `FromStartBar` under
 its own mini player.
 `apps/emunas` does all this.
