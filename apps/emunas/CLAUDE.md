@@ -1,0 +1,42 @@
+# CLAUDE.md — apps/emunas
+
+The Emunas app: the shiurim of Harav Moshe Wolfson zt"l on the lecture
+library shell ([`packages/app_shell`](../../packages/app_shell/CLAUDE.md)),
+with the AI-made notes of each class
+([`packages/class_notes`](../../packages/class_notes/CLAUDE.md)) on its page.
+
+## How to refer to him
+
+"The Mashgiach", "Rav Wolfson", "Rabbi Wolfson" or `Harav Moshe Wolfson
+zt"l`; in Hebrew letters "המשגיח". Never "the Rav" or "the Rov" as a
+stand-in, and never `shlit"a`. This goes for every text in the app.
+
+## What is here, and what is not
+
+- This folder holds what is Emunas's own: mapping the catalog and notes onto
+  the core's models, the words for the improved audio, the home header and
+  colors. Anything another app could want belongs in a package.
+- **The data is the emunas repository's** (`emunas_data`, the models;
+  `emunas_snapshot`, the files). Everything but the audio is bundled:
+  nothing is fetched, and new data is a new package version and a release.
+  Fix a title or a note there, never here.
+- Until those packages are on pub.dev they are pinned to a commit of that
+  repository, where the snapshot's data is not in git: see "The data" in
+  [README.md](README.md).
+
+## Invariants
+
+- **Ids are saved on devices** (favorites, positions, downloads, the chosen
+  area, the improved audio's version id): the catalog's are used as they are,
+  and none may be renamed after a release.
+- **Titles must be distinct**: many repeat in the catalog, and favorites and
+  recents show a title alone. `class_labels.dart` tells them apart, and
+  `test/bundled_catalog_test.dart` checks the whole catalog.
+- **Hebrew-script text carries its own direction** (`bidi.dart`), since the
+  shell lays titles out as plain strings in a left-to-right interface.
+- **Everything generated is shown with the catalog's AI label.** The series
+  descriptions and one-liners in the catalog are generated too; they are left
+  out where there is no room for the label.
+- **No cross-origin isolation headers on the web** (`web/_headers` in
+  shaar_hayichud): media.emunas.com doesn't send
+  `Cross-Origin-Resource-Policy`, so with them the browser blocks the audio.

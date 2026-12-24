@@ -65,3 +65,6 @@ coverage/
 # dotenv
 .env
 .claude/scheduled_tasks.lock
+
+# The emunas packages' data, built by .github/actions/emunas-data.
+.emunas/
