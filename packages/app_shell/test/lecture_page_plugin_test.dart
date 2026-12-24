@@ -82,6 +82,20 @@ class _Other extends LecturePagePlugin {
   ];
 }
 
+/// A button to a page of the app's own.
+class _Link extends LecturePagePlugin {
+  const _Link();
+
+  @override
+  List<LectureLink> links(WidgetRef ref, LecturePageScope scope) => const [
+    LectureLink(
+      label: 'Open the text',
+      icon: Icons.menu_book_outlined,
+      location: '/text/one',
+    ),
+  ];
+}
+
 class _App {
   final player = FakeAudioPlayerPort();
   late final ProviderContainer container;
@@ -107,7 +121,15 @@ class _App {
         allDownloadsProvider.overrideWith((ref) => downloads.watchAll()),
         downloadsSupportedProvider.overrideWithValue(true),
         libraryConfigProvider.overrideWithValue(
-          LibraryConfig(lecturePagePlugins: plugins),
+          LibraryConfig(
+            lecturePagePlugins: plugins,
+            routes: [
+              GoRoute(
+                path: 'text/one',
+                builder: (_, _) => const Text('the text itself'),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -140,6 +162,29 @@ void main() {
     await _App().pump(tester, plugins: [_Notes()], lectureId: 'lec2');
     expect(find.byType(TabBar), findsNothing);
     expect(_playButton, findsOneWidget);
+  });
+
+  testWidgets("a link opens the app's page over the class", (tester) async {
+    final app = _App();
+    await app.pump(tester, plugins: const [_Link()]);
+    expect(find.byType(TabBar), findsNothing);
+    await tester.tap(_playButton);
+    await settle(tester);
+    await tester.tap(find.text('Open the text'));
+    await settle(tester);
+    expect(find.text('the text itself'), findsOneWidget);
+
+    // The mini player goes back to the class rather than opening it again.
+    await tester.tap(
+      find.descendant(of: _miniPlayer, matching: find.text('In the Beginning')),
+    );
+    await settle(tester);
+    expect(find.text('the text itself'), findsNothing);
+    expect(app.router.state.uri.path, '/lecture/lec1');
+    expect(currentTabCanPop(app.router), isTrue);
+    app.router.pop();
+    await settle(tester);
+    expect(currentTabCanPop(app.router), isFalse);
   });
 
   testWidgets('tabs come from every plugin, in order', (tester) async {

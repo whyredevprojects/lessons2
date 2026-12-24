@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'plugin/lecture_page_plugin.dart';
@@ -14,6 +15,7 @@ final class LibraryConfig {
     this.homeHeader,
     this.onAbout,
     this.lecturePagePlugins = const [],
+    this.routes = const [],
   });
 
   /// The app bar's title.
@@ -33,6 +35,11 @@ final class LibraryConfig {
 
   /// What the app adds to a class's page, in order.
   final List<LecturePagePlugin> lecturePagePlugins;
+
+  /// Pages of the app's own in the library's tab, beside the library's under
+  /// `/` (so their paths are relative), for a [LectureLink] to open. Read
+  /// once, when the router is made.
+  final List<RouteBase> routes;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

@@ -27,6 +27,12 @@ import '../reader/reading_place_saver.dart';
 import '../router/text_routes.dart';
 import '../text/fonts.dart';
 
+typedef OpenChapter = void Function(BuildContext context, String chapterKey);
+
+/// This shell's own [OpenChapter]: the Text tab keeps the contents under it.
+void goToChapter(BuildContext context, String chapterKey) =>
+    context.go(TextRoutes.chapter(chapterKey));
+
 /// A chapter's text, the app's main screen: read it, tap a line to hear the
 /// best class explain it, follow along as the class plays. The app's
 /// [TextLayout] arranges the text; the page owns the lines (the core's
@@ -42,10 +48,18 @@ import '../text/fonts.dart';
 /// (`Scrollable.ensureVisible` on its key) and finding the topmost visible
 /// line a plain walk, with no offset estimates.
 class ChapterReaderPage extends ConsumerStatefulWidget {
-  const ChapterReaderPage({super.key, required this.chapterKey, this.lineId});
+  const ChapterReaderPage({
+    super.key,
+    required this.chapterKey,
+    this.lineId,
+    this.openChapter = goToChapter,
+  });
 
   final String chapterKey;
   final String? lineId;
+
+  /// Opens another chapter (the links at the end of the text).
+  final OpenChapter openChapter;
 
   @override
   ConsumerState<ChapterReaderPage> createState() => _ChapterReaderPageState();
@@ -646,6 +660,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     }
     final keys = ref.watch(chapterKeysProvider).value;
     final at = keys?.indexOf(widget.chapterKey) ?? -1;
+    final name = ref.watch(chapterNameProvider);
+    _ChapterLink link(int i) => (
+      name: name(keys![i], i),
+      open: () => widget.openChapter(context, keys[i]),
+    );
     final marked = ref.watch(readerMarkedLinesProvider(widget.chapterKey));
     final layout = ref.watch(textLayoutProvider);
     final theme = Theme.of(context);
@@ -707,7 +726,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      at >= 0 ? 'Chapter ${at + 1}' : widget.chapterKey,
+                      at >= 0 ? name(widget.chapterKey, at) : widget.chapterKey,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall,
                     ),
@@ -725,10 +744,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                     ),
                     if (keys != null && at >= 0)
                       _ChapterNav(
-                        previous: at > 0 ? keys[at - 1] : null,
-                        previousLabel: 'Chapter $at',
-                        next: at + 1 < keys.length ? keys[at + 1] : null,
-                        nextLabel: 'Chapter ${at + 2}',
+                        previous: at > 0 ? link(at - 1) : null,
+                        next: at + 1 < keys.length ? link(at + 1) : null,
                       ),
                   ],
                 ),
@@ -823,40 +840,50 @@ class _ClassSheetBinding extends ConsumerWidget {
 
 /// Previous / next chapter links at the end of the text.
 class _ChapterNav extends StatelessWidget {
-  const _ChapterNav({
-    this.previous,
-    required this.previousLabel,
-    this.next,
-    required this.nextLabel,
-  });
+  const _ChapterNav({this.previous, this.next});
 
-  final String? previous;
-  final String previousLabel;
-  final String? next;
-  final String nextLabel;
+  final _ChapterLink? previous;
+  final _ChapterLink? next;
 
   @override
   Widget build(BuildContext context) {
+    // Each takes at most half the row, so long names never overflow it.
+    Widget button(_ChapterLink link, IconData icon, IconAlignment side) =>
+        TextButton.icon(
+          onPressed: link.open,
+          icon: Icon(icon),
+          label: Text(link.name, overflow: TextOverflow.ellipsis),
+          iconAlignment: side,
+        );
     return Padding(
       padding: const EdgeInsets.only(top: 32),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          if (previous != null)
-            TextButton.icon(
-              onPressed: () => context.go(TextRoutes.chapter(previous!)),
-              icon: const Icon(Icons.chevron_left),
-              label: Text(previousLabel),
-            ),
-          const Spacer(),
-          if (next != null)
-            TextButton.icon(
-              onPressed: () => context.go(TextRoutes.chapter(next!)),
-              icon: const Icon(Icons.chevron_right),
-              label: Text(nextLabel),
-              iconAlignment: IconAlignment.end,
-            ),
+          Flexible(
+            child: switch (previous) {
+              final link? => button(
+                link,
+                Icons.chevron_left,
+                IconAlignment.start,
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
+          Flexible(
+            child: switch (next) {
+              final link? => button(
+                link,
+                Icons.chevron_right,
+                IconAlignment.end,
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
         ],
       ),
     );
   }
 }
+
+typedef _ChapterLink = ({String name, VoidCallback open});

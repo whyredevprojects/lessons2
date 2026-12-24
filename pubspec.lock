@@ -982,6 +982,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.3.8"
+  seforim_offline:
+    dependency: transitive
+    description:
+      path: "."
+      ref: "41f33ad4e11b0f3fc00814404d1898658dfda401"
+      resolved-ref: "41f33ad4e11b0f3fc00814404d1898658dfda401"
+      url: "https://github.com/whyredevprojects/seforim_offline.git"
+    source: git
+    version: "0.1.0"
   shaar_hayichud_data:
     dependency: transitive
     description:

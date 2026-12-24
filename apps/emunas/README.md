@@ -36,6 +36,12 @@ When the packages are published, replace the two `git:` dependencies with
 their versions, and delete that action and its step in
 `.github/workflows/emunas-preview.yml`.
 
+### The Tanya
+
+The text comes from [seforim_offline](https://github.com/whyredevprojects/seforim_offline),
+pinned to a commit until it is on pub.dev. While that repository is private,
+`dart pub get` needs git access to it.
+
 ## Web preview
 
 A pull request that touches this app or a package gets a preview at

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:app_core/app_core.dart';
 
+import '../library_config.dart';
 import '../widgets/main_scaffold.dart';
 import 'downloads_route.dart';
 import 'lecture_library_route.dart';
@@ -29,7 +30,13 @@ GoRouter appRouter(Ref ref) {
             AppShellWrapper(navigationShell: navigationShell, state: state),
         // In NavDestination's order.
         branches: [
-          StatefulShellBranch(routes: [lectureLibraryRoute()]),
+          StatefulShellBranch(
+            routes: [
+              lectureLibraryRoute(
+                extra: ref.read(libraryConfigProvider).routes,
+              ),
+            ],
+          ),
           StatefulShellBranch(routes: [progressRoute()]),
           StatefulShellBranch(routes: [favoritesRoute()]),
         ],
