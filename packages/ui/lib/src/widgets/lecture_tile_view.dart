@@ -41,6 +41,7 @@ class LectureTileView extends StatelessWidget {
       leading: leading,
       title: Text(lecture.title),
       subtitle: LectureLengthWithDownloadMark.orNull(
+        subtitle: lecture.subtitle,
         durationSeconds: lecture.durationSeconds,
         status: downloadStatus,
       ),

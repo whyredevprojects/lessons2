@@ -74,6 +74,7 @@ class SeriesScreen extends StatelessWidget {
         leading: CircleAvatar(radius: 16, child: Text('$number')),
         title: Text(lecture.title),
         subtitle: LectureLengthWithDownloadMark.orNull(
+          subtitle: lecture.subtitle,
           durationSeconds: lecture.durationSeconds,
           status: status,
         ),

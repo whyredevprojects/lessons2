@@ -28,6 +28,7 @@ This is a Melos-managed Dart/Flutter workspace.
 lessons2/
 ├── apps/
 │   ├── demo/                  # Flutter app entry point (runnable demo)
+│   ├── emunas/                # Emunas: Harav Moshe Wolfson's shiurim (app_shell), bundled catalog and notes
 │   └── shaar_hayichud/        # Shaar HaYichud: the book's text first (text_shell), real CDN audio
 ├── packages/
 │   ├── data_models/           # Freezed/JSON models + ContentDataSource interface
@@ -58,6 +59,11 @@ demo (apps/demo)
               ├── offline
               └── data_models
   └── data_mock ──> data_models
+
+emunas (apps/emunas)
+  ├── class_notes (a class page plugin) ──> app_shell
+  ├── app_shell
+  └── emunas_data, emunas_snapshot (catalog and notes; the emunas repo)
 
 shaar_hayichud (apps/shaar_hayichud)
   ├── text_sections (its layout of the text) ──> text_shell
@@ -113,6 +119,11 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
+- **`emunas`** maps the catalog and notes bundled from the
+  [emunas](https://github.com/whyredevprojects/emunas) repository onto the
+  lecture library, with an area per spoken language and an AI-improved
+  version of the audio. Its data packages are not on pub.dev yet: how to
+  build them is in [apps/emunas/README.md](apps/emunas/README.md).
 - **`shaar_hayichud`** builds a `ShaarHayichudContentDataSource` from the
   catalog published by
   [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
@@ -205,6 +216,10 @@ characters (Cloudflare's alias limit), as
 `claude/follow-along-audio-sync-vbzl2m` → `claude-follow-along-audio-sy`.
 To know when a new push is live, watch the PR for the preview comment (it
 is updated per deploy), or check the GitHub Actions run.
+
+A pull request that touches `apps/emunas` or a package also gets a preview
+of that app, at `https://emunas-pr-<number>.lessons2.pages.dev`
+(`.github/workflows/emunas-preview.yml`).
 
 The deployed app can be driven with the pre-installed Playwright/Chromium:
 launch with `proxy: {server: process.env.HTTPS_PROXY}` and

@@ -3,30 +3,37 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/duration_utils.dart';
 import 'download_button.dart';
 
-/// A class row's subtitle: its length, marked with [DownloadStatusGlyph]
-/// while it is downloaded or downloading.
+/// A class row's subtitle: the class's own [subtitle], if it has one, over
+/// its length, marked with [DownloadStatusGlyph] while it is downloaded or
+/// downloading.
 ///
 /// Use [LectureLengthWithDownloadMark.orNull] for a row that should have no
-/// subtitle when there is neither a length nor a mark.
+/// subtitle when there is none of these.
 class LectureLengthWithDownloadMark extends StatelessWidget {
   const LectureLengthWithDownloadMark({
     super.key,
+    this.subtitle,
     required this.durationSeconds,
     this.status,
   });
 
-  /// The subtitle, or null when the length is unknown and nothing is marked.
+  /// The row's subtitle, or null when there is nothing to show.
   static Widget? orNull({
+    String? subtitle,
     required num durationSeconds,
     DownloadStatus? status,
   }) {
-    if (durationSeconds <= 0 && !_marked(status)) return null;
+    if (subtitle == null && durationSeconds <= 0 && !_marked(status)) {
+      return null;
+    }
     return LectureLengthWithDownloadMark(
+      subtitle: subtitle,
       durationSeconds: durationSeconds,
       status: status,
     );
   }
 
+  final String? subtitle;
   final num durationSeconds;
   final DownloadStatus? status;
 
@@ -36,6 +43,18 @@ class LectureLengthWithDownloadMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
+    if (subtitle == null) return _length();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (durationSeconds > 0 || _marked(status)) _length(),
+      ],
+    );
+  }
+
+  Widget _length() {
     final length = durationSeconds > 0 ? formatLength(durationSeconds) : null;
     // The glyph draws nothing for other states, but the Row would still
     // change the layout, so unmarked rows stay a plain Text.

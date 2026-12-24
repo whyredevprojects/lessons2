@@ -1,0 +1,55 @@
+name: emunas
+description: The shiurim of Harav Moshe Wolfson zt"l.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  data_models:
+    path: ../../packages/data_models
+  app_services:
+    path: ../../packages/app_services
+  app_shell:
+    path: ../../packages/app_shell
+  # The AI-made notes on the class page (a class page plugin).
+  class_notes:
+    path: ../../packages/class_notes
+  offline:
+    path: ../../packages/offline
+  flutter_riverpod: ^3.4.3
+  just_audio_background: ^0.0.1-beta.17
+  # The catalog and the notes of each class, from the emunas repository.
+  # Until they are on pub.dev (then: ^1.0.0 and ^1.20261224.0) they come from
+  # that repository, where the snapshot's data is not in git: see "The data"
+  # in README.md.
+  emunas_data:
+    git:
+      url: https://github.com/whyredevprojects/emunas.git
+      ref: 611de1ea7160645b2f07fe2e969b21ee2d37b27b
+      path: dart/emunas_data
+  emunas_snapshot:
+    git:
+      url: https://github.com/whyredevprojects/emunas.git
+      ref: 611de1ea7160645b2f07fe2e969b21ee2d37b27b
+      path: dart/emunas_snapshot
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  app_core:
+    path: ../../packages/app_core
+  flutter_lints: ^6.0.0
+  icons_launcher: ^3.1.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icon/icon.png
