@@ -51,7 +51,11 @@ class NavigationTagScreen extends StatelessWidget {
     }
 
     final screenSize = screenSizeOf(context);
-    final columns = gridColumnsFor(screenSize);
+    // Classes are listed one to a line at any width, as in a series: their
+    // titles can be long, and a grid's cells have one height.
+    final columns = children.any((c) => c is LectureChild)
+        ? 1
+        : gridColumnsFor(screenSize);
     final hPad = horizontalPaddingFor(screenSize);
     final isExtra = this.isExtra ?? _literalExtra;
     final main = [
@@ -70,6 +74,7 @@ class NavigationTagScreen extends StatelessWidget {
           ? () => onPlayTapped!(child)
           : null,
       lectureTileBuilder: lectureTileBuilder,
+      inGrid: columns > 1,
     );
 
     final header = this.header;
@@ -134,12 +139,14 @@ class _NavigationChildTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onPlayTapped;
   final Widget Function(BuildContext, Lecture)? lectureTileBuilder;
+  final bool inGrid;
 
   const _NavigationChildTile({
     required this.child,
     required this.onTap,
     this.onPlayTapped,
     this.lectureTileBuilder,
+    required this.inGrid,
   });
 
   @override
@@ -213,7 +220,7 @@ class _NavigationChildTile extends StatelessWidget {
     };
 
     // Wrap in Card for grid visual polish when in a multi-column grid
-    if (gridColumnsFor(screenSizeOf(context)) > 1) {
+    if (inGrid) {
       return Card(margin: EdgeInsets.zero, child: tile);
     }
     return tile;

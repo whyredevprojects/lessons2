@@ -1,3 +1,4 @@
+import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
@@ -45,6 +46,23 @@ void main() {
       expect(find.byType(Row), findsNothing);
     });
 
+    testWidgets("the class's own subtitle over the length", (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Material(
+            child: LectureLengthWithDownloadMark.orNull(
+              subtitle: 'Perek 2',
+              durationSeconds: 600,
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.text('Perek 2')).dy,
+        lessThan(tester.getTopLeft(find.text('10 min')).dy),
+      );
+    });
+
     testWidgets('the mark alone when the length is unknown', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -59,5 +77,37 @@ void main() {
       expect(find.byIcon(Icons.offline_pin), findsOneWidget);
       expect(find.byType(Text), findsNothing);
     });
+  });
+
+  testWidgets('NavigationTagScreen: classes are one to a line on a wide '
+      'screen, however long the title', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final title = 'A long title ' * 12;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Material(
+          child: NavigationTagScreen(
+            onChildTapped: (_) {},
+            children: [
+              for (final (i, t) in [
+                title,
+                'Short',
+                'Short',
+                'Next row',
+              ].indexed)
+                NavigationChild.lecture(
+                  Lecture(id: '$i', title: t, durationSeconds: 600),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final long = tester.getRect(find.text(title));
+    final next = tester.getRect(find.text('Short').first);
+    expect(next.top, greaterThan(long.bottom));
+    expect(next.left, long.left);
   });
 }

@@ -78,6 +78,8 @@ likes.
 - `AudioVersionNote` — the line about which version of the audio plays.
 - `SpeedMenu`, `SeekSlider`, `LectureLengthWithDownloadMark` — player and
   class-row pieces shared by `MiniPlayer`, `LectureScreen` and the class lists.
+  A row shows the class's own subtitle, if any, over its length. Classes are
+  listed one to a line at any width, never in a grid.
 
 ### Utilities (`lib/src/utils/`)
 
