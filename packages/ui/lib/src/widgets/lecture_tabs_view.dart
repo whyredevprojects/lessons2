@@ -12,6 +12,7 @@ final class LectureTab {
     required this.id,
     required this.label,
     required this.slivers,
+    this.floating,
   });
 
   /// Unique on the page; the chosen tab stays chosen by it as tabs come
@@ -23,6 +24,10 @@ final class LectureTab {
   /// The tab's content, as slivers of the page's own scroll view (so a long
   /// list can be lazy). The page pads them; they bring no scroll view.
   final List<Widget> Function(BuildContext context) slivers;
+
+  /// Floats over the bottom of the tab while it is the one shown (a button
+  /// that comes and goes, say).
+  final WidgetBuilder? floating;
 }
 
 /// Lays out a class's page with [tabs] under its player ([lead]), all in
@@ -146,6 +151,23 @@ class _LectureTabsViewState extends State<LectureTabsView>
           Tab(key: TestKeys.lectureTab(t.id), text: t.label),
       ],
     );
+    Widget withFloating(Widget scrollView) => Stack(
+      children: [
+        Positioned.fill(child: scrollView),
+        if (tab.floating case final floating?)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 12,
+            child: Center(
+              child: KeyedSubtree(
+                key: ValueKey(tab.id),
+                child: Builder(builder: floating),
+              ),
+            ),
+          ),
+      ],
+    );
     final content = SliverPadding(
       padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 32),
       sliver: _content,
@@ -172,10 +194,12 @@ class _LectureTabsViewState extends State<LectureTabsView>
                   children: [
                     tabBar,
                     Expanded(
-                      child: CustomScrollView(
-                        key: ValueKey(tab.id),
-                        primary: false,
-                        slivers: [content],
+                      child: withFloating(
+                        CustomScrollView(
+                          key: ValueKey(tab.id),
+                          primary: false,
+                          slivers: [content],
+                        ),
                       ),
                     ),
                   ],
@@ -187,23 +211,25 @@ class _LectureTabsViewState extends State<LectureTabsView>
       );
     }
 
-    return _watched(
-      CustomScrollView(
-        controller: _scroll,
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.all(hPad),
-            sliver: SliverToBoxAdapter(child: widget.lead),
-          ),
-          PinnedHeaderSliver(
-            key: _tabBarKey,
-            child: Material(
-              color: Theme.of(context).colorScheme.surface,
-              child: tabBar,
+    return withFloating(
+      _watched(
+        CustomScrollView(
+          controller: _scroll,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.all(hPad),
+              sliver: SliverToBoxAdapter(child: widget.lead),
             ),
-          ),
-          content,
-        ],
+            PinnedHeaderSliver(
+              key: _tabBarKey,
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                child: tabBar,
+              ),
+            ),
+            content,
+          ],
+        ),
       ),
     );
   }

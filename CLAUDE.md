@@ -39,7 +39,8 @@ lessons2/
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
 │   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
-│   └── study_guide/           # A text_shell reader plugin: the study guide synced to the class
+│   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class
+│   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
 ```
@@ -106,6 +107,9 @@ shaar_hayichud (apps/shaar_hayichud)
   whose teacher allowed publication, and the advanced series, which stay
   hidden until a reader unlocks them in the plugin; both read with
   `shaar_hayichud_data`'s models.
+- **`class_notes`** is a plugin on `app_shell`'s class page slot: notes on a
+  class (summary, chapters, write-up, lists) that an app maps onto its
+  neutral model. For classes with notes but no text.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.

@@ -15,6 +15,9 @@ dependencies:
   # Its public seam only (text_shell.dart, text_shell_plugin.dart).
   text_shell:
     path: ../text_shell
+  # The "Now playing" chip.
+  ui:
+    path: ../ui
   flutter:
     sdk: flutter
   material_ui: ^1.10.0
