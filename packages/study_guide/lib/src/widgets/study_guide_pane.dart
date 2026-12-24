@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:text_shell/text_shell_plugin.dart' show LineClassStart, LineTap;
+import 'package:ui/ui.dart' show NowPlayingChip;
 
 import '../logic/audio_anchors.dart';
 import '../logic/block_timeline.dart';

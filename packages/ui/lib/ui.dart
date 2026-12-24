@@ -20,6 +20,7 @@ export 'src/widgets/lecture_tabs_view.dart';
 export 'src/widgets/lecture_tile_view.dart';
 export 'src/widgets/mini_player.dart';
 export 'src/widgets/more_group.dart';
+export 'src/widgets/now_playing_chip.dart';
 export 'src/widgets/seek_slider.dart';
 export 'src/widgets/speed_menu.dart';
 export 'src/widgets/topic_list.dart';

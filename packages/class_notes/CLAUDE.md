@@ -17,9 +17,19 @@ the shell knows nothing of notes.
   in the app's words.
 - **What it takes from the shell** is `lecture_page_plugin.dart` only, and
   all playing goes through the page's scope. Tests may use more.
-- Following the player rebuilds only what changes: the chapters listen to
-  the position and rebuild when the chapter does.
-- Everything is built as slivers, with lists lazy: a write-up is long.
+- **Following (`notes_follow.dart`)** is for the tabs that run through the
+  whole class in order; the others neither mark nor scroll. Rules:
+  - Nothing scrolls while the page's player is in view: on a phone both
+    share one scroll view, and it must not leave from under a finger.
+  - Only a scroll by hand stops it, with no timed return (a slow reader
+    keeps the place). The part under way back in view, a tap on a note or
+    the chip resumes it.
+  - What is tapped stays where it is until the class moves on from it.
+  - With a screen reader nothing scrolls by itself; the chip is offered.
+  - What is under way goes by time, not by the page's order.
+- A tab that follows rebuilds when the part under way changes, not on every
+  tick, and lays out all its rows, so that any can be scrolled to exactly (a
+  class has tens). The other lists are lazy.
 - The language picked is saved per default language, by code, in a Hive box
   of its own (on users' devices: never rename it or a code).
 - Tab names and the interface are English, like the rest of the shell.

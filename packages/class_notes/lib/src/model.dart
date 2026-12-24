@@ -139,11 +139,3 @@ final class NoteChapter {
 
   final List<NoteChapter> subchapters;
 }
-
-/// The index of the chapter under way at [position] (the last one started);
-/// null before the first, or with no position.
-int? chapterAt(List<NoteChapter> chapters, Duration? position) {
-  if (position == null) return null;
-  final i = chapters.lastIndexWhere((c) => c.start <= position);
-  return i < 0 ? null : i;
-}

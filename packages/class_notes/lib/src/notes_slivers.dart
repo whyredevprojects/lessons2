@@ -3,8 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show clockTime;
 
 import 'model.dart';
+import 'notes_follow.dart';
+import 'notes_timeline.dart';
 
-enum NotesTabContent { summary, chapters, writeup, more }
+enum NotesTabContent {
+  summary,
+  chapters,
+  writeup,
+  more;
+
+  /// Whether it runs through the whole class in order, so that it can follow
+  /// the class. The others' notes are picked from here and there.
+  bool get follows => this == chapters || this == writeup;
+}
 
 /// One tab of the notes, as a sliver: the language switch and the notice,
 /// then [content] of [edition], laid out in the edition's direction.
@@ -16,6 +27,8 @@ class NotesTabSliver extends StatelessWidget {
     required this.onLanguage,
     required this.onPlay,
     required this.position,
+    required this.following,
+    required this.wayBack,
     required this.content,
   });
 
@@ -28,6 +41,10 @@ class NotesTabSliver extends StatelessWidget {
 
   /// Where the player is in the class; null while it plays another.
   final ValueListenable<Duration?> position;
+  final NotesFollowing following;
+
+  /// Where a tab that follows offers its chip.
+  final ValueNotifier<NotesWayBack?> wayBack;
   final NotesTabContent content;
 
   @override
@@ -35,32 +52,35 @@ class NotesTabSliver extends StatelessWidget {
     final theme = Theme.of(context);
     final notice = edition.notice;
     final summary = edition.summary;
+    final head = [
+      if (languages.length > 1)
+        SliverToBoxAdapter(
+          child: _LanguageSwitch(
+            languages: languages,
+            selected: edition.language,
+            onSelected: onLanguage,
+          ),
+        ),
+      if (notice != null)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(_inset, 0, _inset, 16),
+            child: _Text(
+              notice,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+    ];
     return Directionality(
       textDirection: edition.language.direction,
       child: SliverMainAxisGroup(
         slivers: [
-          if (languages.length > 1)
-            SliverToBoxAdapter(
-              child: _LanguageSwitch(
-                languages: languages,
-                selected: edition.language,
-                onSelected: onLanguage,
-              ),
-            ),
-          if (notice != null)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(_inset, 0, _inset, 16),
-                child: _Text(
-                  notice,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
           ...switch (content) {
             NotesTabContent.summary => [
+              ...head,
               if (summary != null)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -70,22 +90,77 @@ class NotesTabSliver extends StatelessWidget {
                 ),
               ..._sections(edition.highlights),
             ],
-            NotesTabContent.chapters => [
-              _Chapters(
-                chapters: edition.chapters,
-                position: position,
-                onPlay: onPlay,
-              ),
-            ],
-            NotesTabContent.writeup => _sections(edition.writeup, prose: true),
-            NotesTabContent.more => _sections(edition.more),
+            NotesTabContent.chapters => [_chapters(head)],
+            NotesTabContent.writeup => [_writeup(head)],
+            NotesTabContent.more => [...head, ..._sections(edition.more)],
           },
         ],
       ),
     );
   }
 
-  List<Widget> _sections(List<NoteSection> sections, {bool prose = false}) => [
+  Widget _followed(
+    List<Widget> head,
+    List<({Duration? start, bool heading})> rows,
+    Widget Function(int row, bool current) builder,
+  ) => FollowedRows(
+    head: head,
+    timeline: NotesTimeline(rows),
+    position: position,
+    following: following,
+    wayBack: wayBack,
+    builder: (context, row, {required current}) => builder(row, current),
+  );
+
+  /// Plays from [start], keeping the row tapped, which starts at [row],
+  /// where it is.
+  void _playRow(Duration start, {Duration? row}) {
+    following.hold(row ?? start);
+    onPlay(start);
+  }
+
+  Widget _chapters(List<Widget> head) {
+    final chapters = edition.chapters;
+    return _followed(
+      head,
+      [for (final c in chapters) (start: c.start, heading: false)],
+      (i, current) => _Chapter(
+        chapters[i],
+        current: current,
+        onPlay: (start) => _playRow(start, row: chapters[i].start),
+      ),
+    );
+  }
+
+  Widget _writeup(List<Widget> head) {
+    final rows = <({Duration? start, bool heading})>[];
+    final content = <Widget Function(bool current)>[];
+    for (final section in edition.writeup) {
+      if (section.items.isEmpty) continue;
+      if (section.title case final title?) {
+        rows.add((start: section.start, heading: true));
+        content.add(
+          (current) => _SectionTitle(
+            title,
+            current: current,
+            onTap: switch (section.start) {
+              final start? => () => _playRow(start),
+              null => null,
+            },
+          ),
+        );
+      }
+      for (final item in section.items) {
+        rows.add((start: item.start, heading: false));
+        content.add(
+          (current) => _Paragraph(item, current: current, onPlay: _playRow),
+        );
+      }
+    }
+    return _followed(head, rows, (i, current) => content[i](current));
+  }
+
+  List<Widget> _sections(List<NoteSection> sections) => [
     for (final section in sections)
       if (section.items.isNotEmpty) ...[
         if (section.title case final title?)
@@ -100,9 +175,8 @@ class NotesTabSliver extends StatelessWidget {
           ),
         SliverList.builder(
           itemCount: section.items.length,
-          itemBuilder: (context, i) => prose
-              ? _Paragraph(section.items[i], onPlay: onPlay)
-              : _ItemRow(section.items[i], onPlay: onPlay),
+          itemBuilder: (context, i) =>
+              _ItemRow(section.items[i], onPlay: onPlay),
         ),
       ],
   ];
@@ -273,16 +347,18 @@ class _Timed extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.onTap});
+  const _SectionTitle(this.title, {this.onTap, this.current = false});
 
   final NoteText title;
   final VoidCallback? onTap;
+  final bool current;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 16),
     child: _Tappable(
       onTap: onTap,
+      current: current,
       child: Semantics(
         header: true,
         child: _Text(
@@ -324,9 +400,10 @@ class _ItemRow extends StatelessWidget {
 /// A paragraph of the write-up: the text keeps the full width, its time
 /// above it.
 class _Paragraph extends StatelessWidget {
-  const _Paragraph(this.item, {required this.onPlay});
+  const _Paragraph(this.item, {required this.current, required this.onPlay});
 
   final NoteItem item;
+  final bool current;
   final ValueChanged<Duration> onPlay;
 
   @override
@@ -334,6 +411,7 @@ class _Paragraph extends StatelessWidget {
     final theme = Theme.of(context);
     final NoteItem(:title, :start) = item;
     return _Tappable(
+      current: current,
       onTap: start == null ? null : () => onPlay(start),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,67 +426,27 @@ class _Paragraph extends StatelessWidget {
   }
 }
 
-/// The chapters, the one under way marked. Rebuilds as the class moves to
-/// another chapter, not on every tick.
-class _Chapters extends StatefulWidget {
-  const _Chapters({
-    required this.chapters,
-    required this.position,
-    required this.onPlay,
-  });
+/// A chapter and its subchapters.
+class _Chapter extends StatelessWidget {
+  const _Chapter(this.chapter, {required this.current, required this.onPlay});
 
-  final List<NoteChapter> chapters;
-  final ValueListenable<Duration?> position;
+  final NoteChapter chapter;
+  final bool current;
+
+  /// Plays from a start.
   final ValueChanged<Duration> onPlay;
-
-  @override
-  State<_Chapters> createState() => _ChaptersState();
-}
-
-class _ChaptersState extends State<_Chapters> {
-  int? _current;
-
-  int? _find() => chapterAt(widget.chapters, widget.position.value);
-
-  @override
-  void initState() {
-    super.initState();
-    widget.position.addListener(_onPosition);
-    _current = _find();
-  }
-
-  @override
-  void didUpdateWidget(_Chapters old) {
-    super.didUpdateWidget(old);
-    if (old.position != widget.position) {
-      old.position.removeListener(_onPosition);
-      widget.position.addListener(_onPosition);
-    }
-    _current = _find();
-  }
-
-  @override
-  void dispose() {
-    widget.position.removeListener(_onPosition);
-    super.dispose();
-  }
-
-  void _onPosition() {
-    final current = _find();
-    if (current != _current) setState(() => _current = current);
-  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    Widget row(NoteChapter c, {required TextStyle? title, bool? current}) =>
+    Widget row(NoteChapter c, {TextStyle? title, bool current = false}) =>
         _Tappable(
-          current: current ?? false,
-          onTap: () => widget.onPlay(c.start),
+          current: current,
+          onTap: () => onPlay(c.start),
           child: _Timed(
             start: c.start,
             children: [
-              _Text(c.title, style: title),
+              _Text(c.title, style: _titleStyle(title)),
               if (c.summary case final summary?) ...[
                 const SizedBox(height: 4),
                 _Text(summary, style: textTheme.bodyMedium),
@@ -416,26 +454,16 @@ class _ChaptersState extends State<_Chapters> {
             ],
           ),
         );
-    return SliverList.builder(
-      itemCount: widget.chapters.length,
-      itemBuilder: (context, i) {
-        final chapter = widget.chapters[i];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            row(
-              chapter,
-              title: _titleStyle(textTheme.titleMedium),
-              current: i == _current,
-            ),
-            for (final sub in chapter.subchapters)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 24),
-                child: row(sub, title: _titleStyle(textTheme.titleSmall)),
-              ),
-          ],
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row(chapter, title: textTheme.titleMedium, current: current),
+        for (final sub in chapter.subchapters)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 24),
+            child: row(sub, title: textTheme.titleSmall),
+          ),
+      ],
     );
   }
 }

@@ -1,8 +1,10 @@
 import 'package:app_shell/lecture_page_plugin.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'class_notes_source.dart';
 import 'model.dart';
+import 'notes_follow.dart';
 import 'notes_language_store.dart';
 import 'notes_slivers.dart';
 
@@ -26,6 +28,28 @@ class ClassNotesPlugin extends LecturePagePlugin {
         (defaultLanguage) => _PickedLanguage(languages, defaultLanguage),
       );
 
+  /// Following the class, for an open class page: its state, and each tab's
+  /// way back to where the class is.
+  late final _follow = Provider.autoDispose
+      .family<
+        ({
+          NotesFollowing following,
+          Map<NotesTabContent, ValueNotifier<NotesWayBack?>> wayBack,
+        }),
+        String
+      >((ref, lectureId) {
+        final wayBack = {
+          for (final c in NotesTabContent.values)
+            c: ValueNotifier<NotesWayBack?>(null),
+        };
+        ref.onDispose(() {
+          for (final n in wayBack.values) {
+            n.dispose();
+          }
+        });
+        return (following: NotesFollowing(), wayBack: wayBack);
+      });
+
   @override
   List<LectureTab> tabs(WidgetRef ref, LecturePageScope scope) {
     final notes = ref.watch(_notes(scope.lecture.id)).value;
@@ -33,6 +57,7 @@ class ClassNotesPlugin extends LecturePagePlugin {
     final picked = _language(notes.defaultLanguage);
     final edition = notes.edition(ref.watch(picked));
     if (edition == null) return const [];
+    final (:following, :wayBack) = ref.watch(_follow(scope.lecture.id));
 
     LectureTab tab(String id, String label, NotesTabContent content) =>
         LectureTab(
@@ -43,11 +68,20 @@ class ClassNotesPlugin extends LecturePagePlugin {
               edition: edition,
               languages: [for (final e in notes.editions) e.language],
               onLanguage: (l) => ref.read(picked.notifier).pick(l.code),
-              onPlay: scope.playFrom,
+              onPlay: (at) {
+                // A tap on a note puts the listener back with the class.
+                if (!content.follows) following.resume();
+                scope.playFrom(at);
+              },
               position: scope.position,
+              following: following,
+              wayBack: wayBack[content]!,
               content: content,
             ),
           ],
+          floating: content.follows
+              ? (_) => NotesChip(wayBack[content]!)
+              : null,
         );
 
     bool any(List<NoteSection> sections) =>
