@@ -26,18 +26,16 @@ String? lectureIdOfFilename(String name) => name.endsWith(_extension)
 String newTaskId(String lectureId) =>
     '${DateTime.now().microsecondsSinceEpoch}-$lectureId';
 
-/// The task that downloads [lecture]'s playable media: into the picked
+/// The task that downloads [media], [lecture]'s audio: into the picked
 /// folder [locationUri] when given, else into app storage, queued as
-/// automatic ([auto], optionally waiting for Wi-Fi) or as the user's. Null
-/// when the lecture has nothing to play.
-DownloadTask? taskFor(
-  Lecture lecture, {
+/// automatic ([auto], optionally waiting for Wi-Fi) or as the user's.
+DownloadTask taskFor(
+  Lecture lecture,
+  MediaRepresentation media, {
   String? locationUri,
   bool auto = false,
   bool wifiOnly = false,
 }) {
-  final media = lecture.playableMedia;
-  if (media == null) return null;
   final filename = filenameFor(lecture.id);
   if (locationUri != null) {
     return UriDownloadTask(

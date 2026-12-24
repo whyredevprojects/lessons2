@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../providers/app_settings_provider.dart';
+import '../providers/audio_version_providers.dart';
 import '../providers/infrastructure_providers.dart';
 import '../providers/offline_providers.dart';
 import '../providers/playback_providers.dart';
@@ -103,6 +104,14 @@ class AutoDownloadController extends _$AutoDownloadController {
     ) {
       if (_enabled) {
         _schedule((gen) => _service.requeueWaitingAuto(wifiOnly: wifiOnly));
+      }
+    });
+
+    // The class playing and those after it, in the version now preferred.
+    ref.listen(preferredAudioVersionProvider, (_, _) {
+      final playback = ref.read(playbackProvider);
+      if (_enabled && _tracker.hasReached(playback.currentLecture?.id)) {
+        _planFor(playback);
       }
     });
 

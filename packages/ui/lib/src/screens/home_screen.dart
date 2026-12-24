@@ -14,6 +14,9 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<RecentItem> onRecentItemTapped;
   final VoidCallback? onViewAllRecents;
 
+  /// Shown at the top of the page, above everything but the hero image.
+  final Widget? header;
+
   /// The "More" group's label (its count is appended); it holds the
   /// top-level items marked `extra`.
   final String moreLabel;
@@ -28,6 +31,7 @@ class HomeScreen extends StatelessWidget {
     required this.onTopLevelItemTapped,
     required this.onRecentItemTapped,
     this.onViewAllRecents,
+    this.header,
     this.moreLabel = 'More',
     this.moreInitiallyExpanded = false,
   });
@@ -88,6 +92,14 @@ class HomeScreen extends StatelessWidget {
                     child: const Icon(Icons.image_not_supported, size: 48),
                   ),
                 ),
+              ),
+            ),
+
+          if (header != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 0),
+                child: header,
               ),
             ),
 

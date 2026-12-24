@@ -24,6 +24,7 @@ Widgets:
 - `AppScaffold` — responsive scaffold with optional breadcrumbs, bottom
   bar (mini-player slot), an optional back button, and nav rail / nav bar.
 - `ContentErrorWidget`, `ContentLoadingIndicator`
+- `AreaChooser`, `AreaSwitcher`, `AudioVersionNote`, `LectureTabsView`
 - `DownloadButton`, `DownloadStatusGlyph`, `BulkDownloadBar`, `MiniPlayer`
 - `SliverMoreGroup` — the collapsed "More (N)" group the lists put their
   extra items in; `ExtraContentNotice` — the strip on a page of extra

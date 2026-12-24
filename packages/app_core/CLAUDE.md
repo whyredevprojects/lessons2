@@ -14,8 +14,9 @@ and settings, the audio ports, `PlaybackErrorListener` and
   each shell resolves).
 - A shell changes core behaviour by overriding a provider, not by adding
   branches here. Overridable today: the two infrastructure providers (must be
-  overridden), `nextLectureResolverProvider` (autoplay's notion of "next")
-  and `lectureTopicsSourceProvider` (class topics; none by default).
+  overridden), `nextLectureResolverProvider` (autoplay's notion of "next"),
+  `lectureTopicsSourceProvider` (class topics; none by default) and
+  `alternateAudioProvider` (a second version of the audio; none by default).
 - **The app's look is one app-wide preference** (`AppearanceMode`, saved by
   name in `AppSettings`): core only stores the choice; each app maps it to
   its own `MaterialApp` themes, so palettes (paper included) belong to the
@@ -53,7 +54,22 @@ Simple read-through providers: `lecture(id)`, `series(id)`,
 `seriesLectures(seriesId)`.
 
 ### `home_providers.dart`
-`homeData` — thin wrapper around `getHomeData()`.
+`homeData` — thin wrapper around `getHomeData()`. `currentArea` is the
+catalog area being browsed (`HomeData.areas`), from the saved choice. Only
+the home list depends on it: favorites, recents, progress and playback cover
+every area.
+
+### `audio_version_providers.dart`
+An app whose catalog carries a second version of its audio describes it in
+`alternateAudioProvider`; `preferredAudioVersionProvider` is the listener's
+choice, for every class. **Playback and downloads both pick their file by
+it**, so they agree:
+- Changing it while a class is loaded opens the other version at the same
+  place, playing or paused as it was.
+- The user's own download plays as it was saved until they download it
+  again; `PlaybackState.audioVersion` says what is really loaded.
+- An automatic download gives way to the version chosen (they never see it),
+  and is fetched again in that version.
 
 ### `navigation_providers.dart`
 `navigationChildren(UserTarget target)`, `breadcrumbs(UserTarget destination)`.

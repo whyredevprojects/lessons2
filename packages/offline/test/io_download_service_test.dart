@@ -258,6 +258,7 @@ void main() {
   late DownloadRepository repo;
   late DownloadSettingsRepository settings;
   late DownloadService service;
+  String? audioVersion;
 
   String lecturesDir() => '${root.path}/docs/lectures';
   String appPath(String lectureId) => '${lecturesDir()}/$lectureId.mp3';
@@ -309,7 +310,9 @@ void main() {
     service = createDownloadService(
       downloadRepository: repo,
       settingsRepository: settings,
+      audioVersion: () => audioVersion,
     );
+    audioVersion = null;
   });
 
   tearDown(() async {
@@ -393,6 +396,65 @@ void main() {
       await service.init();
       await service.download(_lecture('l1'));
       expect(repo.get('l1'), isNull);
+    });
+  });
+
+  group('audio versions', () {
+    final both = _lecture('l1').copyWith(
+      representations: [
+        ..._lecture('l1').representations,
+        const MediaRepresentation(
+          id: 'l1-c',
+          url: 'https://cdn.example.com/l1-clean.mp3',
+          type: 'audio',
+          version: 'clean',
+        ),
+      ],
+    );
+
+    test('downloads the version preferred when it is asked to, and records '
+        'which it is', () async {
+      await service.init();
+      audioVersion = 'clean';
+      await service.download(both);
+      await service.download(_lecture('l2'));
+
+      expect(native.enqueued.map((t) => t.url), [
+        'https://cdn.example.com/l1-clean.mp3',
+        'https://cdn.example.com/l2.mp3',
+      ]);
+      expect(service.record('l1')!.audioVersion, 'clean');
+      // It has no such version: the original.
+      expect(service.record('l2')!.audioVersion, isNull);
+    });
+
+    test("the user's download over an automatic one in another version "
+        'replaces its file', () async {
+      final file = writeAppFile('l1');
+      await repo.save(_finished('l1', file.path, isAuto: true));
+      await service.init();
+      audioVersion = 'clean';
+      await service.download(both);
+
+      expect(file.existsSync(), isFalse);
+      expect(
+        native.enqueued.single.url,
+        'https://cdn.example.com/l1-clean.mp3',
+      );
+      final record = repo.get('l1')!;
+      expect(record.isAuto, isFalse);
+      expect(record.audioVersion, 'clean');
+      expect(record.taskId, native.enqueued.single.taskId);
+    });
+
+    test("the user's finished download is left as saved", () async {
+      final file = writeAppFile('l1');
+      await repo.save(_finished('l1', file.path));
+      await service.init();
+      audioVersion = 'clean';
+      await service.download(both);
+      expect(file.existsSync(), isTrue);
+      expect(native.enqueued, isEmpty);
     });
   });
 

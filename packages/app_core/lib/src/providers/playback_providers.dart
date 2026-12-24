@@ -14,6 +14,7 @@ import '../playback/next_lecture_resolver.dart';
 import '../playback/position_rules.dart';
 import '../playback/resume_point.dart';
 import 'app_settings_provider.dart';
+import 'audio_version_providers.dart';
 import 'infrastructure_providers.dart';
 import 'offline_providers.dart';
 import 'playback_state.dart';
@@ -82,6 +83,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _userStateDS = ref.read(userStateDataSourceProvider);
     _setupListeners();
     _setupSessionListeners();
+    ref.listen(
+      preferredAudioVersionProvider,
+      (_, _) => unawaited(_applyAudioVersion()),
+    );
     ref.onDispose(() {
       _savePosition(force: true);
       _disposeSubscriptions();
@@ -220,16 +225,31 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _subscriptions.clear();
   }
 
-  /// Loads [lecture] (its [Lecture.playableMedia], the one media rule
-  /// downloads follow too) and plays it unless not [startPlaying]. Does
+  /// Loads [lecture] (its media for the preferred audio version, the one
+  /// rule downloads follow too: [LecturePlayableMedia.mediaFor]) and plays it unless not [startPlaying]. Does
   /// nothing for a class with no playable media.
   Future<void> load(
     Lecture lecture, {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
+  }) => _load(
+    lecture,
+    seriesId: seriesId,
+    startAt: startAt,
+    startPlaying: startPlaying,
+  );
+
+  /// [load]; [from] is where the same class already is, when it is only
+  /// opened again: shown and kept meanwhile, where a new class shows zero.
+  Future<void> _load(
+    Lecture lecture, {
+    required String? seriesId,
+    required Duration? startAt,
+    required bool startPlaying,
+    Duration from = Duration.zero,
   }) async {
-    final media = lecture.playableMedia;
+    final media = lecture.mediaFor(ref.read(preferredAudioVersionProvider));
     if (media == null) return;
     // A later load supersedes this one: after each await, a superseded load
     // stops without touching the player or the state (no seek into the
@@ -242,17 +262,24 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _savePosition(force: true);
     _finishedId = null;
     final duration = Duration(seconds: lecture.durationSeconds.round());
-    _current = _Current(lecture, duration);
+    final current = _current = _Current(
+      lecture,
+      duration,
+      audioVersion: media.version,
+      startAt: startAt,
+      startPlaying: startPlaying,
+    )..position = from;
     _positionPending = true;
     state = state.copyWith(
       currentLecture: lecture,
       duration: duration,
       // Not the previous class's position: nothing is known of this one's
       // until its start is in place.
-      position: Duration.zero,
+      position: from,
       isLoading: true,
       error: null,
       seriesId: seriesId,
+      audioVersion: media.version,
     );
     _lastSavedAt = null;
 
@@ -263,8 +290,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         await ref.read(audioSessionPortProvider).setActive(true);
       if (superseded()) return;
 
-      await _openSource(lecture, media, superseded);
+      final opened = await _openSource(lecture, media, superseded);
       if (superseded()) return;
+      current.audioVersion = opened;
+      state = state.copyWith(audioVersion: opened);
 
       // An explicit start skips the saved position.
       final at =
@@ -274,7 +303,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       if (at != null) await _port.seek(at);
       if (superseded()) return;
       _positionPending = false;
-      _current?.position = at ?? Duration.zero;
+      current
+        ..position = at ?? Duration.zero
+        ..started = true;
       state = state.copyWith(position: at ?? Duration.zero);
       // A failure the player reported on its error stream while a
       // downloaded file failed to open is over: the class streams instead.
@@ -297,17 +328,54 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     }
   }
 
-  /// Opens [lecture]'s audio: the downloaded file when there is one, else
-  /// [media]'s URL. A downloaded file that won't open is forgotten and the
-  /// class streamed instead. Stops early once [superseded].
-  Future<void> _openSource(
+  /// Opens the class loaded again when another version of its audio is
+  /// preferred than the one it has open, where it is ([at], when given) and
+  /// playing or paused as it was. Returns whether it did. A class that
+  /// played to its end is left there until the listener moves in it ([seek]).
+  Future<bool> _applyAudioVersion({Duration? at}) async {
+    final current = _current;
+    if (current == null || current.lecture.id == _finishedId) return false;
+    final lecture = current.lecture;
+    final media = lecture.mediaFor(ref.read(preferredAudioVersionProvider));
+    if (media == null || media.version == current.audioVersion) return false;
+    if (_playsDownload(ref.read(downloadServiceProvider).record(lecture.id))) {
+      return false;
+    }
+    // One still opening, or that failed to, starts as it was asked to.
+    final started = current.started;
+    await _load(
+      lecture,
+      seriesId: state.seriesId,
+      startAt: at ?? (started ? current.position : current.startAt),
+      startPlaying: started ? state.isPlaying : current.startPlaying,
+      from: at ?? current.position,
+    );
+    return true;
+  }
+
+  /// Whether [record] plays whatever audio version is preferred: the user's
+  /// download does, until they download it again. An automatic one, which
+  /// they never see, gives way to the version they chose.
+  static bool _playsDownload(DownloadedLecture? record) =>
+      record != null && record.isFinished && !record.isAuto;
+
+  /// Opens [lecture]'s audio and returns its version: the downloaded file
+  /// when there is one to play ([_playsDownload]), else [media]'s URL. A
+  /// downloaded file that won't open is forgotten and the class streamed
+  /// instead. Stops early once [superseded].
+  Future<String?> _openSource(
     Lecture lecture,
     MediaRepresentation media,
     bool Function() superseded,
   ) async {
     final downloads = ref.read(downloadServiceProvider);
-    final local = await downloads.localUri(lecture.id);
-    if (superseded()) return;
+    final record = downloads.record(lecture.id);
+    final otherVersion =
+        record != null &&
+        !_playsDownload(record) &&
+        record.audioVersion != media.version;
+    final local = otherVersion ? null : await downloads.localUri(lecture.id);
+    if (superseded()) return null;
     Future<void> setSource(Uri uri) => _port.setSource(
       uri,
       mediaId: media.url,
@@ -317,15 +385,27 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
     try {
       await setSource(local ?? Uri.parse(media.url));
+      return local == null ? media.version : record?.audioVersion;
     } on Object {
-      if (local == null || superseded()) rethrow;
+      if (superseded()) rethrow;
+      if (local == null) {
+        // Offline, say: an automatic download in the other version is
+        // better than nothing.
+        final other = otherVersion
+            ? await downloads.localUri(lecture.id)
+            : null;
+        if (other == null || superseded()) rethrow;
+        await setSource(other);
+        return record!.audioVersion;
+      }
       // The downloaded file can't be played (removed from a picked folder,
       // which can't be checked beforehand; permission revoked; damaged):
       // forget the download, so the class shows as not downloaded, and
       // stream it instead.
       await downloads.forgetUnplayable(lecture.id);
-      if (superseded()) return;
+      if (superseded()) return null;
       await setSource(Uri.parse(media.url));
+      return media.version;
     }
   }
 
@@ -428,7 +508,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// Moves within the class loaded. Moving within a finished class makes
   /// its position worth keeping again.
   Future<void> seek(Duration position) async {
-    if (_current?.lecture.id == _finishedId) _finishedId = null;
+    if (_current?.lecture.id == _finishedId) {
+      _finishedId = null;
+      // It may have missed a change of audio version while it stood ended.
+      if (await _applyAudioVersion(at: position)) return;
+    }
     await _port.seek(position);
   }
 
@@ -456,9 +540,26 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 /// The class [PlaybackNotifier] has loaded, with its latest position and
 /// duration from the player.
 class _Current {
-  _Current(this.lecture, this.duration);
+  _Current(
+    this.lecture,
+    this.duration, {
+    required this.audioVersion,
+    required this.startAt,
+    required this.startPlaying,
+  });
 
   final Lecture lecture;
+
+  /// The version open (or being opened).
+  String? audioVersion;
+
+  /// How it was asked to start.
+  final Duration? startAt;
+  final bool startPlaying;
+
+  /// Its audio is open and at its start position.
+  bool started = false;
+
   Duration position = Duration.zero;
   Duration duration;
 }

@@ -10,15 +10,18 @@
 /// the shell route. Build the shell's router with [shellRouter].
 library;
 
+export 'src/library_config.dart';
 export 'src/pages/favorites_page.dart';
 export 'src/pages/progress_page.dart';
 export 'src/router/downloads_route.dart';
 export 'src/router/lecture_library_route.dart';
 export 'src/router/library_paths.dart';
 export 'src/router/navigation_utils.dart';
+export 'src/router/settings_route.dart';
 export 'src/router/shell_router.dart';
 export 'src/router/tab_routes.dart';
 export 'src/widgets/download_actions.dart';
+export 'src/widgets/hidden_player.dart' show hiddenPlayersProvider;
 export 'src/widgets/playback_mini_player.dart' show PlaybackMiniPlayer;
 export 'src/widgets/shell_back.dart';
 export 'src/widgets/start_screen_dialog.dart' show confirmStartScreen;

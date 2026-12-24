@@ -52,8 +52,13 @@ writes. Invariants that hold across the service:
 - **`localUri` returns a file only for a finished download**, and a record
   whose file has gone (removed outside the app, or one playback could not
   open) is forgotten so the class streams instead.
-- **The media rule lives in `data_models`** (`playableMedia`); this package
-  never picks a lecture's audio itself.
+- **The media rule lives in `data_models`** (`mediaFor`); this package
+  never picks a lecture's audio itself. The preferred audio version is given
+  to the service when it is created and read at each download, so no caller
+  can forget it.
+- **Each record says which audio version its file is.** The user's download
+  stays as saved whatever is preferred later; an automatic one in another
+  version is replaced by the next `download` call.
 - **File and task helpers live in their own files** (`download_files_io.dart`,
   `download_tasks_io.dart`); keep the service to bookkeeping.
 

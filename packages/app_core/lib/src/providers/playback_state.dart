@@ -17,5 +17,9 @@ abstract class PlaybackState with _$PlaybackState {
     /// The series [currentLecture] is played in, if any (what "next" means
     /// depends on it).
     String? seriesId,
+
+    /// The version of [currentLecture]'s audio that is loaded; null for the
+    /// original. A download can hold another than the one preferred.
+    String? audioVersion,
   }) = _PlaybackState;
 }

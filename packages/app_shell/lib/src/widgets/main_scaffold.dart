@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
+import '../library_config.dart';
 import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
+import 'app_menu.dart';
 import 'download_actions.dart';
+import 'hidden_player.dart';
 import 'nav_destination.dart';
 import 'playback_mini_player.dart';
 import 'shell_back.dart';
@@ -57,6 +60,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
       shell.route.branches.length == NavDestination.values.length,
       'One branch per NavDestination, in its order',
     );
+    final config = ref.watch(libraryConfigProvider);
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
@@ -71,9 +75,14 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         : null;
     final breadcrumbs = breadcrumbsAsync?.value ?? const [];
 
-    // Mini-player suppression: hide if we are viewing the currently playing lecture.
-    final suppressMiniPlayer =
+    // Mini-player suppression: hide if we are viewing the currently playing
+    // lecture, unless its own player is scrolled out of view.
+    final onPlayingPage =
         target is LectureUserTarget && target.id == currentLecture?.id;
+    final showPagePlayer = onPlayingPage
+        ? ref.watch(hiddenPlayersProvider.select((h) => h[target.id]))
+        : null;
+    final suppressMiniPlayer = onPlayingPage && showPagePlayer == null;
 
     final showMiniPlayer = !suppressMiniPlayer && currentLecture != null;
 
@@ -82,6 +91,8 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         navigationShell: shell,
         startIndex: startIndex,
         child: AppScaffold(
+          title: config.title,
+          menu: config.showMenu ? const AppMenu() : null,
           breadcrumbs: breadcrumbs,
           tabs: _navTabs,
           currentNavIndex: shell.currentIndex,
@@ -106,9 +117,11 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           appBarActions: const [DownloadsAction()],
           bottomBar: showMiniPlayer
               ? PlaybackMiniPlayer(
-                  // In the library's tab, opened over the current page;
-                  // from another tab, a jump to the library's tab.
+                  // On the class's own page, back up to its player. In the
+                  // library's tab, opened over the current page; from
+                  // another tab, a jump to the library's tab.
                   onTap: () {
+                    if (showPagePlayer != null) return showPagePlayer();
                     final playing = UserTarget.lecture(currentLecture.id);
                     inLibrary
                         ? navigateToTarget(context, playing)
@@ -153,4 +166,5 @@ enum PageId {
   series,
   downloads,
   autoDownloads,
+  settings,
 }

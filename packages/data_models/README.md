@@ -10,7 +10,7 @@ Content types:
 - `Lecture`, `Series`, `NavigationTag`, `MetaTag`
 - `MediaRepresentation`, `Resource`, `ParentRef`
 - `NavigationChild` (sealed: `SubTagChild` | `LectureChild` | `SeriesChild`)
-- `NavigationCrumb`, `HomeData`, `TopLevelItem`, `TopLevelTarget`
+- `NavigationCrumb`, `HomeData`, `ContentArea`, `TopLevelItem`, `TopLevelTarget`
 
 User-state types (used by favorites / recents / resume positions):
 

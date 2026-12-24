@@ -35,6 +35,7 @@ Then construct the service via the factory:
 final service = createDownloadService(
   downloadRepository: DownloadRepository(),
   settingsRepository: DownloadSettingsRepository(),
+  audioVersion: () => null, // the version preferred now; null: the original
 );
 await service.init();
 ```

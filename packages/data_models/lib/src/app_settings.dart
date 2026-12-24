@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'media_representation.dart';
+
 part 'app_settings.freezed.dart';
 
 /// Limits of the automatic-download settings.
@@ -30,5 +32,13 @@ abstract class AppSettings with _$AppSettings {
     /// 'dark' or 'paper'. Each app maps the name to its themes; unknown
     /// names read as 'system'.
     @Default('system') String appearance,
+
+    /// The id of the catalog area being browsed (see `HomeData.areas`);
+    /// null until the listener chooses.
+    String? areaId,
+
+    /// The [MediaRepresentation.version] preferred for every class that has
+    /// it; null for the original.
+    String? audioVersion,
   }) = _AppSettings;
 }

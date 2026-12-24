@@ -16,6 +16,24 @@ The persisted start destination (`AppSettings.startDestination`) is a
 `NavDestination` name; the router resolves it with `NavDestination.byName`,
 falling back to `home`.
 
+**What an app sets or adds** goes through one value, `LibraryConfig`
+(`library_config.dart`, overridden by the app): the title, the home page's
+header, the menu, About, and the class page's plugins. Its defaults add
+nothing; keep it that way, so an app that sets none sees no change.
+
+### The class page's slot (`lib/lecture_page_plugin.dart`)
+
+A `LecturePagePlugin` gives tabs for a class (or none), shown under the
+player, or beside it on a wide screen. It is how notes on a class get on its
+page without the shell knowing what a note is; a plugin lives in a package of
+its own that imports only this entry point.
+- All playing goes through the plugin's `LecturePageScope`, never the player.
+- Tabs are built apart from the page's player, so the player's ticks don't
+  rebuild them; a tab that follows the class listens to the scope's position.
+- While the page's own player is scrolled out of view the shell's mini player
+  stands in (`hidden_player.dart`); a tap on it scrolls back up. Every shell
+  that mounts the library's pages follows this.
+
 ## Widgets
 
 ### `src/widgets/main_scaffold.dart` + `src/widgets/nav_destination.dart`
@@ -58,6 +76,17 @@ it the same way, passing its home location: reached with no shell under it
 (a link), its Close goes there. Its child route holds the
 automatic-downloads settings, opened from a row at the top of the page;
 automatic downloads themselves never appear on it (app_core hides them).
+
+**Settings** (`/settings`, `settings_route.dart`) is the same kind of route,
+opened from the menu; it shows only what the app offers.
+
+**The menu** (`app_menu.dart`, a drawer, when `LibraryConfig.showMenu`) lists
+the catalog's areas, Downloads, Settings and About. Its button takes the app
+bar's leading place wherever there is no Back.
+
+**Areas**: the home page shows the chosen area's tiles, asks for one until
+the listener has chosen (when there is more than one), and has a switcher at
+its top. Links into another area's classes work as ever.
 
 **Every shell's router is built with `shellRouter`** (`shell_router.dart`).
 Routes are plain `GoRoute(builder:)`: go_router recognises material_ui's

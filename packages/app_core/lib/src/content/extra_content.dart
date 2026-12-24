@@ -152,7 +152,7 @@ Future<String?> extraChildContaining(
       final root = chain.last;
       if (root.extra) return root.target.key;
       final home = await ds.getHomeData();
-      for (final item in home.topLevelItems) {
+      for (final item in home.allTopLevelItems) {
         if (!item.extra) continue;
         switch (item.target) {
           case NavigationTagTarget(:final tagId)

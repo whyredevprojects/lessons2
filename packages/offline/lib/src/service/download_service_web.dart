@@ -9,9 +9,11 @@ import 'download_service.dart';
 DownloadService createDownloadService({
   required DownloadRepository downloadRepository,
   required DownloadSettingsRepository settingsRepository,
+  String? Function()? audioVersion,
 }) => WebDownloadService(
   downloadRepository: downloadRepository,
   settingsRepository: settingsRepository,
+  audioVersion: audioVersion,
 );
 
 /// Web DownloadService that triggers a browser download via an anchor click.
@@ -22,7 +24,10 @@ class WebDownloadService implements DownloadService {
   WebDownloadService({
     required DownloadRepository downloadRepository,
     required DownloadSettingsRepository settingsRepository,
+    this._audioVersion,
   });
+
+  final String? Function()? _audioVersion;
 
   @override
   Future<void> init() async {}
@@ -38,7 +43,7 @@ class WebDownloadService implements DownloadService {
   }) async {
     // Automatic downloads aren't offered on web (nothing to manage).
     if (auto) return;
-    final media = lecture.playableMedia;
+    final media = lecture.mediaFor(_audioVersion?.call());
     if (media == null) return;
     final anchor = web.HTMLAnchorElement()
       ..href = media.url
@@ -58,6 +63,9 @@ class WebDownloadService implements DownloadService {
 
   @override
   List<DownloadedLecture> currentRecords() => const [];
+
+  @override
+  DownloadedLecture? record(String lectureId) => null;
 
   @override
   Future<void> removeAuto(String lectureId) async {}

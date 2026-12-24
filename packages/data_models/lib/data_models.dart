@@ -1,8 +1,10 @@
 library data_models;
 
 export 'src/app_settings.dart';
+export 'src/content_area.dart';
 export 'src/content_data_source.dart';
 export 'src/content_not_found_exception.dart';
+export 'src/home_areas.dart';
 export 'src/lecture.dart';
 export 'src/lecture_media.dart';
 export 'src/lecture_topics.dart';

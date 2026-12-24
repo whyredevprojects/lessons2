@@ -12,6 +12,10 @@ abstract class TestKeys {
   static const showTopics = Key('show_topics');
   static const topicsSheet = Key('topics_sheet');
 
+  // Which version of the audio plays (under a class's player)
+  static const audioVersionNote = Key('audio_version_note');
+  static const audioVersionAction = Key('audio_version_action');
+
   // Favorites
   static const favoriteToggle = Key('favorite_toggle_button');
 
@@ -36,6 +40,10 @@ abstract class TestKeys {
   static Key seriesLectureTile(String lectureId) =>
       Key('series_lecture_tile_$lectureId');
 
+  // A class page's tabs
+  static const lectureTabs = Key('lecture_tabs');
+  static Key lectureTab(String tabId) => Key('lecture_tab_$tabId');
+
   // "More" group (one per screen) and the extra-content notice
   static const moreGroupToggle = Key('more_group_toggle');
   static const extraContentNotice = Key('extra_content_notice');
@@ -58,6 +66,24 @@ abstract class TestKeys {
 
   // AppScaffold's back button (shown while the current tab can go back)
   static const appBarBack = Key('app_bar_back');
+
+  // The app's menu (a drawer) and what it opens
+  static const menuButton = Key('app_bar_menu');
+  static const menuDownloads = Key('menu_downloads');
+  static const menuSettings = Key('menu_settings');
+  static const menuAbout = Key('menu_about');
+
+  // Areas: in the menu, on the first-launch chooser and in the switcher
+  static const areaSwitcher = Key('area_switcher');
+  static const areaChooser = Key('area_chooser');
+  static Key menuArea(String areaId) => Key('menu_area_$areaId');
+  static Key chooserArea(String areaId) => Key('chooser_area_$areaId');
+  static Key switcherArea(String areaId) => Key('switcher_area_$areaId');
+
+  // Settings
+  static Key settingsArea(String areaId) => Key('settings_area_$areaId');
+  static const settingsAudioVersion = Key('settings_audio_version');
+  static const settingsAutoplay = Key('settings_autoplay');
 
   // Downloads
   static const bulkDownloadBar = Key('bulk_download_bar');

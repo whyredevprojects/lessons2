@@ -17,6 +17,8 @@ likes.
   Accepts `isLoading` — when true the main play button shows a spinner and is
   disabled. **`isFavorited` is `bool?`** — `null` means loading/unknown and
   disables the favorite button (breaking change for external consumers).
+  With `tabs` it lays them out under the player or beside it
+  (`LectureTabsView`) and reports when play / pause scrolls out of view.
 - `SeriesScreen` — list of lectures in a series. **`isFavorited` is `bool?`**
   — same semantics as `LectureScreen`.
 - `FavoritesScreen` — list of favorited items.
@@ -71,6 +73,9 @@ likes.
   `extra` flag, or `NavigationTagScreen.isExtra`); `SeriesScreen` and
   `LectureScreen` take a `notice` slot. Which pages are extra content is
   app_shell's call, not this package's.
+- `AreaChooser`, `AreaSwitcher` — asking which area of the catalog to
+  browse, and changing it.
+- `AudioVersionNote` — the line about which version of the audio plays.
 - `SpeedMenu`, `SeekSlider`, `LectureLengthWithDownloadMark` — player and
   class-row pieces shared by `MiniPlayer`, `LectureScreen` and the class lists.
 

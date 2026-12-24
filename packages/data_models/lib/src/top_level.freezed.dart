@@ -696,7 +696,10 @@ $TopLevelTargetCopyWith<$Res> get target {
 /// @nodoc
 mixin _$HomeData {
 
- String? get heroImageUrl; List<TopLevelItem> get topLevelItems;
+ String? get heroImageUrl;/// The home tiles of a catalog without [areas].
+ List<TopLevelItem> get topLevelItems;/// The areas to choose from, each with its own tiles; empty for a
+/// catalog that has none.
+ List<ContentArea> get areas;
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -710,20 +713,20 @@ $HomeDataCopyWith<HomeData> get copyWith => _$HomeDataCopyWithImpl<HomeData>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as HomeData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeData&&(identical(other.heroImageUrl, _this.heroImageUrl) || other.heroImageUrl == _this.heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, _this.topLevelItems));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeData&&(identical(other.heroImageUrl, _this.heroImageUrl) || other.heroImageUrl == _this.heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, _this.topLevelItems)&&const DeepCollectionEquality().equals(other.areas, _this.areas));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as HomeData;
-  return Object.hash(runtimeType,_this.heroImageUrl,const DeepCollectionEquality().hash(_this.topLevelItems));
+  return Object.hash(runtimeType,_this.heroImageUrl,const DeepCollectionEquality().hash(_this.topLevelItems),const DeepCollectionEquality().hash(_this.areas));
 }
 
 @override
 String toString() {
   final _this = this as HomeData;
-  return 'HomeData(heroImageUrl: ${_this.heroImageUrl}, topLevelItems: ${_this.topLevelItems})';
+  return 'HomeData(heroImageUrl: ${_this.heroImageUrl}, topLevelItems: ${_this.topLevelItems}, areas: ${_this.areas})';
 }
 
 
@@ -734,7 +737,7 @@ abstract mixin class $HomeDataCopyWith<$Res>  {
   factory $HomeDataCopyWith(HomeData value, $Res Function(HomeData) _then) = _$HomeDataCopyWithImpl;
 @useResult
 $Res call({
- String? heroImageUrl, List<TopLevelItem> topLevelItems
+ String? heroImageUrl, List<TopLevelItem> topLevelItems, List<ContentArea> areas
 });
 
 
@@ -751,11 +754,12 @@ class _$HomeDataCopyWithImpl<$Res>
 
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? heroImageUrl = freezed,Object? topLevelItems = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? heroImageUrl = freezed,Object? topLevelItems = null,Object? areas = null,}) {
   return _then(HomeData(
 heroImageUrl: freezed == heroImageUrl ? _self.heroImageUrl : heroImageUrl // ignore: cast_nullable_to_non_nullable
 as String?,topLevelItems: null == topLevelItems ? _self.topLevelItems : topLevelItems // ignore: cast_nullable_to_non_nullable
-as List<TopLevelItem>,
+as List<TopLevelItem>,areas: null == areas ? _self.areas : areas // ignore: cast_nullable_to_non_nullable
+as List<ContentArea>,
   ));
 }
 
@@ -840,10 +844,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? heroImageUrl,  List<TopLevelItem> topLevelItems)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? heroImageUrl,  List<TopLevelItem> topLevelItems,  List<ContentArea> areas)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeData() when $default != null:
-return $default(_that.heroImageUrl,_that.topLevelItems);case _:
+return $default(_that.heroImageUrl,_that.topLevelItems,_that.areas);case _:
   return orElse();
 
 }
@@ -861,10 +865,10 @@ return $default(_that.heroImageUrl,_that.topLevelItems);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? heroImageUrl,  List<TopLevelItem> topLevelItems)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? heroImageUrl,  List<TopLevelItem> topLevelItems,  List<ContentArea> areas)  $default,) {final _that = this;
 switch (_that) {
 case _HomeData():
-return $default(_that.heroImageUrl,_that.topLevelItems);case _:
+return $default(_that.heroImageUrl,_that.topLevelItems,_that.areas);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -881,10 +885,10 @@ return $default(_that.heroImageUrl,_that.topLevelItems);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? heroImageUrl,  List<TopLevelItem> topLevelItems)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? heroImageUrl,  List<TopLevelItem> topLevelItems,  List<ContentArea> areas)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeData() when $default != null:
-return $default(_that.heroImageUrl,_that.topLevelItems);case _:
+return $default(_that.heroImageUrl,_that.topLevelItems,_that.areas);case _:
   return null;
 
 }
@@ -896,15 +900,28 @@ return $default(_that.heroImageUrl,_that.topLevelItems);case _:
 @JsonSerializable()
 
 class _HomeData implements HomeData {
-  const _HomeData({this.heroImageUrl,  List<TopLevelItem> topLevelItems = const []}): _topLevelItems = topLevelItems;
+  const _HomeData({this.heroImageUrl,  List<TopLevelItem> topLevelItems = const [],  List<ContentArea> areas = const []}): _topLevelItems = topLevelItems,_areas = areas;
   factory _HomeData.fromJson(Map<String, dynamic> json) => _$HomeDataFromJson(json);
 
 @override final  String? heroImageUrl;
+/// The home tiles of a catalog without [areas].
  final  List<TopLevelItem> _topLevelItems;
+/// The home tiles of a catalog without [areas].
 @override@JsonKey() List<TopLevelItem> get topLevelItems {
   if (_topLevelItems is EqualUnmodifiableListView) return _topLevelItems;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_topLevelItems);
+}
+
+/// The areas to choose from, each with its own tiles; empty for a
+/// catalog that has none.
+ final  List<ContentArea> _areas;
+/// The areas to choose from, each with its own tiles; empty for a
+/// catalog that has none.
+@override@JsonKey() List<ContentArea> get areas {
+  if (_areas is EqualUnmodifiableListView) return _areas;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_areas);
 }
 
 
@@ -921,18 +938,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeData&&(identical(other.heroImageUrl, heroImageUrl) || other.heroImageUrl == heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, _topLevelItems));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeData&&(identical(other.heroImageUrl, heroImageUrl) || other.heroImageUrl == heroImageUrl)&&const DeepCollectionEquality().equals(other.topLevelItems, _topLevelItems)&&const DeepCollectionEquality().equals(other.areas, _areas));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,heroImageUrl,const DeepCollectionEquality().hash(_topLevelItems));
+    return Object.hash(runtimeType,heroImageUrl,const DeepCollectionEquality().hash(_topLevelItems),const DeepCollectionEquality().hash(_areas));
 }
 
 @override
 String toString() {
-    return 'HomeData(heroImageUrl: $heroImageUrl, topLevelItems: $topLevelItems)';
+    return 'HomeData(heroImageUrl: $heroImageUrl, topLevelItems: $topLevelItems, areas: $areas)';
 }
 
 
@@ -943,7 +960,7 @@ abstract mixin class _$HomeDataCopyWith<$Res> implements $HomeDataCopyWith<$Res>
   factory _$HomeDataCopyWith(_HomeData value, $Res Function(_HomeData) _then) = __$HomeDataCopyWithImpl;
 @override @useResult
 $Res call({
- String? heroImageUrl, List<TopLevelItem> topLevelItems
+ String? heroImageUrl, List<TopLevelItem> topLevelItems, List<ContentArea> areas
 });
 
 
@@ -960,11 +977,12 @@ class __$HomeDataCopyWithImpl<$Res>
 
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? heroImageUrl = freezed,Object? topLevelItems = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? heroImageUrl = freezed,Object? topLevelItems = null,Object? areas = null,}) {
   return _then(_HomeData(
 heroImageUrl: freezed == heroImageUrl ? _self.heroImageUrl : heroImageUrl // ignore: cast_nullable_to_non_nullable
 as String?,topLevelItems: null == topLevelItems ? _self._topLevelItems : topLevelItems // ignore: cast_nullable_to_non_nullable
-as List<TopLevelItem>,
+as List<TopLevelItem>,areas: null == areas ? _self._areas : areas // ignore: cast_nullable_to_non_nullable
+as List<ContentArea>,
   ));
 }
 

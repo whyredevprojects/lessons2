@@ -213,7 +213,7 @@ final class ProgressTrackedTagsProvider
 }
 
 String _$progressTrackedTagsHash() =>
-    r'142f8fe379882c926982ae98976d81715ec3fdd8';
+    r'a2ecfa45c93e4b47dafb905eb10418b1c471a3ce';
 
 @ProviderFor(progressIndex)
 final progressIndexProvider = ProgressIndexProvider._();

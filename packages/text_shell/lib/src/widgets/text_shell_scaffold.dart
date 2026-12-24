@@ -74,6 +74,11 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
     final onCurrentLecturePage =
         target is LectureUserTarget && target.id == currentLecture?.id;
 
+    // The class's page has the player, unless it is scrolled out of view.
+    final showPagePlayer = onCurrentLecturePage
+        ? ref.watch(hiddenPlayersProvider.select((h) => h[currentLecture!.id]))
+        : null;
+
     return PlaybackSessionHost(
       beforeRestore: _followLastRead,
       child: TabBackScope(
@@ -105,13 +110,17 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
             }
           },
           appBarActions: const [DownloadsAction()],
-          bottomBar: currentLecture == null || onCurrentLecturePage
+          bottomBar:
+              currentLecture == null ||
+                  (onCurrentLecturePage && showPagePlayer == null)
               ? null
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     PlaybackMiniPlayer(
-                      onTap: () => _openPlaying(currentLecture.id),
+                      onTap:
+                          showPagePlayer ??
+                          () => _openPlaying(currentLecture.id),
                     ),
                     // The intro offer of a line tap, part of the player area.
                     const FromStartBar(),
