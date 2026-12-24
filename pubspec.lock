@@ -309,18 +309,18 @@ packages:
     dependency: transitive
     description:
       name: emunas_data
-      sha256: "2d98833c30fc67c6f03a408e6daf9f70e7e3d676bfcc522ed3ee52c0501f9f67"
+      sha256: fd72f94bd446e11d686f2e919a15b005a9dbbf8763672e847cde61caec14b287
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.1.0"
   emunas_snapshot:
     dependency: transitive
     description:
       name: emunas_snapshot
-      sha256: "7c0f08309d66c7f4fefd12f629fd5f22f72897c86bdd5e19b27f0c9a44c7a947"
+      sha256: afde9a864432a6f515fd7298c80e04fcac0d1198ddc31af8c020c21621a319ec
       url: "https://pub.dev"
     source: hosted
-    version: "1.20261224.0"
+    version: "1.20261224.1"
   fake_async:
     dependency: transitive
     description:
