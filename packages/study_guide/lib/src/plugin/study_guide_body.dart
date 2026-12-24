@@ -250,8 +250,13 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
   ChapterLink? _link(String? key, List<String> keys) {
     if (key == null) return null;
     final i = keys.indexOf(key);
-    final n = chapterNumber(key) ?? (i >= 0 ? i + 1 : null);
-    return (key: key, label: n == null ? key : 'chapter $n');
+    return (
+      key: key,
+      label: switch (chapterNumber(key)) {
+        final n? => 'chapter $n',
+        null => i < 0 ? key : ref.watch(chapterNameProvider)(key, i),
+      },
+    );
   }
 
   void _open(String key) {
@@ -267,17 +272,29 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
     final now = ref.watch(studyNowProvider(_key));
     final scale = ref.watch(textSettingsProvider.select((s) => s.fontScale));
     final lineText = _textOf(ref.watch(chapterProvider(_key)).value);
-    final index = ref.watch(chapterFollowIndexProvider(_key)).value;
+    final follow = ref.watch(chapterFollowIndexProvider(_key));
+    final index = follow.value;
+    final lectures = [for (final l in guide.ref.entry.lectures) l.id];
+    final titles = {
+      for (final id in lectures)
+        id:
+            index?.lecture(id)?.title ??
+            // Not a class the text is aligned to: the catalog's title.
+            (follow.hasValue
+                ? ref.watch(lectureProvider(id)).value?.title
+                : null),
+    };
     final keys = ref.watch(chapterKeysProvider).value ?? const <String>[];
     final at = keys.indexOf(_key);
+    final name = ref.watch(chapterNameProvider);
     ChapterLink? neighbour(int i) => i >= 0 && i < keys.length
-        ? (key: keys[i], label: 'Chapter ${i + 1}')
+        ? (key: keys[i], label: name(keys[i], i))
         : null;
     return StudyGuidePane(
       key: widget.paneKey,
       guide: guide.chapter,
       teacher: guide.ref.series.teacher,
-      lectures: [for (final l in guide.ref.entry.lectures) l.id],
+      lectures: lectures,
       playing: choice is GuideShown ? choice.playing : null,
       currentBlock: now?.block,
       continuesIn: _link(now?.continuesIn, keys),
@@ -287,7 +304,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       progress: _progress,
       said: _said,
       lineText: lineText,
-      lectureTitle: (id) => lectureDividerTitle(id, index?.lecture(id)?.title),
+      lectureTitle: (id) => lectureDividerTitle(id, titles[id]),
       previous: at > 0 ? neighbour(at - 1) : null,
       next: at >= 0 ? neighbour(at + 1) : null,
       fontScale: scale,
@@ -327,9 +344,13 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
 /// ([StudyAdvancedSwitch]) shows under it.
 class StudyGuideOption extends ReadingOption {
   const StudyGuideOption({
+    this.hasTranslation = true,
     this.claimAfter = const Duration(seconds: 1),
     this.holdFor = const Duration(seconds: 20),
   });
+
+  /// Whether the guides translate the text as well as explain it.
+  final bool hasTranslation;
 
   /// [SecretHold]'s durations.
   final Duration claimAfter;
@@ -358,6 +379,7 @@ class StudyGuideOption extends ReadingOption {
                 guideLoaded: loaded.value != null,
                 guideLoading: loaded.isLoading,
                 wide: wide,
+                hasTranslation: hasTranslation,
               ),
             ),
             value: on,
@@ -477,9 +499,11 @@ String studyGuideAvailability(
   bool guideLoaded = true,
   bool guideLoading = false,
   bool wide = false,
+  bool hasTranslation = true,
 }) => switch (choice) {
   GuideShown() when guideLoaded || guideLoading =>
-    'Translation and explanation of the class, '
+    '${hasTranslation ? 'Translation and explanation' : 'Explanation'} '
+        'of the class, '
         '${wide ? 'beside' : 'under'} the text.',
   GuideShown() => 'Needs a connection the first time.',
   NoGuide(reason: NoGuideReason.loading) => 'Checking for a study guide…',

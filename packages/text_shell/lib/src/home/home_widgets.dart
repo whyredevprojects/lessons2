@@ -9,13 +9,13 @@ import 'chapter_classes.dart';
 class ContinueReadingCard extends StatelessWidget {
   const ContinueReadingCard({
     super.key,
-    required this.chapterNumber,
+    required this.chapterName,
     this.section,
     this.snippet,
     required this.onTap,
   });
 
-  final int chapterNumber;
+  final String chapterName;
 
   /// The contents entry around the place, when there is one.
   final ContentsEntry? section;
@@ -55,7 +55,7 @@ class ContinueReadingCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'Chapter $chapterNumber',
+                          chapterName,
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: scheme.onPrimaryContainer,
                             fontWeight: FontWeight.w600,
@@ -107,13 +107,13 @@ class ListeningCard extends StatelessWidget {
   const ListeningCard({
     super.key,
     required this.lectureTitle,
-    required this.chapterNumber,
+    required this.chapterName,
     required this.isPlaying,
     required this.onTap,
   });
 
   final String lectureTitle;
-  final int chapterNumber;
+  final String chapterName;
   final bool isPlaying;
   final VoidCallback onTap;
 
@@ -140,7 +140,7 @@ class ListeningCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${isPlaying ? 'Listening' : 'Paused'} · Chapter $chapterNumber',
+                      '${isPlaying ? 'Listening' : 'Paused'} · $chapterName',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.primary,
                       ),
@@ -163,14 +163,15 @@ class ListeningCard extends StatelessWidget {
   }
 }
 
-/// One chapter in the contents: its number, a one-line Hebrew summary (the
-/// layout's, else the opening words), a quiet indicator of the classes
-/// aligned to it, and, when the layout gives it contents entries, an
-/// expandable outline. Pure: data in, taps out.
+/// One chapter in the contents: its [mark] (its number, usually), a one-line
+/// Hebrew summary (the layout's, else the opening words), a quiet indicator
+/// of the classes aligned to it, and, when the layout gives it contents
+/// entries, an expandable outline. Pure: data in, taps out.
 class ChapterContentsTile extends StatelessWidget {
   const ChapterContentsTile({
     super.key,
-    required this.number,
+    required this.name,
+    required this.mark,
     this.summary,
     this.entries = const [],
     this.classes,
@@ -180,7 +181,8 @@ class ChapterContentsTile extends StatelessWidget {
     required this.onOpenSection,
   });
 
-  final int number;
+  final String name;
+  final String mark;
 
   /// Hebrew; null while the chapter loads (or when it is empty).
   final String? summary;
@@ -207,7 +209,7 @@ class ChapterContentsTile extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'Chapter $number',
+          label: name,
           child: InkWell(
             onTap: onOpen,
             child: ConstrainedBox(
@@ -216,12 +218,12 @@ class ChapterContentsTile extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
                 child: Row(
                   children: [
-                    _NumberBadge(number),
+                    _MarkBadge(mark),
                     const SizedBox(width: 14),
                     Expanded(
                       child: summary == null
                           ? Text(
-                              'Chapter $number',
+                              name,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
@@ -256,10 +258,10 @@ class ChapterContentsTile extends StatelessWidget {
   }
 }
 
-class _NumberBadge extends StatelessWidget {
-  const _NumberBadge(this.number);
+class _MarkBadge extends StatelessWidget {
+  const _MarkBadge(this.mark);
 
-  final int number;
+  final String mark;
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +275,7 @@ class _NumberBadge extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Text(
-        '$number',
+        mark,
         style: theme.textTheme.labelLarge?.copyWith(
           color: theme.colorScheme.onSecondaryContainer,
           fontFeatures: const [FontFeature.tabularFigures()],

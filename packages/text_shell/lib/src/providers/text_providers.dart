@@ -20,12 +20,18 @@ TextSettingsStore textSettingsStore(Ref ref) => MemoryTextSettingsStore();
 @Riverpod(keepAlive: true)
 String textShellTitle(Ref ref) => 'Text';
 
-/// How the reader names a chapter, by its key and its index in the book, in
-/// its heading and its links to the chapters beside it. The app overrides it
-/// for a book whose chapters don't simply count from 1.
+/// How a chapter is named, by its key and its index in the book: the reader's
+/// heading and links, the book's home. The app overrides it for a book whose
+/// chapters don't simply count from 1.
 @Riverpod(keepAlive: true)
 ChapterName chapterName(Ref ref) =>
     (key, index) => 'Chapter ${index + 1}';
+
+/// The chapter's number in the contents, or a letter or two in its place;
+/// overridden along with [chapterName].
+@Riverpod(keepAlive: true)
+ChapterName chapterMark(Ref ref) =>
+    (key, index) => '${index + 1}';
 
 typedef ChapterName = String Function(String key, int index);
 

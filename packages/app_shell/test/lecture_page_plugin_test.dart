@@ -127,10 +127,22 @@ class _App {
           LibraryConfig(
             lecturePagePlugins: plugins,
             underMiniPlayer: (_) => const Text('an offer'),
-            routes: [
-              GoRoute(
-                path: 'text/one',
-                builder: (_, _) => const Text('the text itself'),
+            tabs: [
+              LibraryTab(
+                name: 'text',
+                label: 'Text',
+                icon: Icons.menu_book_outlined,
+                selectedIcon: Icons.menu_book,
+                route: GoRoute(
+                  path: '/text',
+                  builder: (_, _) => const Text('the contents'),
+                  routes: [
+                    GoRoute(
+                      path: 'one',
+                      builder: (_, _) => const Text('the text itself'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -168,7 +180,9 @@ void main() {
     expect(_playButton, findsOneWidget);
   });
 
-  testWidgets("a link opens the app's page over the class", (tester) async {
+  testWidgets("a link jumps to the app's tab, which leaves the class open", (
+    tester,
+  ) async {
     final app = _App();
     final link = _Link();
     await app.pump(tester, plugins: [link]);
@@ -183,12 +197,23 @@ void main() {
     // What the app attaches to the mini player comes with it.
     expect(find.text('an offer'), findsOneWidget);
 
-    // The mini player goes back to the class rather than opening it again.
+    // Back in the app's tab goes to its first page, then to the class.
+    app.router.pop();
+    await settle(tester);
+    expect(find.text('the contents'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(app.router.state.uri.path, '/lecture/lec1');
+
+    // The mini player goes to the class from there too.
+    await tester.tap(find.text('Text'));
+    await settle(tester);
+    expect(find.text('the contents'), findsOneWidget);
     await tester.tap(
       find.descendant(of: _miniPlayer, matching: find.text('In the Beginning')),
     );
     await settle(tester);
-    expect(find.text('the text itself'), findsNothing);
+    expect(find.text('the contents'), findsNothing);
     expect(app.router.state.uri.path, '/lecture/lec1');
     expect(currentTabCanPop(app.router), isTrue);
     app.router.pop();

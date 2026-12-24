@@ -63,7 +63,8 @@ demo (apps/demo)
 emunas (apps/emunas)
   ├── class_notes (a class page plugin) ──> app_shell
   ├── app_shell
-  ├── text_shell (its reader alone, for the Tanya)
+  ├── text_shell (the Tanya, as a tab: its contents and reader)
+  ├── study_guide (beside the Tanya, filled from the classes' notes)
   ├── seforim_offline (the Tanya's text; its own repo)
   └── emunas_data, emunas_snapshot (catalog and notes; the emunas repo)
 

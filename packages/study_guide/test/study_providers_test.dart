@@ -77,12 +77,14 @@ Future<ProviderContainer> _container({
   String? teacher,
   bool advanced = true,
   MemoryStudySource? source,
+  StudyGuidePlugin Function(StudySource source) plugin = _plugin,
+  bool aligned = true,
 }) async {
   source ??= MemoryStudySource(files ?? _files());
   final c = await readerTestContainer(
     text: _text,
-    alignments: _alignments,
-    plugins: [StudyGuidePlugin(source: source)],
+    alignments: aligned ? _alignments : null,
+    plugins: [plugin(source)],
     prefs: {if (advanced) studyAdvancedUnlockedPref.key: true},
   );
   addTearDown(c.dispose);
@@ -91,6 +93,9 @@ Future<ProviderContainer> _container({
   }
   return c;
 }
+
+StudyGuidePlugin _plugin(StudySource source) =>
+    StudyGuidePlugin(source: source);
 
 /// Keeps [provider] watched (as the pane would) and settles.
 Future<void> _listen(ProviderContainer c, ProviderListenable<Object?> p) async {
@@ -105,6 +110,13 @@ Future<void> _load(ProviderContainer c, String id, Duration at) async {
   final lecture = await c.read(contentDataSourceProvider).getLecture(id);
   await c.read(playbackProvider.notifier).load(lecture, startAt: at);
   await pumpEventQueue();
+}
+
+class _Text extends Notifier<String> {
+  @override
+  String build() => 'first';
+
+  void set(String value) => state = value;
 }
 
 void main() {
@@ -273,6 +285,42 @@ void main() {
       expect(choice.guided.map((s) => s.id), ['walters-original']);
       expect(c.read(studyTiersProvider).value!.advancedSeries, isEmpty);
     });
+  });
+
+  group('a chapter no class is aligned to', () {
+    test('no guide unless the app names a series', () async {
+      final c = await _container(aligned: false);
+      await _listen(c, studyGuideChoiceProvider(_key));
+      expect(c.read(studyGuideChoiceProvider(_key)), isA<NoGuide>());
+    });
+
+    test("the app's series; its source may watch others", () async {
+      final series = NotifierProvider<_Text, String>(_Text.new);
+      final built = <String>[];
+      final c = await _container(
+        aligned: false,
+        plugin: (source) => StudyGuidePlugin.watching((ref) {
+          built.add(ref.watch(series));
+          return source;
+        }, defaultSeries: (ref) => '37'),
+      );
+      await _listen(c, studyGuideProvider(_key));
+      expect(c.read(studyGuideProvider(_key)).value, isNotNull);
+      c.read(series.notifier).set('other');
+      await _listen(c, studyGuideProvider(_key));
+      expect(built, ['first', 'other']);
+      expect(c.read(studyGuideProvider(_key)).value, isNotNull);
+    });
+  });
+
+  test('guides without a translation offer no option for one', () {
+    const plugin = StudyGuidePlugin(source: _NoSource(), hasTranslation: false);
+    expect(plugin.readingOptions.whereType<StudyTranslationOption>(), isEmpty);
+    expect(
+      const StudyGuidePlugin(source: _NoSource()).readingOptions
+          .whereType<StudyTranslationOption>(),
+      hasLength(1),
+    );
   });
 
   group('preferences', () {

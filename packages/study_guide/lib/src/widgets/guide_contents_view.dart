@@ -8,6 +8,7 @@ import '../logic/guide_contents.dart';
 import '../model/study_model.dart';
 import 'block_view.dart';
 import 'guide_parts.dart';
+import 'prose.dart';
 import 'study_colors.dart';
 
 /// The guide's contents ([GuideContents]): its sections, each with its
@@ -257,6 +258,7 @@ class _ContentsRow extends StatelessWidget {
               ),
           ],
         ),
+        textDirection: guideTextDirection(section.title),
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w600,
         ),

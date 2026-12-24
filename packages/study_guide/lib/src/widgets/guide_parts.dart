@@ -209,6 +209,7 @@ class SectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
+            textDirection: guideTextDirection(title),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
               fontSize:
@@ -617,6 +618,7 @@ class SectionStrip extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
+                              textDirection: guideTextDirection(title),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleSmall?.copyWith(

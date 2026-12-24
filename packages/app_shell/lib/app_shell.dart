@@ -6,3 +6,4 @@ export 'package:app_core/app_core.dart';
 
 export 'src/library_config.dart';
 export 'src/router/app_router.dart';
+export 'src/router/library_tab.dart' show LibraryTab;

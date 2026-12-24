@@ -1,6 +1,7 @@
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'class_notes_source.dart';
 import 'model.dart';
@@ -27,6 +28,16 @@ class ClassNotesPlugin extends LecturePagePlugin {
       NotifierProvider.family<_PickedLanguage, String?, String>(
         (defaultLanguage) => _PickedLanguage(languages, defaultLanguage),
       );
+
+  /// The language the listener picked for the notes whose own is
+  /// [defaultLanguage], by code; null while they haven't. For what else an
+  /// app shows of the same notes.
+  ProviderListenable<String?> pickedLanguage(String defaultLanguage) =>
+      _language(defaultLanguage);
+
+  /// Picks [code] for the notes whose own language is [defaultLanguage].
+  void pickLanguage(WidgetRef ref, String defaultLanguage, String code) =>
+      ref.read(_language(defaultLanguage).notifier).pick(code);
 
   /// Following the class, for an open class page: its state, and each tab's
   /// way back to where the class is.

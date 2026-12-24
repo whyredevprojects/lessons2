@@ -6,7 +6,7 @@ import 'package:ui/src/utils/responsive_utils.dart';
 import '../test_keys.dart';
 
 /// Visual configuration for a single top-level navigation tab. Production
-/// callers materialise this from a domain enum (e.g. `NavDestination` in
+/// callers materialise this from a domain enum (e.g. `LibraryTab` in
 /// `app_shell`) so icons, labels, and test keys live in one place.
 class NavTab {
   final IconData icon;

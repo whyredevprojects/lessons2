@@ -122,6 +122,7 @@ void main() {
     PlaybackState playback = const PlaybackState(),
     String? followed,
     TextLayout layout = const _ContentsLayout(),
+    List<Override> overrides = const [],
   }) async {
     visited = [];
     final settings = MemoryTextSettingsStore();
@@ -152,6 +153,7 @@ void main() {
           textLayoutProvider.overrideWithValue(layout),
           playbackProvider.overrideWith(() => _Playback(playback)),
           followedChapterProvider.overrideWith(() => _Followed(followed)),
+          ...overrides,
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -215,6 +217,25 @@ void main() {
     await tester.tap(find.text('Continue reading'));
     await tester.pumpAndSettle();
     expect(visited, ['/text/chapter_01?line=l2']);
+  });
+
+  testWidgets("chapters go by the app's names and marks", (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      lastRead: const ReadingPlace('chapter_01', 'l2'),
+      overrides: [
+        chapterNameProvider.overrideWithValue(
+          (key, i) => i == 0 ? 'Foreword' : 'Perek $i',
+        ),
+        chapterMarkProvider.overrideWithValue((key, i) => i == 0 ? '–' : '$i'),
+      ],
+    );
+    expect(find.text('Foreword'), findsOneWidget);
+    expect(find.text('–'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Perek 1')), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('continue card with a line the chapter lost opens its start', (

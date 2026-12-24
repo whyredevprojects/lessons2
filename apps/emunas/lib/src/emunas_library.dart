@@ -1,8 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:text_shell/text_shell.dart'
-    show FromStartBar, chapterReaderRoute;
+import 'package:text_shell/text_shell.dart' show FromStartBar, bookRoute;
 
 import 'tanya_text.dart' show tanyaCredit;
 
@@ -16,7 +15,15 @@ LibraryConfig emunasLibrary({List<LecturePagePlugin> plugins = const []}) =>
       onAbout: showEmunasAbout,
       lecturePagePlugins: plugins,
       underMiniPlayer: (_) => const FromStartBar(),
-      routes: [chapterReaderRoute()],
+      tabs: [
+        LibraryTab(
+          name: 'tanya',
+          label: 'Tanya',
+          icon: Icons.menu_book_outlined,
+          selectedIcon: Icons.menu_book,
+          route: bookRoute(),
+        ),
+      ],
     );
 
 /// The top of the home page: a small picture beside the Mashgiach's name.

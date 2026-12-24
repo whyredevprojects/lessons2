@@ -19,6 +19,7 @@ import 'src/emunas_library.dart';
 import 'src/emunas_notes_source.dart';
 import 'src/tanya_alignments.dart';
 import 'src/tanya_chapters.dart';
+import 'src/tanya_study_guide.dart';
 import 'src/tanya_text.dart';
 
 Future<void> bootstrapEmunas() async {
@@ -37,21 +38,15 @@ Future<void> bootstrapEmunas() async {
 
   // Everything but the audio is in the app: nothing is fetched or refreshed.
   final catalog = em.parseCatalog(await _asset(catalogAsset));
-  final library = emunasLibrary(
-    plugins: [
-      TanyaTextPlugin(catalog),
-      ClassNotesPlugin(
-        source: EmunasNotesSource(catalog),
-        languages: await HiveNotesLanguageStore.open(),
-      ),
-    ],
+  final notes = ClassNotesPlugin(
+    source: EmunasNotesSource(catalog),
+    languages: await HiveNotesLanguageStore.open(),
   );
+  final library = emunasLibrary(plugins: [TanyaTextPlugin(catalog), notes]);
 
   final tanya = TanyaTextSource(SeforimLibrary(rootBundle.loadString));
-  final alignments = TanyaAlignments(
-    catalog,
-    em.parseTanyaTimings(await _asset(tanyaTimingsAsset)),
-  );
+  final timings = em.parseTanyaTimings(await _asset(tanyaTimingsAsset));
+  final alignments = TanyaAlignments(catalog, timings);
 
   runApp(
     ProviderScope(
@@ -66,22 +61,30 @@ Future<void> bootstrapEmunas() async {
           source: tanya,
           settings: await HiveTextSettingsStore.open(),
           chapterName: (key, _) => TanyaChapters.name(key),
+          chapterMark: (key, _) => TanyaChapters.mark(key),
           layout: TanyaLayout(tanya),
+          plugins: [
+            tanyaStudyGuide(
+              TanyaStudyGuides(catalog, timings, loadNotes: _notes),
+              notes: notes,
+              alignments: alignments,
+            ),
+            TanyaGuideLanguage(catalog, notes: notes, alignments: alignments),
+          ],
         ),
         alignments.override,
         alternateAudioProvider.overrideWithValue(improvedAudio),
         lectureTopicsSourceProvider.overrideWithValue(
-          ChapterTopicsSource(
-            catalog,
-            loadNotes: (id) async =>
-                em.parseClassNotes(await _asset(notesAsset(id))),
-          ),
+          ChapterTopicsSource(catalog, loadNotes: _notes),
         ),
       ],
       child: const EmunasApp(),
     ),
   );
 }
+
+Future<em.ClassNotes> _notes(String classId) async =>
+    em.parseClassNotes(await _asset(notesAsset(classId)));
 
 Future<Uint8List> _asset(String key) async =>
     Uint8List.sublistView(await rootBundle.load(key));

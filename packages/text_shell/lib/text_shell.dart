@@ -28,7 +28,7 @@ export 'src/providers/from_start_offer.dart';
 export 'src/providers/text_next_lecture_resolver.dart';
 export 'src/providers/text_playback.dart';
 export 'src/providers/text_providers.dart';
-export 'src/router/chapter_reader_route.dart' show chapterReaderRoute;
+export 'src/router/book_route.dart' show bookRoute;
 export 'src/router/text_router.dart';
 export 'src/router/text_routes.dart';
 export 'src/router/text_tabs.dart';
@@ -61,13 +61,15 @@ List<Override> textShellOverrides({
 ];
 
 /// The reader's part of [textShellOverrides], for an app on another shell
-/// that mounts [chapterReaderRoute]. Autoplay stays that shell's:
+/// that mounts [bookRoute]. Autoplay stays that shell's:
 /// [TextNextLectureResolver] would stop it after every class the text
-/// doesn't follow. [chapterName] names the chapters ([chapterNameProvider]).
+/// doesn't follow. [chapterName] and [chapterMark] name the chapters
+/// ([chapterNameProvider], [chapterMarkProvider]).
 List<Override> textReaderOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   ChapterName? chapterName,
+  ChapterName? chapterMark,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
 }) {
@@ -77,6 +79,7 @@ List<Override> textReaderOverrides({
     textSourceProvider.overrideWithValue(source),
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),
     if (chapterName != null) chapterNameProvider.overrideWithValue(chapterName),
+    if (chapterMark != null) chapterMarkProvider.overrideWithValue(chapterMark),
     textLayoutProvider.overrideWithValue(layout),
     readerPluginsProvider.overrideWithValue(List.unmodifiable(plugins)),
     ...layout.overrides,

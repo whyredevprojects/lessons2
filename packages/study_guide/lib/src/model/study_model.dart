@@ -23,6 +23,7 @@ export 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
         StudyGuidePassageSkip,
         StudyGuidePassageSkipReason,
         StudyGuidePhrase,
+        StudyGuideProvenance,
         StudyGuideProvenanceMethod,
         StudyGuideSection,
         StudyGuideStatus,

@@ -3,10 +3,9 @@ import 'package:app_shell/lecture_library.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../pages/text_home_page.dart';
 import '../providers/text_providers.dart';
 import '../widgets/text_shell_scaffold.dart';
-import 'chapter_reader_route.dart';
+import 'book_route.dart';
 import 'text_routes.dart';
 import 'text_tabs.dart';
 
@@ -35,20 +34,7 @@ GoRouter textRouter(Ref ref) {
             TextShellScaffold(navigationShell: navigationShell, state: state),
         // In TextTab's order.
         branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: TextRoutes.home,
-                builder: (context, state) => const TextHomePage(),
-                routes: [
-                  GoRoute(
-                    path: ':chapterKey',
-                    builder: (context, state) => chapterReaderPage(state),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          StatefulShellBranch(routes: [bookRoute()]),
           StatefulShellBranch(routes: [lectureLibraryRoute()]),
           StatefulShellBranch(routes: [favoritesRoute()]),
           StatefulShellBranch(routes: [progressRoute()]),
