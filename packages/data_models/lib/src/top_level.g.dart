@@ -50,9 +50,15 @@ _HomeData _$HomeDataFromJson(Map<String, dynamic> json) => _HomeData(
           ?.map((e) => TopLevelItem.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  areas:
+      (json['areas'] as List<dynamic>?)
+          ?.map((e) => ContentArea.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$HomeDataToJson(_HomeData instance) => <String, dynamic>{
   'heroImageUrl': instance.heroImageUrl,
   'topLevelItems': instance.topLevelItems,
+  'areas': instance.areas,
 };

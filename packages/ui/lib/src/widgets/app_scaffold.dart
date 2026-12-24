@@ -60,6 +60,10 @@ class AppScaffold extends StatelessWidget {
   /// this only while it does.
   final VoidCallback? onBack;
 
+  /// The app's menu, a drawer; the app bar shows its button wherever it
+  /// shows no back button. Null for an app without one.
+  final Widget? menu;
+
   /// App bar title (hidden on compact screens while breadcrumbs show).
   final String title;
 
@@ -75,6 +79,7 @@ class AppScaffold extends StatelessWidget {
     this.bottomBar,
     this.appBarActions,
     this.onBack,
+    this.menu,
     this.title = 'Lectures',
   });
 
@@ -85,9 +90,11 @@ class AppScaffold extends StatelessWidget {
 
     final appBar = AppBar(
       automaticallyImplyLeading: false,
-      leading: onBack == null
-          ? null
-          : BackButton(key: TestKeys.appBarBack, onPressed: onBack),
+      leading: onBack != null
+          ? BackButton(key: TestKeys.appBarBack, onPressed: onBack)
+          : menu != null
+          ? const DrawerButton(key: TestKeys.menuButton)
+          : null,
       title: (isCompact && breadcrumbs.isNotEmpty) ? null : Text(title),
       actions: appBarActions,
       bottom: (isCompact && breadcrumbs.isNotEmpty)
@@ -116,6 +123,7 @@ class AppScaffold extends StatelessWidget {
     if (isCompact) {
       return Scaffold(
         appBar: appBar,
+        drawer: menu,
         body: contentColumn,
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentNavIndex,
@@ -141,6 +149,7 @@ class AppScaffold extends StatelessWidget {
     // landscape, the far side) is ours to keep clear; the app bar has the top.
     return Scaffold(
       appBar: appBar,
+      drawer: menu,
       body: SafeArea(
         top: false,
         child: Row(

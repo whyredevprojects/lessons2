@@ -30,5 +30,9 @@ abstract class AppSettings with _$AppSettings {
     /// 'dark' or 'paper'. Each app maps the name to its themes; unknown
     /// names read as 'system'.
     @Default('system') String appearance,
+
+    /// The id of the catalog area being browsed (see `HomeData.areas`);
+    /// null until the listener chooses.
+    String? areaId,
   }) = _AppSettings;
 }

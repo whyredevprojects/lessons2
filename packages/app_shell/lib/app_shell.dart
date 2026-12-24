@@ -4,4 +4,5 @@ library app_shell;
 // Re-exported so apps built on this shell need only this import.
 export 'package:app_core/app_core.dart';
 
+export 'src/library_config.dart';
 export 'src/router/app_router.dart';

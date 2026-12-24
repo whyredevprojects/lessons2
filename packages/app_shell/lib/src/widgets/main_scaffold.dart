@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
 
+import '../library_config.dart';
 import '../router/library_paths.dart';
 import '../router/navigation_utils.dart';
+import 'app_menu.dart';
 import 'download_actions.dart';
 import 'nav_destination.dart';
 import 'playback_mini_player.dart';
@@ -57,6 +59,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
       shell.route.branches.length == NavDestination.values.length,
       'One branch per NavDestination, in its order',
     );
+    final config = ref.watch(libraryConfigProvider);
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
@@ -82,6 +85,8 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         navigationShell: shell,
         startIndex: startIndex,
         child: AppScaffold(
+          title: config.title,
+          menu: config.showMenu ? const AppMenu() : null,
           breadcrumbs: breadcrumbs,
           tabs: _navTabs,
           currentNavIndex: shell.currentIndex,
@@ -153,4 +158,5 @@ enum PageId {
   series,
   downloads,
   autoDownloads,
+  settings,
 }

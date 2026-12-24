@@ -59,6 +59,23 @@ abstract class TestKeys {
   // AppScaffold's back button (shown while the current tab can go back)
   static const appBarBack = Key('app_bar_back');
 
+  // The app's menu (a drawer) and what it opens
+  static const menuButton = Key('app_bar_menu');
+  static const menuDownloads = Key('menu_downloads');
+  static const menuSettings = Key('menu_settings');
+  static const menuAbout = Key('menu_about');
+
+  // Areas: in the menu, on the first-launch chooser and in the switcher
+  static const areaSwitcher = Key('area_switcher');
+  static const areaChooser = Key('area_chooser');
+  static Key menuArea(String areaId) => Key('menu_area_$areaId');
+  static Key chooserArea(String areaId) => Key('chooser_area_$areaId');
+  static Key switcherArea(String areaId) => Key('switcher_area_$areaId');
+
+  // Settings
+  static Key settingsArea(String areaId) => Key('settings_area_$areaId');
+  static const settingsAutoplay = Key('settings_autoplay');
+
   // Downloads
   static const bulkDownloadBar = Key('bulk_download_bar');
 

@@ -6,6 +6,7 @@ import '../widgets/main_scaffold.dart';
 import 'downloads_route.dart';
 import 'lecture_library_route.dart';
 import 'library_paths.dart';
+import 'settings_route.dart';
 import 'shell_router.dart';
 import 'tab_routes.dart';
 
@@ -22,6 +23,7 @@ GoRouter appRouter(Ref ref) {
     ).route,
     routes: [
       downloadsRoute(),
+      settingsRoute(),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShellWrapper(navigationShell: navigationShell, state: state),
