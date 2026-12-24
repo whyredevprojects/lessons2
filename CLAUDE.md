@@ -124,8 +124,8 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`emunas`** maps the catalog and notes bundled from the
   [emunas](https://github.com/whyredevprojects/emunas) repository onto the
   lecture library, with an area per spoken language and an AI-improved
-  version of the audio. Its data packages are not on pub.dev yet: how to
-  build them is in [apps/emunas/README.md](apps/emunas/README.md).
+  version of the audio. The data comes in two pub.dev packages:
+  [apps/emunas/README.md](apps/emunas/README.md).
 - **`shaar_hayichud`** builds a `ShaarHayichudContentDataSource` from the
   catalog published by
   [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)

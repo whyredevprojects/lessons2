@@ -23,10 +23,6 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
   `emunas_snapshot`, the files). Everything but the audio is bundled:
   nothing is fetched, and new data is a new package version and a release.
   Fix a title or a note there, never here.
-- Until those packages are on pub.dev they are pinned to a commit of that
-  repository, where the snapshot's data is not in git: see "The data" in
-  [README.md](README.md).
-
 - **The Tanya is `seforim_offline`'s** (Sefaria's text), and the app's pubspec
   lists the one book it ships. Its license is CC BY-NC: the app stays
   non-commercial, and the credit stays under the text and in About.

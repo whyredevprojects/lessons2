@@ -14,27 +14,13 @@ flutter build web --release --wasm
 ## The data
 
 The catalog and notes come from the
-[emunas](https://github.com/whyredevprojects/emunas) repository as two Dart
-packages, `emunas_data` and `emunas_snapshot`. They are not on pub.dev yet,
-so `pubspec.yaml` pins both to a commit there. That is enough to resolve,
-analyze and test the workspace, but **the snapshot's files are not in git, so
-the app needs them built before it runs**:
-
-1. Check out the emunas repository at the pinned commit and build the data
-   (its `dart/README.md`).
-2. Add a git-ignored `pubspec_overrides.yaml` at this workspace's root:
-
-   ```yaml
-   dependency_overrides:
-     emunas_data: { path: ../emunas/dart/emunas_data }
-     emunas_snapshot: { path: ../emunas/dart/emunas_snapshot }
-   ```
-
-CI does the same for the web preview (`.github/actions/emunas-data`).
-
-When the packages are published, replace the two `git:` dependencies with
-their versions, and delete that action and its step in
-`.github/workflows/emunas-preview.yml`.
+[emunas](https://github.com/whyredevprojects/emunas) repository, through two
+pub.dev packages: [emunas_data](https://pub.dev/packages/emunas_data), the
+models, and [emunas_snapshot](https://pub.dev/packages/emunas_snapshot), the
+files. `pubspec.lock` pins the snapshot an app build ships; to ship newer
+data, run `flutter pub upgrade emunas_snapshot`. To try data that isn't
+published, build it (that repository's `dart/README.md`) and point a
+git-ignored `pubspec_overrides.yaml` at this workspace's root to it.
 
 ### The Tanya
 
