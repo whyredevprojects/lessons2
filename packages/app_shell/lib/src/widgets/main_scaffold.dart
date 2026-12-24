@@ -118,13 +118,22 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
           bottomBar: showMiniPlayer
               ? PlaybackMiniPlayer(
                   // On the class's own page, back up to its player. In the
-                  // library's tab, opened over the current page; from
-                  // another tab, a jump to the library's tab.
+                  // library's tab, back to its page or opened over the
+                  // current one; from another tab, a jump to the library's
+                  // tab.
                   onTap: () {
                     if (showPagePlayer != null) return showPagePlayer();
                     final playing = UserTarget.lecture(currentLecture.id);
                     inLibrary
-                        ? navigateToTarget(context, playing)
+                        ? returnToTarget(
+                            context,
+                            shell
+                                .route
+                                .branches[shell.currentIndex]
+                                .navigatorKey
+                                .currentState,
+                            playing,
+                          )
                         : jumpToTarget(context, playing);
                   },
                 )

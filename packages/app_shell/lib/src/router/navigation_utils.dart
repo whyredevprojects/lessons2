@@ -104,12 +104,13 @@ List<RouteMatchBase>? _currentTabMatches(GoRouter router) {
 /// levels above it stay and Back still goes up one level at a time;
 /// otherwise (the crumb's page was never opened in this tab, e.g. after a
 /// jump) a jump to it. On the web, going back goes through the browser's
-/// history when it can.
+/// history when it can. [otherwise] replaces that jump.
 void openCrumb(
   BuildContext context,
   NavigatorState? tabNavigator,
-  String location,
-) {
+  String location, {
+  VoidCallback? otherwise,
+}) {
   final router = GoRouter.of(context);
   final wanted = Uri.decodeFull(Uri.parse(location).path);
   final tab = _currentTabMatches(router) ?? const [];
@@ -127,9 +128,23 @@ void openCrumb(
       return page is Page && page.key == pageKey;
     });
   } else {
-    context.go(location);
+    otherwise == null ? context.go(location) : otherwise();
   }
 }
+
+/// Opens [target] from a page in the library's own tab, going back to it when
+/// its page is already in the tab (under a page opened from it) rather than
+/// opening it again on top.
+void returnToTarget(
+  BuildContext context,
+  NavigatorState? tabNavigator,
+  UserTarget target,
+) => openCrumb(
+  context,
+  tabNavigator,
+  LibraryPaths.target(target),
+  otherwise: () => navigateToTarget(context, target),
+);
 
 /// Whether the page built in [context] is the one on top of the router: the
 /// current page of the current tab, with nothing open over the shell.

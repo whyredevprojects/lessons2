@@ -18,7 +18,8 @@ falling back to `home`.
 
 **What an app sets or adds** goes through one value, `LibraryConfig`
 (`library_config.dart`, overridden by the app): the title, the home page's
-header, the menu, About, and the class page's plugins. Its defaults add
+header, the menu, About, the class page's plugins, and pages of its own in
+the library's tab. Its defaults add
 nothing; keep it that way, so an app that sets none sees no change.
 
 ### The class page's slot (`lib/lecture_page_plugin.dart`)
@@ -28,6 +29,9 @@ player, or beside it on a wide screen. It is how notes on a class get on its
 page without the shell knowing what a note is; a plugin lives in a package of
 its own that imports only this entry point.
 - All playing goes through the plugin's `LecturePageScope`, never the player.
+- A plugin can also put buttons under the player that open the app's own
+  pages (the text a class learns). They open over the class, and the mini
+  player goes back to the class's page when it is still under them.
 - Tabs are built apart from the page's player, so the player's ticks don't
   rebuild them; a tab that follows the class listens to the scope's position.
 - While the page's own player is scrolled out of view the shell's mini player

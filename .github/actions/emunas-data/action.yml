@@ -11,7 +11,7 @@ runs:
       id: pin
       shell: bash
       run: |
-        refs=$(sed -n 's/^ *ref: *\([0-9a-f]\{40\}\)$/\1/p' apps/emunas/pubspec.yaml | sort -u)
+        refs=$(sed -n '/whyredevprojects\/emunas\.git/,/ref:/s/^ *ref: *\([0-9a-f]\{40\}\)$/\1/p' apps/emunas/pubspec.yaml | sort -u)
         if [ "$(echo "$refs" | grep -c .)" != 1 ]; then
           echo "::error::apps/emunas/pubspec.yaml must pin both emunas packages to one commit"
           exit 1

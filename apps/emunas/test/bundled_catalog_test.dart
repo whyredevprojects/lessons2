@@ -1,16 +1,18 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:data_models/data_models.dart';
 import 'package:emunas/src/emunas_content_data_source.dart';
+import 'package:emunas/src/tanya_text.dart';
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/package_root.dart';
 
 /// The whole catalog of `emunas_snapshot`. Skipped where the package has no
 /// data: it is not in git (README.md, "The data").
 void main() {
   final file = File.fromUri(
-    _packageRoot('emunas_snapshot').resolve('data/v1/catalog.json.gzip'),
+    packageRoot('emunas_snapshot').resolve('data/v1/catalog.json.gzip'),
   );
   final skip = file.existsSync() ? null : 'emunas_snapshot has no data';
 
@@ -57,15 +59,12 @@ void main() {
     }
     expect(byTitle.entries.where((e) => e.value.length > 1), isEmpty);
   }, skip: skip);
-}
 
-/// Where the workspace's package config has [name]
-/// (`Isolate.resolvePackageUri` is unsupported under `flutter test`).
-Uri _packageRoot(String name) {
-  final config = File('../../.dart_tool/package_config.json').absolute;
-  final json = jsonDecode(config.readAsStringSync()) as Map<String, dynamic>;
-  final package = (json['packages'] as List)
-      .cast<Map<String, dynamic>>()
-      .singleWhere((p) => p['name'] == name);
-  return config.uri.resolve('${package['rootUri']}/');
+  test('every class of the Tanya series opens its chapter', () {
+    final catalog = parseCatalog(file.readAsBytesSync());
+    final chapters = tanyaChapters(catalog);
+    final tanya = catalog.classes.where((c) => c.id.contains('-tanya-'));
+    expect(tanya, isNotEmpty);
+    expect(tanya.where((c) => !chapters.containsKey(c.id)), isEmpty);
+  }, skip: skip);
 }

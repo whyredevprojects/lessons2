@@ -13,6 +13,7 @@ import '../router/navigation_utils.dart';
 import '../widgets/audio_version_line.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/hidden_player.dart';
+import '../widgets/lecture_links.dart';
 import '../widgets/main_scaffold.dart';
 import 'missing_content_actions.dart';
 
@@ -108,6 +109,7 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
         ? null
         : ref.watch(lectureProvider(lectureId)).value;
     final tabs = <LectureTab>[];
+    final links = <LectureLink>[];
     if (lecture != null) {
       final scope = LecturePageScope(
         lecture: lecture,
@@ -116,12 +118,20 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
       );
       for (final plugin in plugins) {
         tabs.addAll(plugin.tabs(ref, scope));
+        links.addAll(plugin.links(ref, scope));
       }
     }
-    return Consumer(builder: (context, ref, _) => _page(context, ref, tabs));
+    return Consumer(
+      builder: (context, ref, _) => _page(context, ref, tabs, links),
+    );
   }
 
-  Widget _page(BuildContext context, WidgetRef ref, List<LectureTab> tabs) {
+  Widget _page(
+    BuildContext context,
+    WidgetRef ref,
+    List<LectureTab> tabs,
+    List<LectureLink> links,
+  ) {
     // Autoplay moved on from this class: follow it, but only while this
     // page is the one on screen (not in a tab in the background, not under
     // Downloads), and in place, so Back still goes where it went before.
@@ -230,7 +240,13 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
           return LectureScreen(
             tabs: tabs,
             onPlayerHidden: _onPlayerHidden,
-            playerNote: AudioVersionLine(lecture: lecture),
+            playerNote: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (links.isNotEmpty) LectureLinks(links),
+                AudioVersionLine(lecture: lecture),
+              ],
+            ),
             lecture: lecture,
             notice: isExtraContent ? const ExtraContentNotice() : null,
             isFavorited: favAsync.value,

@@ -3,7 +3,10 @@
 The Emunas app: the shiurim of Harav Moshe Wolfson zt"l on the lecture
 library shell ([`packages/app_shell`](../../packages/app_shell/CLAUDE.md)),
 with the AI-made notes of each class
-([`packages/class_notes`](../../packages/class_notes/CLAUDE.md)) on its page.
+([`packages/class_notes`](../../packages/class_notes/CLAUDE.md)) on its page,
+and the text of the Tanya
+([`packages/text_shell`](../../packages/text_shell/CLAUDE.md)'s reader) from
+the classes that learn it.
 
 ## How to refer to him
 
@@ -24,11 +27,18 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
   repository, where the snapshot's data is not in git: see "The data" in
   [README.md](README.md).
 
+- **The Tanya is `seforim_offline`'s** (Sefaria's text), and the app's pubspec
+  lists the one book it ships. Its license is CC BY-NC: the app stays
+  non-commercial, and the credit stays under the text and in About.
+- Which chapter a class opens comes from the catalog; `tanya_text.dart` sets
+  only the classes the catalog names none for, or a wrong one. No class is aligned to the
+  lines yet, so the text neither plays nor follows a class.
+
 ## Invariants
 
 - **Ids are saved on devices** (favorites, positions, downloads, the chosen
-  area, the improved audio's version id): the catalog's are used as they are,
-  and none may be renamed after a release.
+  area, the improved audio's version id, the Tanya's chapter keys): the
+  catalog's are used as they are, and none may be renamed after a release.
 - **Titles must be distinct**: many repeat in the catalog, and favorites and
   recents show a title alone. `class_labels.dart` tells them apart, and
   `test/bundled_catalog_test.dart` checks the whole catalog.

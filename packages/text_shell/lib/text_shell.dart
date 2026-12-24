@@ -28,6 +28,7 @@ export 'src/providers/from_start_offer.dart';
 export 'src/providers/text_next_lecture_resolver.dart';
 export 'src/providers/text_playback.dart';
 export 'src/providers/text_providers.dart';
+export 'src/router/chapter_reader_route.dart' show chapterReaderRoute;
 export 'src/router/text_router.dart';
 export 'src/router/text_routes.dart';
 export 'src/router/text_tabs.dart';
@@ -47,14 +48,34 @@ List<Override> textShellOverrides({
   required String title,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
+}) => [
+  ...textReaderOverrides(
+    source: source,
+    settings: settings,
+    layout: layout,
+    plugins: plugins,
+  ),
+  textShellTitleProvider.overrideWithValue(title),
+  nextLectureResolverProvider.overrideWith(TextNextLectureResolver.new),
+];
+
+/// The reader's part of [textShellOverrides], for an app on another shell
+/// that mounts [chapterReaderRoute]. Autoplay stays that shell's:
+/// [TextNextLectureResolver] would stop it after every class the text
+/// doesn't follow. [chapterName] names the chapters ([chapterNameProvider]).
+List<Override> textReaderOverrides({
+  required TextSource source,
+  TextSettingsStore? settings,
+  ChapterName? chapterName,
+  TextLayout layout = const PlainTextLayout(),
+  List<ReaderPlugin> plugins = const [],
 }) {
   registerFontLicenses();
   assert(_checkExtensions([layout, ...plugins]));
   return [
     textSourceProvider.overrideWithValue(source),
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),
-    textShellTitleProvider.overrideWithValue(title),
-    nextLectureResolverProvider.overrideWith(TextNextLectureResolver.new),
+    if (chapterName != null) chapterNameProvider.overrideWithValue(chapterName),
     textLayoutProvider.overrideWithValue(layout),
     readerPluginsProvider.overrideWithValue(List.unmodifiable(plugins)),
     ...layout.overrides,

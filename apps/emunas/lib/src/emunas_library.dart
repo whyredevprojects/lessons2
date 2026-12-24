@@ -1,6 +1,9 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:text_shell/text_shell.dart' show chapterReaderRoute;
+
+import 'tanya_text.dart' show tanyaCredit;
 
 /// What the app sets about the lecture library, with the [plugins] that add
 /// to a class's page.
@@ -11,6 +14,7 @@ LibraryConfig emunasLibrary({List<LecturePagePlugin> plugins = const []}) =>
       homeHeader: (_) => const MashgiachHeader(),
       onAbout: showEmunasAbout,
       lecturePagePlugins: plugins,
+      routes: [chapterReaderRoute()],
     );
 
 /// The top of the home page: a small picture beside the Mashgiach's name.
@@ -72,6 +76,8 @@ void showEmunasAbout(BuildContext context) {
         'The notes and chapters of each class were prepared by AI from the '
         'recording and not reviewed. The recording is the source.',
       ),
+      const SizedBox(height: 12),
+      const Text('The text of the Tanya: $tanyaCredit.'),
       const SizedBox(height: 24),
       Text(
         'לעילוי נשמת אשר בן ישראל',

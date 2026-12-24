@@ -192,6 +192,16 @@ reason `app_core` was split out.
   settings, the player and the chapter's alignments; the page only watches
   them and turns taps and changes into actions (play, scroll).
 
+## The reader in another shell
+
+An app on the lecture shell can show the text its classes learn: it mounts
+`chapterReaderRoute` among its own routes and passes `textReaderOverrides`
+instead of `textShellOverrides`, which leaves autoplay to its own shell.
+Chapter names are the app's (`chapterNameProvider`); the book's home and the
+scaffold's "From start of class" offer are not there, so an app whose classes
+are aligned to the text needs that offer mounted first. `apps/emunas` does
+this, with no alignments.
+
 ## Contract with an app
 
 The app overrides app_core's two infrastructure providers plus

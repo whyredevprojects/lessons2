@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:offline/offline.dart';
+import 'package:seforim_offline/seforim_offline.dart' show SeforimLibrary;
+import 'package:text_shell/text_shell.dart';
 
 import 'emunas_app.dart';
 import 'src/chapter_topics_source.dart';
@@ -15,6 +17,7 @@ import 'src/emunas_audio.dart';
 import 'src/emunas_content_data_source.dart';
 import 'src/emunas_library.dart';
 import 'src/emunas_notes_source.dart';
+import 'src/tanya_text.dart';
 
 Future<void> bootstrapEmunas() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,12 +37,15 @@ Future<void> bootstrapEmunas() async {
   final catalog = em.parseCatalog(await _asset(catalogAsset));
   final library = emunasLibrary(
     plugins: [
+      TanyaTextPlugin(catalog),
       ClassNotesPlugin(
         source: EmunasNotesSource(catalog),
         languages: await HiveNotesLanguageStore.open(),
       ),
     ],
   );
+
+  final tanya = TanyaTextSource(SeforimLibrary(rootBundle.loadString));
 
   runApp(
     ProviderScope(
@@ -50,6 +56,12 @@ Future<void> bootstrapEmunas() async {
         ),
         userStateDataSourceProvider.overrideWithValue(userState),
         libraryConfigProvider.overrideWithValue(library),
+        ...textReaderOverrides(
+          source: tanya,
+          settings: await HiveTextSettingsStore.open(),
+          chapterName: (key, _) => TanyaChapters.name(key),
+          layout: TanyaLayout(tanya),
+        ),
         alternateAudioProvider.overrideWithValue(improvedAudio),
         lectureTopicsSourceProvider.overrideWithValue(
           ChapterTopicsSource(

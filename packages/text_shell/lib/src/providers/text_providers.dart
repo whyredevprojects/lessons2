@@ -20,6 +20,15 @@ TextSettingsStore textSettingsStore(Ref ref) => MemoryTextSettingsStore();
 @Riverpod(keepAlive: true)
 String textShellTitle(Ref ref) => 'Text';
 
+/// How the reader names a chapter, by its key and its index in the book, in
+/// its heading and its links to the chapters beside it. The app overrides it
+/// for a book whose chapters don't simply count from 1.
+@Riverpod(keepAlive: true)
+ChapterName chapterName(Ref ref) =>
+    (key, index) => 'Chapter ${index + 1}';
+
+typedef ChapterName = String Function(String key, int index);
+
 @Riverpod(keepAlive: true)
 class TextSettingsNotifier extends _$TextSettingsNotifier {
   @override

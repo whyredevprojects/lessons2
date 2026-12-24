@@ -155,6 +155,58 @@ final class TextShellTitleProvider
 
 String _$textShellTitleHash() => r'59bd2f662112c90d2cbda9a0e71109a2f6419e5a';
 
+/// How the reader names a chapter, by its key and its index in the book, in
+/// its heading and its links to the chapters beside it. The app overrides it
+/// for a book whose chapters don't simply count from 1.
+
+@ProviderFor(chapterName)
+final chapterNameProvider = ChapterNameProvider._();
+
+/// How the reader names a chapter, by its key and its index in the book, in
+/// its heading and its links to the chapters beside it. The app overrides it
+/// for a book whose chapters don't simply count from 1.
+
+final class ChapterNameProvider
+    extends $FunctionalProvider<ChapterName, ChapterName, ChapterName>
+    with $Provider<ChapterName> {
+  /// How the reader names a chapter, by its key and its index in the book, in
+  /// its heading and its links to the chapters beside it. The app overrides it
+  /// for a book whose chapters don't simply count from 1.
+  ChapterNameProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'chapterNameProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$chapterNameHash();
+
+  @$internal
+  @override
+  $ProviderElement<ChapterName> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ChapterName create(Ref ref) {
+    return chapterName(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ChapterName value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ChapterName>(value),
+    );
+  }
+}
+
+String _$chapterNameHash() => r'3a974bf2f239b072b1292385862c1269b20d7ab5';
+
 @ProviderFor(TextSettingsNotifier)
 final textSettingsProvider = TextSettingsNotifierProvider._();
 

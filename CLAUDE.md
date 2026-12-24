@@ -63,6 +63,8 @@ demo (apps/demo)
 emunas (apps/emunas)
   ├── class_notes (a class page plugin) ──> app_shell
   ├── app_shell
+  ├── text_shell (its reader alone, for the Tanya)
+  ├── seforim_offline (the Tanya's text; its own repo)
   └── emunas_data, emunas_snapshot (catalog and notes; the emunas repo)
 
 shaar_hayichud (apps/shaar_hayichud)
