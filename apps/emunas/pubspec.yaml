@@ -34,7 +34,7 @@ dependencies:
   just_audio_background: ^0.0.1-beta.17
   # The catalog and the notes of each class, from the emunas repository.
   emunas_data: ^1.1.0
-  emunas_snapshot: ^1.20261224.1
+  emunas_snapshot: ^1.20261224.2
   # The Tanya, from Sefaria.
   seforim_offline: ^0.1.0
 
