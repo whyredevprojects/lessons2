@@ -539,31 +539,6 @@ class ContinueBar extends StatelessWidget {
   }
 }
 
-/// "Now playing ↓": shown while the guide's follow is paused; tapping it
-/// goes back to the block the class is on. [below] says where that is.
-class NowPlayingChip extends StatelessWidget {
-  const NowPlayingChip({super.key, required this.below, required this.onTap});
-
-  final bool below;
-  final VoidCallback onTap;
-
-  @override
-  // The chip's own node (its tap and focus), labelled for where it goes.
-  Widget build(BuildContext context) => ActionChip(
-    key: const ValueKey('study-now-playing'),
-    onPressed: onTap,
-    avatar: ExcludeSemantics(
-      child: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
-    ),
-    label: Semantics(
-      label: 'Back to now playing',
-      excludeSemantics: true,
-      child: const Text('Now playing'),
-    ),
-    elevation: 2,
-  );
-}
-
 /// A short fade under the [SectionStrip], in its colour: the line of the
 /// guide the strip cuts through fades out instead of showing the halves
 /// of its glyphs.

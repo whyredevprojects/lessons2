@@ -11,6 +11,7 @@ abstract class TestKeys {
   static const miniPlayerTopic = Key('mini_player_topic');
   static const showTopics = Key('show_topics');
   static const topicsSheet = Key('topics_sheet');
+  static const nowPlayingChip = Key('now_playing_chip');
 
   // Which version of the audio plays (under a class's player)
   static const audioVersionNote = Key('audio_version_note');

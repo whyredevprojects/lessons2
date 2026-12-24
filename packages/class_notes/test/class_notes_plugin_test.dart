@@ -6,7 +6,7 @@ import 'package:data_mock/data_mock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui/ui.dart' show TestKeys;
+import 'package:ui/ui.dart' show MiniPlayer, TestKeys;
 
 /// The plugin on the real class page.
 
@@ -95,8 +95,9 @@ class _App {
     Map<String, ClassNotes>? notes,
     String lectureId = 'lec1',
     double width = 430,
+    double height = 1600,
   }) async {
-    tester.view.physicalSize = Size(width, 1600);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final downloads = FakeDownloadService();
@@ -169,6 +170,43 @@ List<String?> _tabLabels(WidgetTester tester) => [
   for (final t in tester.widgetList<Tab>(find.byType(Tab))) t.text,
 ];
 
+/// Twenty chapters, a minute each, and a paragraph for each half of one.
+final _long = {
+  for (final id in ['lec1', 'lec2'])
+    id: ClassNotes(
+      defaultLanguage: 'en',
+      editions: [
+        for (final l in [_en, _he])
+          NotesEdition(
+            language: l,
+            summary: NoteText('Summary. ' * 300, l),
+            chapters: [
+              for (var i = 0; i < 20; i++)
+                NoteChapter(
+                  title: NoteText('Chapter $i', l),
+                  summary: NoteText('What it says. ' * 12, l),
+                  start: Duration(minutes: i),
+                ),
+            ],
+            writeup: [
+              for (var i = 0; i < 20; i++)
+                NoteSection(
+                  title: NoteText('Part $i', l),
+                  start: Duration(minutes: i),
+                  items: [
+                    for (final half in [0, 30])
+                      NoteItem(
+                        NoteText('$i:$half ${'and so on ' * 30}', l),
+                        start: Duration(minutes: i, seconds: half),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+      ],
+    ),
+};
+
 /// Whether the row of [text] is marked as the one under way.
 bool _marked(WidgetTester tester, String text) => tester
     .getSemantics(find.text(text))
@@ -176,6 +214,45 @@ bool _marked(WidgetTester tester, String text) => tester
     .isSelected
     .toString()
     .contains('isTrue');
+
+final _chip = find.byKey(TestKeys.nowPlayingChip).hitTestable();
+final _miniPlayer = find.byType(MiniPlayer);
+final _playButton = find.byKey(TestKeys.playPause).hitTestable();
+
+Finder _chapter(int i) => find.text('Chapter $i').hitTestable();
+
+Future<void> _drag(WidgetTester tester, double dy) async {
+  await tester.drag(find.byType(CustomScrollView).last, Offset(0, dy));
+  await _settle(tester);
+}
+
+/// A phone, with [_long] notes on [tab] and the class playing.
+Future<_App> _phone(WidgetTester tester, {String tab = 'chapters'}) async {
+  final app = _App();
+  await app.pump(tester, notes: _long, height: 850);
+  await _tap(tester, _playButton);
+  await _tap(tester, _tab(tab));
+  return app;
+}
+
+extension on _App {
+  Future<void> at(WidgetTester tester, Duration position) async {
+    player.emitPosition(position);
+    await _settle(tester);
+  }
+}
+
+double _offset(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    )
+    .position
+    .pixels;
 
 void main() {
   testWidgets('shows the four tabs, each with its part and the notice', (
@@ -304,5 +381,184 @@ void main() {
       tester.getRect(find.text('About the class')).left,
       greaterThan(tester.getRect(find.byKey(TestKeys.playPause)).right),
     );
+  });
+
+  group('following', () {
+    testWidgets('nothing scrolls while the player is in view', (tester) async {
+      final app = await _phone(tester);
+      await app.at(tester, const Duration(minutes: 9));
+      expect(_offset(tester), 0);
+      expect(_playButton, findsOneWidget);
+      expect(_chip, findsNothing);
+      expect(_miniPlayer, findsNothing);
+    });
+
+    testWidgets('past the player, the chapter under way is scrolled to, and '
+        'the mini player floats in', (tester) async {
+      final app = await _phone(tester);
+      await app.at(tester, const Duration(minutes: 1));
+      await _drag(tester, -700);
+      expect(_chapter(1), findsOneWidget);
+      expect(_miniPlayer, findsOneWidget);
+      expect(_chip, findsNothing);
+      for (final i in [2, 5, 17, 3]) {
+        await app.at(tester, Duration(minutes: i));
+        expect(_chapter(i), findsOneWidget, reason: '$i');
+        expect(_miniPlayer, findsOneWidget);
+        expect(_chip, findsNothing);
+      }
+      // In view already: it stays.
+      final before = _offset(tester);
+      await app.at(tester, const Duration(minutes: 3, seconds: 30));
+      expect(_offset(tester), before);
+    });
+
+    testWidgets('a scroll by hand stops it; the chip brings it back', (
+      tester,
+    ) async {
+      final app = await _phone(tester);
+      await app.at(tester, const Duration(minutes: 1));
+      await _drag(tester, -700);
+      await _drag(tester, -1500);
+      expect(_chip, findsOneWidget);
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+      final away = _offset(tester);
+      await app.at(tester, const Duration(minutes: 2));
+      expect(_offset(tester), away);
+
+      await _tap(tester, _chip);
+      expect(_chapter(2), findsOneWidget);
+      expect(_chip, findsNothing);
+      await app.at(tester, const Duration(minutes: 8));
+      expect(_chapter(8), findsOneWidget);
+    });
+
+    testWidgets('scrolling back to the chapter resumes it', (tester) async {
+      final app = await _phone(tester);
+      await app.at(tester, const Duration(minutes: 1));
+      await _drag(tester, -700);
+      await _drag(tester, -1500);
+      expect(_chip, findsOneWidget);
+      await _drag(tester, 1500);
+      expect(_chapter(1), findsOneWidget);
+      expect(_chip, findsNothing);
+      await app.at(tester, const Duration(minutes: 8));
+      expect(_chapter(8), findsOneWidget);
+    });
+
+    testWidgets('a row tapped plays and stays where it is, then the class is '
+        'followed', (tester) async {
+      final app = await _phone(tester);
+      await _drag(tester, -2000);
+      final row = find.textContaining('Chapter').hitTestable().last;
+      final i = int.parse(tester.widget<Text>(row).data!.split(' ').last);
+      final before = _offset(tester);
+      await _tap(tester, row);
+      expect(app.player.seekCalls.last, Duration(minutes: i));
+      await app.at(tester, Duration(minutes: i));
+      expect(_offset(tester), before);
+      expect(_chip, findsNothing);
+      await app.at(tester, Duration(minutes: i + 3));
+      expect(_chapter(i + 3), findsOneWidget);
+    });
+
+    testWidgets('the write-up follows by paragraph, and a tab opens at the '
+        'place', (tester) async {
+      final app = await _phone(tester);
+      await app.at(tester, const Duration(minutes: 1));
+      await _drag(tester, -700);
+      await app.at(tester, const Duration(minutes: 15, seconds: 40));
+      expect(_chapter(15), findsOneWidget);
+      await _tap(tester, _tab('writeup'));
+      expect(find.textContaining('15:30 ').hitTestable(), findsOneWidget);
+      await app.at(tester, const Duration(minutes: 4));
+      expect(find.textContaining('4:0 ').hitTestable(), findsOneWidget);
+      // The other tabs open at their start.
+      await _tap(tester, _tab('summary'));
+      expect(find.text('English').hitTestable(), findsOneWidget);
+      expect(_miniPlayer, findsOneWidget);
+      expect(_chip, findsNothing);
+    });
+
+    testWidgets('another language: nothing jumps, following goes on', (
+      tester,
+    ) async {
+      final app = await _phone(tester);
+      await _drag(tester, -590);
+      final before = _offset(tester);
+      await _tap(tester, find.text('עברית'));
+      expect(_offset(tester), before);
+      await app.at(tester, const Duration(minutes: 9));
+      expect(_chapter(9), findsOneWidget);
+    });
+
+    testWidgets('the mini player goes back to the player, which stays', (
+      tester,
+    ) async {
+      final app = await _phone(tester);
+      await _drag(tester, -700);
+      await app.at(tester, const Duration(minutes: 9));
+      await _tap(
+        tester,
+        find.descendant(of: _miniPlayer, matching: find.byType(Text)).first,
+      );
+      expect(_offset(tester), 0);
+      await app.at(tester, const Duration(minutes: 12));
+      expect(_offset(tester), 0);
+      expect(_playButton, findsOneWidget);
+      expect(_chip, findsNothing);
+    });
+
+    testWidgets('with a screen reader nothing scrolls; the chip is offered', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final app = await _phone(tester);
+      await _drag(tester, -700);
+      final before = _offset(tester);
+      await app.at(tester, const Duration(minutes: 9));
+      expect(_offset(tester), before);
+      await _tap(tester, _chip);
+      expect(_chapter(9), findsOneWidget);
+    });
+
+    testWidgets('wide: follows beside the player, which stays put', (
+      tester,
+    ) async {
+      final app = _App();
+      await app.pump(tester, notes: _long, width: 1200, height: 800);
+      await _tap(tester, _playButton);
+      await app.at(tester, const Duration(minutes: 9));
+      await _tap(tester, _tab('chapters'));
+      expect(_chapter(9), findsOneWidget);
+      await app.at(tester, const Duration(minutes: 14));
+      expect(_chapter(14), findsOneWidget);
+      expect(_playButton, findsOneWidget);
+      expect(_miniPlayer, findsNothing);
+    });
+
+    testWidgets('nothing loaded: no mark, no chip, no mini player', (
+      tester,
+    ) async {
+      await _App().pump(tester, notes: _long, height: 850);
+      await _tap(tester, _tab('chapters'));
+      await _drag(tester, -900);
+      expect(_chip, findsNothing);
+      expect(_miniPlayer, findsNothing);
+    });
+
+    testWidgets('a long summary: the mini player floats in, and nothing '
+        'scrolls', (tester) async {
+      final app = await _phone(tester, tab: 'summary');
+      await _drag(tester, -700);
+      expect(_miniPlayer, findsOneWidget);
+      final before = _offset(tester);
+      await app.at(tester, const Duration(minutes: 9));
+      expect(_offset(tester), before);
+    });
   });
 }

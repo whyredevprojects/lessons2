@@ -11,6 +11,7 @@ import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/text_shell_testing.dart';
+import 'package:ui/ui.dart' show NowPlayingChip, TestKeys;
 
 import 'fixtures.dart';
 
@@ -671,7 +672,7 @@ void main() {
       await tester.drag(_guideList, const Offset(0, -900));
       await tester.pumpAndSettle();
       expect(_pane(tester).isFollowPaused, isTrue);
-      final chip = find.byKey(const ValueKey('study-now-playing'));
+      final chip = find.byKey(TestKeys.nowPlayingChip);
       expect(chip, findsOneWidget);
       expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
       final offset = _guidePlace(tester);
@@ -1130,7 +1131,7 @@ void main() {
       final pane = _pane(tester);
       expect(pane.topOf(pane.items.itemOfBlock(4)!), closeTo(0.15, 0.01));
       expect(pane.isFollowPaused, isTrue);
-      final chip = find.byKey(const ValueKey('study-now-playing'));
+      final chip = find.byKey(TestKeys.nowPlayingChip);
       expect(chip, findsOneWidget);
 
       await _openContents(tester);
@@ -1705,7 +1706,7 @@ void main() {
       final pane = _pane(tester);
       expect(pane.topOf(textAnchorItem(tester)), closeTo(0.15, 0.01));
       expect(pane.isFollowPaused, isTrue);
-      expect(find.byKey(const ValueKey('study-now-playing')), findsOneWidget);
+      expect(find.byKey(TestKeys.nowPlayingChip), findsOneWidget);
       // Still held within the text's quiet window.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
@@ -1739,7 +1740,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_textOffset(tester), text);
 
-      await tester.tap(find.byKey(const ValueKey('study-now-playing')));
+      await tester.tap(find.byKey(TestKeys.nowPlayingChip));
       await tester.pumpAndSettle();
       expect(scope(tester).followPaused.value, isFalse);
       expect(_pane(tester).isFollowPaused, isFalse);

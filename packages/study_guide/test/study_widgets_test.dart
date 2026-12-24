@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:ui/ui.dart' show TestKeys;
 
 import 'fixtures.dart';
 
@@ -531,7 +532,7 @@ void main() {
 
       await pause();
       final before = resumed;
-      await tester.tap(find.byKey(const ValueKey('study-now-playing')));
+      await tester.tap(find.byKey(TestKeys.nowPlayingChip));
       await tester.pumpAndSettle();
       expect(state.isFollowPaused, isFalse);
       expect(resumed, greaterThan(before));
