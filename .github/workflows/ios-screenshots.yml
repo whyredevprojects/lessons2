@@ -1,36 +1,45 @@
-# Runs the archive app in Apple's iPhone and iPad simulators and takes the App Store listing's
-# pictures (apps/chassidus_archive/tool/ios_screenshots.sh). They are the run's artifact. It fails
-# when a page doesn't open or a class doesn't play. Started by hand: macOS minutes cost.
+# Runs an app in Apple's iPhone and iPad simulators and takes the App Store listing's pictures
+# (apps/chassidus_archive/tool/ios_screenshots.sh, on the app's own integration test). They are the
+# run's artifact, and are committed to the branch. It fails when a page doesn't open or a class
+# doesn't play. Started by hand: macOS minutes cost.
 name: iOS screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: The app to take pictures of.
+        type: choice
+        options: [chassidus_archive, emunas]
+        default: chassidus_archive
   push:
-    branches: [claude/project-thread-rlel16]
-    paths: [.github/workflows/ios-screenshots.yml, 'apps/chassidus_archive/tool/**', 'apps/chassidus_archive/integration_test/**']
+    branches: [claude/project-thread-ibwnh2]
+    paths: [.github/workflows/ios-screenshots.yml, 'apps/emunas/integration_test/**']
 
 permissions:
   contents: write
 
 jobs:
   screenshots:
-    name: Archive app
+    name: Take the pictures
     runs-on: macos-26
     timeout-minutes: 40
     defaults:
       run:
-        working-directory: apps/chassidus_archive
+        working-directory: apps/${{ inputs.app || 'emunas' }}
+    env:
+      APP: ${{ inputs.app || 'emunas' }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/flutter-setup
-      - run: tool/ios_screenshots.sh build/screenshots
+      - run: ../chassidus_archive/tool/ios_screenshots.sh build/screenshots
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: app-store-screenshots
-          path: apps/chassidus_archive/build/screenshots
+          path: apps/${{ inputs.app || 'emunas' }}/build/screenshots
           retention-days: 14
       - name: Commit the pictures
         env:
@@ -41,7 +50,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add metadata/ios-screenshots
-          git commit -m 'Archive app: the App Store pictures'
+          git commit -m "$APP: the App Store pictures"
           gh auth setup-git
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"

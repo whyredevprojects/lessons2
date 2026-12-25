@@ -24,6 +24,7 @@ import 'src/tanya_text.dart';
 
 Future<void> bootstrapEmunas() async {
   WidgetsFlutterBinding.ensureInitialized();
+  useBundledFontsOnly();
 
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.emunas.app.channel.audio',
