@@ -1,4 +1,4 @@
-# Builds the Shaar HaYichud app (apps/shaar_hayichud) for iOS and uploads it to TestFlight. It runs
+# Builds one of the apps for iOS and, unless told only to build, uploads it to TestFlight. It runs
 # only when someone presses "Run workflow" on the Actions tab. fastlane signs the build in the cloud
 # with the App Store Connect API key from the app-store environment (apps/shaar_hayichud/README.md,
 # "iOS"), so no certificate or profile is stored anywhere. The job itself is in _ios.yml.
@@ -6,6 +6,16 @@ name: iOS build
 
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: The app to build.
+        type: choice
+        options: [shaar_hayichud, chassidus_archive]
+        default: shaar_hayichud
+      upload:
+        description: Upload to TestFlight. Off only checks that the app builds.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -14,4 +24,7 @@ jobs:
   ios:
     name: iOS
     uses: ./.github/workflows/_ios.yml
+    with:
+      app: ${{ inputs.app }}
+      upload: ${{ inputs.upload }}
     secrets: inherit
