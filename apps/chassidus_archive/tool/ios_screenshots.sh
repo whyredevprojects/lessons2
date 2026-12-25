@@ -27,7 +27,9 @@ shoot() {
   xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged \
     --batteryLevel 100 --wifiBars 3 --cellularBars 4
   mkdir -p "$out"
-  flutter test integration_test/store_screenshots_test.dart -d "$device" 2>&1 |
+  # The reporter that prints as it goes: on GitHub the default one holds every line until the test
+  # ends, and the app is gone by then.
+  flutter test --reporter expanded integration_test/store_screenshots_test.dart -d "$device" 2>&1 |
     while IFS= read -r line; do
       printf '%s\n' "$line"
       if [[ $line =~ SCREENSHOT\ ([a-z0-9_]+) ]]; then
@@ -41,3 +43,9 @@ shoot() {
 
 shoot iphone "$(newest '^iPhone 1[67] Pro Max$')"
 shoot ipad "$(newest '^iPad Pro 13-inch')"
+
+# Two pictures alike mean they weren't of the app's pages.
+if [[ $(shasum "$out"/*.jpg | cut -d' ' -f1 | sort -u | wc -l) -ne 10 ]]; then
+  echo "Expected 10 different pictures" >&2
+  exit 1
+fi
