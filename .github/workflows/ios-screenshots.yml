@@ -1,16 +1,13 @@
 # Runs the archive app in Apple's iPhone and iPad simulators and takes the App Store listing's
-# pictures (apps/chassidus_archive/tool/ios_screenshots.sh). They are the run's artifact. It fails
+# pictures (apps/chassidus_archive/tool/ios_screenshots.sh). They are the run's artifacts. It fails
 # when a page doesn't open or a class doesn't play. Started by hand: macOS minutes cost.
 name: iOS screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-rlel16]
-    paths: [.github/workflows/ios-screenshots.yml, 'apps/chassidus_archive/tool/**', 'apps/chassidus_archive/integration_test/**']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   screenshots:
@@ -36,16 +33,3 @@ jobs:
           name: app-store-screenshots-${{ matrix.device }}
           path: apps/chassidus_archive/build/screenshots
           retention-days: 14
-      - name: Commit the pictures
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p metadata/ios-screenshots/en-US
-          cp build/screenshots/*.jpg metadata/ios-screenshots/en-US/
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add metadata/ios-screenshots
-          git commit -m 'Archive app: the App Store pictures (${{ matrix.device }})'
-          gh auth setup-git
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
