@@ -1,0 +1,80 @@
+import 'package:app_services/app_services.dart';
+import 'package:app_shell/app_shell.dart';
+import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
+import 'package:class_notes/class_notes.dart';
+import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:offline/offline.dart';
+import 'package:text_shell/text_shell.dart';
+
+import 'archive_app.dart';
+import 'src/archive_content.dart';
+import 'src/archive_library.dart';
+import 'src/archive_notes.dart';
+import 'src/archive_progress.dart';
+import 'src/catalog_index.dart';
+import 'src/language_filter.dart';
+import 'src/sefarim_text.dart';
+import 'src/snapshot_files.dart';
+
+Future<void> bootstrapArchive() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.torahlearningtools.archive.audio',
+    androidNotificationChannelName: appName,
+    androidNotificationOngoing: true,
+    // Monochrome small icon; the launcher icon would render as a white blob.
+    androidNotificationIcon: 'drawable/ic_stat_sefer',
+  );
+
+  final userState = await LocalUserStateDataSource.init();
+  await initOfflineHive();
+
+  // Everything but the audio is in the app: nothing is fetched or refreshed.
+  final catalog = await compute(parseCatalog, await loadAsset(catalogAsset));
+  final books = parseLibrary(await loadAsset(contentsAsset));
+  final index = CatalogIndex(catalog);
+  final sefarim = SefarimText(index, books, loadAsset);
+  final seen = PagesSeen();
+
+  runApp(
+    ProviderScope(
+      retry: appRetry,
+      overrides: [
+        languageFilterStoreProvider.overrideWithValue(
+          await HiveLanguageFilterStore.open(),
+        ),
+        contentDataSourceProvider.overrideWith(
+          (ref) =>
+              ArchiveContent(index, ref.watch(languageFilterProvider), seen),
+        ),
+        userStateDataSourceProvider.overrideWithValue(userState),
+        libraryConfigProvider.overrideWithValue(
+          archiveLibrary(
+            catalog,
+            books,
+            plugins: [
+              SefarimPlugin(sefarim),
+              ClassNotesPlugin(
+                source: ArchiveNotes(index, loadAsset),
+                languages: await HiveNotesLanguageStore.open(),
+              ),
+            ],
+          ),
+        ),
+        archiveProgress,
+        ...textReaderOverrides(
+          source: sefarim,
+          settings: await HiveTextSettingsStore.open(),
+          layout: SefarimLayout(sefarim),
+        ),
+        ...sefarim.overrides,
+      ],
+      child: const ArchiveApp(),
+    ),
+  );
+}

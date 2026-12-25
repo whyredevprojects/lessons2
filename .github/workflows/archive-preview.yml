@@ -1,0 +1,57 @@
+# A web preview of apps/chassidus_archive for each pull request that can change it, beside branch-preview.yml's
+# of Shaar HaYichud: https://archive-pr-<number>.lessons2.pages.dev (a branch of the same Cloudflare
+# Pages project, never its production branch).
+name: Archive Preview (Cloudflare Pages)
+
+on:
+  pull_request:
+    paths:
+      - 'apps/chassidus_archive/**'
+      - 'packages/**'
+      - 'pubspec.lock'
+      - '.github/workflows/archive-preview.yml'
+
+concurrency:
+  group: archive-preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build-and-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter-setup
+        with:
+          melos: 'true'
+      - name: Build Flutter web
+        working-directory: apps/chassidus_archive
+        run: flutter build web --release --wasm --base-href=/
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/chassidus_archive/build/web --project-name=lessons2 --branch=archive-pr-${{ github.event.number }}
+      - name: Comment the preview URL on the pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '### Archive Preview Deployed';
+            const body = `${marker}\n\n**Preview URL:** https://archive-pr-${context.issue.number}.lessons2.pages.dev\n\n_Updated: ${new Date().toUTCString()}_`;
+            const issue = { owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number };
+            const { data: comments } = await github.rest.issues.listComments(issue);
+            const existing = comments.find(
+              c => c.user.login === 'github-actions[bot]' && c.body.includes(marker)
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({ owner: issue.owner, repo: issue.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...issue, body });
+            }

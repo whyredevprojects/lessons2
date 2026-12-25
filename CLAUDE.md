@@ -27,6 +27,7 @@ This is a Melos-managed Dart/Flutter workspace.
 ```
 lessons2/
 ├── apps/
+│   ├── chassidus_archive/     # The Chassidus archive (app_shell): bundled catalog, notes and seforim
 │   ├── demo/                  # Flutter app entry point (runnable demo)
 │   ├── emunas/                # Emunas: Harav Moshe Wolfson's shiurim (app_shell), bundled catalog and notes
 │   └── shaar_hayichud/        # Shaar HaYichud: the book's text first (text_shell), real CDN audio
@@ -39,6 +40,7 @@ lessons2/
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
+│   ├── text_library/          # Many books in text_shell's reader: their home and nested contents
 │   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
 │   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class
 │   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
@@ -67,6 +69,13 @@ emunas (apps/emunas)
   ├── study_guide (beside the Tanya, filled from the classes' notes)
   ├── seforim_offline (the Tanya's text; its own repo)
   └── emunas_data, emunas_snapshot (catalog and notes; the emunas repo)
+
+chassidus_archive (apps/chassidus_archive)
+  ├── class_notes (a class page plugin) ──> app_shell
+  ├── app_shell
+  ├── text_library (the seforim, as a tab) ──> text_shell
+  └── chassidus_archive_data, chassidus_archive_snapshot (all the data but the
+      audio; the chassidus-archive repo)
 
 shaar_hayichud (apps/shaar_hayichud)
   ├── text_sections (its layout of the text) ──> text_shell
@@ -107,6 +116,8 @@ shaar_hayichud (apps/shaar_hayichud)
   modes inside an existing one. What varies in how an app reads its book
   (its layout, companion panes, their options) plugs into the shell's seam
   from packages of their own, used only by the apps that want them.
+- **`text_library`** puts many books in that reader, for an app on the
+  lecture shell: a home that lists them and contents as deep as they go.
 - **`text_sections`** is such a package: the layout for a book with
   labelled, nested sections (headings readers can hide, the contents'
   outline).
@@ -127,6 +138,11 @@ shaar_hayichud (apps/shaar_hayichud)
   lecture library, with an area per spoken language and an AI-improved
   version of the audio. The data comes in two pub.dev packages:
   [apps/emunas/README.md](apps/emunas/README.md).
+- **`chassidus_archive`** maps the
+  [chassidus-archive](https://github.com/yringler/chassidus-archive)
+  repository's data (two packages of its own) onto the lecture library, by
+  speaker, sefer, calendar and topic, with a language filter that is the
+  app's alone: [apps/chassidus_archive/README.md](apps/chassidus_archive/README.md).
 - **`shaar_hayichud`** builds a `ShaarHayichudContentDataSource` from the
   catalog published by
   [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
@@ -222,7 +238,8 @@ is updated per deploy), or check the GitHub Actions run.
 
 A pull request that touches `apps/emunas` or a package also gets a preview
 of that app, at `https://emunas-pr-<number>.lessons2.pages.dev`
-(`.github/workflows/emunas-preview.yml`).
+(`.github/workflows/emunas-preview.yml`). `apps/chassidus_archive` has the same
+at `https://archive-pr-<number>.lessons2.pages.dev`.
 
 The deployed app can be driven with the pre-installed Playwright/Chromium:
 launch with `proxy: {server: process.env.HTTPS_PROXY}` and

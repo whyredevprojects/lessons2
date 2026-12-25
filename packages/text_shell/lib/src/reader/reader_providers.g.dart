@@ -408,6 +408,7 @@ final class ReaderSelectedClassFamily extends $Family
 /// The teacher picked on chapter [key]: the saved series when it has
 /// classes here, else another series of its teacher here, else the default
 /// teacher, else the first; null when no class is aligned to the chapter.
+/// With [seriesFollowsClass], the chosen class's teacher comes before all.
 
 @ProviderFor(readerTeacher)
 final readerTeacherProvider = ReaderTeacherFamily._();
@@ -415,6 +416,7 @@ final readerTeacherProvider = ReaderTeacherFamily._();
 /// The teacher picked on chapter [key]: the saved series when it has
 /// classes here, else another series of its teacher here, else the default
 /// teacher, else the first; null when no class is aligned to the chapter.
+/// With [seriesFollowsClass], the chosen class's teacher comes before all.
 
 final class ReaderTeacherProvider
     extends $FunctionalProvider<ChapterSeries?, ChapterSeries?, ChapterSeries?>
@@ -422,6 +424,7 @@ final class ReaderTeacherProvider
   /// The teacher picked on chapter [key]: the saved series when it has
   /// classes here, else another series of its teacher here, else the default
   /// teacher, else the first; null when no class is aligned to the chapter.
+  /// With [seriesFollowsClass], the chosen class's teacher comes before all.
   ReaderTeacherProvider._({
     required ReaderTeacherFamily super.from,
     required String super.argument,
@@ -473,11 +476,12 @@ final class ReaderTeacherProvider
   }
 }
 
-String _$readerTeacherHash() => r'2bd2be3a0414d43627ad52f881db95716a53145d';
+String _$readerTeacherHash() => r'a36544ebb369f060064c402b7fde4dbe35398dd0';
 
 /// The teacher picked on chapter [key]: the saved series when it has
 /// classes here, else another series of its teacher here, else the default
 /// teacher, else the first; null when no class is aligned to the chapter.
+/// With [seriesFollowsClass], the chosen class's teacher comes before all.
 
 final class ReaderTeacherFamily extends $Family
     with $FunctionalFamilyOverride<ChapterSeries?, String> {
@@ -493,6 +497,7 @@ final class ReaderTeacherFamily extends $Family
   /// The teacher picked on chapter [key]: the saved series when it has
   /// classes here, else another series of its teacher here, else the default
   /// teacher, else the first; null when no class is aligned to the chapter.
+  /// With [seriesFollowsClass], the chosen class's teacher comes before all.
 
   ReaderTeacherProvider call(String key) =>
       ReaderTeacherProvider._(argument: key, from: this);

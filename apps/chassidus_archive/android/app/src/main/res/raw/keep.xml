@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Resources looked up by name at runtime (audio_service resolves the
+  notification icon and its buttons' icons with getIdentifier), which release
+  resource shrinking cannot see. Without the buttons' icons a release build
+  has no media notification, and Android stops the sound in the background.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_sefer,@drawable/audio_service_*" />

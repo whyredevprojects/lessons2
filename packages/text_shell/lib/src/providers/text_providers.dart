@@ -41,6 +41,13 @@ typedef ChapterName = String Function(String key, int index);
 @Riverpod(keepAlive: true)
 SeriesWording seriesWording(Ref ref) => const SeriesWording();
 
+/// Whether the reader's series is the chosen class's, over the one picked.
+/// Overridden by an app whose catalog leads to a class on a text from many
+/// places: there, the class says whose it is. By default the pick stands, and
+/// a class of another series is offered beside its own.
+@Riverpod(keepAlive: true)
+bool seriesFollowsClass(Ref ref) => false;
+
 /// The reader's words for a class series, the one picked and the others: by
 /// default, each is a teacher.
 final class SeriesWording {
@@ -109,6 +116,13 @@ class TextSettingsNotifier extends _$TextSettingsNotifier {
 @Riverpod(keepAlive: true)
 Future<List<String>> chapterKeys(Ref ref) =>
     ref.watch(textSourceProvider).chapterKeys();
+
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+@Riverpod(keepAlive: true)
+Future<List<String>> siblingChapterKeys(Ref ref, String key) =>
+    ref.watch(chapterKeysProvider.future);
 
 @Riverpod(keepAlive: true)
 Future<Chapter> chapter(Ref ref, String key) =>

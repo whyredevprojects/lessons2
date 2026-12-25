@@ -205,7 +205,14 @@ class _NavigationChildTile extends StatelessWidget {
         key: tileKey,
         leading: const Icon(Icons.playlist_play),
         title: Text(series.title),
-        subtitle: Text('${series.lectureRefs.length} parts'),
+        subtitle: Text(
+          [
+            ?series.description,
+            '${series.lectureRefs.length} parts',
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),

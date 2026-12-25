@@ -308,6 +308,62 @@ final class SeriesWordingProvider
 
 String _$seriesWordingHash() => r'916a3d1e6a16b93e0920c64c2191d13e3020ddb2';
 
+/// Whether the reader's series is the chosen class's, over the one picked.
+/// Overridden by an app whose catalog leads to a class on a text from many
+/// places: there, the class says whose it is. By default the pick stands, and
+/// a class of another series is offered beside its own.
+
+@ProviderFor(seriesFollowsClass)
+final seriesFollowsClassProvider = SeriesFollowsClassProvider._();
+
+/// Whether the reader's series is the chosen class's, over the one picked.
+/// Overridden by an app whose catalog leads to a class on a text from many
+/// places: there, the class says whose it is. By default the pick stands, and
+/// a class of another series is offered beside its own.
+
+final class SeriesFollowsClassProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the reader's series is the chosen class's, over the one picked.
+  /// Overridden by an app whose catalog leads to a class on a text from many
+  /// places: there, the class says whose it is. By default the pick stands, and
+  /// a class of another series is offered beside its own.
+  SeriesFollowsClassProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'seriesFollowsClassProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$seriesFollowsClassHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return seriesFollowsClass(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$seriesFollowsClassHash() =>
+    r'76a708a90ffcc6f846a62a5a4f110a958d4caeaf';
+
 @ProviderFor(TextSettingsNotifier)
 final textSettingsProvider = TextSettingsNotifierProvider._();
 
@@ -404,6 +460,101 @@ final class ChapterKeysProvider
 }
 
 String _$chapterKeysHash() => r'27a3302f7fae4143e434a4eeea59a5b88421d148';
+
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+
+@ProviderFor(siblingChapterKeys)
+final siblingChapterKeysProvider = SiblingChapterKeysFamily._();
+
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+
+final class SiblingChapterKeysProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  /// The chapters [key]'s reader goes back and on to, in order: all of them by
+  /// default. Overridden by an app of several books, for each to end at its
+  /// last chapter.
+  SiblingChapterKeysProvider._({
+    required SiblingChapterKeysFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'siblingChapterKeysProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$siblingChapterKeysHash();
+
+  @override
+  String toString() {
+    return r'siblingChapterKeysProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    final argument = this.argument as String;
+    return siblingChapterKeys(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SiblingChapterKeysProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$siblingChapterKeysHash() =>
+    r'692c6d9654a3045a5046e95404cca6de4ceb2acf';
+
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+
+final class SiblingChapterKeysFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<String>>, String> {
+  SiblingChapterKeysFamily._()
+    : super(
+        retry: null,
+        name: r'siblingChapterKeysProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// The chapters [key]'s reader goes back and on to, in order: all of them by
+  /// default. Overridden by an app of several books, for each to end at its
+  /// last chapter.
+
+  SiblingChapterKeysProvider call(String key) =>
+      SiblingChapterKeysProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'siblingChapterKeysProvider';
+}
 
 @ProviderFor(chapter)
 final chapterProvider = ChapterFamily._();

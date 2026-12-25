@@ -16,6 +16,7 @@ final class LibraryConfig {
     this.onAbout,
     this.lecturePagePlugins = const [],
     this.underMiniPlayer,
+    this.appBarActions = const [],
     this.tabs = const [],
   });
 
@@ -40,6 +41,10 @@ final class LibraryConfig {
   /// Attached under the mini player and shown with it, on every page (an
   /// offer about the class playing, say); empty when it has nothing to show.
   final WidgetBuilder? underMiniPlayer;
+
+  /// Buttons in the app bar on every page, before the shell's own (a filter
+  /// of the whole catalog, say).
+  final List<Widget> appBarActions;
 
   /// Tabs of the app's own, after the library's (the text its classes learn,
   /// say). A [LectureLink] can open their pages. Read once, when the router

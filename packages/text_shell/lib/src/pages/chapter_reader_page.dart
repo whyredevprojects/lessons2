@@ -644,7 +644,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       // After any line opened at: follow-along catches up once laid out.
       WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
     }
-    final keys = ref.watch(chapterKeysProvider).value;
+    final keys = ref.watch(siblingChapterKeysProvider(widget.chapterKey)).value;
     final at = keys?.indexOf(widget.chapterKey) ?? -1;
     final name = ref.watch(chapterNameProvider);
     _ChapterLink link(int i) => (

@@ -257,4 +257,18 @@ void main() {
     expect(find.byKey(TestKeys.menuButton), findsNothing);
     expect(find.text('Lectures'), findsOneWidget);
   });
+
+  testWidgets("the app's own buttons are in the app bar of every page", (
+    tester,
+  ) async {
+    final app = _App(
+      areaId: 'one',
+      config: const LibraryConfig(appBarActions: [Text('filter')]),
+    );
+    await app.pump(tester);
+    expect(find.text('filter'), findsOneWidget);
+    app.router.go(LibraryPaths.lecture('lec1'));
+    await settle(tester);
+    expect(find.text('filter'), findsOneWidget);
+  });
 }

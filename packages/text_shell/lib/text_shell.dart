@@ -24,6 +24,7 @@ import 'src/text/fonts.dart';
 export 'src/data/published_text_source.dart';
 export 'src/data/text_settings.dart';
 export 'src/data/text_source.dart';
+export 'src/home/resume_cards.dart';
 export 'src/providers/from_start_offer.dart';
 export 'src/providers/text_next_lecture_resolver.dart';
 export 'src/providers/text_playback.dart';

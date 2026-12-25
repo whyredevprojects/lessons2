@@ -200,11 +200,17 @@ passes `textReaderOverrides` instead of `textShellOverrides`, which leaves
 autoplay to its own shell. Reader plugins work there as here. Chapter names
 and their marks in the contents are the app's (`chapterNameProvider`,
 `chapterMarkProvider`), and so are the words for picking a series of classes
-when what tells them apart isn't the teacher (`seriesWordingProvider`). The
+when what tells them apart isn't the teacher (`seriesWordingProvider`), and
+whether the class chosen decides the series shown
+(`seriesFollowsClassProvider`). The
 scaffold's "From start of class" offer isn't
 there: an app whose classes are aligned to the text puts `FromStartBar` under
 its own mini player.
 `apps/emunas` does all this.
+
+With more than one book, `bookRoute` takes another home and further pages
+under it, and `siblingChapterKeysProvider` says which chapters the reader's
+previous and next go through; `packages/text_library` is built on these.
 
 ## Contract with an app
 
