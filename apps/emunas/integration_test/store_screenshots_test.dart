@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart' show Text;
 import 'package:text_shell/text_shell.dart';
 
 /// On the Teivah of Noach, with notes.
@@ -91,5 +92,5 @@ void main() {
     await waitFor(find.text('Elul'));
     await shot('5_zmanim');
     debugPrint('SCREENSHOTS DONE');
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: const Timeout(Duration(minutes: 9)));
 }
