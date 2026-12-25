@@ -116,6 +116,7 @@ Future<(ProviderContainer, _Playback)> _container({
   String? savedTeacher,
   Set<String> missing = const {},
   _Content? content,
+  bool follows = false,
 }) async {
   final playback = _Playback();
   final c = ProviderContainer(
@@ -125,6 +126,7 @@ Future<(ProviderContainer, _Playback)> _container({
         content ?? _Content(missing: missing),
       ),
       playbackProvider.overrideWith(() => playback),
+      if (follows) seriesFollowsClassProvider.overrideWithValue(true),
     ],
   );
   addTearDown(c.dispose);
@@ -229,6 +231,19 @@ void main() {
           .playLine('chapter_01', _data, 'l3');
       expect(result?.lectureId, 'B');
       expect(result?.note, LinePlayNote.none);
+    });
+
+    test('the series shown is the one picked, or the chosen class\'s in an app '
+        'that asks for it', () async {
+      for (final follows in [false, true]) {
+        final (c, _) = await _container(teacher: '0', follows: follows);
+        await c.read(chapterFollowIndexProvider('chapter_01').future);
+        expect(c.read(readerTeacherProvider('chapter_01'))?.id, '0');
+        await _load(c, 'B');
+        final choice = c.read(readerClassChoiceProvider('chapter_01'));
+        expect(choice.teacher?.id, follows ? '7' : '0');
+        expect(choice.chosen?.id, 'B');
+      }
     });
 
     test('learnTeacher fills in the teacher of a series saved without one, '

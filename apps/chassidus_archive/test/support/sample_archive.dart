@@ -84,6 +84,8 @@ ArchiveCatalog sampleCatalog() {
     speakers: const [teacher, other, rebbe],
     groups: [english, yiddish],
     recordings: recordings,
+    movedRecordings: const {'en1-copy': 'en1'},
+    movedGroups: const {'s-old': 's-en'},
     sources: const [Source(name: Bilingual('Somewhere', null), url: null)],
   );
 }

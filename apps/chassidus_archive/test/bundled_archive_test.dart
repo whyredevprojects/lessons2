@@ -86,12 +86,29 @@ void main() {
   });
 
   test('a class and its series are found again without a way to them', () {
-    final lost = [
-      for (var i = 0; i < catalog.recordings.length; i += 37)
-        if (catalog.recordings[i] case final r)
-          if (tree.pageOf(i, group: r.group) == null) '${r.id} ${r.group?.id}',
-    ];
-    printOnFailure(lost.join('\n'));
-    expect(lost.length, lessThan(15));
+    // Whether the page has it, or only is its speaker's.
+    var listed = 0;
+    var tried = 0;
+    for (var i = 0; i < catalog.recordings.length; i += 37) {
+      final group = catalog.recordings[i].group;
+      final page = tree.scope(tree.pageOf(i, group: group))!;
+      tried++;
+      if (tree
+          .entries(page)
+          .any(
+            (e) => switch (e) {
+              ClassEntry(:final row) =>
+                row == i ||
+                    (group?.recordings.any((r) => r.index == row) ?? false),
+              SeriesEntry(group: final g) => identical(g, group),
+              FolderEntry() => false,
+            },
+          )) {
+        listed++;
+      } else {
+        printOnFailure('${catalog.recordings[i].id} ${group?.id} ${page.id}');
+      }
+    }
+    expect(tried - listed, lessThan(5));
   });
 }

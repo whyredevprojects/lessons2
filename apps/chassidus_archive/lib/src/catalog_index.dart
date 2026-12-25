@@ -48,6 +48,14 @@ class CatalogIndex {
   /// What is right under a subject, in order; under null, the top ones.
   final children = <Subject?, List<Subject>>{};
 
+  /// The class [id] names, or named before a later version of the data put it
+  /// under another id; null when there is none.
+  int? rowOf(String id) => byId[id] ?? byId[catalog.movedRecordings[id]];
+
+  /// As [rowOf], of a series.
+  RecordingGroup? groupOf(String id) =>
+      group[id] ?? group[catalog.movedGroups[id]];
+
   final _at = <Subject, int>{};
   final _rank = <Subject, int>{};
   final _bySpeaker = <int?, List<int>>{};

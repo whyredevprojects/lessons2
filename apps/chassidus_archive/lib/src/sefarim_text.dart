@@ -106,6 +106,7 @@ class SefarimText implements TextSource {
     final classes = shown.isEmpty ? all : shown;
     final lectures = <text.ChapterAlignmentsLecture>[];
     final refs = <int, List<text.ChapterAlignmentsRef>>{};
+    final opens = _chapters[key]!.opens.toSet();
     for (final (i, r) in classes.indexed) {
       final readings = chapter.readings[r.index]!;
       final speaker = r.speaker?.name.text ?? 'Speaker not listed';
@@ -121,7 +122,7 @@ class SefarimText implements TextSource {
           alignment: '',
           // Only what comes before the class's first chapter is an
           // introduction to offer; a later one starts at its line.
-          chapterStartSeconds: await _startsAt(key, r)
+          chapterStartSeconds: opens.contains(r.index)
               ? 0
               : _seconds(_first(readings)),
         ),
@@ -148,16 +149,6 @@ class SefarimText implements TextSource {
     );
   }
 
-  /// Whether [key] is the first chapter that [r] reads.
-  Future<bool> _startsAt(String key, Recording r) async {
-    final here = _first((await _text(key)).readings[r.index]!);
-    for (final other in chaptersOfClass[r.id]!) {
-      if (other == key) continue;
-      if (_first((await _text(other)).readings[r.index]!) < here) return false;
-    }
-    return true;
-  }
-
   static Duration _first(List<Reading> readings) =>
       readings.map((v) => v.start).reduce((a, b) => a < b ? a : b);
 
@@ -180,6 +171,7 @@ class SefarimText implements TextSource {
     ),
     // Known from the contents: the default opens every chapter to find out.
     lectureChaptersProvider.overrideWith((ref) async => chaptersOfClass),
+    seriesFollowsClassProvider.overrideWithValue(true),
     chapterAlignmentsProvider.overrideWith((ref, key) {
       final languages = ref.watch(languageFilterProvider);
       // The class in the player is followed whatever its language. Watched

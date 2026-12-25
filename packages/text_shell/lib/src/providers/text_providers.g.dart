@@ -308,6 +308,62 @@ final class SeriesWordingProvider
 
 String _$seriesWordingHash() => r'916a3d1e6a16b93e0920c64c2191d13e3020ddb2';
 
+/// Whether the reader's series is the chosen class's, over the one picked.
+/// Overridden by an app whose catalog leads to a class on a text from many
+/// places: there, the class says whose it is. By default the pick stands, and
+/// a class of another series is offered beside its own.
+
+@ProviderFor(seriesFollowsClass)
+final seriesFollowsClassProvider = SeriesFollowsClassProvider._();
+
+/// Whether the reader's series is the chosen class's, over the one picked.
+/// Overridden by an app whose catalog leads to a class on a text from many
+/// places: there, the class says whose it is. By default the pick stands, and
+/// a class of another series is offered beside its own.
+
+final class SeriesFollowsClassProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the reader's series is the chosen class's, over the one picked.
+  /// Overridden by an app whose catalog leads to a class on a text from many
+  /// places: there, the class says whose it is. By default the pick stands, and
+  /// a class of another series is offered beside its own.
+  SeriesFollowsClassProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'seriesFollowsClassProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$seriesFollowsClassHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return seriesFollowsClass(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$seriesFollowsClassHash() =>
+    r'76a708a90ffcc6f846a62a5a4f110a958d4caeaf';
+
 @ProviderFor(TextSettingsNotifier)
 final textSettingsProvider = TextSettingsNotifierProvider._();
 

@@ -178,7 +178,7 @@ class ArchiveContent implements ContentDataSource {
 
   @override
   Future<Lecture> getLecture(String lectureId) async {
-    final row = index.byId[lectureId];
+    final row = index.rowOf(lectureId);
     if (row == null) {
       throw ContentNotFoundException(kind: 'lecture', id: lectureId);
     }
@@ -191,7 +191,7 @@ class ArchiveContent implements ContentDataSource {
 
   @override
   Future<Series> getSeries(String seriesId) async {
-    final group = index.group[seriesId];
+    final group = index.groupOf(seriesId);
     if (group == null) {
       throw ContentNotFoundException(kind: 'series', id: seriesId);
     }
@@ -208,7 +208,7 @@ class ArchiveContent implements ContentDataSource {
     final series = await getSeries(seriesId);
     return [
       for (final (i, id) in series.lectureRefs.indexed)
-        _lecture(index.byId[id]!, from: seriesId, order: i),
+        _lecture(index.byId[id]!, from: series.id, order: i),
     ];
   }
 

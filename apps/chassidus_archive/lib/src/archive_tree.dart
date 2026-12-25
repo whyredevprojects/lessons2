@@ -642,9 +642,15 @@ class ArchiveTree {
 
   // Finding a class.
 
-  /// The page that lists [row] (or [group]), reached from its speaker's; null
-  /// when none does.
-  String? pageOf(int row, {RecordingGroup? group}) {
+  /// The page that lists [row] (or [group]), reached from its speaker's. For
+  /// a series that no page has whole, the one that lists its first class; and
+  /// when the search finds none, the speaker's own.
+  String pageOf(int row, {RecordingGroup? group}) =>
+      _search(row, group) ??
+      (group == null ? null : _search(row, null)) ??
+      Scope.speakerId(recording(row).speaker?.id);
+
+  String? _search(int row, RecordingGroup? group) {
     final needed = group == null ? [row] : rowsOfGroup(group);
     final tried = <String>{};
     String? search(Scope at) {

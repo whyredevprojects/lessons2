@@ -59,10 +59,17 @@ int? readerSelectedClass(Ref ref, String key) {
 /// The teacher picked on chapter [key]: the saved series when it has
 /// classes here, else another series of its teacher here, else the default
 /// teacher, else the first; null when no class is aligned to the chapter.
+/// With [seriesFollowsClass], the chosen class's teacher comes before all.
 @riverpod
 ChapterSeries? readerTeacher(Ref ref, String key) {
   final index = ref.watch(chapterFollowIndexProvider(key)).value;
   if (index == null) return null;
+  if (ref.watch(seriesFollowsClassProvider)) {
+    if (ref.watch(readerSelectedClassProvider(key)) case final selected?) {
+      final own = index.data.lectures[selected].seriesId;
+      return index.data.series.firstWhere((s) => s.id == own);
+    }
+  }
   final saved = ref.watch(
     textSettingsProvider.select(
       (s) => (id: s.preferredSeriesId, teacher: s.preferredTeacher),

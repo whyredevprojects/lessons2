@@ -79,6 +79,13 @@ void main() {
     expect(resource.title, contains('source.example'));
   });
 
+  test('what was saved under an id since retired is still found', () async {
+    expect((await source().getLecture('en1-copy')).id, 'en1');
+    expect((await source().getSeries('s-old')).id, 's-en');
+    final classes = await source().getSeriesLectures('s-old');
+    expect(classes.first.parentId, 's-en');
+  });
+
   test('what the catalog does not have is not found', () {
     expect(source().getLecture('x'), throwsA(isA<ContentNotFoundException>()));
     expect(source().getSeries('x'), throwsA(isA<ContentNotFoundException>()));

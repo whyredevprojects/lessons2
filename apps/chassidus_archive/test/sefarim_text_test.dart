@@ -11,13 +11,15 @@ import 'support/sample_archive.dart';
 
 void main() {
   // en1 0, en2 1, yi1 2, yi2 3, he1 4: yi2 reads both chapters.
-  BookChapter chapter(int n, List<int> recordings) => BookChapter(
-    id: 'tanya:$n',
-    name: Bilingual('Chapter $n', null),
-    number: n,
-    pack: 0,
-    recordings: recordings,
-  );
+  BookChapter chapter(int n, List<int> recordings, List<int> opens) =>
+      BookChapter(
+        id: 'tanya:$n',
+        name: Bilingual('Chapter $n', null),
+        number: n,
+        pack: 0,
+        recordings: recordings,
+        opens: opens,
+      );
   final books = [
     ArchiveBook(
       id: 'tanya',
@@ -28,8 +30,8 @@ void main() {
           name: const Bilingual('Part', null),
           nodes: const [],
           chapters: [
-            chapter(1, [0, 2, 3]),
-            chapter(2, [3]),
+            chapter(1, [0, 2, 3], [0, 2, 3]),
+            chapter(2, [3], []),
           ],
         ),
       ],

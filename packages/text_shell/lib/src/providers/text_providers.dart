@@ -41,6 +41,13 @@ typedef ChapterName = String Function(String key, int index);
 @Riverpod(keepAlive: true)
 SeriesWording seriesWording(Ref ref) => const SeriesWording();
 
+/// Whether the reader's series is the chosen class's, over the one picked.
+/// Overridden by an app whose catalog leads to a class on a text from many
+/// places: there, the class says whose it is. By default the pick stands, and
+/// a class of another series is offered beside its own.
+@Riverpod(keepAlive: true)
+bool seriesFollowsClass(Ref ref) => false;
+
 /// The reader's words for a class series, the one picked and the others: by
 /// default, each is a teacher.
 final class SeriesWording {
