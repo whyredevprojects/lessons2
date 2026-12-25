@@ -14,9 +14,13 @@ permissions:
 
 jobs:
   screenshots:
-    name: Archive app
+    name: Archive app (${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/chassidus_archive
@@ -25,11 +29,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/flutter-setup
-      - run: tool/ios_screenshots.sh build/screenshots
+      - run: tool/ios_screenshots.sh build/screenshots ${{ matrix.device }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: app-store-screenshots
+          name: app-store-screenshots-${{ matrix.device }}
           path: apps/chassidus_archive/build/screenshots
           retention-days: 14
       - name: Commit the pictures
@@ -41,7 +45,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add metadata/ios-screenshots
-          git commit -m 'Archive app: the App Store pictures'
+          git commit -m 'Archive app: the App Store pictures (${{ matrix.device }})'
           gh auth setup-git
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
