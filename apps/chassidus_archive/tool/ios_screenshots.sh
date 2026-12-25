@@ -26,12 +26,13 @@ shoot() {
   xcrun simctl bootstatus "$device" -b > /dev/null
   xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged \
     --batteryLevel 100 --wifiBars 3 --cellularBars 4
-  mkdir -p "$out/$kind"
+  mkdir -p "$out"
   flutter test integration_test/store_screenshots_test.dart -d "$device" 2>&1 |
     while IFS= read -r line; do
       printf '%s\n' "$line"
       if [[ $line =~ SCREENSHOT\ ([a-z0-9_]+) ]]; then
-        xcrun simctl io "$device" screenshot --mask ignored "$out/$kind/${BASH_REMATCH[1]}.png"
+        xcrun simctl io "$device" screenshot --type jpeg --mask ignored \
+          "$out/${kind}_${BASH_REMATCH[1]}.jpg"
       fi
     done || status=$?
   xcrun simctl delete "$device"

@@ -10,7 +10,7 @@ on:
     paths: [.github/workflows/ios-screenshots.yml, 'apps/chassidus_archive/tool/**', 'apps/chassidus_archive/integration_test/**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   screenshots:
@@ -32,3 +32,16 @@ jobs:
           name: app-store-screenshots
           path: apps/chassidus_archive/build/screenshots
           retention-days: 14
+      - name: Commit the pictures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p metadata/ios-screenshots/en-US
+          cp build/screenshots/*.jpg metadata/ios-screenshots/en-US/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add metadata/ios-screenshots
+          git commit -m 'Archive app: the App Store pictures'
+          gh auth setup-git
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
