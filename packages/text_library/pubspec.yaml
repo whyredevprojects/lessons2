@@ -1,0 +1,25 @@
+name: text_library
+description: >-
+  Several books in the text shell's reader: a home that lists them, and each
+  one's nested contents down to its chapters.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  text_shell:
+    path: ../text_shell
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.3
+dev_dependencies:
+  app_core:
+    path: ../app_core
+  data_models:
+    path: ../data_models
+  shaar_hayichud_data: ^2.2.0
+  flutter_test:
+    sdk: flutter

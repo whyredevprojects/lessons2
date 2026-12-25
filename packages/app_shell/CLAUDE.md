@@ -19,7 +19,7 @@ opens the library.
 **What an app sets or adds** goes through one value, `LibraryConfig`
 (`library_config.dart`, overridden by the app): the title, the home page's
 header, the menu, About, the class page's plugins, something under the mini
-player, and tabs of its own after the library's. Its defaults add
+player, buttons in every page's app bar, and tabs of its own after the library's. Its defaults add
 nothing; keep it that way, so an app that sets none sees no change.
 
 ### The class page's slot (`lib/lecture_page_plugin.dart`)

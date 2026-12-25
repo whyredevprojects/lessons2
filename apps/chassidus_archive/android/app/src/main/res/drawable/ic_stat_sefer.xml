@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Small (status bar) icon for the media notification: the app icon's open
+  sefer with sound bars. Android tints small icons from their alpha only, so
+  it must stay solid white on transparent. Looked up by name at runtime
+  (lib/bootstrap.dart); res/raw/keep.xml keeps it from being stripped.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="720"
+    android:viewportHeight="720">
+    <group
+        android:translateX="-152"
+        android:translateY="-164">
+        <path
+            android:pathData="M304,470V530 M408,390V546 M512,255V562 M616,390V546 M720,470V530"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="62"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M500,674C440,616 252,594 182,612V762C252,744 440,766 500,824Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M524,674C584,616 772,594 842,612V762C772,744 584,766 524,824Z" />
+    </group>
+</vector>

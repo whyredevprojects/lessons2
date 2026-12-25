@@ -405,6 +405,101 @@ final class ChapterKeysProvider
 
 String _$chapterKeysHash() => r'27a3302f7fae4143e434a4eeea59a5b88421d148';
 
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+
+@ProviderFor(siblingChapterKeys)
+final siblingChapterKeysProvider = SiblingChapterKeysFamily._();
+
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+
+final class SiblingChapterKeysProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  /// The chapters [key]'s reader goes back and on to, in order: all of them by
+  /// default. Overridden by an app of several books, for each to end at its
+  /// last chapter.
+  SiblingChapterKeysProvider._({
+    required SiblingChapterKeysFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'siblingChapterKeysProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$siblingChapterKeysHash();
+
+  @override
+  String toString() {
+    return r'siblingChapterKeysProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    final argument = this.argument as String;
+    return siblingChapterKeys(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SiblingChapterKeysProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$siblingChapterKeysHash() =>
+    r'692c6d9654a3045a5046e95404cca6de4ceb2acf';
+
+/// The chapters [key]'s reader goes back and on to, in order: all of them by
+/// default. Overridden by an app of several books, for each to end at its
+/// last chapter.
+
+final class SiblingChapterKeysFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<String>>, String> {
+  SiblingChapterKeysFamily._()
+    : super(
+        retry: null,
+        name: r'siblingChapterKeysProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// The chapters [key]'s reader goes back and on to, in order: all of them by
+  /// default. Overridden by an app of several books, for each to end at its
+  /// last chapter.
+
+  SiblingChapterKeysProvider call(String key) =>
+      SiblingChapterKeysProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'siblingChapterKeysProvider';
+}
+
 @ProviderFor(chapter)
 final chapterProvider = ChapterFamily._();
 

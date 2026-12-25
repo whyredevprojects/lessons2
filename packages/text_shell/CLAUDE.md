@@ -206,6 +206,10 @@ there: an app whose classes are aligned to the text puts `FromStartBar` under
 its own mini player.
 `apps/emunas` does all this.
 
+With more than one book, `bookRoute` takes another home and further pages
+under it, and `siblingChapterKeysProvider` says which chapters the reader's
+previous and next go through; `packages/text_library` is built on these.
+
 ## Contract with an app
 
 The app overrides app_core's two infrastructure providers plus

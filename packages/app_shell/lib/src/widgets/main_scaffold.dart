@@ -101,7 +101,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
               );
             }
           },
-          appBarActions: const [DownloadsAction()],
+          appBarActions: [...config.appBarActions, const DownloadsAction()],
           bottomBar: showMiniPlayer
               ? Column(
                   mainAxisSize: MainAxisSize.min,

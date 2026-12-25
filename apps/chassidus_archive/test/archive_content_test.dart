@@ -1,0 +1,90 @@
+import 'package:app_core/app_core_testing.dart';
+import 'package:chassidus_archive/src/archive_content.dart';
+import 'package:chassidus_archive/src/catalog_index.dart';
+import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:data_models/data_models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/sample_archive.dart';
+
+void main() {
+  final index = CatalogIndex(sampleCatalog());
+  ArchiveContent source([
+    Set<SpokenLanguage> languages = const {...SpokenLanguage.values},
+    PagesSeen? seen,
+  ]) => ArchiveContent(index, languages, seen ?? PagesSeen());
+
+  Future<List<String>> list(ArchiveContent source, String id) async => [
+    for (final c in await source.getChildren(UserTarget.navigationTag(id)))
+      switch (c) {
+        SubTagChild(:final tag) => '${tag.title}: ${tag.description}',
+        LectureChild(:final lecture) => lecture.id,
+        SeriesChild(:final series) =>
+          '${series.id} (${series.lectureRefs.length})',
+        MetaTagChild() => '',
+      },
+  ];
+
+  test('the Rebbe is on the home page, and not among the speakers', () async {
+    final home = await source().getHomeData();
+    expect(home.topLevelItems.first.title, 'The Rebbe');
+    expect(await list(source(), 'speakers'), ['2 more speakers: 6 classes']);
+    expect(await list(source(), 'speakers~@few'), [
+      'Reb A: 4 classes',
+      'Reb B: 2 classes',
+    ]);
+  });
+
+  test('only the languages chosen are listed, and what has none', () async {
+    final english = source({SpokenLanguage.english});
+    expect(await list(english, 'sp.1'), ['s-en (2)']);
+    expect(await list(english, 'speakers~@few'), [
+      'Reb A: 2 classes',
+      'Reb B: 1 class',
+    ]);
+    expect(await list(english, 'sp.2'), ['niggun']);
+    final two = source({SpokenLanguage.english, SpokenLanguage.hebrew});
+    expect(await list(two, 'sec:tanya:1'), ['en1', 'he1']);
+  });
+
+  test('what is opened by itself is found in any language', () async {
+    final hebrew = source({SpokenLanguage.hebrew});
+    expect((await hebrew.getLecture('yi1')).title, 'yi1');
+    expect((await hebrew.getSeries('s-yi')).lectureRefs, ['yi1', 'yi2']);
+    expect(await list(hebrew, 'cal:03-19'), ['farbrengen']);
+  });
+
+  test('a class is under the page it was last listed on', () async {
+    final s = source();
+    expect((await s.getLecture('en1')).parentId, 's-en');
+    await list(s, 'sec:tanya:1');
+    expect((await s.getLecture('en1')).parentId, 'sec:tanya:1');
+    final up = await s.getNavigationTag('sec:tanya:1');
+    expect(up.parentId, 'work:tanya');
+  });
+
+  test('autoplay goes on along the list the class was opened from', () async {
+    final s = source({SpokenLanguage.english, SpokenLanguage.hebrew});
+    final listed = await s.getChildren(
+      const UserTarget.navigationTag('sec:tanya:1'),
+    );
+    final first = (listed.first as LectureChild).lecture;
+    final (next, _) = (await NextLectureFinder(s).findNext(first))!;
+    expect(next.id, 'he1');
+  });
+
+  test('a class links to its page at its source', () async {
+    final resource = (await source().getLecture('he1')).resources.single;
+    expect(resource.url, 'https://source.example/he1');
+    expect(resource.title, contains('source.example'));
+  });
+
+  test('what the catalog does not have is not found', () {
+    expect(source().getLecture('x'), throwsA(isA<ContentNotFoundException>()));
+    expect(source().getSeries('x'), throwsA(isA<ContentNotFoundException>()));
+    expect(
+      source().getNavigationTag('sp.99'),
+      throwsA(isA<ContentNotFoundException>()),
+    );
+  });
+}

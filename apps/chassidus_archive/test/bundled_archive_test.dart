@@ -1,0 +1,97 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:chassidus_archive/src/archive_tree.dart';
+import 'package:chassidus_archive/src/catalog_index.dart';
+import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/package_root.dart';
+
+/// The pages of the whole bundled catalog: what the shape of the real data
+/// can break.
+void main() {
+  final root = packageRoot('chassidus_archive_snapshot');
+  Uint8List load(String asset) => File.fromUri(
+    root.resolve(
+      asset.replaceFirst('packages/chassidus_archive_snapshot/', ''),
+    ),
+  ).readAsBytesSync();
+
+  final catalog = parseCatalog(load(catalogAsset));
+  final tree = ArchiveTree(CatalogIndex(catalog));
+
+  /// Every page that can be reached from the home page.
+  final pages = <String, List<Entry>>{};
+  final from = <String, String>{};
+  void visit(String id) {
+    if (pages.containsKey(id)) return;
+    final page = pages[id] = tree.entries(tree.scope(id)!);
+    for (final e in page.whereType<FolderEntry>()) {
+      from.putIfAbsent(e.id, () => id);
+      visit(e.id);
+    }
+  }
+
+  for (final home in tree.home) {
+    visit(home.id);
+  }
+
+  test('every class can be reached, by its speaker too', () {
+    final reached = <int>{
+      for (final page in pages.values)
+        for (final e in page)
+          ...switch (e) {
+            ClassEntry(:final row) => [row],
+            SeriesEntry(:final rows) => rows,
+            FolderEntry() => const [],
+          },
+    };
+    expect(reached.length, catalog.recordings.length);
+  });
+
+  test('no page is empty or too long to look through', () {
+    for (final MapEntry(key: id, value: page) in pages.entries) {
+      expect(page, isNotEmpty, reason: id);
+      expect(page.length, lessThanOrEqualTo(300), reason: id);
+    }
+  });
+
+  test('a folder has as many classes as it says', () {
+    final wrong = [
+      for (final MapEntry(key: id, value: page) in pages.entries)
+        for (final e in page.whereType<FolderEntry>())
+          if (tree.count(e.id) != e.count)
+            '$id > ${e.id}: ${e.count}, has ${tree.count(e.id)}',
+    ];
+    expect(wrong, isEmpty);
+  });
+
+  test('the page above is one that lists this one', () {
+    final wrong = <String>[];
+    for (final id in from.keys) {
+      final up = tree.above(tree.scope(id)!);
+      // A page with few classes lists them itself, with no pages under it.
+      if (up != null && tree.entries(up).every((e) => e is! FolderEntry)) {
+        continue;
+      }
+      if (up == null ||
+          !tree.entries(up).any((e) => e is FolderEntry && e.id == id)) {
+        wrong.add('$id: ${up?.id}, from ${from[id]}');
+      }
+    }
+    printOnFailure(wrong.take(40).join('\n'));
+    expect(wrong.length, lessThan(from.length ~/ 50));
+  });
+
+  test('a class and its series are found again without a way to them', () {
+    final lost = [
+      for (var i = 0; i < catalog.recordings.length; i += 37)
+        if (catalog.recordings[i] case final r)
+          if (tree.pageOf(i, group: r.group) == null) '${r.id} ${r.group?.id}',
+    ];
+    printOnFailure(lost.join('\n'));
+    expect(lost.length, lessThan(15));
+  });
+}

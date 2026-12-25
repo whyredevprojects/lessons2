@@ -1,0 +1,51 @@
+name: chassidus_archive
+description: The Chassidus Shiurim Archive, offline.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  data_models:
+    path: ../../packages/data_models
+  app_services:
+    path: ../../packages/app_services
+  app_shell:
+    path: ../../packages/app_shell
+  # The AI-made notes on the class page (a class page plugin).
+  class_notes:
+    path: ../../packages/class_notes
+  offline:
+    path: ../../packages/offline
+  # The sefarim: their contents, the reader, and the format it reads.
+  text_library:
+    path: ../../packages/text_library
+  text_shell:
+    path: ../../packages/text_shell
+  shaar_hayichud_data: ^2.2.0
+  flutter_riverpod: ^3.4.3
+  hive_ce: ^2.19.3
+  just_audio_background: ^0.0.1-beta.17
+  # Everything but the audio, from the chassidus-archive repository.
+  chassidus_archive_data: ^1.0.0
+  chassidus_archive_snapshot: ^1.20261225.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  app_core:
+    path: ../../packages/app_core
+  archive: ^4.0.0
+  flutter_lints: ^6.0.0
+  icons_launcher: ^3.1.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/icon.png
