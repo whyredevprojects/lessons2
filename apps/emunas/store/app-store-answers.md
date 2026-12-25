@@ -11,6 +11,7 @@ is in `metadata/ios/`.
 | --- | --- |
 | Category | Education; second, Books |
 | Content rights | Yes, it has third-party content, and has the rights to it |
+| Age rating | 13+: infrequent alcohol references and infrequent mature or suggestive themes; none or no for the rest |
 
 ## App Privacy
 
