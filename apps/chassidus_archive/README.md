@@ -2,8 +2,8 @@
 
 Flutter app for the Chassidus Shiurim Archive: every class of the archive by
 speaker, sefer, parsha, date and topic, AI-made notes on thousands of them,
-and the seforim themselves, with the classes on their lines. Everything but
-the audio is in the app.
+and the seforim themselves, with the classes on their lines and study guides
+made from the notes beside them. Everything but the audio is in the app.
 
 ```sh
 cd apps/chassidus_archive

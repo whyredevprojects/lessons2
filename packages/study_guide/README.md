@@ -14,7 +14,8 @@ unlocks them. The app reads them with the published `shaar_hayichud_data`
 models and caches them in its own box.
 
 An app adds `StudyGuidePlugin(source: PublishedStudySource(...))` to the
-`plugins` of `textShellOverrides`.
+`plugins` of `textShellOverrides`. An app can make the guides itself with a
+`StudySource` of its own, or a `LibraryStudySource` when it has many books.
 
 With "Study guide view" on in the reading options and a guide for the
 chapter, the reader's body splits: the text above (a third, by default)

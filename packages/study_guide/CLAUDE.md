@@ -35,6 +35,14 @@ before changing behaviour.
   series the app names. A guide can be in Hebrew letters: its own prose takes
   its direction from its text (`guideTextDirection`), and chapters go by
   the host's names.
+- **A library of many books gives its index a chapter at a time**
+  (`LibraryStudySource`; `apps/chassidus_archive`), so nothing here may count
+  on knowing every guide there is, on chapters that go by number, or on all
+  chapters being one book's. Such a source can also give a notice to show
+  above a guide.
+- **What only some apps want is off unless `StudyGuidePlugin` is told**: the
+  view on by default, and any teacher's guide where the reader's teacher has
+  none.
 - **No mid-view swaps.** The cached copy is read first and refreshed in the
   background once per run; the refreshed copy is what the next opening of
   a guide gets. The indexes are read once per run. Its own Hive box
@@ -45,7 +53,7 @@ before changing behaviour.
   from the network.
 - **The now-playing rules are pure and tested** (`lib/src/logic/`): which
   guide a chapter shows (the playing class's series, else the reader's
-  teacher's, never a teacher's guide over another teacher's playing class),
+  teacher's, else, where the app wants it, any teacher's; never a teacher's guide over another teacher's playing class),
   which block a class is on (the reader's follow-along rules: the intro
   holds the first block, a gap holds the last one started, past the last
   block none, the first in document order wins an overlap), which phrases

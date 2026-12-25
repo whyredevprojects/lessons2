@@ -57,6 +57,32 @@ final studyIndexProvider = Provider<AsyncValue<StudyIndex?>>(
   name: 'studyIndex',
 );
 
+final _libraryIndexProvider = FutureProvider.autoDispose
+    .family<StudyIndex?, String>(
+      (ref, key) async => switch (ref.watch(studySourceProvider)) {
+        final LibraryStudySource library => library.indexOf(key),
+        _ => null,
+      },
+      name: 'studyLibraryIndex',
+    );
+
+/// The index chapter [key]'s guide is chosen from: the chapter's own from a
+/// [LibraryStudySource], else the whole one ([studyIndexProvider]).
+final studyChapterIndexProvider = Provider.autoDispose
+    .family<AsyncValue<StudyIndex?>, String>(
+      (ref, key) => ref.watch(studySourceProvider) is LibraryStudySource
+          ? ref.watch(_libraryIndexProvider(key))
+          : ref.watch(studyIndexProvider),
+      name: 'studyChapterIndex',
+    );
+
+/// Whether a chapter the reader's teacher has no guide of shows another
+/// teacher's ([StudyGuidePlugin.anyTeacher]).
+final studyAnyTeacherProvider = Provider<bool>(
+  (ref) => false,
+  name: 'studyAnyTeacher',
+);
+
 /// The catalog series whose guide chapter [key] shows when the reader has no
 /// teacher there, because no class reads its lines; none unless the app
 /// says ([StudyGuidePlugin.defaultSeries]).
@@ -70,7 +96,7 @@ final studyDefaultSeriesProvider = Provider.autoDispose.family<String?, String>(
 /// reading options give when there is none.
 final studyGuideChoiceProvider = Provider.autoDispose
     .family<GuideChoice, String>((ref, key) {
-      final index = ref.watch(studyIndexProvider);
+      final index = ref.watch(studyChapterIndexProvider(key));
       return chooseGuide(
         index: index.value,
         loading: index.isLoading,
@@ -84,6 +110,14 @@ final studyGuideChoiceProvider = Provider.autoDispose
         teacherId:
             ref.watch(readerTeacherProvider(key).select((t) => t?.id)) ??
             ref.watch(studyDefaultSeriesProvider(key)),
+        // Not before the chapter's classes are known: whose they are, and
+        // whether the one in the player reads it, come first.
+        anyTeacher:
+            ref.watch(studyAnyTeacherProvider) &&
+            ref.watch(
+              chapterFollowIndexProvider(key)
+                  .select((i) => i.hasValue || i.hasError),
+            ),
       );
     }, name: 'studyGuideChoice');
 
@@ -100,10 +134,13 @@ final studyGuideRefProvider = Provider.autoDispose
 
 /// A guide loaded for the reader, with each class's timeline built once.
 final class LoadedStudyGuide {
-  LoadedStudyGuide(this.ref, this.chapter);
+  LoadedStudyGuide(this.ref, this.chapter, {this.notices = const {}});
 
   final StudyGuideRef ref;
   final StudyGuide chapter;
+
+  /// What to say above it, by class ([LibraryStudySource.notices]).
+  final Map<String, String> notices;
 
   final _timelines = <String, BlockTimeline>{};
   final _phraseTimelines = <String, PhraseTimeline>{};
@@ -126,10 +163,16 @@ final studyGuideProvider = FutureProvider.autoDispose
     .family<LoadedStudyGuide?, String>((ref, key) async {
       final guide = ref.watch(studyGuideRefProvider(key));
       if (guide == null) return null;
-      final chapter = await ref
-          .watch(studySourceProvider)
-          .chapter(guide.entry.path);
-      return chapter == null ? null : LoadedStudyGuide(guide, chapter);
+      final source = ref.watch(studySourceProvider);
+      final chapter = await source.chapter(guide.entry.path);
+      if (chapter == null) return null;
+      return LoadedStudyGuide(
+        guide,
+        chapter,
+        notices: source is LibraryStudySource
+            ? await source.notices(guide.entry.path)
+            : const {},
+      );
     }, name: 'studyGuide');
 
 /// The classes of the guide chapter [key] shows that talk well before

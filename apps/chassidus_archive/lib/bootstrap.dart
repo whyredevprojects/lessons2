@@ -15,6 +15,7 @@ import 'src/archive_content.dart';
 import 'src/archive_library.dart';
 import 'src/archive_notes.dart';
 import 'src/archive_progress.dart';
+import 'src/archive_study_guide.dart';
 import 'src/catalog_index.dart';
 import 'src/language_filter.dart';
 import 'src/sefarim_text.dart';
@@ -41,6 +42,10 @@ Future<void> bootstrapArchive() async {
   final index = CatalogIndex(catalog);
   final sefarim = SefarimText(index, books, loadAsset);
   final seen = PagesSeen();
+  final notes = ClassNotesPlugin(
+    source: ArchiveNotes(index, loadAsset),
+    languages: await HiveNotesLanguageStore.open(),
+  );
 
   runApp(
     ProviderScope(
@@ -58,13 +63,7 @@ Future<void> bootstrapArchive() async {
           archiveLibrary(
             catalog,
             books,
-            plugins: [
-              SefarimPlugin(sefarim),
-              ClassNotesPlugin(
-                source: ArchiveNotes(index, loadAsset),
-                languages: await HiveNotesLanguageStore.open(),
-              ),
-            ],
+            plugins: [SefarimPlugin(sefarim), notes],
           ),
         ),
         archiveProgress,
@@ -72,6 +71,10 @@ Future<void> bootstrapArchive() async {
           source: sefarim,
           settings: await HiveTextSettingsStore.open(),
           layout: SefarimLayout(sefarim),
+          plugins: archiveStudyGuide(
+            ArchiveStudyGuides(sefarim, loadAsset),
+            notes: notes,
+          ),
         ),
         ...sefarim.overrides,
       ],

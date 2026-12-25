@@ -74,6 +74,7 @@ chassidus_archive (apps/chassidus_archive)
   ├── class_notes (a class page plugin) ──> app_shell
   ├── app_shell
   ├── text_library (the seforim, as a tab) ──> text_shell
+  ├── study_guide (beside the seforim, filled from the classes' notes)
   └── chassidus_archive_data, chassidus_archive_snapshot (all the data but the
       audio; the chassidus-archive repo)
 

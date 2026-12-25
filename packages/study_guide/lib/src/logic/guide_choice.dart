@@ -77,7 +77,9 @@ enum NoGuideReason {
 /// class on this chapter, with it as the focus. Else, when the loaded class
 /// reads this chapter, none (its teacher has no guide here). Else the
 /// teacher's guide, nothing playing in it. Two series of one teacher: the
-/// index's first.
+/// index's first. With [anyTeacher], a chapter the teacher has no guide of
+/// shows the index's first, whoever's it is; never while the loaded class
+/// reads this chapter.
 GuideChoice chooseGuide({
   required StudyIndex? index,
   bool loading = false,
@@ -85,6 +87,7 @@ GuideChoice chooseGuide({
   String? loadedLecture,
   bool loadedReadsChapter = false,
   String? teacherId,
+  bool anyTeacher = false,
 }) {
   if (index == null) {
     return NoGuide(loading ? NoGuideReason.loading : NoGuideReason.unreachable);
@@ -109,6 +112,7 @@ GuideChoice chooseGuide({
       if (g.series.catalogSeriesId == teacherId) return GuideShown(g);
     }
   }
+  if (anyTeacher && guides.isNotEmpty) return GuideShown(guides.first);
   return NoGuide(NoGuideReason.none, guided: guided);
 }
 

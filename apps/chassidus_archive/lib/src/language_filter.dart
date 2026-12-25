@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// A class with no language, or one that isn't known, always shows.
 ///
 /// All that knows of the choice is here and in the two that read
-/// [languageFilterProvider]: the content source and the texts' alignments.
+/// [languageFilterProvider]: the content source, and the texts' classes (with
+/// the study guides made from them).
 class LanguageFilter extends Notifier<Set<SpokenLanguage>> {
   @override
   Set<SpokenLanguage> build() {

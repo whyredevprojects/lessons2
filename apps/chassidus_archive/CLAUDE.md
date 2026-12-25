@@ -4,7 +4,9 @@ The Chassidus archive on the lecture library shell
 ([`packages/app_shell`](../../packages/app_shell/CLAUDE.md)), with the AI-made
 notes on a class's page
 ([`packages/class_notes`](../../packages/class_notes/CLAUDE.md)) and the
-seforim as a tab ([`packages/text_library`](../../packages/text_library/CLAUDE.md)).
+seforim as a tab ([`packages/text_library`](../../packages/text_library/CLAUDE.md)),
+with study guides beside them
+([`packages/study_guide`](../../packages/study_guide/CLAUDE.md)).
 The way through it follows the archive's plain site, not its mini-sites.
 
 ## What is here, and what is not
@@ -19,8 +21,8 @@ The way through it follows the archive's plain site, not its mini-sites.
   is added to the data.
 - **The language filter is `language_filter.dart` and what it is passed to.**
   Nothing in the core knows of it: the button goes in through
-  `LibraryConfig.appBarActions`, and the lists and the reader are given the
-  languages. To swap it for another way of choosing, replace that file.
+  `LibraryConfig.appBarActions`, and the lists, the reader and its study
+  guides are given the languages. To swap it for another way of choosing, replace that file.
 
 ## The tree of pages
 
@@ -34,6 +36,24 @@ where it is and what narrows it. Its rules, which
 - A folder's count is exactly what opens from it.
 - **The Rebbe is first and apart**, never listed, ranked or counted with the
   speakers. The data says who that is.
+
+## The study guides
+
+`archive_study_guide.dart` makes them from the notes of the classes that learn
+a chapter; the data has no guides of its own. Which lines a class reads, and
+when, are fields of the data.
+
+- **A reader sees one without knowing whom to pick**: the view is on until
+  turned off, and a chapter the teacher picked has none of shows another's,
+  named in its header. The class in the player always comes first, and never
+  gets another teacher's guide.
+- **A guide is one way through the chapter.** Classes are put together by
+  series, but not the many years of one that is taught over and over.
+- **Which teacher's classes the lines play has nothing to do with it.**
+- A chapter's guides are found when it opens: finding them all would mean
+  reading every sefer and all the notes.
+- Notes lack things a guide can have (answers to the questions, takeaways):
+  leave them out, never fill them in.
 
 ## Invariants
 

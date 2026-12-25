@@ -12,6 +12,7 @@ void main() {
     String? loaded,
     bool readsChapter = false,
     String? teacher,
+    bool anyTeacher = false,
   }) => chooseGuide(
     index: index,
     loading: loading,
@@ -19,6 +20,7 @@ void main() {
     loadedLecture: loaded,
     loadedReadsChapter: readsChapter,
     teacherId: teacher,
+    anyTeacher: anyTeacher,
   );
 
   test('a class of a guided series: its guide, with it as the focus', () {
@@ -49,6 +51,26 @@ void main() {
     );
     expect(c, isA<NoGuide>());
     expect((c as NoGuide).reason, NoGuideReason.playingHasNone);
+  });
+
+  test('any teacher: another\'s guide where the reader\'s teacher has none, '
+      'but never over a class that reads the chapter', () {
+    final first = idx.guidesOf('chapter_09').first;
+    for (final teacher in [null, '99']) {
+      expect(
+        choose(index: idx, teacher: teacher, anyTeacher: true),
+        GuideShown(first),
+      );
+    }
+    final playing = choose(
+      index: idx,
+      loaded: 'other.mp3',
+      readsChapter: true,
+      anyTeacher: true,
+    );
+    expect((playing as NoGuide).reason, NoGuideReason.playingHasNone);
+    final nowhere = choose(index: idx, chapter: 'none', anyTeacher: true);
+    expect((nowhere as NoGuide).reason, NoGuideReason.none);
   });
 
   test('nothing playing here, the teacher has a guide: theirs, nothing '
