@@ -29,6 +29,18 @@ void main() {
       }
     }
 
+    // Pages load in their own time, slowly in a debug build on a simulator.
+    Future<void> waitFor(Finder finder) async {
+      for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
+        await wait(1);
+      }
+      if (finder.evaluate().isNotEmpty) return;
+      debugPrint('SCREENSHOT missing');
+      await wait(6);
+      final shown = tester.widgetList<Text>(find.byType(Text));
+      fail('No $finder among: ${shown.map((t) => t.data).join(' | ')}');
+    }
+
     // The script answers the line with a picture; the page holds meanwhile.
     Future<void> shot(String name) async {
       await wait(3);
@@ -37,13 +49,13 @@ void main() {
     }
 
     await bootstrapEmunas();
-    await wait(3);
+    await waitFor(find.byType(EmunasApp));
     final app = ProviderScope.containerOf(
       tester.element(find.byType(EmunasApp)),
     );
     final router = app.read(appRouterProvider);
 
-    expect(find.text('Parsha'), findsOneWidget);
+    await waitFor(find.text('Parsha'));
     await shot('1_home');
 
     Future<void> play(String id, Duration from) async {
@@ -60,8 +72,7 @@ void main() {
 
     await play(_classWithNotes, const Duration(minutes: 2, seconds: 30));
     router.go('/lecture/$_classWithNotes');
-    await wait(2);
-    expect(find.text('Summary'), findsOneWidget);
+    await waitFor(find.text('Summary'));
     await shot('2_class');
 
     await tester.tap(find.text('Chapters'));
@@ -75,10 +86,9 @@ void main() {
     await shot('4_tanya');
 
     router.go('/');
-    await wait(1);
+    await waitFor(find.text('Zmanim'));
     await tester.tap(find.text('Zmanim'));
-    await wait(2);
-    expect(find.text('Elul'), findsOneWidget);
+    await waitFor(find.text('Elul'));
     await shot('5_zmanim');
     debugPrint('SCREENSHOTS DONE');
   }, timeout: const Timeout(Duration(minutes: 5)));
