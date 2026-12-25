@@ -13,7 +13,8 @@ The way through it follows the archive's plain site, not its mini-sites.
   language filter, and mapping the data onto the packages' models. Anything
   another app could want belongs in a package.
 - **The data is the chassidus-archive repository's**, in two packages
-  (README). Nothing is fetched. Fix a title, a speaker or a timing there,
+  (README). Nothing is fetched but the audio, fonts included: the privacy
+  policy and the store's forms (`store/play-answers.md`) say so. Fix a title, a speaker or a timing there,
   never here, and don't work a fact out of a title: a field that is missing
   is added to the data.
 - **The language filter is `language_filter.dart` and what it is passed to.**

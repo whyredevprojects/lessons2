@@ -182,8 +182,8 @@ reason `app_core` was split out.
   own words, wherever they appear (reader, outline headings, snippets), in a
   Frank Ruehl serif via `hebrewStyle`; everything the app says in a sans
   that the app puts in its theme with `textShellTextTheme`. Don't add a
-  third. Both are fetched from Google Fonts at runtime (`google_fonts`), so
-  their licenses ship in `licenses/` and are registered by
+  third. Both are fetched from Google Fonts at runtime (`google_fonts`),
+  unless the app bundles them (`useBundledFontsOnly`), so their licenses ship in `licenses/` and are registered by
   `textShellOverrides`. The website should use the same text face.
 - Same layering as the rest of the workspace: pure widgets take data and
   callbacks; pages bind them to providers. What the reader shows (the

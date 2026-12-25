@@ -17,7 +17,9 @@ import 'package:google_fonts/google_fonts_lite.dart';
 ///   OS has.
 ///
 /// Both come from Google Fonts at runtime and are cached on the device
-/// (`google_fonts`); until they arrive, text renders in the platform font.
+/// (`google_fonts`); until they arrive, text renders in the platform font. An
+/// app that has the files among its assets, by Google's names for them, uses
+/// those ([useBundledFontsOnly]).
 const _textFamily = 'Frank Ruhl Libre';
 const _interfaceFamily = 'Noto Sans Hebrew';
 
@@ -34,6 +36,11 @@ TextStyle hebrewStyle(TextStyle? style) =>
 /// `ThemeData`.
 TextTheme textShellTextTheme(TextTheme base) =>
     GoogleFontsLite.getTextTheme(_interfaceFamily, base);
+
+/// For an app that has its fonts among its assets: none is ever fetched, and
+/// one that is missing renders in the platform font.
+void useBundledFontsOnly() =>
+    GoogleFontsLite.config.allowRuntimeFetching = false;
 
 /// Adds both fonts' licenses to the app's licenses page. Idempotent.
 void registerFontLicenses() {

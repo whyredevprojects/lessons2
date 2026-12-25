@@ -47,8 +47,15 @@ The images are in `assets/icon/`. After changing them, run
 `dart run icons_launcher:create`. The status bar icon
 (`android/app/src/main/res/drawable/ic_stat_sefer.xml`) is drawn separately.
 
-## Before the first store release
+## Releasing to Google Play
 
-The app's ID is `com.torahlearningtools.archive`, on iOS too. It can't change
-once a store has it. The upload key, the store listing and a privacy policy
-don't exist yet; `apps/emunas/README.md` shows how that app does each.
+The app's ID is `com.torahlearningtools.archive`, on iOS too, and can't change
+once a store has it. The steps, the tool and the shape of the upload key are
+[Emunas's](../emunas/README.md#releasing-to-google-play); the key is this app's
+own, so keep it in a folder of its own.
+
+The store text and pictures are in `metadata/android/`, the feature graphic is
+drawn from `store/feature-graphic.svg`, and the answers to Play Console's forms
+are in [store/play-answers.md](store/play-answers.md). The privacy policy is a
+page of the archive site, `/about/privacy`, in the chassidus-archive
+repository.

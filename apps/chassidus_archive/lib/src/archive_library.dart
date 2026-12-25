@@ -10,6 +10,11 @@ import 'sefarim.dart';
 
 const appName = 'Chassidus Archive';
 
+/// The page is the archive site's, in the chassidus-archive repository.
+final privacyPolicy = Uri.parse(
+  'https://archive.shiurim.torahlearningtools.com/about/privacy',
+);
+
 /// What the app sets about the lecture library, with the [plugins] that add
 /// to a class's page.
 LibraryConfig archiveLibrary(
@@ -78,6 +83,8 @@ void showArchiveAbout(
         'The text is from Sefaria. ${[for (final b in books) '${b.name.text}: ${creditOf(b)}.'].join(' ')} '
             'The lines were matched to the classes by computer.',
       ),
+      const SizedBox(height: 12),
+      PrivacyPolicyButton(privacyPolicy),
     ],
   );
 }

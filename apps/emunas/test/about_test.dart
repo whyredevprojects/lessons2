@@ -1,3 +1,4 @@
+import 'package:app_shell/app_shell.dart' show PrivacyPolicyButton;
 import 'package:emunas/src/emunas_library.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
