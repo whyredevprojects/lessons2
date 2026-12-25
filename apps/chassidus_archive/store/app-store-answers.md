@@ -11,7 +11,7 @@ is in `metadata/ios/`.
 | --- | --- |
 | Category | Education; second, Books |
 | Content rights | Yes, it has third-party content, and has the rights to it |
-| Age rating | No, or None, to every question: no web browsing, user content, messaging, social media, shared location, advertising, gambling, medical, violent or mature content. No parental controls or age assurance |
+| Age rating | 13+, as on Google Play. Infrequent for alcohol references (farbrengens, the Rambam's laws) and for mature or suggestive themes (the Rambam's laws, a class on intimacy); No, or None, to every other question. No parental controls or age assurance |
 
 ## App Privacy
 
@@ -25,7 +25,7 @@ is in `metadata/ios/`.
 - Free: most of the texts' licenses don't allow commercial use.
 - Everywhere but mainland China, where Apple asks for an AI content
   declaration (the notes are AI-made) and a security assessment.
-- The European Union needs the account's trader status declared.
+- Trader status (European Union): non-trader, already declared for the account.
 
 ## App Review
 
