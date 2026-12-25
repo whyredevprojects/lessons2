@@ -18,7 +18,6 @@ class StudyGuidePlugin extends ReaderPlugin {
     this.hasTranslation = true,
     this.defaultSeries,
     this.anyTeacher = false,
-    this.onByDefault = false,
   }) : sourceOf = null;
 
   /// With a source that depends on other providers (the language the guides
@@ -28,7 +27,6 @@ class StudyGuidePlugin extends ReaderPlugin {
     this.hasTranslation = true,
     this.defaultSeries,
     this.anyTeacher = false,
-    this.onByDefault = false,
   }) : source = null;
 
   /// Where the guides come from (`PublishedStudySource`, say), unless
@@ -50,10 +48,6 @@ class StudyGuidePlugin extends ReaderPlugin {
   /// player.
   final bool anyTeacher;
 
-  /// Whether the view is on until the reader turns it off. A reader's own
-  /// choice, once made, stands either way.
-  final bool onByDefault;
-
   @override
   String get id => 'studyGuide';
 
@@ -66,10 +60,6 @@ class StudyGuidePlugin extends ReaderPlugin {
     if (defaultSeries case final series?)
       studyDefaultSeriesProvider.overrideWith(series),
     if (anyTeacher) studyAnyTeacherProvider.overrideWithValue(true),
-    if (onByDefault)
-      studyGuideViewPref.provider.overrideWith(
-        () => TextPrefNotifier(TextPref(studyGuideViewPref.key, true)),
-      ),
   ];
 
   @override

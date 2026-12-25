@@ -9,7 +9,7 @@ import 'package:text_shell/text_shell_testing.dart';
 import 'fixtures.dart';
 
 // An app of many books and teachers: guides by the chapter
-// (LibraryStudySource), of any teacher, on by default.
+// (LibraryStudySource), of any teacher.
 
 const _key = 'chapter_09';
 
@@ -35,6 +35,7 @@ Future<(ProviderContainer, _Library)> _pump(
   WidgetTester tester, {
   String key = _key,
   bool configured = true,
+  bool view = true,
 }) async {
   tester.view.physicalSize = const Size(400, 800);
   tester.view.devicePixelRatio = 1;
@@ -47,13 +48,7 @@ Future<(ProviderContainer, _Library)> _pump(
       ),
     ],
     chapterKeys: const ['chapter_08', _key, 'other_book_01'],
-    plugins: [
-      StudyGuidePlugin(
-        source: library,
-        anyTeacher: configured,
-        onByDefault: configured,
-      ),
-    ],
+    plugins: [StudyGuidePlugin(source: library, anyTeacher: configured)],
     overrides: [
       siblingChapterKeysProvider.overrideWith(
         (ref, key) async => const ['chapter_08', _key],
@@ -64,15 +59,15 @@ Future<(ProviderContainer, _Library)> _pump(
     ],
   );
   addTearDown(container.dispose);
+  if (view)
+    await container.read(studyGuideViewPref.provider.notifier).set(true);
   await tester.pumpWidget(ReaderTestApp(container: container, chapterKey: key));
   await tester.pumpAndSettle();
   return (container, library);
 }
 
 void main() {
-  testWidgets('a guide with no teacher picked and nothing turned on', (
-    tester,
-  ) async {
+  testWidgets('a guide with no teacher picked', (tester) async {
     final (container, library) = await _pump(tester);
     expect(find.byType(StudyGuidePane), findsOneWidget);
     // Only of the chapter opened.
@@ -94,9 +89,14 @@ void main() {
     expect(pane.next, isNull);
   });
 
-  testWidgets('an app that asks for neither stays as it was', (tester) async {
-    final (container, _) = await _pump(tester, configured: false);
+  testWidgets('the view is off until turned on', (tester) async {
+    final (container, _) = await _pump(tester, view: false);
     expect(container.read(studyGuideViewPref.provider), isFalse);
+    expect(find.byType(StudyGuidePane), findsNothing);
+  });
+
+  testWidgets('only an app that asks shows any teacher\'s', (tester) async {
+    final (container, _) = await _pump(tester, configured: false);
     expect(container.read(studyGuideChoiceProvider(_key)), isA<NoGuide>());
     expect(find.byType(StudyGuidePane), findsNothing);
   });

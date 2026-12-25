@@ -43,9 +43,9 @@ where it is and what narrows it. Its rules, which
 a chapter; the data has no guides of its own. Which lines a class reads, and
 when, are fields of the data.
 
-- **A reader sees one without knowing whom to pick**: the view is on until
-  turned off, and a chapter the teacher picked has none of shows another's,
-  named in its header. The class in the player always comes first, and never
+- **The view is off until the reader turns it on** (the owner's decision).
+- **A reader sees one without knowing whom to pick**: with the view on, a
+  chapter the teacher picked has none of shows another's, named in its header. The class in the player always comes first, and never
   gets another teacher's guide.
 - **A guide is one way through the chapter.** Classes are put together by
   series, but not the many years of one that is taught over and over.

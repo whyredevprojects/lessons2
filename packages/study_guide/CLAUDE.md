@@ -40,9 +40,8 @@ before changing behaviour.
   on knowing every guide there is, on chapters that go by number, or on all
   chapters being one book's. Such a source can also give a notice to show
   above a guide.
-- **What only some apps want is off unless `StudyGuidePlugin` is told**: the
-  view on by default, and any teacher's guide where the reader's teacher has
-  none.
+- **What only some apps want is off unless `StudyGuidePlugin` is told**: any
+  teacher's guide where the reader's teacher has none, say.
 - **No mid-view swaps.** The cached copy is read first and refreshed in the
   background once per run; the refreshed copy is what the next opening of
   a guide gets. The indexes are read once per run. Its own Hive box

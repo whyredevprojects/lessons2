@@ -356,8 +356,8 @@ double _seconds(Duration d) =>
     d.inMicroseconds / Duration.microsecondsPerSecond;
 
 /// The study guide beside the sefarim, from the classes the reader shows, in
-/// the language the listener reads the notes in. On until turned off, and of
-/// whichever teacher has one: the text gives no sign of either otherwise.
+/// the language the listener reads the notes in, of whichever teacher has one:
+/// the text gives no sign of who does. Off until the reader turns it on.
 List<ReaderPlugin> archiveStudyGuide(
   ArchiveStudyGuides guides, {
   required ClassNotesPlugin notes,
@@ -371,7 +371,6 @@ List<ReaderPlugin> archiveStudyGuide(
     ),
     hasTranslation: false,
     anyTeacher: true,
-    onByDefault: true,
   ),
   ArchiveGuideLanguage(notes),
 ];

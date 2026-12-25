@@ -5,7 +5,7 @@ import 'package:text_shell/text_shell_plugin.dart';
 /// devices, never change one).
 
 /// Whether the reader shows the study guide view (where there is a guide).
-/// Off until turned on, unless the app says (`StudyGuidePlugin.onByDefault`).
+/// Off until turned on.
 final studyGuideViewPref = TextPref<bool>('studyGuide.enabled', false);
 
 /// Whether the guide shows its passages' translation (the phrase tables,

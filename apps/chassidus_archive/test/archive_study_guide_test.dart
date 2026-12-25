@@ -151,7 +151,7 @@ void main() {
       then, {
       String? teacher,
       String? playing,
-      bool? view,
+      bool view = true,
       List<String>? languages,
     }) async {
       tester.view.physicalSize = const Size(1400, 1000);
@@ -160,9 +160,7 @@ void main() {
       await tester.runAsync(() async {
         final settings = MemoryTextSettingsStore();
         await settings.write(TextSettings(preferredSeriesId: teacher));
-        if (view != null) {
-          await settings.writeValue(studyGuideViewPref.key, view);
-        }
+        if (view) await settings.writeValue(studyGuideViewPref.key, true);
         final downloads = FakeDownloadService();
         final c = ProviderContainer(
           overrides: [
@@ -314,9 +312,11 @@ void main() {
       });
     });
 
-    testWidgets('turned off, it stays off', (tester) async {
+    testWidgets('off until the reader turns it on', (tester) async {
       await open(tester, tanya12, view: false, (c, _) async {
         expect(find.byType(StudyGuidePane), findsNothing);
+        // The switch says that there is one.
+        expect(c.read(studyGuideChoiceProvider(tanya12)), isA<GuideShown>());
       });
     });
   });
