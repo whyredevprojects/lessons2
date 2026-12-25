@@ -22,6 +22,7 @@ import 'src/snapshot_files.dart';
 
 Future<void> bootstrapArchive() async {
   WidgetsFlutterBinding.ensureInitialized();
+  useBundledFontsOnly();
 
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.torahlearningtools.archive.audio',

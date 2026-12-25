@@ -34,7 +34,7 @@ export 'src/router/text_router.dart';
 export 'src/router/text_routes.dart';
 export 'src/router/text_tabs.dart';
 export 'src/reader/reader_colors.dart' show ReaderColors;
-export 'src/text/fonts.dart' show textShellTextTheme;
+export 'src/text/fonts.dart' show textShellTextTheme, useBundledFontsOnly;
 export 'src/text/text_shell_theme.dart';
 export 'src/widgets/from_start_bar.dart' show FromStartBar;
 

@@ -1,9 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
-import 'package:flutter/services.dart' show PlatformException;
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar, bookRoute;
-import 'package:url_launcher/url_launcher.dart';
 
 import 'tanya_text.dart' show tanyaCredit;
 
@@ -71,27 +69,8 @@ class MashgiachHeader extends StatelessWidget {
   }
 }
 
-/// Google Play wants the policy linked in the app as well as in the store. The
-/// page's section on the app is in the emunas repository.
+/// The page's section on the app is in the emunas repository.
 final privacyPolicy = Uri.parse('https://emunas.com/privacy/');
-
-/// Opens the privacy policy; the address is on the button, for a device with
-/// no browser to open it.
-class PrivacyPolicyButton extends StatelessWidget {
-  const PrivacyPolicyButton({super.key});
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: () async {
-      try {
-        await launchUrl(privacyPolicy, mode: LaunchMode.externalApplication);
-      } on PlatformException {
-        // No browser.
-      }
-    },
-    child: const Text('Privacy policy: emunas.com/privacy'),
-  );
-}
 
 void showEmunasAbout(BuildContext context) {
   final theme = Theme.of(context);
@@ -112,7 +91,7 @@ void showEmunasAbout(BuildContext context) {
       const SizedBox(height: 12),
       const Text('The text of the Tanya: $tanyaCredit.'),
       const SizedBox(height: 12),
-      const PrivacyPolicyButton(),
+      PrivacyPolicyButton(privacyPolicy),
       const SizedBox(height: 12),
       Text(
         'לעילוי נשמת אשר בן ישראל',
