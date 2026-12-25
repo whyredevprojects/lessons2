@@ -56,6 +56,9 @@ void main() {
     );
     final router = app.read(appRouterProvider);
 
+    // The first launch asks for the language.
+    await waitFor(find.text('English'));
+    await tester.tap(find.text('English'));
     await waitFor(find.text('Parsha'));
     await shot('1_home');
 
