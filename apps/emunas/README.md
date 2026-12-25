@@ -61,7 +61,7 @@ flutter build appbundle --release --build-number=<number>
 gplay preflight --file build/app/outputs/bundle/release/app-release.aab
 gplay release --package com.emunas.app --track internal --status draft \
   --bundle build/app/outputs/bundle/release/app-release.aab \
-  --release-notes @metadata/android/en-US/changelogs/default.txt
+  --release-notes "$(cat metadata/android/en-US/changelogs/default.txt)"
 ```
 
 A draft waits in Play Console until someone rolls it out. Adding
