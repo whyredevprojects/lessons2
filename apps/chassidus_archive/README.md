@@ -59,3 +59,23 @@ drawn from `store/feature-graphic.svg`, and the answers to Play Console's forms
 are in [store/play-answers.md](store/play-answers.md). The privacy policy is a
 page of the archive site, `/about/privacy`, in the chassidus-archive
 repository.
+
+## Releasing to the App Store
+
+Actions tab → **iOS build** → **Run workflow**, with this app chosen. The
+setup is [Shaar HaYichud's](../shaar_hayichud/README.md#ios), and its fastlane
+lanes run here too.
+
+- **testflight** builds the app on GitHub's Mac and uploads it.
+- **build** only checks that it builds.
+- **listing** sends the text and pictures in `metadata/ios/` to the version
+  being prepared. Nothing is submitted: press **Add for Review** in
+  [App Store Connect](https://appstoreconnect.apple.com/apps/6852158206).
+
+Bump `version` in `pubspec.yaml` for each release. The answers to App Store
+Connect's forms are in [store/app-store-answers.md](store/app-store-answers.md).
+
+The pictures come from Apple's simulators, on a Mac with
+`tool/ios_screenshots.sh`, or from the **iOS screenshots** workflow, whose
+artifact goes in `metadata/ios/screenshots/en-US/`. The run also checks that
+the pages open and that a class plays on iOS.

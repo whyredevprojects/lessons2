@@ -1,5 +1,6 @@
-# Builds one of the apps for iOS and, unless told only to build, uploads it to TestFlight. It runs
-# only when someone presses "Run workflow" on the Actions tab. fastlane signs the build in the cloud
+# Builds one of the apps for iOS and uploads it to TestFlight, or only builds it, or sends its App
+# Store listing (the text and pictures in the app's metadata/ios). Nothing here submits an app for
+# review; that is done in App Store Connect. It runs only when someone presses "Run workflow" on the Actions tab. fastlane signs the build in the cloud
 # with the App Store Connect API key from the app-store environment (apps/shaar_hayichud/README.md,
 # "iOS"), so no certificate or profile is stored anywhere. The job itself is in _ios.yml.
 name: iOS build
@@ -12,10 +13,11 @@ on:
         type: choice
         options: [shaar_hayichud, chassidus_archive]
         default: shaar_hayichud
-      upload:
-        description: Upload to TestFlight. Off only checks that the app builds.
-        type: boolean
-        default: true
+      task:
+        description: testflight builds and uploads; build only checks that it builds; listing sends the text and pictures.
+        type: choice
+        options: [testflight, build, listing]
+        default: testflight
 
 permissions:
   contents: read
@@ -23,8 +25,38 @@ permissions:
 jobs:
   ios:
     name: iOS
+    if: inputs.task != 'listing'
     uses: ./.github/workflows/_ios.yml
     with:
       app: ${{ inputs.app }}
-      upload: ${{ inputs.upload }}
+      upload: ${{ inputs.task == 'testflight' }}
     secrets: inherit
+
+  # Only calls App Store Connect, so it needs no Mac.
+  listing:
+    name: App Store listing
+    if: inputs.task == 'listing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: app-store
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/apps/shaar_hayichud/ios/Gemfile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: apps/shaar_hayichud/ios
+          bundler-cache: true
+      - name: Write the API key
+        env:
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/app-store-connect.p8"
+      - name: Send the listing
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_PATH: ${{ runner.temp }}/app-store-connect.p8
+        working-directory: apps/${{ inputs.app }}/ios
+        run: bundle exec fastlane listing

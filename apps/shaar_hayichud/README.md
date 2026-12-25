@@ -129,6 +129,11 @@ provider for this repository and a binding for its environment.
 
 ### iOS
 
+The workflow takes the app to build, this one or the
+[archive](../chassidus_archive/README.md#releasing-to-the-app-store), and what
+to do: upload to TestFlight, only build, or send a listing (this app has none
+in the repository). Both use this app's Gemfile and lanes.
+
 `.github/workflows/ios.yml` builds an unsigned archive
 (`flutter build ipa --no-codesign`) and fastlane's `testflight` lane
 (`ios/fastlane/Fastfile`) exports and uploads it. Apple signs the export

@@ -84,7 +84,8 @@ class NavigationTagScreen extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: 8,
             mainAxisSpacing: 8,
-            childAspectRatio: 3.5,
+            // Two lines of name and one under it, whatever the column's width.
+            mainAxisExtent: MediaQuery.textScalerOf(context).scale(96),
           );
     return ContentConstraint(
       child: CustomScrollView(
@@ -165,11 +166,15 @@ class _NavigationChildTile extends StatelessWidget {
         UserTarget.metaTag(tag.id).key,
       ),
     };
+    // A grid's tiles are one height, with room for two lines.
+    Text name(String title) => inGrid
+        ? Text(title, maxLines: 2, overflow: TextOverflow.ellipsis)
+        : Text(title);
     final tile = switch (child) {
       SubTagChild(:final tag) => ListTile(
         key: tileKey,
         leading: const Icon(Icons.folder_outlined),
-        title: Text(tag.title),
+        title: name(tag.title),
         subtitle: tag.description != null
             ? Text(
                 tag.description!,
@@ -204,7 +209,7 @@ class _NavigationChildTile extends StatelessWidget {
       SeriesChild(:final series) => ListTile(
         key: tileKey,
         leading: const Icon(Icons.playlist_play),
-        title: Text(series.title),
+        title: name(series.title),
         subtitle: Text(
           [
             ?series.description,
@@ -219,7 +224,7 @@ class _NavigationChildTile extends StatelessWidget {
       MetaTagChild(:final tag) => ListTile(
         key: tileKey,
         leading: const Icon(Icons.label_outlined),
-        title: Text(tag.title),
+        title: name(tag.title),
         subtitle: Text(tag.category),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
