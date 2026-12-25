@@ -26,7 +26,7 @@ Future<void> bootstrapEmunas() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await JustAudioBackground.init(
-    androidNotificationChannelId: 'org.yrappdev.emunas.channel.audio',
+    androidNotificationChannelId: 'com.emunas.app.channel.audio',
     androidNotificationChannelName: 'Emunas Audio',
     androidNotificationOngoing: true,
     // Monochrome small icon; the launcher icon would render as a white blob.

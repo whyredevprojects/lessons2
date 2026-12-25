@@ -40,3 +40,32 @@ A pull request that touches this app or a package gets a preview at
 The images are in `assets/icon/`. After changing them, run
 `dart run icons_launcher:create`. The status bar icon
 (`android/app/src/main/res/drawable/ic_stat_sefer.xml`) is drawn separately.
+
+## Releasing to Google Play
+
+The app's ID is `com.emunas.app`, on iOS too. Releases are built on a computer
+that has the upload key, and sent with the
+[gplay](https://github.com/tamtom/play-console-cli) command line tool.
+
+The key is `upload.jks` with its password in `upload-password.txt`, both in
+`~/.emunas-android/`, and `android/key.properties` (git-ignored) points the
+build to it. Back the folder up somewhere private. Google holds the key that
+signs what people install, so a lost upload key can be reset in Play Console.
+
+Bump `version` in `pubspec.yaml` and write what is new in
+`metadata/android/en-US/changelogs/default.txt`. Then, with a build number
+above the last one Google Play has:
+
+```sh
+flutter build appbundle --release --build-number=<number>
+gplay preflight --file build/app/outputs/bundle/release/app-release.aab
+gplay release --package com.emunas.app --track internal --status draft \
+  --bundle build/app/outputs/bundle/release/app-release.aab \
+  --release-notes @metadata/android/en-US/changelogs/default.txt
+```
+
+A draft waits in Play Console until someone rolls it out. Adding
+`--listings-dir metadata/android` also replaces the store text. The icon and
+feature graphic (drawn from `store/feature-graphic.svg`) and the screenshots
+are in `metadata/android/en-US/images/`. The answers to Play Console's forms
+are in [store/play-answers.md](store/play-answers.md).
