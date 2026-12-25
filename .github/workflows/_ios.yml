@@ -1,21 +1,30 @@
-# The iOS build and TestFlight upload, called by ios.yml (apps/shaar_hayichud/README.md, "iOS").
+# One app's iOS build and TestFlight upload, called by ios.yml (apps/shaar_hayichud/README.md, "iOS").
 name: iOS build (reusable)
 
 on:
   workflow_call:
+    inputs:
+      app:
+        description: The app's folder under apps/.
+        type: string
+        required: true
+      upload:
+        description: Sign the build and upload it to TestFlight; false only checks that it builds.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 jobs:
   testflight:
-    name: Upload to TestFlight
+    name: ${{ inputs.upload && 'Upload to TestFlight' || 'Build only' }}
     runs-on: macos-26
     # macOS minutes are billed at several times Linux's, so a stuck run ends early.
     timeout-minutes: 30
     # The key lives in the app-store environment, so its protection rules (a required reviewer, if
-    # one is set) decide when a run gets it.
-    environment: app-store
+    # one is set) decide when a run gets it. A run that only builds gets no key.
+    environment: ${{ inputs.upload && 'app-store' || '' }}
     # One upload at a time: App Store Connect takes only build numbers above the version's last
     # upload.
     concurrency:
@@ -23,9 +32,13 @@ jobs:
       cancel-in-progress: false
     defaults:
       run:
-        working-directory: apps/shaar_hayichud
+        working-directory: apps/${{ inputs.app }}
+    env:
+      # The one Gemfile every app's fastlane runs from.
+      BUNDLE_GEMFILE: ${{ github.workspace }}/apps/shaar_hayichud/ios/Gemfile
     steps:
       - name: Check the App Store Connect settings
+        if: inputs.upload
         env:
           KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
@@ -40,18 +53,22 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/flutter-setup
-      # The Ruby in ios/.ruby-version, with the gems in ios/Gemfile.lock installed and cached.
+      # The Ruby in Shaar HaYichud's ios/.ruby-version, with the gems in its ios/Gemfile.lock
+      # installed and cached.
       - uses: ruby/setup-ruby@v1
+        if: inputs.upload
         with:
           working-directory: apps/shaar_hayichud/ios
           bundler-cache: true
       # The key reaches the file through the environment, never through the script's text.
       - name: Write the API key
+        if: inputs.upload
         env:
           PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/app-store-connect.p8"
       # The build number, which App Store Connect needs to grow with every upload of a version: the
       # run number plus 59, so the first run's is 60, past the ones earlier (Codemagic) builds took.
+      # The apps share the count, which only leaves gaps in each one's.
       - id: build-number
         name: Work out the build number
         env:
@@ -63,13 +80,15 @@ jobs:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
         run: flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
       - name: Sign and upload
+        if: inputs.upload
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY_PATH: ${{ runner.temp }}/app-store-connect.p8
-        working-directory: apps/shaar_hayichud/ios
+        working-directory: apps/${{ inputs.app }}/ios
         run: bundle exec fastlane testflight
       - name: Summary
+        if: inputs.upload
         env:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
         run: |

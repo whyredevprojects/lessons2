@@ -93,6 +93,14 @@ class IoDownloadService implements DownloadService {
       _ensureRelayActive();
       _updatesSubscription = _updatesRelay.stream.listen(_handleUpdate);
 
+      // iOS backs up app documents to iCloud. A class can be downloaded
+      // again, so it shouldn't take up the person's backup.
+      await _step(
+        () => FileDownloader().configure(
+          iOSConfig: (Config.excludeFromCloudBackup, Config.always),
+        ),
+      );
+
       // Record tasks in the downloader's database, so they can be found
       // after a restart (must follow the listen above). Not with the
       // package's own "file arrived" check: it asks every unfinished task

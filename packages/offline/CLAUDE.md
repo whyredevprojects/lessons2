@@ -52,6 +52,8 @@ writes. Invariants that hold across the service:
 - **`localUri` returns a file only for a finished download**, and a record
   whose file has gone (removed outside the app, or one playback could not
   open) is forgotten so the class streams instead.
+- **On iOS, downloads stay out of the iCloud backup**: they can be fetched
+  again. The downloader marks each file as it saves it.
 - **The media rule lives in `data_models`** (`mediaFor`); this package
   never picks a lecture's audio itself. The preferred audio version is given
   to the service when it is created and read at each download, so no caller

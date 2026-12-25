@@ -110,4 +110,35 @@ void main() {
     expect(next.top, greaterThan(long.bottom));
     expect(next.left, long.left);
   });
+
+  testWidgets(
+    'NavigationTagScreen: a two-line name fits its tile in the grid',
+    (tester) async {
+      tester.view.physicalSize = const Size(1032, 1376);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Material(
+            child: NavigationTagScreen(
+              onChildTapped: (_) {},
+              children: [
+                for (final i in [1, 2, 3])
+                  NavigationChild.subTag(
+                    NavigationTag(
+                      id: '$i',
+                      title: 'Shaar HaYichud VehaEmunah, the second part',
+                      description: '910 classes',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final tile = tester.getRect(find.byType(Card).first);
+      final under = tester.getRect(find.text('910 classes').first);
+      expect(under.bottom, lessThan(tile.bottom));
+    },
+  );
 }

@@ -1,0 +1,35 @@
+# Runs the archive app in Apple's iPhone and iPad simulators and takes the App Store listing's
+# pictures (apps/chassidus_archive/tool/ios_screenshots.sh). They are the run's artifacts. It fails
+# when a page doesn't open or a class doesn't play. Started by hand: macOS minutes cost.
+name: iOS screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Archive app (${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/chassidus_archive
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter-setup
+      - run: tool/ios_screenshots.sh build/screenshots ${{ matrix.device }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: app-store-screenshots-${{ matrix.device }}
+          path: apps/chassidus_archive/build/screenshots
+          retention-days: 14
