@@ -14,7 +14,7 @@ on:
         default: chassidus_archive
   push:
     branches: [claude/project-thread-ibwnh2]
-    paths: [.github/workflows/ios-screenshots.yml, 'apps/emunas/integration_test/**']
+    paths: [.github/workflows/ios-screenshots.yml, 'apps/chassidus_archive/tool/**', 'apps/emunas/integration_test/**']
 
 permissions:
   contents: write
