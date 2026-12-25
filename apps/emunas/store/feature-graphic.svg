@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#7a2e1f"/>
+  <g fill="#e9b768">
+    <rect x="137" y="165" width="21" height="41" rx="10.5"/>
+    <rect x="172" y="138" width="21" height="73" rx="10.5"/>
+    <rect x="207" y="92" width="21" height="124" rx="10.5"/>
+    <rect x="242" y="138" width="21" height="73" rx="10.5"/>
+    <rect x="277" y="165" width="21" height="41" rx="10.5"/>
+  </g>
+  <g fill="#fbf8f1">
+    <path d="M107,222 C140,216 190,223 213.500,243 V293 C190,273 140,266 107,272 Z"/>
+    <path d="M328,222 C295,216 245,223 221.500,243 V293 C245,273 295,266 328,272 Z"/>
+  </g>
+  <text x="400" y="215" font-family="Georgia, serif" font-size="92" font-weight="bold" fill="#fbf8f1">Emunas</text>
+  <rect x="404" y="246" width="110" height="6" rx="3" fill="#e9b768"/>
+  <text x="402" y="308" font-family="Georgia, serif" font-size="37" fill="#fbf8f1">The shiurim of</text>
+  <text x="402" y="358" font-family="Georgia, serif" font-size="37" fill="#fbf8f1">Harav Moshe Wolfson zt&quot;l</text>
+</svg>
