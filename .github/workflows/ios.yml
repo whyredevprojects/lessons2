@@ -48,6 +48,8 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           working-directory: apps/shaar_hayichud/ios
+          # The version in .ruby-version isn't built for the newest Ubuntu.
+          ruby-version: '4.0'
           bundler-cache: true
       - name: Write the API key
         env:
