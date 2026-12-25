@@ -32,6 +32,7 @@ dependencies:
     path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3
   just_audio_background: ^0.0.1-beta.17
+  url_launcher: ^6.3.2
   # The catalog and the notes of each class, from the emunas repository.
   emunas_data: ^1.1.0
   emunas_snapshot: ^1.20261224.2
@@ -44,6 +45,7 @@ dev_dependencies:
   app_core:
     path: ../../packages/app_core
   flutter_lints: ^6.0.0
+  url_launcher_platform_interface: ^2.3.2
   icons_launcher: ^3.1.0
 
 flutter:

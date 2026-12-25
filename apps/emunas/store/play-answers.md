@@ -17,7 +17,7 @@ person's own device backup.
 
 | Form | Answer |
 | --- | --- |
-| Privacy policy | `https://emunas.com/privacy/`, once it covers the app (below) |
+| Privacy policy | `https://emunas.com/privacy/`. The app links to it too, as Google Play requires: the menu, About |
 | Ads | No |
 | App access | All functionality is available without special access |
 | Content rating | Category "Reference, News, or Educational"; No to every question |
@@ -54,21 +54,6 @@ the app doesn't ask for, and downloads run through WorkManager instead.
 
 ## Privacy text for the app
 
-A section for the privacy page on emunas.com, which today covers only the three
-websites:
-
-> **The Emunas app**
->
-> The Emunas app for Android has no accounts, no ads and no tracking, and it
-> doesn't count visits as the sites do. Your favorites, the classes you heard,
-> your place in each one, your settings and your downloads are kept on your
-> device and are never sent to us. If your device backs up its apps, for
-> example to your Google account, they may be part of that backup. Deleting
-> the app deletes them from the device; files you saved to a folder of your
-> own stay there until you delete them.
->
-> When you play or download a class, the app asks our server, media.emunas.com,
-> for the audio file. As with any download, Cloudflare, which hosts it for us,
-> sees your IP address and the file asked for in order to send it.
->
-> Questions: admin@torahlearningtools.com.
+The section "The Emunas app" on https://emunas.com/privacy/, in English,
+Yiddish and Hebrew. The text is in the emunas repository
+(`packages/i18n/src/vocab/site-stats.ts`).
