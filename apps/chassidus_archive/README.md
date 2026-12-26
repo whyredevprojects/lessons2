@@ -77,5 +77,5 @@ Connect's forms are in [store/app-store-answers.md](store/app-store-answers.md).
 
 The pictures come from Apple's simulators, on a Mac with
 `tool/ios_screenshots.sh`, or from the **iOS screenshots** workflow, whose
-artifact goes in `metadata/ios-screenshots/en-US/`. The run also checks that
+artifacts go in `metadata/ios-screenshots/en-US/`. The run also checks that
 the pages open and that a class plays on iOS.
