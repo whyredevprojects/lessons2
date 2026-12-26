@@ -11,7 +11,7 @@ on:
       app:
         description: The app to build.
         type: choice
-        options: [shaar_hayichud, chassidus_archive]
+        options: [shaar_hayichud, chassidus_archive, emunas]
         default: shaar_hayichud
       task:
         description: testflight builds and uploads; build only checks that it builds; listing sends the text and pictures.

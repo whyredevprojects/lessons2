@@ -69,3 +69,12 @@ A draft waits in Play Console until someone rolls it out. Adding
 feature graphic (drawn from `store/feature-graphic.svg`) and the screenshots
 are in `metadata/android/en-US/images/`. The answers to Play Console's forms
 are in [store/play-answers.md](store/play-answers.md).
+
+## Releasing to the App Store
+
+Actions tab → **iOS build** → **Run workflow**, with this app chosen: the
+[archive app's](../chassidus_archive/README.md#releasing-to-the-app-store) way,
+with this app's listing in `metadata/ios/`, its answers in
+[store/app-store-answers.md](store/app-store-answers.md), and its pictures from
+the **iOS screenshots** workflow. Nothing is submitted by a workflow: press
+**Add for Review** in [App Store Connect](https://appstoreconnect.apple.com/apps).
