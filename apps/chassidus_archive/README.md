@@ -50,9 +50,17 @@ The images are in `assets/icon/`. After changing them, run
 ## Releasing to Google Play
 
 The app's ID is `com.torahlearningtools.archive`, on iOS too, and can't change
-once a store has it. The steps, the tool and the shape of the upload key are
-[Emunas's](../emunas/README.md#releasing-to-google-play); the key is this app's
-own, so keep it in a folder of its own.
+once a store has it. Bump `version` in `pubspec.yaml`, write what is new in
+`metadata/android/en-US/changelogs/default.txt` (at most 500 characters), then
+Actions tab → **Android build** → **Run workflow**, with this app chosen. With
+a **track** the run publishes to it; the options, the secrets that hold this
+app's upload key and Google's side are in
+[Shaar HaYichud's README](../shaar_hayichud/README.md#android).
+
+The run doesn't send the store text or pictures. For those, or to release from
+a computer that has the upload key, the steps are
+[Emunas's](../emunas/README.md#from-a-computer); the key is this app's own, so
+keep it in a folder of its own.
 
 The store text and pictures are in `metadata/android/`, the feature graphic is
 drawn from `store/feature-graphic.svg`, and the answers to Play Console's forms
