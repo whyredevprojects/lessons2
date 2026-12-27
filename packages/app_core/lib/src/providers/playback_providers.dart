@@ -311,6 +311,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       // downloaded file failed to open is over: the class streams instead.
       if (!startPlaying) {
         state = state.copyWith(isLoading: false, error: null);
+        if (current.playAsked) _recordRecent(current);
         return;
       }
 
@@ -495,8 +496,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final current = _current;
     await ref.read(audioSessionPortProvider).setActive(true);
     await _port.play();
-    // One that was loaded paused is listened to from here.
-    if (current != null && current.started) _recordRecent(current);
+    // One that was loaded paused is listened to from here, or from when it
+    // has opened.
+    if (current == null) return;
+    current.playAsked = true;
+    if (current.started) _recordRecent(current);
   }
 
   Future<void> pause() async {
@@ -570,6 +574,9 @@ class _Current {
 
   /// Its audio is open and at its start position.
   bool started = false;
+
+  /// The listener pressed play, maybe before it was [started].
+  bool playAsked = false;
 
   /// It is among the recents ([PlaybackNotifier._recordRecent]).
   bool recorded = false;

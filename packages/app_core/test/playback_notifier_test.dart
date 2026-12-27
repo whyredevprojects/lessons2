@@ -92,6 +92,20 @@ void main() {
       ], reason: 'once, not on every play');
     });
 
+    test('play() while a paused load is still opening records it', () async {
+      final h = harness();
+      h.player.sourceGate = Completer<void>();
+      final loading = h.load(a, startPlaying: false);
+      await pumpEventQueue();
+      await h.notifier.play();
+      expect(h.userState.recorded, isEmpty, reason: 'it may not open');
+      h.player.sourceGate!.complete();
+      await loading;
+      expect(h.userState.recorded, [
+        'recordRecent:${const UserTarget.lecture('a').key}',
+      ]);
+    });
+
     test('a successful start records a recent', () async {
       final h = harness();
       await h.load(a);
