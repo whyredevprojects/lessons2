@@ -1,0 +1,1769 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_he.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('he'),
+  ];
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @back10.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10s'**
+  String get back10;
+
+  /// No description provided for @forward10.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10s'**
+  String get forward10;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @classes.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get classes;
+
+  /// No description provided for @text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get text;
+
+  /// No description provided for @library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get library;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress;
+
+  /// No description provided for @downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloads;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @contents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get contents;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get downloaded;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get downloading;
+
+  /// No description provided for @wifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi only'**
+  String get wifiOnly;
+
+  /// No description provided for @automaticDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic downloads'**
+  String get automaticDownloads;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get appLanguage;
+
+  /// No description provided for @deviceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get deviceLanguage;
+
+  /// No description provided for @classLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages of the classes'**
+  String get classLanguages;
+
+  /// No description provided for @classesOnlyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes in {languages} only'**
+  String classesOnlyIn(String languages);
+
+  /// No description provided for @languageStaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one stays on.'**
+  String get languageStaysOn;
+
+  /// No description provided for @noLanguageShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class with no language always shows.} other{{count} classes with no language, such as niggunim, always show.}}'**
+  String noLanguageShown(int count);
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageHebrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hebrew'**
+  String get languageHebrew;
+
+  /// No description provided for @languageYiddish.
+  ///
+  /// In en, this message translates to:
+  /// **'Yiddish'**
+  String get languageYiddish;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get listening;
+
+  /// No description provided for @browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get browse;
+
+  /// No description provided for @autoplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoplay'**
+  String get autoplay;
+
+  /// No description provided for @autoplayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the next class when one ends'**
+  String get autoplayDetail;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutes(int minutes);
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String hours(int hours);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String hoursMinutes(int hours, int minutes);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String minutesShort(int minutes);
+
+  /// No description provided for @hoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String hoursShort(int hours);
+
+  /// No description provided for @hoursMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String hoursMinutesShort(int hours, int minutes);
+
+  /// No description provided for @classCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
+  String classCount(int count);
+
+  /// No description provided for @chapterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chapter} other{{count} chapters}}'**
+  String chapterCount(int count);
+
+  /// No description provided for @partCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} parts'**
+  String partCount(int count);
+
+  /// No description provided for @partCountMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts} · {more} more'**
+  String partCountMore(String parts, int more);
+
+  /// No description provided for @myProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'My Progress'**
+  String get myProgress;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @totalLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Length'**
+  String get totalLength;
+
+  /// No description provided for @lecturesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{lecture} other{lectures}}'**
+  String lecturesUnit(int count);
+
+  /// No description provided for @completedUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get completedUnit;
+
+  /// No description provided for @nothingInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in progress yet'**
+  String get nothingInProgress;
+
+  /// No description provided for @nothingInProgressDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a lecture and pick up where you left off here.'**
+  String get nothingInProgressDetail;
+
+  /// No description provided for @modules.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get modules;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @progressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} ({percent}%)'**
+  String progressOf(int done, int total, int percent);
+
+  /// No description provided for @nextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Up: {title}'**
+  String nextUp(String title);
+
+  /// No description provided for @loadingCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading completion state'**
+  String get loadingCompletion;
+
+  /// No description provided for @markIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark incomplete'**
+  String get markIncomplete;
+
+  /// No description provided for @markComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark complete'**
+  String get markComplete;
+
+  /// No description provided for @autoplayOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoplay on'**
+  String get autoplayOn;
+
+  /// No description provided for @autoplayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoplay off'**
+  String get autoplayOff;
+
+  /// No description provided for @resources.
+  ///
+  /// In en, this message translates to:
+  /// **'Resources'**
+  String get resources;
+
+  /// No description provided for @autoDownloadIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes you listen to, and the ones after them, are saved on this device so they play without a connection. They don\'t appear in your downloads, and older ones are removed to make room.'**
+  String get autoDownloadIntro;
+
+  /// No description provided for @autoDownloadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'After 25 seconds of a class, save it and the next ones'**
+  String get autoDownloadDetail;
+
+  /// No description provided for @downloadAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ahead'**
+  String get downloadAhead;
+
+  /// No description provided for @downloadAheadValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Only the class you\'re playing} =1{1 class after the one you\'re playing} other{{count} classes after the one you\'re playing}}'**
+  String downloadAheadValue(int count);
+
+  /// No description provided for @keepUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep up to'**
+  String get keepUpTo;
+
+  /// No description provided for @keepUpToValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} classes; the oldest go first'**
+  String keepUpToValue(int count);
+
+  /// No description provided for @wifiOnlyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for Wi-Fi before downloading automatically'**
+  String get wifiOnlyDetail;
+
+  /// No description provided for @removeAutoDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove automatic downloads ({count})'**
+  String removeAutoDownloads(int count);
+
+  /// No description provided for @ownDownloadsKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes you download yourself are never removed automatically.'**
+  String get ownDownloadsKept;
+
+  /// No description provided for @recentlyPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Played'**
+  String get recentlyPlayed;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get viewAll;
+
+  /// No description provided for @noFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get noFavorites;
+
+  /// No description provided for @noFavoritesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart icon on a lecture or series to save it here.'**
+  String get noFavoritesDetail;
+
+  /// No description provided for @exploreLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Library'**
+  String get exploreLibrary;
+
+  /// No description provided for @noContent.
+  ///
+  /// In en, this message translates to:
+  /// **'No content available'**
+  String get noContent;
+
+  /// No description provided for @noRecents.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent lectures'**
+  String get noRecents;
+
+  /// No description provided for @noRecentsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Lectures you play will appear here.'**
+  String get noRecentsDetail;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String minutesAgo(int count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String hoursAgo(int count);
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String daysAgo(int count);
+
+  /// No description provided for @weeksAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}w ago'**
+  String weeksAgo(int count);
+
+  /// No description provided for @backToNowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to now playing'**
+  String get backToNowPlaying;
+
+  /// No description provided for @nowPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get nowPlaying;
+
+  /// No description provided for @moreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{label}, 1 item} other{{label}, {count} items}}'**
+  String moreItems(String label, int count);
+
+  /// No description provided for @extraNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This is listed under More: it\'s kept available but isn\'t part of the main list.'**
+  String get extraNotice;
+
+  /// No description provided for @somethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get somethingWrong;
+
+  /// No description provided for @downloadItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {title}'**
+  String downloadItem(String title);
+
+  /// No description provided for @cancelDownloadItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download {title} ({percent}%)'**
+  String cancelDownloadItem(String title, int percent);
+
+  /// No description provided for @cancelDownloadPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download ({percent}%)'**
+  String cancelDownloadPercent(int percent);
+
+  /// No description provided for @downloadedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded {title}'**
+  String downloadedItem(String title);
+
+  /// No description provided for @removeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get removeDownload;
+
+  /// No description provided for @cancelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get cancelDownload;
+
+  /// No description provided for @nowTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {topic}'**
+  String nowTopic(String topic);
+
+  /// No description provided for @topics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get topics;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @downloadNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Download next {count}'**
+  String downloadNext(int count);
+
+  /// No description provided for @downloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download all'**
+  String get downloadAll;
+
+  /// No description provided for @downloadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {count} more'**
+  String downloadMore(int count);
+
+  /// No description provided for @downloadingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {done} of {total} downloaded'**
+  String downloadingOf(int done, int total);
+
+  /// No description provided for @allDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} downloaded'**
+  String allDownloaded(int total);
+
+  /// No description provided for @downloadedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} downloaded'**
+  String downloadedOf(int done, int total);
+
+  /// No description provided for @aboutLength.
+  ///
+  /// In en, this message translates to:
+  /// **'About {length}'**
+  String aboutLength(String length);
+
+  /// No description provided for @removeAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all {total}'**
+  String removeAllCount(int total);
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page Not Found'**
+  String get pageNotFound;
+
+  /// No description provided for @resetProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset progress?'**
+  String get resetProgress;
+
+  /// No description provided for @resetProgressDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'This will mark all lectures in this module as not completed.'**
+  String get resetProgressDetail;
+
+  /// No description provided for @resetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset failed: {error}'**
+  String resetFailed(String error);
+
+  /// No description provided for @offState.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get offState;
+
+  /// No description provided for @onState.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get onState;
+
+  /// No description provided for @aheadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ahead'**
+  String aheadCount(int count);
+
+  /// No description provided for @keepsUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'keeps up to {count}'**
+  String keepsUpTo(int count);
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFromFavorites;
+
+  /// No description provided for @removeFromRecents.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from recents'**
+  String get removeFromRecents;
+
+  /// No description provided for @classesInSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class in this series} other{{count} classes in this series}}'**
+  String classesInSeries(int count);
+
+  /// No description provided for @classesListedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class listed here} other{{count} classes listed here}}'**
+  String classesListedHere(int count);
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String error(String error);
+
+  /// No description provided for @downloadLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Download location'**
+  String get downloadLocation;
+
+  /// No description provided for @appStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'App storage (default)'**
+  String get appStorage;
+
+  /// No description provided for @pickedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked folder'**
+  String get pickedFolder;
+
+  /// No description provided for @pickFolderDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a folder to see downloads in your files app. Changes apply to future downloads only.'**
+  String get pickFolderDetail;
+
+  /// No description provided for @futureDownloadsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply to future downloads only.'**
+  String get futureDownloadsOnly;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @useAppStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use app storage'**
+  String get useAppStorage;
+
+  /// No description provided for @downloadingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading ({count})'**
+  String downloadingCount(int count);
+
+  /// No description provided for @cancelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all'**
+  String get cancelAll;
+
+  /// No description provided for @noDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloads yet.'**
+  String get noDownloads;
+
+  /// No description provided for @deleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get deleteAll;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy: {address}'**
+  String privacyPolicy(String address);
+
+  /// No description provided for @setStartScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Set start screen'**
+  String get setStartScreen;
+
+  /// No description provided for @openAppTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to {label} by default?'**
+  String openAppTo(String label);
+
+  /// No description provided for @setAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get setAction;
+
+  /// No description provided for @downloadNotOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your download of this class is not the original. To switch, remove it and download it again.'**
+  String get downloadNotOriginal;
+
+  /// No description provided for @downloadIsOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your download of this class is the original. To switch, remove it and download it again.'**
+  String get downloadIsOriginal;
+
+  /// No description provided for @listenToIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to it'**
+  String get listenToIt;
+
+  /// No description provided for @listenToOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the original'**
+  String get listenToOriginal;
+
+  /// No description provided for @downloadsInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads ({count} in progress)'**
+  String downloadsInProgress(int count);
+
+  /// No description provided for @downloadClassesQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {count} classes?'**
+  String downloadClassesQuestion(int count);
+
+  /// No description provided for @downloadCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'{pending} classes here aren\'t downloaded yet. This downloads the first {batch}; download the rest afterwards.'**
+  String downloadCapped(int pending, int batch);
+
+  /// No description provided for @aboutAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'About {length} of audio.'**
+  String aboutAudio(String length);
+
+  /// No description provided for @downloadingClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Downloading 1 class} other{Downloading {count} classes}}'**
+  String downloadingClasses(int count);
+
+  /// No description provided for @view.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get view;
+
+  /// No description provided for @removeDownloadsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 download?} other{Remove {count} downloads?}}'**
+  String removeDownloadsQuestion(int count);
+
+  /// No description provided for @removeDownloadsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The files are deleted from this device. You can still stream the classes, or download them again.'**
+  String get removeDownloadsDetail;
+
+  /// No description provided for @playbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback failed. Please try again.'**
+  String get playbackFailed;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summary;
+
+  /// No description provided for @notesChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get notesChapters;
+
+  /// No description provided for @writeup.
+  ///
+  /// In en, this message translates to:
+  /// **'Write-up'**
+  String get writeup;
+
+  /// No description provided for @notesLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language of the notes'**
+  String get notesLanguage;
+
+  /// No description provided for @playFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'play from here'**
+  String get playFromHere;
+
+  /// No description provided for @chapterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String chapterNumber(int number);
+
+  /// No description provided for @teacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get teacher;
+
+  /// No description provided for @anotherTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'another teacher'**
+  String get anotherTeacher;
+
+  /// No description provided for @noneOnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher has no class on this line'**
+  String get noneOnLine;
+
+  /// No description provided for @noneOnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher has no classes on this chapter'**
+  String get noneOnChapter;
+
+  /// No description provided for @playingInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}; playing {playing}.'**
+  String playingInstead(String reason, String playing);
+
+  /// No description provided for @smallerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller text'**
+  String get smallerText;
+
+  /// No description provided for @largerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger text'**
+  String get largerText;
+
+  /// No description provided for @themeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get themeAuto;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get themePaper;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeAutoDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto theme, follows the device'**
+  String get themeAutoDetail;
+
+  /// No description provided for @themeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} theme'**
+  String themeNamed(String name);
+
+  /// No description provided for @readingOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading options'**
+  String get readingOptions;
+
+  /// No description provided for @startOfClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of class'**
+  String get startOfClass;
+
+  /// No description provided for @startOfChapterInClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of this chapter in the class'**
+  String get startOfChapterInClass;
+
+  /// No description provided for @startLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} · {time} before {before}'**
+  String startLabel(String start, String time, String before);
+
+  /// No description provided for @thisLine.
+  ///
+  /// In en, this message translates to:
+  /// **'this line'**
+  String get thisLine;
+
+  /// No description provided for @thisBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'this block'**
+  String get thisBlock;
+
+  /// No description provided for @playClassFromLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the class from this line'**
+  String get playClassFromLine;
+
+  /// No description provided for @playFromLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from this line'**
+  String get playFromLine;
+
+  /// No description provided for @playFromLineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from this line ({hint})'**
+  String playFromLineHint(String hint);
+
+  /// No description provided for @follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get follow;
+
+  /// No description provided for @followDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow along: highlight and scroll to the line being discussed; tapping a line plays it'**
+  String get followDetail;
+
+  /// No description provided for @anyClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Any class'**
+  String get anyClass;
+
+  /// No description provided for @classWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get classWord;
+
+  /// No description provided for @classPlaysAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Class: plays every line it reads'**
+  String get classPlaysAll;
+
+  /// No description provided for @continueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get continueReading;
+
+  /// No description provided for @listeningTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening · {name}'**
+  String listeningTo(String name);
+
+  /// No description provided for @pausedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused · {name}'**
+  String pausedAt(String name);
+
+  /// No description provided for @hideSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sections'**
+  String get hideSections;
+
+  /// No description provided for @showSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sections'**
+  String get showSections;
+
+  /// No description provided for @classUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That class is not available right now.'**
+  String get classUnavailable;
+
+  /// No description provided for @allClassesOnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} classes on this chapter'**
+  String allClassesOnChapter(int count);
+
+  /// No description provided for @noChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'This book has no chapters yet'**
+  String get noChapters;
+
+  /// No description provided for @fromStartOfClass.
+  ///
+  /// In en, this message translates to:
+  /// **'From start of class ({time} earlier)'**
+  String fromStartOfClass(String time);
+
+  /// No description provided for @fromStartOfChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'From start of this chapter in the class ({time} earlier)'**
+  String fromStartOfChapter(String time);
+
+  /// No description provided for @playFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from {time}'**
+  String playFrom(String time);
+
+  /// No description provided for @notInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the library'**
+  String get notInLibrary;
+
+  /// No description provided for @sectionHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Section headings'**
+  String get sectionHeadings;
+
+  /// No description provided for @studyGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Study guide'**
+  String get studyGuide;
+
+  /// No description provided for @noGuideForClass.
+  ///
+  /// In en, this message translates to:
+  /// **'No study guide for this class; showing the text'**
+  String get noGuideForClass;
+
+  /// No description provided for @studyGuideView.
+  ///
+  /// In en, this message translates to:
+  /// **'Study guide view'**
+  String get studyGuideView;
+
+  /// No description provided for @advancedUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced study guides unlocked'**
+  String get advancedUnlocked;
+
+  /// No description provided for @advancedHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced study guides hidden'**
+  String get advancedHidden;
+
+  /// No description provided for @advancedGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced study guides'**
+  String get advancedGuides;
+
+  /// No description provided for @checkingAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for advanced study guides…'**
+  String get checkingAdvanced;
+
+  /// No description provided for @noneAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'None available yet.'**
+  String get noneAvailable;
+
+  /// No description provided for @translationInGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation in the study guide'**
+  String get translationInGuide;
+
+  /// No description provided for @translationInGuideDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The passages\' English, phrase by phrase.'**
+  String get translationInGuideDetail;
+
+  /// No description provided for @scrollTogetherDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolling one brings the other to the same passage.'**
+  String get scrollTogetherDetail;
+
+  /// No description provided for @guideTranslationBeside.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation and explanation of the class, beside the text.'**
+  String get guideTranslationBeside;
+
+  /// No description provided for @guideTranslationUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation and explanation of the class, under the text.'**
+  String get guideTranslationUnder;
+
+  /// No description provided for @guideExplanationBeside.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation of the class, beside the text.'**
+  String get guideExplanationBeside;
+
+  /// No description provided for @guideExplanationUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation of the class, under the text.'**
+  String get guideExplanationUnder;
+
+  /// No description provided for @needsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a connection the first time.'**
+  String get needsConnection;
+
+  /// No description provided for @checkingGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for a study guide…'**
+  String get checkingGuide;
+
+  /// No description provided for @guideOnlySome.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for classes that have a study guide. Turn it on and it shows when you play one.'**
+  String get guideOnlySome;
+
+  /// No description provided for @guideOnlySomeList.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for classes that have a study guide ({list}). Turn it on and it shows when you play one.'**
+  String guideOnlySomeList(String list);
+
+  /// No description provided for @seriesChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{series}: chapter {ranges}} other{{series}: chapters {ranges}}}'**
+  String seriesChapters(String series, int count, String ranges);
+
+  /// No description provided for @continuesInChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'chapter {number}'**
+  String continuesInChapter(int number);
+
+  /// No description provided for @classOrdinalAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Class {ordinal} · {time}'**
+  String classOrdinalAt(int ordinal, String time);
+
+  /// No description provided for @classOrdinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Class {ordinal}'**
+  String classOrdinal(int ordinal);
+
+  /// No description provided for @section.
+  ///
+  /// In en, this message translates to:
+  /// **'section'**
+  String get section;
+
+  /// No description provided for @playThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this {what} from {time}'**
+  String playThis(String what, String time);
+
+  /// No description provided for @playThisClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this {what}, class {ordinal}, from {time}'**
+  String playThisClass(String what, int ordinal, String time);
+
+  /// No description provided for @showInGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in guide'**
+  String get showInGuide;
+
+  /// No description provided for @translation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get translation;
+
+  /// No description provided for @nowReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Now reading'**
+  String get nowReading;
+
+  /// No description provided for @showInTheText.
+  ///
+  /// In en, this message translates to:
+  /// **'show in the text'**
+  String get showInTheText;
+
+  /// No description provided for @keepTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep text and guide together'**
+  String get keepTogether;
+
+  /// No description provided for @textPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Text {percent}%'**
+  String textPercent(int percent);
+
+  /// No description provided for @dividerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and study guide divider'**
+  String get dividerLabel;
+
+  /// No description provided for @aiDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'AI draft'**
+  String get aiDraft;
+
+  /// No description provided for @draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draft;
+
+  /// No description provided for @editedAiDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited AI draft'**
+  String get editedAiDraft;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get edited;
+
+  /// No description provided for @reviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get reviewed;
+
+  /// No description provided for @notReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'not reviewed'**
+  String get notReviewed;
+
+  /// No description provided for @textChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The chapter\'s text has changed since this guide was written.'**
+  String get textChanged;
+
+  /// No description provided for @chapterOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter overview'**
+  String get chapterOverview;
+
+  /// No description provided for @hearSumUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear him sum it up'**
+  String get hearSumUp;
+
+  /// No description provided for @playSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this section from {time}'**
+  String playSection(String time);
+
+  /// No description provided for @playSectionClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this section, class {ordinal}, from {time}'**
+  String playSectionClass(String ordinal, String time);
+
+  /// No description provided for @inShort.
+  ///
+  /// In en, this message translates to:
+  /// **'In short:'**
+  String get inShort;
+
+  /// No description provided for @beingRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Being read'**
+  String get beingRead;
+
+  /// No description provided for @showInText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in text'**
+  String get showInText;
+
+  /// No description provided for @noClassCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'No class recording covers this passage'**
+  String get noClassCovers;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @openContentsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, open contents'**
+  String openContentsOf(String title);
+
+  /// No description provided for @foldSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold section'**
+  String get foldSection;
+
+  /// No description provided for @classContinuesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The class continues in {chapter}'**
+  String classContinuesIn(String chapter);
+
+  /// No description provided for @kindExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get kindExplanation;
+
+  /// No description provided for @kindMashal.
+  ///
+  /// In en, this message translates to:
+  /// **'Mashal'**
+  String get kindMashal;
+
+  /// No description provided for @kindKeypoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Key point'**
+  String get kindKeypoint;
+
+  /// No description provided for @kindQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get kindQuestion;
+
+  /// No description provided for @kindStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get kindStory;
+
+  /// No description provided for @kindAvodah.
+  ///
+  /// In en, this message translates to:
+  /// **'In practice'**
+  String get kindAvodah;
+
+  /// No description provided for @kindAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Aside'**
+  String get kindAside;
+
+  /// No description provided for @kindDigression.
+  ///
+  /// In en, this message translates to:
+  /// **'Digression'**
+  String get kindDigression;
+
+  /// No description provided for @kindRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'Recap'**
+  String get kindRecap;
+
+  /// No description provided for @keypointLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Key point:'**
+  String get keypointLead;
+
+  /// No description provided for @avodahLead.
+  ///
+  /// In en, this message translates to:
+  /// **'In practice:'**
+  String get avodahLead;
+
+  /// No description provided for @showDigression.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the digression'**
+  String get showDigression;
+
+  /// No description provided for @foldDigression.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold the digression'**
+  String get foldDigression;
+
+  /// No description provided for @wordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} words'**
+  String wordCount(int count);
+
+  /// No description provided for @questionStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Q (asked by a student): '**
+  String get questionStudent;
+
+  /// No description provided for @questionTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Q (the teacher\'s question): '**
+  String get questionTeacher;
+
+  /// No description provided for @questionPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Q: '**
+  String get questionPlain;
+
+  /// No description provided for @caveatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes in sub-sections, series and under More aren\'t included.'**
+  String get caveatAll;
+
+  /// No description provided for @caveatNested.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes in sub-sections and series aren\'t included.'**
+  String get caveatNested;
+
+  /// No description provided for @caveatMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes under More aren\'t included.'**
+  String get caveatMore;
+
+  /// No description provided for @downloadsNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the downloads'**
+  String get downloadsNotStarted;
+
+  /// No description provided for @downloadNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this class'**
+  String get downloadNotStarted;
+
+  /// No description provided for @megabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String megabytes(String size);
+
+  /// No description provided for @playClassFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play class {ordinal} from {time}'**
+  String playClassFrom(String ordinal, String time);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'he'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'he':
+      return AppLocalizationsHe();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

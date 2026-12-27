@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../text/fonts.dart';
@@ -38,7 +39,7 @@ class ContinueReadingCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
           child: Row(
             children: [
               Expanded(
@@ -46,7 +47,7 @@ class ContinueReadingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Continue reading',
+                      context.l10n.continueReading,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.onPrimaryContainer,
                       ),
@@ -69,7 +70,7 @@ class ContinueReadingCard extends StatelessWidget {
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: scheme.onPrimaryContainer,
                               ),
-                              align: TextAlign.left,
+                              align: _startSide(context),
                             ),
                           ),
                         ],
@@ -127,7 +128,7 @@ class ListeningCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
           child: Row(
             children: [
               Icon(
@@ -140,7 +141,9 @@ class ListeningCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${isPlaying ? 'Listening' : 'Paused'} · $chapterName',
+                      isPlaying
+                          ? context.l10n.listeningTo(chapterName)
+                          : context.l10n.pausedAt(chapterName),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.primary,
                       ),
@@ -230,7 +233,7 @@ class ChapterContentsTile extends StatelessWidget {
                             )
                           : _Hebrew(
                               summary,
-                              align: TextAlign.left,
+                              align: _startSide(context),
                               style: theme.textTheme.bodyLarge,
                             ),
                     ),
@@ -240,7 +243,9 @@ class ChapterContentsTile extends StatelessWidget {
                         icon: Icon(
                           expanded ? Icons.expand_less : Icons.expand_more,
                         ),
-                        tooltip: expanded ? 'Hide sections' : 'Show sections',
+                        tooltip: expanded
+                            ? context.l10n.hideSections
+                            : context.l10n.showSections,
                         onPressed: onToggle,
                       )
                     else
@@ -257,6 +262,13 @@ class ChapterContentsTile extends StatelessWidget {
     );
   }
 }
+
+/// The side the screen starts on, for Hebrew among the interface's text.
+TextAlign _startSide(BuildContext context) =>
+    switch (Directionality.of(context)) {
+      TextDirection.ltr => TextAlign.left,
+      TextDirection.rtl => TextAlign.right,
+    };
 
 class _MarkBadge extends StatelessWidget {
   const _MarkBadge(this.mark);
@@ -295,9 +307,9 @@ class _ClassesIndicator extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
     return Tooltip(
-      message: classes.description,
+      message: classes.description(context.l10n),
       child: Semantics(
-        label: classes.description,
+        label: classes.description(context.l10n),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(start: 8, end: 4),

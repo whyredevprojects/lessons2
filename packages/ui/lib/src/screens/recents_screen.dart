@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -29,12 +30,12 @@ class RecentsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No recent lectures',
+              context.l10n.noRecents,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Lectures you play will appear here.',
+              context.l10n.noRecentsDetail,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -55,7 +56,7 @@ class RecentsScreen extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            subtitle: Text(_relativeTime(item.playedAt)),
+            subtitle: Text(_relativeTime(context.l10n, item.playedAt)),
             onTap: () => onItemTapped(item),
           );
         },
@@ -66,14 +67,14 @@ class RecentsScreen extends StatelessWidget {
 
 // Labels are computed at build time; they refresh only when the screen
 // rebuilds for another reason — "Just now" / "2m ago" do not tick.
-String _relativeTime(DateTime playedAt) {
+String _relativeTime(AppLocalizations l10n, DateTime playedAt) {
   final diff = DateTime.now().difference(playedAt);
-  if (diff.inMinutes < 1) return 'Just now';
-  if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-  if (diff.inDays < 1) return '${diff.inHours}h ago';
-  if (diff.inDays == 1) return 'Yesterday';
-  if (diff.inDays < 7) return '${diff.inDays}d ago';
-  if (diff.inDays < 30) return '${(diff.inDays / 7).floor()}w ago';
+  if (diff.inMinutes < 1) return l10n.justNow;
+  if (diff.inHours < 1) return l10n.minutesAgo(diff.inMinutes);
+  if (diff.inDays < 1) return l10n.hoursAgo(diff.inHours);
+  if (diff.inDays == 1) return l10n.yesterday;
+  if (diff.inDays < 7) return l10n.daysAgo(diff.inDays);
+  if (diff.inDays < 30) return l10n.weeksAgo((diff.inDays / 7).floor());
   return '${playedAt.year}-${playedAt.month.toString().padLeft(2, '0')}-${playedAt.day.toString().padLeft(2, '0')}';
 }
 

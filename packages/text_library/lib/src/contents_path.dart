@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
@@ -21,26 +22,29 @@ class ContentsPath extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          name,
+          directed(name),
           style: theme.textTheme.labelLarge?.copyWith(
             color: theme.colorScheme.primary,
           ),
         ),
       ),
     );
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        step('Library', TextRoutes.home),
-        for (final node in nodes) ...[
-          Icon(
-            Icons.chevron_right,
-            size: 18,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          step(node.name, contentsLocation(node.id)),
+    // Over a book's right-to-left text, still the interface's way.
+    return InterfaceDirection(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          step(context.l10n.library, TextRoutes.home),
+          for (final node in nodes) ...[
+            Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            step(node.name, contentsLocation(node.id)),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

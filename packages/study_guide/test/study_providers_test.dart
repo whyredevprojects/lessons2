@@ -332,7 +332,7 @@ void main() {
       expect(
         () => textShellOverrides(
           source: FakeTextSource(text: _text),
-          title: 'T',
+          title: (_) => 'T',
           plugins: const [plugin],
         ),
         returnsNormally,

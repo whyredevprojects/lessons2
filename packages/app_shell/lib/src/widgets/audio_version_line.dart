@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -30,22 +31,20 @@ class AudioVersionLine extends ConsumerWidget {
         download.audioVersion != preferred) {
       return AudioVersionNote(
         text: preferred == null
-            ? 'Your download of this class is not the original. To switch, '
-                  'remove it and download it again.'
-            : 'Your download of this class is the original. To switch, '
-                  'remove it and download it again.',
+            ? context.l10n.downloadNotOriginal
+            : context.l10n.downloadIsOriginal,
       );
     }
     final notifier = ref.read(appSettingsProvider.notifier);
     return preferred == null
         ? AudioVersionNote(
             text: alternate.offer,
-            actionLabel: 'Listen to it',
+            actionLabel: context.l10n.listenToIt,
             onAction: () => notifier.setAudioVersion(alternate.id),
           )
         : AudioVersionNote(
             text: alternate.active,
-            actionLabel: 'Listen to the original',
+            actionLabel: context.l10n.listenToOriginal,
             onAction: () => notifier.setAudioVersion(null),
           );
   }

@@ -1,10 +1,13 @@
+import 'package:app_shell/app_shell.dart' show interfaceWordsProvider;
 import 'package:class_notes/class_notes.dart' show ClassNotesPlugin;
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
+import 'emunas_library.dart' show mashgiachName;
 import 'tanya_alignments.dart';
 import 'tanya_chapters.dart';
 
@@ -36,8 +39,6 @@ class TanyaStudyGuides {
 
   final _series =
       <String, ({String language, Map<String, List<_ClassPart>> chapters})>{};
-
-  static const _teacher = 'Harav Moshe Wolfson zt"l';
 
   /// How many readings in a row make a chapter one the class learns; fewer is
   /// a line quoted on the way.
@@ -90,14 +91,14 @@ class TanyaStudyGuides {
   bool has(String seriesId, String chapterKey) =>
       _series[seriesId]?.chapters.containsKey(chapterKey) ?? false;
 
-  StudyIndex get _index => StudyIndex(
+  StudyIndex _index(AppLocalizations words) => StudyIndex(
     series: [
       for (final MapEntry(key: id, value: series) in _series.entries)
         StudyIndexSeries(
           id: id,
           catalogSeriesId: id,
-          teacher: _teacher,
-          title: 'Tanya',
+          teacher: mashgiachName(words),
+          title: words.pick(en: 'Tanya', he: 'תניא'),
           chapters: [
             for (final key in TanyaChapters.keys)
               if (series.chapters[key] case final parts?)
@@ -120,14 +121,17 @@ class TanyaStudyGuides {
     ],
   );
 
-  /// The guides, each series' in the language [languageOf] gives for it, by
+  /// The guides, titled in [words], each series' in the language [languageOf] gives for it, by
   /// the series' own language.
-  StudySource source({required String Function(String own) languageOf}) =>
-      _TanyaStudySource(this, languageOf);
+  StudySource source({
+    required String Function(String own) languageOf,
+    required AppLocalizations words,
+  }) => _TanyaStudySource(this, languageOf, words);
 
   Future<StudyGuide?> _guide(
     String path,
     String Function(String own) languageOf,
+    AppLocalizations words,
   ) async {
     final [id, key] = path.split('/');
     final series = _series[id];
@@ -140,7 +144,7 @@ class TanyaStudyGuides {
     return StudyGuide(
       series: id,
       chapter: key,
-      title: TanyaChapters.name(key),
+      title: TanyaChapters.name(key, words),
       status: StudyGuideStatus.draft,
       provenance: const StudyGuideProvenance(
         method: StudyGuideProvenanceMethod.generated,
@@ -156,19 +160,21 @@ class TanyaStudyGuides {
 }
 
 class _TanyaStudySource implements StudySource {
-  _TanyaStudySource(this._guides, this._languageOf);
+  _TanyaStudySource(this._guides, this._languageOf, this._words);
 
   final TanyaStudyGuides _guides;
   final String Function(String own) _languageOf;
+  final AppLocalizations _words;
 
   @override
-  Future<StudyIndex?> index() async => _guides._index;
+  Future<StudyIndex?> index() async => _guides._index(_words);
 
   @override
   Future<StudyIndex?> advancedIndex() async => const StudyIndex(series: []);
 
   @override
-  Future<StudyGuide?> chapter(String file) => _guides._guide(file, _languageOf);
+  Future<StudyGuide?> chapter(String file) =>
+      _guides._guide(file, _languageOf, _words);
 }
 
 /// What one class says on one chapter: from [start] to [end], while it reads
@@ -336,7 +342,10 @@ StudyGuidePlugin tanyaStudyGuide(
       for (final area in guides._catalog.areas)
         area.id: ref.watch(notes.pickedLanguage(area.id)),
     };
-    return guides.source(languageOf: (own) => picked[own] ?? own);
+    return guides.source(
+      languageOf: (own) => picked[own] ?? own,
+      words: ref.watch(interfaceWordsProvider),
+    );
   },
   hasTranslation: false,
   // The chapters no class reads line by line: the listener's language when
@@ -383,7 +392,7 @@ class _LanguageOption extends ReadingOption {
       spacing: 8,
       children: [
         Text(
-          'Study guide language',
+          context.l10n.pick(en: 'Study guide language', he: 'שפת מדריך הלימוד'),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         SegmentedButton<String>(

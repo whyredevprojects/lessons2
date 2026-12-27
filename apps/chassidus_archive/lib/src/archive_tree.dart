@@ -10,12 +10,16 @@ sealed class Entry {
 
 /// Another page, of [count] classes.
 final class FolderEntry extends Entry {
-  const FolderEntry(this.id, this.name, this.count);
+  const FolderEntry(this.id, this.name, this.count, {this.isName = true});
 
   /// A [Scope.id].
   final String id;
   final Bilingual name;
   final int count;
+
+  /// Whether [name] is one that listeners may know better in Hebrew, rather
+  /// than the app's own words.
+  final bool isName;
 }
 
 final class SeriesEntry extends Entry {
@@ -40,10 +44,16 @@ final class ClassEntry extends Entry {
 /// Nothing is stored: a page is worked out from the catalog when it is
 /// opened, and split only as far as its classes need.
 class ArchiveTree {
-  ArchiveTree(this.index, {bool Function(Recording)? where})
-    : _in = [for (final r in index.catalog.recordings) where?.call(r) ?? true];
+  ArchiveTree(
+    this.index, {
+    bool Function(Recording)? where,
+    this.inHebrew = false,
+  }) : _in = [for (final r in index.catalog.recordings) where?.call(r) ?? true];
 
   final CatalogIndex index;
+
+  /// Whether its names are read in Hebrew, where the order goes by them.
+  final bool inHebrew;
   final List<bool> _in;
   final _pages = <String, List<Entry>>{};
 
@@ -75,7 +85,7 @@ class ArchiveTree {
       FolderEntry(id, index.speaker[scope(id)!.speaker]!.name, count(id)),
     FolderEntry(
       Scope.speakersPart,
-      const Bilingual('Speakers', 'מגידי שיעורים'),
+      const Bilingual('Speakers', 'מגידי שיעור'),
       count(Scope.speakersPart),
     ),
     for (final MapEntry(key: facet, value: name) in facets.entries)
@@ -259,8 +269,14 @@ class ArchiveTree {
       if (few.isNotEmpty)
         FolderEntry(
           scope.view(Scope.fewClasses),
-          Bilingual('${few.length} more speakers', null),
+          Bilingual(
+            few.length == 1 ? '1 more speaker' : '${few.length} more speakers',
+            few.length == 1
+                ? 'עוד מגיד שיעור אחד'
+                : 'עוד ${few.length} מגידי שיעור',
+          ),
           few.fold(0, (n, s) => n + _countOf(s.id)),
+          isName: false,
         ),
       ...folders(
         index.catalog.speakers.where(
@@ -268,11 +284,19 @@ class ArchiveTree {
         ),
       ),
       if (_countOf(null) > 0)
-        FolderEntry(Scope.notListed, unknownSpeaker, _countOf(null)),
+        FolderEntry(
+          Scope.notListed,
+          unknownSpeaker,
+          _countOf(null),
+          isName: false,
+        ),
     ];
   }
 
-  static const unknownSpeaker = Bilingual('Speaker not listed', null);
+  static const unknownSpeaker = Bilingual(
+    'Speaker not listed',
+    'מגיד השיעור לא צוין',
+  );
 
   List<Entry> _speakerPage(Scope scope, List<int> rows) {
     final counts = _counts(rows);
@@ -321,6 +345,7 @@ class ArchiveTree {
           scope.by(id),
           index.speaker[id]?.name ?? unknownSpeaker,
           counts[id]!,
+          isName: id != null,
         ),
     ];
   }
@@ -376,9 +401,12 @@ class ArchiveTree {
     }
     // The catalog has these by their Hebrew names.
     if (facet == 'topic' || facet == 'person') {
-      String key(Subject s) => (s.name.en ?? '\u{10FFFF}${s.name.he}')
-          .toLowerCase()
-          .replaceFirst(RegExp('^(the|a) '), '');
+      String key(Subject s) => inHebrew
+          ? s.name.he ?? '\u{10FFFF}${s.name.en}'
+          : (s.name.en ?? '\u{10FFFF}${s.name.he}').toLowerCase().replaceFirst(
+              RegExp('^(the|a) '),
+              '',
+            );
       all.sort((a, b) => key(a).compareTo(key(b)));
     }
     return _folders(scope, all, counts);
@@ -425,8 +453,12 @@ class ArchiveTree {
         others.add(
           FolderEntry(
             id,
-            Bilingual('${root.name.text}: other maamarim and sichos', null),
+            Bilingual(
+              '${root.name.text}: other maamarim and sichos',
+              '${root.name.he ?? root.name.text}: מאמרים ושיחות נוספים',
+            ),
             n,
+            isName: false,
           ),
         );
       }
@@ -472,8 +504,9 @@ class ArchiveTree {
       if (scope.anySpeaker && speakers.length > 1)
         FolderEntry(
           scope.view(Scope.teachers),
-          const Bilingual('By speaker', null),
+          const Bilingual('By speaker', 'לפי מגיד השיעור'),
           rows.length,
+          isName: false,
         ),
       ..._folders(scope, parts, counts),
       ..._spanningEntries(scope),
@@ -482,8 +515,9 @@ class ArchiveTree {
       else
         FolderEntry(
           scope.view(Scope.rest),
-          const Bilingual('Not in one part of it', null),
+          const Bilingual('Not in one part of it', 'שיעורים שאינם על חלק אחד'),
           rest.length,
+          isName: false,
         ),
     ];
   }

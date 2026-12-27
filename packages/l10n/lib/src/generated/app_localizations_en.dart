@@ -1,0 +1,1182 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get back10 => 'Back 10s';
+
+  @override
+  String get forward10 => 'Forward 10s';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get classes => 'Classes';
+
+  @override
+  String get text => 'Text';
+
+  @override
+  String get library => 'Library';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get progress => 'Progress';
+
+  @override
+  String get downloads => 'Downloads';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get contents => 'Contents';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get downloaded => 'Downloaded';
+
+  @override
+  String get downloading => 'Downloading';
+
+  @override
+  String get wifiOnly => 'Wi-Fi only';
+
+  @override
+  String get automaticDownloads => 'Automatic downloads';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
+  String get deviceLanguage => 'Device language';
+
+  @override
+  String get classLanguages => 'Languages of the classes';
+
+  @override
+  String classesOnlyIn(String languages) {
+    return 'Classes in $languages only';
+  }
+
+  @override
+  String get languageStaysOn => 'At least one stays on.';
+
+  @override
+  String noLanguageShown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString classes with no language, such as niggunim, always show.',
+      one: '1 class with no language always shows.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageHebrew => 'Hebrew';
+
+  @override
+  String get languageYiddish => 'Yiddish';
+
+  @override
+  String get listening => 'Listening';
+
+  @override
+  String get browse => 'Browse';
+
+  @override
+  String get autoplay => 'Autoplay';
+
+  @override
+  String get autoplayDetail => 'Play the next class when one ends';
+
+  @override
+  String minutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String hours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String hoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String hoursShort(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String hoursMinutesShort(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String classCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString classes',
+      one: '1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chapterCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString chapters',
+      one: '1 chapter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString parts';
+  }
+
+  @override
+  String partCountMore(String parts, int more) {
+    return '$parts · $more more';
+  }
+
+  @override
+  String get myProgress => 'My Progress';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get totalLength => 'Total Length';
+
+  @override
+  String lecturesUnit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lectures',
+      one: 'lecture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get completedUnit => 'completed';
+
+  @override
+  String get nothingInProgress => 'Nothing in progress yet';
+
+  @override
+  String get nothingInProgressDetail =>
+      'Start a lecture and pick up where you left off here.';
+
+  @override
+  String get modules => 'Modules';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String progressOf(int done, int total, int percent) {
+    return '$done of $total ($percent%)';
+  }
+
+  @override
+  String nextUp(String title) {
+    return 'Next Up: $title';
+  }
+
+  @override
+  String get loadingCompletion => 'Loading completion state';
+
+  @override
+  String get markIncomplete => 'Mark incomplete';
+
+  @override
+  String get markComplete => 'Mark complete';
+
+  @override
+  String get autoplayOn => 'Autoplay on';
+
+  @override
+  String get autoplayOff => 'Autoplay off';
+
+  @override
+  String get resources => 'Resources';
+
+  @override
+  String get autoDownloadIntro =>
+      'Classes you listen to, and the ones after them, are saved on this device so they play without a connection. They don\'t appear in your downloads, and older ones are removed to make room.';
+
+  @override
+  String get autoDownloadDetail =>
+      'After 25 seconds of a class, save it and the next ones';
+
+  @override
+  String get downloadAhead => 'Download ahead';
+
+  @override
+  String downloadAheadValue(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString classes after the one you\'re playing',
+      one: '1 class after the one you\'re playing',
+      zero: 'Only the class you\'re playing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepUpTo => 'Keep up to';
+
+  @override
+  String keepUpToValue(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString classes; the oldest go first';
+  }
+
+  @override
+  String get wifiOnlyDetail =>
+      'Wait for Wi-Fi before downloading automatically';
+
+  @override
+  String removeAutoDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Remove automatic downloads ($countString)';
+  }
+
+  @override
+  String get ownDownloadsKept =>
+      'Classes you download yourself are never removed automatically.';
+
+  @override
+  String get recentlyPlayed => 'Recently Played';
+
+  @override
+  String get viewAll => 'View All';
+
+  @override
+  String get noFavorites => 'No favorites yet';
+
+  @override
+  String get noFavoritesDetail =>
+      'Tap the heart icon on a lecture or series to save it here.';
+
+  @override
+  String get exploreLibrary => 'Explore Library';
+
+  @override
+  String get noContent => 'No content available';
+
+  @override
+  String get noRecents => 'No recent lectures';
+
+  @override
+  String get noRecentsDetail => 'Lectures you play will appear here.';
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String minutesAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '${countString}m ago';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '${countString}h ago';
+  }
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String daysAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '${countString}d ago';
+  }
+
+  @override
+  String weeksAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '${countString}w ago';
+  }
+
+  @override
+  String get backToNowPlaying => 'Back to now playing';
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String moreItems(String label, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$label, $countString items',
+      one: '$label, 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extraNotice =>
+      'This is listed under More: it\'s kept available but isn\'t part of the main list.';
+
+  @override
+  String get somethingWrong => 'Something went wrong';
+
+  @override
+  String downloadItem(String title) {
+    return 'Download $title';
+  }
+
+  @override
+  String cancelDownloadItem(String title, int percent) {
+    return 'Cancel download $title ($percent%)';
+  }
+
+  @override
+  String cancelDownloadPercent(int percent) {
+    return 'Cancel download ($percent%)';
+  }
+
+  @override
+  String downloadedItem(String title) {
+    return 'Downloaded $title';
+  }
+
+  @override
+  String get removeDownload => 'Remove download';
+
+  @override
+  String get cancelDownload => 'Cancel download';
+
+  @override
+  String nowTopic(String topic) {
+    return 'Now: $topic';
+  }
+
+  @override
+  String get topics => 'Topics';
+
+  @override
+  String get playbackSpeed => 'Playback speed';
+
+  @override
+  String downloadNext(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Download next $countString';
+  }
+
+  @override
+  String get downloadAll => 'Download all';
+
+  @override
+  String downloadMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Download $countString more';
+  }
+
+  @override
+  String downloadingOf(int done, int total) {
+    return 'Downloading… $done of $total downloaded';
+  }
+
+  @override
+  String allDownloaded(int total) {
+    return 'All $total downloaded';
+  }
+
+  @override
+  String downloadedOf(int done, int total) {
+    return '$done of $total downloaded';
+  }
+
+  @override
+  String aboutLength(String length) {
+    return 'About $length';
+  }
+
+  @override
+  String removeAllCount(int total) {
+    return 'Remove all $total';
+  }
+
+  @override
+  String get pageNotFound => 'Page Not Found';
+
+  @override
+  String get resetProgress => 'Reset progress?';
+
+  @override
+  String get resetProgressDetail =>
+      'This will mark all lectures in this module as not completed.';
+
+  @override
+  String resetFailed(String error) {
+    return 'Reset failed: $error';
+  }
+
+  @override
+  String get offState => 'Off';
+
+  @override
+  String get onState => 'On';
+
+  @override
+  String aheadCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ahead';
+  }
+
+  @override
+  String keepsUpTo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'keeps up to $countString';
+  }
+
+  @override
+  String get removeFromFavorites => 'Remove from favorites';
+
+  @override
+  String get removeFromRecents => 'Remove from recents';
+
+  @override
+  String classesInSeries(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString classes in this series',
+      one: '1 class in this series',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classesListedHere(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString classes listed here',
+      one: '1 class listed here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String error(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get downloadLocation => 'Download location';
+
+  @override
+  String get appStorage => 'App storage (default)';
+
+  @override
+  String get pickedFolder => 'Picked folder';
+
+  @override
+  String get pickFolderDetail =>
+      'Pick a folder to see downloads in your files app. Changes apply to future downloads only.';
+
+  @override
+  String get futureDownloadsOnly => 'Changes apply to future downloads only.';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get useAppStorage => 'Use app storage';
+
+  @override
+  String downloadingCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Downloading ($countString)';
+  }
+
+  @override
+  String get cancelAll => 'Cancel all';
+
+  @override
+  String get noDownloads => 'No downloads yet.';
+
+  @override
+  String get deleteAll => 'Delete all';
+
+  @override
+  String privacyPolicy(String address) {
+    return 'Privacy policy: $address';
+  }
+
+  @override
+  String get setStartScreen => 'Set start screen';
+
+  @override
+  String openAppTo(String label) {
+    return 'Open the app to $label by default?';
+  }
+
+  @override
+  String get setAction => 'Set';
+
+  @override
+  String get downloadNotOriginal =>
+      'Your download of this class is not the original. To switch, remove it and download it again.';
+
+  @override
+  String get downloadIsOriginal =>
+      'Your download of this class is the original. To switch, remove it and download it again.';
+
+  @override
+  String get listenToIt => 'Listen to it';
+
+  @override
+  String get listenToOriginal => 'Listen to the original';
+
+  @override
+  String downloadsInProgress(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Downloads ($countString in progress)';
+  }
+
+  @override
+  String downloadClassesQuestion(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Download $countString classes?';
+  }
+
+  @override
+  String downloadCapped(int pending, int batch) {
+    return '$pending classes here aren\'t downloaded yet. This downloads the first $batch; download the rest afterwards.';
+  }
+
+  @override
+  String aboutAudio(String length) {
+    return 'About $length of audio.';
+  }
+
+  @override
+  String downloadingClasses(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Downloading $countString classes',
+      one: 'Downloading 1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get view => 'View';
+
+  @override
+  String removeDownloadsQuestion(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $countString downloads?',
+      one: 'Remove 1 download?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeDownloadsDetail =>
+      'The files are deleted from this device. You can still stream the classes, or download them again.';
+
+  @override
+  String get playbackFailed => 'Playback failed. Please try again.';
+
+  @override
+  String get summary => 'Summary';
+
+  @override
+  String get notesChapters => 'Chapters';
+
+  @override
+  String get writeup => 'Write-up';
+
+  @override
+  String get notesLanguage => 'Language of the notes';
+
+  @override
+  String get playFromHere => 'play from here';
+
+  @override
+  String chapterNumber(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get teacher => 'Teacher';
+
+  @override
+  String get anotherTeacher => 'another teacher';
+
+  @override
+  String get noneOnLine => 'Your teacher has no class on this line';
+
+  @override
+  String get noneOnChapter => 'Your teacher has no classes on this chapter';
+
+  @override
+  String playingInstead(String reason, String playing) {
+    return '$reason; playing $playing.';
+  }
+
+  @override
+  String get smallerText => 'Smaller text';
+
+  @override
+  String get largerText => 'Larger text';
+
+  @override
+  String get themeAuto => 'Auto';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themePaper => 'Paper';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeAutoDetail => 'Auto theme, follows the device';
+
+  @override
+  String themeNamed(String name) {
+    return '$name theme';
+  }
+
+  @override
+  String get readingOptions => 'Reading options';
+
+  @override
+  String get startOfClass => 'Start of class';
+
+  @override
+  String get startOfChapterInClass => 'Start of this chapter in the class';
+
+  @override
+  String startLabel(String start, String time, String before) {
+    return '$start · $time before $before';
+  }
+
+  @override
+  String get thisLine => 'this line';
+
+  @override
+  String get thisBlock => 'this block';
+
+  @override
+  String get playClassFromLine => 'Play the class from this line';
+
+  @override
+  String get playFromLine => 'Play from this line';
+
+  @override
+  String playFromLineHint(String hint) {
+    return 'Play from this line ($hint)';
+  }
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get followDetail =>
+      'Follow along: highlight and scroll to the line being discussed; tapping a line plays it';
+
+  @override
+  String get anyClass => 'Any class';
+
+  @override
+  String get classWord => 'Class';
+
+  @override
+  String get classPlaysAll => 'Class: plays every line it reads';
+
+  @override
+  String get continueReading => 'Continue reading';
+
+  @override
+  String listeningTo(String name) {
+    return 'Listening · $name';
+  }
+
+  @override
+  String pausedAt(String name) {
+    return 'Paused · $name';
+  }
+
+  @override
+  String get hideSections => 'Hide sections';
+
+  @override
+  String get showSections => 'Show sections';
+
+  @override
+  String get classUnavailable => 'That class is not available right now.';
+
+  @override
+  String allClassesOnChapter(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString classes on this chapter';
+  }
+
+  @override
+  String get noChapters => 'This book has no chapters yet';
+
+  @override
+  String fromStartOfClass(String time) {
+    return 'From start of class ($time earlier)';
+  }
+
+  @override
+  String fromStartOfChapter(String time) {
+    return 'From start of this chapter in the class ($time earlier)';
+  }
+
+  @override
+  String playFrom(String time) {
+    return 'Play from $time';
+  }
+
+  @override
+  String get notInLibrary => 'Not in the library';
+
+  @override
+  String get sectionHeadings => 'Section headings';
+
+  @override
+  String get studyGuide => 'Study guide';
+
+  @override
+  String get noGuideForClass =>
+      'No study guide for this class; showing the text';
+
+  @override
+  String get studyGuideView => 'Study guide view';
+
+  @override
+  String get advancedUnlocked => 'Advanced study guides unlocked';
+
+  @override
+  String get advancedHidden => 'Advanced study guides hidden';
+
+  @override
+  String get advancedGuides => 'Advanced study guides';
+
+  @override
+  String get checkingAdvanced => 'Checking for advanced study guides…';
+
+  @override
+  String get noneAvailable => 'None available yet.';
+
+  @override
+  String get translationInGuide => 'Translation in the study guide';
+
+  @override
+  String get translationInGuideDetail =>
+      'The passages\' English, phrase by phrase.';
+
+  @override
+  String get scrollTogetherDetail =>
+      'Scrolling one brings the other to the same passage.';
+
+  @override
+  String get guideTranslationBeside =>
+      'Translation and explanation of the class, beside the text.';
+
+  @override
+  String get guideTranslationUnder =>
+      'Translation and explanation of the class, under the text.';
+
+  @override
+  String get guideExplanationBeside =>
+      'Explanation of the class, beside the text.';
+
+  @override
+  String get guideExplanationUnder =>
+      'Explanation of the class, under the text.';
+
+  @override
+  String get needsConnection => 'Needs a connection the first time.';
+
+  @override
+  String get checkingGuide => 'Checking for a study guide…';
+
+  @override
+  String get guideOnlySome =>
+      'Only for classes that have a study guide. Turn it on and it shows when you play one.';
+
+  @override
+  String guideOnlySomeList(String list) {
+    return 'Only for classes that have a study guide ($list). Turn it on and it shows when you play one.';
+  }
+
+  @override
+  String seriesChapters(String series, int count, String ranges) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$series: chapters $ranges',
+      one: '$series: chapter $ranges',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String continuesInChapter(int number) {
+    return 'chapter $number';
+  }
+
+  @override
+  String classOrdinalAt(int ordinal, String time) {
+    return 'Class $ordinal · $time';
+  }
+
+  @override
+  String classOrdinal(int ordinal) {
+    return 'Class $ordinal';
+  }
+
+  @override
+  String get section => 'section';
+
+  @override
+  String playThis(String what, String time) {
+    return 'Play this $what from $time';
+  }
+
+  @override
+  String playThisClass(String what, int ordinal, String time) {
+    return 'Play this $what, class $ordinal, from $time';
+  }
+
+  @override
+  String get showInGuide => 'Show in guide';
+
+  @override
+  String get translation => 'Translation';
+
+  @override
+  String get nowReading => 'Now reading';
+
+  @override
+  String get showInTheText => 'show in the text';
+
+  @override
+  String get keepTogether => 'Keep text and guide together';
+
+  @override
+  String textPercent(int percent) {
+    return 'Text $percent%';
+  }
+
+  @override
+  String get dividerLabel => 'Text and study guide divider';
+
+  @override
+  String get aiDraft => 'AI draft';
+
+  @override
+  String get draft => 'Draft';
+
+  @override
+  String get editedAiDraft => 'Edited AI draft';
+
+  @override
+  String get edited => 'Edited';
+
+  @override
+  String get reviewed => 'Reviewed';
+
+  @override
+  String get notReviewed => 'not reviewed';
+
+  @override
+  String get textChanged =>
+      'The chapter\'s text has changed since this guide was written.';
+
+  @override
+  String get chapterOverview => 'Chapter overview';
+
+  @override
+  String get hearSumUp => 'Hear him sum it up';
+
+  @override
+  String playSection(String time) {
+    return 'Play this section from $time';
+  }
+
+  @override
+  String playSectionClass(String ordinal, String time) {
+    return 'Play this section, class $ordinal, from $time';
+  }
+
+  @override
+  String get inShort => 'In short:';
+
+  @override
+  String get beingRead => 'Being read';
+
+  @override
+  String get showInText => 'Show in text';
+
+  @override
+  String get noClassCovers => 'No class recording covers this passage';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String openContentsOf(String title) {
+    return '$title, open contents';
+  }
+
+  @override
+  String get foldSection => 'Fold section';
+
+  @override
+  String classContinuesIn(String chapter) {
+    return 'The class continues in $chapter';
+  }
+
+  @override
+  String get kindExplanation => 'Explanation';
+
+  @override
+  String get kindMashal => 'Mashal';
+
+  @override
+  String get kindKeypoint => 'Key point';
+
+  @override
+  String get kindQuestion => 'Question';
+
+  @override
+  String get kindStory => 'Story';
+
+  @override
+  String get kindAvodah => 'In practice';
+
+  @override
+  String get kindAside => 'Aside';
+
+  @override
+  String get kindDigression => 'Digression';
+
+  @override
+  String get kindRecap => 'Recap';
+
+  @override
+  String get keypointLead => 'Key point:';
+
+  @override
+  String get avodahLead => 'In practice:';
+
+  @override
+  String get showDigression => 'Show the digression';
+
+  @override
+  String get foldDigression => 'Fold the digression';
+
+  @override
+  String wordCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString words';
+  }
+
+  @override
+  String get questionStudent => 'Q (asked by a student): ';
+
+  @override
+  String get questionTeacher => 'Q (the teacher\'s question): ';
+
+  @override
+  String get questionPlain => 'Q: ';
+
+  @override
+  String get caveatAll =>
+      'Classes in sub-sections, series and under More aren\'t included.';
+
+  @override
+  String get caveatNested =>
+      'Classes in sub-sections and series aren\'t included.';
+
+  @override
+  String get caveatMore => 'Classes under More aren\'t included.';
+
+  @override
+  String get downloadsNotStarted => 'Couldn\'t start the downloads';
+
+  @override
+  String get downloadNotStarted => 'Couldn\'t download this class';
+
+  @override
+  String megabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String playClassFrom(String ordinal, String time) {
+    return 'Play class $ordinal from $time';
+  }
+}

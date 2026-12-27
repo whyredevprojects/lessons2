@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 
 import '../test_keys.dart';
 
@@ -26,7 +27,7 @@ class ContentErrorWidget extends StatelessWidget {
         : FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text(context.l10n.retry),
           );
     final buttons = <Widget>[if (retryButton != null) retryButton, ...actions];
 
@@ -44,7 +45,7 @@ class ContentErrorWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Something went wrong',
+              context.l10n.somethingWrong,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),

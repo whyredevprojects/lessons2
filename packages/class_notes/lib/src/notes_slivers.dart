@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show clockTime;
 
@@ -239,18 +240,22 @@ class _LanguageSwitch extends StatelessWidget {
       // The languages keep their places whichever is chosen.
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: SegmentedButton<NotesLanguage>(
-          showSelectedIcon: false,
-          style: const ButtonStyle(visualDensity: VisualDensity.compact),
-          segments: [
-            for (final l in languages)
-              ButtonSegment(
-                value: l,
-                label: Text(l.name, locale: l.locale),
-              ),
-          ],
-          selected: {selected},
-          onSelectionChanged: (s) => onSelected(s.first),
+        child: Semantics(
+          container: true,
+          label: context.l10n.notesLanguage,
+          child: SegmentedButton<NotesLanguage>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              for (final l in languages)
+                ButtonSegment(
+                  value: l,
+                  label: Text(l.name, locale: l.locale),
+                ),
+            ],
+            selected: {selected},
+            onSelectionChanged: (s) => onSelected(s.first),
+          ),
         ),
       ),
     ),
@@ -282,7 +287,7 @@ class _Tappable extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: current ? true : null,
-        onTapHint: 'play from here',
+        onTapHint: context.l10n.playFromHere,
         child: Material(
           color: current
               ? Theme.of(context).colorScheme.secondaryContainer

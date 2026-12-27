@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
@@ -89,38 +90,40 @@ class _GuideContentsViewState extends State<GuideContentsView> {
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: 'Contents',
+        label: context.l10n.contents,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                16,
-                widget.onClose == null ? 0 : 4,
-                4,
-                4,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        'Contents',
-                        style: theme.textTheme.titleMedium,
+            InterfaceDirection(
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  16,
+                  widget.onClose == null ? 0 : 4,
+                  4,
+                  4,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          context.l10n.contents,
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                     ),
-                  ),
-                  if (widget.onClose case final close?)
-                    IconButton(
-                      onPressed: close,
-                      tooltip: 'Close',
-                      icon: const Icon(Icons.close),
-                    )
-                  else
-                    const SizedBox(height: 40),
-                ],
+                    if (widget.onClose case final close?)
+                      IconButton(
+                        onPressed: close,
+                        tooltip: context.l10n.close,
+                        icon: const Icon(Icons.close),
+                      )
+                    else
+                      const SizedBox(height: 40),
+                  ],
+                ),
               ),
             ),
             Divider(height: 1, color: theme.colorScheme.outlineVariant),
@@ -193,15 +196,18 @@ Color _inkOf(BuildContext context, StudyGuideBlockKind kind) {
 /// 4:28"): "Play this section, class 2, from 22:26", so what is spoken
 /// says what is shown.
 String contentsPlayLabel(
+  AppLocalizations words,
   BlockPlay play, {
   StudyGuideBlockKind? kind,
   int? ordinal,
 }) {
-  final what = kind == null ? 'section' : kindLabel(kind).toLowerCase();
+  final what = kind == null
+      ? words.section
+      : kindLabel(words, kind).toLowerCase();
   final time = clockTime(play.start);
   return ordinal == null
-      ? 'Play this $what from $time'
-      : 'Play this $what, class $ordinal, from $time';
+      ? words.playThis(what, time)
+      : words.playThisClass(what, ordinal, time);
 }
 
 class _ContentsRow extends StatelessWidget {
@@ -264,12 +270,12 @@ class _ContentsRow extends StatelessWidget {
         ),
       );
     } else {
-      label = '${kindLabel(entry.kind)}: ${entry.title}';
+      label = '${kindLabel(context.l10n, entry.kind)}: ${entry.title}';
       title = Text.rich(
         TextSpan(
           children: [
             TextSpan(
-              text: kindLabel(entry.kind).toUpperCase(),
+              text: kindLabel(context.l10n, entry.kind).toUpperCase(),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: _inkOf(context, entry.kind),
                 letterSpacing: 0.8,
@@ -296,7 +302,7 @@ class _ContentsRow extends StatelessWidget {
       container: true,
       button: true,
       label: label,
-      hint: entry == null ? 'Show in guide' : null,
+      hint: entry == null ? context.l10n.showInGuide : null,
       selected: marked,
       identifier: id,
       child: InkWell(onTap: onTap, autofocus: autofocus),
@@ -321,13 +327,14 @@ class _ContentsRow extends StatelessWidget {
       ),
     );
     final start = contents.startOf(row);
-    final pill = switch ((play, contents.pillText(start))) {
+    final pill = switch ((play, contents.pillText(context.l10n, start))) {
       (final play?, final text?) => Padding(
         padding: const EdgeInsetsDirectional.only(top: 8, end: 12),
         child: PlayPill(
           play: play,
           text: text,
           label: contentsPlayLabel(
+            context.l10n,
             play,
             kind: entry?.kind,
             ordinal: contents.lectures.length > 1 && start != null

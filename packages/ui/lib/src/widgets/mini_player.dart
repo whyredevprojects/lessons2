@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 
 import '../test_keys.dart';
 import 'seek_slider.dart';
@@ -74,7 +75,7 @@ class MiniPlayer extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 4, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 8),
             child: Row(
               children: [
                 // Title / subtitle — tapping navigates to lecture
@@ -103,7 +104,7 @@ class MiniPlayer extends StatelessWidget {
                           ),
                         if (currentTopic != null)
                           Text(
-                            'Now: $currentTopic',
+                            context.l10n.nowTopic(currentTopic!),
                             key: TestKeys.miniPlayerTopic,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.primary,
@@ -122,41 +123,48 @@ class MiniPlayer extends StatelessWidget {
                     iconSize: 22,
                     visualDensity: VisualDensity.compact,
                     onPressed: onShowTopics,
-                    tooltip: 'Topics',
+                    tooltip: context.l10n.topics,
                   ),
-                if (onSkipBackward != null)
-                  IconButton(
-                    key: TestKeys.skipBackward,
-                    icon: const Icon(Icons.replay_10),
-                    iconSize: 22,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onSkipBackward,
-                    tooltip: 'Back 10s',
-                  ),
-                if (isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                else
-                  IconButton(
-                    key: TestKeys.playPause,
-                    icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-                    onPressed: onPlayPause,
-                  ),
-                if (onSkipForward != null)
-                  IconButton(
-                    key: TestKeys.skipForward,
-                    icon: const Icon(Icons.forward_10),
-                    iconSize: 22,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onSkipForward,
-                    tooltip: 'Forward 10s',
-                  ),
+                // Time runs left to right in every language.
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  textDirection: TextDirection.ltr,
+                  children: [
+                    if (onSkipBackward != null)
+                      IconButton(
+                        key: TestKeys.skipBackward,
+                        icon: const Icon(Icons.replay_10),
+                        iconSize: 22,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onSkipBackward,
+                        tooltip: context.l10n.back10,
+                      ),
+                    if (isLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    else
+                      IconButton(
+                        key: TestKeys.playPause,
+                        icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+                        onPressed: onPlayPause,
+                      ),
+                    if (onSkipForward != null)
+                      IconButton(
+                        key: TestKeys.skipForward,
+                        icon: const Icon(Icons.forward_10),
+                        iconSize: 22,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onSkipForward,
+                        tooltip: context.l10n.forward10,
+                      ),
+                  ],
+                ),
                 if (onSetSpeed != null)
                   SpeedMenu(
                     speed: speed,
@@ -175,7 +183,7 @@ class MiniPlayer extends StatelessWidget {
                     iconSize: 22,
                     visualDensity: VisualDensity.compact,
                     onPressed: onStop,
-                    tooltip: 'Stop',
+                    tooltip: context.l10n.stop,
                   ),
               ],
             ),

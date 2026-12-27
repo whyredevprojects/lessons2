@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'class_languages.dart';
 import 'plugin/lecture_page_plugin.dart';
 import 'router/library_tab.dart';
 
@@ -11,7 +12,7 @@ part 'library_config.g.dart';
 final class LibraryConfig {
   const LibraryConfig({
     this.title = 'Lectures',
-    this.showMenu = false,
+    this.classLanguages,
     this.homeHeader,
     this.onAbout,
     this.lecturePagePlugins = const [],
@@ -23,13 +24,11 @@ final class LibraryConfig {
   /// The app bar's title.
   final String title;
 
-  /// Whether the app bar has a menu: the catalog's areas, Downloads,
-  /// Settings and (with [onAbout]) About. For an app whose catalog has
-  /// areas, or that offers something only Settings changes.
-  final bool showMenu;
+  /// The languages the listener can choose classes in; null for an app whose
+  /// classes are all in one. [LanguageFilterButton] goes in [appBarActions].
+  final ClassLanguages? classLanguages;
 
-  /// Shown at the top of the home page, and above the first-launch choice
-  /// of an area.
+  /// Shown at the top of the home page.
   final WidgetBuilder? homeHeader;
 
   /// Opens the app's About, from the menu.

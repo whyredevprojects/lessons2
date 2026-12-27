@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
@@ -14,7 +15,7 @@ class ReaderToolbar extends StatelessWidget {
     super.key,
     this.series = const [],
     this.teacher,
-    this.seriesName = 'Teacher',
+    this.seriesName,
     this.onTeacher,
     this.classes = const [],
     this.selectedClass,
@@ -28,8 +29,9 @@ class ReaderToolbar extends StatelessWidget {
   final List<ChapterSeries> series;
   final ChapterSeries? teacher;
 
-  /// What a series is to the listener ([SeriesWording.name]).
-  final String seriesName;
+  /// What a series is to the listener ([SeriesWording.name]); null for a
+  /// teacher.
+  final String? seriesName;
   final ValueChanged<ChapterSeries>? onTeacher;
 
   /// The classes offered by the class picker (the teacher's on this
@@ -72,14 +74,12 @@ class ReaderToolbar extends StatelessWidget {
           key: const ValueKey('reader-follow-along'),
           // Never faded: the chip's default fade cut the last letter on
           // the web when its measured width rounded a hair short.
-          label: const Text(
-            'Follow',
+          label: Text(
+            context.l10n.follow,
             softWrap: false,
             overflow: TextOverflow.visible,
           ),
-          tooltip:
-              'Follow along: highlight and scroll to the line '
-              'being discussed; tapping a line plays it',
+          tooltip: context.l10n.followDetail,
           avatar: Icon(
             followAlong ? Icons.my_location : Icons.location_searching,
             size: 18,
@@ -153,7 +153,7 @@ class ClassPicker extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            selected?.title ?? 'Any class',
+            selected?.title ?? context.l10n.anyClass,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelLarge,
           ),
@@ -164,7 +164,7 @@ class ClassPicker extends StatelessWidget {
             Icons.offline_pin,
             size: 14,
             color: theme.colorScheme.primary,
-            semanticLabel: 'Downloaded',
+            semanticLabel: context.l10n.downloaded,
           ),
         ],
         if (classes.isNotEmpty) const Icon(Icons.arrow_drop_down, size: 20),
@@ -172,12 +172,12 @@ class ClassPicker extends StatelessWidget {
     );
     if (classes.isEmpty || onOpen == null) {
       return Tooltip(
-        message: 'Class',
+        message: context.l10n.classWord,
         child: Padding(padding: const EdgeInsets.all(8), child: label),
       );
     }
     return Tooltip(
-      message: 'Class: plays every line it reads',
+      message: context.l10n.classPlaysAll,
       child: InkWell(
         key: const ValueKey('reader-class'),
         borderRadius: BorderRadius.circular(8),
@@ -194,19 +194,21 @@ class TeacherPicker extends StatelessWidget {
     super.key,
     required this.series,
     this.teacher,
-    this.name = 'Teacher',
+    this.name,
     this.onSelected,
   });
 
   final List<ChapterSeries> series;
   final ChapterSeries? teacher;
 
-  /// What a series is to the listener ([SeriesWording.name]).
-  final String name;
+  /// What a series is to the listener ([SeriesWording.name]); null for a
+  /// teacher.
+  final String? name;
   final ValueChanged<ChapterSeries>? onSelected;
 
   @override
   Widget build(BuildContext context) {
+    final name = this.name ?? context.l10n.teacher;
     final theme = Theme.of(context);
     final label = Row(
       mainAxisSize: MainAxisSize.min,

@@ -116,7 +116,7 @@ class _Harness {
         ...textShellOverrides(
           source: _Source(),
           settings: settings,
-          title: 'T',
+          title: (_) => 'T',
         ),
         contentDataSourceProvider.overrideWithValue(content),
         userStateDataSourceProvider.overrideWithValue(

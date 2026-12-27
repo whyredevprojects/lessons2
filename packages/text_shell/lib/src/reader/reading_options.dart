@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../text/text_shell_theme.dart';
@@ -55,7 +56,7 @@ class ReadingOptions extends StatelessWidget {
             children: [
               IconButton(
                 key: const ValueKey('reading-smaller'),
-                tooltip: 'Smaller text',
+                tooltip: context.l10n.smallerText,
                 icon: Text('A', style: letter?.copyWith(fontSize: 15)),
                 onPressed: fontScale - step < minScale - 1e-9
                     ? null
@@ -71,7 +72,7 @@ class ReadingOptions extends StatelessWidget {
               ),
               IconButton(
                 key: const ValueKey('reading-larger'),
-                tooltip: 'Larger text',
+                tooltip: context.l10n.largerText,
                 icon: Text('A', style: letter?.copyWith(fontSize: 24)),
                 onPressed: fontScale + step > maxScale + 1e-9
                     ? null
@@ -115,12 +116,13 @@ class _AppearanceSwatch extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static String _name(AppearanceMode mode) => switch (mode) {
-    AppearanceMode.system => 'Auto',
-    AppearanceMode.light => 'Light',
-    AppearanceMode.paper => 'Paper',
-    AppearanceMode.dark => 'Dark',
-  };
+  static String _name(AppLocalizations l10n, AppearanceMode mode) =>
+      switch (mode) {
+        AppearanceMode.system => l10n.themeAuto,
+        AppearanceMode.light => l10n.themeLight,
+        AppearanceMode.paper => l10n.themePaper,
+        AppearanceMode.dark => l10n.themeDark,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -134,14 +136,14 @@ class _AppearanceSwatch extends StatelessWidget {
     };
     Color page(TextShellPalette p) => textShellTheme(p).colorScheme.surface;
     Color ink(TextShellPalette p) => textShellTheme(p).colorScheme.onSurface;
-    final name = _name(mode);
+    final name = _name(context.l10n, mode);
     const size = 48.0;
     return Semantics(
       button: true,
       selected: selected,
       label: mode == AppearanceMode.system
-          ? 'Auto theme, follows the device'
-          : '$name theme',
+          ? context.l10n.themeAutoDetail
+          : context.l10n.themeNamed(name),
       // One node for the swatch, so it keeps its own tap.
       onTap: onTap,
       excludeSemantics: true,
@@ -263,7 +265,7 @@ class _ReadingOptionsButtonState extends State<ReadingOptionsButton> {
       ],
       child: IconButton(
         key: const ValueKey('reader-options'),
-        tooltip: 'Reading options',
+        tooltip: context.l10n.readingOptions,
         icon: const Icon(Icons.text_fields),
         onPressed: _open,
       ),

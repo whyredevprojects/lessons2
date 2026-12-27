@@ -1,6 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'src/archive_library.dart' show appName;
@@ -15,6 +16,9 @@ class ArchiveApp extends ConsumerWidget {
     final (:theme, :darkTheme) = archiveThemes(appearance);
     return MaterialApp.router(
       title: appName,
+      locale: ref.watch(interfaceLanguageProvider).locale,
+      supportedLocales: [for (final l in InterfaceLanguage.values) l.locale],
+      localizationsDelegates: interfaceDelegates,
       theme: theme,
       darkTheme: darkTheme,
       themeMode: appearance.themeMode,

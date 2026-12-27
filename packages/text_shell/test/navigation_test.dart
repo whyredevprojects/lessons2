@@ -3,6 +3,7 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/lecture_library.dart';
 import 'package:data_mock/data_mock.dart';
 import 'package:data_models/data_models.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +70,7 @@ class _App {
         ...textShellOverrides(
           source: _Source(),
           settings: MemoryTextSettingsStore(),
-          title: 'T',
+          title: (_) => 'T',
         ),
         contentDataSourceProvider.overrideWithValue(MockContentDataSource()),
         userStateDataSourceProvider.overrideWithValue(
@@ -119,7 +120,7 @@ Future<void> _settle(WidgetTester tester) async {
 
 Finder _key(Key key) => find.byKey(key);
 final _back = find.byKey(TestKeys.appBarBack);
-Finder _tab(TextTab tab) => find.text(tab.label);
+Finder _tab(TextTab tab) => find.text(tab.label(englishWords));
 
 void main() {
   testWidgets('Classes tab: system Back goes up one level at a time', (

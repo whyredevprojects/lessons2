@@ -63,4 +63,4 @@ final class LibraryTabsProvider
   }
 }
 
-String _$libraryTabsHash() => r'cbdf19b8a9fe5ef82d0c0f99f4654b12fc3902f1';
+String _$libraryTabsHash() => r'2f0c70460877d372d85d99e673c22a31efa7a810';

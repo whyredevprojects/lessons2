@@ -32,8 +32,8 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
   for the classes that read enough of the text; the others only open it.
   The reader gets every language's classes, a series each
   (`tanya_alignments.dart`), so its series picker chooses the language and
-  the text never depends on a choice made on Home, which only sets the
-  language it starts with. A line only another language reads is marked.
+  the text never depends on the filter of the classes' languages, which only
+  sets the language it starts with. A line only another language reads is marked.
 
 - **The Tanya's study guide is the classes' write-ups**
   ([`packages/study_guide`](../../packages/study_guide/CLAUDE.md), filled by
@@ -41,17 +41,21 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
   which lines each part goes with and where a class moves to the next
   chapter. There is no translation of the text to show. It is read in the
   language picked for the same classes' notes.
+- **The catalog has a tree for each language; the app shows one.** The content
+  source merges the trees of the languages shown (`packages/app_shell`'s
+  filter): a folder of both is one, a series of both stays two. Folders are
+  named in the interface's language, classes in their own.
 
 ## Invariants
 
-- **Ids are saved on devices** (favorites, positions, downloads, the chosen
-  area, the improved audio's version id, the Tanya's chapter keys): the
+- **Ids are saved on devices** (favorites, positions, downloads, the
+  languages shown, the improved audio's version id, the Tanya's chapter keys): the
   catalog's are used as they are, and none may be renamed after a release.
 - **Titles must be distinct**: many repeat in the catalog, and favorites and
   recents show a title alone. `class_labels.dart` tells them apart, and
   `test/bundled_catalog_test.dart` checks the whole catalog.
-- **Hebrew-script text carries its own direction** (`bidi.dart`), since the
-  shell lays titles out as plain strings in a left-to-right interface.
+- **Hebrew-script text carries its own direction** (`packages/l10n`'s
+  marks), and so does English that a right-to-left screen could reorder.
 - **Everything generated is shown with the catalog's AI label.** The series
   descriptions and one-liners in the catalog are generated too; they are left
   out where there is no room for the label.

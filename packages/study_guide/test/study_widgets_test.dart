@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell.dart';
@@ -169,7 +170,7 @@ void main() {
           );
         }
         final label = _semanticsOf(tester, 3).properties.label;
-        expect(label, '${kindLabel(kind)}: The film');
+        expect(label, '${kindLabel(englishWords, kind)}: The film');
       }
     });
 
@@ -1215,16 +1216,20 @@ void main() {
   test('the status line', () {
     expect(
       guideStatusLine(
+        englishWords,
         teacher: 'Rabbi Yossi Markel',
         status: 'draft',
         provenance: 'generated',
       ),
       'Rabbi Yossi Markel · AI draft, not reviewed',
     );
-    expect(guideStatusLine(status: 'reviewed'), 'Reviewed');
-    expect(guideStatusLine(status: 'draft'), 'Draft, not reviewed');
+    expect(guideStatusLine(englishWords, status: 'reviewed'), 'Reviewed');
     expect(
-      guideStatusLine(status: 'edited', provenance: 'generated'),
+      guideStatusLine(englishWords, status: 'draft'),
+      'Draft, not reviewed',
+    );
+    expect(
+      guideStatusLine(englishWords, status: 'edited', provenance: 'generated'),
       'Edited AI draft, not reviewed',
     );
     expect(incipitOf('א ב ג ד ה ו ז'), 'א ב ג ד ה…');

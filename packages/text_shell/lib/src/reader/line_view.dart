@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ui/ui.dart' show clockTime;
@@ -128,10 +129,16 @@ class LineClassStart {
 /// What a class's start row says ([classStartsOn], [classStartAt]): the
 /// class's start, or its part's on a tape that reads two chapters (as the
 /// player's intro offer says), and how much earlier than [before] (what the
-/// row stands above) that is.
-String classStartLabel(ClassStart start, {String before = 'this line'}) =>
-    '${start.isClassStart ? 'Start of class' : 'Start of this chapter in the class'}'
-    ' · ${clockTime(start.earlier)} before $before';
+/// row stands above; null for a line) that is.
+String classStartLabel(
+  AppLocalizations words,
+  ClassStart start, {
+  String? before,
+}) => words.startLabel(
+  start.isClassStart ? words.startOfClass : words.startOfChapterInClass,
+  clockTime(start.earlier),
+  before ?? words.thisLine,
+);
 
 /// The compact "Start of class" row above a class's first line (or, in a
 /// plugin's pane, above the first of the class it shows): a small play icon
@@ -179,10 +186,8 @@ class ClassStartRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Flexible(
-                    child: Text(
-                      start.label,
-                      style: style,
-                      textDirection: TextDirection.ltr,
+                    child: InterfaceDirection(
+                      child: Text(start.label, style: style),
                     ),
                   ),
                 ],
@@ -217,7 +222,7 @@ class LinePlayButton extends StatelessWidget {
     final colors = ReaderColors.of(context);
     return SelectionContainer.disabled(
       child: Tooltip(
-        message: markHint ?? 'Play the class from this line',
+        message: markHint ?? context.l10n.playClassFromLine,
         child: Material(
           color: other ? Colors.transparent : colors.playFill,
           shape: CircleBorder(
@@ -236,8 +241,8 @@ class LinePlayButton extends StatelessWidget {
                 size: size * 0.72,
                 color: other ? colors.otherIcon : colors.playIcon,
                 semanticLabel: other
-                    ? 'Play from this line ($markHint)'
-                    : 'Play from this line',
+                    ? context.l10n.playFromLineHint(markHint!)
+                    : context.l10n.playFromLine,
               ),
             ),
           ),

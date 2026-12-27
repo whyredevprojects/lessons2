@@ -16,6 +16,7 @@ export 'src/providers/extra_providers.dart';
 export 'src/providers/favorites_providers.dart';
 export 'src/providers/home_providers.dart';
 export 'src/providers/infrastructure_providers.dart';
+export 'src/providers/interface_language.dart';
 export 'src/providers/navigation_providers.dart';
 export 'src/providers/offline_providers.dart';
 export 'src/providers/playback_position_providers.dart';

@@ -10,6 +10,8 @@ environment:
   flutter: ^3.47.0
 resolution: workspace
 dependencies:
+  l10n:
+    path: ../l10n
   app_core:
     path: ../app_core
   # Its public seam only (text_shell.dart, text_shell_plugin.dart).

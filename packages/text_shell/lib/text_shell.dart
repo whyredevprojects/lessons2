@@ -10,6 +10,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:l10n/l10n.dart';
 
 import 'src/data/text_settings.dart';
 import 'src/data/text_source.dart';
@@ -47,7 +48,7 @@ export 'src/widgets/from_start_bar.dart' show FromStartBar;
 List<Override> textShellOverrides({
   required TextSource source,
   TextSettingsStore? settings,
-  required String title,
+  required String Function(AppLocalizations words) title,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
 }) => [
@@ -57,9 +58,14 @@ List<Override> textShellOverrides({
     layout: layout,
     plugins: plugins,
   ),
-  textShellTitleProvider.overrideWithValue(title),
+  textShellTitleProvider.overrideWith(
+    (ref) => title(ref.watch(interfaceWordsProvider)),
+  ),
   nextLectureResolverProvider.overrideWith(TextNextLectureResolver.new),
 ];
+
+/// Names the chapters in the interface's language.
+typedef ChapterNames = ChapterName Function(AppLocalizations words);
 
 /// The reader's part of [textShellOverrides], for an app on another shell
 /// that mounts [bookRoute]. Autoplay stays that shell's:
@@ -70,9 +76,9 @@ List<Override> textShellOverrides({
 List<Override> textReaderOverrides({
   required TextSource source,
   TextSettingsStore? settings,
-  ChapterName? chapterName,
+  ChapterNames? chapterName,
   ChapterName? chapterMark,
-  SeriesWording? seriesWording,
+  SeriesWording Function(AppLocalizations words)? seriesWording,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
 }) {
@@ -81,10 +87,15 @@ List<Override> textReaderOverrides({
   return [
     textSourceProvider.overrideWithValue(source),
     if (settings != null) textSettingsStoreProvider.overrideWithValue(settings),
-    if (chapterName != null) chapterNameProvider.overrideWithValue(chapterName),
+    if (chapterName != null)
+      chapterNameProvider.overrideWith(
+        (ref) => chapterName(ref.watch(interfaceWordsProvider)),
+      ),
     if (chapterMark != null) chapterMarkProvider.overrideWithValue(chapterMark),
     if (seriesWording != null)
-      seriesWordingProvider.overrideWithValue(seriesWording),
+      seriesWordingProvider.overrideWith(
+        (ref) => seriesWording(ref.watch(interfaceWordsProvider)),
+      ),
     textLayoutProvider.overrideWithValue(layout),
     readerPluginsProvider.overrideWithValue(List.unmodifiable(plugins)),
     ...layout.overrides,

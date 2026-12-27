@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core_testing.dart' show FakeUserStateDataSource;
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,6 +149,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          userStateDataSourceProvider.overrideWithValue(
+            FakeUserStateDataSource(),
+          ),
           textSourceProvider.overrideWithValue(_Source()),
           textSettingsStoreProvider.overrideWithValue(settings),
           textLayoutProvider.overrideWithValue(layout),

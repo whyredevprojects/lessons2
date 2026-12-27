@@ -81,7 +81,7 @@ void main() {
     final container = ProviderContainer(
       overrides: textShellOverrides(
         source: book,
-        title: 'T',
+        title: (_) => 'T',
         layout: const SectionedTextLayout(hasLabels: false),
       ),
     );

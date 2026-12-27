@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:ui/ui.dart';
@@ -37,7 +38,10 @@ class ClassSheet extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(title ?? 'Classes', style: theme.textTheme.titleMedium),
+            child: Text(
+              title ?? context.l10n.classes,
+              style: theme.textTheme.titleMedium,
+            ),
           ),
           if (header != null) ...[
             Padding(
@@ -68,7 +72,7 @@ class ClassSheet extends StatelessWidget {
                     subtitle:
                         c.durationSeconds == null || c.durationSeconds! <= 0
                         ? null
-                        : Text(formatLength(c.durationSeconds!)),
+                        : Text(formatLength(context.l10n, c.durationSeconds!)),
                     trailing: trailingFor?.call(c),
                     onTap: () => onSelect(c),
                   ),

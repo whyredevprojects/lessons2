@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 
@@ -90,8 +91,6 @@ void _openChapter(BuildContext context, ContentsChapter chapter) =>
 /// [name] kept from reordering what stands beside it, whichever way it runs.
 String? _isolated(String? name) => name == null ? null : '\u2068$name\u2069';
 
-String _classes(int n) => n == 1 ? '1 class' : '$n classes';
-
 class _NodeTile extends StatelessWidget {
   const _NodeTile(this.node);
 
@@ -106,7 +105,7 @@ class _NodeTile extends StatelessWidget {
       subtitle: Text(
         [
           ?_isolated(node.otherName),
-          count == 1 ? '1 chapter' : '$count chapters',
+          context.l10n.chapterCount(count),
         ].join(' · '),
       ),
       trailing: const Icon(Icons.chevron_right),
@@ -125,7 +124,7 @@ class _ChapterTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final about = [
       ?_isolated(chapter.otherName),
-      if (classes > 0) _classes(classes),
+      if (classes > 0) context.l10n.classCount(classes),
     ].join(' · ');
     return ListTile(
       leading: const Icon(Icons.article_outlined),
@@ -149,7 +148,7 @@ class _NumberCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: classes > 0
-          ? '${chapter.name}, ${_classes(classes)}'
+          ? '${chapter.name}, ${context.l10n.classCount(classes)}'
           : chapter.name,
       excludeSemantics: true,
       onTap: () => _openChapter(context, chapter),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 
 enum DownloadStatus { notDownloaded, downloading, downloaded }
 
@@ -30,20 +31,24 @@ class DownloadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final of = title == null ? '' : ' $title';
+    final l10n = context.l10n;
+    final title = this.title;
+    final percent = (progress * 100).round();
     return SizedBox(
       width: size,
       height: size,
       child: switch (status) {
         DownloadStatus.notDownloaded => IconButton(
           padding: EdgeInsets.zero,
-          tooltip: 'Download$of',
+          tooltip: title == null ? l10n.download : l10n.downloadItem(title),
           icon: const Icon(Icons.download_outlined),
           onPressed: onDownload,
         ),
         DownloadStatus.downloading => IconButton(
           padding: EdgeInsets.zero,
-          tooltip: 'Cancel download$of (${(progress * 100).round()}%)',
+          tooltip: title == null
+              ? l10n.cancelDownloadPercent(percent)
+              : l10n.cancelDownloadItem(title, percent),
           onPressed: onCancel,
           icon: SizedBox.square(
             dimension: 28,
@@ -65,12 +70,14 @@ class DownloadButton extends StatelessWidget {
             MenuItemButton(
               leadingIcon: const Icon(Icons.delete_outline),
               onPressed: onDelete,
-              child: const Text('Remove download'),
+              child: Text(l10n.removeDownload),
             ),
           ],
           builder: (context, controller, _) => IconButton(
             padding: EdgeInsets.zero,
-            tooltip: 'Downloaded$of',
+            tooltip: title == null
+                ? l10n.downloaded
+                : l10n.downloadedItem(title),
             icon: Icon(
               Icons.offline_pin,
               color: Theme.of(context).colorScheme.primary,
@@ -97,11 +104,11 @@ class DownloadStatusGlyph extends StatelessWidget {
     final color = Theme.of(context).colorScheme.primary;
     return switch (status) {
       DownloadStatus.downloaded => Tooltip(
-        message: 'Downloaded',
+        message: context.l10n.downloaded,
         child: Icon(Icons.offline_pin, size: size, color: color),
       ),
       DownloadStatus.downloading => Tooltip(
-        message: 'Downloading',
+        message: context.l10n.downloading,
         child: Icon(Icons.downloading, size: size, color: color),
       ),
       _ => const SizedBox.shrink(),

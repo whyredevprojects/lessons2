@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../widgets/download_actions.dart';
@@ -19,7 +20,7 @@ class AutoDownloadSettingsPage extends ConsumerWidget {
     final autoRecords = ref.watch(autoDownloadRecordsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Automatic downloads')),
+      appBar: AppBar(title: Text(context.l10n.automaticDownloads)),
       body: KeyedSubtree(
         key: TestKeys.page(PageId.autoDownloads.name),
         child: AutoDownloadSettingsScreen(
@@ -64,15 +65,15 @@ class AutoDownloadsEntry extends ConsumerWidget {
     return ListTile(
       key: TestKeys.autoDownloadsEntry,
       leading: const Icon(Icons.autorenew),
-      title: const Text('Automatic downloads'),
+      title: Text(context.l10n.automaticDownloads),
       subtitle: Text(
         !s.autoDownload
-            ? 'Off'
+            ? context.l10n.offState
             : [
-                'On',
-                '$ahead ahead',
-                'keeps up to ${s.autoDownloadMaxKept}',
-                if (s.autoDownloadWifiOnly) 'Wi-Fi only',
+                context.l10n.onState,
+                context.l10n.aheadCount(ahead),
+                context.l10n.keepsUpTo(s.autoDownloadMaxKept),
+                if (s.autoDownloadWifiOnly) context.l10n.wifiOnly,
               ].join(' · '),
       ),
       trailing: const Icon(Icons.chevron_right),

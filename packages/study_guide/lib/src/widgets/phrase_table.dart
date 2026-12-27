@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
@@ -101,7 +102,7 @@ class PhraseTable extends StatelessWidget {
                       expanded ? Icons.expand_less : Icons.expand_more,
                       size: 18,
                     ),
-                    label: const Text('Translation'),
+                    label: Text(context.l10n.translation),
                     style: TextButton.styleFrom(
                       foregroundColor: theme.colorScheme.onSurfaceVariant,
                       minimumSize: const Size(40, 40),
@@ -212,7 +213,7 @@ class _NowReadingPhrasesState extends State<NowReadingPhrases> {
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 8, top: 2),
                 child: Text(
-                  'Now reading',
+                  context.l10n.nowReading,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -320,7 +321,7 @@ class _PhraseRow extends StatelessWidget {
         container: true,
         selected: isCurrent,
         button: reveal != null,
-        onTapHint: reveal == null ? null : 'show in the text',
+        onTapHint: reveal == null ? null : context.l10n.showInTheText,
         child: MouseRegion(
           cursor: reveal == null ? MouseCursor.defer : SystemMouseCursors.click,
           child: GestureDetector(

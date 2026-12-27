@@ -153,7 +153,7 @@ final class TextShellTitleProvider
   }
 }
 
-String _$textShellTitleHash() => r'59bd2f662112c90d2cbda9a0e71109a2f6419e5a';
+String _$textShellTitleHash() => r'14eb7c64da9b3d6e46edde73d928abd2ea2b5768';
 
 /// How a chapter is named, by its key and its index in the book: the reader's
 /// heading and links, the book's home. The app overrides it for a book whose
@@ -205,7 +205,7 @@ final class ChapterNameProvider
   }
 }
 
-String _$chapterNameHash() => r'3a974bf2f239b072b1292385862c1269b20d7ab5';
+String _$chapterNameHash() => r'eab1ce97b387a17f3522cbced622ffaed2c55c9d';
 
 /// The chapter's number in the contents, or a letter or two in its place;
 /// overridden along with [chapterName].
@@ -306,7 +306,7 @@ final class SeriesWordingProvider
   }
 }
 
-String _$seriesWordingHash() => r'916a3d1e6a16b93e0920c64c2191d13e3020ddb2';
+String _$seriesWordingHash() => r'f31f793236338aafea320d3133eb02430161b664';
 
 /// Whether the reader's series is the chosen class's, over the one picked.
 /// Overridden by an app whose catalog leads to a class on a text from many

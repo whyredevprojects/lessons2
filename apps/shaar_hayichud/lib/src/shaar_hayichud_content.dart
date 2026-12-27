@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:l10n/l10n.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 /// The app's in-memory content tree, mapped from the published v1 catalog
@@ -43,7 +44,7 @@ class ShaarHayichudContent {
       }
       final lecture = Lecture(
         id: l.id,
-        title: l.title,
+        title: directed(l.title),
         durationSeconds: l.durationSeconds ?? 0,
         representations: [
           MediaRepresentation(id: '${l.id}_audio', url: l.url, type: 'audio'),
@@ -72,7 +73,7 @@ class ShaarHayichudContent {
       }
       seriesMap[s.id] = Series(
         id: s.id,
-        title: s.title,
+        title: directed(s.title),
         lectureRefs: refs,
         parentId: parentId,
         displayOrder: s.displayOrder,
@@ -91,7 +92,7 @@ class ShaarHayichudContent {
             claimSectionId(item.id);
             navTags[item.id] = NavigationTag(
               id: item.id,
-              title: item.title,
+              title: directed(item.title),
               parentId: tag.id,
               displayOrder: item.displayOrder,
               extra: item.isExtra,
@@ -115,7 +116,7 @@ class ShaarHayichudContent {
       claimSectionId(top.id);
       navTags[top.id] = NavigationTag(
         id: top.id,
-        title: top.title,
+        title: directed(top.title),
         extra: top.isExtra,
       );
       // The home list sees only the tile's flag, so a top-level extra marks
@@ -123,7 +124,7 @@ class ShaarHayichudContent {
       topLevelItems.add(
         TopLevelItem(
           id: 'top_${top.id}',
-          title: top.title,
+          title: directed(top.title),
           target: TopLevelTarget.navigationTag(top.id),
           extra: top.isExtra,
         ),

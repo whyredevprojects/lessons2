@@ -70,7 +70,7 @@ void main() {
             settings: settings,
           ),
           ...textLibraryOverrides(
-            _library,
+            (_) => _library,
             classCount: (_) =>
                 (key) => key == 's2' ? 3 : 0,
           ),

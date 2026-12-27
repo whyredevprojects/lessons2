@@ -32,7 +32,9 @@ the shell knows nothing of notes.
   class has tens). The other lists are lazy.
 - The language picked is saved per default language, by code, in a Hive box
   of its own (on users' devices: never rename it or a code).
-- Tab names and the interface are English, like the rest of the shell.
+- Tab names are in the interface's language. The notes are too, until the
+  listener picks, only where the app asks for it
+  (`ClassNotes.opensInInterfaceLanguage`).
 
 No code generation: plain Riverpod providers, held by the plugin instance.
 

@@ -40,7 +40,11 @@ final class NoteText {
 
 /// The notes on one class, in one or more languages.
 final class ClassNotes {
-  const ClassNotes({required this.editions, required this.defaultLanguage});
+  const ClassNotes({
+    required this.editions,
+    required this.defaultLanguage,
+    this.opensInInterfaceLanguage = false,
+  });
 
   /// One per language, in the order the switch offers them.
   final List<NotesEdition> editions;
@@ -48,6 +52,11 @@ final class ClassNotes {
   /// The code of the language the notes open in until the listener picks
   /// another (the class's own, say).
   final String defaultLanguage;
+
+  /// Whether they open in the interface's language, where there is an edition
+  /// in it, until the listener picks. The pick is saved by [defaultLanguage]
+  /// all the same.
+  final bool opensInInterfaceLanguage;
 
   /// The edition in the language [code], else in [defaultLanguage], else
   /// the first; null only when there are none.

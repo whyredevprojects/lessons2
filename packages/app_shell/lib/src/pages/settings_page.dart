@@ -1,17 +1,20 @@
 import 'package:app_core/app_core.dart';
-import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../class_languages.dart';
+import '../library_config.dart';
 import '../router/downloads_route.dart';
+import '../widgets/app_menu.dart' show bothLanguages;
 import '../widgets/main_scaffold.dart';
 import 'auto_download_settings_page.dart';
 
 /// The app's settings, opened from the menu: a full-screen page over the
-/// shell. Shows only what the app offers (areas, a
-/// second audio version, downloads).
+/// shell. The interface's language, then only what the app offers
+/// (its classes' languages, a second audio version, downloads).
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key, this.homeLocation = '/'});
 
@@ -20,22 +23,20 @@ class SettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final notifier = ref.read(appSettingsProvider.notifier);
-    final areas =
-        ref.watch(homeDataProvider).value?.areas ?? const <ContentArea>[];
-    final area = ref.watch(currentAreaProvider);
     final alternate = ref.watch(alternateAudioProvider);
     final autoplay = ref.watch(
       appSettingsProvider.select((s) => s.autoplayNext),
     );
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.settings),
         leading: context.canPop()
             ? null
             : IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: l10n.close,
                 onPressed: () => context.go(homeLocation),
               ),
       ),
@@ -43,26 +44,12 @@ class SettingsPage extends ConsumerWidget {
         key: TestKeys.page(PageId.settings.name),
         child: ListView(
           children: [
-            if (areas.length > 1) ...[
-              const _SectionHeader('Browse'),
-              RadioGroup<String>(
-                groupValue: area?.id,
-                onChanged: (id) {
-                  if (id != null) notifier.setArea(id);
-                },
-                child: Column(
-                  children: [
-                    for (final a in areas)
-                      RadioListTile<String>(
-                        key: TestKeys.settingsArea(a.id),
-                        value: a.id,
-                        title: Text(a.title),
-                      ),
-                  ],
-                ),
-              ),
+            const _LanguageSection(),
+            if (ref.watch(libraryConfigProvider).classLanguages != null) ...[
+              _SectionHeader(l10n.classLanguages, icon: Icons.filter_list),
+              const LanguageFilterChoices(),
             ],
-            const _SectionHeader('Listening'),
+            _SectionHeader(l10n.listening),
             if (alternate != null)
               SwitchListTile(
                 key: TestKeys.settingsAudioVersion,
@@ -74,8 +61,8 @@ class SettingsPage extends ConsumerWidget {
               ),
             SwitchListTile(
               key: TestKeys.settingsAutoplay,
-              title: const Text('Autoplay'),
-              subtitle: const Text('Play the next class when one ends'),
+              title: Text(l10n.autoplay),
+              subtitle: Text(l10n.autoplayDetail),
               value: autoplay,
               onChanged: notifier.setAutoplayNext,
             ),
@@ -88,14 +75,70 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
+/// The interface's language: the device's, or one of the two. Its heading is
+/// in both, and each language is named in itself, for whoever can't read the
+/// one in use.
+class _LanguageSection extends ConsumerWidget {
+  const _LanguageSection();
+
+  static const _device = 'system';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saved = InterfaceLanguage.byCode(
+      ref.watch(appSettingsProvider.select((s) => s.language)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionHeader(
+          bothLanguages(context, 'App language', 'שפת האפליקציה'),
+          icon: Icons.language,
+        ),
+        RadioGroup<String>(
+          groupValue: saved?.code ?? _device,
+          onChanged: (code) => ref
+              .read(appSettingsProvider.notifier)
+              .setLanguage(InterfaceLanguage.byCode(code ?? _device)),
+          child: Column(
+            children: [
+              RadioListTile<String>(
+                key: TestKeys.settingsLanguage(_device),
+                value: _device,
+                title: Text(context.l10n.deviceLanguage),
+                subtitle: Text(ref.watch(deviceLanguageProvider).nativeName),
+              ),
+              for (final language in InterfaceLanguage.values)
+                RadioListTile<String>(
+                  key: TestKeys.settingsLanguage(language.code),
+                  value: language.code,
+                  title: Text(language.nativeName),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.label);
+  const _SectionHeader(this.label, {this.icon});
 
   final String label;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-    child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+    child: Row(
+      spacing: 8,
+      children: [
+        if (icon case final icon?) Icon(icon, size: 20),
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
+    ),
   );
 }

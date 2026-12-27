@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../home/home_providers.dart';
@@ -44,7 +45,7 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
           onRetry: () => ref.invalidate(chapterKeysProvider),
         ),
         data: (keys) => keys.isEmpty
-            ? const Center(child: Text('This book has no chapters yet'))
+            ? Center(child: Text(context.l10n.noChapters))
             : _contents(context, keys),
       ),
     );
@@ -57,7 +58,7 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
         child: Text(
-          'Contents',
+          context.l10n.contents,
           style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.primary,
           ),

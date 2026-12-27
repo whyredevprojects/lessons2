@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:study_guide/study_guide.dart';
@@ -320,25 +321,37 @@ void main() {
       final guided = idx.series;
       final shown = GuideShown(idx.guidesOf(_key).single);
       expect(
-        studyGuideAvailability(shown),
+        studyGuideAvailability(englishWords, shown),
         'Translation and explanation of the class, under the text.',
       );
-      expect(studyGuideAvailability(shown, wide: true), contains('beside'));
       expect(
-        studyGuideAvailability(shown, guideLoaded: false),
+        studyGuideAvailability(englishWords, shown, wide: true),
+        contains('beside'),
+      );
+      expect(
+        studyGuideAvailability(englishWords, shown, guideLoaded: false),
         'Needs a connection the first time.',
       );
       expect(
-        studyGuideAvailability(const NoGuide(NoGuideReason.loading)),
+        studyGuideAvailability(
+          englishWords,
+          const NoGuide(NoGuideReason.loading),
+        ),
         'Checking for a study guide…',
       );
       expect(
-        studyGuideAvailability(const NoGuide(NoGuideReason.unreachable)),
+        studyGuideAvailability(
+          englishWords,
+          const NoGuide(NoGuideReason.unreachable),
+        ),
         'Needs a connection the first time.',
       );
       for (final reason in [NoGuideReason.none, NoGuideReason.playingHasNone]) {
         expect(
-          studyGuideAvailability(NoGuide(reason, guided: guided)),
+          studyGuideAvailability(
+            englishWords,
+            NoGuide(reason, guided: guided),
+          ).replaceAll(RegExp('[\u2066-\u2069]'), ''),
           'Only for classes that have a study guide (Rabbi Benyamin Walters '
           'Original Class: chapters 1, 2, 10–32; Rabbi Markel, Advanced: '
           'chapters 1–19). Turn it on and it shows when you play one.',
@@ -552,7 +565,7 @@ void main() {
       await _load(container, 'other.mp3', Duration.zero);
       await tester.pumpAndSettle();
       expect(find.byType(StudyGuidePane), findsNothing);
-      expect(find.text(noGuideForClassNote), findsOneWidget);
+      expect(find.text(englishWords.noGuideForClass), findsOneWidget);
       await _drain(tester);
       await _load(container, class058, Duration.zero);
       await tester.pumpAndSettle();
@@ -560,7 +573,7 @@ void main() {
       await _load(container, 'other.mp3', Duration.zero);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text(noGuideForClassNote), findsNothing);
+      expect(find.text(englishWords.noGuideForClass), findsNothing);
       await _drain(tester);
     });
 

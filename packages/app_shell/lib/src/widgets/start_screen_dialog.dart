@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks whether the app should open on the tab [label] (long-press on a
@@ -6,16 +7,16 @@ Future<bool> confirmStartScreen(BuildContext context, String label) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Set start screen'),
-      content: Text('Open the app to $label by default?'),
+      title: Text(ctx.l10n.setStartScreen),
+      content: Text(ctx.l10n.openAppTo(label)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(ctx.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Set'),
+          child: Text(ctx.l10n.setAction),
         ),
       ],
     ),

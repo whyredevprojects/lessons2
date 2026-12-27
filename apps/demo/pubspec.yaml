@@ -5,6 +5,8 @@ environment:
   flutter: ^3.47.0
 resolution: workspace
 dependencies:
+  l10n:
+    path: ../../packages/l10n
   data_models:
     path: ../../packages/data_models
   app_services:

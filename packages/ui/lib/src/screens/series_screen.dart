@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -29,7 +30,7 @@ class SeriesScreen extends StatelessWidget {
 
   /// The "More" group's label (its count is appended); it holds the
   /// lectures marked `extra`.
-  final String moreLabel;
+  final String? moreLabel;
 
   /// Opens the "More" group (e.g. when the class being played is in it).
   final bool moreInitiallyExpanded;
@@ -45,7 +46,7 @@ class SeriesScreen extends StatelessWidget {
     this.header,
     this.downloadStatusOf,
     this.notice,
-    this.moreLabel = 'More',
+    this.moreLabel,
     this.moreInitiallyExpanded = false,
   });
 
@@ -63,8 +64,11 @@ class SeriesScreen extends StatelessWidget {
         if (l.extra) l,
     ];
     final partsText = main.isEmpty || extras.isEmpty
-        ? '${lectures.length} parts'
-        : '${main.length} parts · ${extras.length} more';
+        ? context.l10n.partCount(lectures.length)
+        : context.l10n.partCountMore(
+            context.l10n.partCount(main.length),
+            extras.length,
+          );
 
     // Numbered on from the main list, so numbers stay unique.
     Widget row(Lecture lecture, int number) {

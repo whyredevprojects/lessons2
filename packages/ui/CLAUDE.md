@@ -73,8 +73,6 @@ likes.
   `extra` flag, or `NavigationTagScreen.isExtra`); `SeriesScreen` and
   `LectureScreen` take a `notice` slot. Which pages are extra content is
   app_shell's call, not this package's.
-- `AreaChooser`, `AreaSwitcher` — asking which area of the catalog to
-  browse, and changing it.
 - `AudioVersionNote` — the line about which version of the audio plays.
 - `SpeedMenu`, `SeekSlider`, `LectureLengthWithDownloadMark` — player and
   class-row pieces shared by `MiniPlayer`, `LectureScreen` and the class lists.
@@ -122,3 +120,10 @@ so they stay consistent.
 Update this file and the sibling `README.md` when adding or removing exported
 widgets/screens, changing their callback signatures, or altering the
 breakpoint logic.
+
+## Two languages, two directions
+
+Words come from `context.l10n` ([`packages/l10n`](../l10n/CLAUDE.md)), never
+from a literal here. The screens run right to left in Hebrew, so insets and
+alignments are the directional kind; the transport buttons, the seek bar and
+its times stay left to right, as players everywhere do.

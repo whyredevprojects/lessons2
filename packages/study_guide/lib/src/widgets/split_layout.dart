@@ -1,4 +1,5 @@
 import 'package:flutter/semantics.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/study_settings.dart';
@@ -77,22 +78,19 @@ class SplitLayout extends StatelessWidget {
   /// The divider's link toggle flipped; null for no toggle.
   final ValueChanged<bool>? onLinked;
 
-  /// The link toggle's name, tooltip and label.
-  static const linkLabel = 'Keep text and guide together';
-
   static const dividerExtent = 24.0;
 
   @override
   Widget build(BuildContext context) {
     final textRegion = Semantics(
       container: true,
-      label: 'Text',
+      label: context.l10n.text,
       sortKey: const OrdinalSortKey(0),
       child: text,
     );
     final guideRegion = Semantics(
       container: true,
-      label: 'Study guide',
+      label: context.l10n.studyGuide,
       sortKey: const OrdinalSortKey(1),
       explicitChildNodes: true,
       child: guide,
@@ -209,7 +207,7 @@ class _SplitDividerState extends State<SplitDivider> {
     widget.onRatioEnd();
   }
 
-  String _percent(double r) => 'Text ${(r * 100).round()}%';
+  String _percent(double r) => context.l10n.textPercent((r * 100).round());
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +227,7 @@ class _SplitDividerState extends State<SplitDivider> {
       container: true,
       key: const ValueKey('study-divider'),
       slider: true,
-      label: 'Text and study guide divider',
+      label: context.l10n.dividerLabel,
       value: _percent(widget.ratio),
       increasedValue: _percent(up),
       decreasedValue: _percent(down),
@@ -306,11 +304,11 @@ class _LinkToggle extends StatelessWidget {
       container: true,
       button: true,
       toggled: linked,
-      label: SplitLayout.linkLabel,
+      label: context.l10n.keepTogether,
       onTap: onPressed,
       excludeSemantics: true,
       child: Tooltip(
-        message: SplitLayout.linkLabel,
+        message: context.l10n.keepTogether,
         excludeFromSemantics: true,
         child: InkResponse(
           onTap: onPressed,

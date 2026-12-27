@@ -18,7 +18,7 @@ opens the library.
 
 **What an app sets or adds** goes through one value, `LibraryConfig`
 (`library_config.dart`, overridden by the app): the title, the home page's
-header, the menu, About, the class page's plugins, something under the mini
+header, About, the languages of its classes, the class page's plugins, something under the mini
 player, buttons in every page's app bar, and tabs of its own after the library's. Its defaults add
 nothing; keep it that way, so an app that sets none sees no change.
 
@@ -77,15 +77,21 @@ automatic-downloads settings, opened from a row at the top of the page;
 automatic downloads themselves never appear on it (app_core hides them).
 
 **Settings** (`/settings`, `settings_route.dart`) is the same kind of route,
-opened from the menu; it shows only what the app offers.
+opened from the menu: the interface's language first, in every app, then only
+what the app offers.
 
-**The menu** (`app_menu.dart`, a drawer, when `LibraryConfig.showMenu`) lists
-the catalog's areas, Downloads, Settings and About. Its button takes the app
+**The menu** (`app_menu.dart`, a drawer, in every app and shell) lists
+Downloads, Settings and About. Settings says "Language" in both languages, so
+that whoever can't read the one in use finds the way out. Its button takes the app
 bar's leading place wherever there is no Back.
 
-**Areas**: the home page shows the chosen area's tiles, asks for one until
-the listener has chosen (when there is more than one), and has a switcher at
-its top. Links into another area's classes work as ever.
+**Two languages that are not each other's business.** The interface's
+(app_core's `interfaceLanguageProvider`) is what the app's own words are in.
+The classes' (`class_languages.dart`) is a filter, any one or several, for an
+app that sets `LibraryConfig.classLanguages`: a button in the app bar and a
+section of Settings. Neither sets the other. The shell only keeps the choice;
+the app's content source leaves out what is hidden, from its lists alone:
+what is opened by itself (a favorite, a link) opens whatever is hidden.
 
 **Every shell's router is built with `shellRouter`** (`shell_router.dart`).
 Routes are plain `GoRoute(builder:)`: go_router recognises material_ui's

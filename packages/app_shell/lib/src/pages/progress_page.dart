@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 
 import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
@@ -107,18 +108,16 @@ class ProgressPage extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset progress?'),
-        content: const Text(
-          'This will mark all lectures in this module as not completed.',
-        ),
+        title: Text(ctx.l10n.resetProgress),
+        content: Text(ctx.l10n.resetProgressDetail),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(ctx.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Reset'),
+            child: Text(ctx.l10n.reset),
           ),
         ],
       ),
@@ -131,8 +130,9 @@ class ProgressPage extends ConsumerWidget {
       await ref.read(userStateDataSourceProvider).resetCompletions(lectureIds);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Reset failed: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.resetFailed('$e'))));
     }
   }
 }

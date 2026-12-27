@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'contents_list.dart';
@@ -15,7 +16,7 @@ class ContentsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final path = ref.watch(textLibraryProvider).pathOfNode(nodeId);
     if (path.isEmpty) {
-      return const Material(child: Center(child: Text('Not in the library')));
+      return Material(child: Center(child: Text(context.l10n.notInLibrary)));
     }
     final theme = Theme.of(context);
     final node = path.last;

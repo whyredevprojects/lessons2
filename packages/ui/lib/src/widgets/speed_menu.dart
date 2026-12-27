@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The playback speeds offered by [SpeedMenu].
@@ -27,7 +28,7 @@ class SpeedMenu extends StatelessWidget {
       initialValue: speed,
       onSelected: onSetSpeed,
       enabled: onSetSpeed != null,
-      tooltip: 'Playback speed',
+      tooltip: context.l10n.playbackSpeed,
       child: builder(formatSpeed(speed)),
       itemBuilder: (_) => [
         for (final s in playbackSpeeds)

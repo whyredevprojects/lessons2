@@ -4,6 +4,7 @@ import 'package:chassidus_archive/src/catalog_index.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 
 import 'support/sample_archive.dart';
 
@@ -12,12 +13,24 @@ void main() {
   ArchiveContent source([
     Set<SpokenLanguage> languages = const {...SpokenLanguage.values},
     PagesSeen? seen,
-  ]) => ArchiveContent(index, languages, seen ?? PagesSeen());
+    AppLocalizations? words,
+  ]) => ArchiveContent(
+    index,
+    seen ?? PagesSeen(),
+    words: words ?? englishWords,
+    hidden: {
+      for (final l in SpokenLanguage.values)
+        if (!languages.contains(l)) l.code,
+    },
+  );
+
+  // Without the invisible direction marks.
+  String plain(String s) => s.replaceAll(RegExp('[\u2066-\u2069]'), '');
 
   Future<List<String>> list(ArchiveContent source, String id) async => [
     for (final c in await source.getChildren(UserTarget.navigationTag(id)))
       switch (c) {
-        SubTagChild(:final tag) => '${tag.title}: ${tag.description}',
+        SubTagChild(:final tag) => plain('${tag.title}: ${tag.description}'),
         LectureChild(:final lecture) => lecture.id,
         SeriesChild(:final series) =>
           '${series.id} (${series.lectureRefs.length})',
@@ -33,6 +46,18 @@ void main() {
       'Reb A: 4 classes',
       'Reb B: 2 classes',
     ]);
+  });
+
+  test('in Hebrew the folders have their Hebrew names', () async {
+    final s = source(
+      {...SpokenLanguage.values},
+      null,
+      lookupAppLocalizations(InterfaceLanguage.hebrew.locale),
+    );
+    expect(await list(s, 'speakers'), ['עוד 2 מגידי שיעור: 6 שיעורים']);
+    // A name with no Hebrew keeps its English.
+    expect((await s.getNavigationTag('sp.1')).title, 'Reb A');
+    expect((await s.getLecture('en1')).subtitle, contains('אנגלית'));
   });
 
   test('only the languages chosen are listed, and what has none', () async {

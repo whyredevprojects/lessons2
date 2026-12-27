@@ -18,7 +18,8 @@ route. It knows no app's data and no book by name.
 - **What classes there are, and which count, is the app's** (`classCount`).
   A language filter or any other choice goes in there.
 - Names are shown as given. A name in the other script is set apart by
-  direction here, since the interface runs left to right.
+  direction here, whichever way the interface runs. The library may watch the
+  interface's language, to give them in it.
 
 ## Testing
 

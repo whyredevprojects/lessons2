@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'web_history.dart';
@@ -37,15 +38,15 @@ class _ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Page Not Found')),
+    appBar: AppBar(title: Text(context.l10n.pageNotFound)),
     body: Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          SelectableText(error?.toString() ?? 'page not found'),
+          SelectableText(error?.toString() ?? context.l10n.pageNotFound),
           TextButton(
             onPressed: () => context.go(homeLocation),
-            child: const Text('Home'),
+            child: Text(context.l10n.home),
           ),
         ],
       ),

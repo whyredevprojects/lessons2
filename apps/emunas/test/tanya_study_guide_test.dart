@@ -5,6 +5,7 @@ import 'package:emunas/src/tanya_study_guide.dart';
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter/painting.dart' show TextDirection;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:study_guide/study_guide.dart';
 
 import 'support/package_root.dart';
@@ -22,11 +23,11 @@ void main() {
     File.fromUri(data.resolve('notes/$id.json.gzip')).readAsBytesSync(),
   );
   final guides = TanyaStudyGuides(catalog, timings, loadNotes: notes);
-  final own = guides.source(languageOf: (own) => own);
+  final own = guides.source(languageOf: (own) => own, words: englishWords);
 
   Future<StudyGuide> guide(String path, {String? language}) async =>
       (await guides
-          .source(languageOf: (own) => language ?? own)
+          .source(languageOf: (own) => language ?? own, words: englishWords)
           .chapter(path))!;
 
   final noted = catalog.classes.where(

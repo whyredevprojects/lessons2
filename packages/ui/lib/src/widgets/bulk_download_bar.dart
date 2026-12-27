@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 
 import '../test_keys.dart';
 import '../utils/duration_utils.dart';
@@ -45,49 +46,52 @@ class BulkDownloadBar extends StatelessWidget {
 
   int get _remaining => total - downloaded - downloading;
 
-  String get _downloadLabel {
+  String _downloadLabel(AppLocalizations l10n) {
     final remaining = _remaining;
-    if (cap != null && remaining > cap!) return 'Download next $cap';
+    if (cap != null && remaining > cap!) return l10n.downloadNext(cap!);
     if (downloaded + downloading == 0) {
-      return total == 1 ? 'Download' : 'Download all';
+      return total == 1 ? l10n.download : l10n.downloadAll;
     }
-    return 'Download $remaining more';
+    return l10n.downloadMore(remaining);
   }
 
-  String get _status {
+  String _status(AppLocalizations l10n) {
     if (downloading > 0) {
-      return 'Downloading… $downloaded of $total downloaded';
+      return l10n.downloadingOf(downloaded, total);
     }
     if (downloaded == total) {
-      return total == 1 ? 'Downloaded' : 'All $total downloaded';
+      return total == 1 ? l10n.downloaded : l10n.allDownloaded(total);
     }
     if (downloaded == 0) {
       return remainingSeconds <= 0
           ? ''
-          : 'About ${formatLength(remainingSeconds)}';
+          : l10n.aboutLength(formatLength(l10n, remainingSeconds));
     }
-    return '$downloaded of $total downloaded';
+    return l10n.downloadedOf(downloaded, total);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final allDone = total > 0 && downloaded == total;
-    final status = _status;
+    final l10n = context.l10n;
+    final status = _status(l10n);
     final Widget action;
     if (downloading > 0) {
-      action = TextButton(onPressed: onCancel, child: const Text('Cancel'));
+      action = TextButton(onPressed: onCancel, child: Text(l10n.cancel));
     } else if (allDone) {
       action = MenuAnchor(
         menuChildren: [
           MenuItemButton(
             leadingIcon: const Icon(Icons.delete_outline),
             onPressed: onRemove,
-            child: Text(total == 1 ? 'Remove download' : 'Remove all $total'),
+            child: Text(
+              total == 1 ? l10n.removeDownload : l10n.removeAllCount(total),
+            ),
           ),
         ],
         builder: (context, controller, _) => IconButton(
-          tooltip: 'Downloaded',
+          tooltip: l10n.downloaded,
           icon: Icon(Icons.offline_pin, color: theme.colorScheme.primary),
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
@@ -97,7 +101,7 @@ class BulkDownloadBar extends StatelessWidget {
       action = FilledButton.tonalIcon(
         onPressed: onDownload,
         icon: const Icon(Icons.download_outlined, size: 18),
-        label: Text(_downloadLabel),
+        label: Text(_downloadLabel(l10n)),
       );
     }
 
