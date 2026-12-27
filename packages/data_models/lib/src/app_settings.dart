@@ -33,8 +33,12 @@ abstract class AppSettings with _$AppSettings {
     /// names read as 'system'.
     @Default('system') String appearance,
 
-    /// The id of the catalog area being browsed (see `HomeData.areas`);
-    /// null until the listener chooses.
+    /// The interface's language, by code ('en', 'he'), or 'system' to follow
+    /// the device; unknown codes read as 'system'.
+    @Default('system') String language,
+
+    /// The one language of classes that Emunas browsed before it had the
+    /// language filter, which takes it over; nothing else reads it.
     String? areaId,
 
     /// The [MediaRepresentation.version] preferred for every class that has

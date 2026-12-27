@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 
 import '../router/navigation_utils.dart';
 import '../widgets/download_actions.dart';
@@ -68,7 +69,11 @@ class SeriesPage extends ConsumerWidget {
             notice: isExtraContent ? const ExtraContentNotice() : null,
             moreInitiallyExpanded: playingInExtra,
             header: downloads
-                ? _seriesDownloadBar(lectures, isExtraContent: isExtraContent)
+                ? _seriesDownloadBar(
+                    context.l10n,
+                    lectures,
+                    isExtraContent: isExtraContent,
+                  )
                 : null,
             downloadStatusOf: (lecture) =>
                 downloadMarkOf(downloadIndex[lecture.id]),
@@ -98,6 +103,7 @@ class SeriesPage extends ConsumerWidget {
 /// series is itself extra content (then nothing in it is extra relative
 /// to it).
 Widget? _seriesDownloadBar(
+  AppLocalizations words,
   List<Lecture> lectures, {
   required bool isExtraContent,
 }) {
@@ -109,13 +115,9 @@ Widget? _seriesDownloadBar(
         ];
   if (listed.isEmpty) return null;
   return GroupDownloadBar(
-    title: listed.length == 1
-        ? '1 class in this series'
-        : '${listed.length} classes in this series',
+    title: words.classesInSeries(listed.length),
     items: downloadItemsOf(listed),
     lectureFor: (id) async => listed.where((l) => l.id == id).firstOrNull,
-    caveat: listed.length < lectures.length
-        ? "Classes under More aren't included."
-        : null,
+    caveat: listed.length < lectures.length ? words.caveatMore : null,
   );
 }

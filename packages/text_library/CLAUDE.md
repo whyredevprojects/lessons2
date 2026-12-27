@@ -20,7 +20,8 @@ route. It knows no app's data and no book by name.
 - **Each book's and part's page continues what was read and listened to in
   it**, with text_shell's `TextResumeCards` over the chapters under it.
 - Names are shown as given. A name in the other script is set apart by
-  direction here, since the interface runs left to right.
+  direction here, whichever way the interface runs. The library may watch the
+  interface's language, to give them in it.
 
 ## Testing
 

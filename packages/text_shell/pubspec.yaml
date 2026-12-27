@@ -9,6 +9,8 @@ environment:
   flutter: ^3.47.0
 resolution: workspace
 dependencies:
+  l10n:
+    path: ../l10n
   app_core:
     path: ../app_core
   app_shell:

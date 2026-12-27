@@ -113,4 +113,4 @@ final class RecentlyListenedProvider
   }
 }
 
-String _$recentlyListenedHash() => r'88025c23b31e0410e9b38266d09946407f5953cf';
+String _$recentlyListenedHash() => r'c768d0a3a6f43ac03e5e62ebfc0e87559182365f';

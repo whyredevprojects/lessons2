@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/reading_history.dart';
@@ -32,6 +33,7 @@ class TextResumeCards extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.l10n;
     final here = keys.toSet();
     final name = ref.watch(chapterNameProvider);
     final book = ref.watch(chapterBookProvider);
@@ -63,7 +65,7 @@ class TextResumeCards extends ConsumerWidget {
           lectureTitle: loaded.title,
           chapterName: nameOf(loadedIn),
           book: bookOf(loadedIn),
-          status: isPlaying ? 'Listening' : 'Paused',
+          status: isPlaying ? words.nowListening : words.nowPaused,
           isPlaying: isPlaying,
           onTap: () => _resume(context, ref, loadedIn, loaded.id),
         ),
@@ -75,7 +77,7 @@ class TextResumeCards extends ConsumerWidget {
           lectureTitle: last.title,
           chapterName: nameOf(last.chapterKey),
           book: bookOf(last.chapterKey),
-          status: last.finished ? 'Finished' : 'Continue listening',
+          status: last.finished ? words.finishedClass : words.continueListening,
           onTap: () => _resume(context, ref, last.chapterKey, last.id),
         ),
       );
@@ -89,7 +91,7 @@ class TextResumeCards extends ConsumerWidget {
           more: read.length < 2
               ? null
               : () => _openSheet(context, ref, _Recents.read),
-          moreLabel: 'More: ${_titleOf(_Recents.read)}',
+          moreLabel: words.moreOf(_titleOf(words, _Recents.read)),
           child: _ContinueCard(
             place: last.place,
             name: nameOf(last.place.chapterKey),
@@ -103,7 +105,7 @@ class TextResumeCards extends ConsumerWidget {
           more: listened.every((c) => c.id == id)
               ? null
               : () => _openSheet(context, ref, _Recents.listened),
-          moreLabel: 'More: ${_titleOf(_Recents.listened)}',
+          moreLabel: words.moreOf(_titleOf(words, _Recents.listened)),
           child: card,
         ),
     ];
@@ -136,10 +138,15 @@ class TextResumeCards extends ConsumerWidget {
   }
 
   /// "recently read", "recently read in Tanya".
-  String _titleOf(_Recents what) => [
-    what == _Recents.read ? 'recently read' : 'recently listened',
-    if (within != null) 'in $within',
-  ].join(' ');
+  String _titleOf(AppLocalizations words, _Recents what) =>
+      switch ((what, within)) {
+        (_Recents.read, null) => words.recentlyRead,
+        (_Recents.listened, null) => words.recentlyListened,
+        (_Recents.read, final part?) => words.recentlyReadIn(directed(part)),
+        (_Recents.listened, final part?) => words.recentlyListenedIn(
+          directed(part),
+        ),
+      };
 
   void _open(BuildContext context, ReadingPlace place) {
     final location = TextRoutes.chapter(place.chapterKey, lineId: place.lineId);
@@ -167,7 +174,7 @@ class TextResumeCards extends ConsumerWidget {
   void _openSheet(BuildContext context, WidgetRef ref, _Recents what) {
     // How far each class got isn't watched, so it is read again here.
     if (what == _Recents.listened) ref.invalidate(recentlyListenedProvider);
-    final title = _titleOf(what);
+    final title = _titleOf(context.l10n, what);
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -222,7 +229,7 @@ class _WithMore extends StatelessWidget {
       if (more != null)
         TextButton(
           onPressed: more,
-          child: Text('More', semanticsLabel: moreLabel),
+          child: Text(context.l10n.more, semanticsLabel: moreLabel),
         ),
     ],
   );

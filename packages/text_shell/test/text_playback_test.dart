@@ -123,7 +123,7 @@ Future<(ProviderContainer, _Playback)> _container({
   final playback = _Playback();
   final c = ProviderContainer(
     overrides: [
-      ...textShellOverrides(source: _Source(), title: 'T'),
+      ...textShellOverrides(source: _Source(), title: (_) => 'T'),
       contentDataSourceProvider.overrideWithValue(
         content ?? _Content(missing: missing),
       ),

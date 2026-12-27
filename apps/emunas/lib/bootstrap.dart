@@ -37,13 +37,23 @@ Future<void> bootstrapEmunas() async {
   final userState = await LocalUserStateDataSource.init();
   await initOfflineHive();
 
+  // The one language that was browsed before the filter goes on alone.
+  final languages = await HiveLanguageFilterStore.open();
+  if (userState.appSettings.areaId case final area?
+      when languages.read() == null) {
+    await languages.write([area]);
+  }
+
   // Everything but the audio is in the app: nothing is fetched or refreshed.
   final catalog = em.parseCatalog(await _asset(catalogAsset));
   final notes = ClassNotesPlugin(
     source: EmunasNotesSource(catalog),
     languages: await HiveNotesLanguageStore.open(),
   );
-  final library = emunasLibrary(plugins: [TanyaTextPlugin(catalog), notes]);
+  final library = emunasLibrary(
+    catalog,
+    plugins: [TanyaTextPlugin(catalog), notes],
+  );
 
   final tanya = TanyaTextSource(SeforimLibrary(rootBundle.loadString));
   final timings = em.parseTanyaTimings(await _asset(tanyaTimingsAsset));
@@ -53,15 +63,21 @@ Future<void> bootstrapEmunas() async {
     ProviderScope(
       retry: appRetry,
       overrides: [
-        contentDataSourceProvider.overrideWithValue(
-          EmunasContentDataSource(catalog),
+        languageFilterStoreProvider.overrideWithValue(languages),
+        contentDataSourceProvider.overrideWith(
+          (ref) => EmunasContentDataSource(
+            catalog,
+            words: ref.watch(interfaceWordsProvider),
+            hidden: ref.watch(hiddenLanguagesProvider),
+          ),
         ),
         userStateDataSourceProvider.overrideWithValue(userState),
         libraryConfigProvider.overrideWithValue(library),
         ...textReaderOverrides(
           source: tanya,
           settings: await HiveTextSettingsStore.open(),
-          chapterName: (key, _) => TanyaChapters.name(key),
+          chapterName: (words) =>
+              (key, _) => TanyaChapters.name(key, words),
           chapterMark: (key, _) => TanyaChapters.mark(key),
           seriesWording: tanyaSeriesWording,
           layout: TanyaLayout(tanya),
@@ -74,8 +90,10 @@ Future<void> bootstrapEmunas() async {
             TanyaGuideLanguage(catalog, notes: notes, alignments: alignments),
           ],
         ),
-        alignments.override,
-        alternateAudioProvider.overrideWithValue(improvedAudio),
+        ...alignments.overrides,
+        alternateAudioProvider.overrideWith(
+          (ref) => improvedAudio(ref.watch(interfaceWordsProvider)),
+        ),
         lectureTopicsSourceProvider.overrideWithValue(
           ChapterTopicsSource(catalog, loadNotes: _notes),
         ),

@@ -43,6 +43,9 @@ before changing behaviour.
   `studyGuide.<name>` (on users' devices: never change one).
 - **Ships no assets** and is used by the app alone: its content comes
   from the network.
+- **The view's switch is in the reading options and in the app's Settings**,
+  one preference: guides are easy to miss from the reader alone. Settings
+  never offers it while there is no guide the reader could see.
 - **The now-playing rules are pure and tested** (`lib/src/logic/`): which
   guide a chapter shows (the playing class's series, else the reader's
   teacher's, never a teacher's guide over another teacher's playing class),

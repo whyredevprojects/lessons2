@@ -1,5 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
+import 'package:emunas_data/emunas_data.dart' show EmunasCatalog;
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar, bookRoute;
 
@@ -7,24 +9,34 @@ import 'tanya_text.dart' show tanyaCredit;
 
 /// What the app sets about the lecture library, with the [plugins] that add
 /// to a class's page.
-LibraryConfig emunasLibrary({List<LecturePagePlugin> plugins = const []}) =>
-    LibraryConfig(
-      title: 'Emunas',
-      showMenu: true,
-      homeHeader: (_) => const MashgiachHeader(),
-      onAbout: showEmunasAbout,
-      lecturePagePlugins: plugins,
-      underMiniPlayer: (_) => const FromStartBar(),
-      tabs: [
-        LibraryTab(
-          name: 'tanya',
-          label: 'Tanya',
-          icon: Icons.menu_book_outlined,
-          selectedIcon: Icons.menu_book,
-          route: bookRoute(),
-        ),
-      ],
-    );
+LibraryConfig emunasLibrary(
+  EmunasCatalog catalog, {
+  List<LecturePagePlugin> plugins = const [],
+}) => LibraryConfig(
+  classLanguages: ClassLanguages({
+    for (final area in catalog.areas) area.id: area.classes.length,
+  }),
+  appBarActions: const [LanguageFilterButton()],
+  title: 'Emunas',
+  homeHeader: (_) => const MashgiachHeader(),
+  onAbout: showEmunasAbout,
+  lecturePagePlugins: plugins,
+  underMiniPlayer: (_) => const FromStartBar(),
+  tabs: [
+    LibraryTab(
+      name: 'tanya',
+      label: (words) => words.pick(en: 'Tanya', he: 'תניא'),
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book,
+      route: bookRoute(),
+    ),
+  ],
+);
+
+const _hebrewName = 'הגה"צ רבי משה וולפסון זצ"ל';
+
+String mashgiachName(AppLocalizations words) =>
+    words.pick(en: 'Harav Moshe Wolfson zt"l', he: _hebrewName);
 
 /// The top of the home page: a small picture beside the Mashgiach's name.
 class MashgiachHeader extends StatelessWidget {
@@ -51,16 +63,17 @@ class MashgiachHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Harav Moshe Wolfson zt"l',
+                mashgiachName(context.l10n),
                 style: theme.textTheme.titleLarge,
               ),
-              Text(
-                'הגה"צ רבי משה וולפסון זצ"ל',
-                textDirection: TextDirection.rtl,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              if (!context.l10n.isHebrew)
+                Text(
+                  _hebrewName,
+                  textDirection: TextDirection.rtl,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -74,6 +87,7 @@ final privacyPolicy = Uri.parse('https://emunas.com/privacy/');
 
 void showEmunasAbout(BuildContext context) {
   final theme = Theme.of(context);
+  final words = context.l10n;
   showAboutDialog(
     context: context,
     applicationName: 'Emunas',
@@ -82,14 +96,30 @@ void showEmunasAbout(BuildContext context) {
       child: Image.asset('assets/icon/icon.png', width: 48, height: 48),
     ),
     children: [
-      const Text('The shiurim of Harav Moshe Wolfson zt"l.'),
-      const SizedBox(height: 12),
-      const Text(
-        'The notes and chapters of each class were prepared by AI from the '
-        'recording and not reviewed. The recording is the source.',
+      Text(
+        words.pick(
+          en: 'The shiurim of Harav Moshe Wolfson zt"l.',
+          he: 'שיעורי $_hebrewName.',
+        ),
       ),
       const SizedBox(height: 12),
-      const Text('The text of the Tanya: $tanyaCredit.'),
+      Text(
+        words.pick(
+          en:
+              'The notes and chapters of each class were prepared by AI from '
+              'the recording and not reviewed. The recording is the source.',
+          he:
+              'הסיכומים וחלוקת השיעורים לחלקים הוכנו בידי AI מתוך ההקלטה, ולא '
+              'נבדקו. המקור הוא ההקלטה.',
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text(
+        words.pick(
+          en: 'The text of the Tanya: $tanyaCredit.',
+          he: 'נוסח התניא: ${ltr('$tanyaCredit.')}',
+        ),
+      ),
       const SizedBox(height: 12),
       PrivacyPolicyButton(privacyPolicy),
       const SizedBox(height: 12),

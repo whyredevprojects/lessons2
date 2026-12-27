@@ -1,59 +1,166 @@
 import 'package:data_models/data_models.dart';
 import 'package:emunas_data/emunas_data.dart';
+import 'package:l10n/l10n.dart';
 
-import 'bidi.dart';
 import 'class_labels.dart';
 import 'emunas_audio.dart';
 
-/// The bundled catalog as the core's content tree.
+/// The bundled catalog as the core's content tree, its folders named in the
+/// interface's language ([words]).
 ///
-/// - An area of the catalog is a [ContentArea], named in its own language.
+/// - The catalog has a tree for each language of the classes. Those of the
+///   languages that aren't [hidden] are one tree here ([_merged]).
 /// - A series, and a shiur recorded in parts, is a [Series]; every other
-///   group is a [NavigationTag], and so are the series on an area's home
-///   page, since a home tile opens a tag.
+///   group is a [NavigationTag], and so are the series on the home page,
+///   since a home tile opens a tag.
 ///
 /// Favorites, recents, positions and downloads are saved by id, so the
-/// catalog's ids are used as they are.
+/// catalog's ids are used as they are, and each opens whatever is hidden.
 class EmunasContentDataSource implements ContentDataSource {
-  EmunasContentDataSource(EmunasCatalog catalog)
-    : _labels = ClassLabels(catalog) {
-    for (final area in catalog.areas) {
-      final reader = catalog.language(area.id);
-      _areas.add(
-        ContentArea(
-          id: area.id,
-          title: _text(area.title, reader),
-          topLevelItems: [
-            for (final (i, group) in area.items.indexed)
-              _homeTile(_addTag(group, null, i, reader)),
-          ],
-        ),
-      );
+  EmunasContentDataSource(
+    EmunasCatalog catalog, {
+    required this.words,
+    this.hidden = const {},
+  }) : _labels = ClassLabels(catalog, words),
+       _reader = catalog.languages.firstWhere(
+         (l) => l.code == words.localeName,
+         orElse: () => catalog.languages.first,
+       ) {
+    final shown = [
+      for (final a in catalog.areas)
+        if (!hidden.contains(a.id)) a,
+    ];
+    _mixed = shown.length > 1;
+    for (final (i, (:item, :area)) in _merged([
+      for (final a in shown) (area: a.id, items: a.items),
+    ]).indexed) {
+      final tag = _addTag(item as EmunasGroup, null, i);
+      final twin = _mixed && _mergeKey(item, area) != null && !_isFolder(item);
+      _home.add(_homeTile(tag, language: twin ? area : null));
+    }
+    for (final a in catalog.areas) {
+      if (shown.contains(a)) continue;
+      for (final (i, item) in a.items.indexed) {
+        _addTag(item, null, i);
+      }
     }
   }
 
+  final AppLocalizations words;
+
+  /// By code.
+  final Set<String> hidden;
+
   final ClassLabels _labels;
-  final _areas = <ContentArea>[];
+  final ContentLanguage _reader;
+
+  /// Whether the lists have classes in several languages.
+  late final bool _mixed;
+  final _home = <TopLevelItem>[];
   final _tags = <String, NavigationTag>{};
   final _series = <String, Series>{};
   final _lectures = <String, Lecture>{};
   final _children = <String, List<NavigationChild>>{};
 
-  static TopLevelItem _homeTile(NavigationTag tag) => TopLevelItem(
-    id: 'top_${tag.id}',
-    title: tag.title,
-    target: TopLevelTarget.navigationTag(tag.id),
-  );
+  /// The folders that are part of another here, by id.
+  final _mergedInto = <String, String>{};
 
-  NavigationTag _addTag(
-    EmunasGroup group,
-    String? parentId,
-    int order,
-    ContentLanguage reader,
+  TopLevelItem _homeTile(NavigationTag tag, {required String? language}) =>
+      TopLevelItem(
+        id: 'top_${tag.id}',
+        title: language == null
+            ? tag.title
+            : joinIsolated([tag.title, words.languageName(language)]),
+        target: TopLevelTarget.navigationTag(tag.id),
+      );
+
+  // One tree of several languages'.
+
+  static bool _isFolder(EmunasItem item) => switch (item) {
+    EmunasGroup(kind: EmunasGroupKind.series || EmunasGroupKind.parts) ||
+    EmunasClass() => false,
+    EmunasGroup() => true,
+  };
+
+  /// What [item] is in every language: its id without the [area] that ids of
+  /// the catalog begin or end with. Null for a class, and an id without one.
+  static String? _mergeKey(EmunasItem item, String area) {
+    final id = item.id;
+    if (item is! EmunasGroup) return null;
+    if (id.startsWith('$area-')) return id.substring(area.length + 1);
+    if (id.endsWith('-$area')) {
+      return id.substring(0, id.length - area.length - 1);
+    }
+    return null;
+  }
+
+  /// The lists of several areas as one, each area's order kept. A folder that
+  /// both have (Purim) is one, under the first one's id; a series that both
+  /// have (the Tanya) stays two, side by side, being different classes.
+  List<({EmunasItem item, String area})> _merged(
+    List<({String area, List<EmunasItem> items})> lists,
   ) {
+    final groups =
+        <({String? key, List<({EmunasItem item, String area})> of})>[];
+    final classes = <({EmunasItem item, String area})>[];
+    for (final (:area, :items) in lists) {
+      var at = 0;
+      for (final item in items) {
+        if (item is EmunasClass) {
+          classes.add((item: item, area: area));
+          continue;
+        }
+        final key = _mergeKey(item, area);
+        final same = key == null
+            ? -1
+            : groups.indexWhere(
+                (g) =>
+                    g.key == key &&
+                    _isFolder(g.of.first.item) == _isFolder(item),
+              );
+        if (same < 0) {
+          groups.insert(at++, (key: key, of: [(item: item, area: area)]));
+        } else {
+          groups[same].of.add((item: item, area: area));
+          at = same + 1;
+        }
+      }
+    }
+    return [
+      for (final (key: _, :of) in groups)
+        if (of.length == 1 || !_isFolder(of.first.item))
+          ...of
+        else
+          (item: _asOne(of), area: of.first.area),
+      ...classes,
+    ];
+  }
+
+  EmunasGroup _asOne(List<({EmunasItem item, String area})> folders) {
+    final first = folders.first.item as EmunasGroup;
+    for (final f in folders.skip(1)) {
+      _mergedInto[f.item.id] = first.id;
+    }
+    return EmunasGroup(
+      id: first.id,
+      kind: first.kind,
+      title: first.title,
+      items: [
+        for (final m in _merged([
+          for (final f in folders)
+            (area: f.area, items: (f.item as EmunasGroup).items),
+        ]))
+          m.item,
+      ],
+    );
+  }
+
+  // The tree.
+
+  NavigationTag _addTag(EmunasGroup group, String? parentId, int order) {
     final tag = _tags[group.id] = NavigationTag(
       id: group.id,
-      title: _text(group.title, reader),
+      title: _text(group.title),
       parentId: parentId,
       displayOrder: order,
     );
@@ -64,21 +171,14 @@ class EmunasContentDataSource implements ContentDataSource {
             _addLecture(item, group.id, i),
           ),
           EmunasGroup(kind: EmunasGroupKind.series || EmunasGroupKind.parts) =>
-            NavigationChild.series(_addSeries(item, group.id, i, reader)),
-          EmunasGroup() => NavigationChild.subTag(
-            _addTag(item, group.id, i, reader),
-          ),
+            NavigationChild.series(_addSeries(item, group.id, i)),
+          EmunasGroup() => NavigationChild.subTag(_addTag(item, group.id, i)),
         },
     ];
     return tag;
   }
 
-  Series _addSeries(
-    EmunasGroup group,
-    String parentId,
-    int order,
-    ContentLanguage reader,
-  ) {
+  Series _addSeries(EmunasGroup group, String parentId, int order) {
     final classes = group.classes.toList();
     for (final (i, c) in classes.indexed) {
       _addLecture(c, group.id, i);
@@ -87,9 +187,9 @@ class EmunasContentDataSource implements ContentDataSource {
       id: group.id,
       title: group.kind == EmunasGroupKind.parts
           ? _labels.shiurTitle(classes.first)
-          : _text(group.title, reader),
+          : _text(group.title),
       subtitle: group.kind == EmunasGroupKind.parts
-          ? _labels.subtitle(classes.first)
+          ? _labels.subtitle(classes.first, withLanguage: _mixed)
           : null,
       lectureRefs: [for (final c in classes) c.id],
       parentId: parentId,
@@ -104,34 +204,32 @@ class EmunasContentDataSource implements ContentDataSource {
   ) => _lectures[c.id] = Lecture(
     id: c.id,
     title: _labels.title(c),
-    subtitle: _labels.subtitle(c),
+    subtitle: _labels.subtitle(c, withLanguage: _mixed),
     durationSeconds: c.duration.inMicroseconds / Duration.microsecondsPerSecond,
     representations: [
       MediaRepresentation(id: '${c.id}_audio', url: c.audioUrl, type: 'audio'),
       if (c.improvedAudioUrl case final url?)
         MediaRepresentation(
-          id: '${c.id}_${improvedAudio.id}',
+          id: '${c.id}_$improvedAudioId',
           url: url,
           type: 'audio',
-          version: improvedAudio.id,
+          version: improvedAudioId,
         ),
     ],
     parentId: parentId,
     displayOrder: order,
   );
 
-  static String _text(LocalizedText text, ContentLanguage reader) {
-    final value = text.pick(reader).value;
-    return reader.isRtl && startsInHebrew(value) ? rtl(value) : value;
-  }
+  String _text(LocalizedText text) => directed(text.pick(_reader).value);
 
   @override
-  Future<HomeData> getHomeData() async => HomeData(areas: _areas);
+  Future<HomeData> getHomeData() async => HomeData(topLevelItems: _home);
 
   @override
   Future<List<NavigationChild>> getChildren(UserTarget target) async =>
       switch (target) {
-        NavigationTagUserTarget(:final id) => _children[id] ?? const [],
+        NavigationTagUserTarget(:final id) =>
+          _children[_mergedInto[id] ?? id] ?? const [],
         _ => throw ArgumentError('Only navigation tags have children: $target'),
       };
 
@@ -166,7 +264,7 @@ class EmunasContentDataSource implements ContentDataSource {
 
   @override
   Future<NavigationTag> getNavigationTag(String id) async =>
-      _find(_tags, 'navigationTag', id);
+      _find(_tags, 'navigationTag', _mergedInto[id] ?? id);
 
   @override
   Future<MetaTag> getMetaTag(String id) async =>

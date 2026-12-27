@@ -8,6 +8,8 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/text_shell_testing.dart';
 
+import 'support/find_words.dart';
+
 // A feature the core knows nothing of, built only on the seam: a split view
 // with a pane of its own under the text (as a study guide would be), turned
 // on and off from the reading options, with its own data source.
@@ -531,7 +533,7 @@ void main() {
     expect(state.currentLecture?.id, 'A');
     expect(state.position, const Duration(seconds: 10));
     expect(
-      find.text(
+      findWords(
         'Your teacher has no classes on this chapter; playing Teacher 0.',
       ),
       findsOneWidget,
@@ -898,7 +900,7 @@ void main() {
     List<Object> overrides(TextLayout layout, List<ReaderPlugin> plugins) =>
         textShellOverrides(
           source: source,
-          title: 'T',
+          title: (_) => 'T',
           layout: layout,
           plugins: plugins,
         );
@@ -941,7 +943,7 @@ void main() {
         overrides: [
           ...textShellOverrides(
             source: source,
-            title: 'T',
+            title: (_) => 'T',
             plugins: const [_SplitPlugin(), _RowPlugin('a')],
           ),
         ],

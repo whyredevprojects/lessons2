@@ -5,6 +5,7 @@ import 'package:app_shell/src/pages/navigation_tag_page.dart'
     show sectionDownloadBar;
 import 'package:data_mock/data_mock.dart';
 import 'package:data_models/data_models.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,7 +175,9 @@ void main() {
     GroupDownloadBar? bar(
       List<NavigationChild> children, {
       bool Function(NavigationChild)? isExtra,
-    }) => sectionDownloadBar(children, isExtra: isExtra) as GroupDownloadBar?;
+    }) =>
+        sectionDownloadBar(englishWords, children, isExtra: isExtra)
+            as GroupDownloadBar?;
 
     test('counts and offers non-extra classes, with the More caveat', () {
       final b = bar([

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show PlatformException;
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -21,7 +22,7 @@ class PrivacyPolicyButton extends StatelessWidget {
           // No browser.
         }
       },
-      child: Text('Privacy policy: ${policy.host}$path'),
+      child: Text(context.l10n.privacyPolicy(ltr('${policy.host}$path'))),
     );
   }
 }

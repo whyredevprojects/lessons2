@@ -1,6 +1,6 @@
 import 'package:emunas_data/emunas_data.dart';
+import 'package:l10n/l10n.dart';
 
-import 'bidi.dart';
 import 'hebrew_year.dart';
 
 /// The words shown for each class.
@@ -10,7 +10,7 @@ import 'hebrew_year.dart';
 /// title carries its year, or its catalog number where the year doesn't
 /// settle it. What the title doesn't say goes in the subtitle.
 class ClassLabels {
-  ClassLabels(EmunasCatalog catalog) {
+  ClassLabels(EmunasCatalog catalog, this._words) {
     // The parts of one shiur share its title, so it counts once.
     final shiurim = {for (final c in catalog.classes) c.shiurId: c}.values;
     for (final c in shiurim) {
@@ -19,6 +19,7 @@ class ClassLabels {
     }
   }
 
+  final AppLocalizations _words;
   final _uses = <String, int>{};
 
   void _count(String title) =>
@@ -41,18 +42,25 @@ class ClassLabels {
       c.title,
       if (byYear) _years(c),
       if (byNumber && c.number != null) '#${c.number}',
-      if (part != null) _isRtl(c) ? 'טייל $part' : 'Part $part',
+      if (part != null)
+        _isRtl(c)
+            ? 'טייל $part'
+            : _words.pick(en: 'Part $part', he: 'חלק $part'),
     ]);
   }
 
   /// The catalog's heading, the chapter and the year; null when there is
   /// nothing to add to the title.
-  String? subtitle(EmunasClass c) {
+  ///
+  /// [withLanguage] adds the class's language, for lists of several.
+  String? subtitle(EmunasClass c, {bool withLanguage = false}) {
     final parts = [
       ?c.heading,
-      if (c.perek case final perek?) _isRtl(c) ? 'פרק $perek' : 'Perek $perek',
+      if (c.perek case final perek?)
+        _inHebrew(c) ? 'פרק $perek' : 'Perek $perek',
       ?c.subtitle,
       if (c.years.isNotEmpty && !_repeats(c.title)) _years(c),
+      if (withLanguage) _words.languageName(c.language),
     ];
     return parts.isEmpty ? null : _line(c, parts);
   }
@@ -62,11 +70,15 @@ class ClassLabels {
   static bool _isRtl(EmunasClass c) =>
       c.language != 'en' && startsInHebrew(c.title);
 
-  static String _years(EmunasClass c) =>
-      _isRtl(c) ? c.years.map(hebrewYear).join(', ') : c.years.join(', ');
+  bool _inHebrew(EmunasClass c) => _isRtl(c) || _words.isHebrew;
+
+  String _years(EmunasClass c) =>
+      _inHebrew(c) ? c.years.map(hebrewYear).join(', ') : c.years.join(', ');
 
   static String _line(EmunasClass c, List<String> parts) {
-    final line = parts.length == 1 ? parts.single : joinIsolated(parts);
+    final line = parts.length == 1
+        ? directed(parts.single)
+        : joinIsolated(parts);
     return _isRtl(c) ? rtl(line) : line;
   }
 }

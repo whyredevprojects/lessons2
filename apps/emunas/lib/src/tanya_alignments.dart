@@ -2,6 +2,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:l10n/l10n.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
     show
         ChapterAlignments,
@@ -9,7 +10,11 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
         ChapterAlignmentsLine,
         ChapterAlignmentsRef;
 import 'package:text_shell/text_shell.dart'
-    show SeriesWording, chapterAlignmentsProvider, textSettingsProvider;
+    show
+        SeriesWording,
+        chapterAlignmentsProvider,
+        chapterHasUnalignedClassProvider,
+        textSettingsProvider;
 
 import 'class_labels.dart';
 import 'tanya_chapters.dart';
@@ -18,16 +23,30 @@ import 'tanya_chapters.dart';
 /// classes are a series of their own to the reader, so its series picker is
 /// the choice of language ([tanyaSeriesWording]).
 class TanyaAlignments {
-  TanyaAlignments(EmunasCatalog catalog, TanyaTimings timings) {
-    final labels = ClassLabels(catalog);
-    for (final (:area, series: group) in tanyaSeries(catalog)) {
-      // As the home page names the area; the interface is in English.
-      final title = area.title.pick(catalog.language('en')).value;
-      final chapters = _areas[area.id] ??= {};
-      _areaOfSeries[group.id] = area.id;
-      for (final c in group.classes) {
+  TanyaAlignments(this._catalog, this._timings) {
+    for (final (:area, :series) in tanyaSeries(_catalog)) {
+      _areaOfSeries[series.id] = area.id;
+      for (final c in series.classes) {
         _areaOf[c.id] = area.id;
-        final readings = timings.classes[c.id] ?? const <TanyaReading>[];
+      }
+    }
+  }
+
+  final EmunasCatalog _catalog;
+  final TanyaTimings _timings;
+
+  /// The chapters of each area, with the titles in [words].
+  Map<String, Map<String, _Chapter>> _areasIn(AppLocalizations words) =>
+      _areas[words.localeName] ??= _read(words);
+
+  Map<String, Map<String, _Chapter>> _read(AppLocalizations words) {
+    final areas = <String, Map<String, _Chapter>>{};
+    final labels = ClassLabels(_catalog, words);
+    for (final (:area, series: group) in tanyaSeries(_catalog)) {
+      final title = words.languageName(area.id);
+      final chapters = areas[area.id] ??= {};
+      for (final c in group.classes) {
+        final readings = _timings.classes[c.id] ?? const <TanyaReading>[];
         final started = <String>{};
         for (final r in readings) {
           final key = TanyaChapters.keys[r.chapter];
@@ -62,23 +81,29 @@ class TanyaAlignments {
         }
       }
     }
+    return areas;
   }
 
-  final _areas = <String, Map<String, _Chapter>>{};
+  final _areas = <String, Map<String, Map<String, _Chapter>>>{};
   final _areaOfSeries = <String, String>{};
   final _areaOf = <String, String>{};
 
   /// The classes that read [chapterKey]; null when none does. Those of the
   /// area [first] lead, which makes them the ones the reader starts with; the
   /// others follow in the catalog's order.
-  ChapterAlignments? of(String chapterKey, {required String? first}) {
+  ChapterAlignments? of(
+    String chapterKey, {
+    required String? first,
+    required AppLocalizations words,
+  }) {
+    final areas = _areasIn(words);
     final lectures = <ChapterAlignmentsLecture>[];
     final lines = <String, List<ChapterAlignmentsRef>>{};
     for (final area in [
-      if (_areas.containsKey(first)) first,
-      ..._areas.keys.where((a) => a != first),
+      if (areas.containsKey(first)) first,
+      ...areas.keys.where((a) => a != first),
     ]) {
-      final chapter = _areas[area]![chapterKey];
+      final chapter = areas[area]![chapterKey];
       if (chapter == null) continue;
       final before = lectures.length;
       lectures.addAll(chapter.lectures);
@@ -109,15 +134,20 @@ class TanyaAlignments {
   String? areaOfSeries(String? seriesId) => _areaOfSeries[seriesId];
 
   /// The area whose classes the text starts with while no language is picked
-  /// in the reader: the one of the Tanya class in the player, else the one
-  /// chosen on the home page. Null for neither: the catalog's first.
+  /// in the reader: the one of the Tanya class in the player, else the only
+  /// one the listener shows classes in. Null for neither: the catalog's first.
   late final area = Provider<String?>(
     (ref) =>
         _areaOf[ref.watch(
           playbackProvider.select((s) => s.currentLecture?.id),
         )] ??
-        ref.watch(currentAreaProvider)?.id,
+        _onlyShown(ref.watch(hiddenLanguagesProvider)),
   );
+
+  String? _onlyShown(Set<String> hidden) {
+    final shown = {..._areaOfSeries.values}.difference(hidden);
+    return shown.length == 1 ? shown.single : null;
+  }
 
   /// The Tanya series, the one the listener is likeliest to want first: the
   /// one picked in the reader, else [area]'s.
@@ -138,17 +168,35 @@ class TanyaAlignments {
   });
 
   /// Gives the text reader these alignments, after `textReaderOverrides`.
-  late final Override override = chapterAlignmentsProvider.overrideWith(
-    (ref, key) async => of(key, first: ref.watch(area)),
-  );
+  late final List<Override> overrides = [
+    chapterAlignmentsProvider.overrideWith(
+      (ref, key) async => of(
+        key,
+        first: ref.watch(area),
+        words: ref.watch(interfaceWordsProvider),
+      ),
+    ),
+    // The classes without timings, which only open their chapter.
+    chapterHasUnalignedClassProvider.overrideWithValue(
+      tanyaChapters(_catalog).values.toSet().contains,
+    ),
+  ];
 }
 
 /// The reader's words for a choice between languages.
-const tanyaSeriesWording = SeriesWording(
-  name: 'Language of the classes',
-  another: 'a class in another language',
-  noneOnLine: 'No class in this language reads this line',
-  noneOnChapter: 'No class in your language reads this perek',
+SeriesWording tanyaSeriesWording(AppLocalizations words) => words.pick(
+  en: const SeriesWording(
+    name: 'Language of the classes',
+    another: 'a class in another language',
+    noneOnLine: 'No class in this language reads this line',
+    noneOnChapter: 'No class in your language reads this perek',
+  ),
+  he: const SeriesWording(
+    name: 'שפת השיעורים',
+    another: 'שיעור בשפה אחרת',
+    noneOnLine: 'אין שיעור בשפה זו על שורה זו',
+    noneOnChapter: 'אין שיעור בשפה שנבחרה על פרק זה',
+  ),
 );
 
 class _Chapter {

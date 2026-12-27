@@ -3,6 +3,7 @@ import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../router/downloads_route.dart';
@@ -19,7 +20,9 @@ class DownloadsAction extends ConsumerWidget {
     final active = ref.watch(activeDownloadCountProvider);
     return IconButton(
       key: TestKeys.downloadsAction,
-      tooltip: active == 0 ? 'Downloads' : 'Downloads ($active in progress)',
+      tooltip: active == 0
+          ? context.l10n.downloads
+          : context.l10n.downloadsInProgress(active),
       icon: Badge.count(
         count: active,
         isLabelVisible: active > 0,
@@ -74,6 +77,7 @@ class LectureDownloadButton extends ConsumerWidget {
       title: title ?? lecture?.title,
       onDownload: () async {
         final messenger = ScaffoldMessenger.maybeOf(context);
+        final l10n = context.l10n;
         try {
           final l =
               lecture ??
@@ -82,7 +86,7 @@ class LectureDownloadButton extends ConsumerWidget {
           await service.download(l);
         } on Object {
           messenger?.showSnackBar(
-            const SnackBar(content: Text("Couldn't download this class")),
+            SnackBar(content: Text(l10n.downloadNotStarted)),
           );
         }
       },
@@ -165,6 +169,7 @@ Future<void> startBulkDownload(
   if (pending.isEmpty) return;
   final batch = pending.take(kBulkDownloadCap).toList();
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = context.l10n;
   final router = GoRouter.maybeOf(context);
   if (batch.length > kBulkConfirmAbove) {
     final lengths = {for (final i in items) i.id: i.durationSeconds};
@@ -172,25 +177,23 @@ Future<void> startBulkDownload(
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Download ${batch.length} classes?'),
+        title: Text(l10n.downloadClassesQuestion(batch.length)),
         content: Text(
           [
             if (pending.length > batch.length)
-              '${pending.length} classes here aren\'t downloaded yet. '
-                  'This downloads the first ${batch.length}; download the '
-                  'rest afterwards.',
-            if (seconds > 0) 'About ${formatLength(seconds)} of audio.',
+              l10n.downloadCapped(pending.length, batch.length),
+            if (seconds > 0) l10n.aboutAudio(formatLength(l10n, seconds)),
             if (caveat != null) caveat,
           ].join('\n\n'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Download'),
+            child: Text(l10n.download),
           ),
         ],
       ),
@@ -203,15 +206,13 @@ Future<void> startBulkDownload(
     SnackBar(
       content: Text(
         queued == 0
-            ? "Couldn't start the downloads"
-            : queued == 1
-            ? 'Downloading 1 class'
-            : 'Downloading $queued classes',
+            ? l10n.downloadsNotStarted
+            : l10n.downloadingClasses(queued),
       ),
       action: queued == 0 || router == null
           ? null
           : SnackBarAction(
-              label: 'View',
+              label: l10n.view,
               onPressed: () => openDownloads(router),
             ),
     ),
@@ -223,21 +224,16 @@ Future<bool> confirmRemoveDownloads(BuildContext context, int count) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(
-        count == 1 ? 'Remove 1 download?' : 'Remove $count downloads?',
-      ),
-      content: const Text(
-        'The files are deleted from this device. You can still stream the '
-        'classes, or download them again.',
-      ),
+      title: Text(ctx.l10n.removeDownloadsQuestion(count)),
+      content: Text(ctx.l10n.removeDownloadsDetail),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(ctx.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Remove'),
+          child: Text(ctx.l10n.remove),
         ),
       ],
     ),

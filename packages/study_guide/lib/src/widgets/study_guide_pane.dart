@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:text_shell/text_shell_plugin.dart' show LineClassStart, LineTap;
@@ -1344,10 +1345,12 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
         ordinal: ordinal,
         title: widget.lectureTitle?.call(lectureId),
       ),
-      GuideFooterItem() => GuideFooter(
-        previous: widget.previous,
-        next: widget.next,
-        onOpen: widget.onOpenChapter,
+      GuideFooterItem() => InterfaceDirection(
+        child: GuideFooter(
+          previous: widget.previous,
+          next: widget.next,
+          onOpen: widget.onOpenChapter,
+        ),
       ),
     };
   }
@@ -1475,9 +1478,11 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
                 ),
               ),
               if (continues != null)
-                ContinueBar(
-                  label: 'The class continues in ${continues.label}',
-                  onOpen: () => widget.onOpenChapter(continues.key),
+                InterfaceDirection(
+                  child: ContinueBar(
+                    label: context.l10n.classContinuesIn(continues.label),
+                    onOpen: () => widget.onOpenChapter(continues.key),
+                  ),
                 ),
             ],
           );

@@ -1,0 +1,21 @@
+name: l10n
+description: >-
+  The words of the interface, in English and Hebrew, for every shared
+  package, with the helpers that keep mixed-direction text in order.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.10.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # Generates lib/src/generated from arb/ (see l10n.yaml).
+  generate: true

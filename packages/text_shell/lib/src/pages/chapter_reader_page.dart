@@ -6,6 +6,7 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:ui/ui.dart';
 
@@ -366,7 +367,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // The intro offer, when there is one, is up in the player area by now
     // (fromStartOfferProvider); the note shows above the player, beside it.
     if (result == null) {
-      _note('That class is not available right now.');
+      _note(context.l10n.classUnavailable);
       return;
     }
     final now = index.lecture(result.lectureId);
@@ -376,13 +377,19 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         break;
       case LinePlayNote.otherTeacher:
         _note(
-          '${words.noneOnLine}; playing '
-          '${now == null ? words.another : '${now.series}: ${now.title}'}.',
+          context.l10n.playingInstead(
+            words.noneOnLine,
+            isolated(
+              now == null ? words.another : '${now.series}: ${now.title}',
+            ),
+          ),
         );
       case LinePlayNote.teacherNotOnChapter:
         _note(
-          '${words.noneOnChapter}; playing '
-          '${now?.series ?? words.another}.',
+          context.l10n.playingInstead(
+            words.noneOnChapter,
+            isolated(now?.series ?? words.another),
+          ),
         );
     }
   }
@@ -413,7 +420,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         : await playback.playLecture(widget.chapterKey, lectureId, at);
     if (!mounted) return ok;
     if (!ok) {
-      _note('That class is not available right now.');
+      _note(context.l10n.classUnavailable);
       return false;
     }
     final data = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
@@ -490,7 +497,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     if (!mounted || _revealFor != lecture.id) return;
     if (!ok) {
       _revealFor = null;
-      _note('That class is not available right now.');
+      _note(context.l10n.classUnavailable);
       return;
     }
     if (ref.read(playbackProvider).currentLecture?.id != lecture.id) {
@@ -687,7 +694,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
         classStart: start == null
             ? null
             : LineClassStart(
-                label: classStartLabel(start),
+                label: classStartLabel(context.l10n, start),
                 onPlay: () => _playAt(start.lectureId, start.start),
               ),
       );
@@ -815,7 +822,7 @@ class _ClassSheetBinding extends ConsumerWidget {
       title: teacher?.title,
       header: downloads && teacher != null && mine.length >= 2
           ? GroupDownloadBar(
-              title: 'All ${mine.length} classes on this chapter',
+              title: context.l10n.allClassesOnChapter(mine.length),
               items: [
                 for (final c in mine)
                   (id: c.id, durationSeconds: c.durationSeconds ?? 0),

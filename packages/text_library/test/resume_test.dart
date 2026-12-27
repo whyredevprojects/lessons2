@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_library/text_library.dart';
@@ -147,6 +148,7 @@ void main() {
     TextSource? source,
     List<Override> overrides = const [],
     Size size = const Size(400, 900),
+    InterfaceLanguage language = InterfaceLanguage.english,
   }) async {
     tester.view
       ..physicalSize = size
@@ -167,7 +169,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         ...textReaderOverrides(source: source ?? _Source(), settings: settings),
-        ...textLibraryOverrides(_library),
+        ...textLibraryOverrides((_) => _library),
         contentDataSourceProvider.overrideWithValue(FakeContent()),
         playbackProvider.overrideWith(FakeReaderPlayback.new),
         userStateDataSourceProvider.overrideWithValue(
@@ -185,7 +187,14 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          locale: language.locale,
+          supportedLocales: [
+            for (final l in InterfaceLanguage.values) l.locale,
+          ],
+          localizationsDelegates: interfaceDelegates,
+          routerConfig: router,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -252,6 +261,22 @@ void main() {
     await tap(tester, find.text('Likkutei Amarim · Chapter 1'));
     expect(find.byType(BottomSheet), findsNothing);
     expect(router.state.uri.toString(), '/text/t1?line=l2');
+  });
+
+  testWidgets('in Hebrew the cards and the sheet are too', (tester) async {
+    await pump(
+      tester,
+      read: read,
+      user: listened(),
+      at: contentsLocation('tanya'),
+      language: InterfaceLanguage.hebrew,
+    );
+    expect(find.text('המשך קריאה'), findsOneWidget);
+    expect(find.text('המשך האזנה'), findsOneWidget);
+    await tap(tester, find.text('עוד').first);
+    expect(find.text('נקראו לאחרונה · Tanya'), findsOneWidget);
+    expect(find.text('זה עתה'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('one chapter read has no More', (tester) async {

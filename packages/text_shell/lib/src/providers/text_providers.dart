@@ -1,3 +1,5 @@
+import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
@@ -20,14 +22,16 @@ TextSettingsStore textSettingsStore(Ref ref) => MemoryTextSettingsStore();
 
 /// The book's title, shown in the app bar.
 @Riverpod(keepAlive: true)
-String textShellTitle(Ref ref) => 'Text';
+String textShellTitle(Ref ref) => ref.watch(interfaceWordsProvider).text;
 
 /// How a chapter is named, by its key and its index in the book: the reader's
 /// heading and links, the book's home. The app overrides it for a book whose
 /// chapters don't simply count from 1.
 @Riverpod(keepAlive: true)
-ChapterName chapterName(Ref ref) =>
-    (key, index) => 'Chapter ${index + 1}';
+ChapterName chapterName(Ref ref) {
+  final words = ref.watch(interfaceWordsProvider);
+  return (key, index) => words.chapterNumber(index + 1);
+}
 
 /// The chapter's number in the contents, or a letter or two in its place;
 /// overridden along with [chapterName].
@@ -43,11 +47,19 @@ typedef ChapterName = String Function(String key, int index);
 String? Function(String key) chapterBook(Ref ref) =>
     (key) => null;
 
+/// Whether a class is known to learn a chapter that none is aligned to, so
+/// that the contents don't say it has none. Overridden by an app whose
+/// catalog knows of such classes.
+@Riverpod(keepAlive: true)
+bool Function(String key) chapterHasUnalignedClass(Ref ref) =>
+    (key) => false;
+
 /// What the reader calls the choice between a chapter's series of classes;
 /// overridden by an app whose series differ in something else than the
 /// teacher (the language, say).
 @Riverpod(keepAlive: true)
-SeriesWording seriesWording(Ref ref) => const SeriesWording();
+SeriesWording seriesWording(Ref ref) =>
+    SeriesWording.teachers(ref.watch(interfaceWordsProvider));
 
 /// Whether the reader's series is the chosen class's, over the one picked.
 /// Overridden by an app whose catalog leads to a class on a text from many
@@ -57,14 +69,20 @@ SeriesWording seriesWording(Ref ref) => const SeriesWording();
 bool seriesFollowsClass(Ref ref) => false;
 
 /// The reader's words for a class series, the one picked and the others: by
-/// default, each is a teacher.
+/// default, each is a teacher ([SeriesWording.teachers]).
 final class SeriesWording {
   const SeriesWording({
-    this.name = 'Teacher',
-    this.another = 'another teacher',
-    this.noneOnLine = 'Your teacher has no class on this line',
-    this.noneOnChapter = 'Your teacher has no classes on this chapter',
+    required this.name,
+    required this.another,
+    required this.noneOnLine,
+    required this.noneOnChapter,
   });
+
+  SeriesWording.teachers(AppLocalizations words)
+    : name = words.teacher,
+      another = words.anotherTeacher,
+      noneOnLine = words.noneOnLine,
+      noneOnChapter = words.noneOnChapter;
 
   /// What is being picked.
   final String name;

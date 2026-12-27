@@ -16,6 +16,7 @@ import '../playback/resume_point.dart';
 import 'app_settings_provider.dart';
 import 'audio_version_providers.dart';
 import 'infrastructure_providers.dart';
+import 'interface_language.dart';
 import 'offline_providers.dart';
 import 'playback_state.dart';
 import 'recents_providers.dart';
@@ -52,7 +53,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   static const _positionSaveInterval = Duration(seconds: 5);
-  static const _playbackFailed = 'Playback failed. Please try again.';
+  String get _playbackFailed => ref.read(interfaceWordsProvider).playbackFailed;
   DateTime? _lastSavedAt;
 
   late UserStateDataSource _userStateDS;

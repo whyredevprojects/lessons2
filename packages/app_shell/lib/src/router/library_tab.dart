@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ui/ui.dart';
@@ -25,7 +26,9 @@ final class LibraryTab {
   /// What is saved when the listener makes it the start screen
   /// (`AppSettings.startDestination`): unique, and never renamed.
   final String name;
-  final String label;
+
+  /// Its label, in the interface's language.
+  final String Function(AppLocalizations words) label;
   final IconData icon;
   final IconData selectedIcon;
 
@@ -36,10 +39,10 @@ final class LibraryTab {
 
   String get location => route.path;
 
-  NavTab get navTab => NavTab(
+  NavTab navTab(AppLocalizations words) => NavTab(
     icon: icon,
     selectedIcon: selectedIcon,
-    label: label,
+    label: label(words),
     destinationKey: key,
   );
 }
@@ -51,7 +54,7 @@ final class LibraryTab {
 List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
   LibraryTab(
     name: 'home',
-    label: 'Home',
+    label: (w) => w.home,
     icon: Icons.home_outlined,
     selectedIcon: Icons.home,
     route: lectureLibraryRoute(),
@@ -60,7 +63,7 @@ List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
   ...ref.read(libraryConfigProvider).tabs,
   LibraryTab(
     name: 'progress',
-    label: 'Progress',
+    label: (w) => w.progress,
     icon: Icons.trending_up_outlined,
     selectedIcon: Icons.trending_up,
     route: progressRoute(),
@@ -68,7 +71,7 @@ List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
   ),
   LibraryTab(
     name: 'favorites',
-    label: 'Favorites',
+    label: (w) => w.favorites,
     icon: Icons.favorite_outline,
     selectedIcon: Icons.favorite,
     route: favoritesRoute(),

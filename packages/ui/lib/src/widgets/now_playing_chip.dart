@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test_keys.dart';
@@ -20,9 +21,9 @@ class NowPlayingChip extends StatelessWidget {
       child: Icon(below ? Icons.arrow_downward : Icons.arrow_upward, size: 18),
     ),
     label: Semantics(
-      label: 'Back to now playing',
+      label: context.l10n.backToNowPlaying,
       excludeSemantics: true,
-      child: const Text('Now playing'),
+      child: Text(context.l10n.nowPlaying),
     ),
     elevation: 2,
   );

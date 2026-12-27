@@ -74,16 +74,13 @@ abstract class TestKeys {
   static const menuSettings = Key('menu_settings');
   static const menuAbout = Key('menu_about');
 
-  // Areas: in the menu, on the first-launch chooser and in the switcher
-  static const areaSwitcher = Key('area_switcher');
-  static const areaChooser = Key('area_chooser');
-  static Key menuArea(String areaId) => Key('menu_area_$areaId');
-  static Key chooserArea(String areaId) => Key('chooser_area_$areaId');
-  static Key switcherArea(String areaId) => Key('switcher_area_$areaId');
+  // The languages of the classes: the app bar's button, and each choice
+  static const languageFilter = Key('language_filter');
+  static Key classLanguage(String code) => Key('class_language_$code');
 
   // Settings
-  static Key settingsArea(String areaId) => Key('settings_area_$areaId');
   static const settingsAudioVersion = Key('settings_audio_version');
+  static Key settingsLanguage(String code) => Key('settings_language_$code');
   static const settingsAutoplay = Key('settings_autoplay');
 
   // Downloads

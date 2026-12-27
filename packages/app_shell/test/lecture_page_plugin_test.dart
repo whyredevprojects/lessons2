@@ -130,7 +130,7 @@ class _App {
             tabs: [
               LibraryTab(
                 name: 'text',
-                label: 'Text',
+                label: (_) => 'Text',
                 icon: Icons.menu_book_outlined,
                 selectedIcon: Icons.menu_book,
                 route: GoRoute(

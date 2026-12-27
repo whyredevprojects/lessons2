@@ -1,7 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'content_area.dart';
-
 part 'top_level.freezed.dart';
 part 'top_level.g.dart';
 
@@ -38,13 +36,7 @@ abstract class TopLevelItem with _$TopLevelItem {
 abstract class HomeData with _$HomeData {
   const factory HomeData({
     String? heroImageUrl,
-
-    /// The home tiles of a catalog without [areas].
     @Default([]) List<TopLevelItem> topLevelItems,
-
-    /// The areas to choose from, each with its own tiles; empty for a
-    /// catalog that has none.
-    @Default([]) List<ContentArea> areas,
   }) = _HomeData;
 
   factory HomeData.fromJson(Map<String, dynamic> json) =>

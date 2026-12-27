@@ -2,14 +2,22 @@ import 'dart:io';
 
 import 'package:data_models/data_models.dart';
 import 'package:emunas/src/emunas_content_data_source.dart';
+import 'package:emunas/src/tanya_alignments.dart';
 import 'package:emunas/src/tanya_chapters.dart';
 import 'package:emunas/src/tanya_text.dart';
 import 'package:emunas_data/emunas_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:seforim_offline/seforim_offline.dart';
+import 'package:text_shell/text_shell.dart'
+    show chapterHasUnalignedClassProvider;
 import 'package:text_shell/text_shell_plugin.dart' show chapterParagraphs;
 
 import 'support/package_root.dart';
+
+/// Without the invisible direction marks.
+String plain(String s) => s.replaceAll(RegExp('[\u2066-\u2069]'), '');
 
 /// The whole catalog of `emunas_snapshot`.
 void main() {
@@ -19,7 +27,7 @@ void main() {
 
   test('every class is reached once, under a title of its own', () async {
     final catalog = parseCatalog(file.readAsBytesSync());
-    final source = EmunasContentDataSource(catalog);
+    final source = EmunasContentDataSource(catalog, words: englishWords);
     final reached = <Lecture>[];
 
     Future<void> walk(String tagId) async {
@@ -42,9 +50,13 @@ void main() {
       }
     }
 
-    final areas = (await source.getHomeData()).areas;
-    expect(areas.map((a) => a.id), ['en', 'yi']);
-    for (final item in areas.expand((a) => a.topLevelItems)) {
+    final home = (await source.getHomeData()).topLevelItems;
+    // The languages' folders are one; a series of each stays its own.
+    final titles = [for (final i in home) plain(i.title)];
+    expect(titles, containsAll(['Purim Seudos', 'Tanya · English']));
+    expect(titles.toSet().length, titles.length);
+    expect(titles.where((t) => t.startsWith('Parsha')), ['Parsha']);
+    for (final item in home) {
       await walk((item.target as NavigationTagTarget).tagId);
     }
 
@@ -101,5 +113,30 @@ void main() {
         expect(lines[TanyaChapters.keys[r.chapter]], contains(r.lineId));
       }
     }
+  });
+
+  test('chapters with only untimed classes are not said to have none', () {
+    final catalog = parseCatalog(file.readAsBytesSync());
+    final alignments = TanyaAlignments(
+      catalog,
+      parseTanyaTimings(
+        File.fromUri(
+          packageRoot('emunas_snapshot')
+              .resolve('data/v1/tanya-timings.json.gzip'),
+        ).readAsBytesSync(),
+      ),
+    );
+    final container = ProviderContainer(overrides: alignments.overrides);
+    addTearDown(container.dispose);
+    final known = container.read(chapterHasUnalignedClassProvider);
+    final untimed = [
+      for (final key in TanyaChapters.keys)
+        if (known(key) &&
+            alignments.of(key, first: null, words: englishWords) == null)
+          key,
+    ];
+    expect(untimed, contains(TanyaChapters.foreword));
+    expect(untimed, contains(TanyaChapters.key(22)));
+    expect(known(TanyaChapters.key(40)), isFalse);
   });
 }

@@ -6,6 +6,7 @@ import 'package:chassidus_archive/src/catalog_index.dart';
 import 'package:chassidus_archive/src/sefarim_text.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 
 import 'support/sample_archive.dart';
 
@@ -127,6 +128,7 @@ void main() {
       for (final l in (await source.alignments(
         'tanya:1',
         (r) => r.language == language,
+        englishWords,
       ))!.lectures)
         l.id,
     ];

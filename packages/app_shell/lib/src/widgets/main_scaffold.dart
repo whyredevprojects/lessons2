@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 
 import '../library_config.dart';
 import '../router/library_paths.dart';
@@ -33,7 +34,7 @@ class AppShellWrapper extends ConsumerStatefulWidget {
 
 class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
   Future<void> _onNavLongPress(BuildContext context, LibraryTab tab) async {
-    if (await confirmStartScreen(context, tab.label)) {
+    if (await confirmStartScreen(context, tab.label(context.l10n))) {
       await ref
           .read(appSettingsProvider.notifier)
           .setStartDestination(tab.name);
@@ -41,7 +42,6 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
   }
 
   late final _tabs = ref.read(libraryTabsProvider);
-  late final _navTabs = List<NavTab>.unmodifiable(_tabs.map((t) => t.navTab));
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +79,9 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         startIndex: startIndex,
         child: AppScaffold(
           title: config.title,
-          menu: config.showMenu ? const AppMenu() : null,
+          menu: AppMenu(title: config.title),
           breadcrumbs: breadcrumbs,
-          tabs: _navTabs,
+          tabs: [for (final t in _tabs) t.navTab(context.l10n)],
           currentNavIndex: shell.currentIndex,
           onNavIndexChanged: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),

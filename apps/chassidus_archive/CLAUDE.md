@@ -9,18 +9,17 @@ The way through it follows the archive's plain site, not its mini-sites.
 
 ## What is here, and what is not
 
-- This folder holds what is the archive's own: the tree of pages, the
-  language filter, and mapping the data onto the packages' models. Anything
+- This folder holds what is the archive's own: the tree of pages
+  and mapping the data onto the packages' models. Anything
   another app could want belongs in a package.
 - **The data is the chassidus-archive repository's**, in two packages
   (README). Nothing is fetched but the audio, fonts included: the privacy
   policy and the store's forms (`store/play-answers.md`) say so. Fix a title, a speaker or a timing there,
   never here, and don't work a fact out of a title: a field that is missing
   is added to the data.
-- **The language filter is `language_filter.dart` and what it is passed to.**
-  Nothing in the core knows of it: the button goes in through
-  `LibraryConfig.appBarActions`, and the lists and the reader are given the
-  languages. To swap it for another way of choosing, replace that file.
+- **The language filter is `packages/app_shell`'s**, the same as Emunas's; the
+  lists and the reader are given what it hides. Names (folders, speakers,
+  sefarim) are in the interface's language, which is another setting.
 
 ## The tree of pages
 
@@ -45,7 +44,7 @@ where it is and what narrows it. Its rules, which
   always shows.
 - **A class has many ways to it.** Its trail and autoplay go by the page it
   was last listed on (`PagesSeen`), so they follow how the listener came.
-- **Hebrew-script text carries its own direction** (`bidi.dart`).
+- **Hebrew-script text carries its own direction** (`packages/l10n`'s marks).
 - **The notes are shown with the notice that AI wrote them**, and every class
   links to its page at its source.
 - **The texts' licenses are credited in About, from the data.** Most are

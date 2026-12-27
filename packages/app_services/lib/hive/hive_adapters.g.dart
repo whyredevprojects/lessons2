@@ -187,6 +187,7 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       autoDownloadMaxKept: fields[4] == null ? 10 : (fields[4] as num).toInt(),
       autoDownloadWifiOnly: fields[5] == null ? true : fields[5] as bool,
       appearance: fields[6] == null ? 'system' : fields[6] as String,
+      language: fields[9] == null ? 'system' : fields[9] as String,
       areaId: fields[7] as String?,
       audioVersion: fields[8] as String?,
     );
@@ -195,7 +196,7 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.startDestination)
       ..writeByte(1)
@@ -213,7 +214,9 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(7)
       ..write(obj.areaId)
       ..writeByte(8)
-      ..write(obj.audioVersion);
+      ..write(obj.audioVersion)
+      ..writeByte(9)
+      ..write(obj.language);
   }
 
   @override

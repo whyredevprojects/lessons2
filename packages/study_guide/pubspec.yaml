@@ -10,6 +10,8 @@ environment:
   flutter: ^3.47.0
 resolution: workspace
 dependencies:
+  l10n:
+    path: ../l10n
   app_core:
     path: ../app_core
   # Its public seam only (text_shell.dart, text_shell_plugin.dart).
@@ -32,6 +34,9 @@ dependencies:
   # in view.
   scrollable_positioned_list: ^0.3.8
 dev_dependencies:
+  # What the plugin adds to the app's Settings.
+  app_shell:
+    path: ../app_shell
   data_models:
     path: ../data_models
   flutter_test:

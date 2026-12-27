@@ -1,4 +1,6 @@
 import 'package:app_shell/lecture_page_plugin.dart';
+import 'package:app_shell/app_shell.dart'
+    show interfaceLanguageProvider, interfaceWordsProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
@@ -66,10 +68,16 @@ class ClassNotesPlugin extends LecturePagePlugin {
     final notes = ref.watch(_notes(scope.lecture.id)).value;
     if (notes == null) return const [];
     final picked = _language(notes.defaultLanguage);
-    final edition = notes.edition(ref.watch(picked));
+    final edition = notes.edition(
+      ref.watch(picked) ??
+          (notes.opensInInterfaceLanguage
+              ? ref.watch(interfaceLanguageProvider).code
+              : null),
+    );
     if (edition == null) return const [];
     final (:following, :wayBack) = ref.watch(_follow(scope.lecture.id));
 
+    final words = ref.watch(interfaceWordsProvider);
     LectureTab tab(String id, String label, NotesTabContent content) =>
         LectureTab(
           id: 'class_notes_$id',
@@ -100,12 +108,12 @@ class ClassNotesPlugin extends LecturePagePlugin {
 
     return [
       if (edition.summary != null || any(edition.highlights))
-        tab('summary', 'Summary', NotesTabContent.summary),
+        tab('summary', words.summary, NotesTabContent.summary),
       if (edition.chapters.isNotEmpty)
-        tab('chapters', 'Chapters', NotesTabContent.chapters),
+        tab('chapters', words.notesChapters, NotesTabContent.chapters),
       if (any(edition.writeup))
-        tab('writeup', 'Write-up', NotesTabContent.writeup),
-      if (any(edition.more)) tab('more', 'More', NotesTabContent.more),
+        tab('writeup', words.writeup, NotesTabContent.writeup),
+      if (any(edition.more)) tab('more', words.more, NotesTabContent.more),
     ];
   }
 }

@@ -1,3 +1,5 @@
+import 'package:l10n/l10n.dart';
+
 import '../model/study_model.dart';
 import 'audio_anchors.dart';
 
@@ -177,11 +179,11 @@ final class GuideContents {
 
   /// The text of a play button from [start]: "Class 2 · 14:05" in a guide
   /// of more than one class, else "14:05". Null without a start.
-  String? pillText(StudyGuideAudio? start) {
+  String? pillText(AppLocalizations words, StudyGuideAudio? start) {
     final at = start?.start;
     if (start == null || at == null) return null;
     return lectures.length > 1
-        ? 'Class ${ordinalOf(start.lecture)} · ${clockTime(at)}'
+        ? words.classOrdinalAt(ordinalOf(start.lecture), clockTime(at))
         : clockTime(at);
   }
 }

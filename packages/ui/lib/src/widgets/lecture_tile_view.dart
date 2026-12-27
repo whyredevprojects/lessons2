@@ -58,7 +58,11 @@ class LectureTileView extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          child: LinearProgressIndicator(value: fraction, minHeight: 2),
+          // Time runs left to right in every language.
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: LinearProgressIndicator(value: fraction, minHeight: 2),
+          ),
         ),
       ],
     );
@@ -81,8 +85,8 @@ class LectureTileView extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         playIcon,
-        Positioned(
-          right: 2,
+        PositionedDirectional(
+          end: 2,
           bottom: 2,
           child: CircleAvatar(
             radius: 7,

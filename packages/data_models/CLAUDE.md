@@ -55,11 +55,6 @@ Content types:
 - `NavigationCrumb` — `{ title, target: NavigationChild }`, used to render
   breadcrumb trails.
 - `HomeData` + `TopLevelItem` + `TopLevelTarget` — the home screen feed.
-- `ContentArea` — a part of the catalog to choose from (one language's
-  classes, say): a named set of home tiles in `HomeData.areas`, never a
-  separate catalog. All areas share one content tree, so a saved id resolves
-  whichever area is chosen. Which area shows, and "every tile", are decided
-  in `home_areas.dart`.
 - `TopLevelTarget` is a sealed union of `NavigationTagTarget | MetaTagTarget`.
 
 User state types (stored in Hive by `app_services`):

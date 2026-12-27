@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 /// The classes aligned to a chapter, summed up for the contents.
@@ -15,8 +16,8 @@ final class ChapterClasses {
   final List<String> teachers;
 
   /// "12 classes: teacher A, teacher B", for a tooltip or screen reader.
-  String get description {
-    final c = classes == 1 ? '1 class' : '$classes classes';
+  String description(AppLocalizations words) {
+    final c = words.classCount(classes);
     return teachers.isEmpty ? c : '$c: ${teachers.join(', ')}';
   }
 }

@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import 'auto_download_settings_page.dart';
@@ -30,12 +31,12 @@ class DownloadsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Downloads'),
+        title: Text(context.l10n.downloads),
         leading: context.canPop()
             ? null
             : IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: context.l10n.close,
                 onPressed: () => context.go(homeLocation),
               ),
       ),
@@ -55,26 +56,25 @@ class DownloadsPage extends ConsumerWidget {
               error: (e, _) => [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Error: $e'),
+                  child: Text(context.l10n.error('$e')),
                 ),
               ],
               data: (downloads) => _lists(context, ref, service, downloads),
             ),
             if (service.supportsCustomLocation) ...[
               const Divider(height: 32),
-              _sectionHeader(context, 'Download location'),
+              _sectionHeader(context, context.l10n.downloadLocation),
               ListTile(
                 leading: const Icon(Icons.folder_outlined),
                 title: Text(
                   locationUri == null
-                      ? 'App storage (default)'
-                      : (locationName ?? 'Picked folder'),
+                      ? context.l10n.appStorage
+                      : (locationName ?? context.l10n.pickedFolder),
                 ),
                 subtitle: Text(
                   locationUri == null
-                      ? 'Pick a folder to see downloads in your files app. '
-                            'Changes apply to future downloads only.'
-                      : 'Changes apply to future downloads only.',
+                      ? context.l10n.pickFolderDetail
+                      : context.l10n.futureDownloadsOnly,
                 ),
               ),
               Padding(
@@ -83,13 +83,13 @@ class DownloadsPage extends ConsumerWidget {
                   children: [
                     FilledButton(
                       onPressed: service.pickLocation,
-                      child: const Text('Change'),
+                      child: Text(context.l10n.change),
                     ),
                     if (locationUri != null) ...[
                       const SizedBox(width: 12),
                       OutlinedButton(
                         onPressed: service.clearLocation,
-                        child: const Text('Use app storage'),
+                        child: Text(context.l10n.useAppStorage),
                       ),
                     ],
                   ],
@@ -115,12 +115,12 @@ class DownloadsPage extends ConsumerWidget {
       if (active.isNotEmpty) ...[
         _sectionHeader(
           context,
-          'Downloading (${active.length})',
+          context.l10n.downloadingCount(active.length),
           action: TextButton(
             onPressed: () => cancelDownloads(service, [
               for (final d in active) d.lectureId,
             ], ref.read(downloadIndexProvider)),
-            child: const Text('Cancel all'),
+            child: Text(context.l10n.cancelAll),
           ),
         ),
         for (final d in active)
@@ -134,24 +134,22 @@ class DownloadsPage extends ConsumerWidget {
             ),
             trailing: IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Cancel download',
+              tooltip: context.l10n.cancelDownload,
               onPressed: () => service.cancel(d.lectureId),
             ),
           ),
         const Divider(height: 32),
       ],
-      _sectionHeader(context, 'Downloaded'),
+      _sectionHeader(context, context.l10n.downloaded),
       if (completed.isEmpty)
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Text('No downloads yet.'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Text(context.l10n.noDownloads),
         )
       else ...[
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            completed.length == 1 ? '1 class' : '${completed.length} classes',
-          ),
+          child: Text(context.l10n.classCount(completed.length)),
         ),
         for (final d in completed)
           ListTile(
@@ -160,7 +158,7 @@ class DownloadsPage extends ConsumerWidget {
             subtitle: _FileSize(d.lectureId),
             trailing: IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Remove download',
+              tooltip: context.l10n.removeDownload,
               onPressed: () => service.delete(d.lectureId),
             ),
           ),
@@ -170,7 +168,7 @@ class DownloadsPage extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
               icon: const Icon(Icons.delete_sweep_outlined),
-              label: const Text('Delete all'),
+              label: Text(context.l10n.deleteAll),
               onPressed: () async {
                 if (!await confirmRemoveDownloads(context, completed.length)) {
                   return;
@@ -188,7 +186,7 @@ class DownloadsPage extends ConsumerWidget {
 
   Widget _sectionHeader(BuildContext context, String label, {Widget? action}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 8, 8),
       child: Row(
         children: [
           Expanded(
@@ -210,10 +208,10 @@ class _FileSize extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bytes = ref.watch(downloadFileSizeProvider(lectureId)).value;
-    return Text(bytes == null ? '' : _formatMegabytes(bytes));
+    return Text(bytes == null ? '' : _formatMegabytes(context.l10n, bytes));
   }
 }
 
 /// [bytes] in megabytes to one decimal place ("12.3 MB").
-String _formatMegabytes(int bytes) =>
-    '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+String _formatMegabytes(AppLocalizations l10n, int bytes) =>
+    l10n.megabytes((bytes / (1024 * 1024)).toStringAsFixed(1));

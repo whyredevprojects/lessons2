@@ -32,6 +32,7 @@ lessons2/
 │   ├── emunas/                # Emunas: Harav Moshe Wolfson's shiurim (app_shell), bundled catalog and notes
 │   └── shaar_hayichud/        # Shaar HaYichud: the book's text first (text_shell), real CDN audio
 ├── packages/
+│   ├── l10n/                  # The interface's words, in English and Hebrew, and its language rule
 │   ├── data_models/           # Freezed/JSON models + ContentDataSource interface
 │   ├── data_mock/             # In-memory mock ContentDataSource implementation
 │   ├── app_services/          # Caching + local user state (Hive) services
@@ -90,6 +91,10 @@ shaar_hayichud (apps/shaar_hayichud)
   shared vocabulary: `Lecture`, `Series`, `NavigationTag`, `HomeData`,
   `UserTarget`, `FavoriteItem`, `RecentItem`, plus the `ContentDataSource`
   abstract interface.
+- **`l10n`** has every shared package's words, in English and Hebrew, and what
+  mixed text needs to read well in either direction. Everything that shows
+  words depends on it, and it on nothing here. An app's own words stay in the
+  app (`l10n.pick`).
 - **`data_mock`** implements `ContentDataSource` with hard-coded lectures/series
   for development and demos.
 - **`app_services`** provides `CachingContentDataSource` (decorator for any
@@ -135,14 +140,13 @@ shaar_hayichud (apps/shaar_hayichud)
   `DemoApp`.
 - **`emunas`** maps the catalog and notes bundled from the
   [emunas](https://github.com/whyredevprojects/emunas) repository onto the
-  lecture library, with an area per spoken language and an AI-improved
+  lecture library, with a filter of the spoken languages and an AI-improved
   version of the audio. The data comes in two pub.dev packages:
   [apps/emunas/README.md](apps/emunas/README.md).
 - **`chassidus_archive`** maps the
   [chassidus-archive](https://github.com/yringler/chassidus-archive)
   repository's data (two packages of its own) onto the lecture library, by
-  speaker, sefer, calendar and topic, with a language filter that is the
-  app's alone: [apps/chassidus_archive/README.md](apps/chassidus_archive/README.md).
+  speaker, sefer, calendar and topic, with the same language filter: [apps/chassidus_archive/README.md](apps/chassidus_archive/README.md).
 - **`shaar_hayichud`** builds a `ShaarHayichudContentDataSource` from the
   catalog published by
   [shaar-hayichud-sections](https://github.com/yringler/shaar-hayichud-sections)
@@ -175,6 +179,14 @@ a widget in these apps that reads the legacy `Theme` or
 `MaterialUiCompatibilityBridge`. Wrap a subtree in it if a dependency's own
 widget is ever shown.
 
+## Interface language
+
+Every app's interface is in English and Hebrew: the listener's choice in
+Settings, else English on an English device and Hebrew on any other. A new
+string goes in `packages/l10n` in both languages, never as a literal in a
+widget: [packages/l10n/CLAUDE.md](packages/l10n/CLAUDE.md). It is a separate
+thing from the languages the classes are in, which is app_shell's filter.
+
 ## Common workflows
 
 From the repo root:
@@ -187,6 +199,9 @@ dart pub global run melos bootstrap  # optional, when Melos is installed
 # Run generators for packages that use build_runner
 # (data_models, app_services, app_core, app_shell, text_shell, offline all use generated files).
 melos run build_runner
+
+# Regenerate the interface's words after editing packages/l10n/arb.
+(cd packages/l10n && flutter gen-l10n)
 
 # Analyze / format everything.
 dart run melos exec -- dart analyze
@@ -214,6 +229,7 @@ before committing it.
 - `offline`, `app_services` — Freezed + Hive CE adapters.
 - `app_core` — Riverpod generator + Freezed (for `PlaybackState`).
 - `app_shell`, `text_shell`, `text_sections` — Riverpod generator.
+- `l10n` — `flutter gen-l10n`, not build_runner.
 
 ## Testing
 

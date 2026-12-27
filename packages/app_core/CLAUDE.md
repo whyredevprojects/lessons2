@@ -54,10 +54,14 @@ Simple read-through providers: `lecture(id)`, `series(id)`,
 `seriesLectures(seriesId)`.
 
 ### `home_providers.dart`
-`homeData` — thin wrapper around `getHomeData()`. `currentArea` is the
-catalog area being browsed (`HomeData.areas`), from the saved choice. Only
-the home list depends on it: favorites, recents, progress and playback cover
-every area.
+`homeData` — thin wrapper around `getHomeData()`.
+
+### `interface_language.dart`
+The interface's language: the one saved in the settings, else the device's
+(the rule is [`packages/l10n`](../l10n/CLAUDE.md)'s). `interfaceWordsProvider`
+has its words for text made outside a widget. Whatever a provider words is
+rebuilt when it changes; a router must not be, or the listener loses their
+place, so a shell's labels are functions of the words.
 
 ### `audio_version_providers.dart`
 An app whose catalog carries a second version of its audio describes it in

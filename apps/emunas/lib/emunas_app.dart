@@ -1,6 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'src/emunas_theme.dart';
@@ -14,6 +15,9 @@ class EmunasApp extends ConsumerWidget {
     final (:theme, :darkTheme) = emunasThemes(appearance);
     return MaterialApp.router(
       title: 'Emunas',
+      locale: ref.watch(interfaceLanguageProvider).locale,
+      supportedLocales: [for (final l in InterfaceLanguage.values) l.locale],
+      localizationsDelegates: interfaceDelegates,
       theme: theme,
       darkTheme: darkTheme,
       themeMode: appearance.themeMode,

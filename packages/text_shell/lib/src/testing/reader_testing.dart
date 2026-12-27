@@ -149,7 +149,7 @@ Future<ProviderContainer> readerTestContainer({
           keys: chapterKeys,
         ),
         settings: settings,
-        title: 'T',
+        title: (_) => 'T',
         layout: layout,
         plugins: plugins,
       ),

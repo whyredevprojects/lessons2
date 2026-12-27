@@ -4,6 +4,7 @@ import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/text_playback.dart';
@@ -11,8 +12,6 @@ import '../providers/text_providers.dart';
 import '../router/text_routes.dart';
 import '../router/text_tabs.dart';
 import 'from_start_bar.dart';
-
-final _tabs = [for (final t in TextTab.values) t.navTab];
 
 /// The text shell's scaffold: tabs, breadcrumbs on the lecture library's
 /// pages, and the mini player, which opens the followed chapter when the
@@ -48,7 +47,7 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
 
   Future<void> _onNavLongPress(int index) async {
     final tab = TextTab.values[index];
-    if (await confirmStartScreen(context, tab.label)) {
+    if (await confirmStartScreen(context, tab.label(context.l10n))) {
       await ref
           .read(appSettingsProvider.notifier)
           .setStartDestination(tab.name);
@@ -67,6 +66,7 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
     final startTab = TextTab.byName(
       ref.watch(appSettingsProvider.select((s) => s.startDestination)),
     );
+    final title = ref.watch(textShellTitleProvider);
     final target = deriveTarget(state);
     final breadcrumbs = target == null
         ? const <NavigationCrumb>[]
@@ -85,9 +85,10 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
         navigationShell: navigationShell,
         startIndex: startTab.index,
         child: AppScaffold(
-          title: ref.watch(textShellTitleProvider),
+          title: title,
+          menu: AppMenu(title: title),
           breadcrumbs: breadcrumbs,
-          tabs: _tabs,
+          tabs: [for (final t in TextTab.values) t.navTab(context.l10n)],
           currentNavIndex: navigationShell.currentIndex,
           onNavLongPress: _onNavLongPress,
           onNavIndexChanged: (i) => navigationShell.goBranch(

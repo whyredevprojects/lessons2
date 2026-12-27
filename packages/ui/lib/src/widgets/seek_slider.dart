@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// The player's progress bar: shows [position] within [duration] and seeks
-/// on drag. Disabled while the length is unknown or [onSeek] is null.
+/// on drag. Time runs left to right, whatever the language. Disabled while the length is unknown or [onSeek] is null.
 class SeekSlider extends StatelessWidget {
   const SeekSlider({
     super.key,
@@ -31,7 +31,9 @@ class SeekSlider extends StatelessWidget {
           : null,
     );
     final data = theme;
-    if (data == null) return slider;
-    return SliderTheme(data: data, child: slider);
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: data == null ? slider : SliderTheme(data: data, child: slider),
+    );
   }
 }

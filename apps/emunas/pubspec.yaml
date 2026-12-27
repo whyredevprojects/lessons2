@@ -9,6 +9,8 @@ environment:
 resolution: workspace
 
 dependencies:
+  l10n:
+    path: ../../packages/l10n
   flutter:
     sdk: flutter
   material_ui: ^1.10.0

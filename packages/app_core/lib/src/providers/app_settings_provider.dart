@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../appearance.dart';
@@ -55,8 +56,9 @@ class AppSettingsNotifier extends _$AppSettingsNotifier {
   Future<void> setAppearance(AppearanceMode mode) =>
       _update((s) => s.copyWith(appearance: mode.name));
 
-  /// Saves the catalog area to browse, by id.
-  Future<void> setArea(String id) => _update((s) => s.copyWith(areaId: id));
+  /// Saves the interface's language; null follows the device.
+  Future<void> setLanguage(InterfaceLanguage? language) =>
+      _update((s) => s.copyWith(language: language?.code ?? 'system'));
 
   /// Saves the audio version to prefer; null for the original.
   Future<void> setAudioVersion(String? version) =>

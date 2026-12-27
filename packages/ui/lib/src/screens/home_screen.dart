@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -19,7 +20,7 @@ class HomeScreen extends StatelessWidget {
 
   /// The "More" group's label (its count is appended); it holds the
   /// top-level items marked `extra`.
-  final String moreLabel;
+  final String? moreLabel;
 
   /// Opens the "More" group (e.g. when the class being played is in it).
   final bool moreInitiallyExpanded;
@@ -32,7 +33,7 @@ class HomeScreen extends StatelessWidget {
     required this.onRecentItemTapped,
     this.onViewAllRecents,
     this.header,
-    this.moreLabel = 'More',
+    this.moreLabel,
     this.moreInitiallyExpanded = false,
   });
 
@@ -111,12 +112,15 @@ class HomeScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Recently Played', style: theme.textTheme.titleMedium),
+                    Text(
+                      context.l10n.recentlyPlayed,
+                      style: theme.textTheme.titleMedium,
+                    ),
                     if (onViewAllRecents != null)
                       TextButton(
                         key: TestKeys.recentsViewAll,
                         onPressed: onViewAllRecents,
-                        child: const Text('View All'),
+                        child: Text(context.l10n.viewAll),
                       ),
                   ],
                 ),
@@ -143,7 +147,10 @@ class HomeScreen extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(hPad, 24, hPad, 8),
-              child: Text('Browse', style: theme.textTheme.titleMedium),
+              child: Text(
+                context.l10n.browse,
+                style: theme.textTheme.titleMedium,
+              ),
             ),
           ),
 

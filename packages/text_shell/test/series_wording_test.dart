@@ -5,6 +5,8 @@ import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_testing.dart';
 
+import 'support/find_words.dart';
+
 ChapterAlignmentsLecture _lecture(String id, String series) =>
     ChapterAlignmentsLecture(
       id: id,
@@ -60,7 +62,12 @@ void main() {
       ),
       overrides: [
         seriesWordingProvider.overrideWithValue(
-          const SeriesWording(name: 'Language', noneOnLine: 'Not in it'),
+          const SeriesWording(
+            name: 'Language',
+            another: 'Another language',
+            noneOnLine: 'Not in it',
+            noneOnChapter: 'Not in it here',
+          ),
         ),
       ],
     );
@@ -73,6 +80,6 @@ void main() {
     await tester.tap(find.byType(LinePlayButton).last);
     await tester.pump();
     await tester.pump();
-    expect(find.text('Not in it; playing Yiddish: Class B.'), findsOneWidget);
+    expect(findWords('Not in it; playing Yiddish: Class B.'), findsOneWidget);
   });
 }

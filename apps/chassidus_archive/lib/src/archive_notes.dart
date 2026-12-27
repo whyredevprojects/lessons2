@@ -25,8 +25,8 @@ class ArchiveNotes implements ClassNotesSource {
     final notes = parseNotes(await load(notesAsset(pack)))[lectureId];
     if (notes == null) return null;
     return ClassNotes(
-      // The interface's own language, when there are notes in it.
       defaultLanguage: 'en',
+      opensInInterfaceLanguage: true,
       editions: [
         for (final code in _languages.keys)
           if (notes.languages.contains(code)) _edition(notes, code),

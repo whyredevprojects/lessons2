@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
@@ -25,7 +26,7 @@ class NavigationTagScreen extends StatelessWidget {
   final bool Function(NavigationChild)? isExtra;
 
   /// The "More" group's label (its count is appended).
-  final String moreLabel;
+  final String? moreLabel;
 
   /// Opens the "More" group (e.g. when the class being played is in it).
   final bool moreInitiallyExpanded;
@@ -38,7 +39,7 @@ class NavigationTagScreen extends StatelessWidget {
     this.lectureTileBuilder,
     this.header,
     this.isExtra,
-    this.moreLabel = 'More',
+    this.moreLabel,
     this.moreInitiallyExpanded = false,
   });
 
@@ -47,7 +48,7 @@ class NavigationTagScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) {
-      return const Center(child: Text('No content available'));
+      return Center(child: Text(context.l10n.noContent));
     }
 
     final screenSize = screenSizeOf(context);
@@ -201,7 +202,7 @@ class _NavigationChildTile extends StatelessWidget {
                     : const Icon(Icons.play_circle_outline),
                 title: Text(lecture.title),
                 subtitle: lecture.durationSeconds > 0
-                    ? Text(formatLength(lecture.durationSeconds))
+                    ? Text(formatLength(context.l10n, lecture.durationSeconds))
                     : null,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: onTap,
@@ -213,7 +214,7 @@ class _NavigationChildTile extends StatelessWidget {
         subtitle: Text(
           [
             ?series.description,
-            '${series.lectureRefs.length} parts',
+            context.l10n.partCount(series.lectureRefs.length),
           ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
