@@ -1,1 +1,5 @@
-The first release.
+New in the seforim: Tehillim with Rashi, and the first chapters of Derech Chaim. The text follows along as the shiur plays.
+• The app is now in Hebrew as well as English.
+• Goals: choose what you want to learn, and go on with it from its own tab.
+• Study guides beside the seforim. Turn them on in Settings.
+• What you lately read and heard is on the Library page.
