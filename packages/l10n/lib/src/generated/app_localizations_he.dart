@@ -184,6 +184,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get noClasses => 'אין שיעורים';
+
+  @override
   String chapterCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

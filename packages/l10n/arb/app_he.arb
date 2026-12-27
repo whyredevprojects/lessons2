@@ -45,6 +45,7 @@
   "hoursShort": "{hours} שע׳",
   "hoursMinutesShort": "{hours} שע׳ {minutes} דק׳",
   "classCount": "{count, plural, =1{שיעור אחד} =2{שני שיעורים} other{{count} שיעורים}}",
+  "noClasses": "אין שיעורים",
   "chapterCount": "{count, plural, =1{פרק אחד} =2{שני פרקים} other{{count} פרקים}}",
   "partCount": "{count, plural, =1{חלק אחד} =2{שני חלקים} other{{count} חלקים}}",
   "partCountMore": "{parts} · ועוד {more}",

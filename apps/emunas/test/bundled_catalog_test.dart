@@ -2,12 +2,16 @@ import 'dart:io';
 
 import 'package:data_models/data_models.dart';
 import 'package:emunas/src/emunas_content_data_source.dart';
+import 'package:emunas/src/tanya_alignments.dart';
 import 'package:emunas/src/tanya_chapters.dart';
 import 'package:emunas/src/tanya_text.dart';
 import 'package:emunas_data/emunas_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:seforim_offline/seforim_offline.dart';
+import 'package:text_shell/text_shell.dart'
+    show chapterHasUnalignedClassProvider;
 import 'package:text_shell/text_shell_plugin.dart' show chapterParagraphs;
 
 import 'support/package_root.dart';
@@ -109,5 +113,30 @@ void main() {
         expect(lines[TanyaChapters.keys[r.chapter]], contains(r.lineId));
       }
     }
+  });
+
+  test('chapters with only untimed classes are not said to have none', () {
+    final catalog = parseCatalog(file.readAsBytesSync());
+    final alignments = TanyaAlignments(
+      catalog,
+      parseTanyaTimings(
+        File.fromUri(
+          packageRoot('emunas_snapshot')
+              .resolve('data/v1/tanya-timings.json.gzip'),
+        ).readAsBytesSync(),
+      ),
+    );
+    final container = ProviderContainer(overrides: alignments.overrides);
+    addTearDown(container.dispose);
+    final known = container.read(chapterHasUnalignedClassProvider);
+    final untimed = [
+      for (final key in TanyaChapters.keys)
+        if (known(key) &&
+            alignments.of(key, first: null, words: englishWords) == null)
+          key,
+    ];
+    expect(untimed, contains(TanyaChapters.foreword));
+    expect(untimed, contains(TanyaChapters.key(22)));
+    expect(known(TanyaChapters.key(40)), isFalse);
   });
 }

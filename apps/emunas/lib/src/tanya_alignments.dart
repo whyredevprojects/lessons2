@@ -10,7 +10,11 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
         ChapterAlignmentsLine,
         ChapterAlignmentsRef;
 import 'package:text_shell/text_shell.dart'
-    show SeriesWording, chapterAlignmentsProvider, textSettingsProvider;
+    show
+        SeriesWording,
+        chapterAlignmentsProvider,
+        chapterHasUnalignedClassProvider,
+        textSettingsProvider;
 
 import 'class_labels.dart';
 import 'tanya_chapters.dart';
@@ -164,13 +168,19 @@ class TanyaAlignments {
   });
 
   /// Gives the text reader these alignments, after `textReaderOverrides`.
-  late final Override override = chapterAlignmentsProvider.overrideWith(
-    (ref, key) async => of(
-      key,
-      first: ref.watch(area),
-      words: ref.watch(interfaceWordsProvider),
+  late final List<Override> overrides = [
+    chapterAlignmentsProvider.overrideWith(
+      (ref, key) async => of(
+        key,
+        first: ref.watch(area),
+        words: ref.watch(interfaceWordsProvider),
+      ),
     ),
-  );
+    // The classes without timings, which only open their chapter.
+    chapterHasUnalignedClassProvider.overrideWithValue(
+      tanyaChapters(_catalog).values.toSet().contains,
+    ),
+  ];
 }
 
 /// The reader's words for a choice between languages.

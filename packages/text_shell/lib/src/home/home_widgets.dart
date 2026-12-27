@@ -189,8 +189,9 @@ class ListeningCard extends StatelessWidget {
 
 /// One chapter in the contents: its [mark] (its number, usually), a one-line
 /// Hebrew summary (the layout's, else the opening words), a quiet indicator
-/// of the classes aligned to it, and, when the layout gives it contents
-/// entries, an expandable outline. Pure: data in, taps out.
+/// of the classes aligned to it (or, with [noClasses], quieter colours), and,
+/// when the layout gives it contents entries, an expandable outline. Pure:
+/// data in, taps out.
 class ChapterContentsTile extends StatelessWidget {
   const ChapterContentsTile({
     super.key,
@@ -199,6 +200,7 @@ class ChapterContentsTile extends StatelessWidget {
     this.summary,
     this.entries = const [],
     this.classes,
+    this.noClasses = false,
     this.expanded = false,
     this.onToggle,
     required this.onOpen,
@@ -216,6 +218,10 @@ class ChapterContentsTile extends StatelessWidget {
   final List<ContentsEntry> entries;
 
   final ChapterClasses? classes;
+
+  /// There is no class on the chapter, which null [classes] alone doesn't say: they
+  /// may still be loading.
+  final bool noClasses;
   final bool expanded;
   final VoidCallback? onToggle;
   final VoidCallback onOpen;
@@ -233,7 +239,7 @@ class ChapterContentsTile extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: name,
+          label: noClasses ? '$name, ${context.l10n.noClasses}' : name,
           child: InkWell(
             onTap: onOpen,
             child: ConstrainedBox(
@@ -242,7 +248,7 @@ class ChapterContentsTile extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
                 child: Row(
                   children: [
-                    _MarkBadge(mark),
+                    _MarkBadge(mark, quiet: noClasses),
                     const SizedBox(width: 14),
                     Expanded(
                       child: summary == null
@@ -255,7 +261,11 @@ class ChapterContentsTile extends StatelessWidget {
                           : HebrewText(
                               summary,
                               align: startSide(context),
-                              style: theme.textTheme.bodyLarge,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: noClasses
+                                    ? scheme.onSurfaceVariant
+                                    : null,
+                              ),
                             ),
                     ),
                     if (classes != null) _ClassesIndicator(classes),
@@ -292,25 +302,30 @@ TextAlign startSide(BuildContext context) =>
     };
 
 class _MarkBadge extends StatelessWidget {
-  const _MarkBadge(this.mark);
+  const _MarkBadge(this.mark, {required this.quiet});
 
   final String mark;
+
+  /// A ring rather than a disc.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Container(
       width: 34,
       height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
+        color: quiet ? null : scheme.secondaryContainer,
+        border: quiet ? Border.all(color: scheme.outlineVariant) : null,
         shape: BoxShape.circle,
       ),
       child: Text(
         mark,
         style: theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.onSecondaryContainer,
+          color: quiet ? scheme.onSurfaceVariant : scheme.onSecondaryContainer,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),

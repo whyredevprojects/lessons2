@@ -110,7 +110,12 @@ class _ChapterRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final contents = ref.watch(chapterContentsProvider(chapterKey)).value;
     final lines = ref.watch(chapterLinesProvider(chapterKey)).value;
-    final classes = ref.watch(chapterClassesProvider(chapterKey)).value;
+    final classes = ref.watch(chapterClassesProvider(chapterKey));
+    // In a book without any classes it would say nothing. The cards above
+    // the contents read this anyway.
+    final bookHasClasses = ref.watch(
+      lectureChaptersProvider.select((c) => c.value?.isNotEmpty ?? false),
+    );
     return ChapterContentsTile(
       name: ref.watch(chapterNameProvider)(chapterKey, index),
       mark: ref.watch(chapterMarkProvider)(chapterKey, index),
@@ -118,7 +123,13 @@ class _ChapterRow extends ConsumerWidget {
           ? null
           : _summary(contents, lines),
       entries: contents?.entries ?? const [],
-      classes: classes,
+      classes: classes.value,
+      noClasses:
+          bookHasClasses &&
+          classes.hasValue &&
+          !classes.hasError &&
+          classes.value == null &&
+          !ref.watch(chapterHasUnalignedClassProvider)(chapterKey),
       expanded: expanded,
       onToggle: onToggle,
       onOpen: () => context.go(TextRoutes.chapter(chapterKey)),

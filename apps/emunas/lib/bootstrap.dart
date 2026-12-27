@@ -90,7 +90,7 @@ Future<void> bootstrapEmunas() async {
             TanyaGuideLanguage(catalog, notes: notes, alignments: alignments),
           ],
         ),
-        alignments.override,
+        ...alignments.overrides,
         alternateAudioProvider.overrideWith(
           (ref) => improvedAudio(ref.watch(interfaceWordsProvider)),
         ),

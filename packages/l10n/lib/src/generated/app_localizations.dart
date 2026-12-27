@@ -365,6 +365,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 class} other{{count} classes}}'**
   String classCount(int count);
 
+  /// No description provided for @noClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'no classes'**
+  String get noClasses;
+
   /// No description provided for @chapterCount.
   ///
   /// In en, this message translates to:

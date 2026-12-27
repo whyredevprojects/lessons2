@@ -141,6 +141,38 @@ void main() {
     expect(router.state.uri.path, contentsLocation('rambam'));
   });
 
+  testWidgets('chapters without classes are quieter, and say so', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester);
+    await tap(tester, find.text('Rambam'));
+    await tap(tester, find.text('Sefer Ahavah'));
+    final scheme = Theme.of(tester.element(find.text('Maamar order')))
+        .colorScheme;
+    Color? colorOf(String text) =>
+        tester.widget<Text>(find.text(text)).style?.color;
+    // A class is on another of the book's pages.
+    expect(colorOf('Maamar order'), scheme.onSurfaceVariant);
+    expect(
+      find.bySemanticsLabel(RegExp('^Maamar order, no classes')),
+      findsOneWidget,
+    );
+
+    await tap(tester, find.text('Krias Shema'));
+    expect(colorOf('1'), scheme.onSurfaceVariant);
+    expect(colorOf('2'), isNot(scheme.onSurfaceVariant));
+    expect(find.bySemanticsLabel('Chapter 1, no classes'), findsOneWidget);
+    expect(find.bySemanticsLabel('Chapter 2, 3 classes'), findsOneWidget);
+
+    // No chapter of this book has any, so none stands out.
+    router.go(contentsLocation('tanya'));
+    await tester.pumpAndSettle();
+    expect(colorOf('1'), isNot(scheme.onSurfaceVariant));
+    expect(find.bySemanticsLabel('Chapter 1'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets("a book's last chapter doesn't lead into the next book", (
     tester,
   ) async {

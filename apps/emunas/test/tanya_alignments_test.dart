@@ -126,7 +126,7 @@ void main() {
         audioPlayerPortProvider.overrideWithValue(FakeAudioPlayerPort()),
         audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
         libraryConfigProvider.overrideWithValue(emunasLibrary(_catalog)),
-        alignments.override,
+        ...alignments.overrides,
       ],
     );
     addTearDown(container.dispose);

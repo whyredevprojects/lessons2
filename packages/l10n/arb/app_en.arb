@@ -116,6 +116,7 @@
       }
     }
   },
+  "noClasses": "no classes",
   "chapterCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
   "@chapterCount": {
     "placeholders": {

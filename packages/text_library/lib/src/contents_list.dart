@@ -9,7 +9,8 @@ import 'library_providers.dart';
 import 'library_route.dart';
 
 /// [header], then the parts, then the chapters: numbered ones as a grid of
-/// their numbers, since a book can have a hundred, the others by name.
+/// their numbers, since a book can have a hundred, the others by name. Those
+/// no class reads are quieter, as in text_shell's contents.
 class ContentsList extends ConsumerWidget {
   const ContentsList({
     super.key,
@@ -27,6 +28,13 @@ class ContentsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final classes = ref.watch(chapterClassCountProvider);
+    // In a book without any classes, quieter chapters would say nothing.
+    final bookHasClasses =
+        chapters.isNotEmpty &&
+        ref
+            .watch(textLibraryProvider)
+            .chaptersOfBookOf(chapters.first.key)
+            .any((key) => classes(key) > 0);
     final numbered = [
       for (final c in chapters)
         if (c.number != null) c,
@@ -55,8 +63,11 @@ class ContentsList extends ConsumerWidget {
                     ),
                     SliverList.builder(
                       itemCount: named.length,
-                      itemBuilder: (context, i) =>
-                          _ChapterTile(named[i], classes(named[i].key)),
+                      itemBuilder: (context, i) => _ChapterTile(
+                        named[i],
+                        classes(named[i].key),
+                        bookHasClasses: bookHasClasses,
+                      ),
                     ),
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -69,8 +80,11 @@ class ContentsList extends ConsumerWidget {
                               mainAxisSpacing: 8,
                             ),
                         itemCount: numbered.length,
-                        itemBuilder: (context, i) =>
-                            _NumberCard(numbered[i], classes(numbered[i].key)),
+                        itemBuilder: (context, i) => _NumberCard(
+                          numbered[i],
+                          classes(numbered[i].key),
+                          bookHasClasses: bookHasClasses,
+                        ),
                       ),
                     ),
                   ],
@@ -115,20 +129,34 @@ class _NodeTile extends StatelessWidget {
 }
 
 class _ChapterTile extends StatelessWidget {
-  const _ChapterTile(this.chapter, this.classes);
+  const _ChapterTile(
+    this.chapter,
+    this.classes, {
+    required this.bookHasClasses,
+  });
 
   final ContentsChapter chapter;
   final int classes;
+  final bool bookHasClasses;
 
   @override
   Widget build(BuildContext context) {
+    final quiet = bookHasClasses && classes == 0;
     final about = [
       ?_isolated(chapter.otherName),
       if (classes > 0) context.l10n.classCount(classes),
     ].join(' · ');
     return ListTile(
       leading: const Icon(Icons.article_outlined),
-      title: Text(chapter.name),
+      title: Text(
+        chapter.name,
+        semanticsLabel: quiet
+            ? '${chapter.name}, ${context.l10n.noClasses}'
+            : null,
+        style: quiet
+            ? TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)
+            : null,
+      ),
       subtitle: about.isEmpty ? null : Text(about),
       onTap: () => _openChapter(context, chapter),
     );
@@ -136,23 +164,28 @@ class _ChapterTile extends StatelessWidget {
 }
 
 class _NumberCard extends StatelessWidget {
-  const _NumberCard(this.chapter, this.classes);
+  const _NumberCard(this.chapter, this.classes, {required this.bookHasClasses});
 
   final ContentsChapter chapter;
   final int classes;
+  final bool bookHasClasses;
 
   @override
   Widget build(BuildContext context) {
+    final quiet = bookHasClasses && classes == 0;
+    final card = quiet ? Card.outlined : Card.filled;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
       label: classes > 0
           ? '${chapter.name}, ${context.l10n.classCount(classes)}'
+          : quiet
+          ? '${chapter.name}, ${context.l10n.noClasses}'
           : chapter.name,
       excludeSemantics: true,
       onTap: () => _openChapter(context, chapter),
-      child: Card.filled(
+      child: card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -160,7 +193,12 @@ class _NumberCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('${chapter.number}', style: theme.textTheme.titleMedium),
+              Text(
+                '${chapter.number}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: quiet ? muted : null,
+                ),
+              ),
               if (classes > 0)
                 Row(
                   mainAxisSize: MainAxisSize.min,
