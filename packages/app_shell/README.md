@@ -84,7 +84,7 @@ See `apps/demo/lib/main.dart` for the full working example.
 
 The library's pages (home, recents, navigation and meta tags, series,
 lectures) are flat routes under `/` (`lecture_library_route.dart`);
-Favorites and Progress are tabs; Downloads opens over the tabs. The route
+Favorites and Goals are tabs; Downloads opens over the tabs. The route
 definitions in code are the reference.
 
 Ids are encoded as one path segment (`LibraryPaths`); breadcrumbs come from
@@ -94,7 +94,7 @@ the catalog's parent chain, not from the URL.
 
 Opening a page from another page of the same tab pushes it, so Back (the
 system's, or the app bar's back button) goes up one level. Breadcrumbs and
-links from other tabs (favorites, progress, the mini player elsewhere) jump:
+links from other tabs (favorites, goals, the mini player elsewhere) jump:
 the library's tab is left at its home and the target. Back at the root of
 another tab goes to the start tab; at the start tab's root it leaves the app.
 
