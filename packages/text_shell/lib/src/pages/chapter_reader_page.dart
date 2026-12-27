@@ -24,6 +24,7 @@ import '../reader/reader_toolbar.dart';
 import '../reader/reader_colors.dart';
 import '../reader/reading_options.dart';
 import '../reader/reading_place_saver.dart';
+import '../providers/recent_providers.dart';
 import '../router/text_routes.dart';
 import '../text/fonts.dart';
 
@@ -162,14 +163,17 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     }
   }
 
-  /// Opening a chapter records it as the place read, unless that would only
-  /// blur a more precise place: opened without a line in the chapter the
-  /// reader already left off in (the precise line there stays saved until
-  /// the reader scrolls or plays).
+  /// Opening a chapter records it as the place read. Opened without a line,
+  /// it keeps the one the reader left off at there, if any, until they
+  /// scroll or play.
   void _saveOpened() {
-    final last = ref.read(textSettingsProvider).lastRead;
-    if (widget.lineId == null && last?.chapterKey == widget.chapterKey) return;
-    _place.queue(ReadingPlace(widget.chapterKey, widget.lineId));
+    final before = ref
+        .read(recentlyReadProvider)
+        .where((r) => r.place.chapterKey == widget.chapterKey)
+        .firstOrNull;
+    _place.queue(
+      ReadingPlace(widget.chapterKey, widget.lineId ?? before?.place.lineId),
+    );
   }
 
   @override

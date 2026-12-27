@@ -32,6 +32,7 @@ List<Override> textLibraryOverrides(
   chapterMarkProvider.overrideWithValue(
     (key, _) => '${library.chapter(key)?.number ?? ''}',
   ),
+  chapterBookProvider.overrideWithValue(library.bookBeside),
   siblingChapterKeysProvider.overrideWith(
     (ref, key) async => library.chaptersOfBookOf(key),
   ),

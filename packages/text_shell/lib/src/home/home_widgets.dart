@@ -54,17 +54,24 @@ class ContinueReadingCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Text(
-                          chapterName,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: scheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w600,
+                        // Beside a section it is short (a number); alone,
+                        // it can have a book's part in it.
+                        Flexible(
+                          flex: section == null ? 1 : 0,
+                          child: Text(
+                            chapterName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: scheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         if (section != null) ...[
                           const SizedBox(width: 12),
                           Expanded(
-                            child: _Hebrew(
+                            child: HebrewText(
                               '${section.marker}  ${section.title}',
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: scheme.onPrimaryContainer,
@@ -79,7 +86,7 @@ class ContinueReadingCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
-                        child: _Hebrew(
+                        child: HebrewText(
                           snippet,
                           maxLines: 2,
                           style: theme.textTheme.bodyLarge?.copyWith(
@@ -102,18 +109,21 @@ class ContinueReadingCard extends StatelessWidget {
   }
 }
 
-/// The class playing and the chapter it is followed in.
+/// The class being listened to ([status]: playing, paused, or left before)
+/// and the chapter it is in.
 class ListeningCard extends StatelessWidget {
   const ListeningCard({
     super.key,
     required this.lectureTitle,
     required this.chapterName,
-    required this.isPlaying,
+    required this.status,
+    this.isPlaying = false,
     required this.onTap,
   });
 
   final String lectureTitle;
   final String chapterName;
+  final String status;
   final bool isPlaying;
   final VoidCallback onTap;
 
@@ -140,7 +150,9 @@ class ListeningCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${isPlaying ? 'Listening' : 'Paused'} · $chapterName',
+                      '$status · $chapterName',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.primary,
                       ),
@@ -228,7 +240,7 @@ class ChapterContentsTile extends StatelessWidget {
                                 color: scheme.onSurfaceVariant,
                               ),
                             )
-                          : _Hebrew(
+                          : HebrewText(
                               summary,
                               align: TextAlign.left,
                               style: theme.textTheme.bodyLarge,
@@ -394,8 +406,8 @@ class _Outline extends StatelessWidget {
 }
 
 /// Hebrew text: right to left, ellipsised to [maxLines].
-class _Hebrew extends StatelessWidget {
-  const _Hebrew(
+class HebrewText extends StatelessWidget {
+  const HebrewText(
     this.text, {
     this.style,
     this.maxLines = 1,

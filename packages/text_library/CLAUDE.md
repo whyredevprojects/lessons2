@@ -17,10 +17,13 @@ route. It knows no app's data and no book by name.
   an app with thousands of chapters builds them from an index, not the texts.
 - **What classes there are, and which count, is the app's** (`classCount`).
   A language filter or any other choice goes in there.
+- **Each book's and part's page continues what was read and listened to in
+  it**, with text_shell's `TextResumeCards` over the chapters under it.
 - Names are shown as given. A name in the other script is set apart by
   direction here, since the interface runs left to right.
 
 ## Testing
 
 `test/text_library_test.dart` goes through the pages on the real reader, with
-the fakes of `text_shell_testing.dart`.
+the fakes of `text_shell_testing.dart`; `test/resume_test.dart` does the same
+for the cards that continue.
