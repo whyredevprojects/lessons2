@@ -7,11 +7,17 @@ asked for: here nothing is counted that the listener didn't choose. Built on
 
 ## Boundaries and invariants
 
-- **A goal is a fixed list**, named and in order, made when it is set. A page
-  that gets classes later doesn't move its end away. An item gone from the
-  catalog stays, says so, and is gone past.
-- **What an item is belongs to a `GoalKind`**: what its ids name, what done
-  means, how to go on, what can be chosen for it. Classes are the kind here;
+- **A goal follows the pages it was set from** (the owner's rule): what a
+  section or series gets later joins the goal in its place on the page, and a
+  goal that was finished is then unfinished, because there is more to do. It
+  has what the page shows, so a language hidden in the filter leaves it too.
+  What the listener picked by itself, or took out, stays as they left it, and
+  a page that can't be read, or is empty, changes nothing.
+- **Items are saved in the goal**, in order, and caught up by
+  `GoalsNotifier`, wherever goals are read: no page has to ask for it. A
+  picked item gone from the catalog stays, says so, and is gone past.
+- **What an item is belongs to a `GoalKind`**: what its ids name, what a
+  page has, what done means, how to go on, what can be chosen for it. Classes are the kind here;
   a text's chapters are [`text_goals`](../text_goals/CLAUDE.md). The store,
   tab, page and sheet are the same for every kind, and name none.
 - **Done is the item's own state, not the goal's.** A class heard to its end

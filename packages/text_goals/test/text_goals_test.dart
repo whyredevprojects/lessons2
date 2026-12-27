@@ -199,6 +199,30 @@ void main() {
     expect(app.location, '/goals/${app.goals.single.id}');
   });
 
+  test('a goal of a part gets the chapters it gets; one of chapters picked '
+      'does not', () async {
+    final app = _App();
+    await app.make();
+    final notifier = app.container.read(goalsProvider.notifier);
+    final part = await notifier.add(
+      name: 'Tanya',
+      kind: ChapterGoals.kindId,
+      items: const [
+        GoalItem('c1', followed: true),
+        GoalItem('c3', followed: true),
+      ],
+      sources: {ChapterGoals.sourceOf('book')},
+    );
+    final picked = await app.goal(['c1', 'c3']);
+    app.container.listen(goalsProvider, (_, _) {});
+    await pumpEventQueue();
+    List<String> keys(Goal goal) => [
+      for (final i in app.goals.firstWhere((g) => g.id == goal.id).items) i.id,
+    ];
+    expect(keys(part), ['c1', 'c2', 'c3', 'c4']);
+    expect(keys(picked), ['c1', 'c3']);
+  });
+
   testWidgets('Listen plays the teacher\'s next class and opens the chapter', (
     tester,
   ) async {

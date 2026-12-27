@@ -97,6 +97,14 @@ void main() {
     await tester.tap(find.text('All'));
     expect(did.single.partId, 'rambam');
     expect(did.single.keys, ['s1', 'r1', 'r2']);
+    // What later follows the part is told the same.
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('All')),
+    );
+    expect(
+      await container.read(partChaptersProvider('rambam').future),
+      did.single.keys,
+    );
 
     // The number card, then the part.
     await tester.longPress(find.text('2'));

@@ -3,6 +3,7 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show PickAction, Picks, TestKeys;
 
+import '../providers/text_providers.dart';
 import 'plugin_providers.dart';
 
 /// Chapters of the text: a part of it, or several picked from its contents.
@@ -19,6 +20,12 @@ final class ChapterPick {
   /// The part, by an id that stays its own, when they are all of it.
   final String? partId;
 }
+
+/// The chapters a part has now, by its [ChapterPick.partId]. Here the one
+/// part is the whole text; a text with more of them overrides it.
+final partChaptersProvider = FutureProvider.family<List<String>, String>(
+  (ref, partId) => ref.watch(chapterKeysProvider.future),
+);
 
 /// Something a [ReaderPlugin] lets the reader do with chapters from the
 /// contents (setting them as a goal, say). The contents show the buttons

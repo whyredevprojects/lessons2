@@ -37,6 +37,10 @@ abstract class GoalKind {
 
   ProviderListenable<AsyncValue<GoalStatus>> status(String goalId);
 
+  /// What a page that goals were set from ([Goal.sources]) has now, in order.
+  /// Watch what that depends on: the goals follow it.
+  ProviderListenable<AsyncValue<List<GoalItem>>> itemsOf(String source);
+
   /// Those of [ids] that are done.
   Future<Set<String>> doneOf(Read read, Iterable<String> ids);
 

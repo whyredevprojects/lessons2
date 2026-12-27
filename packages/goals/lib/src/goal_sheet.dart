@@ -8,7 +8,7 @@ import 'goal_kind.dart';
 import 'goal_providers.dart';
 import 'goal_routes.dart';
 
-/// What a goal would be made of, before it is set.
+/// What a goal would be made of, before it is set: each item once.
 typedef GoalDraft = ({String name, List<GoalItem> items});
 
 /// Shows what a goal of [draft] would be, to name it and set it, or to add

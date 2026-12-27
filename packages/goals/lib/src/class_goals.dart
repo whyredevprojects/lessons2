@@ -54,6 +54,10 @@ class ClassGoals extends GoalKind {
       classGoalStatusProvider(goalId);
 
   @override
+  ProviderListenable<AsyncValue<List<GoalItem>>> itemsOf(String source) =>
+      _classesOf(source);
+
+  @override
   Future<Set<String>> doneOf(Read read, Iterable<String> ids) async {
     final all = {
       for (final c in await read(userStateDataSourceProvider).getCompletions())
@@ -128,6 +132,10 @@ class ClassGoals extends GoalKind {
   ProviderListenable<AsyncValue<ItemWords>> words(GoalItem item) =>
       _classWords(item.id);
 }
+
+final _classesOf = FutureProvider.autoDispose.family<List<GoalItem>, String>(
+  (ref, page) => ref.watch(classesUnderProvider)(UserTarget.parseKey(page)),
+);
 
 final _classWords = FutureProvider.autoDispose.family<ItemWords, String>((
   ref,

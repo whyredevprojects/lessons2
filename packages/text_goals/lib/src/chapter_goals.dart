@@ -55,6 +55,14 @@ class ChapterGoals extends GoalKind {
       chapterGoalStatusProvider(goalId);
 
   @override
+  ProviderListenable<AsyncValue<List<GoalItem>>> itemsOf(String source) =>
+      _chaptersOf(source);
+
+  /// What a part of the text is called among a goal's sources.
+  static String sourceOf(String partId) => '$_part$partId';
+  static const _part = 'part:';
+
+  @override
   Future<Set<String>> doneOf(Read read, Iterable<String> ids) async {
     final marks = read(chapterMarksProvider);
     return {...ids.where(marks.containsKey)};
@@ -136,6 +144,15 @@ class ChapterGoals extends GoalKind {
     _ => null,
   };
 }
+
+final _chaptersOf = FutureProvider.autoDispose.family<List<GoalItem>, String>(
+  (ref, source) async => [
+    for (final key in await ref.watch(
+      partChaptersProvider(source.substring(ChapterGoals._part.length)).future,
+    ))
+      GoalItem(key),
+  ],
+);
 
 final _chapterWords = FutureProvider.autoDispose.family<ItemWords, String>((
   ref,

@@ -51,13 +51,11 @@ class _SetChaptersGoal extends ChaptersAction {
     return ofPart ? words.setAsGoal : words.addToGoal;
   }
 
-  static String _source(String partId) => 'part:$partId';
-
   static Goal? _goalOf(List<Goal> goals, String partId) => goals
       .where(
         (goal) =>
             goal.kind == ChapterGoals.kindId &&
-            goal.sources.contains(_source(partId)),
+            goal.sources.contains(ChapterGoals.sourceOf(partId)),
       )
       .firstOrNull;
 
@@ -83,9 +81,12 @@ class _SetChaptersGoal extends ChaptersAction {
       kind: const ChapterGoals(),
       draft: Future.value((
         name: chapters.name,
-        items: [for (final key in chapters.keys) GoalItem(key)],
+        items: [
+          for (final key in chapters.keys)
+            GoalItem(key, followed: partId != null),
+        ],
       )),
-      sources: {if (partId != null) _source(partId)},
+      sources: {if (partId != null) ChapterGoals.sourceOf(partId)},
     );
   }
 }

@@ -10,6 +10,8 @@ on those two seams and nothing under either's `src/`.
   on the goal's page. Never by scrolling or by hearing a class: neither is
   learning it. When the goal's teacher's classes on a chapter were all heard,
   the reader is asked.
+- A goal of a part of the text follows it (`partChaptersProvider` in
+  text_shell); one of chapters picked stays as picked.
 - One mark for a chapter, whatever goals it is in.
 - **Going on opens the chapter at the line last read and plays nothing.**
   Listening is a button of its own, offered where the goal's teacher has a

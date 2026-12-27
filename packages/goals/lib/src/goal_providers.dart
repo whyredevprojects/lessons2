@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'goal.dart';
@@ -24,8 +26,53 @@ final goalProvider = Provider.autoDispose.family<Goal?, String>(
 class GoalsNotifier extends Notifier<List<Goal>> {
   GoalStore get _store => ref.read(goalStoreProvider);
 
+  /// What the pages that goals were set from have now, by kind and source.
+  final _pages =
+      <(String, String), ProviderSubscription<AsyncValue<List<GoalItem>>>>{};
+
   @override
-  List<Goal> build() => _sorted(ref.watch(goalStoreProvider).read());
+  List<Goal> build() {
+    _pages.clear();
+    ref.watch(goalKindsProvider);
+    return _sorted([
+      for (final goal in ref.watch(goalStoreProvider).read()) _followed(goal),
+    ]);
+  }
+
+  /// [goal] with what its pages have by now; heard of again when that
+  /// changes.
+  Goal _followed(Goal goal) {
+    final kind = ref
+        .read(goalKindsProvider)
+        .where((k) => k.id == goal.kind)
+        .firstOrNull;
+    if (kind == null) return goal;
+    final found = <String, List<GoalItem>>{};
+    for (final source in goal.sources) {
+      final page = _pages[(kind.id, source)] ??= ref.listen(
+        kind.itemsOf(source),
+        (_, _) => _catchUp(),
+      );
+      // Not what it had before, while it is read again.
+      final now = page.read();
+      if (now case AsyncData(:final value) when !now.isLoading) {
+        found[source] = value;
+      }
+    }
+    final next = goal.following(found);
+    if (!identical(next, goal)) unawaited(_store.save(next));
+    return next;
+  }
+
+  void _catchUp() {
+    final next = [for (final goal in state) _followed(goal)];
+    for (final (i, goal) in next.indexed) {
+      if (!identical(goal, state[i])) {
+        state = next;
+        return;
+      }
+    }
+  }
 
   static List<Goal> _sorted(List<Goal> goals) =>
       goals..sort((a, b) => b.usedAt.compareTo(a.usedAt));
@@ -53,13 +100,14 @@ class GoalsNotifier extends Notifier<List<Goal>> {
   }
 
   /// Saves [goal] in place of the one it was made from.
-  Future<void> save(Goal goal) {
+  Future<void> save(Goal goal) async {
     state = _sorted([
       for (final g in state)
         if (g.id != goal.id) g,
       goal,
     ]);
-    return _store.save(goal);
+    await _store.save(goal);
+    if (ref.mounted) _catchUp();
   }
 
   /// The listener goes on with [goalId] now.

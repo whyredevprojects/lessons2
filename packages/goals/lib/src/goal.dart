@@ -6,19 +6,24 @@ import 'package:ui/ui.dart' show formatLength;
 /// One thing to do in a [Goal]: a class, a chapter, whatever its kind's
 /// ids name.
 final class GoalItem {
-  const GoalItem(this.id, {this.seconds = 0});
+  const GoalItem(this.id, {this.seconds = 0, this.followed = false});
 
   final String id;
 
   /// How long it takes to hear; 0 when it has no length of its own. Kept
   /// here, so that what is left of a goal is known without its catalog.
   final int seconds;
+
+  /// Whether it is here because one of [Goal.sources] has it, rather than
+  /// picked itself.
+  final bool followed;
 }
 
 /// What a listener set out to learn: a named list, in order.
 ///
-/// The list is fixed when the goal is set. A section that gets new classes
-/// later doesn't move the goal's end away from someone who nearly reached it.
+/// What was picked for it stays. A page it was set from is followed: what the
+/// page gets later is more to do, even in a goal that was finished
+/// ([following]).
 final class Goal {
   const Goal({
     required this.id,
@@ -29,6 +34,7 @@ final class Goal {
     required this.usedAt,
     this.options = const {},
     this.sources = const {},
+    this.removed = const {},
   });
 
   final String id;
@@ -47,9 +53,12 @@ final class Goal {
   /// What was chosen for it, by its kind's own keys (a teacher, say).
   final Map<String, String> options;
 
-  /// The pages it was set from, all of each, by their keys: such a page says
-  /// that it is a goal already.
+  /// The pages it was set from, all of each, by their keys: it follows them,
+  /// and such a page says that it is a goal already.
   final Set<String> sources;
+
+  /// What the listener took out of it, that its [sources] don't bring back.
+  final Set<String> removed;
 
   bool has(String itemId) => items.any((i) => i.id == itemId);
 
@@ -59,6 +68,7 @@ final class Goal {
     DateTime? usedAt,
     Map<String, String>? options,
     Set<String>? sources,
+    Set<String>? removed,
   }) => Goal(
     id: id,
     name: name ?? this.name,
@@ -68,29 +78,83 @@ final class Goal {
     usedAt: usedAt ?? this.usedAt,
     options: options ?? this.options,
     sources: sources ?? this.sources,
+    removed: removed ?? this.removed,
   );
 
   /// With those of [more] that it doesn't have, after its own.
   Goal adding(List<GoalItem> more, {Set<String> sources = const {}}) {
-    final have = {for (final i in items) i.id};
+    final all = {for (final i in items) i.id: i};
+    for (final i in more) {
+      // One picked itself stays when a page it is also on loses it.
+      if (all[i.id]?.followed ?? true) all[i.id] = i;
+    }
     return copyWith(
-      items: [
-        ...items,
-        for (final i in more)
-          if (have.add(i.id)) i,
-      ],
+      items: [...all.values],
       sources: {...this.sources, ...sources},
+      removed: removed.difference({for (final i in more) i.id}),
     );
   }
 
-  /// Without [itemId]; what it was set from is then no longer all in it.
+  /// Without [itemId], whatever its [sources] have.
   Goal removing(String itemId) => copyWith(
     items: [
       for (final i in items)
         if (i.id != itemId) i,
     ],
-    sources: const {},
+    removed: {...removed, if (sources.isNotEmpty) itemId},
   );
+
+  /// With what its [sources] have now, by [found]; itself when that changes
+  /// nothing. What is new comes after what it follows on its page.
+  ///
+  /// A source that isn't in [found], or is empty there, couldn't be read:
+  /// then nothing is taken out, since it may be what that one has.
+  Goal following(Map<String, List<GoalItem>> found) {
+    final pages = [
+      for (final source in sources)
+        if (found[source] case final page? when page.isNotEmpty) page,
+    ];
+    if (pages.isEmpty) return this;
+    final now = {
+      for (final page in pages)
+        for (final i in page) i.id: i,
+    };
+    final complete = pages.length == sources.length;
+    final next = [
+      for (final i in items)
+        if (!i.followed)
+          i
+        else if (now[i.id] case final fresh?)
+          GoalItem(i.id, seconds: fresh.seconds, followed: true)
+        else if (!complete)
+          i,
+    ];
+    final have = {for (final i in next) i.id};
+    for (final page in pages) {
+      final ids = {for (final i in page) i.id};
+      // Before anything of the page, or after the rest of the goal.
+      var at = next.indexWhere((n) => ids.contains(n.id));
+      if (at < 0) at = next.length;
+      String? before;
+      for (final i in page) {
+        if (removed.contains(i.id)) continue;
+        if (have.add(i.id)) {
+          if (before != null) at = next.indexWhere((n) => n.id == before) + 1;
+          next.insert(at, GoalItem(i.id, seconds: i.seconds, followed: true));
+        }
+        before = i.id;
+      }
+    }
+    return _same(items, next) ? this : copyWith(items: next);
+  }
+
+  static bool _same(List<GoalItem> a, List<GoalItem> b) {
+    if (a.length != b.length) return false;
+    for (final (n, i) in a.indexed) {
+      if (i.id != b[n].id || i.seconds != b[n].seconds) return false;
+    }
+    return true;
+  }
 
   /// The first of its items not among [doneAt] after the last one finished
   /// since the goal was set, from its start again past its end; null when
@@ -119,12 +183,13 @@ final class Goal {
     'name': name,
     'kind': kind,
     'items': [
-      for (final i in items) [i.id, i.seconds],
+      for (final i in items) [i.id, i.seconds, if (i.followed) 1],
     ],
     'created': createdAt.millisecondsSinceEpoch,
     'used': usedAt.millisecondsSinceEpoch,
     if (options.isNotEmpty) 'options': options,
     if (sources.isNotEmpty) 'sources': [...sources],
+    if (removed.isNotEmpty) 'removed': [...removed],
   });
 
   /// Null for what isn't a goal: one that can't be read must not lose the
@@ -137,13 +202,19 @@ final class Goal {
         name: json['name'] as String,
         kind: json['kind'] as String,
         items: [
-          for (final [String id, num seconds] in json['items'] as List)
-            GoalItem(id, seconds: seconds.toInt()),
+          for (final [String id, num seconds, ...followed]
+              in json['items'] as List)
+            GoalItem(
+              id,
+              seconds: seconds.toInt(),
+              followed: followed.isNotEmpty,
+            ),
         ],
         createdAt: _date(json['created']),
         usedAt: _date(json['used']),
         options: (json['options'] as Map? ?? const {}).cast(),
         sources: {...(json['sources'] as List? ?? const []).cast<String>()},
+        removed: {...(json['removed'] as List? ?? const []).cast<String>()},
       );
     } on Object {
       return null;

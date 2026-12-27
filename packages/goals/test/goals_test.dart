@@ -47,6 +47,11 @@ class _Player extends PlaybackNotifier {
   PlaybackState build() => const PlaybackState();
 }
 
+class _Section extends Notifier<List<String>> {
+  @override
+  List<String> build() => ['a', 'b'];
+}
+
 void main() {
   group('a goal', () {
     test('goes on after the last one finished since it was set', () {
@@ -82,11 +87,39 @@ void main() {
       );
       expect([for (final i in longer.items) i.id], ['a', 'b', 'c']);
       expect(longer.sources, {'nav:x'});
-      expect(
-        longer.removing('a').sources,
-        isEmpty,
-        reason: 'the page is no longer all in it',
-      );
+    });
+
+    group('set from a page', () {
+      List<GoalItem> page(String ids) => [
+        for (final id in ids.split('')) GoalItem(id, followed: true),
+      ];
+      String ids(Goal goal) => [for (final i in goal.items) i.id].join();
+      final goal = _goal(['x']).adding(page('bd'), sources: {'nav:1'});
+
+      test('gets what the page gets, in its place', () {
+        expect(ids(goal.following({'nav:1': page('abcde')})), 'xabcde');
+        expect(goal.following({'nav:1': page('bd')}), same(goal));
+      });
+
+      test('loses what the page loses, but nothing picked itself', () {
+        expect(ids(goal.following({'nav:1': page('b')})), 'xb');
+        final picked = goal.adding(const [GoalItem('d')]);
+        expect(ids(picked.following({'nav:1': page('b')})), 'xbd');
+      });
+
+      test('keeps out what was taken out, until it is added again', () {
+        final without = goal.removing('b');
+        expect(ids(without.following({'nav:1': page('bcd')})), 'xcd');
+        final again = without.adding(page('b'));
+        expect(ids(again.following({'nav:1': page('bcd')})), 'xdbc');
+      });
+
+      test('is left alone by a page that can\'t be read', () {
+        expect(ids(goal.following({})), 'xbd');
+        expect(ids(goal.following({'nav:1': []})), 'xbd');
+        final two = goal.adding(page('f'), sources: {'nav:2'});
+        expect(ids(two.following({'nav:1': page('bc')})), 'xbcdf');
+      });
     });
 
     test('is named after the way to its page', () {
@@ -113,7 +146,9 @@ void main() {
       final store = await HiveGoalStore.open();
       await store.save(
         _goal(['a', 'b'])
-            .copyWith(options: {'teacher': 't'}, sources: {'nav:1'}),
+            .adding(const [GoalItem('c', followed: true)], sources: {'nav:1'})
+            .removing('b')
+            .copyWith(options: {'teacher': 't'}),
       );
       await store.setPlaying('g');
       await Hive.box<String>(HiveGoalStore.boxName).put('goal:bad', '{"id":1');
@@ -123,9 +158,10 @@ void main() {
       final goal = again.read().single;
       expect(goal.name, 'G');
       expect(
-        [for (final i in goal.items) (i.id, i.seconds)],
-        [('a', 600), ('b', 600)],
+        [for (final i in goal.items) (i.id, i.seconds, i.followed)],
+        [('a', 600, false), ('c', 0, true)],
       );
+      expect(goal.removed, {'b'});
       expect(goal.options, {'teacher': 't'});
       expect(goal.sources, {'nav:1'});
       expect(goal.createdAt, DateTime(2026, 1, 10));
@@ -220,6 +256,55 @@ void main() {
         expect(queue.holds('a'), isFalse);
       },
     );
+  });
+
+  test('a finished goal of a section is unfinished once the section has more, '
+      'at launch and while the app is open', () async {
+    final user = FakeUserStateDataSource();
+    final store = MemoryGoalStore();
+    await store.save(
+      _goal([]).adding(
+        const [GoalItem('a', seconds: 600, followed: true)],
+        sources: {'nav:tanya'},
+      ),
+    );
+    await user.markCompleted('a', durationSeconds: 600);
+    final section = NotifierProvider<_Section, List<String>>(_Section.new);
+    final c = ProviderContainer(
+      retry: appRetry,
+      overrides: [
+        userStateDataSourceProvider.overrideWithValue(user),
+        contentDataSourceProvider.overrideWithValue(_Content()),
+        playbackProvider.overrideWith(_Player.new),
+        ...goalsOverrides(
+          store: store,
+          classesUnder: (ref) {
+            final ids = ref.watch(section);
+            return (page) async => page.key == 'nav:tanya'
+                ? [for (final id in ids) GoalItem(id, seconds: 600)]
+                : throw StateError('$page');
+          },
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    GoalStatus? status;
+    c.listen(classGoalStatusProvider('g'), (_, now) => status = now.value);
+
+    await pumpEventQueue();
+    expect((status!.done, status!.total, status!.finished), (1, 2, false));
+    expect(status!.next?.id, 'b');
+
+    await user.markCompleted('b', durationSeconds: 600);
+    c.invalidate(completionsListProvider);
+    await pumpEventQueue();
+    expect(status!.finished, isTrue);
+
+    c.read(section.notifier).state = ['a', 'b', 'c'];
+    await pumpEventQueue();
+    expect((status!.done, status!.total, status!.finished), (2, 3, false));
+    expect(status!.next?.id, 'c');
+    expect(store.read().single.items, hasLength(3), reason: 'saved');
   });
 
   test('a page\'s classes are those of the pages under it, once', () async {

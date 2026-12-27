@@ -90,14 +90,22 @@ class SetGoalAction extends ItemsAction {
       ),
       Future.wait([for (final t in targets) under(t)]),
     ).wait;
-    final seen = <String>{};
+    final items = <String, GoalItem>{};
+    for (final (i, part) in parts.indexed) {
+      final followed = targets[i] is! LectureUserTarget;
+      for (final item in part) {
+        // A class picked itself, and in a section picked too, stays its own.
+        if (followed && items.containsKey(item.id)) continue;
+        items[item.id] = GoalItem(
+          item.id,
+          seconds: item.seconds,
+          followed: followed,
+        );
+      }
+    }
     return (
       name: goalName([for (final c in crumbs) c.target.title]),
-      items: [
-        for (final part in parts)
-          for (final item in part)
-            if (seen.add(item.id)) item,
-      ],
+      items: [...items.values],
     );
   }
 }
