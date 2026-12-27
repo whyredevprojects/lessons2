@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:study_guide/study_guide.dart';
+import 'package:app_shell/lecture_library.dart' show readingSettingsProvider;
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_testing.dart';
 
@@ -73,7 +75,10 @@ void main() {
     // Only of the chapter opened.
     expect(library.asked, [_key]);
     // What the source says about one class, by its number.
-    expect(find.text('Class 2: A poor recording.'), findsOneWidget);
+    expect(
+      find.text('Class 2: ${isolated('A poor recording.')}'),
+      findsOneWidget,
+    );
 
     await container.read(studyGuideViewPref.provider.notifier).set(false);
     await tester.pumpAndSettle();
@@ -95,6 +100,33 @@ void main() {
     expect(find.byType(StudyGuidePane), findsNothing);
   });
 
+  testWidgets('Settings offers the view, though no guide is known up front', (
+    tester,
+  ) async {
+    final (container, _) = await _pump(tester, view: false);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => Column(
+                children: [
+                  for (final row in ref.watch(readingSettingsProvider))
+                    ?row(context, ref),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-study-guide')));
+    await tester.pumpAndSettle();
+    expect(container.read(studyGuideViewPref.provider), isTrue);
+  });
+
   testWidgets('only an app that asks shows any teacher\'s', (tester) async {
     final (container, _) = await _pump(tester, configured: false);
     expect(container.read(studyGuideChoiceProvider(_key)), isA<NoGuide>());
@@ -106,7 +138,7 @@ void main() {
     final choice = container.read(studyGuideChoiceProvider('chapter_08'));
     expect(find.byType(StudyGuidePane), findsNothing);
     expect(
-      studyGuideAvailability(choice, byChapter: true),
+      studyGuideAvailability(englishWords, choice, byChapter: true),
       startsWith('None of the classes'),
     );
   });
@@ -128,12 +160,16 @@ void main() {
   });
 
   test('a notice says which classes it is about, unless all', () {
-    expect(guideNotices({'a': 'x', 'b': 'x'}, ['a', 'b']), ['x']);
-    expect(guideNotices({'a': 'x', 'b': 'y', 'c': 'x'}, ['a', 'b', 'c']), [
-      'Classes 1, 3: x',
-      'Class 2: y',
-    ]);
-    expect(guideNotices(const {}, ['a']), isEmpty);
+    expect(guideNotices(englishWords, {'a': 'x', 'b': 'x'}, ['a', 'b']), ['x']);
+    expect(
+      guideNotices(
+        englishWords,
+        {'a': 'x', 'b': 'y', 'c': 'x'},
+        ['a', 'b', 'c'],
+      ),
+      ['Classes 1, 3: ${isolated('x')}', 'Class 2: ${isolated('y')}'],
+    );
+    expect(guideNotices(englishWords, const {}, ['a']), isEmpty);
   });
 
   test('guides that aren\'t of numbered chapters are listed by name', () {
@@ -152,6 +188,7 @@ void main() {
     );
     expect(
       studyGuideAvailability(
+        englishWords,
         NoGuide(
           NoGuideReason.playingHasNone,
           guided: [
@@ -161,7 +198,7 @@ void main() {
           ],
         ),
       ),
-      contains('(Reb A; Reb B)'),
+      contains('(${isolated('Reb A')}; ${isolated('Reb B')})'),
     );
   });
 }

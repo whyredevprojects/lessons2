@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 
 import '../router/navigation_utils.dart';
 import '../widgets/download_actions.dart';
@@ -35,6 +36,7 @@ class NavigationTagPage extends ConsumerWidget {
             isExtraContent: isExtraContent,
             downloadBar: downloads
                 ? sectionDownloadBar(
+                    context.l10n,
                     children,
                     // Nothing is extra relative to a page of extra content.
                     isExtra: isExtraContent ? (_) => false : null,
@@ -75,6 +77,7 @@ Widget? extraContentHeader({
 /// not included, nor are those behind "More" ([isExtra], by default the
 /// children marked `extra`), and the bar says so when there are any.
 Widget? sectionDownloadBar(
+  AppLocalizations words,
   List<NavigationChild> children, {
   bool Function(NavigationChild)? isExtra,
 }) {
@@ -88,16 +91,13 @@ Widget? sectionDownloadBar(
   final nested = children.any((c) => c is! LectureChild);
   final underMore = children.any((c) => c is LectureChild && extra(c));
   return GroupDownloadBar(
-    title: lectures.length == 1
-        ? '1 class listed here'
-        : '${lectures.length} classes listed here',
+    title: words.classesListedHere(lectures.length),
     items: downloadItemsOf(lectures),
     lectureFor: (id) async => byId[id],
     caveat: switch ((nested, underMore)) {
-      (true, true) =>
-        "Classes in sub-sections, series and under More aren't included.",
-      (true, false) => "Classes in sub-sections and series aren't included.",
-      (false, true) => "Classes under More aren't included.",
+      (true, true) => words.caveatAll,
+      (true, false) => words.caveatNested,
+      (false, true) => words.caveatMore,
       (false, false) => null,
     },
   );

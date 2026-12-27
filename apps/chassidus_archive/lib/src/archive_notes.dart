@@ -12,8 +12,8 @@ class ArchiveNotes implements ClassNotesSource {
   final CatalogIndex index;
   final LoadAsset load;
 
-  /// The language notes open in before a listener picks one: the
-  /// interface's own.
+  /// What the listener's choice of a language for the notes is kept by.
+  /// Before one, they open in the interface's.
   static const defaultLanguage = 'en';
 
   static const languages = {
@@ -30,6 +30,7 @@ class ArchiveNotes implements ClassNotesSource {
     if (notes == null) return null;
     return ClassNotes(
       defaultLanguage: defaultLanguage,
+      opensInInterfaceLanguage: true,
       editions: [
         for (final code in languages.keys)
           if (notes.languages.contains(code)) _edition(notes, code),

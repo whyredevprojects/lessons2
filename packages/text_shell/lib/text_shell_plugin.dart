@@ -4,7 +4,8 @@
 /// `src/`; an app passes its extensions to `textShellOverrides`.
 library;
 
-// The type of TextShellExtension.overrides.
+// The types of TextShellExtension.settings and .overrides.
+export 'package:app_shell/lecture_library.dart' show SettingsRow;
 export 'package:flutter_riverpod/misc.dart' show Override;
 
 export 'src/plugin/plain_text_layout.dart';

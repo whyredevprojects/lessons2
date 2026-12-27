@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
@@ -252,7 +253,7 @@ class _LectureInfo extends StatelessWidget {
         const SizedBox(height: 8),
         if (lecture.durationSeconds > 0)
           Text(
-            formatLength(lecture.durationSeconds),
+            formatLength(context.l10n, lecture.durationSeconds),
             style: theme.textTheme.bodySmall,
           ),
         const SizedBox(height: 24),
@@ -269,7 +270,7 @@ class _LectureInfo extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-              label: Text(isPlaying ? 'Pause' : 'Play'),
+              label: Text(isPlaying ? context.l10n.pause : context.l10n.play),
             ),
             const SizedBox(width: 12),
             IconButton.outlined(
@@ -294,8 +295,10 @@ class _LectureInfo extends StatelessWidget {
                     : null,
               ),
               tooltip: isCompleted == null
-                  ? 'Loading completion state'
-                  : (isCompleted! ? 'Mark incomplete' : 'Mark complete'),
+                  ? context.l10n.loadingCompletion
+                  : (isCompleted!
+                        ? context.l10n.markIncomplete
+                        : context.l10n.markComplete),
             ),
             if (downloadButton != null) ...[
               const SizedBox(width: 12),
@@ -320,7 +323,7 @@ class _LectureInfo extends StatelessWidget {
         ?playerNote,
         if (lecture.description != null) ...[
           const SizedBox(height: 24),
-          Text('About', style: theme.textTheme.titleSmall),
+          Text(context.l10n.about, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           Text(lecture.description!, style: theme.textTheme.bodyMedium),
         ],
@@ -372,6 +375,7 @@ class _FullPlayerControls extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
+            textDirection: TextDirection.ltr,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(_fmt(position), style: theme.textTheme.labelSmall),
@@ -383,17 +387,24 @@ class _FullPlayerControls extends StatelessWidget {
         // Transport controls
         Row(
           children: [
-            IconButton(
-              key: TestKeys.skipBackward,
-              icon: const Icon(Icons.replay_10),
-              onPressed: onSkipBackward,
-              tooltip: 'Back 10s',
-            ),
-            IconButton(
-              key: TestKeys.skipForward,
-              icon: const Icon(Icons.forward_10),
-              onPressed: onSkipForward,
-              tooltip: 'Forward 10s',
+            // Time runs left to right in every language.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
+              children: [
+                IconButton(
+                  key: TestKeys.skipBackward,
+                  icon: const Icon(Icons.replay_10),
+                  onPressed: onSkipBackward,
+                  tooltip: context.l10n.back10,
+                ),
+                IconButton(
+                  key: TestKeys.skipForward,
+                  icon: const Icon(Icons.forward_10),
+                  onPressed: onSkipForward,
+                  tooltip: context.l10n.forward10,
+                ),
+              ],
             ),
             const SizedBox(width: 4),
             SpeedMenu(
@@ -409,13 +420,15 @@ class _FullPlayerControls extends StatelessWidget {
                     : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               onPressed: onToggleAutoplay,
-              tooltip: autoplayNext ? 'Autoplay on' : 'Autoplay off',
+              tooltip: autoplayNext
+                  ? context.l10n.autoplayOn
+                  : context.l10n.autoplayOff,
             ),
             const Spacer(),
             TextButton.icon(
               onPressed: onStop,
               icon: const Icon(Icons.stop, size: 18),
-              label: const Text('Stop'),
+              label: Text(context.l10n.stop),
               style: TextButton.styleFrom(
                 foregroundColor: theme.colorScheme.onSurfaceVariant,
               ),
@@ -450,7 +463,7 @@ class _ResourcesPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Resources', style: theme.textTheme.titleSmall),
+        Text(context.l10n.resources, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         ...lecture.resources.map(
           (r) => ListTile(

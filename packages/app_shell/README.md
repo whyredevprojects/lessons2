@@ -12,12 +12,12 @@ to `MaterialApp.router`.
 ## What you get
 
 - `LibraryConfig` — what an app sets about the library: title, home header,
-  menu, About, tabs of its own, and `LecturePagePlugin`s that add tabs to a
+  About, the languages of its classes, tabs of its own, and `LecturePagePlugin`s that add tabs to a
   class's page:
 
   ```dart
   libraryConfigProvider.overrideWithValue(
-    LibraryConfig(title: 'My classes', showMenu: true,
+    LibraryConfig(title: 'My classes',
         lecturePagePlugins: [MyNotesPlugin()]),
   )
   ```

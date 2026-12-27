@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
+import 'package:app_shell/lecture_library.dart' show readingSettingsProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:study_guide/study_guide.dart';
@@ -164,6 +167,21 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
+/// What the plugin adds to the app's Settings.
+class _Settings extends ConsumerWidget {
+  const _Settings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    body: Column(
+      children: [
+        for (final row in ref.watch(readingSettingsProvider))
+          ?row(context, ref),
+      ],
+    ),
+  );
+}
+
 /// A player whose seeks land only when told ([land]), as a real one's
 /// position comes later than the seek asked for.
 class _SlowSeeks extends FakeReaderPlayback {
@@ -320,25 +338,37 @@ void main() {
       final guided = idx.series;
       final shown = GuideShown(idx.guidesOf(_key).single);
       expect(
-        studyGuideAvailability(shown),
+        studyGuideAvailability(englishWords, shown),
         'Translation and explanation of the class, under the text.',
       );
-      expect(studyGuideAvailability(shown, wide: true), contains('beside'));
       expect(
-        studyGuideAvailability(shown, guideLoaded: false),
+        studyGuideAvailability(englishWords, shown, wide: true),
+        contains('beside'),
+      );
+      expect(
+        studyGuideAvailability(englishWords, shown, guideLoaded: false),
         'Needs a connection the first time.',
       );
       expect(
-        studyGuideAvailability(const NoGuide(NoGuideReason.loading)),
+        studyGuideAvailability(
+          englishWords,
+          const NoGuide(NoGuideReason.loading),
+        ),
         'Checking for a study guide…',
       );
       expect(
-        studyGuideAvailability(const NoGuide(NoGuideReason.unreachable)),
+        studyGuideAvailability(
+          englishWords,
+          const NoGuide(NoGuideReason.unreachable),
+        ),
         'Needs a connection the first time.',
       );
       for (final reason in [NoGuideReason.none, NoGuideReason.playingHasNone]) {
         expect(
-          studyGuideAvailability(NoGuide(reason, guided: guided)),
+          studyGuideAvailability(
+            englishWords,
+            NoGuide(reason, guided: guided),
+          ).replaceAll(RegExp('[\u2066-\u2069]'), ''),
           'Only for classes that have a study guide (Rabbi Benyamin Walters '
           'Original Class: chapters 1, 2, 10–32; Rabbi Markel, Advanced: '
           'chapters 1–19). Turn it on and it shows when you play one.',
@@ -452,6 +482,52 @@ void main() {
       expect(find.byType(StudyGuidePane), findsNothing);
     });
 
+    testWidgets('the switch in Settings turns the view on, in its place', (
+      tester,
+    ) async {
+      final container = await _pump(tester, on: false);
+      expect(find.byType(StudyGuidePane), findsNothing);
+      final page = tester.element(find.byType(StudyGuideBody));
+      unawaited(
+        Navigator.of(page)
+            .push(MaterialPageRoute<void>(builder: (_) => const _Settings())),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-study-guide')));
+      await tester.pumpAndSettle();
+      expect(container.read(studyGuideViewPref.provider), isTrue);
+      Navigator.of(page).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Settings has no switch with no guide to show', (tester) async {
+      final container = await _pump(
+        tester,
+        on: false,
+        advanced: false,
+        files: const {'study/index.json': '{"series": []}'},
+      );
+      Future<bool> offered() async {
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(home: _Settings()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return find
+            .byKey(const ValueKey('settings-study-guide'))
+            .evaluate()
+            .isNotEmpty;
+      }
+
+      expect(await offered(), isFalse);
+      await container.read(studyGuideViewPref.provider.notifier).set(true);
+      expect(await offered(), isTrue);
+    });
+
     testWidgets('the advanced switch turns their guides off and on', (
       tester,
     ) async {
@@ -552,7 +628,7 @@ void main() {
       await _load(container, 'other.mp3', Duration.zero);
       await tester.pumpAndSettle();
       expect(find.byType(StudyGuidePane), findsNothing);
-      expect(find.text(noGuideForClassNote), findsOneWidget);
+      expect(find.text(englishWords.noGuideForClass), findsOneWidget);
       await _drain(tester);
       await _load(container, class058, Duration.zero);
       await tester.pumpAndSettle();
@@ -560,7 +636,7 @@ void main() {
       await _load(container, 'other.mp3', Duration.zero);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text(noGuideForClassNote), findsNothing);
+      expect(find.text(englishWords.noGuideForClass), findsNothing);
       await _drain(tester);
     });
 

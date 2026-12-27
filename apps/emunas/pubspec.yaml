@@ -9,6 +9,8 @@ environment:
 resolution: workspace
 
 dependencies:
+  l10n:
+    path: ../../packages/l10n
   flutter:
     sdk: flutter
   material_ui: ^1.10.0
@@ -39,6 +41,8 @@ dependencies:
   seforim_offline: ^0.1.0
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   app_core:
@@ -52,5 +56,8 @@ flutter:
   assets:
     - assets/images/
     - assets/icon/icon.png
+    # The Tanya's typeface, by the names google_fonts looks for: the app
+    # fetches nothing but audio.
+    - assets/fonts/
     # The one book of seforim_offline this app ships.
     - packages/seforim_offline/books/tanya/

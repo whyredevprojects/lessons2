@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../providers/from_start_offer.dart';
@@ -8,9 +9,12 @@ import '../providers/from_start_offer.dart';
 /// [offer]'s label, the site's wording: "From start of class (1:04
 /// earlier)", or "From start of this chapter in the class (0:20 earlier)"
 /// for a class's part on a later chapter.
-String fromStartLabel(StartOffer offer) =>
-    'From start of ${offer.isClassStart ? 'class' : 'this chapter in the class'}'
-    ' (${clockTime(offer.earlier)} earlier)';
+String fromStartLabel(AppLocalizations words, StartOffer offer) {
+  final time = clockTime(offer.earlier);
+  return offer.isClassStart
+      ? words.fromStartOfClass(time)
+      : words.fromStartOfChapter(time);
+}
 
 /// The standing [StartOffer] as a small button attached under the mini
 /// player (the site's "⏮ From start of class" button): one short row in the
@@ -39,13 +43,13 @@ class FromStartBar extends ConsumerWidget {
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
           child: Tooltip(
-            message: 'Play from ${clockTime(offer.start)}',
+            message: context.l10n.playFrom(clockTime(offer.start)),
             child: OutlinedButton.icon(
               key: buttonKey,
               onPressed: () => ref.read(fromStartOfferProvider.notifier).take(),
               icon: const Icon(Icons.skip_previous, size: 18),
               label: Text(
-                fromStartLabel(offer),
+                fromStartLabel(context.l10n, offer),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

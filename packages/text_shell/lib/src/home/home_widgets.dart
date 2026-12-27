@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../text/fonts.dart';
@@ -10,12 +11,16 @@ class ContinueReadingCard extends StatelessWidget {
   const ContinueReadingCard({
     super.key,
     required this.chapterName,
+    this.book,
     this.section,
     this.snippet,
     required this.onTap,
   });
 
   final String chapterName;
+
+  /// The book, when [chapterName] doesn't say.
+  final String? book;
 
   /// The contents entry around the place, when there is one.
   final ContentsEntry? section;
@@ -38,7 +43,7 @@ class ContinueReadingCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
           child: Row(
             children: [
               Expanded(
@@ -46,40 +51,43 @@ class ContinueReadingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Continue reading',
+                      [
+                        context.l10n.continueReading,
+                        if (book case final book?) directed(book),
+                      ].join(' · '),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      spacing: 12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           chapterName,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: scheme.onPrimaryContainer,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (section != null) ...[
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _Hebrew(
-                              '${section.marker}  ${section.title}',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: scheme.onPrimaryContainer,
-                              ),
-                              align: TextAlign.left,
+                        if (section != null)
+                          HebrewText(
+                            '${section.marker}  ${section.title}',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: scheme.onPrimaryContainer,
                             ),
+                            align: startSide(context),
                           ),
-                        ],
                       ],
                     ),
                     if (snippet != null && snippet.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
-                        child: _Hebrew(
+                        child: HebrewText(
                           snippet,
                           maxLines: 2,
                           style: theme.textTheme.bodyLarge?.copyWith(
@@ -102,18 +110,25 @@ class ContinueReadingCard extends StatelessWidget {
   }
 }
 
-/// The class playing and the chapter it is followed in.
+/// The class being listened to, or listened to last ([status] says which)
+/// and the chapter it is in.
 class ListeningCard extends StatelessWidget {
   const ListeningCard({
     super.key,
     required this.lectureTitle,
     required this.chapterName,
-    required this.isPlaying,
+    this.book,
+    required this.status,
+    this.isPlaying = false,
     required this.onTap,
   });
 
   final String lectureTitle;
   final String chapterName;
+
+  /// The book, when [chapterName] doesn't say.
+  final String? book;
+  final String status;
   final bool isPlaying;
   final VoidCallback onTap;
 
@@ -127,7 +142,7 @@ class ListeningCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
           child: Row(
             children: [
               Icon(
@@ -140,10 +155,19 @@ class ListeningCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${isPlaying ? 'Listening' : 'Paused'} · $chapterName',
+                      [
+                        status,
+                        if (book case final book?) directed(book),
+                      ].join(' · '),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.primary,
                       ),
+                    ),
+                    Text(
+                      chapterName,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
                     ),
                     Text(
                       lectureTitle,
@@ -165,8 +189,9 @@ class ListeningCard extends StatelessWidget {
 
 /// One chapter in the contents: its [mark] (its number, usually), a one-line
 /// Hebrew summary (the layout's, else the opening words), a quiet indicator
-/// of the classes aligned to it, and, when the layout gives it contents
-/// entries, an expandable outline. Pure: data in, taps out.
+/// of the classes aligned to it (or, with [noClasses], quieter colours), and,
+/// when the layout gives it contents entries, an expandable outline. Pure:
+/// data in, taps out.
 class ChapterContentsTile extends StatelessWidget {
   const ChapterContentsTile({
     super.key,
@@ -175,6 +200,7 @@ class ChapterContentsTile extends StatelessWidget {
     this.summary,
     this.entries = const [],
     this.classes,
+    this.noClasses = false,
     this.expanded = false,
     this.onToggle,
     required this.onOpen,
@@ -192,6 +218,10 @@ class ChapterContentsTile extends StatelessWidget {
   final List<ContentsEntry> entries;
 
   final ChapterClasses? classes;
+
+  /// There is no class on the chapter, which null [classes] alone doesn't say: they
+  /// may still be loading.
+  final bool noClasses;
   final bool expanded;
   final VoidCallback? onToggle;
   final VoidCallback onOpen;
@@ -209,7 +239,7 @@ class ChapterContentsTile extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: name,
+          label: noClasses ? '$name, ${context.l10n.noClasses}' : name,
           child: InkWell(
             onTap: onOpen,
             child: ConstrainedBox(
@@ -218,7 +248,7 @@ class ChapterContentsTile extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
                 child: Row(
                   children: [
-                    _MarkBadge(mark),
+                    _MarkBadge(mark, quiet: noClasses),
                     const SizedBox(width: 14),
                     Expanded(
                       child: summary == null
@@ -228,10 +258,14 @@ class ChapterContentsTile extends StatelessWidget {
                                 color: scheme.onSurfaceVariant,
                               ),
                             )
-                          : _Hebrew(
+                          : HebrewText(
                               summary,
-                              align: TextAlign.left,
-                              style: theme.textTheme.bodyLarge,
+                              align: startSide(context),
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: noClasses
+                                    ? scheme.onSurfaceVariant
+                                    : null,
+                              ),
                             ),
                     ),
                     if (classes != null) _ClassesIndicator(classes),
@@ -240,7 +274,9 @@ class ChapterContentsTile extends StatelessWidget {
                         icon: Icon(
                           expanded ? Icons.expand_less : Icons.expand_more,
                         ),
-                        tooltip: expanded ? 'Hide sections' : 'Show sections',
+                        tooltip: expanded
+                            ? context.l10n.hideSections
+                            : context.l10n.showSections,
                         onPressed: onToggle,
                       )
                     else
@@ -258,26 +294,38 @@ class ChapterContentsTile extends StatelessWidget {
   }
 }
 
+/// The side the screen starts on, for Hebrew among the interface's text.
+TextAlign startSide(BuildContext context) =>
+    switch (Directionality.of(context)) {
+      TextDirection.ltr => TextAlign.left,
+      TextDirection.rtl => TextAlign.right,
+    };
+
 class _MarkBadge extends StatelessWidget {
-  const _MarkBadge(this.mark);
+  const _MarkBadge(this.mark, {required this.quiet});
 
   final String mark;
+
+  /// A ring rather than a disc.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Container(
       width: 34,
       height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
+        color: quiet ? null : scheme.secondaryContainer,
+        border: quiet ? Border.all(color: scheme.outlineVariant) : null,
         shape: BoxShape.circle,
       ),
       child: Text(
         mark,
         style: theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.onSecondaryContainer,
+          color: quiet ? scheme.onSurfaceVariant : scheme.onSecondaryContainer,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
@@ -295,9 +343,9 @@ class _ClassesIndicator extends StatelessWidget {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
     return Tooltip(
-      message: classes.description,
+      message: classes.description(context.l10n),
       child: Semantics(
-        label: classes.description,
+        label: classes.description(context.l10n),
         excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(start: 8, end: 4),
@@ -394,8 +442,8 @@ class _Outline extends StatelessWidget {
 }
 
 /// Hebrew text: right to left, ellipsised to [maxLines].
-class _Hebrew extends StatelessWidget {
-  const _Hebrew(
+class HebrewText extends StatelessWidget {
+  const HebrewText(
     this.text, {
     this.style,
     this.maxLines = 1,

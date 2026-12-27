@@ -1,8 +1,10 @@
+import 'package:l10n/l10n.dart';
+
 /// A class's length (audio duration in [seconds]), rounded to whole
 /// minutes. The one length format every screen and shell uses.
-String formatLength(num seconds) {
+String formatLength(AppLocalizations l10n, num seconds) {
   final minutes = (seconds / 60).round();
-  if (minutes < 60) return '$minutes min';
+  if (minutes < 60) return l10n.minutes(minutes);
   final h = minutes ~/ 60, m = minutes % 60;
-  return m == 0 ? '$h h' : '$h h $m min';
+  return m == 0 ? l10n.hours(h) : l10n.hoursMinutes(h, m);
 }

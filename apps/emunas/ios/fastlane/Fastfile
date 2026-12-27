@@ -1,0 +1,3 @@
+# The lanes are Shaar HaYichud's: the team and the way of signing are the same, and paths in them are
+# relative to the app fastlane runs in.
+import("../../../shaar_hayichud/ios/fastlane/Fastfile")

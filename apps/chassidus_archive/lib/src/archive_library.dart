@@ -1,11 +1,12 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar;
 
-import 'language_filter.dart';
+import 'archive_content.dart' show NameIn;
 import 'sefarim.dart';
 
 const appName = 'Chassidus Archive';
@@ -23,15 +24,17 @@ LibraryConfig archiveLibrary(
   List<LecturePagePlugin> plugins = const [],
 }) => LibraryConfig(
   title: appName,
-  showMenu: true,
   onAbout: (context) => showArchiveAbout(context, catalog, books),
   lecturePagePlugins: plugins,
+  classLanguages: ClassLanguages({
+    for (final l in SpokenLanguage.values) l.code: _count(catalog, l),
+  }, withNone: _count(catalog, null)),
   underMiniPlayer: (_) => const FromStartBar(),
-  appBarActions: [LanguageFilterButton(catalog: catalog)],
+  appBarActions: const [LanguageFilterButton()],
   tabs: [
     LibraryTab(
       name: 'text',
-      label: 'Library',
+      label: (words) => words.library,
       icon: Icons.menu_book_outlined,
       selectedIcon: Icons.menu_book,
       route: libraryRoute(),
@@ -39,11 +42,15 @@ LibraryConfig archiveLibrary(
   ],
 );
 
+int _count(ArchiveCatalog catalog, SpokenLanguage? language) =>
+    catalog.recordings.where((r) => r.language == language).length;
+
 void showArchiveAbout(
   BuildContext context,
   ArchiveCatalog catalog,
   List<ArchiveBook> books,
 ) {
+  final words = context.l10n;
   final title = Theme.of(context).textTheme.titleSmall;
   Widget section(String name, String text) => Padding(
     padding: const EdgeInsets.only(top: 16),
@@ -56,6 +63,13 @@ void showArchiveAbout(
       ],
     ),
   );
+  final sources = [for (final s in catalog.sources) isolated(s.name.of(words))]
+      .join(', ');
+  // The credits are in the words their licenses give.
+  final credits = [
+    for (final b in books)
+      '${isolated(b.name.of(words))}: ${ltr('${creditOf(b)}.')}',
+  ].join(' ');
   showAboutDialog(
     context: context,
     applicationName: appName,
@@ -65,23 +79,43 @@ void showArchiveAbout(
     ),
     children: [
       Text(
-        '${classCount(catalog.recordings.length)} on Chassidus and the Rambam. '
-        'Everything but the audio is in the app.',
+        words.pick(
+          en:
+              '${words.classCount(catalog.recordings.length)} on Chassidus and '
+              'the Rambam. Everything but the audio is in the app.',
+          he:
+              '${words.classCount(catalog.recordings.length)} בחסידות '
+              'וברמב״ם. הכול כלול באפליקציה, מלבד השמע.',
+        ),
       ),
       section(
-        'The classes',
-        'From ${[for (final s in catalog.sources) s.name.text].join(', ')}. '
-            'Each class links to its page there.',
+        words.classes,
+        words.pick(
+          en: 'From $sources. Each class links to its page there.',
+          he: 'מתוך $sources. בכל שיעור יש קישור לדף שלו שם.',
+        ),
       ),
       section(
-        'The notes',
-        'Written by AI from computer transcripts of the recordings, and not '
-            'reviewed. The recording is the source.',
+        words.pick(en: 'The notes', he: 'הסיכומים'),
+        words.pick(
+          en:
+              'Written by AI from computer transcripts of the recordings, and '
+              'not reviewed. The recording is the source.',
+          he:
+              'נכתבו בידי AI מתוך תמלולי מחשב של ההקלטות, ולא נבדקו. המקור '
+              'הוא ההקלטה.',
+        ),
       ),
       section(
-        'The seforim',
-        'The text is from Sefaria. ${[for (final b in books) '${b.name.text}: ${creditOf(b)}.'].join(' ')} '
-            'The lines were matched to the classes by computer.',
+        words.pick(en: 'The seforim', he: 'הספרים'),
+        words.pick(
+          en:
+              'The text is from Sefaria. $credits The lines were matched to '
+              'the classes by computer.',
+          he:
+              'הטקסט מאתר ספריא. $credits התאמת השורות לשיעורים נעשתה בידי '
+              'מחשב.',
+        ),
       ),
       const SizedBox(height: 12),
       PrivacyPolicyButton(privacyPolicy),

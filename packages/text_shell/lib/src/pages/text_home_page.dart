@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../home/home_providers.dart';
@@ -44,7 +45,7 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
           onRetry: () => ref.invalidate(chapterKeysProvider),
         ),
         data: (keys) => keys.isEmpty
-            ? const Center(child: Text('This book has no chapters yet'))
+            ? Center(child: Text(context.l10n.noChapters))
             : _contents(context, keys),
       ),
     );
@@ -57,7 +58,7 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
         child: Text(
-          'Contents',
+          context.l10n.contents,
           style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.primary,
           ),
@@ -109,7 +110,12 @@ class _ChapterRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final contents = ref.watch(chapterContentsProvider(chapterKey)).value;
     final lines = ref.watch(chapterLinesProvider(chapterKey)).value;
-    final classes = ref.watch(chapterClassesProvider(chapterKey)).value;
+    final classes = ref.watch(chapterClassesProvider(chapterKey));
+    // In a book without any classes it would say nothing. The cards above
+    // the contents read this anyway.
+    final bookHasClasses = ref.watch(
+      lectureChaptersProvider.select((c) => c.value?.isNotEmpty ?? false),
+    );
     return ChapterContentsTile(
       name: ref.watch(chapterNameProvider)(chapterKey, index),
       mark: ref.watch(chapterMarkProvider)(chapterKey, index),
@@ -117,7 +123,13 @@ class _ChapterRow extends ConsumerWidget {
           ? null
           : _summary(contents, lines),
       entries: contents?.entries ?? const [],
-      classes: classes,
+      classes: classes.value,
+      noClasses:
+          bookHasClasses &&
+          classes.hasValue &&
+          !classes.hasError &&
+          classes.value == null &&
+          !ref.watch(chapterHasUnalignedClassProvider)(chapterKey),
       expanded: expanded,
       onToggle: onToggle,
       onOpen: () => context.go(TextRoutes.chapter(chapterKey)),

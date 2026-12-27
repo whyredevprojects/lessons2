@@ -51,7 +51,11 @@ Future<GoRouter> _pumpShell(
   );
   final container = ProviderContainer(
     overrides: [
-      ...textShellOverrides(source: _Source(), settings: settings, title: 'T'),
+      ...textShellOverrides(
+        source: _Source(),
+        settings: settings,
+        title: (_) => 'T',
+      ),
       userStateDataSourceProvider.overrideWithValue(FakeUserStateDataSource()),
       playbackProvider.overrideWith(_Playback.new),
       downloadServiceProvider.overrideWithValue(downloads),

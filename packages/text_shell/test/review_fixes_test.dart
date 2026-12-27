@@ -107,7 +107,7 @@ class _Source implements TextSource {
 ProviderContainer _container(_Playback playback) {
   final c = ProviderContainer(
     overrides: [
-      ...textShellOverrides(source: _Source(), title: 'T'),
+      ...textShellOverrides(source: _Source(), title: (_) => 'T'),
       contentDataSourceProvider.overrideWithValue(_Content()),
       playbackProvider.overrideWith(() => playback),
     ],

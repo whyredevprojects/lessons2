@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app_core/app_core.dart';
+import 'package:l10n/l10n.dart';
 
 import '../router/library_paths.dart';
 
@@ -27,7 +28,7 @@ List<Widget> missingContentActions({
           _leave(context);
         },
         icon: const Icon(Icons.favorite_border),
-        label: const Text('Remove from favorites'),
+        label: Text(context.l10n.removeFromFavorites),
       ),
     if (isRecent)
       OutlinedButton.icon(
@@ -36,7 +37,7 @@ List<Widget> missingContentActions({
           _leave(context);
         },
         icon: const Icon(Icons.history),
-        label: const Text('Remove from recents'),
+        label: Text(context.l10n.removeFromRecents),
       ),
   ];
 }

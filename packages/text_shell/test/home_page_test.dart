@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core_testing.dart' show FakeUserStateDataSource;
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +71,10 @@ class _ContentsLayout extends PlainTextLayout {
 }
 
 class _Source implements TextSource {
+  /// What there is for chapter 2, which has no classes.
+  Future<ChapterAlignments?> Function() chapter2 = () async => null;
+  bool chapter1HasClasses = true;
+
   @override
   Future<List<String>> chapterKeys() async => _chapters.keys.toList();
 
@@ -77,6 +84,8 @@ class _Source implements TextSource {
   @override
   Future<ChapterAlignments?> chapterAlignments(String key) async =>
       key != 'chapter_01'
+      ? chapter2()
+      : !chapter1HasClasses
       ? null
       : ChapterAlignments(
           chapter: key,
@@ -122,6 +131,7 @@ void main() {
     PlaybackState playback = const PlaybackState(),
     String? followed,
     TextLayout layout = const _ContentsLayout(),
+    _Source? source,
     List<Override> overrides = const [],
   }) async {
     visited = [];
@@ -148,7 +158,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          textSourceProvider.overrideWithValue(_Source()),
+          userStateDataSourceProvider.overrideWithValue(
+            FakeUserStateDataSource(),
+          ),
+          textSourceProvider.overrideWithValue(source ?? _Source()),
           textSettingsStoreProvider.overrideWithValue(settings),
           textLayoutProvider.overrideWithValue(layout),
           playbackProvider.overrideWith(() => _Playback(playback)),
@@ -176,6 +189,86 @@ void main() {
     await tester.tap(find.text('פתח דברי הפרק השני'));
     await tester.pumpAndSettle();
     expect(visited, ['/text/chapter_02']);
+  });
+
+  group('a chapter without classes', () {
+    Color? colorOf(WidgetTester tester, String text) => tester
+        .widget<RichText>(
+          find.descendant(
+            // Its mark comes after the "2" of chapter 1's classes.
+            of: find.text(text).last,
+            matching: find.byType(RichText),
+            matchRoot: true,
+          ),
+        )
+        .text
+        .style
+        ?.color;
+
+    bool isQuiet(WidgetTester tester) {
+      final scheme = Theme.of(tester.element(find.text('פתיחה · בינה')))
+          .colorScheme;
+      final quiet =
+          colorOf(tester, 'פתח דברי הפרק השני') == scheme.onSurfaceVariant;
+      expect(colorOf(tester, '2') == scheme.onSurfaceVariant, quiet);
+      expect(
+        find.bySemanticsLabel(RegExp('^Chapter 2, no classes')),
+        quiet ? findsOneWidget : findsNothing,
+      );
+      // The one with classes never is.
+      expect(colorOf(tester, 'פתיחה · בינה'), scheme.onSurface);
+      return quiet;
+    }
+
+    testWidgets('is quieter, and says so', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+      expect(isQuiet(tester), isTrue);
+      expect(find.bySemanticsLabel(RegExp('no classes')), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('is not while that is not known', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final loading = Completer<ChapterAlignments?>();
+      await pump(tester, source: _Source()..chapter2 = () => loading.future);
+      expect(isQuiet(tester), isFalse);
+      loading.complete(null);
+      await tester.pumpAndSettle();
+      expect(isQuiet(tester), isTrue);
+      semantics.dispose();
+    });
+
+    testWidgets('is not when its classes fail to load', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        source: _Source()..chapter2 = () async => throw StateError('offline'),
+      );
+      expect(isQuiet(tester), isFalse);
+      semantics.dispose();
+    });
+
+    testWidgets('is not when the app knows of one on it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(
+        tester,
+        overrides: [
+          chapterHasUnalignedClassProvider.overrideWithValue(
+            (key) => key == 'chapter_02',
+          ),
+        ],
+      );
+      expect(isQuiet(tester), isFalse);
+      semantics.dispose();
+    });
+
+    testWidgets('is not in a book without any classes', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, source: _Source()..chapter1HasClasses = false);
+      expect(isQuiet(tester), isFalse);
+      semantics.dispose();
+    });
   });
 
   testWidgets('expands a chapter outline and opens a section', (tester) async {
@@ -217,6 +310,20 @@ void main() {
     await tester.tap(find.text('Continue reading'));
     await tester.pumpAndSettle();
     expect(visited, ['/text/chapter_01?line=l2']);
+  });
+
+  testWidgets('continue card fits a small phone with large text', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 800)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await pump(tester, lastRead: const ReadingPlace('chapter_01', 'l2'));
+    expect(find.text('2.1  אורך'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets("chapters go by the app's names and marks", (tester) async {
@@ -263,7 +370,8 @@ void main() {
       // Followed in chapter 2 earlier, but class a only reads chapter 1.
       followed: 'chapter_02',
     );
-    expect(find.text('Listening · Chapter 1'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
+    expect(find.text('Chapter 1'), findsOneWidget);
     expect(find.text('Class a'), findsOneWidget);
     await tester.tap(find.text('Class a'));
     await tester.pumpAndSettle();

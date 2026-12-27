@@ -141,7 +141,7 @@ void main() {
         cache,
         MockClient((_) async => http.Response('', 500)),
       ).load().navTags['0']!.title,
-      'שער היחוד',
+      contains('שער היחוד'),
     );
   });
 

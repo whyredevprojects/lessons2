@@ -21,7 +21,6 @@ class HomePage extends ConsumerWidget {
     // Open "More" when the class being played is under one of its items.
     final playingExtra = ref.watch(playingInsideExtraOfProvider(null)).value;
     final config = ref.watch(libraryConfigProvider);
-    final area = ref.watch(currentAreaProvider);
 
     return PageScaffold(
       pageId: PageId.home,
@@ -29,42 +28,13 @@ class HomePage extends ConsumerWidget {
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
         data: (homeData) {
-          final header = config.homeHeader?.call(context);
-          void selectArea(ContentArea a) =>
-              ref.read(appSettingsProvider.notifier).setArea(a.id);
-          if (homeData.areas.isNotEmpty && area == null) {
-            return AreaChooser(
-              areas: homeData.areas,
-              onSelected: selectArea,
-              header: header,
-            );
-          }
           final recents = recentsAsync.value ?? [];
           final cappedRecents = recents.take(5).toList();
           return HomeScreen(
-            // A new area is a new list: from the top, "More" as it opens.
-            key: ValueKey(area?.id),
-            homeData: area == null
-                ? homeData
-                : homeData.copyWith(topLevelItems: area.topLevelItems),
-            header: area == null || homeData.areas.length < 2
-                ? header
-                : _HomeHeader(
-                    header: header,
-                    switcher: AreaSwitcher(
-                      areas: homeData.areas,
-                      current: area,
-                      onSelected: selectArea,
-                    ),
-                  ),
+            homeData: homeData,
+            header: config.homeHeader?.call(context),
             recentItems: cappedRecents,
-            // With areas, only when that item is in the one shown.
-            moreInitiallyExpanded:
-                playingExtra != null &&
-                (area == null ||
-                    area.topLevelItems.any(
-                      (i) => _keyOf(i.target) == playingExtra,
-                    )),
+            moreInitiallyExpanded: playingExtra != null,
             onTopLevelItemTapped: (item) {
               context.push(switch (item.target) {
                 NavigationTagTarget(:final tagId) => LibraryPaths.navigationTag(
@@ -81,26 +51,4 @@ class HomePage extends ConsumerWidget {
       ),
     );
   }
-}
-
-String _keyOf(TopLevelTarget target) => switch (target) {
-  NavigationTagTarget(:final tagId) => UserTarget.navigationTag(tagId).key,
-  MetaTagTarget(:final tagId) => UserTarget.metaTag(tagId).key,
-};
-
-/// The app's own [header], then the area being browsed.
-class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.header, required this.switcher});
-
-  final Widget? header;
-  final Widget switcher;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (header != null) ...[header!, const SizedBox(height: 16)],
-      switcher,
-    ],
-  );
 }

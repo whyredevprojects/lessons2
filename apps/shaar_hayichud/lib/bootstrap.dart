@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:l10n/l10n.dart';
 import 'package:offline/offline.dart';
 import 'package:shaar_hayichud_snapshot/shaar_hayichud_snapshot.dart';
 import 'package:study_guide/study_guide.dart';
@@ -79,13 +80,16 @@ Future<void> bootstrapShaarHayichud() async {
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),
-        lectureTopicsSourceProvider.overrideWithValue(
-          OutlineTopicsSource(textSource),
+        lectureTopicsSourceProvider.overrideWith(
+          (ref) => OutlineTopicsSource(
+            textSource,
+            ref.watch(interfaceWordsProvider),
+          ),
         ),
         ...textShellOverrides(
           source: textSource,
           settings: textSettings,
-          title: 'Shaar HaYichud',
+          title: (words) => words.pick(en: 'Shaar HaYichud', he: 'שער היחוד'),
           // Labelled sections from the first chapter on: declared, so the
           // headings option never waits on a scan of the book.
           layout: const SectionedTextLayout(hasLabels: true),

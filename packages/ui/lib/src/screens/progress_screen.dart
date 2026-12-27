@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/responsive_utils.dart';
@@ -49,24 +50,25 @@ class ProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return ContentConstraint(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('My Progress', style: theme.textTheme.headlineSmall),
+          Text(l10n.myProgress, style: theme.textTheme.headlineSmall),
           const SizedBox(height: 16),
           Row(
             children: [
               _StatCard(
-                label: 'Completed',
+                label: l10n.completed,
                 value: '$totalCompleted',
-                subtitle: totalCompleted == 1 ? 'lecture' : 'lectures',
+                subtitle: l10n.lecturesUnit(totalCompleted),
               ),
               const SizedBox(width: 12),
               _StatCard(
-                label: 'Total Length',
-                value: _fmtDuration(totalCompletedLength),
-                subtitle: 'completed',
+                label: l10n.totalLength,
+                value: _fmtDuration(l10n, totalCompletedLength),
+                subtitle: l10n.completedUnit,
               ),
             ],
           ),
@@ -77,12 +79,12 @@ class ProgressScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Nothing in progress yet',
+                    l10n.nothingInProgress,
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Start a lecture and pick up where you left off here.',
+                    l10n.nothingInProgressDetail,
                     style: theme.textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -90,7 +92,7 @@ class ProgressScreen extends StatelessWidget {
               ),
             )
           else ...[
-            Text('Modules', style: theme.textTheme.titleMedium),
+            Text(l10n.modules, style: theme.textTheme.titleMedium),
             const SizedBox(height: 12),
             ...blocks.map(
               (block) => _TagCard(
@@ -108,12 +110,12 @@ class ProgressScreen extends StatelessWidget {
     );
   }
 
-  static String _fmtDuration(Duration d) {
+  static String _fmtDuration(AppLocalizations l10n, Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60);
-    if (h > 0 && m > 0) return '${h}h ${m}m';
-    if (h > 0) return '${h}h';
-    return '${m}m';
+    if (h > 0 && m > 0) return l10n.hoursMinutesShort(h, m);
+    if (h > 0) return l10n.hoursShort(h);
+    return l10n.minutesShort(m);
   }
 }
 
@@ -212,7 +214,7 @@ class _TagCard extends StatelessWidget {
                     foregroundColor: theme.colorScheme.error,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('Reset'),
+                  child: Text(context.l10n.reset),
                 ),
               ],
             ),
@@ -220,7 +222,11 @@ class _TagCard extends StatelessWidget {
             LinearProgressIndicator(value: block.percent.clamp(0.0, 1.0)),
             const SizedBox(height: 4),
             Text(
-              '${block.completedCount} of ${block.totalLectures} ($pct%)',
+              context.l10n.progressOf(
+                block.completedCount,
+                block.totalLectures,
+                pct,
+              ),
               style: theme.textTheme.bodySmall,
             ),
             if (onTapNextUp != null && nextUpTitle != null) ...[
@@ -229,7 +235,7 @@ class _TagCard extends StatelessWidget {
                 onPressed: onTapNextUp,
                 icon: const Icon(Icons.play_arrow, size: 16),
                 label: Text(
-                  'Next Up: $nextUpTitle',
+                  context.l10n.nextUp(nextUpTitle!),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
@@ -31,12 +32,12 @@ class FavoritesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No favorites yet',
+              context.l10n.noFavorites,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Tap the heart icon on a lecture or series to save it here.',
+              context.l10n.noFavoritesDetail,
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -44,7 +45,7 @@ class FavoritesScreen extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: onExplorePressed,
-                child: const Text('Explore Library'),
+                child: Text(context.l10n.exploreLibrary),
               ),
             ],
           ],

@@ -1,8 +1,8 @@
-import 'package:emunas/src/bidi.dart';
 import 'package:emunas/src/class_labels.dart';
 import 'package:emunas/src/hebrew_year.dart';
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 
 import 'support/sample_catalog.dart';
 
@@ -21,13 +21,13 @@ void main() {
 
   group('ClassLabels', () {
     ClassLabels labels(List<EmunasClass> classes) =>
-        ClassLabels(sampleCatalog([sampleGroup('g', classes)]));
+        ClassLabels(sampleCatalog([sampleGroup('g', classes)]), englishWords);
 
     test('a title used once stays as it is, the year under it', () {
       final c = sampleClass('a', title: 'Noach', years: [5749], heading: 'H');
       final l = labels([c]);
-      expect(l.title(c), 'Noach');
-      expect(l.subtitle(c), 'H · 5749');
+      expect(_plain(l.title(c)), 'Noach');
+      expect(_plain(l.subtitle(c)), 'H · 5749');
     });
 
     test('a repeated title takes its year, then its number', () {
@@ -36,7 +36,7 @@ void main() {
       final c = sampleClass('c', title: 'Bris', years: [5750], number: '3');
       final d = sampleClass('d', title: 'Bris', number: '4');
       final l = labels([a, b, c, d]);
-      expect([a, b, c, d].map(l.title), [
+      expect([a, b, c, d].map((c) => _plain(l.title(c))), [
         'Bris · 5749',
         'Bris · 5750 · #2',
         'Bris · 5750 · #3',
@@ -49,8 +49,8 @@ void main() {
       final one = sampleClass('a-1', shiurId: 'a', part: (number: 1, of: 2));
       final two = sampleClass('a-2', shiurId: 'a', part: (number: 2, of: 2));
       final l = labels([one, two]);
-      expect(l.title(one), 'a · Part 1');
-      expect(l.title(two), 'a · Part 2');
+      expect(_plain(l.title(one)), 'a · Part 1');
+      expect(_plain(l.title(two)), 'a · Part 2');
       expect(l.shiurTitle(two), 'a');
     });
 
@@ -60,8 +60,6 @@ void main() {
       final title = labels([a, b]).title(a);
       expect(_plain(title), 'חנוכה · תשמ״ט');
       expect(title, startsWith('\u2067'));
-      expect(startsInHebrew('"חנוכה" one'), isTrue);
-      expect(startsInHebrew('Chanukah חנוכה'), isFalse);
     });
   });
 }

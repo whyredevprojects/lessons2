@@ -5,6 +5,9 @@ environment:
   flutter: ^3.47.0
 resolution: workspace
 dependencies:
+  l10n:
+    path: ../l10n
+  hive_ce: ^2.19.3
   app_core:
     path: ../app_core
   data_models:

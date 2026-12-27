@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/duration_utils.dart';
@@ -44,18 +45,20 @@ class LectureLengthWithDownloadMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitle = this.subtitle;
-    if (subtitle == null) return _length();
+    if (subtitle == null) return _length(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-        if (durationSeconds > 0 || _marked(status)) _length(),
+        if (durationSeconds > 0 || _marked(status)) _length(context),
       ],
     );
   }
 
-  Widget _length() {
-    final length = durationSeconds > 0 ? formatLength(durationSeconds) : null;
+  Widget _length(BuildContext context) {
+    final length = durationSeconds > 0
+        ? formatLength(context.l10n, durationSeconds)
+        : null;
     // The glyph draws nothing for other states, but the Row would still
     // change the layout, so unmarked rows stay a plain Text.
     if (!_marked(status)) return Text(length ?? '');

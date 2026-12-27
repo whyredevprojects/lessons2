@@ -1,3 +1,4 @@
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test_keys.dart';
@@ -59,6 +60,7 @@ class _AutoDownloadSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final w = widget;
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final lookAhead = (_lookAhead ?? w.lookAhead.toDouble()).round();
     final maxKept = (_maxKept ?? w.maxKept.toDouble()).round();
@@ -73,32 +75,21 @@ class _AutoDownloadSettingsScreenState
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                'Classes you listen to, and the ones after them, are saved on '
-                'this device so they play without a connection. They don\'t '
-                'appear in your downloads, and older ones are removed to make '
-                'room.',
+                l10n.autoDownloadIntro,
                 style: theme.textTheme.bodyMedium,
               ),
             ),
             SwitchListTile(
               key: TestKeys.autoDownloadSwitch,
-              title: const Text('Automatic downloads'),
-              subtitle: const Text(
-                'After 25 seconds of a class, save it and the next ones',
-              ),
+              title: Text(l10n.automaticDownloads),
+              subtitle: Text(l10n.autoDownloadDetail),
               value: w.enabled,
               onChanged: w.onEnabledChanged,
             ),
             ListTile(
               enabled: w.enabled,
-              title: const Text('Download ahead'),
-              subtitle: Text(
-                lookAhead == 0
-                    ? 'Only the class you\'re playing'
-                    : lookAhead == 1
-                    ? '1 class after the one you\'re playing'
-                    : '$lookAhead classes after the one you\'re playing',
-              ),
+              title: Text(l10n.downloadAhead),
+              subtitle: Text(l10n.downloadAheadValue(lookAhead)),
             ),
             Slider(
               key: TestKeys.autoDownloadLookAhead,
@@ -117,8 +108,8 @@ class _AutoDownloadSettingsScreenState
             ),
             ListTile(
               enabled: w.enabled,
-              title: const Text('Keep up to'),
-              subtitle: Text('$maxKept classes; the oldest go first'),
+              title: Text(l10n.keepUpTo),
+              subtitle: Text(l10n.keepUpToValue(maxKept)),
             ),
             Slider(
               key: TestKeys.autoDownloadMaxKept,
@@ -135,10 +126,8 @@ class _AutoDownloadSettingsScreenState
             ),
             SwitchListTile(
               key: TestKeys.autoDownloadWifiOnly,
-              title: const Text('Wi-Fi only'),
-              subtitle: const Text(
-                'Wait for Wi-Fi before downloading automatically',
-              ),
+              title: Text(l10n.wifiOnly),
+              subtitle: Text(l10n.wifiOnlyDetail),
               value: w.wifiOnly,
               onChanged: w.enabled ? w.onWifiOnlyChanged : null,
             ),
@@ -150,7 +139,7 @@ class _AutoDownloadSettingsScreenState
                 child: OutlinedButton.icon(
                   key: TestKeys.removeAutoDownloads,
                   icon: const Icon(Icons.delete_sweep_outlined),
-                  label: Text('Remove automatic downloads ($count)'),
+                  label: Text(l10n.removeAutoDownloads(count)),
                   onPressed: count > 0 ? w.onRemoveAll : null,
                 ),
               ),
@@ -158,8 +147,7 @@ class _AutoDownloadSettingsScreenState
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               child: Text(
-                'Classes you download yourself are never removed '
-                'automatically.',
+                l10n.ownDownloadsKept,
                 style: theme.textTheme.bodySmall,
               ),
             ),

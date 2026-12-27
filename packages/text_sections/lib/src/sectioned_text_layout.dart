@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/text_shell_plugin.dart';
@@ -111,7 +112,7 @@ class _HeadingsOption extends ReadingOption {
     if (!hasLabels && show) return null;
     return SwitchListTile(
       key: const ValueKey('reading-headings'),
-      title: const Text('Section headings'),
+      title: Text(context.l10n.sectionHeadings),
       value: show,
       onChanged: (on) => scope.reflow(
         () => ref.read(showSectionHeadings.provider.notifier).set(on),

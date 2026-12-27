@@ -17,7 +17,6 @@ import 'src/archive_notes.dart';
 import 'src/archive_progress.dart';
 import 'src/archive_study_guide.dart';
 import 'src/catalog_index.dart';
-import 'src/language_filter.dart';
 import 'src/sefarim_text.dart';
 import 'src/snapshot_files.dart';
 
@@ -55,8 +54,12 @@ Future<void> bootstrapArchive() async {
           await HiveLanguageFilterStore.open(),
         ),
         contentDataSourceProvider.overrideWith(
-          (ref) =>
-              ArchiveContent(index, ref.watch(languageFilterProvider), seen),
+          (ref) => ArchiveContent(
+            index,
+            seen,
+            words: ref.watch(interfaceWordsProvider),
+            hidden: ref.watch(hiddenLanguagesProvider),
+          ),
         ),
         userStateDataSourceProvider.overrideWithValue(userState),
         libraryConfigProvider.overrideWithValue(

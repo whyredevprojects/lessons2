@@ -11,18 +11,18 @@ The way through it follows the archive's plain site, not its mini-sites.
 
 ## What is here, and what is not
 
-- This folder holds what is the archive's own: the tree of pages, the
-  language filter, and mapping the data onto the packages' models. Anything
+- This folder holds what is the archive's own: the tree of pages
+  and mapping the data onto the packages' models. Anything
   another app could want belongs in a package.
 - **The data is the chassidus-archive repository's**, in two packages
   (README). Nothing is fetched but the audio, fonts included: the privacy
   policy and the store's forms (`store/play-answers.md`) say so. Fix a title, a speaker or a timing there,
   never here, and don't work a fact out of a title: a field that is missing
   is added to the data.
-- **The language filter is `language_filter.dart` and what it is passed to.**
-  Nothing in the core knows of it: the button goes in through
-  `LibraryConfig.appBarActions`, and the lists, the reader and its study
-  guides are given the languages. To swap it for another way of choosing, replace that file.
+- **The language filter is `packages/app_shell`'s**, the same as Emunas's; the
+  lists, the reader and its study guides are given what it hides. Names
+  (folders, speakers, sefarim) are in the interface's language, which is
+  another setting.
 
 ## The tree of pages
 
@@ -45,8 +45,9 @@ when, are fields of the data.
 
 - **The view is off until the reader turns it on** (the owner's decision).
 - **A reader sees one without knowing whom to pick**: with the view on, a
-  chapter the teacher picked has none of shows another's, named in its header. The class in the player always comes first, and never
-  gets another teacher's guide.
+  chapter the teacher picked has none of shows another's, named in its header.
+  The class in the player always comes first, and never gets another teacher's
+  guide.
 - **A guide is one way through the chapter.** Classes are put together by
   series, but not the many years of one that is taught over and over.
 - **Which teacher's classes the lines play has nothing to do with it.**
@@ -65,7 +66,7 @@ when, are fields of the data.
   always shows.
 - **A class has many ways to it.** Its trail and autoplay go by the page it
   was last listed on (`PagesSeen`), so they follow how the listener came.
-- **Hebrew-script text carries its own direction** (`bidi.dart`).
+- **Hebrew-script text carries its own direction** (`packages/l10n`'s marks).
 - **The notes are shown with the notice that AI wrote them**, and every class
   links to its page at its source.
 - **The texts' licenses are credited in About, from the data.** Most are

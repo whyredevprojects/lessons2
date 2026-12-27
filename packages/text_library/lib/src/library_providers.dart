@@ -17,23 +17,31 @@ final chapterClassCountProvider = Provider<ChapterClassCount>(
       (_) => 0,
 );
 
-/// The overrides for [library], after `textReaderOverrides`: how chapters are
+/// The overrides for [library] (which may watch the interface's language, for
+/// its names), after `textReaderOverrides`: how chapters are
 /// named, and that a book's last chapter doesn't lead into the next book.
 ///
 /// The contents say how many classes read each chapter from [classCount],
 /// which the app answers from its catalog (it may watch a filter): opening
 /// every chapter's classes to count them would read every book.
 List<Override> textLibraryOverrides(
-  TextLibrary library, {
+  TextLibrary Function(Ref ref) library, {
   ChapterClassCount Function(Ref ref)? classCount,
 }) => [
-  textLibraryProvider.overrideWithValue(library),
-  chapterNameProvider.overrideWithValue((key, _) => library.fullName(key)),
-  chapterMarkProvider.overrideWithValue(
-    (key, _) => '${library.chapter(key)?.number ?? ''}',
+  textLibraryProvider.overrideWith(library),
+  chapterNameProvider.overrideWith((ref) {
+    final library = ref.watch(textLibraryProvider);
+    return (key, _) => library.fullName(key);
+  }),
+  chapterMarkProvider.overrideWith((ref) {
+    final library = ref.watch(textLibraryProvider);
+    return (key, _) => '${library.chapter(key)?.number ?? ''}';
+  }),
+  chapterBookProvider.overrideWith(
+    (ref) => ref.watch(textLibraryProvider).bookBeside,
   ),
   siblingChapterKeysProvider.overrideWith(
-    (ref, key) async => library.chaptersOfBookOf(key),
+    (ref, key) async => ref.watch(textLibraryProvider).chaptersOfBookOf(key),
   ),
   if (classCount != null) chapterClassCountProvider.overrideWith(classCount),
 ];

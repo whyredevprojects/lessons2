@@ -14,6 +14,8 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_testing.dart';
 import 'package:ui/ui.dart';
 
+import 'support/find_words.dart';
+
 /// A digit-free name for line [i] (digits are stripped from line text).
 String _name(int i) =>
     'שורה ${String.fromCharCode(0x05D0 + i % 22)}${i >= 22 ? 'ת' : ''}';
@@ -251,7 +253,7 @@ void main() {
     await tester.pump();
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
-      find.text(
+      findWords(
         'Your teacher has no class on this line; playing Teacher 0: '
         'Part A.',
       ),
@@ -351,6 +353,24 @@ void main() {
     );
   });
 
+  testWidgets('opening a chapter read earlier keeps its line too', (
+    tester,
+  ) async {
+    final container = await readerTestContainer(text: _chapter);
+    addTearDown(container.dispose);
+    final settings = container.read(textSettingsProvider.notifier);
+    await settings.setLastRead(const ReadingPlace('chapter_01', 'l27'));
+    await settings.setLastRead(const ReadingPlace('chapter_09', 'x'));
+    await tester.pumpWidget(ReaderTestApp(container: container));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01', 'l27'),
+    );
+  });
+
   testWidgets('opening another chapter records it', (tester) async {
     final container = await _pump(
       tester,
@@ -398,7 +418,7 @@ void main() {
     await tester.pump();
     expect(container.read(playbackProvider).currentLecture?.id, 'B');
     expect(
-      find.text(
+      findWords(
         'Your teacher has no class on this line; playing Teacher 7: '
         'Part B.',
       ),
@@ -780,7 +800,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
-      find.text(
+      findWords(
         'Your teacher has no classes on this chapter; playing '
         'Teacher 0.',
       ),

@@ -1,4 +1,5 @@
 import 'package:emunas_data/emunas_data.dart';
+import 'package:l10n/l10n.dart';
 
 /// The part of the Tanya the series learn, Likkutei Amarim: its foreword,
 /// then its chapters.
@@ -24,10 +25,11 @@ abstract final class TanyaChapters {
   /// What stands for the chapter in the contents: its number.
   static String mark(String key) => number(key)?.toString() ?? 'הק׳';
 
-  static String name(String key) => switch (number(key)) {
-    final n? => 'Tanya, Perek $n',
-    null => 'Tanya, Hakdamah',
-  };
+  static String name(String key, AppLocalizations words) =>
+      switch (number(key)) {
+        final n? => words.pick(en: 'Tanya, Perek $n', he: 'תניא, פרק $n'),
+        null => words.pick(en: 'Tanya, Hakdamah', he: 'תניא, הקדמה'),
+      };
 }
 
 /// The catalog's series that learn the Tanya, with the area each is in.

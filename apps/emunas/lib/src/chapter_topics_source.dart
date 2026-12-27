@@ -1,7 +1,6 @@
 import 'package:data_models/data_models.dart';
 import 'package:emunas_data/emunas_data.dart';
-
-import 'bidi.dart';
+import 'package:l10n/l10n.dart';
 
 /// The chapters of a class's notes, for the player's "Now: …" line and topic
 /// list, in the language the class is given in.

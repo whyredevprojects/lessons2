@@ -11,6 +11,8 @@ import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:ui/ui.dart';
 
+import 'support/find_words.dart';
+
 /// The "From start of class" offer in the real shell: up in the player area
 /// right after the tap, with no player interaction (the audio never reports
 /// that it is under way here, as just_audio's `play()` doesn't until a
@@ -155,7 +157,11 @@ Future<(ProviderContainer, _HangingPlayback)> _pumpShell(
   );
   final container = ProviderContainer(
     overrides: [
-      ...textShellOverrides(source: _Source(), settings: settings, title: 'T'),
+      ...textShellOverrides(
+        source: _Source(),
+        settings: settings,
+        title: (_) => 'T',
+      ),
       userStateDataSourceProvider.overrideWithValue(FakeUserStateDataSource()),
       contentDataSourceProvider.overrideWithValue(_Content()),
       playbackProvider.overrideWith(_HangingPlayback.new),
@@ -428,7 +434,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500)); // snack bar in
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
-      find.text(
+      findWords(
         'Your teacher has no class on this line; playing Teacher: '
         'Part A.',
       ),

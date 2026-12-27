@@ -1,18 +1,20 @@
-import 'package:app_shell/app_shell.dart' show playbackProvider;
+import 'package:app_shell/app_shell.dart'
+    show hiddenLanguagesProvider, interfaceWordsProvider, playbackProvider;
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:data_models/data_models.dart' show ContentNotFoundException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' as text;
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
-import 'bidi.dart';
+import 'archive_content.dart' show NameIn;
+import 'archive_tree.dart' show ArchiveTree;
 import 'catalog_index.dart';
-import 'language_filter.dart';
 import 'sefarim.dart';
 import 'snapshot_files.dart';
 
@@ -20,7 +22,7 @@ import 'snapshot_files.dart';
 /// read which lines.
 class SefarimText implements TextSource {
   SefarimText(this.index, this.books, this._load)
-    : library = sefarimLibrary(books),
+    : library = sefarimLibrary(books, englishWords),
       _chapters = chaptersOf(books) {
     for (final key in library.chapterKeys) {
       for (final row in _chapters[key]!.recordings) {
@@ -31,7 +33,17 @@ class SefarimText implements TextSource {
 
   final CatalogIndex index;
   final List<ArchiveBook> books;
+
+  /// Its keys and order; its names are English ([_libraryIn]).
   final TextLibrary library;
+  late final _hebrew = sefarimLibrary(
+    books,
+    lookupAppLocalizations(InterfaceLanguage.hebrew.locale),
+  );
+
+  TextLibrary _libraryIn(AppLocalizations words) =>
+      words.isHebrew ? _hebrew : library;
+
   final LoadAsset _load;
   final Map<String, BookChapter> _chapters;
 
@@ -88,7 +100,7 @@ class SefarimText implements TextSource {
   /// Of every language; [overrides] is what the reader sees.
   @override
   Future<text.ChapterAlignments?> chapterAlignments(String key) =>
-      alignments(key, (_) => true);
+      alignments(key, (_) => true, englishWords);
 
   /// The classes that read [key] and that [shows] lets through; all of them
   /// when it lets none through.
@@ -119,6 +131,7 @@ class SefarimText implements TextSource {
   Future<text.ChapterAlignments?> alignments(
     String key,
     bool Function(Recording) shows,
+    AppLocalizations words,
   ) async {
     final chapter = await _text(key);
     if (chapter.readings.isEmpty) return null;
@@ -134,7 +147,7 @@ class SefarimText implements TextSource {
           url: r.audioUrl,
           title: directed(r.title),
           seriesId: seriesIdOf(r),
-          series: teacherOf(r),
+          series: teacherOf(r, words),
           part: '',
           durationSeconds: _seconds(r.duration ?? Duration.zero),
           alignment: '',
@@ -171,8 +184,12 @@ class SefarimText implements TextSource {
   /// picked.
   static String seriesIdOf(Recording r) => 'sp.${r.speaker?.id ?? 'none'}';
 
-  static String teacherOf(Recording r) =>
-      r.speaker?.name.text ?? 'Speaker not listed';
+  static String teacherOf(Recording r, AppLocalizations words) =>
+      (r.speaker?.name ?? ArchiveTree.unknownSpeaker).of(words);
+
+  /// Chapter [key] as the interface names it.
+  String nameOf(String key, AppLocalizations words) =>
+      _libraryIn(words).fullName(key);
 
   static Duration _first(List<Reading> readings) =>
       readings.map((v) => v.start).reduce((a, b) => a < b ? a : b);
@@ -180,44 +197,50 @@ class SefarimText implements TextSource {
   static double _seconds(Duration d) =>
       d.inMicroseconds / Duration.microsecondsPerSecond;
 
-  int _count(String key, Set<SpokenLanguage> languages) => _chapters[key]!
-      .recordings
-      .where((row) => languages.passes(index.catalog.recordings[row]))
+  static bool _passes(Recording r, Set<String> hidden) =>
+      !hidden.contains(r.language?.code);
+
+  int _count(String key, Set<String> hidden) => _chapters[key]!.recordings
+      .where((row) => _passes(index.catalog.recordings[row], hidden))
       .length;
 
   /// Which classes the reader shows now: those in the listener's languages,
   /// and the one in the player whatever its language, where it reads one of
   /// the chapters [on] lets through. Watched only as far as it changes that.
   bool Function(Recording) watchShown(Ref ref, bool Function(String key) on) {
-    final languages = ref.watch(languageFilterProvider);
+    final hidden = ref.watch(hiddenLanguagesProvider);
     final playing = ref.watch(
       playbackProvider.select((s) {
         final id = s.currentLecture?.id;
         final row = index.byId[id];
         return row == null ||
-                languages.passes(index.catalog.recordings[row]) ||
+                _passes(index.catalog.recordings[row], hidden) ||
                 !(chaptersOfClass[id]?.any(on) ?? false)
             ? null
             : id;
       }),
     );
-    return (r) => languages.passes(r) || r.id == playing;
+    return (r) => _passes(r, hidden) || r.id == playing;
   }
 
   /// What gives the reader these classes, after `textReaderOverrides`.
   List<Override> get overrides => [
     ...textLibraryOverrides(
-      library,
+      (ref) => _libraryIn(ref.watch(interfaceWordsProvider)),
       classCount: (ref) {
-        final languages = ref.watch(languageFilterProvider);
-        return (key) => _count(key, languages);
+        final hidden = ref.watch(hiddenLanguagesProvider);
+        return (key) => _count(key, hidden);
       },
     ),
     // Known from the contents: the default opens every chapter to find out.
     lectureChaptersProvider.overrideWith((ref) async => chaptersOfClass),
     seriesFollowsClassProvider.overrideWithValue(true),
     chapterAlignmentsProvider.overrideWith(
-      (ref, key) => alignments(key, watchShown(ref, (k) => k == key)),
+      (ref, key) => alignments(
+        key,
+        watchShown(ref, (k) => k == key),
+        ref.watch(interfaceWordsProvider),
+      ),
     ),
   ];
 }
@@ -239,10 +262,7 @@ class SefarimLayout extends TextLayout {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(child: ChapterPath(scope.chapterKey)),
-        ),
+        Center(child: ChapterPath(scope.chapterKey)),
         for (final group in chapterParagraphs(scope.chapter))
           for (final line in group.lines)
             Padding(
@@ -255,9 +275,12 @@ class SefarimLayout extends TextLayout {
         Padding(
           padding: const EdgeInsets.only(top: 32),
           child: Text(
-            'Text: ${creditOf(source.bookOf(scope.chapterKey))}',
+            '${context.l10n.pick(en: 'Text', he: 'הטקסט')}: '
+            '${ltr(creditOf(source.bookOf(scope.chapterKey)))}',
             textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
+            textDirection: context.l10n.isHebrew
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -285,7 +308,9 @@ class SefarimPlugin extends LecturePagePlugin {
           _most,
         ))
       LectureLink(
-        label: directed(source.library.fullName(key)),
+        label: directed(
+          source._libraryIn(ref.watch(interfaceWordsProvider)).fullName(key),
+        ),
         icon: Icons.menu_book_outlined,
         location: TextRoutes.chapter(key),
         // The text plays and marks the lines of the class in the player:

@@ -3,16 +3,22 @@ import 'dart:typed_data';
 
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
+import 'package:app_shell/app_shell.dart'
+    show
+        MemoryLanguageFilterStore,
+        languageFilterStoreProvider,
+        libraryConfigProvider;
+import 'package:chassidus_archive/src/archive_library.dart';
 import 'package:chassidus_archive/src/archive_notes.dart';
 import 'package:chassidus_archive/src/archive_study_guide.dart';
 import 'package:chassidus_archive/src/catalog_index.dart';
-import 'package:chassidus_archive/src/language_filter.dart';
 import 'package:chassidus_archive/src/sefarim_text.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell.dart';
@@ -111,7 +117,11 @@ void main() {
   test('in the languages shown only, or all when none is in them', () async {
     Future<Set<SpokenLanguage?>> languages(SpokenLanguage only) async => {
       for (final s
-          in (await guides.source(shows: {only}.passes).indexOf(tanya12))!
+          in (await guides
+                  .source(
+                    shows: (r) => r.language == null || r.language == only,
+                  )
+                  .indexOf(tanya12))!
               .series)
         for (final l in s.chapters.single.lectures) classOf(l.id).language,
     };
@@ -140,6 +150,18 @@ void main() {
       guideTextDirection((await hebrew.notices(path)).values.first),
       TextDirection.rtl,
     );
+  });
+
+  test('with names in the interface\'s language', () async {
+    final hebrew = guides.source(
+      words: lookupAppLocalizations(InterfaceLanguage.hebrew.locale),
+    );
+    final series = (await hebrew.indexOf(tanya12))!.series.first;
+    final guide = (await hebrew.chapter(series.chapters.single.path))!;
+    expect(startsInHebrew(series.teacher), isTrue);
+    expect(startsInHebrew(guide.title), isTrue);
+    // The notes themselves are in their own language.
+    expect(startsInHebrew(guide.blocks.first.text), isFalse);
   });
 
   group('in the reader', () {
@@ -177,6 +199,9 @@ void main() {
               ),
             ),
             ...sefarim.overrides,
+            libraryConfigProvider.overrideWithValue(
+              archiveLibrary(index.catalog, sefarim.books, plugins: const []),
+            ),
             languageFilterStoreProvider.overrideWithValue(
               MemoryLanguageFilterStore(languages),
             ),
@@ -306,7 +331,7 @@ void main() {
         expect((choice as NoGuide).reason, NoGuideReason.none);
         expect(find.byType(StudyGuidePane), findsNothing);
         expect(
-          studyGuideAvailability(choice, byChapter: true),
+          studyGuideAvailability(englishWords, choice, byChapter: true),
           'None of the classes on this chapter has a study guide.',
         );
       });

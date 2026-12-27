@@ -1,0 +1,1315 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hebrew (`he`).
+class AppLocalizationsHe extends AppLocalizations {
+  AppLocalizationsHe([String locale = 'he']) : super(locale);
+
+  @override
+  String get cancel => 'ביטול';
+
+  @override
+  String get close => 'סגירה';
+
+  @override
+  String get remove => 'הסרה';
+
+  @override
+  String get retry => 'ניסיון נוסף';
+
+  @override
+  String get more => 'עוד';
+
+  @override
+  String get play => 'ניגון';
+
+  @override
+  String get pause => 'השהיה';
+
+  @override
+  String get stop => 'עצירה';
+
+  @override
+  String get back10 => '10 שניות אחורה';
+
+  @override
+  String get forward10 => '10 שניות קדימה';
+
+  @override
+  String get home => 'ראשי';
+
+  @override
+  String get classes => 'שיעורים';
+
+  @override
+  String get text => 'הספר';
+
+  @override
+  String get library => 'ספרים';
+
+  @override
+  String get favorites => 'מועדפים';
+
+  @override
+  String get progress => 'התקדמות';
+
+  @override
+  String get downloads => 'הורדות';
+
+  @override
+  String get settings => 'הגדרות';
+
+  @override
+  String get about => 'אודות';
+
+  @override
+  String get contents => 'תוכן העניינים';
+
+  @override
+  String get download => 'הורדה';
+
+  @override
+  String get downloaded => 'ירד למכשיר';
+
+  @override
+  String get downloading => 'בהורדה';
+
+  @override
+  String get wifiOnly => 'ב־Wi-Fi בלבד';
+
+  @override
+  String get automaticDownloads => 'הורדה אוטומטית';
+
+  @override
+  String get appLanguage => 'שפת האפליקציה';
+
+  @override
+  String get deviceLanguage => 'שפת המכשיר';
+
+  @override
+  String get classLanguages => 'שפות השיעורים';
+
+  @override
+  String classesOnlyIn(String languages) {
+    return 'רק שיעורים ב$languages';
+  }
+
+  @override
+  String get languageStaysOn => 'לפחות שפה אחת נשארת מסומנת.';
+
+  @override
+  String noLanguageShown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString הקלטות ללא שפה, כגון ניגונים, מוצגות תמיד.',
+      one: 'הקלטה אחת ללא שפה מוצגת תמיד.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get languageEnglish => 'אנגלית';
+
+  @override
+  String get languageHebrew => 'עברית';
+
+  @override
+  String get languageYiddish => 'יידיש';
+
+  @override
+  String get listening => 'האזנה';
+
+  @override
+  String get browse => 'עיון';
+
+  @override
+  String get autoplay => 'ניגון רצוף';
+
+  @override
+  String get autoplayDetail => 'בסיום שיעור מתנגן השיעור הבא';
+
+  @override
+  String minutes(int minutes) {
+    return '$minutes דק׳';
+  }
+
+  @override
+  String hours(int hours) {
+    return '$hours שע׳';
+  }
+
+  @override
+  String hoursMinutes(int hours, int minutes) {
+    return '$hours שע׳ $minutes דק׳';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes דק׳';
+  }
+
+  @override
+  String hoursShort(int hours) {
+    return '$hours שע׳';
+  }
+
+  @override
+  String hoursMinutesShort(int hours, int minutes) {
+    return '$hours שע׳ $minutes דק׳';
+  }
+
+  @override
+  String classCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שיעורים',
+      two: 'שני שיעורים',
+      one: 'שיעור אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noClasses => 'אין שיעורים';
+
+  @override
+  String chapterCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString פרקים',
+      two: 'שני פרקים',
+      one: 'פרק אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString חלקים',
+      two: 'שני חלקים',
+      one: 'חלק אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partCountMore(String parts, int more) {
+    return '$parts · ועוד $more';
+  }
+
+  @override
+  String get myProgress => 'ההתקדמות שלי';
+
+  @override
+  String get completed => 'הושלם';
+
+  @override
+  String get totalLength => 'משך כולל';
+
+  @override
+  String lecturesUnit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'שיעורים',
+      one: 'שיעור',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get completedUnit => 'הושלמו';
+
+  @override
+  String get nothingInProgress => 'אין עדיין שיעורים בתהליך';
+
+  @override
+  String get nothingInProgressDetail =>
+      'שיעור שהתחילו לשמוע יופיע כאן, ואפשר להמשיך מהמקום שבו נעצר.';
+
+  @override
+  String get modules => 'יחידות';
+
+  @override
+  String get reset => 'איפוס';
+
+  @override
+  String progressOf(int done, int total, int percent) {
+    return '$done מתוך $total ($percent%)';
+  }
+
+  @override
+  String nextUp(String title) {
+    return 'הבא בתור: $title';
+  }
+
+  @override
+  String get loadingCompletion => 'טעינת מצב ההשלמה';
+
+  @override
+  String get markIncomplete => 'סימון כלא הושלם';
+
+  @override
+  String get markComplete => 'סימון כהושלם';
+
+  @override
+  String get autoplayOn => 'ניגון רצוף פועל';
+
+  @override
+  String get autoplayOff => 'ניגון רצוף כבוי';
+
+  @override
+  String get resources => 'קישורים';
+
+  @override
+  String get autoDownloadIntro =>
+      'השיעורים שמאזינים להם, ואלה שאחריהם, נשמרים במכשיר כדי שיתנגנו גם ללא חיבור. הם אינם מופיעים בהורדות, והישנים מוסרים כדי לפנות מקום.';
+
+  @override
+  String get autoDownloadDetail =>
+      'אחרי 25 שניות של שיעור, הוא והבאים אחריו נשמרים';
+
+  @override
+  String get downloadAhead => 'הורדה מראש';
+
+  @override
+  String downloadAheadValue(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שיעורים אחרי השיעור המתנגן',
+      two: 'שני שיעורים אחרי השיעור המתנגן',
+      one: 'שיעור אחד אחרי השיעור המתנגן',
+      zero: 'רק השיעור המתנגן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepUpTo => 'מספר מרבי לשמירה';
+
+  @override
+  String keepUpToValue(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שיעורים',
+      two: 'שני שיעורים',
+    );
+    return '$_temp0; הישנים מוסרים תחילה';
+  }
+
+  @override
+  String get wifiOnlyDetail => 'ההורדה האוטומטית ממתינה לחיבור Wi-Fi';
+
+  @override
+  String removeAutoDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'הסרת ההורדות האוטומטיות ($countString)';
+  }
+
+  @override
+  String get ownDownloadsKept =>
+      'שיעורים שהורדו ידנית לעולם אינם מוסרים אוטומטית.';
+
+  @override
+  String get recentlyPlayed => 'הושמעו לאחרונה';
+
+  @override
+  String get viewAll => 'הצגת הכול';
+
+  @override
+  String get noFavorites => 'אין עדיין מועדפים';
+
+  @override
+  String get noFavoritesDetail => 'שיעורים וסדרות שסומנו בלב יופיעו כאן.';
+
+  @override
+  String get exploreLibrary => 'לספריית השיעורים';
+
+  @override
+  String get noContent => 'אין תוכן זמין';
+
+  @override
+  String get noRecents => 'אין שיעורים אחרונים';
+
+  @override
+  String get noRecentsDetail => 'שיעורים שיושמעו יופיעו כאן.';
+
+  @override
+  String get justNow => 'זה עתה';
+
+  @override
+  String minutesAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $countString דקות',
+      two: 'לפני שתי דקות',
+      one: 'לפני דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $countString שעות',
+      two: 'לפני שעתיים',
+      one: 'לפני שעה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yesterday => 'אתמול';
+
+  @override
+  String daysAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $countString ימים',
+      two: 'לפני יומיים',
+      one: 'לפני יום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $countString שבועות',
+      two: 'לפני שבועיים',
+      one: 'לפני שבוע',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backToNowPlaying => 'חזרה לשיעור המתנגן';
+
+  @override
+  String get nowPlaying => 'מתנגן כעת';
+
+  @override
+  String moreItems(String label, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$label, $countString פריטים',
+      two: '$label, שני פריטים',
+      one: '$label, פריט אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get extraNotice =>
+      'פריט זה מופיע תחת ״עוד״: הוא זמין, אך אינו חלק מהרשימה הראשית.';
+
+  @override
+  String get somethingWrong => 'אירעה שגיאה';
+
+  @override
+  String downloadItem(String title) {
+    return 'הורדה: $title';
+  }
+
+  @override
+  String cancelDownloadItem(String title, int percent) {
+    return 'ביטול ההורדה: $title ($percent%)';
+  }
+
+  @override
+  String cancelDownloadPercent(int percent) {
+    return 'ביטול ההורדה ($percent%)';
+  }
+
+  @override
+  String downloadedItem(String title) {
+    return 'ירד למכשיר: $title';
+  }
+
+  @override
+  String get removeDownload => 'הסרת ההורדה';
+
+  @override
+  String get cancelDownload => 'ביטול ההורדה';
+
+  @override
+  String nowTopic(String topic) {
+    return 'כעת: $topic';
+  }
+
+  @override
+  String get topics => 'נושאים';
+
+  @override
+  String get playbackSpeed => 'מהירות הניגון';
+
+  @override
+  String downloadNext(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'הורדת $countString הבאים';
+  }
+
+  @override
+  String get downloadAll => 'הורדת הכול';
+
+  @override
+  String downloadMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הורדת $countString נוספים',
+      one: 'הורדת שיעור נוסף',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadingOf(int done, int total) {
+    return 'בהורדה… ירדו $done מתוך $total';
+  }
+
+  @override
+  String allDownloaded(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'כל $total השיעורים ירדו',
+      two: 'שני השיעורים ירדו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadedOf(int done, int total) {
+    return 'ירדו $done מתוך $total';
+  }
+
+  @override
+  String aboutLength(String length) {
+    return 'כ־$length';
+  }
+
+  @override
+  String removeAllCount(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'הסרת כל $total',
+      two: 'הסרת שניהם',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pageNotFound => 'הדף לא נמצא';
+
+  @override
+  String get resetProgress => 'לאפס את ההתקדמות?';
+
+  @override
+  String get resetProgressDetail => 'כל השיעורים ביחידה זו יסומנו כלא הושלמו.';
+
+  @override
+  String resetFailed(String error) {
+    return 'האיפוס נכשל: $error';
+  }
+
+  @override
+  String get offState => 'כבוי';
+
+  @override
+  String get onState => 'פועל';
+
+  @override
+  String aheadCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString מראש';
+  }
+
+  @override
+  String keepsUpTo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'שמירה של עד $countString';
+  }
+
+  @override
+  String get removeFromFavorites => 'הסרה מהמועדפים';
+
+  @override
+  String get removeFromRecents => 'הסרה מהאחרונים';
+
+  @override
+  String classesInSeries(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שיעורים בסדרה זו',
+      two: 'שני שיעורים בסדרה זו',
+      one: 'שיעור אחד בסדרה זו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String classesListedHere(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שיעורים מופיעים כאן',
+      two: 'שני שיעורים מופיעים כאן',
+      one: 'שיעור אחד מופיע כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String error(String error) {
+    return 'שגיאה: $error';
+  }
+
+  @override
+  String get downloadLocation => 'מיקום ההורדות';
+
+  @override
+  String get appStorage => 'אחסון האפליקציה (ברירת מחדל)';
+
+  @override
+  String get pickedFolder => 'התיקייה שנבחרה';
+
+  @override
+  String get pickFolderDetail =>
+      'בחירת תיקייה תציג את ההורדות באפליקציית הקבצים. השינוי חל על הורדות עתידיות בלבד.';
+
+  @override
+  String get futureDownloadsOnly => 'השינוי חל על הורדות עתידיות בלבד.';
+
+  @override
+  String get change => 'שינוי';
+
+  @override
+  String get useAppStorage => 'שימוש באחסון האפליקציה';
+
+  @override
+  String downloadingCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'בהורדה ($countString)';
+  }
+
+  @override
+  String get cancelAll => 'ביטול הכול';
+
+  @override
+  String get noDownloads => 'אין עדיין הורדות.';
+
+  @override
+  String get deleteAll => 'מחיקת הכול';
+
+  @override
+  String privacyPolicy(String address) {
+    return 'מדיניות פרטיות: $address';
+  }
+
+  @override
+  String get setStartScreen => 'קביעת מסך הפתיחה';
+
+  @override
+  String openAppTo(String label) {
+    return 'לפתוח את האפליקציה תמיד במסך ״$label״?';
+  }
+
+  @override
+  String get setAction => 'אישור';
+
+  @override
+  String get downloadNotOriginal =>
+      'השיעור שהורד אינו בגרסה המקורית. כדי להחליף, יש להסיר אותו ולהוריד מחדש.';
+
+  @override
+  String get downloadIsOriginal =>
+      'השיעור שהורד הוא בגרסה המקורית. כדי להחליף, יש להסיר אותו ולהוריד מחדש.';
+
+  @override
+  String get listenToIt => 'האזנה לגרסה זו';
+
+  @override
+  String get listenToOriginal => 'האזנה לגרסה המקורית';
+
+  @override
+  String downloadsInProgress(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'הורדות ($countString בתהליך)';
+  }
+
+  @override
+  String downloadClassesQuestion(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'להוריד $countString שיעורים?',
+      two: 'להוריד שני שיעורים?',
+      one: 'להוריד שיעור אחד?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String downloadCapped(int pending, int batch) {
+    return '$pending שיעורים כאן עדיין לא ירדו. כעת יורדו $batch הראשונים; את השאר אפשר להוריד לאחר מכן.';
+  }
+
+  @override
+  String aboutAudio(String length) {
+    return 'משך ההאזנה: כ־$length.';
+  }
+
+  @override
+  String downloadingClasses(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString שיעורים בהורדה',
+      two: 'שני שיעורים בהורדה',
+      one: 'שיעור אחד בהורדה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get view => 'הצגה';
+
+  @override
+  String removeDownloadsQuestion(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'להסיר $countString הורדות?',
+      two: 'להסיר שתי הורדות?',
+      one: 'להסיר הורדה אחת?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeDownloadsDetail =>
+      'הקבצים יימחקו מהמכשיר. עדיין אפשר להאזין לשיעורים דרך הרשת, או להוריד אותם שוב.';
+
+  @override
+  String get playbackFailed => 'הניגון נכשל. אפשר לנסות שוב.';
+
+  @override
+  String get summary => 'תמצית';
+
+  @override
+  String get notesChapters => 'חלקים';
+
+  @override
+  String get writeup => 'עיבוד כתוב';
+
+  @override
+  String get notesLanguage => 'שפת הסיכומים';
+
+  @override
+  String get playFromHere => 'ניגון מכאן';
+
+  @override
+  String chapterNumber(int number) {
+    return 'פרק $number';
+  }
+
+  @override
+  String get teacher => 'מגיד שיעור';
+
+  @override
+  String get anotherTeacher => 'מגיד שיעור אחר';
+
+  @override
+  String get noneOnLine => 'אין שיעור של מגיד השיעור שנבחר על שורה זו';
+
+  @override
+  String get noneOnChapter => 'אין שיעורים של מגיד השיעור שנבחר על פרק זה';
+
+  @override
+  String playingInstead(String reason, String playing) {
+    return '$reason; מתנגן: $playing.';
+  }
+
+  @override
+  String get smallerText => 'הקטנת הטקסט';
+
+  @override
+  String get largerText => 'הגדלת הטקסט';
+
+  @override
+  String get themeAuto => 'אוטומטי';
+
+  @override
+  String get themeLight => 'בהיר';
+
+  @override
+  String get themePaper => 'נייר';
+
+  @override
+  String get themeDark => 'כהה';
+
+  @override
+  String get themeAutoDetail => 'מראה אוטומטי, לפי המכשיר';
+
+  @override
+  String themeNamed(String name) {
+    return 'מראה $name';
+  }
+
+  @override
+  String get readingOptions => 'אפשרויות קריאה';
+
+  @override
+  String get startOfClass => 'תחילת השיעור';
+
+  @override
+  String get startOfChapterInClass => 'תחילת הפרק בשיעור';
+
+  @override
+  String startLabel(String start, String time, String before) {
+    return '$start · $time לפני $before';
+  }
+
+  @override
+  String get thisLine => 'שורה זו';
+
+  @override
+  String get thisBlock => 'קטע זה';
+
+  @override
+  String get playClassFromLine => 'ניגון השיעור משורה זו';
+
+  @override
+  String get playFromLine => 'ניגון משורה זו';
+
+  @override
+  String playFromLineHint(String hint) {
+    return 'ניגון משורה זו ($hint)';
+  }
+
+  @override
+  String get follow => 'מעקב';
+
+  @override
+  String get followDetail =>
+      'מעקב: הדגשה וגלילה לשורה הנלמדת; לחיצה על שורה מנגנת אותה';
+
+  @override
+  String get anyClass => 'כל שיעור';
+
+  @override
+  String get classWord => 'שיעור';
+
+  @override
+  String get classPlaysAll => 'שיעור: מנגן כל שורה שנקראת בו';
+
+  @override
+  String get continueReading => 'המשך קריאה';
+
+  @override
+  String get nowListening => 'מתנגן';
+
+  @override
+  String get nowPaused => 'מושהה';
+
+  @override
+  String get continueListening => 'המשך האזנה';
+
+  @override
+  String get finishedClass => 'הסתיים';
+
+  @override
+  String get recentlyRead => 'נקראו לאחרונה';
+
+  @override
+  String recentlyReadIn(String part) {
+    return 'נקראו לאחרונה · $part';
+  }
+
+  @override
+  String get recentlyListened => 'הושמעו לאחרונה';
+
+  @override
+  String recentlyListenedIn(String part) {
+    return 'הושמעו לאחרונה · $part';
+  }
+
+  @override
+  String moreOf(String what) {
+    return 'עוד: $what';
+  }
+
+  @override
+  String percentHeard(int percent) {
+    return 'הושמעו $percent%';
+  }
+
+  @override
+  String get hideSections => 'הסתרת החלקים';
+
+  @override
+  String get showSections => 'הצגת החלקים';
+
+  @override
+  String get classUnavailable => 'השיעור אינו זמין כעת.';
+
+  @override
+  String allClassesOnChapter(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'כל $countString השיעורים על פרק זה',
+      two: 'שני השיעורים על פרק זה',
+      one: 'השיעור על פרק זה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noChapters => 'אין עדיין פרקים בספר זה';
+
+  @override
+  String fromStartOfClass(String time) {
+    return 'מתחילת השיעור ($time קודם לכן)';
+  }
+
+  @override
+  String fromStartOfChapter(String time) {
+    return 'מתחילת הפרק בשיעור ($time קודם לכן)';
+  }
+
+  @override
+  String playFrom(String time) {
+    return 'ניגון מ־$time';
+  }
+
+  @override
+  String get notInLibrary => 'לא נמצא בספרייה';
+
+  @override
+  String get sectionHeadings => 'כותרות החלקים';
+
+  @override
+  String get studyGuide => 'מדריך לימוד';
+
+  @override
+  String get reading => 'קריאה';
+
+  @override
+  String get studyGuides => 'מדריכי לימוד';
+
+  @override
+  String get studyGuidesDetail => 'הסבר השיעור לצד הטקסט, היכן שיש.';
+
+  @override
+  String get studyGuidesWithTranslation =>
+      'תרגום והסבר של השיעור לצד הטקסט, היכן שיש.';
+
+  @override
+  String get noGuideForClass => 'אין מדריך לימוד לשיעור זה; מוצג הטקסט';
+
+  @override
+  String get studyGuideView => 'תצוגת מדריך הלימוד';
+
+  @override
+  String get advancedUnlocked => 'מדריכי הלימוד למתקדמים נפתחו';
+
+  @override
+  String get advancedHidden => 'מדריכי הלימוד למתקדמים הוסתרו';
+
+  @override
+  String get advancedGuides => 'מדריכי לימוד למתקדמים';
+
+  @override
+  String get checkingAdvanced => 'בדיקה אם יש מדריכי לימוד למתקדמים…';
+
+  @override
+  String get noneAvailable => 'אין עדיין.';
+
+  @override
+  String get translationInGuide => 'תרגום במדריך הלימוד';
+
+  @override
+  String get translationInGuideDetail =>
+      'תרגום הקטעים לאנגלית, ביטוי אחר ביטוי.';
+
+  @override
+  String get scrollTogetherDetail => 'גלילת האחד מביאה את השני לאותו קטע.';
+
+  @override
+  String get guideTranslationBeside => 'תרגום והסבר של השיעור, לצד הטקסט.';
+
+  @override
+  String get guideTranslationUnder => 'תרגום והסבר של השיעור, מתחת לטקסט.';
+
+  @override
+  String get guideExplanationBeside => 'הסבר של השיעור, לצד הטקסט.';
+
+  @override
+  String get guideExplanationUnder => 'הסבר של השיעור, מתחת לטקסט.';
+
+  @override
+  String get needsConnection => 'בפעם הראשונה נדרש חיבור לרשת.';
+
+  @override
+  String get checkingGuide => 'בדיקה אם יש מדריך לימוד…';
+
+  @override
+  String get noGuideOnChapter => 'אין מדריך לימוד לאף אחד מהשיעורים על פרק זה.';
+
+  @override
+  String classesNotice(int count, String numbers, String notice) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'שיעורים $numbers: $notice',
+      one: 'שיעור $numbers: $notice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guideOnlySome =>
+      'רק לשיעורים שיש להם מדריך לימוד. לאחר ההפעלה הוא יוצג בניגון שיעור כזה.';
+
+  @override
+  String guideOnlySomeList(String list) {
+    return 'רק לשיעורים שיש להם מדריך לימוד ($list). לאחר ההפעלה הוא יוצג בניגון שיעור כזה.';
+  }
+
+  @override
+  String seriesChapters(String series, int count, String ranges) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$series: פרקים $ranges',
+      one: '$series: פרק $ranges',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String continuesInChapter(int number) {
+    return 'פרק $number';
+  }
+
+  @override
+  String classOrdinalAt(int ordinal, String time) {
+    return 'שיעור $ordinal · $time';
+  }
+
+  @override
+  String classOrdinal(int ordinal) {
+    return 'שיעור $ordinal';
+  }
+
+  @override
+  String get section => 'חלק';
+
+  @override
+  String playThis(String what, String time) {
+    return 'ניגון: $what, מ־$time';
+  }
+
+  @override
+  String playThisClass(String what, int ordinal, String time) {
+    return 'ניגון: $what, שיעור $ordinal, מ־$time';
+  }
+
+  @override
+  String get showInGuide => 'הצגה במדריך';
+
+  @override
+  String get translation => 'תרגום';
+
+  @override
+  String get nowReading => 'נקרא כעת';
+
+  @override
+  String get showInTheText => 'הצגה בטקסט';
+
+  @override
+  String get keepTogether => 'גלילה משותפת לטקסט ולמדריך';
+
+  @override
+  String textPercent(int percent) {
+    return 'טקסט $percent%';
+  }
+
+  @override
+  String get dividerLabel => 'מפריד בין הטקסט למדריך הלימוד';
+
+  @override
+  String get aiDraft => 'טיוטת AI';
+
+  @override
+  String get draft => 'טיוטה';
+
+  @override
+  String get editedAiDraft => 'טיוטת AI ערוכה';
+
+  @override
+  String get edited => 'ערוך';
+
+  @override
+  String get reviewed => 'נבדק';
+
+  @override
+  String get notReviewed => 'לא נבדק';
+
+  @override
+  String get textChanged => 'טקסט הפרק השתנה מאז שנכתב מדריך זה.';
+
+  @override
+  String get chapterOverview => 'סקירת הפרק';
+
+  @override
+  String get hearSumUp => 'התמצית בקולו';
+
+  @override
+  String playSection(String time) {
+    return 'ניגון חלק זה מ־$time';
+  }
+
+  @override
+  String playSectionClass(String ordinal, String time) {
+    return 'ניגון חלק זה, שיעור $ordinal, מ־$time';
+  }
+
+  @override
+  String get inShort => 'בקצרה:';
+
+  @override
+  String get beingRead => 'נקרא כעת';
+
+  @override
+  String get showInText => 'הצגה בטקסט';
+
+  @override
+  String get noClassCovers => 'אין הקלטת שיעור על קטע זה';
+
+  @override
+  String get open => 'פתיחה';
+
+  @override
+  String openContentsOf(String title) {
+    return '$title, פתיחת תוכן העניינים';
+  }
+
+  @override
+  String get foldSection => 'קיפול החלק';
+
+  @override
+  String classContinuesIn(String chapter) {
+    return 'המשך השיעור: $chapter';
+  }
+
+  @override
+  String get kindExplanation => 'הסבר';
+
+  @override
+  String get kindMashal => 'משל';
+
+  @override
+  String get kindKeypoint => 'נקודה מרכזית';
+
+  @override
+  String get kindQuestion => 'שאלה';
+
+  @override
+  String get kindStory => 'סיפור';
+
+  @override
+  String get kindAvodah => 'למעשה';
+
+  @override
+  String get kindAside => 'הערת אגב';
+
+  @override
+  String get kindDigression => 'סטייה מהנושא';
+
+  @override
+  String get kindRecap => 'חזרה';
+
+  @override
+  String get keypointLead => 'נקודה מרכזית:';
+
+  @override
+  String get avodahLead => 'למעשה:';
+
+  @override
+  String get showDigression => 'הצגת הסטייה מהנושא';
+
+  @override
+  String get foldDigression => 'קיפול הסטייה מהנושא';
+
+  @override
+  String wordCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString מילים',
+      two: 'שתי מילים',
+      one: 'מילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get questionStudent => 'שאלה (של תלמיד): ';
+
+  @override
+  String get questionTeacher => 'שאלה (של מגיד השיעור): ';
+
+  @override
+  String get questionPlain => 'שאלה: ';
+
+  @override
+  String get caveatAll => 'שיעורים שבתת־חלקים, בסדרות ותחת ״עוד״ אינם נכללים.';
+
+  @override
+  String get caveatNested => 'שיעורים שבתת־חלקים ובסדרות אינם נכללים.';
+
+  @override
+  String get caveatMore => 'שיעורים שתחת ״עוד״ אינם נכללים.';
+
+  @override
+  String get downloadsNotStarted => 'לא ניתן היה להתחיל את ההורדות';
+
+  @override
+  String get downloadNotStarted => 'לא ניתן היה להוריד את השיעור';
+
+  @override
+  String megabytes(String size) {
+    return '$size מ״ב';
+  }
+
+  @override
+  String playClassFrom(String ordinal, String time) {
+    return 'ניגון שיעור $ordinal מ־$time';
+  }
+}

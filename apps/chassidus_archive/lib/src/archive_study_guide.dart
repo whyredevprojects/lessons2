@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:app_shell/app_shell.dart'
+    show interfaceLanguageProvider, interfaceWordsProvider;
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart' show ClassNotesPlugin;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell_plugin.dart';
@@ -180,21 +183,24 @@ class ArchiveStudyGuides {
     );
   }
 
-  /// The guides made of the classes [shows] lets through, in [language].
+  /// The guides made of the classes [shows] lets through, in [language], with
+  /// the names of speakers and chapters in the interface's ([words]).
   LibraryStudySource source({
     bool Function(Recording) shows = _all,
     String language = ArchiveNotes.defaultLanguage,
-  }) => _ArchiveStudySource(this, shows, language);
+    AppLocalizations? words,
+  }) => _ArchiveStudySource(this, shows, language, words ?? englishWords);
 
   static bool _all(Recording _) => true;
 }
 
 class _ArchiveStudySource extends LibraryStudySource {
-  _ArchiveStudySource(this._guides, this._shows, this._language);
+  _ArchiveStudySource(this._guides, this._shows, this._language, this._words);
 
   final ArchiveStudyGuides _guides;
   final bool Function(Recording) _shows;
   final String _language;
+  final AppLocalizations _words;
 
   /// A guide is named by its chapter and classes, so that it is another one
   /// when other classes are in it.
@@ -207,7 +213,7 @@ class _ArchiveStudySource extends LibraryStudySource {
         StudyIndexSeries(
           id: g.id,
           catalogSeriesId: SefarimText.seriesIdOf(g.classes.first.recording),
-          teacher: SefarimText.teacherOf(g.classes.first.recording),
+          teacher: SefarimText.teacherOf(g.classes.first.recording, _words),
           title: '',
           chapters: [
             StudyIndexChapter(
@@ -250,7 +256,7 @@ class _ArchiveStudySource extends LibraryStudySource {
     return StudyGuide(
       series: SefarimText.seriesIdOf(classes.first.recording),
       chapter: key,
-      title: _guides.sefarim.library.fullName(key),
+      title: _guides.sefarim.nameOf(key, _words),
       status: StudyGuideStatus.draft,
       provenance: const StudyGuideProvenance(
         method: StudyGuideProvenanceMethod.generated,
@@ -367,7 +373,8 @@ List<ReaderPlugin> archiveStudyGuide(
       shows: guides.sefarim.watchShown(ref, (_) => true),
       language:
           ref.watch(notes.pickedLanguage(ArchiveNotes.defaultLanguage)) ??
-          ArchiveNotes.defaultLanguage,
+          ref.watch(interfaceLanguageProvider).code,
+      words: ref.watch(interfaceWordsProvider),
     ),
     hasTranslation: false,
     anyTeacher: true,
@@ -403,7 +410,7 @@ class _LanguageOption extends ReadingOption {
       spacing: 8,
       children: [
         Text(
-          'Study guide language',
+          context.l10n.pick(en: 'Study guide language', he: 'שפת מדריך הלימוד'),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         SegmentedButton<String>(
@@ -411,7 +418,10 @@ class _LanguageOption extends ReadingOption {
             for (final l in ArchiveNotes.languages.values)
               ButtonSegment(value: l.code, label: Text(l.name)),
           ],
-          selected: {ref.watch(notes.pickedLanguage(own)) ?? own},
+          selected: {
+            ref.watch(notes.pickedLanguage(own)) ??
+                ref.watch(interfaceLanguageProvider).code,
+          },
           showSelectedIcon: false,
           onSelectionChanged: (s) => notes.pickLanguage(ref, own, s.single),
         ),

@@ -36,11 +36,11 @@ Stream<bool> isLectureCompleted(Ref ref, String lectureId) =>
 Future<List<NavigationTag>> progressTrackedTags(Ref ref) async {
   final ds = ref.watch(contentDataSourceProvider);
   final home = await ds.getHomeData();
-  final navTagIds = home.allTopLevelItems
+  final navTagIds = home.topLevelItems
       .map((i) => i.target)
       .whereType<NavigationTagTarget>()
       .map((t) => t.tagId)
-      .toSet(); // areas may share a tag
+      .toSet();
   final tags = await Future.wait(navTagIds.map(ds.getNavigationTag));
   return tags.where(_isModule).toList();
 }

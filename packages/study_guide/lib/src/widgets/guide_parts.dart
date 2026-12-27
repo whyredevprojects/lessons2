@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
@@ -11,18 +12,23 @@ import 'study_colors.dart';
 
 /// The guide's status line, short enough for a phone's pane: "Rabbi Yossi
 /// Markel · AI draft, not reviewed".
-String guideStatusLine({String? teacher, String? status, String? provenance}) {
+String guideStatusLine(
+  AppLocalizations words, {
+  String? teacher,
+  String? status,
+  String? provenance,
+}) {
   final ai = provenance == 'generated';
   final parts = <String>[
     switch (status) {
-      'draft' || null => ai ? 'AI draft' : 'Draft',
-      'edited' => ai ? 'Edited AI draft' : 'Edited',
-      'reviewed' => 'Reviewed',
+      'draft' || null => ai ? words.aiDraft : words.draft,
+      'edited' => ai ? words.editedAiDraft : words.edited,
+      'reviewed' => words.reviewed,
       final s => s,
     },
-    if (status != 'reviewed') 'not reviewed',
+    if (status != 'reviewed') words.notReviewed,
   ];
-  return [?teacher, parts.join(', ')].join(' · ');
+  return [if (teacher != null) directed(teacher), parts.join(', ')].join(' · ');
 }
 
 /// One of the overview's play buttons: where class [lecture] (number
@@ -94,18 +100,20 @@ class GuideHeader extends StatelessWidget {
             }(),
           ),
           const SizedBox(height: 4),
-          Text(
-            guideStatusLine(
-              teacher: teacher,
-              status: guide.status.json,
-              provenance: guide.provenance?.method.json,
+          InterfaceDirection(
+            child: Text(
+              guideStatusLine(
+                context.l10n,
+                teacher: teacher,
+                status: guide.status.json,
+                provenance: guide.provenance?.method.json,
+              ),
+              style: quiet,
             ),
-            style: quiet,
           ),
           if (guide.isStale)
-            Text(
-              'The chapter\'s text has changed since this guide was written.',
-              style: quiet,
+            InterfaceDirection(
+              child: Text(context.l10n.textChanged, style: quiet),
             ),
           for (final notice in notices)
             GuideNotice(notice, style: quiet, folds: compact),
@@ -125,7 +133,7 @@ class GuideHeader extends StatelessWidget {
                                 ? Icons.expand_less
                                 : Icons.chevron_right,
                           ),
-                          label: const Text('Chapter overview'),
+                          label: Text(context.l10n.chapterOverview),
                           style: button,
                         ),
                       ),
@@ -135,7 +143,7 @@ class GuideHeader extends StatelessWidget {
                       key: const ValueKey('study-contents'),
                       onPressed: open,
                       icon: const Icon(Icons.toc),
-                      label: const Text('Contents'),
+                      label: Text(context.l10n.contents),
                       style: button,
                     ),
                 ],
@@ -159,7 +167,7 @@ class GuideHeader extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'Hear him sum it up',
+                      context.l10n.hearSumUp,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -168,7 +176,10 @@ class GuideHeader extends StatelessWidget {
                       PlayPill(
                         play: o.play,
                         text: overviewPlays.any((p) => p.lecture != o.lecture)
-                            ? 'Class ${o.ordinal} · ${clockTime(o.play.start)}'
+                            ? context.l10n.classOrdinalAt(
+                                o.ordinal,
+                                clockTime(o.play.start),
+                              )
                             : clockTime(o.play.start),
                       ),
                   ],
@@ -184,7 +195,11 @@ class GuideHeader extends StatelessWidget {
 /// [byClass] (a notice for each class it is about) as the header says it:
 /// each text once, naming its classes by their numbers in [lectures] when
 /// it isn't about all of them.
-List<String> guideNotices(Map<String, String> byClass, List<String> lectures) {
+List<String> guideNotices(
+  AppLocalizations words,
+  Map<String, String> byClass,
+  List<String> lectures,
+) {
   final classes = <String, List<int>>{};
   for (final (i, l) in lectures.indexed) {
     if (byClass[l] case final notice?) (classes[notice] ??= []).add(i + 1);
@@ -193,8 +208,11 @@ List<String> guideNotices(Map<String, String> byClass, List<String> lectures) {
     for (final MapEntry(key: notice, value: numbers) in classes.entries)
       numbers.length == lectures.length
           ? notice
-          : '${numbers.length == 1 ? 'Class' : 'Classes'} '
-                '${numbers.join(', ')}: $notice',
+          : words.classesNotice(
+              numbers.length,
+              numbers.join(', '),
+              isolated(notice),
+            ),
   ];
 }
 
@@ -289,10 +307,11 @@ class SectionTitle extends StatelessWidget {
               play: play,
               text: clockTime(play.start),
               label: switch (play.otherClass) {
-                final other? =>
-                  'Play this section, class $other, '
-                      'from ${clockTime(play.start)}',
-                null => 'Play this section from ${clockTime(play.start)}',
+                final other? => context.l10n.playSectionClass(
+                  other,
+                  clockTime(play.start),
+                ),
+                null => context.l10n.playSection(clockTime(play.start)),
               },
             ),
           ),
@@ -364,9 +383,9 @@ class SectionSummary extends StatelessWidget {
       child: Prose(
         summary,
         style: style,
-        lead: const TextSpan(
-          text: 'In short:',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        lead: TextSpan(
+          text: context.l10n.among(context.l10n.inShort),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -444,7 +463,7 @@ class PassageHeader extends StatelessWidget {
                   listenable: current,
                   select: () => lines.any(current.value.contains),
                   builder: (context, on, _) => Semantics(
-                    label: on ? 'Being read' : null,
+                    label: on ? context.l10n.beingRead : null,
                     child: AnimatedContainer(
                       key: const ValueKey('study-passage-dot'),
                       duration: const Duration(milliseconds: 250),
@@ -464,7 +483,7 @@ class PassageHeader extends StatelessWidget {
                   SelectionContainer.disabled(
                     child: IconButton(
                       onPressed: onReveal,
-                      tooltip: 'Show in text',
+                      tooltip: context.l10n.showInText,
                       icon: const Icon(Icons.arrow_outward, size: 20),
                     ),
                   )
@@ -473,7 +492,7 @@ class PassageHeader extends StatelessWidget {
               ],
             ),
           if (skip == StudyGuidePassageSkipReason.noRecording)
-            Text('No class recording covers this passage', style: muted),
+            Text(context.l10n.noClassCovers, style: muted),
         ],
       ),
     );
@@ -526,7 +545,10 @@ class LectureDivider extends StatelessWidget {
         header: true,
         child: Row(
           children: [
-            Text(['Class $ordinal', ?title].join(' · '), style: style),
+            Text(
+              [context.l10n.classOrdinal(ordinal), ?title].join(' · '),
+              style: style,
+            ),
             const SizedBox(width: 8),
             Expanded(child: Divider(color: theme.colorScheme.outlineVariant)),
           ],
@@ -614,7 +636,7 @@ class ContinueBar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(label)),
-              TextButton(onPressed: onOpen, child: const Text('Open')),
+              TextButton(onPressed: onOpen, child: Text(context.l10n.open)),
             ],
           ),
         ),
@@ -676,7 +698,7 @@ class SectionStrip extends StatelessWidget {
             child: Semantics(
               container: true,
               button: true,
-              label: '$title, open contents',
+              label: context.l10n.openContentsOf(title),
               child: InkWell(
                 key: const ValueKey('study-strip-contents'),
                 onTap: onContents,
@@ -722,7 +744,7 @@ class SectionStrip extends StatelessWidget {
               expanded: true,
               child: IconButton(
                 onPressed: onFold,
-                tooltip: 'Fold section',
+                tooltip: context.l10n.foldSection,
                 constraints: const BoxConstraints.tightFor(
                   width: 40,
                   height: 40,
@@ -760,7 +782,7 @@ class PlayPill extends StatelessWidget {
     final reader = ReaderColors.of(context);
     final theme = Theme.of(context);
     final other = play.otherClass != null;
-    final semantic = label ?? GuidePlayButton.labelOf(play);
+    final semantic = label ?? GuidePlayButton.labelOf(context.l10n, play);
     return SelectionContainer.disabled(
       child: Tooltip(
         message: semantic,

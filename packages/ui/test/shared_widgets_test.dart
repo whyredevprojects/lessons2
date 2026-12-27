@@ -1,14 +1,15 @@
 import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 void main() {
   test('formatLength rounds to minutes', () {
-    expect(formatLength(20), '0 min');
-    expect(formatLength(45 * 60 + 29), '45 min');
-    expect(formatLength(59 * 60 + 30), '1 h');
-    expect(formatLength(65 * 60), '1 h 5 min');
+    expect(formatLength(englishWords, 20), '0 min');
+    expect(formatLength(englishWords, 45 * 60 + 29), '45 min');
+    expect(formatLength(englishWords, 59 * 60 + 30), '1 h');
+    expect(formatLength(englishWords, 65 * 60), '1 h 5 min');
   });
 
   test('formatSpeed drops a whole speed\'s decimals', () {

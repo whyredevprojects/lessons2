@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/home/chapter_classes.dart';
 import 'package:text_shell/src/text/chapter_lines.dart';
@@ -88,6 +89,9 @@ void main() {
     );
     expect(c.classes, 3);
     expect(c.teachers, ['Teacher A', 'Teacher B']);
-    expect(c.description, '3 classes: Teacher A, Teacher B');
+    expect(
+      c.description(englishWords).replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      '3 classes: Teacher A, Teacher B',
+    );
   });
 }

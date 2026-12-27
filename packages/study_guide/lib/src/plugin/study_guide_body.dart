@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/text_shell.dart';
@@ -30,10 +31,6 @@ final studyGuideShownProvider = Provider.autoDispose.family<bool, String>(
       ref.watch(studyGuideProvider(key)).value != null,
   name: 'studyGuideShown',
 );
-
-/// The note when the class in the player has no guide and the view gives
-/// way to the text.
-const noGuideForClassNote = 'No study guide for this class; showing the text';
 
 /// The reader's body with the study guide (the plugin's `wrapBody`): the
 /// text alone until the view is on and there is a guide, then the text and
@@ -95,7 +92,7 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
     }
     final lecture = ref.read(playbackProvider).currentLecture?.id;
     if (lecture == null || !_noted.add(lecture)) return;
-    widget.scope.note(noGuideForClassNote);
+    widget.scope.note(context.l10n.noGuideForClass);
   }
 
   TextPref<double> _prefFor(SplitMode mode) =>
@@ -254,7 +251,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
     return (
       key: key,
       label: switch (chapterNumber(key)) {
-        final n? => 'chapter $n',
+        final n? => context.l10n.continuesInChapter(n),
         null => i < 0 ? key : ref.watch(chapterNameProvider)(key, i),
       },
     );
@@ -298,7 +295,7 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
       key: widget.paneKey,
       guide: guide.chapter,
       teacher: guide.ref.series.teacher,
-      notices: guideNotices(guide.notices, lectures),
+      notices: guideNotices(context.l10n, guide.notices, lectures),
       lectures: lectures,
       playing: choice is GuideShown ? choice.playing : null,
       currentBlock: now?.block,
@@ -321,7 +318,11 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
           block: (
             lecture: start.lectureId,
             start: secondsOf(start.start),
-            label: classStartLabel(start, before: 'this block'),
+            label: classStartLabel(
+              context.l10n,
+              start,
+              before: context.l10n.thisBlock,
+            ),
           ),
       },
       playerAt: _playerAt,
@@ -377,9 +378,10 @@ class StudyGuideOption extends ReadingOption {
           onHeld: () => toggleStudyAdvancedUnlock(context, ref),
           child: SwitchListTile(
             key: const ValueKey('reading-study-guide'),
-            title: const Text('Study guide view'),
+            title: Text(context.l10n.studyGuideView),
             subtitle: Text(
               studyGuideAvailability(
+                context.l10n,
                 choice,
                 guideLoaded: loaded.value != null,
                 guideLoading: loaded.isLoading,
@@ -421,13 +423,14 @@ Future<void> toggleStudyAdvancedUnlock(
 ) async {
   final unlock = !ref.read(studyAdvancedUnlockedPref.provider);
   final view = View.of(context);
+  final words = context.l10n;
   final direction = Directionality.of(context);
   unawaited(HapticFeedback.heavyImpact());
   await ref.read(studyAdvancedUnlockedPref.provider.notifier).set(unlock);
   await ref.read(studyAdvancedPref.provider.notifier).set(unlock);
   await SemanticsService.sendAnnouncement(
     view,
-    unlock ? 'Advanced study guides unlocked' : 'Advanced study guides hidden',
+    unlock ? words.advancedUnlocked : words.advancedHidden,
     direction,
   );
 }
@@ -442,10 +445,10 @@ class StudyAdvancedSwitch extends ConsumerWidget {
     final series = ref.watch(studyTiersProvider).value?.advancedSeries;
     return SwitchListTile(
       key: const ValueKey('reading-study-advanced'),
-      title: const Text('Advanced study guides'),
+      title: Text(context.l10n.advancedGuides),
       subtitle: Text(switch (series) {
-        null => 'Checking for advanced study guides…',
-        [] => 'None available yet.',
+        null => context.l10n.checkingAdvanced,
+        [] => context.l10n.noneAvailable,
         final s => s.map(studySeriesShortName).join('; '),
       }),
       value: ref.watch(studyAdvancedPref.provider),
@@ -465,8 +468,8 @@ class StudyTranslationOption extends ReadingOption {
     if (!ref.watch(studyGuideViewPref.provider)) return null;
     return SwitchListTile(
       key: const ValueKey('reading-study-translation'),
-      title: const Text('Translation in the study guide'),
-      subtitle: const Text('The passages\' English, phrase by phrase.'),
+      title: Text(context.l10n.translationInGuide),
+      subtitle: Text(context.l10n.translationInGuideDetail),
       value: ref.watch(studyTranslationPref.provider),
       onChanged: (v) => ref.read(studyTranslationPref.provider.notifier).set(v),
       contentPadding: EdgeInsets.zero,
@@ -485,10 +488,8 @@ class StudyScrollTogetherOption extends ReadingOption {
     if (!ref.watch(studyGuideViewPref.provider)) return null;
     return SwitchListTile(
       key: const ValueKey('reading-study-together'),
-      title: const Text(SplitLayout.linkLabel),
-      subtitle: const Text(
-        'Scrolling one brings the other to the same passage.',
-      ),
+      title: Text(context.l10n.keepTogether),
+      subtitle: Text(context.l10n.scrollTogetherDetail),
       value: ref.watch(studyScrollTogetherPref.provider),
       onChanged: (v) =>
           ref.read(studyScrollTogetherPref.provider.notifier).set(v),
@@ -502,6 +503,7 @@ class StudyScrollTogetherOption extends ReadingOption {
 /// ([LibraryStudySource]).
 @visibleForTesting
 String studyGuideAvailability(
+  AppLocalizations words,
   GuideChoice choice, {
   bool guideLoaded = true,
   bool guideLoading = false,
@@ -509,31 +511,36 @@ String studyGuideAvailability(
   bool hasTranslation = true,
   bool byChapter = false,
 }) => switch (choice) {
-  GuideShown() when guideLoaded || guideLoading =>
-    '${hasTranslation ? 'Translation and explanation' : 'Explanation'} '
-        'of the class, '
-        '${wide ? 'beside' : 'under'} the text.',
-  GuideShown() => 'Needs a connection the first time.',
-  NoGuide(reason: NoGuideReason.loading) => 'Checking for a study guide…',
-  NoGuide(reason: NoGuideReason.unreachable) =>
-    'Needs a connection the first time.',
-  NoGuide(guided: []) when byChapter =>
-    'None of the classes on this chapter has a study guide.',
+  GuideShown() when guideLoaded || guideLoading => switch ((
+    hasTranslation,
+    wide,
+  )) {
+    (true, true) => words.guideTranslationBeside,
+    (true, false) => words.guideTranslationUnder,
+    (false, true) => words.guideExplanationBeside,
+    (false, false) => words.guideExplanationUnder,
+  },
+  GuideShown() => words.needsConnection,
+  NoGuide(reason: NoGuideReason.loading) => words.checkingGuide,
+  NoGuide(reason: NoGuideReason.unreachable) => words.needsConnection,
+  NoGuide(guided: []) when byChapter => words.noGuideOnChapter,
   NoGuide(:final guided) =>
-    'Only for classes that have a study guide'
-        '${guided.isEmpty ? '' : ' (${_guidedList(guided)})'}. '
-        'Turn it on and it shows when you play one.',
+    guided.isEmpty
+        ? words.guideOnlySome
+        : words.guideOnlySomeList(_guidedList(words, guided)),
 };
 
 /// Each series with its chapters, where they go by number; else its name.
-String _guidedList(List<StudyIndexSeries> guided) => {
+String _guidedList(AppLocalizations words, List<StudyIndexSeries> guided) => {
   for (final s in guided)
     if ([for (final c in s.chapters) ?chapterNumber(c.chapter)] case final ns)
       ns.isEmpty
-          ? studySeriesShortName(s)
-          : '${studySeriesShortName(s)}: '
-                '${ns.toSet().length == 1 ? 'chapter' : 'chapters'} '
-                '${chapterRanges(ns)}',
+          ? isolated(studySeriesShortName(s))
+          : words.seriesChapters(
+              isolated(studySeriesShortName(s)),
+              ns.toSet().length,
+              chapterRanges(ns),
+            ),
 }.join('; ');
 
 /// A series' name in a sentence: its title without the catalog's

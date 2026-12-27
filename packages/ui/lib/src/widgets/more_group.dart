@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:l10n/l10n.dart';
 
 import '../test_keys.dart';
 
@@ -19,7 +20,7 @@ class SliverMoreGroup extends StatefulWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.gridDelegate,
-    this.label = 'More',
+    this.label,
     this.initiallyExpanded = false,
     this.collapsible = true,
     this.onExpandedChanged,
@@ -34,8 +35,8 @@ class SliverMoreGroup extends StatefulWidget {
   /// Lays the items out as a grid; null lays them out as a list.
   final SliverGridDelegate? gridDelegate;
 
-  /// The toggle's text; the count is appended ("More (2)").
-  final String label;
+  /// The toggle's text (null: "More"); the count is appended ("More (2)").
+  final String? label;
   final bool initiallyExpanded;
 
   /// False shows the items with no toggle.
@@ -94,7 +95,7 @@ class _SliverMoreGroupState extends State<SliverMoreGroup> {
           padding: widget.togglePadding,
           sliver: SliverToBoxAdapter(
             child: _MoreToggle(
-              label: widget.label,
+              label: widget.label ?? context.l10n.more,
               count: widget.itemCount,
               expanded: _expanded,
               onTap: _toggle,
@@ -133,7 +134,7 @@ class _MoreToggle extends StatelessWidget {
           container: true,
           button: true,
           expanded: expanded,
-          label: '$label, $count ${count == 1 ? 'item' : 'items'}',
+          label: context.l10n.moreItems(label, count),
           onTap: onTap,
           excludeSemantics: true,
           child: InkWell(
@@ -168,19 +169,17 @@ class _MoreToggle extends StatelessWidget {
 /// "More", or anything under one), for readers who reach it from a
 /// favorite, a recent or a link, with no list around it to say so.
 class ExtraContentNotice extends StatelessWidget {
-  const ExtraContentNotice({
-    Key? key,
-    this.message =
-        "This is listed under More: it's kept available but isn't part of "
-        'the main list.',
-  }) : super(key: key ?? TestKeys.extraContentNotice);
+  const ExtraContentNotice({Key? key, this.message})
+    : super(key: key ?? TestKeys.extraContentNotice);
 
-  final String message;
+  /// Null for the usual words.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSurfaceVariant;
+    final message = this.message ?? context.l10n.extraNotice;
     return Semantics(
       container: true,
       label: message,

@@ -124,6 +124,8 @@ class AppScaffold extends StatelessWidget {
       return Scaffold(
         appBar: appBar,
         drawer: menu,
+        // Not beside Back, whose edge swipe (iOS) it would take.
+        drawerEnableOpenDragGesture: onBack == null,
         body: contentColumn,
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentNavIndex,
@@ -150,6 +152,7 @@ class AppScaffold extends StatelessWidget {
     return Scaffold(
       appBar: appBar,
       drawer: menu,
+      drawerEnableOpenDragGesture: onBack == null,
       body: SafeArea(
         top: false,
         child: Row(

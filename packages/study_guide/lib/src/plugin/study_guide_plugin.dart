@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
@@ -71,6 +72,32 @@ class StudyGuidePlugin extends ReaderPlugin {
     if (hasTranslation) const StudyTranslationOption(),
     const StudyScrollTogetherOption(),
   ];
+
+  @override
+  List<SettingsRow> get settings => [_setting];
+
+  /// The view's switch, once there is any guide it could show (or it is on
+  /// already, to turn it off). A library's guides aren't known up front
+  /// ([LibraryStudySource]), but an app has one only for guides it has.
+  Widget? _setting(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(studyGuideViewPref.provider);
+    if (!on && ref.watch(studySourceProvider) is! LibraryStudySource) {
+      final index = ref.watch(studyIndexProvider).value;
+      if (index == null || index.series.isEmpty) return null;
+    }
+    final words = context.l10n;
+    return SwitchListTile(
+      key: const ValueKey('settings-study-guide'),
+      title: Text(words.studyGuides),
+      subtitle: Text(
+        hasTranslation
+            ? words.studyGuidesWithTranslation
+            : words.studyGuidesDetail,
+      ),
+      value: on,
+      onChanged: (v) => ref.read(studyGuideViewPref.provider.notifier).set(v),
+    );
+  }
 
   @override
   Widget wrapBody(BuildContext context, ReaderScope scope, Widget text) =>

@@ -56,4 +56,13 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('emunas.com/privacy'), findsOneWidget);
   });
+
+  // By these names google_fonts finds them; without them it would fetch.
+  testWidgets("the Tanya's typeface is in the app", (tester) async {
+    final assets = (await AssetManifest.loadFromAssetBundle(rootBundle))
+        .listAssets();
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      expect(assets, contains('assets/fonts/FrankRuhlLibre-$weight.ttf'));
+    }
+  });
 }

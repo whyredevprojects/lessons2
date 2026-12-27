@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/l10n.dart';
 import 'package:study_guide/study_guide.dart';
 
 import 'fixtures.dart';
@@ -103,21 +104,33 @@ void main() {
 
     test('pill text: the class and the time in a guide of two classes', () {
       expect(
-        contents.pillText(const StudyGuideAudio(lecture: class059, start: 845)),
+        contents.pillText(
+          englishWords,
+          const StudyGuideAudio(lecture: class059, start: 845),
+        ),
         'Class 2 · 14:05',
       );
       expect(
-        contents.pillText(const StudyGuideAudio(lecture: 'other', start: 7)),
+        contents.pillText(
+          englishWords,
+          const StudyGuideAudio(lecture: 'other', start: 7),
+        ),
         'Class 3 · 0:07',
       );
       expect(
-        contents.pillText(const StudyGuideAudio(lecture: class058)),
+        contents.pillText(
+          englishWords,
+          const StudyGuideAudio(lecture: class058),
+        ),
         isNull,
       );
-      expect(contents.pillText(null), isNull);
+      expect(contents.pillText(englishWords, null), isNull);
       final one = GuideContents.of(guide, const [class058]);
       expect(
-        one.pillText(const StudyGuideAudio(lecture: class058, start: 845)),
+        one.pillText(
+          englishWords,
+          const StudyGuideAudio(lecture: class058, start: 845),
+        ),
         '14:05',
       );
     });

@@ -1,0 +1,940 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "close": "Close",
+  "remove": "Remove",
+  "retry": "Retry",
+  "more": "More",
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop",
+  "back10": "Back 10s",
+  "forward10": "Forward 10s",
+  "home": "Home",
+  "classes": "Classes",
+  "text": "Text",
+  "library": "Library",
+  "favorites": "Favorites",
+  "progress": "Progress",
+  "downloads": "Downloads",
+  "settings": "Settings",
+  "about": "About",
+  "contents": "Contents",
+  "download": "Download",
+  "downloaded": "Downloaded",
+  "downloading": "Downloading",
+  "wifiOnly": "Wi-Fi only",
+  "automaticDownloads": "Automatic downloads",
+  "appLanguage": "App language",
+  "deviceLanguage": "Device language",
+  "classLanguages": "Languages of the classes",
+  "classesOnlyIn": "Classes in {languages} only",
+  "@classesOnlyIn": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "languageStaysOn": "At least one stays on.",
+  "noLanguageShown": "{count, plural, =1{1 class with no language always shows.} other{{count} classes with no language, such as niggunim, always show.}}",
+  "@noLanguageShown": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "languageEnglish": "English",
+  "languageHebrew": "Hebrew",
+  "languageYiddish": "Yiddish",
+  "listening": "Listening",
+  "browse": "Browse",
+  "autoplay": "Autoplay",
+  "autoplayDetail": "Play the next class when one ends",
+  "minutes": "{minutes} min",
+  "@minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hours": "{hours} h",
+  "@hours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} h {minutes} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{minutes}m",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursShort": "{hours}h",
+  "@hoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutesShort": "{hours}h {minutes}m",
+  "@hoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "classCount": "{count, plural, =1{1 class} other{{count} classes}}",
+  "@classCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noClasses": "no classes",
+  "chapterCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@chapterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "partCount": "{count} parts",
+  "@partCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "partCountMore": "{parts} · {more} more",
+  "@partCountMore": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "myProgress": "My Progress",
+  "completed": "Completed",
+  "totalLength": "Total Length",
+  "lecturesUnit": "{count, plural, =1{lecture} other{lectures}}",
+  "@lecturesUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "completedUnit": "completed",
+  "nothingInProgress": "Nothing in progress yet",
+  "nothingInProgressDetail": "Start a lecture and pick up where you left off here.",
+  "modules": "Modules",
+  "reset": "Reset",
+  "progressOf": "{done} of {total} ({percent}%)",
+  "@progressOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "nextUp": "Next Up: {title}",
+  "@nextUp": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingCompletion": "Loading completion state",
+  "markIncomplete": "Mark incomplete",
+  "markComplete": "Mark complete",
+  "autoplayOn": "Autoplay on",
+  "autoplayOff": "Autoplay off",
+  "resources": "Resources",
+  "autoDownloadIntro": "Classes you listen to, and the ones after them, are saved on this device so they play without a connection. They don't appear in your downloads, and older ones are removed to make room.",
+  "autoDownloadDetail": "After 25 seconds of a class, save it and the next ones",
+  "downloadAhead": "Download ahead",
+  "downloadAheadValue": "{count, plural, =0{Only the class you're playing} =1{1 class after the one you're playing} other{{count} classes after the one you're playing}}",
+  "@downloadAheadValue": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "keepUpTo": "Keep up to",
+  "keepUpToValue": "{count} classes; the oldest go first",
+  "@keepUpToValue": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "wifiOnlyDetail": "Wait for Wi-Fi before downloading automatically",
+  "removeAutoDownloads": "Remove automatic downloads ({count})",
+  "@removeAutoDownloads": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "ownDownloadsKept": "Classes you download yourself are never removed automatically.",
+  "recentlyPlayed": "Recently Played",
+  "viewAll": "View All",
+  "noFavorites": "No favorites yet",
+  "noFavoritesDetail": "Tap the heart icon on a lecture or series to save it here.",
+  "exploreLibrary": "Explore Library",
+  "noContent": "No content available",
+  "noRecents": "No recent lectures",
+  "noRecentsDetail": "Lectures you play will appear here.",
+  "justNow": "Just now",
+  "minutesAgo": "{count}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "hoursAgo": "{count}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "yesterday": "Yesterday",
+  "daysAgo": "{count}d ago",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "weeksAgo": "{count}w ago",
+  "@weeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "backToNowPlaying": "Back to now playing",
+  "nowPlaying": "Now playing",
+  "moreItems": "{count, plural, =1{{label}, 1 item} other{{label}, {count} items}}",
+  "@moreItems": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "extraNotice": "This is listed under More: it's kept available but isn't part of the main list.",
+  "somethingWrong": "Something went wrong",
+  "downloadItem": "Download {title}",
+  "@downloadItem": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelDownloadItem": "Cancel download {title} ({percent}%)",
+  "@cancelDownloadItem": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelDownloadPercent": "Cancel download ({percent}%)",
+  "@cancelDownloadPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadedItem": "Downloaded {title}",
+  "@downloadedItem": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDownload": "Remove download",
+  "cancelDownload": "Cancel download",
+  "nowTopic": "Now: {topic}",
+  "@nowTopic": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "topics": "Topics",
+  "playbackSpeed": "Playback speed",
+  "downloadNext": "Download next {count}",
+  "@downloadNext": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "downloadAll": "Download all",
+  "downloadMore": "Download {count} more",
+  "@downloadMore": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "downloadingOf": "Downloading… {done} of {total} downloaded",
+  "@downloadingOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "allDownloaded": "All {total} downloaded",
+  "@allDownloaded": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadedOf": "{done} of {total} downloaded",
+  "@downloadedOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutLength": "About {length}",
+  "@aboutLength": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAllCount": "Remove all {total}",
+  "@removeAllCount": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pageNotFound": "Page Not Found",
+  "resetProgress": "Reset progress?",
+  "resetProgressDetail": "This will mark all lectures in this module as not completed.",
+  "resetFailed": "Reset failed: {error}",
+  "@resetFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "offState": "Off",
+  "onState": "On",
+  "aheadCount": "{count} ahead",
+  "@aheadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "keepsUpTo": "keeps up to {count}",
+  "@keepsUpTo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "removeFromFavorites": "Remove from favorites",
+  "removeFromRecents": "Remove from recents",
+  "classesInSeries": "{count, plural, =1{1 class in this series} other{{count} classes in this series}}",
+  "@classesInSeries": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "classesListedHere": "{count, plural, =1{1 class listed here} other{{count} classes listed here}}",
+  "@classesListedHere": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "error": "Error: {error}",
+  "@error": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadLocation": "Download location",
+  "appStorage": "App storage (default)",
+  "pickedFolder": "Picked folder",
+  "pickFolderDetail": "Pick a folder to see downloads in your files app. Changes apply to future downloads only.",
+  "futureDownloadsOnly": "Changes apply to future downloads only.",
+  "change": "Change",
+  "useAppStorage": "Use app storage",
+  "downloadingCount": "Downloading ({count})",
+  "@downloadingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "cancelAll": "Cancel all",
+  "noDownloads": "No downloads yet.",
+  "deleteAll": "Delete all",
+  "privacyPolicy": "Privacy policy: {address}",
+  "@privacyPolicy": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "setStartScreen": "Set start screen",
+  "openAppTo": "Open the app to {label} by default?",
+  "@openAppTo": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "setAction": "Set",
+  "downloadNotOriginal": "Your download of this class is not the original. To switch, remove it and download it again.",
+  "downloadIsOriginal": "Your download of this class is the original. To switch, remove it and download it again.",
+  "listenToIt": "Listen to it",
+  "listenToOriginal": "Listen to the original",
+  "downloadsInProgress": "Downloads ({count} in progress)",
+  "@downloadsInProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "downloadClassesQuestion": "Download {count} classes?",
+  "@downloadClassesQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "downloadCapped": "{pending} classes here aren't downloaded yet. This downloads the first {batch}; download the rest afterwards.",
+  "@downloadCapped": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "batch": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutAudio": "About {length} of audio.",
+  "@aboutAudio": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadingClasses": "{count, plural, =1{Downloading 1 class} other{Downloading {count} classes}}",
+  "@downloadingClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "view": "View",
+  "removeDownloadsQuestion": "{count, plural, =1{Remove 1 download?} other{Remove {count} downloads?}}",
+  "@removeDownloadsQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "removeDownloadsDetail": "The files are deleted from this device. You can still stream the classes, or download them again.",
+  "playbackFailed": "Playback failed. Please try again.",
+  "summary": "Summary",
+  "notesChapters": "Chapters",
+  "writeup": "Write-up",
+  "notesLanguage": "Language of the notes",
+  "playFromHere": "play from here",
+  "chapterNumber": "Chapter {number}",
+  "@chapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "teacher": "Teacher",
+  "anotherTeacher": "another teacher",
+  "noneOnLine": "Your teacher has no class on this line",
+  "noneOnChapter": "Your teacher has no classes on this chapter",
+  "playingInstead": "{reason}; playing {playing}.",
+  "@playingInstead": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "playing": {
+        "type": "String"
+      }
+    }
+  },
+  "smallerText": "Smaller text",
+  "largerText": "Larger text",
+  "themeAuto": "Auto",
+  "themeLight": "Light",
+  "themePaper": "Paper",
+  "themeDark": "Dark",
+  "themeAutoDetail": "Auto theme, follows the device",
+  "themeNamed": "{name} theme",
+  "@themeNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readingOptions": "Reading options",
+  "startOfClass": "Start of class",
+  "startOfChapterInClass": "Start of this chapter in the class",
+  "startLabel": "{start} · {time} before {before}",
+  "@startLabel": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "thisLine": "this line",
+  "thisBlock": "this block",
+  "playClassFromLine": "Play the class from this line",
+  "playFromLine": "Play from this line",
+  "playFromLineHint": "Play from this line ({hint})",
+  "@playFromLineHint": {
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
+  "follow": "Follow",
+  "followDetail": "Follow along: highlight and scroll to the line being discussed; tapping a line plays it",
+  "anyClass": "Any class",
+  "classWord": "Class",
+  "classPlaysAll": "Class: plays every line it reads",
+  "continueReading": "Continue reading",
+  "nowListening": "Listening",
+  "nowPaused": "Paused",
+  "continueListening": "Continue listening",
+  "finishedClass": "Finished",
+  "recentlyRead": "recently read",
+  "recentlyReadIn": "recently read in {part}",
+  "@recentlyReadIn": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "recentlyListened": "recently listened",
+  "recentlyListenedIn": "recently listened in {part}",
+  "@recentlyListenedIn": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "moreOf": "More: {what}",
+  "@moreOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "percentHeard": "{percent}% heard",
+  "@percentHeard": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "hideSections": "Hide sections",
+  "showSections": "Show sections",
+  "classUnavailable": "That class is not available right now.",
+  "allClassesOnChapter": "All {count} classes on this chapter",
+  "@allClassesOnChapter": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "noChapters": "This book has no chapters yet",
+  "fromStartOfClass": "From start of class ({time} earlier)",
+  "@fromStartOfClass": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fromStartOfChapter": "From start of this chapter in the class ({time} earlier)",
+  "@fromStartOfChapter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playFrom": "Play from {time}",
+  "@playFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notInLibrary": "Not in the library",
+  "sectionHeadings": "Section headings",
+  "studyGuide": "Study guide",
+  "reading": "Reading",
+  "studyGuides": "Study guides",
+  "studyGuidesDetail": "The class explained with the text, where available.",
+  "studyGuidesWithTranslation": "The class translated and explained with the text, where available.",
+  "noGuideForClass": "No study guide for this class; showing the text",
+  "studyGuideView": "Study guide view",
+  "advancedUnlocked": "Advanced study guides unlocked",
+  "advancedHidden": "Advanced study guides hidden",
+  "advancedGuides": "Advanced study guides",
+  "checkingAdvanced": "Checking for advanced study guides…",
+  "noneAvailable": "None available yet.",
+  "translationInGuide": "Translation in the study guide",
+  "translationInGuideDetail": "The passages' English, phrase by phrase.",
+  "scrollTogetherDetail": "Scrolling one brings the other to the same passage.",
+  "guideTranslationBeside": "Translation and explanation of the class, beside the text.",
+  "guideTranslationUnder": "Translation and explanation of the class, under the text.",
+  "guideExplanationBeside": "Explanation of the class, beside the text.",
+  "guideExplanationUnder": "Explanation of the class, under the text.",
+  "needsConnection": "Needs a connection the first time.",
+  "checkingGuide": "Checking for a study guide…",
+  "noGuideOnChapter": "None of the classes on this chapter has a study guide.",
+  "classesNotice": "{count, plural, =1{Class {numbers}: {notice}} other{Classes {numbers}: {notice}}}",
+  "@classesNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      },
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
+  "guideOnlySome": "Only for classes that have a study guide. Turn it on and it shows when you play one.",
+  "guideOnlySomeList": "Only for classes that have a study guide ({list}). Turn it on and it shows when you play one.",
+  "@guideOnlySomeList": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "seriesChapters": "{count, plural, =1{{series}: chapter {ranges}} other{{series}: chapters {ranges}}}",
+  "@seriesChapters": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "ranges": {
+        "type": "String"
+      }
+    }
+  },
+  "continuesInChapter": "chapter {number}",
+  "@continuesInChapter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "classOrdinalAt": "Class {ordinal} · {time}",
+  "@classOrdinalAt": {
+    "placeholders": {
+      "ordinal": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classOrdinal": "Class {ordinal}",
+  "@classOrdinal": {
+    "placeholders": {
+      "ordinal": {
+        "type": "int"
+      }
+    }
+  },
+  "section": "section",
+  "playThis": "Play this {what} from {time}",
+  "@playThis": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playThisClass": "Play this {what}, class {ordinal}, from {time}",
+  "@playThisClass": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "ordinal": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "showInGuide": "Show in guide",
+  "translation": "Translation",
+  "nowReading": "Now reading",
+  "showInTheText": "show in the text",
+  "keepTogether": "Keep text and guide together",
+  "textPercent": "Text {percent}%",
+  "@textPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dividerLabel": "Text and study guide divider",
+  "aiDraft": "AI draft",
+  "draft": "Draft",
+  "editedAiDraft": "Edited AI draft",
+  "edited": "Edited",
+  "reviewed": "Reviewed",
+  "notReviewed": "not reviewed",
+  "textChanged": "The chapter's text has changed since this guide was written.",
+  "chapterOverview": "Chapter overview",
+  "hearSumUp": "Hear him sum it up",
+  "playSection": "Play this section from {time}",
+  "@playSection": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playSectionClass": "Play this section, class {ordinal}, from {time}",
+  "@playSectionClass": {
+    "placeholders": {
+      "ordinal": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inShort": "In short:",
+  "beingRead": "Being read",
+  "showInText": "Show in text",
+  "noClassCovers": "No class recording covers this passage",
+  "open": "Open",
+  "openContentsOf": "{title}, open contents",
+  "@openContentsOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "foldSection": "Fold section",
+  "classContinuesIn": "The class continues in {chapter}",
+  "@classContinuesIn": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "kindExplanation": "Explanation",
+  "kindMashal": "Mashal",
+  "kindKeypoint": "Key point",
+  "kindQuestion": "Question",
+  "kindStory": "Story",
+  "kindAvodah": "In practice",
+  "kindAside": "Aside",
+  "kindDigression": "Digression",
+  "kindRecap": "Recap",
+  "keypointLead": "Key point:",
+  "avodahLead": "In practice:",
+  "showDigression": "Show the digression",
+  "foldDigression": "Fold the digression",
+  "wordCount": "{count} words",
+  "@wordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "questionStudent": "Q (asked by a student): ",
+  "questionTeacher": "Q (the teacher's question): ",
+  "questionPlain": "Q: ",
+  "caveatAll": "Classes in sub-sections, series and under More aren't included.",
+  "caveatNested": "Classes in sub-sections and series aren't included.",
+  "caveatMore": "Classes under More aren't included.",
+  "downloadsNotStarted": "Couldn't start the downloads",
+  "downloadNotStarted": "Couldn't download this class",
+  "megabytes": "{size} MB",
+  "@megabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "playClassFrom": "Play class {ordinal} from {time}",
+  "@playClassFrom": {
+    "placeholders": {
+      "ordinal": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
+}

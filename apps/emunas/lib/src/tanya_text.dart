@@ -1,8 +1,10 @@
-import 'package:app_shell/app_shell.dart' show playbackProvider;
+import 'package:app_shell/app_shell.dart'
+    show interfaceWordsProvider, playbackProvider;
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:data_models/data_models.dart';
 import 'package:emunas_data/emunas_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seforim_offline/seforim_offline.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' as text;
@@ -94,9 +96,12 @@ class TanyaLayout extends TextLayout {
         Padding(
           padding: const EdgeInsets.only(top: 32),
           child: Text(
-            'Text: $tanyaCredit',
+            '${context.l10n.pick(en: 'Text', he: 'הטקסט')}: '
+            '${ltr(tanyaCredit)}',
             textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
+            textDirection: context.l10n.isHebrew
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -121,11 +126,16 @@ class TanyaTextPlugin extends LecturePagePlugin {
   final Map<String, String> _chapters;
   final Map<String, String> _series;
 
+  static String _open(String key, AppLocalizations words) {
+    final chapter = TanyaChapters.name(key, words);
+    return words.pick(en: 'Open $chapter', he: 'פתיחת $chapter');
+  }
+
   @override
   List<LectureLink> links(WidgetRef ref, LecturePageScope scope) => [
     if (_chapters[scope.lecture.id] case final key?)
       LectureLink(
-        label: 'Open ${TanyaChapters.name(key)}',
+        label: _open(key, ref.watch(interfaceWordsProvider)),
         icon: Icons.menu_book_outlined,
         location: TextRoutes.chapter(key),
         // The text plays and marks the lines of the class in the player:
