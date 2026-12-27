@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,6 +100,23 @@ class _Source extends FakeTextSource {
   }
 }
 
+/// An app that has its alignments in the provider only.
+class _NoAlignments extends _Source {
+  @override
+  Future<ChapterAlignments?> chapterAlignments(String key) async => null;
+}
+
+/// Alignments that wait for [gate].
+class _Slow extends _Source {
+  final gate = Completer<void>();
+
+  @override
+  Future<ChapterAlignments?> chapterAlignments(String key) async {
+    if (key == 'o1') await gate.future;
+    return super.chapterAlignments(key);
+  }
+}
+
 RecentItem _recent(String id, int hoursAgo) => RecentItem.of(
   target: UserTarget.lecture(id),
   title: 'Class $id',
@@ -112,6 +132,8 @@ void main() {
     List<ReadingPlace> read = const [],
     FakeUserStateDataSource? user,
     String at = TextRoutes.home,
+    TextSource? source,
+    List<Override> overrides = const [],
     Size size = const Size(400, 900),
   }) async {
     tester.view
@@ -132,7 +154,7 @@ void main() {
     final downloads = FakeDownloadService();
     container = ProviderContainer(
       overrides: [
-        ...textReaderOverrides(source: _Source(), settings: settings),
+        ...textReaderOverrides(source: source ?? _Source(), settings: settings),
         ...textLibraryOverrides(_library),
         contentDataSourceProvider.overrideWithValue(FakeContent()),
         playbackProvider.overrideWith(FakeReaderPlayback.new),
@@ -141,6 +163,7 @@ void main() {
         ),
         downloadServiceProvider.overrideWithValue(downloads),
         allDownloadsProvider.overrideWith((ref) => downloads.watchAll()),
+        ...overrides,
       ],
     );
     addTearDown(container.dispose);
@@ -211,7 +234,7 @@ void main() {
       'Likkutei Amarim · Chapter 1',
     ]);
     // A part's name doesn't say the book; the book's own does.
-    expect(find.text('Tanya · Just now'), findsNWidgets(2));
+    expect(find.text('\u2068Tanya\u2069 · Just now'), findsNWidgets(2));
     expect(find.text('Just now'), findsOneWidget);
 
     await tap(tester, find.text('Likkutei Amarim · Chapter 1'));
@@ -221,7 +244,7 @@ void main() {
 
   testWidgets('one chapter read has no More', (tester) async {
     await pump(tester, read: read.take(1).toList());
-    expect(find.text('Continue reading'), findsOneWidget);
+    expect(find.text('Continue reading · Tanya'), findsOneWidget);
     expect(find.text('More'), findsNothing);
   });
 
@@ -248,10 +271,8 @@ void main() {
     tester,
   ) async {
     await pump(tester, user: listened());
-    expect(
-      find.text('Continue listening · Torah Ohr · Chapter 1'),
-      findsOneWidget,
-    );
+    expect(find.text('Continue listening'), findsOneWidget);
+    expect(find.text('Torah Ohr · Chapter 1'), findsOneWidget);
     await tap(tester, find.text('More'));
     expect(find.text('Recently listened'), findsOneWidget);
     expect(find.text('Class elsewhere'), findsNothing);
@@ -264,10 +285,8 @@ void main() {
   ) async {
     await pump(tester, user: listened(), at: contentsLocation('tanya'));
     // The finished class came later, but there is nothing in it to continue.
-    expect(
-      find.text('Continue listening · Likkutei Amarim · Chapter 2'),
-      findsOneWidget,
-    );
+    expect(find.text('Continue listening'), findsOneWidget);
+    expect(find.text('Likkutei Amarim · Chapter 2'), findsOneWidget);
     await tap(tester, find.text('Class both'));
     expect(router.state.uri.toString(), '/text/t2?line=l2');
     final playback = container.read(playbackProvider);
@@ -286,7 +305,130 @@ void main() {
     expect(find.textContaining('Continue listening'), findsOneWidget);
     router.go(contentsLocation('ohr'));
     await tester.pumpAndSettle();
-    expect(find.text('Listening · Torah Ohr · Chapter 1'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
+    expect(find.text('Torah Ohr · Chapter 1'), findsOneWidget);
+  });
+
+  Future<void> load(String id, {int at = 0, bool playing = false}) async =>
+      container
+          .read(playbackProvider.notifier)
+          .load(
+            await container.read(contentDataSourceProvider).getLecture(id),
+            startAt: Duration(seconds: at),
+            startPlaying: playing,
+          );
+
+  testWidgets('a class restored in the player opens where it stopped', (
+    tester,
+  ) async {
+    await pump(tester, user: listened());
+    await load('both', at: 550);
+    await tester.pumpAndSettle();
+    expect(find.text('Paused · Tanya'), findsOneWidget);
+    expect(find.text('Likkutei Amarim · Chapter 2'), findsOneWidget);
+    await tap(tester, find.text('both'));
+    expect(router.state.uri.toString(), '/text/t2?line=l2');
+  });
+
+  testWidgets('a class goes on from where the player let go of it', (
+    tester,
+  ) async {
+    final user = listened();
+    await pump(tester, user: user, at: contentsLocation('tanya'));
+    await load('both');
+    await tester.pumpAndSettle();
+    user.savePosition('both', const Duration(seconds: 20));
+    await load('ohr');
+    await tester.pumpAndSettle();
+    expect(find.text('Continue listening'), findsOneWidget);
+    expect(find.text('Likkutei Amarim · Chapter 1'), findsOneWidget);
+  });
+
+  testWidgets('alignments the source lacks are the provider\'s', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      user: listened(),
+      at: contentsLocation('tanya'),
+      source: _NoAlignments(),
+      overrides: [
+        chapterAlignmentsProvider.overrideWith(
+          (ref, key) => _Source().chapterAlignments(key),
+        ),
+        lectureChaptersProvider.overrideWith(
+          (ref) async => {
+            'both': ['t1', 't2'],
+          },
+        ),
+      ],
+    );
+    await tap(tester, find.text('Class both'));
+    expect(router.state.uri.toString(), '/text/t2?line=l2');
+  });
+
+  testWidgets('a later choice stands over a class still looked up', (
+    tester,
+  ) async {
+    final slow = _Slow();
+    await pump(
+      tester,
+      user: listened(),
+      source: slow,
+      overrides: [
+        lectureChaptersProvider.overrideWith(
+          (ref) async => {
+            'ohr': ['o1'],
+          },
+        ),
+      ],
+    );
+    await tap(tester, find.text('Class ohr'));
+    await container
+        .read(textPlaybackProvider)
+        .playLecture('t1', 'one', Duration.zero);
+    slow.gate.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(playbackProvider).currentLecture?.id, 'one');
+    expect(router.state.uri.path, TextRoutes.home);
+  });
+
+  testWidgets('with every class finished, the last is still there', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      user: FakeUserStateDataSource(
+        recents: [_recent('ohr', 1), _recent('one', 2)],
+        completions: [
+          for (final id in ['ohr', 'one'])
+            CompletionItem(lectureId: id, completedAt: DateTime(2026)),
+        ],
+      ),
+    );
+    expect(find.text('Finished'), findsOneWidget);
+    expect(find.text('Class ohr'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
+  });
+
+  testWidgets('a row does nothing once its page is gone', (tester) async {
+    await pump(tester, read: read, at: contentsLocation('tanya'));
+    await tap(tester, find.text('More'));
+    router.go(TextRoutes.home);
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Likkutei Amarim · Chapter 1'));
+    expect(tester.takeException(), isNull);
+    expect(router.state.uri.path, TextRoutes.home);
+  });
+
+  testWidgets('a listened row says how much was heard', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, user: listened());
+    await tap(tester, find.text('More'));
+    final node = tester.getSemantics(find.text('Class both'));
+    expect(node.label, contains('55% heard'));
+    expect(node.role, isNot(SemanticsRole.progressBar));
+    semantics.dispose();
   });
 
   testWidgets('side by side where there is room, nothing cut off on a phone', (
@@ -298,11 +440,13 @@ void main() {
       user: listened(),
       size: const Size(1000, 900),
     );
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect((top('Continue reading') - top('Class ohr')).abs(), lessThan(60));
+    Offset place(String text) => tester.getTopLeft(find.text(text));
+    expect(place('Class ohr').dx, greaterThan(500));
+    expect(place('Continue reading').dx, lessThan(500));
     tester.view.physicalSize = const Size(320, 900);
     await tester.pumpAndSettle();
-    expect(top('Class ohr') - top('Continue reading'), greaterThan(60));
+    expect(place('Class ohr').dx, lessThan(100));
+    expect(place('Class ohr').dy, greaterThan(place('Continue reading').dy));
     expect(tester.takeException(), isNull);
   });
 
@@ -315,8 +459,8 @@ void main() {
       at: contentsLocation('tanya'),
     );
     for (final label in [
-      'More recently read in Tanya',
-      'More recently listened in Tanya',
+      'More: recently read in Tanya',
+      'More: recently listened in Tanya',
     ]) {
       final node = tester.getSemantics(find.bySemanticsLabel(label));
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);

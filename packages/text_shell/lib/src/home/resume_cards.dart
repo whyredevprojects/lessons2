@@ -34,42 +34,49 @@ class TextResumeCards extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final here = keys.toSet();
     final name = ref.watch(chapterNameProvider);
+    final book = ref.watch(chapterBookProvider);
     String nameOf(String key) => name(key, keys.indexOf(key));
+    String? bookOf(String key) => within == null ? book(key) : null;
 
     final read = [
       for (final r in ref.watch(recentlyReadProvider))
         if (here.contains(r.place.chapterKey)) r,
     ];
+    final everywhere =
+        ref.watch(recentlyListenedProvider).value ?? const <ListenedClass>[];
     final listened = [
-      for (final c in ref.watch(recentlyListenedProvider).value ?? const [])
+      for (final c in everywhere)
         if (here.contains(c.chapterKey)) c,
     ];
     final loaded = ref.watch(playbackProvider.select((s) => s.currentLecture));
     final isPlaying = ref.watch(playbackProvider.select((s) => s.isPlaying));
-    final followed = ref.watch(playingChapterProvider);
-    final unfinished = listened.where((c) => !c.finished).firstOrNull;
+    final loadedIn = _chapterOfLoaded(ref, everywhere);
+    // The last one left in the middle; when there is none, the last one.
+    final last =
+        listened.where((c) => !c.finished).firstOrNull ?? listened.firstOrNull;
 
     final (String, Widget)? listening;
-    if (loaded != null && followed != null && here.contains(followed)) {
+    if (loaded != null && loadedIn != null && here.contains(loadedIn)) {
       listening = (
         loaded.id,
         ListeningCard(
           lectureTitle: loaded.title,
-          chapterName: nameOf(followed),
+          chapterName: nameOf(loadedIn),
+          book: bookOf(loadedIn),
           status: isPlaying ? 'Listening' : 'Paused',
           isPlaying: isPlaying,
-          onTap: () => _resume(context, ref, followed, loaded.id),
+          onTap: () => _resume(context, ref, loadedIn, loaded.id),
         ),
       );
-    } else if (unfinished != null) {
+    } else if (last != null) {
       listening = (
-        unfinished.id,
+        last.id,
         ListeningCard(
-          lectureTitle: unfinished.title,
-          chapterName: nameOf(unfinished.chapterKey),
-          status: 'Continue listening',
-          onTap: () =>
-              _resume(context, ref, unfinished.chapterKey, unfinished.id),
+          lectureTitle: last.title,
+          chapterName: nameOf(last.chapterKey),
+          book: bookOf(last.chapterKey),
+          status: last.finished ? 'Finished' : 'Continue listening',
+          onTap: () => _resume(context, ref, last.chapterKey, last.id),
         ),
       );
     } else {
@@ -82,10 +89,11 @@ class TextResumeCards extends ConsumerWidget {
           more: read.length < 2
               ? null
               : () => _openSheet(context, ref, _Recents.read),
-          moreLabel: 'More ${_titleOf(_Recents.read)}',
+          moreLabel: 'More: ${_titleOf(_Recents.read)}',
           child: _ContinueCard(
             place: last.place,
             name: nameOf(last.place.chapterKey),
+            book: bookOf(last.place.chapterKey),
             showText: within == null,
             onOpen: (place) => _open(context, place),
           ),
@@ -95,7 +103,7 @@ class TextResumeCards extends ConsumerWidget {
           more: listened.every((c) => c.id == id)
               ? null
               : () => _openSheet(context, ref, _Recents.listened),
-          moreLabel: 'More ${_titleOf(_Recents.listened)}',
+          moreLabel: 'More: ${_titleOf(_Recents.listened)}',
           child: card,
         ),
     ];
@@ -116,6 +124,15 @@ class TextResumeCards extends ConsumerWidget {
               ),
       ),
     );
+  }
+
+  /// The chapter of the class in the player: the one it is followed in, else
+  /// (played from elsewhere, or restored) the one it stopped in.
+  String? _chapterOfLoaded(WidgetRef ref, List<ListenedClass> listened) {
+    final id = ref.watch(playbackProvider.select((s) => s.currentLecture?.id));
+    final playing = ref.watch(playingChapterProvider);
+    if (playing == ref.watch(followedChapterProvider)) return playing;
+    return listened.where((c) => c.id == id).firstOrNull?.chapterKey ?? playing;
   }
 
   /// "recently read", "recently read in Tanya".
@@ -144,7 +161,7 @@ class TextResumeCards extends ConsumerWidget {
     final place = await ref
         .read(textPlaybackProvider)
         .resumeClass(chapterKey, lectureId);
-    if (context.mounted) _open(context, place);
+    if (place != null && context.mounted) _open(context, place);
   }
 
   void _openSheet(BuildContext context, WidgetRef ref, _Recents what) {
@@ -163,21 +180,20 @@ class TextResumeCards extends ConsumerWidget {
         ),
         child: RecentSheet(
           title: title[0].toUpperCase() + title.substring(1),
-          children: [
-            _RecentRows(
-              keys: keys,
-              withBook: within == null,
-              what: what,
-              onRead: (place) {
-                Navigator.of(sheet).pop();
-                _open(context, place);
-              },
-              onListened: (c) {
-                Navigator.of(sheet).pop();
-                _resume(context, ref, c.chapterKey, c.id);
-              },
-            ),
-          ],
+          // The page can be gone from under the sheet (Back in a browser).
+          child: _RecentRows(
+            keys: keys,
+            withBook: within == null,
+            what: what,
+            onRead: (place) {
+              Navigator.of(sheet).pop();
+              if (context.mounted) _open(context, place);
+            },
+            onListened: (c) {
+              Navigator.of(sheet).pop();
+              if (context.mounted) _resume(context, ref, c.chapterKey, c.id);
+            },
+          ),
         ),
       ),
     );
@@ -204,12 +220,9 @@ class _WithMore extends StatelessWidget {
     children: [
       Expanded(child: child),
       if (more != null)
-        Semantics(
-          button: true,
-          label: moreLabel,
-          excludeSemantics: true,
-          onTap: more,
-          child: TextButton(onPressed: more, child: const Text('More')),
+        TextButton(
+          onPressed: more,
+          child: Text('More', semanticsLabel: moreLabel),
         ),
     ],
   );
@@ -219,12 +232,14 @@ class _ContinueCard extends ConsumerWidget {
   const _ContinueCard({
     required this.place,
     required this.name,
+    required this.book,
     required this.showText,
     required this.onOpen,
   });
 
   final ReadingPlace place;
   final String name;
+  final String? book;
   final bool showText;
   final ValueChanged<ReadingPlace> onOpen;
 
@@ -236,6 +251,7 @@ class _ContinueCard extends ConsumerWidget {
     final text = lineId == null ? null : lines?[lineId];
     return ContinueReadingCard(
       chapterName: name,
+      book: book,
       section: lineId == null ? null : contents?.entryAt(lineId),
       snippet: text == null || !showText
           ? null

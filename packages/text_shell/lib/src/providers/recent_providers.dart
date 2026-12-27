@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:data_models/data_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/reading_history.dart';
@@ -55,6 +56,8 @@ final class ListenedClass {
 Future<List<ListenedClass>> recentlyListened(Ref ref) async {
   final user = ref.watch(userStateDataSourceProvider);
   final playback = ref.watch(textPlaybackProvider);
+  // Where a class stopped is saved as the player lets go of it.
+  ref.watch(playbackProvider.select((s) => s.currentLecture?.id));
   final (recents, chapters, completed) = await (
     ref.watch(recentsProvider.future),
     ref.watch(lectureChaptersProvider.future),

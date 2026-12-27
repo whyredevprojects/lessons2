@@ -174,7 +174,8 @@ reason `app_core` was split out.
   the latest. What was read is this shell's own history; what was listened to
   is app_core's recents, those that read the text, each in the one chapter
   it stopped in. The same cards go on the page of a part of the text, about
-  that part only. A class finished is listed but not offered to continue.
+  that part only. A class left in the middle is offered
+  before one that was finished.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
 - **Navigation follows app_shell's contract** (its CLAUDE.md): push within a

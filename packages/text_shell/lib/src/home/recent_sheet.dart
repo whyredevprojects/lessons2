@@ -6,10 +6,10 @@ import 'home_widgets.dart';
 /// What was read or listened to lately, over the page it was opened from.
 /// Pure, like its rows: data in, taps out.
 class RecentSheet extends StatelessWidget {
-  const RecentSheet({super.key, required this.title, required this.children});
+  const RecentSheet({super.key, required this.title, required this.child});
 
   final String title;
-  final List<Widget> children;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -25,10 +25,9 @@ class RecentSheet extends StatelessWidget {
           ),
         ),
         Flexible(
-          child: ListView(
-            shrinkWrap: true,
+          child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 8),
-            children: children,
+            child: child,
           ),
         ),
       ],
@@ -112,9 +111,11 @@ class RecentClassTile extends StatelessWidget {
         if (progress case final heard?)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: LinearProgressIndicator(
-              value: heard,
-              semanticsLabel: 'Heard',
+            // Said, or the whole row would be read out as a progress bar.
+            child: Semantics(
+              label: '${(heard * 100).round()}% heard',
+              excludeSemantics: true,
+              child: LinearProgressIndicator(value: heard),
             ),
           ),
       ],
@@ -123,5 +124,9 @@ class RecentClassTile extends StatelessWidget {
   );
 }
 
-String _about(List<String?> parts, DateTime? at) =>
-    [...parts.nonNulls, if (at != null) relativeTime(at)].join(' · ');
+/// Each name kept from reordering what stands beside it: a Hebrew one would
+/// draw the digits of the time into itself.
+String _about(List<String?> names, DateTime? at) => [
+  for (final name in names.nonNulls) '\u2068$name\u2069',
+  if (at != null) relativeTime(at),
+].join(' · ');
