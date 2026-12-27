@@ -3,6 +3,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_library.dart';
 import 'package:data_mock/data_mock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
@@ -22,9 +23,11 @@ class _App {
       classLanguages: ClassLanguages({'en': 1, 'he': 2, 'yi': 1234}),
       appBarActions: [LanguageFilterButton()],
     ),
+    this.reading = const [],
   });
 
   final LibraryConfig config;
+  final List<SettingsRow> reading;
   final userState = FakeUserStateDataSource();
   final languages = MemoryLanguageFilterStore();
   final downloads = FakeDownloadService();
@@ -46,6 +49,7 @@ class _App {
         downloadsSupportedProvider.overrideWithValue(true),
         libraryConfigProvider.overrideWithValue(config),
         languageFilterStoreProvider.overrideWithValue(languages),
+        readingSettingsProvider.overrideWithValue(reading),
       ],
     );
     addTearDown(container.dispose);
@@ -161,6 +165,26 @@ void main() {
     await tester.binding.handlePopRoute();
     await settle(tester);
     expect(app.location, '/');
+  });
+
+  testWidgets('what helps read the text is a section, when there is any', (
+    tester,
+  ) async {
+    final offered = StateProvider((ref) => false);
+    final app = _App(
+      reading: [(_, ref) => ref.watch(offered) ? const Text('a row') : null],
+    );
+    await app.pump(tester);
+    app.router.go('/settings');
+    await settle(tester);
+    expect(find.text('Reading'), findsNothing);
+    ProviderScope.containerOf(tester.element(find.byType(SettingsPage)))
+            .read(offered.notifier)
+            .state =
+        true;
+    await settle(tester);
+    expect(find.text('Reading'), findsOneWidget);
+    expect(find.text('a row'), findsOneWidget);
   });
 
   testWidgets('the menu opens Downloads, and About when the app has one', (

@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../class_languages.dart';
 import '../library_config.dart';
+import '../reading_settings.dart';
 import '../router/downloads_route.dart';
 import '../widgets/app_menu.dart' show bothLanguages;
 import '../widgets/main_scaffold.dart';
@@ -14,7 +15,8 @@ import 'auto_download_settings_page.dart';
 
 /// The app's settings, opened from the menu: a full-screen page over the
 /// shell. The interface's language, then only what the app offers
-/// (its classes' languages, a second audio version, downloads).
+/// (its classes' languages, what helps read its text, a second audio version,
+/// downloads).
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key, this.homeLocation = '/'});
 
@@ -29,6 +31,9 @@ class SettingsPage extends ConsumerWidget {
     final autoplay = ref.watch(
       appSettingsProvider.select((s) => s.autoplayNext),
     );
+    final reading = [
+      for (final row in ref.watch(readingSettingsProvider)) ?row(context, ref),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.settings),
@@ -48,6 +53,10 @@ class SettingsPage extends ConsumerWidget {
             if (ref.watch(libraryConfigProvider).classLanguages != null) ...[
               _SectionHeader(l10n.classLanguages, icon: Icons.filter_list),
               const LanguageFilterChoices(),
+            ],
+            if (reading.isNotEmpty) ...[
+              _SectionHeader(l10n.reading),
+              ...reading,
             ],
             _SectionHeader(l10n.listening),
             if (alternate != null)

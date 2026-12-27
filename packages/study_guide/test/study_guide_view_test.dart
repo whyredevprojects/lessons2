@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
+import 'package:app_shell/lecture_library.dart' show readingSettingsProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -163,6 +165,21 @@ Future<ProviderContainer> _pump(
   );
   await tester.pumpAndSettle();
   return container;
+}
+
+/// What the plugin adds to the app's Settings.
+class _Settings extends ConsumerWidget {
+  const _Settings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    body: Column(
+      children: [
+        for (final row in ref.watch(readingSettingsProvider))
+          ?row(context, ref),
+      ],
+    ),
+  );
 }
 
 /// A player whose seeks land only when told ([land]), as a real one's
@@ -463,6 +480,52 @@ void main() {
       expect(store.readValue(studyAdvancedUnlockedPref.key), false);
       expect(store.readValue(studyAdvancedPref.key), false);
       expect(find.byType(StudyGuidePane), findsNothing);
+    });
+
+    testWidgets('the switch in Settings turns the view on, in its place', (
+      tester,
+    ) async {
+      final container = await _pump(tester, on: false);
+      expect(find.byType(StudyGuidePane), findsNothing);
+      final page = tester.element(find.byType(StudyGuideBody));
+      unawaited(
+        Navigator.of(page)
+            .push(MaterialPageRoute<void>(builder: (_) => const _Settings())),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-study-guide')));
+      await tester.pumpAndSettle();
+      expect(container.read(studyGuideViewPref.provider), isTrue);
+      Navigator.of(page).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(StudyGuidePane), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Settings has no switch with no guide to show', (tester) async {
+      final container = await _pump(
+        tester,
+        on: false,
+        advanced: false,
+        files: const {'study/index.json': '{"series": []}'},
+      );
+      Future<bool> offered() async {
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(home: _Settings()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return find
+            .byKey(const ValueKey('settings-study-guide'))
+            .evaluate()
+            .isNotEmpty;
+      }
+
+      expect(await offered(), isFalse);
+      await container.read(studyGuideViewPref.provider.notifier).set(true);
+      expect(await offered(), isTrue);
     });
 
     testWidgets('the advanced switch turns their guides off and on', (

@@ -78,7 +78,8 @@ automatic downloads themselves never appear on it (app_core hides them).
 
 **Settings** (`/settings`, `settings_route.dart`) is the same kind of route,
 opened from the menu: the interface's language first, in every app, then only
-what the app offers.
+what the app offers. A shell with a text adds rows about reading it
+(`reading_settings.dart`).
 
 **The menu** (`app_menu.dart`, a drawer, in every app and shell) lists
 Downloads, Settings and About. Settings says "Language" in both languages, so

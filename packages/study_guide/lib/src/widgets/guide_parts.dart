@@ -28,7 +28,7 @@ String guideStatusLine(
     },
     if (status != 'reviewed') words.notReviewed,
   ];
-  return [?teacher, parts.join(', ')].join(' · ');
+  return [if (teacher != null) directed(teacher), parts.join(', ')].join(' · ');
 }
 
 /// One of the overview's play buttons: where class [lecture] (number
@@ -96,16 +96,21 @@ class GuideHeader extends StatelessWidget {
             }(),
           ),
           const SizedBox(height: 4),
-          Text(
-            guideStatusLine(
-              context.l10n,
-              teacher: teacher,
-              status: guide.status.json,
-              provenance: guide.provenance?.method.json,
+          InterfaceDirection(
+            child: Text(
+              guideStatusLine(
+                context.l10n,
+                teacher: teacher,
+                status: guide.status.json,
+                provenance: guide.provenance?.method.json,
+              ),
+              style: quiet,
             ),
-            style: quiet,
           ),
-          if (guide.isStale) Text(context.l10n.textChanged, style: quiet),
+          if (guide.isStale)
+            InterfaceDirection(
+              child: Text(context.l10n.textChanged, style: quiet),
+            ),
           if (overview != null || onContents != null)
             SelectionContainer.disabled(
               child: Wrap(

@@ -929,6 +929,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyGuide => 'Study guide';
 
   @override
+  String get reading => 'Reading';
+
+  @override
+  String get studyGuides => 'Study guides';
+
+  @override
+  String get studyGuidesDetail =>
+      'The class explained with the text, where available.';
+
+  @override
+  String get studyGuidesWithTranslation =>
+      'The class translated and explained with the text, where available.';
+
+  @override
   String get noGuideForClass =>
       'No study guide for this class; showing the text';
 

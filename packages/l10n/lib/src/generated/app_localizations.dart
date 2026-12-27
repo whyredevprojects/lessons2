@@ -1331,6 +1331,30 @@ abstract class AppLocalizations {
   /// **'Study guide'**
   String get studyGuide;
 
+  /// No description provided for @reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get reading;
+
+  /// No description provided for @studyGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Study guides'**
+  String get studyGuides;
+
+  /// No description provided for @studyGuidesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The class explained with the text, where available.'**
+  String get studyGuidesDetail;
+
+  /// No description provided for @studyGuidesWithTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'The class translated and explained with the text, where available.'**
+  String get studyGuidesWithTranslation;
+
   /// No description provided for @noGuideForClass.
   ///
   /// In en, this message translates to:

@@ -9,6 +9,7 @@
 library;
 
 import 'package:app_core/app_core.dart';
+import 'package:app_shell/lecture_library.dart' show readingSettingsProvider;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:l10n/l10n.dart';
 
@@ -100,6 +101,10 @@ List<Override> textReaderOverrides({
       ),
     textLayoutProvider.overrideWithValue(layout),
     readerPluginsProvider.overrideWithValue(List.unmodifiable(plugins)),
+    readingSettingsProvider.overrideWithValue([
+      ...layout.settings,
+      for (final p in plugins) ...p.settings,
+    ]),
     ...layout.overrides,
     for (final p in plugins) ...p.overrides,
   ];

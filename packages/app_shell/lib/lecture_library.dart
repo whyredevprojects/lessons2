@@ -14,6 +14,7 @@ library;
 export 'src/library_config.dart';
 export 'src/pages/favorites_page.dart';
 export 'src/pages/progress_page.dart';
+export 'src/reading_settings.dart';
 export 'src/router/downloads_route.dart';
 export 'src/router/lecture_library_route.dart';
 export 'src/router/library_paths.dart';

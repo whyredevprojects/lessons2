@@ -1,3 +1,4 @@
+import 'package:app_shell/lecture_library.dart' show SettingsRow;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -31,6 +32,11 @@ abstract class TextShellExtension {
   /// Its rows in the reading options, after the core's text size and look:
   /// the layout's first, then each plugin's, in the app's order.
   List<ReadingOption> get readingOptions => const [];
+
+  /// Its rows in the app's Settings, for what a reader would miss if only
+  /// the reading options had it. No reader need be open: a row knows no
+  /// chapter, and sets a preference the reader watches.
+  List<SettingsRow> get settings => const [];
 }
 
 /// How the reader arranges a chapter's text, and what the book's contents

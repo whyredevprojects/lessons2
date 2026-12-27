@@ -1006,6 +1006,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get studyGuide => 'מדריך לימוד';
 
   @override
+  String get reading => 'קריאה';
+
+  @override
+  String get studyGuides => 'מדריכי לימוד';
+
+  @override
+  String get studyGuidesDetail => 'הסבר השיעור לצד הטקסט, היכן שיש.';
+
+  @override
+  String get studyGuidesWithTranslation =>
+      'תרגום והסבר של השיעור לצד הטקסט, היכן שיש.';
+
+  @override
   String get noGuideForClass => 'אין מדריך לימוד לשיעור זה; מוצג הטקסט';
 
   @override

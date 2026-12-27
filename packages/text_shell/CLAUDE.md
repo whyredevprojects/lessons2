@@ -169,6 +169,9 @@ reason `app_core` was split out.
   app_core's `PlaybackSessionHost`, which restores the last class, paused
   where it stopped, and keeps automatic downloads alive. A saved `home` (the
   lecture shell's default, indistinguishable from "never chose") opens Text.
+- **An extension can have a row in the app's Settings** (`settings`), beside
+  its rows in the reading options: only for what a reader would otherwise not
+  find. app_shell's page shows them in a section of their own.
 - **Recents of the text** (`TextResumeCards`): the home continues the last
   chapter read and the last class listened to, and "More" beside each lists
   the latest. What was read is this shell's own history; what was listened to
