@@ -8,7 +8,13 @@ import 'plugin_providers.dart';
 
 /// Chapters of the text: a part of it, or several picked from its contents.
 final class ChapterPick {
-  const ChapterPick({required this.name, required this.keys, this.partId});
+  ChapterPick({
+    required this.name,
+    required this.keys,
+    this.partId,
+    Set<String>? partIds,
+    this.single = const {},
+  }) : partIds = partIds ?? {?partId};
 
   /// What they are of: the part's name, or that of the one whose contents
   /// they were picked from.
@@ -19,6 +25,13 @@ final class ChapterPick {
 
   /// The part, by an id that stays its own, when they are all of it.
   final String? partId;
+
+  /// The parts all of whose chapters are among [keys]: [partId], or those
+  /// picked.
+  final Set<String> partIds;
+
+  /// Those of [keys] picked by themselves, and not with a part.
+  final Set<String> single;
 }
 
 /// The chapters a part has now, by its [ChapterPick.partId]. Here the one
@@ -48,14 +61,15 @@ abstract class ChaptersAction {
 }
 
 /// What can be done with the chapters picked from the contents of [name];
-/// [keysOf] is the chapters of an id picked there, and [ids] all of them in
-/// order.
+/// [keysOf] is the chapters of an id picked there, [partIdOf] the part it is
+/// (null for a chapter), and [ids] all of them in order.
 List<PickAction> chapterPickActions(
   BuildContext context,
   WidgetRef ref, {
   required String name,
   required List<String> ids,
   required Iterable<String> Function(String id) keysOf,
+  String? Function(String id)? partIdOf,
 }) => [
   for (final plugin in ref.watch(readerPluginsProvider))
     for (final action in plugin.contentsActions)
@@ -71,6 +85,15 @@ List<PickAction> chapterPickActions(
               for (final id in ids)
                 if (picked.contains(id)) ...keysOf(id),
             ],
+            partIds: {
+              for (final id in ids)
+                if (picked.contains(id)) ?partIdOf?.call(id),
+            },
+            single: {
+              for (final id in ids)
+                if (picked.contains(id) && partIdOf?.call(id) == null)
+                  ...keysOf(id),
+            },
           ),
         ),
       ),

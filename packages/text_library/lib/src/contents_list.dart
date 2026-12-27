@@ -55,6 +55,7 @@ class ContentsList extends ConsumerWidget {
       for (final n in nodes) _nodeId(n): n.chapterKeys,
       for (final c in [...named, ...numbered]) c.key: [c.key],
     };
+    final nodeIds = {for (final n in nodes) _nodeId(n): n.id};
     return Material(
       color: Theme.of(context).colorScheme.surface,
       child: Picking(
@@ -64,6 +65,7 @@ class ContentsList extends ConsumerWidget {
           name: name,
           ids: [...parts.keys],
           keysOf: (id) => parts[id]!,
+          partIdOf: (id) => nodeIds[id],
         ),
         builder: (context, picks) => LayoutBuilder(
           builder: (context, box) {

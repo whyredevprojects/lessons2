@@ -45,6 +45,8 @@ class _Content implements ContentDataSource {
 class _Player extends PlaybackNotifier {
   @override
   PlaybackState build() => const PlaybackState();
+
+  void show(PlaybackState now) => state = now;
 }
 
 class _Section extends Notifier<List<String>> {
@@ -233,6 +235,22 @@ void main() {
       },
     );
 
+    test('what is left follows the class being heard', () async {
+      await store.save(_goal(['a', 'b']));
+      final c = container();
+      expect((await status(c)).left, '20 min left');
+      final player = c.read(playbackProvider.notifier) as _Player;
+      final a = await _Content().getLecture('a');
+      player.show(PlaybackState(currentLecture: a, isPlaying: true));
+      await status(c);
+      player.show(
+        PlaybackState(currentLecture: a, position: const Duration(minutes: 4)),
+      );
+      final paused = await status(c);
+      expect(paused.left, '16 min left');
+      expect(paused.next?.hint, '6 min left');
+    });
+
     test('goes past a class the catalog no longer has', () async {
       await store.save(_goal(['a', 'b']));
       expect((await status(container(missing: {'a'}))).next?.id, 'b');
@@ -252,6 +270,10 @@ void main() {
         expect(queue.holds('elsewhere'), isFalse);
         expect((await queue.after('a'))?.id, 'd');
         expect(await queue.after('d'), isNull);
+        queue.leave();
+        expect(queue.holds('a'), isFalse, reason: 'another was chosen');
+        expect(store.playing, isNull);
+        await c.read(playingGoalProvider.notifier).set('g');
         await c.read(goalsProvider.notifier).remove('g');
         expect(queue.holds('a'), isFalse);
       },

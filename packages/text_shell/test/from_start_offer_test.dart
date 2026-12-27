@@ -115,6 +115,7 @@ class _HangingPlayback extends PlaybackNotifier {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
+    bool inQueue = false,
   }) {
     state = PlaybackState(
       currentLecture: lecture,

@@ -83,10 +83,10 @@ class _SetChaptersGoal extends ChaptersAction {
         name: chapters.name,
         items: [
           for (final key in chapters.keys)
-            GoalItem(key, followed: partId != null),
+            GoalItem(key, followed: !chapters.single.contains(key)),
         ],
       )),
-      sources: {if (partId != null) ChapterGoals.sourceOf(partId)},
+      sources: {for (final id in chapters.partIds) ChapterGoals.sourceOf(id)},
     );
   }
 }

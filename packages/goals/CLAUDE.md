@@ -28,6 +28,8 @@ asked for: here nothing is counted that the listener didn't choose. Built on
 - **Autoplay goes through the goal** the listener last played from
   (`GoalQueue`, app_core's `LectureQueue`), while the class playing is in it,
   and stops at its end. Automatic downloads follow the same rule.
+  Choosing a class anywhere else leaves the goal's queue, even one that is in
+  the goal: what plays next then follows from where it was chosen.
 - **A status asks the catalog for one class only** (the next): lengths are
   kept in the goal, because looking a class up can be slow and a goal can
   have a thousand.

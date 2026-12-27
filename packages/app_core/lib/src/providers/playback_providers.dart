@@ -230,17 +230,31 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// Loads [lecture] (its media for the preferred audio version, the one
   /// rule downloads follow too: [LecturePlayableMedia.mediaFor]) and plays it unless not [startPlaying]. Does
   /// nothing for a class with no playable media.
+  ///
+  /// [inQueue] when it is loaded to go through the app's [LectureQueue].
+  /// Any other class that is chosen leaves the queue, so that what plays
+  /// after it follows from where it was chosen.
   Future<void> load(
     Lecture lecture, {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
-  }) => _load(
-    lecture,
-    seriesId: seriesId,
-    startAt: startAt,
-    startPlaying: startPlaying,
-  );
+    bool inQueue = false,
+  }) {
+    final opensAgain =
+        _current?.lecture.id == lecture.id && !atEnd && seriesId == null;
+    if (!inQueue && !opensAgain) ref.read(lectureQueueProvider)?.leave();
+    return _load(
+      lecture,
+      seriesId: seriesId,
+      startAt: startAt,
+      startPlaying: startPlaying,
+    );
+  }
+
+  /// Whether the class loaded played to its end and stands there: [play]
+  /// does nothing then.
+  bool get atEnd => _current != null && _current?.lecture.id == _finishedId;
 
   /// [load]; [from] is where the same class already is, when it is only
   /// opened again: shown and kept meanwhile, where a new class shows zero.
@@ -454,7 +468,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final (lecture, seriesId) = next;
     if (lecture.playableMedia == null) return false;
     // From zero, even when the next class has a saved position.
-    await load(lecture, seriesId: seriesId, startAt: Duration.zero);
+    await load(
+      lecture,
+      seriesId: seriesId,
+      startAt: Duration.zero,
+      inQueue: true,
+    );
     return true;
   }
 
@@ -482,7 +501,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           .getLecture(last.id);
       // The listener may have started something meanwhile.
       if (state.currentLecture != null) return;
-      await load(lecture, startPlaying: false);
+      // In the queue, if that is where it was played from.
+      await load(lecture, startPlaying: false, inQueue: true);
     } on Object {
       // Nothing to restore (missing class, storage error): start empty.
     }
@@ -492,7 +512,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// with nothing after it: playback stays stopped there until the listener
   /// moves within it ([seek], [playFrom]) or loads another class.
   Future<void> play() async {
-    if (_current != null && _current?.lecture.id == _finishedId) return;
+    if (atEnd) return;
     final current = _current;
     await ref.read(audioSessionPortProvider).setActive(true);
     await _port.play();

@@ -25,6 +25,7 @@ class _Player extends PlaybackNotifier {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
+    bool inQueue = false,
   }) async => state = PlaybackState(currentLecture: lecture, isPlaying: true);
 }
 
@@ -223,7 +224,19 @@ void main() {
       await app.tap(tester, find.text(item).last);
     }
 
-    await menu(2, englishWords.doneUpToHere);
+    await app.user.markCompleted('lec1', durationSeconds: 60);
+    app.container.invalidate(completionsListProvider);
+    await app.settle(tester);
+    // The first of those left, after the goal's own menu.
+    await menu(1, englishWords.doneUpToHere);
+    expect(app.user.completionItems, hasLength(2));
+    await app.tap(tester, find.text(englishWords.undo));
+    expect(
+      app.user.completionItems.single.lectureId,
+      'lec1',
+      reason: 'done before that',
+    );
+    await menu(1, englishWords.doneUpToHere);
     expect(
       {for (final c in app.user.completionItems) c.lectureId},
       {'lec1', 'lec2'},

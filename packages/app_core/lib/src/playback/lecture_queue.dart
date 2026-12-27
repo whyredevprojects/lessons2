@@ -12,6 +12,10 @@ abstract interface class LectureQueue {
   /// The class after [lectureId], which it [holds]; null at its end, where
   /// playback stops.
   Future<Lecture?> after(String lectureId);
+
+  /// The listener chose a class from elsewhere: the queue [holds] nothing
+  /// until it is gone on with.
+  void leave();
 }
 
 /// The app's queue; none by default. A feature package overrides it.

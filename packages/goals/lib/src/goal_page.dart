@@ -171,12 +171,7 @@ class _ItemRow extends ConsumerWidget {
         itemBuilder: (_) => [
           if (!done && index > 0)
             PopupMenuItem(
-              value: () => kind.setDone(
-                ref.read,
-                goal.items.sublist(0, index + 1),
-                done: true,
-                longAgo: true,
-              ),
+              value: () => _markTo(context),
               child: Text(words.doneUpToHere),
             ),
           PopupMenuItem(
@@ -189,14 +184,33 @@ class _ItemRow extends ConsumerWidget {
     );
   }
 
-  /// Its row goes to the other list, perhaps out of sight: undone from here.
-  Future<void> _mark(BuildContext context, WidgetRef ref) async {
+  Future<void> _mark(BuildContext context, WidgetRef ref) => done
+      ? kind.setDone(ref.read, [item], done: false)
+      : _setDone(context, [item]);
+
+  /// Marks those up to this one that aren't done yet; the others keep when
+  /// they were.
+  Future<void> _markTo(BuildContext context) =>
+      _setDone(context, goal.items.sublist(0, index + 1), longAgo: true);
+
+  /// The rows go to the other list, perhaps out of sight: undone from here.
+  Future<void> _setDone(
+    BuildContext context,
+    List<GoalItem> items, {
+    bool longAgo = false,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
     final words = context.l10n;
     // The row, and its ref, are gone once it is marked.
     final container = ProviderScope.containerOf(context, listen: false);
-    await kind.setDone(container.read, [item], done: !done);
-    if (done) return;
+    final before = await kind.doneOf(container.read, [
+      for (final i in items) i.id,
+    ]);
+    final marked = [
+      for (final i in items)
+        if (!before.contains(i.id)) i,
+    ];
+    await kind.setDone(container.read, marked, done: true, longAgo: longAgo);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -205,7 +219,7 @@ class _ItemRow extends ConsumerWidget {
           persist: false,
           action: SnackBarAction(
             label: words.undo,
-            onPressed: () => kind.setDone(container.read, [item], done: false),
+            onPressed: () => kind.setDone(container.read, marked, done: false),
           ),
         ),
       );

@@ -114,6 +114,8 @@ void main() {
     await tester.tap(find.text('Picked'));
     await tester.pumpAndSettle();
     expect(did.last.partId, isNull);
+    expect(did.last.partIds, {'shema'});
+    expect(did.last.single, {'r2'});
     expect(did.last.name, 'Rambam');
     expect(did.last.keys, ['s1', 'r2'], reason: 'in the contents\' order');
     expect(find.byKey(TestKeys.pickingBar), findsNothing);

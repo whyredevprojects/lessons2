@@ -102,8 +102,8 @@ class ClassGoals extends GoalKind {
         jumpToTarget(context, UserTarget.lecture(itemId));
         return true;
       }
-      // One heard to its end is loaded again, to start over.
-      if ((await doneOf(ref.read, [itemId])).isEmpty) {
+      // One that stands at its end is loaded again, to start over.
+      if (!player.atEnd) {
         unawaited(player.play());
         return true;
       }
@@ -117,7 +117,7 @@ class ClassGoals extends GoalKind {
     if (lecture.playableMedia == null) return false;
     unawaited(playing.set(goal.id));
     // Not waited for: what it opens with shows in the player.
-    unawaited(player.load(lecture));
+    unawaited(player.load(lecture, inQueue: true));
     return true;
   }
 
@@ -160,8 +160,12 @@ final classGoalStatusProvider = FutureProvider.autoDispose
       final words = ref.watch(interfaceWordsProvider);
       final user = ref.watch(userStateDataSourceProvider);
       final content = ref.watch(contentDataSourceProvider);
+      // Worked out again each minute of listening, and at a pause.
       final loaded = ref.watch(
         playbackProvider.select((s) => s.currentLecture?.id),
+      );
+      ref.watch(
+        playbackProvider.select((s) => (s.isPlaying, s.position.inMinutes)),
       );
       final (completions, recents) = await (
         ref.watch(completionsListProvider.future),
@@ -182,6 +186,15 @@ final classGoalStatusProvider = FutureProvider.autoDispose
           final saved = await user.getPlaybackPosition(id);
           if (saved != null) heard[id] = saved.position.inSeconds;
         }
+      }
+
+      // What is saved of the one loaded may be a little behind.
+      final at = ref.read(playbackProvider).position.inSeconds;
+      if (loaded != null &&
+          at > 0 &&
+          byId.containsKey(loaded) &&
+          !doneAt.containsKey(loaded)) {
+        heard[loaded] = at;
       }
 
       var left = 0;
@@ -255,6 +268,12 @@ class GoalQueue implements LectureQueue {
 
   @override
   bool holds(String lectureId) => _goal?.has(lectureId) ?? false;
+
+  @override
+  void leave() {
+    if (_ref.read(playingGoalProvider) == null) return;
+    unawaited(_ref.read(playingGoalProvider.notifier).set(null));
+  }
 
   /// The next one not done, to the goal's end: what was left out on the way
   /// is for the listener to come back to.
