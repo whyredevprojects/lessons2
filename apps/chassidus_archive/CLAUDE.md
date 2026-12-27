@@ -34,6 +34,10 @@ where it is and what narrows it. Its rules, which
 - A page is never empty and never too long to look through; one that would be
   splits by what its classes really differ in.
 - A folder's count is exactly what opens from it.
+- **What a teacher taught again and again is listed by round** (the data's
+  field: a number and years) where his classes on a chapter or maamar are many
+  or a source's series mixes rounds. A short list stays a list: the names
+  tell the rounds apart.
 - **The Rebbe is first and apart**, never listed, ranked or counted with the
   speakers. The data says who that is.
 

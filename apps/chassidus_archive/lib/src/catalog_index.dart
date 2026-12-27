@@ -24,6 +24,11 @@ class CatalogIndex {
         (_bySubject[s] ??= []).add(r.index);
       }
     }
+    for (final r in catalog.recordings) {
+      if (r.round case final round?) {
+        _rounds[(r.speaker?.id, round.about, round.id)] = round;
+      }
+    }
     for (final g in catalog.groups) {
       group[g.id] = g;
     }
@@ -55,6 +60,12 @@ class CatalogIndex {
   /// As [rowOf], of a series.
   RecordingGroup? groupOf(String id) =>
       group[id] ?? group[catalog.movedGroups[id]];
+
+  final _rounds = <(int?, Subject, String), Round>{};
+
+  /// The time [speaker] taught [about] that [id] names.
+  Round? round(int? speaker, Subject about, String id) =>
+      _rounds[(speaker, about, id)];
 
   final _at = <Subject, int>{};
   final _rank = <Subject, int>{};
@@ -88,8 +99,8 @@ class CatalogIndex {
   bool isUnder(Recording r, Subject subject) => subjectsOf(r).contains(subject);
 
   /// The order classes are listed in: by their place in the text, then the
-  /// text's year, then the day, then the parsha; and there, a speaker's and a
-  /// series' together and in their own order.
+  /// text's year, then the day, then the parsha; and there, a speaker's
+  /// together, by the time he taught it, and a series' in its own order.
   int compare(int a, int b) {
     final (ka, kb) = (_key(a), _key(b));
     for (var i = 0; i < ka.length; i++) {
@@ -126,6 +137,15 @@ class CatalogIndex {
       }
     }
     final (group, place) = _groupAt[row] ?? (_last, r.part ?? 0);
-    return [text, year, day, parsha, r.speaker?.id ?? _last, group, place];
+    return [
+      text,
+      year,
+      day,
+      parsha,
+      r.speaker?.id ?? _last,
+      r.round?.order ?? _last,
+      group,
+      place,
+    ];
   }();
 }

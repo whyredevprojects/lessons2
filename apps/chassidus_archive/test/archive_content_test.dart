@@ -117,6 +117,53 @@ void main() {
     expect(resource.title, contains('source.example'));
   });
 
+  group('a chapter taught more than once', () {
+    ArchiveContent taught(List<int> rounds, {bool oneSeries = false}) =>
+        ArchiveContent(
+          CatalogIndex(roundsCatalog(rounds, oneSeries: oneSeries)),
+          PagesSeen(),
+          words: englishWords,
+        );
+
+    test('is a plain list when it is short', () async {
+      expect(await list(taught([1, 1, 2]), 'sp.1~sec:1'), ['a0', 'a1', 'a2']);
+    });
+
+    test(
+      'is a line for each time when it is long, one class as itself',
+      () async {
+        final s = taught([2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 3]);
+        expect(await list(s, 'sp.1~sec:1'), [
+          'Series 1: 5 classes',
+          'Series 2: 5 classes',
+          'a10',
+        ]);
+        expect(await list(s, 'sp.1~sec:1~@round.r1'), [
+          for (var i = 5; i < 10; i++) 'a$i',
+        ]);
+        final round = await s.getNavigationTag('sp.1~sec:1~@round.r1');
+        expect((round.title, round.parentId), ('Series 1', 'sp.1~sec:1'));
+        expect(
+          s.getNavigationTag('sp.1~sec:1~@round.r9'),
+          throwsA(isA<ContentNotFoundException>()),
+        );
+      },
+    );
+
+    test('is so however short, when one series has them all', () async {
+      expect(await list(taught([1, 1, 2], oneSeries: true), 'sp.1~sec:1'), [
+        'Series 1: 2 classes',
+        'a2',
+      ]);
+    });
+
+    test('is one line on the page of all the speakers', () async {
+      expect(await list(taught([1, 1, 2], oneSeries: true), 'sec:1'), [
+        'Reb A: 3 classes',
+      ]);
+    });
+  });
+
   test('what was saved under an id since retired is still found', () async {
     expect((await source().getLecture('en1-copy')).id, 'en1');
     expect((await source().getSeries('s-old')).id, 's-en');

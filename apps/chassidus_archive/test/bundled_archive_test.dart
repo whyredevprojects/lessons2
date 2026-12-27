@@ -58,6 +58,40 @@ void main() {
     }
   });
 
+  test('no line hides the times a speaker taught one thing', () {
+    Subject? repeated(Iterable<int> rows) {
+      final seen = <Subject, Round>{};
+      for (final r in rows.map((i) => catalog.recordings[i])) {
+        if (r.round case final round?) {
+          if (!identical(seen.putIfAbsent(round.about, () => round), round)) {
+            return round.about;
+          }
+        }
+      }
+      return null;
+    }
+
+    final wrong = <String>[];
+    var rounds = 0;
+    for (final MapEntry(key: id, value: page) in pages.entries) {
+      final scope = tree.scope(id)!;
+      if (scope.round != null) rounds++;
+      // A series on a whole sefer goes through its chapters.
+      if (!const {'section', 'piece'}.contains(scope.subject?.facet)) continue;
+      for (final e in page.whereType<SeriesEntry>()) {
+        if (e.group.recordings.map((r) => r.speaker).toSet().length > 1) {
+          continue;
+        }
+        final about = repeated(e.rows);
+        if (about != null && about == scope.subject) {
+          wrong.add('$id: ${e.group.id}');
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+    expect(rounds, greaterThan(500));
+  });
+
   test('a folder has as many classes as it says', () {
     final wrong = [
       for (final MapEntry(key: id, value: page) in pages.entries)
