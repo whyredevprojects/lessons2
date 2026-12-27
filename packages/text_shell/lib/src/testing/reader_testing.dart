@@ -194,6 +194,8 @@ class ReaderTestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => UncontrolledProviderScope(
+    // Riverpod's scope registers with its first container only, so each container gets its own.
+    key: ObjectKey(container),
     container: container,
     child: Consumer(
       builder: (context, ref, _) {
