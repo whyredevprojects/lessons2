@@ -1071,6 +1071,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get checkingGuide => 'בדיקה אם יש מדריך לימוד…';
 
   @override
+  String get noGuideOnChapter => 'אין מדריך לימוד לאף אחד מהשיעורים על פרק זה.';
+
+  @override
+  String classesNotice(int count, String numbers, String notice) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'שיעורים $numbers: $notice',
+      one: 'שיעור $numbers: $notice',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get guideOnlySome =>
       'רק לשיעורים שיש להם מדריך לימוד. לאחר ההפעלה הוא יוצג בניגון שיעור כזה.';
 

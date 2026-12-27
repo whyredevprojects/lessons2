@@ -12,7 +12,11 @@ class ArchiveNotes implements ClassNotesSource {
   final CatalogIndex index;
   final LoadAsset load;
 
-  static const _languages = {
+  /// What the listener's choice of a language for the notes is kept by.
+  /// Before one, they open in the interface's.
+  static const defaultLanguage = 'en';
+
+  static const languages = {
     'en': NotesLanguage(code: 'en', name: 'English'),
     'he': NotesLanguage(code: 'he', name: 'עברית', isRtl: true),
   };
@@ -25,10 +29,10 @@ class ArchiveNotes implements ClassNotesSource {
     final notes = parseNotes(await load(notesAsset(pack)))[lectureId];
     if (notes == null) return null;
     return ClassNotes(
-      defaultLanguage: 'en',
+      defaultLanguage: defaultLanguage,
       opensInInterfaceLanguage: true,
       editions: [
-        for (final code in _languages.keys)
+        for (final code in languages.keys)
           if (notes.languages.contains(code)) _edition(notes, code),
       ],
     );
@@ -38,8 +42,8 @@ class ArchiveNotes implements ClassNotesSource {
     NoteText text(Bilingual t) {
       final (own, other) = code == 'he' ? (t.he, t.en) : (t.en, t.he);
       return own != null
-          ? NoteText(own, _languages[code]!)
-          : NoteText(other ?? '', _languages[code == 'he' ? 'en' : 'he']!);
+          ? NoteText(own, languages[code]!)
+          : NoteText(other ?? '', languages[code == 'he' ? 'en' : 'he']!);
     }
 
     NoteText? maybe(Bilingual? t) => t == null ? null : text(t);
@@ -48,7 +52,7 @@ class ArchiveNotes implements ClassNotesSource {
         NoteSection(title: text(title), items: items);
 
     return NotesEdition(
-      language: _languages[code]!,
+      language: languages[code]!,
       notice: text(notes.notice),
       summary: maybe(notes.summary),
       chapters: [

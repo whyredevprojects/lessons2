@@ -1457,6 +1457,18 @@ abstract class AppLocalizations {
   /// **'Checking for a study guide…'**
   String get checkingGuide;
 
+  /// No description provided for @noGuideOnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the classes on this chapter has a study guide.'**
+  String get noGuideOnChapter;
+
+  /// No description provided for @classesNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Class {numbers}: {notice}} other{Classes {numbers}: {notice}}}'**
+  String classesNotice(int count, String numbers, String notice);
+
   /// No description provided for @guideOnlySome.
   ///
   /// In en, this message translates to:

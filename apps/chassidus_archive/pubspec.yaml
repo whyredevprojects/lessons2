@@ -31,6 +31,9 @@ dependencies:
   text_shell:
     path: ../../packages/text_shell
   shaar_hayichud_data: ^2.2.0
+  # The guide beside the text (a reader plugin), filled from the notes.
+  study_guide:
+    path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3
   hive_ce: ^2.19.3
   just_audio_background: ^0.0.1-beta.17
