@@ -219,6 +219,20 @@ void main() {
     expect(visited, ['/text/chapter_01?line=l2']);
   });
 
+  testWidgets('continue card fits a small phone with large text', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 800)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await pump(tester, lastRead: const ReadingPlace('chapter_01', 'l2'));
+    expect(find.text('2.1  אורך'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets("chapters go by the app's names and marks", (tester) async {
     final semantics = tester.ensureSemantics();
     await pump(
@@ -263,7 +277,8 @@ void main() {
       // Followed in chapter 2 earlier, but class a only reads chapter 1.
       followed: 'chapter_02',
     );
-    expect(find.text('Listening · Chapter 1'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
+    expect(find.text('Chapter 1'), findsOneWidget);
     expect(find.text('Class a'), findsOneWidget);
     await tester.tap(find.text('Class a'));
     await tester.pumpAndSettle();

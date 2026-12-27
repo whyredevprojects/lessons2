@@ -12,7 +12,10 @@ class LocalUserStateDataSource implements UserStateDataSource {
   static const _appSettingsBoxName = 'app_settings';
   static const _appSettingsKey = 'current';
   static const _completionsBoxName = 'completions';
-  static const _recentsCapacity = 30;
+
+  /// Enough that a part of the catalog left for a while still has its own
+  /// recents among them.
+  static const _recentsCapacity = 200;
 
   late final Box<FavoriteItem> _favoritesBox;
   late final Box<RecentItem> _recentsBox;
@@ -171,7 +174,6 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   @override
   Future<void> recordRecent(UserTarget target, String displayTitle) async {
-    await _recentsBox.delete(target.key);
     await _recentsBox.put(
       target.key,
       RecentItem.of(
@@ -181,7 +183,8 @@ class LocalUserStateDataSource implements UserStateDataSource {
       ),
     );
     if (_recentsBox.length > _recentsCapacity) {
-      await _recentsBox.deleteAt(0);
+      // By time: the box orders its records by key.
+      await _recentsBox.delete(_getAllRecents().last.targetKey);
     }
   }
 

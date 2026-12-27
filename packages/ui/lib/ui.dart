@@ -26,4 +26,5 @@ export 'src/widgets/speed_menu.dart';
 export 'src/widgets/topic_list.dart';
 export 'src/test_keys.dart';
 export 'src/utils/duration_utils.dart' show formatLength;
+export 'src/utils/relative_time.dart';
 export 'src/utils/responsive_utils.dart';

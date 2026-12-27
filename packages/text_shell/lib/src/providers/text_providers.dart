@@ -1,8 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../data/reading_history.dart';
 import '../data/text_settings.dart';
 import '../data/text_source.dart';
+import 'recent_providers.dart';
 
 part 'text_providers.g.dart';
 
@@ -34,6 +36,12 @@ ChapterName chapterMark(Ref ref) =>
     (key, index) => '${index + 1}';
 
 typedef ChapterName = String Function(String key, int index);
+
+/// The book a chapter is of, where its name ([chapterName]) doesn't say;
+/// null when it does. Overridden by an app of several books.
+@Riverpod(keepAlive: true)
+String? Function(String key) chapterBook(Ref ref) =>
+    (key) => null;
 
 /// What the reader calls the choice between a chapter's series of classes;
 /// overridden by an app whose series differ in something else than the
@@ -106,10 +114,13 @@ class TextSettingsNotifier extends _$TextSettingsNotifier {
   Future<void> setFontScale(double scale) =>
       _set(state.copyWith(fontScale: scale.clamp(0.7, 2.0)));
 
-  Future<void> setLastRead(ReadingPlace? place) {
-    if (place == state.lastRead) return Future.value();
-    return _set(state.copyWith(lastRead: () => place));
-  }
+  /// Saves the place read, here and as the latest of [recentlyReadProvider].
+  Future<void> setLastRead(ReadingPlace place) => Future.wait([
+    if (place != state.lastRead) _set(state.copyWith(lastRead: () => place)),
+    ref
+        .read(recentlyReadProvider.notifier)
+        .add(ReadChapter(place, at: DateTime.now())),
+  ]);
 }
 
 /// Chapter keys in reading order.

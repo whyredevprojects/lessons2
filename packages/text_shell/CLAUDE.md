@@ -139,7 +139,8 @@ reason `app_core` was split out.
 - **Text preferences live in the shell's own Hive box** (`text_settings`,
   plain values, no adapters), never in app_core's shared `AppSettings`:
   the core's (`TextSettings`: text size, follow along, the teacher, the
-  last place read) and, beside them, each extension's own `TextPref`s,
+  last place read; and the chapters read lately, `ReadingHistory`) and,
+  beside them, each extension's own `TextPref`s,
   under keys `<extension id>.<name>`. Keys are on users' devices: never
   change one (read a renamed key as a fallback in its owner's code).
   The one bare extension key is `showSectionHeadings`, which was a core
@@ -168,6 +169,13 @@ reason `app_core` was split out.
   app_core's `PlaybackSessionHost`, which restores the last class, paused
   where it stopped, and keeps automatic downloads alive. A saved `home` (the
   lecture shell's default, indistinguishable from "never chose") opens Text.
+- **Recents of the text** (`TextResumeCards`): the home continues the last
+  chapter read and the last class listened to, and "More" beside each lists
+  the latest. What was read is this shell's own history; what was listened to
+  is app_core's recents, those that read the text, each in the one chapter
+  it stopped in. The same cards go on the page of a part of the text, about
+  that part only. A class left in the middle is offered
+  before one that was finished.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
 - **Navigation follows app_shell's contract** (its CLAUDE.md): push within a

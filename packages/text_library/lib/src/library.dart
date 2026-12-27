@@ -60,6 +60,14 @@ final class TextLibrary {
         ? chapter.name
         : '${path.last.name} · ${chapter.name}';
   }
+
+  /// The name of the book [chapterKey] is of, unless [fullName] has it.
+  String? bookBeside(String chapterKey) {
+    final found = _chapters[chapterKey];
+    if (found == null) return null;
+    final (:chapter, :path) = found;
+    return chapter.number != null && path.length == 1 ? null : path.first.name;
+  }
 }
 
 /// A book, or a part of one: more parts, chapters, or both.
@@ -81,6 +89,12 @@ final class ContentsNode {
 
   final List<ContentsNode> nodes;
   final List<ContentsChapter> chapters;
+
+  /// The keys of its chapters, its parts' included, in order.
+  Iterable<String> get chapterKeys => [
+    for (final node in nodes) ...node.chapterKeys,
+    for (final chapter in chapters) chapter.key,
+  ];
 
   /// How many chapters it has, its parts' included.
   int get chapterCount =>

@@ -1,5 +1,7 @@
 import 'package:hive_ce/hive_ce.dart';
 
+import 'reading_history.dart';
+
 /// Where a reader left off: a chapter and (when known) a line in it.
 final class ReadingPlace {
   const ReadingPlace(this.chapterKey, [this.lineId]);
@@ -77,6 +79,7 @@ const coreTextSettingsKeys = {
   'fontScale',
   'lastReadChapter',
   'lastReadLine',
+  ReadingHistory.storeKey,
 };
 
 /// Persists [TextSettings], and, beside them, the plain values of

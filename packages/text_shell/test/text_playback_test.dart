@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:app_core/app_core_testing.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +118,7 @@ Future<(ProviderContainer, _Playback)> _container({
   Set<String> missing = const {},
   _Content? content,
   bool follows = false,
+  FakeUserStateDataSource? user,
 }) async {
   final playback = _Playback();
   final c = ProviderContainer(
@@ -126,6 +128,7 @@ Future<(ProviderContainer, _Playback)> _container({
         content ?? _Content(missing: missing),
       ),
       playbackProvider.overrideWith(() => playback),
+      if (user != null) userStateDataSourceProvider.overrideWithValue(user),
       if (follows) seriesFollowsClassProvider.overrideWithValue(true),
     ],
   );
@@ -335,5 +338,23 @@ void main() {
       );
       expect(playback.loads, isEmpty);
     });
+  });
+
+  test('a class still loading is resumed where it was saved, not at the '
+      'zero the player shows meanwhile', () async {
+    final user = FakeUserStateDataSource()
+      ..savePosition('A', const Duration(seconds: 25));
+    final (c, playback) = await _container(user: user);
+    c.read(playbackProvider);
+    playback.set(
+      PlaybackState(
+        currentLecture: await _Content().getLecture('A'),
+        isLoading: true,
+      ),
+    );
+    expect(
+      await c.read(textPlaybackProvider).resumeClass('chapter_01', 'A'),
+      const ReadingPlace('chapter_01', 'l2'),
+    );
   });
 }
