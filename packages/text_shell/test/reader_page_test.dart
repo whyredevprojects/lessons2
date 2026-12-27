@@ -353,6 +353,24 @@ void main() {
     );
   });
 
+  testWidgets('opening a chapter read earlier keeps its line too', (
+    tester,
+  ) async {
+    final container = await readerTestContainer(text: _chapter);
+    addTearDown(container.dispose);
+    final settings = container.read(textSettingsProvider.notifier);
+    await settings.setLastRead(const ReadingPlace('chapter_01', 'l27'));
+    await settings.setLastRead(const ReadingPlace('chapter_09', 'x'));
+    await tester.pumpWidget(ReaderTestApp(container: container));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(textSettingsProvider).lastRead,
+      const ReadingPlace('chapter_01', 'l27'),
+    );
+  });
+
   testWidgets('opening another chapter records it', (tester) async {
     final container = await _pump(
       tester,

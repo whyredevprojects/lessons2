@@ -633,19 +633,41 @@
   "classWord": "Class",
   "classPlaysAll": "Class: plays every line it reads",
   "continueReading": "Continue reading",
-  "listeningTo": "Listening · {name}",
-  "@listeningTo": {
+  "nowListening": "Listening",
+  "nowPaused": "Paused",
+  "continueListening": "Continue listening",
+  "finishedClass": "Finished",
+  "recentlyRead": "recently read",
+  "recentlyReadIn": "recently read in {part}",
+  "@recentlyReadIn": {
     "placeholders": {
-      "name": {
+      "part": {
         "type": "String"
       }
     }
   },
-  "pausedAt": "Paused · {name}",
-  "@pausedAt": {
+  "recentlyListened": "recently listened",
+  "recentlyListenedIn": "recently listened in {part}",
+  "@recentlyListenedIn": {
     "placeholders": {
-      "name": {
+      "part": {
         "type": "String"
+      }
+    }
+  },
+  "moreOf": "More: {what}",
+  "@moreOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "percentHeard": "{percent}% heard",
+  "@percentHeard": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
       }
     }
   },

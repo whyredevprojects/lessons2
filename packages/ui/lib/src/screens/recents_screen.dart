@@ -5,6 +5,7 @@ import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../utils/relative_time.dart';
 
 class RecentsScreen extends StatelessWidget {
   final List<RecentItem> recents;
@@ -56,26 +57,13 @@ class RecentsScreen extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            subtitle: Text(_relativeTime(context.l10n, item.playedAt)),
+            subtitle: Text(relativeTime(context.l10n, item.playedAt)),
             onTap: () => onItemTapped(item),
           );
         },
       ),
     );
   }
-}
-
-// Labels are computed at build time; they refresh only when the screen
-// rebuilds for another reason — "Just now" / "2m ago" do not tick.
-String _relativeTime(AppLocalizations l10n, DateTime playedAt) {
-  final diff = DateTime.now().difference(playedAt);
-  if (diff.inMinutes < 1) return l10n.justNow;
-  if (diff.inHours < 1) return l10n.minutesAgo(diff.inMinutes);
-  if (diff.inDays < 1) return l10n.hoursAgo(diff.inHours);
-  if (diff.inDays == 1) return l10n.yesterday;
-  if (diff.inDays < 7) return l10n.daysAgo(diff.inDays);
-  if (diff.inDays < 30) return l10n.weeksAgo((diff.inDays / 7).floor());
-  return '${playedAt.year}-${playedAt.month.toString().padLeft(2, '0')}-${playedAt.day.toString().padLeft(2, '0')}';
 }
 
 @Preview(name: 'RecentsScreen - empty')

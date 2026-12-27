@@ -4,3 +4,4 @@ analyzer:
   exclude:
     # gen-l10n leaves variables unused where a plural doesn't show its count.
     - lib/src/generated/**
+    - build/**

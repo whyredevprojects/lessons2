@@ -1205,17 +1205,65 @@ abstract class AppLocalizations {
   /// **'Continue reading'**
   String get continueReading;
 
-  /// No description provided for @listeningTo.
+  /// No description provided for @nowListening.
   ///
   /// In en, this message translates to:
-  /// **'Listening · {name}'**
-  String listeningTo(String name);
+  /// **'Listening'**
+  String get nowListening;
 
-  /// No description provided for @pausedAt.
+  /// No description provided for @nowPaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused · {name}'**
-  String pausedAt(String name);
+  /// **'Paused'**
+  String get nowPaused;
+
+  /// No description provided for @continueListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue listening'**
+  String get continueListening;
+
+  /// No description provided for @finishedClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get finishedClass;
+
+  /// No description provided for @recentlyRead.
+  ///
+  /// In en, this message translates to:
+  /// **'recently read'**
+  String get recentlyRead;
+
+  /// No description provided for @recentlyReadIn.
+  ///
+  /// In en, this message translates to:
+  /// **'recently read in {part}'**
+  String recentlyReadIn(String part);
+
+  /// No description provided for @recentlyListened.
+  ///
+  /// In en, this message translates to:
+  /// **'recently listened'**
+  String get recentlyListened;
+
+  /// No description provided for @recentlyListenedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'recently listened in {part}'**
+  String recentlyListenedIn(String part);
+
+  /// No description provided for @moreOf.
+  ///
+  /// In en, this message translates to:
+  /// **'More: {what}'**
+  String moreOf(String what);
+
+  /// No description provided for @percentHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% heard'**
+  String percentHeard(int percent);
 
   /// No description provided for @hideSections.
   ///

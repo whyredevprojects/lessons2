@@ -256,6 +256,61 @@ final class ChapterMarkProvider
 
 String _$chapterMarkHash() => r'62445482193682a316bd4450bca6357ba15ca3b5';
 
+/// The book a chapter is of, where its name ([chapterName]) doesn't say;
+/// null when it does. Overridden by an app of several books.
+
+@ProviderFor(chapterBook)
+final chapterBookProvider = ChapterBookProvider._();
+
+/// The book a chapter is of, where its name ([chapterName]) doesn't say;
+/// null when it does. Overridden by an app of several books.
+
+final class ChapterBookProvider
+    extends
+        $FunctionalProvider<
+          String? Function(String key),
+          String? Function(String key),
+          String? Function(String key)
+        >
+    with $Provider<String? Function(String key)> {
+  /// The book a chapter is of, where its name ([chapterName]) doesn't say;
+  /// null when it does. Overridden by an app of several books.
+  ChapterBookProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'chapterBookProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$chapterBookHash();
+
+  @$internal
+  @override
+  $ProviderElement<String? Function(String key)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  String? Function(String key) create(Ref ref) {
+    return chapterBook(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? Function(String key) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String? Function(String key)>(value),
+    );
+  }
+}
+
+String _$chapterBookHash() => r'b782d83c739a860ef22b18b7913085159a0337cc';
+
 /// What the reader calls the choice between a chapter's series of classes;
 /// overridden by an app whose series differ in something else than the
 /// teacher (the language, say).
@@ -397,7 +452,7 @@ final class TextSettingsNotifierProvider
 }
 
 String _$textSettingsNotifierHash() =>
-    r'4d14d7a81f8426ea348a4f422efb2ada2bfe36ac';
+    r'a86269645b7914177efa18e40511424d927e6dd1';
 
 abstract class _$TextSettingsNotifier extends $Notifier<TextSettings> {
   TextSettings build();

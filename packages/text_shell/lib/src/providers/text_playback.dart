@@ -359,6 +359,85 @@ class TextPlayback {
     return true;
   }
 
+  /// What [chapterAt] found, by class and position: finding it can mean
+  /// opening several chapters.
+  final _chapterAt = <(String, Duration), String>{};
+
+  /// The chapter class [lectureId] is on at [position], of those it reads
+  /// ([chapters], at least one): the one with the last line it reached, else
+  /// the first.
+  Future<String> chapterAt(
+    String lectureId,
+    List<String> chapters,
+    Duration position,
+  ) async {
+    if (chapters.length == 1) return chapters.first;
+    if (_chapterAt[(lectureId, position)] case final known?) return known;
+    final t = secondsOf(position);
+    var best = chapters.first;
+    var reached = double.negativeInfinity;
+    var complete = true;
+    for (final key in chapters) {
+      final data = await _alignments(key);
+      final index = data?.lectureIndex(lectureId);
+      if (data == null || index == null) {
+        complete = false;
+        continue;
+      }
+      for (final line in data.lines) {
+        for (final r in line.refs) {
+          if (r.lecture == index &&
+              r.startSeconds <= t &&
+              r.startSeconds > reached) {
+            reached = r.startSeconds;
+            best = key;
+          }
+        }
+      }
+    }
+    if (complete) _chapterAt[(lectureId, position)] = best;
+    return best;
+  }
+
+  /// [key]'s alignments from the source itself, since an app may leave
+  /// classes out of [chapterAlignmentsProvider] (by language, say); from
+  /// that provider when the app has them only there. Null when they can't be
+  /// read: a class's place is then its chapter's start.
+  Future<ChapterAlignments?> _alignments(String key) async {
+    try {
+      return await _ref.read(textSourceProvider).chapterAlignments(key) ??
+          await _ref.read(chapterAlignmentsProvider(key).future);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Picks up class [lectureId] again on [chapterKey], as [selectClass]
+  /// does, and returns the place to open: where it stopped. Doesn't wait
+  /// for the audio. Null when the reader asked for something else while the
+  /// place was looked up; that stands, and nothing is loaded.
+  Future<ReadingPlace?> resumeClass(String chapterKey, String lectureId) async {
+    final request = ++_requests;
+    final playback = _ref.read(playbackProvider);
+    // One still loading isn't at its own position yet.
+    final position =
+        playback.currentLecture?.id == lectureId && !playback.isLoading
+        ? playback.position
+        : (await _ref
+                      .read(userStateDataSourceProvider)
+                      .getPlaybackPosition(lectureId))
+                  ?.position ??
+              Duration.zero;
+    final data = await _alignments(chapterKey);
+    if (request != _requests) return null;
+    unawaited(selectClass(chapterKey, lectureId));
+    final index = data?.lectureIndex(lectureId);
+    return ReadingPlace(
+      chapterKey,
+      data == null || index == null ? null : classLineAt(data, index, position),
+    );
+  }
+
   /// Where the playing class is in the text right now: its chapter (see
   /// [playingChapter]) and the line it is on (the current follow-along line,
   /// else the last one it reached, else its first). Null when nothing plays

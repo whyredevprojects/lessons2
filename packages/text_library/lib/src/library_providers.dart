@@ -37,6 +37,9 @@ List<Override> textLibraryOverrides(
     final library = ref.watch(textLibraryProvider);
     return (key, _) => '${library.chapter(key)?.number ?? ''}';
   }),
+  chapterBookProvider.overrideWith(
+    (ref) => ref.watch(textLibraryProvider).bookBeside,
+  ),
   siblingChapterKeysProvider.overrideWith(
     (ref, key) async => ref.watch(textLibraryProvider).chaptersOfBookOf(key),
   ),

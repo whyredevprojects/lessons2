@@ -155,7 +155,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, lastRead: const ReadingPlace('s1', 'l1'));
-    expect(find.text('Continue reading'), findsOneWidget);
+    expect(find.text('Continue reading · Rambam'), findsOneWidget);
     expect(find.text('Krias Shema · Chapter 1'), findsOneWidget);
   });
 

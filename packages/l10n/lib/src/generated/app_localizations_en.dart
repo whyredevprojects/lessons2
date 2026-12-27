@@ -846,13 +846,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueReading => 'Continue reading';
 
   @override
-  String listeningTo(String name) {
-    return 'Listening · $name';
+  String get nowListening => 'Listening';
+
+  @override
+  String get nowPaused => 'Paused';
+
+  @override
+  String get continueListening => 'Continue listening';
+
+  @override
+  String get finishedClass => 'Finished';
+
+  @override
+  String get recentlyRead => 'recently read';
+
+  @override
+  String recentlyReadIn(String part) {
+    return 'recently read in $part';
   }
 
   @override
-  String pausedAt(String name) {
-    return 'Paused · $name';
+  String get recentlyListened => 'recently listened';
+
+  @override
+  String recentlyListenedIn(String part) {
+    return 'recently listened in $part';
+  }
+
+  @override
+  String moreOf(String what) {
+    return 'More: $what';
+  }
+
+  @override
+  String percentHeard(int percent) {
+    return '$percent% heard';
   }
 
   @override

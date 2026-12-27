@@ -7,7 +7,8 @@ a chapter). For any app on the lecture shell that has more than one text.
 - A part opens on a page of its own, with the way up on it; a part whose
   chapters are numbered shows them as a grid.
 - Each part and chapter can say how many classes there are on it.
-- "Continue reading" and following a class work as they do with one book.
+- "Continue reading" and following a class work as they do with one book, and
+  each book's and part's page has its own.
 - The reader's previous and next chapter stay inside a book.
 
 An app builds a `TextLibrary` of its own contents, implements text_shell's

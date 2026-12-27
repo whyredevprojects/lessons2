@@ -916,13 +916,41 @@ class AppLocalizationsHe extends AppLocalizations {
   String get continueReading => 'המשך קריאה';
 
   @override
-  String listeningTo(String name) {
-    return 'מתנגן · $name';
+  String get nowListening => 'מתנגן';
+
+  @override
+  String get nowPaused => 'מושהה';
+
+  @override
+  String get continueListening => 'המשך האזנה';
+
+  @override
+  String get finishedClass => 'הסתיים';
+
+  @override
+  String get recentlyRead => 'נקראו לאחרונה';
+
+  @override
+  String recentlyReadIn(String part) {
+    return 'נקראו לאחרונה · $part';
   }
 
   @override
-  String pausedAt(String name) {
-    return 'מושהה · $name';
+  String get recentlyListened => 'הושמעו לאחרונה';
+
+  @override
+  String recentlyListenedIn(String part) {
+    return 'הושמעו לאחרונה · $part';
+  }
+
+  @override
+  String moreOf(String what) {
+    return 'עוד: $what';
+  }
+
+  @override
+  String percentHeard(int percent) {
+    return 'הושמעו $percent%';
   }
 
   @override
