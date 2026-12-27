@@ -936,6 +936,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkingGuide => 'Checking for a study guide…';
 
   @override
+  String get noGuideOnChapter =>
+      'None of the classes on this chapter has a study guide.';
+
+  @override
+  String classesNotice(int count, String numbers, String notice) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Classes $numbers: $notice',
+      one: 'Class $numbers: $notice',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get guideOnlySome =>
       'Only for classes that have a study guide. Turn it on and it shows when you play one.';
 

@@ -682,6 +682,21 @@
   "guideExplanationUnder": "Explanation of the class, under the text.",
   "needsConnection": "Needs a connection the first time.",
   "checkingGuide": "Checking for a study guide…",
+  "noGuideOnChapter": "None of the classes on this chapter has a study guide.",
+  "classesNotice": "{count, plural, =1{Class {numbers}: {notice}} other{Classes {numbers}: {notice}}}",
+  "@classesNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      },
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
   "guideOnlySome": "Only for classes that have a study guide. Turn it on and it shows when you play one.",
   "guideOnlySomeList": "Only for classes that have a study guide ({list}). Turn it on and it shows when you play one.",
   "@guideOnlySomeList": {

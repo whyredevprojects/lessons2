@@ -103,8 +103,32 @@ class SefarimText implements TextSource {
   Future<text.ChapterAlignments?> chapterAlignments(String key) =>
       alignments(key, (_) => true, englishWords);
 
-  /// The classes on [key] that [shows] lets through, a series for each
-  /// speaker; all of them when it lets none through.
+  /// The classes that read [key] and that [shows] lets through; all of them
+  /// when it lets none through.
+  List<Recording> classesOn(String key, bool Function(Recording) shows) {
+    final all = [
+      for (final row in _chapters[key]?.recordings ?? const <int>[])
+        index.catalog.recordings[row],
+    ];
+    final shown = all.where(shows).toList();
+    return shown.isEmpty ? all : shown;
+  }
+
+  /// Every line [r] reads, in every chapter, in the order it reads them.
+  Future<List<({String chapter, String line, Reading at})>> readingsOf(
+    Recording r,
+  ) async {
+    final all = <({String chapter, String line, Reading at})>[];
+    for (final key in chaptersOfClass[r.id] ?? const <String>[]) {
+      final chapter = await _text(key);
+      for (final v in chapter.readings[r.index] ?? const <Reading>[]) {
+        all.add((chapter: key, line: chapter.lines[v.line].id, at: v));
+      }
+    }
+    return all..sort((a, b) => a.at.start.compareTo(b.at.start));
+  }
+
+  /// The [classesOn] [key], a series for each speaker.
   Future<text.ChapterAlignments?> alignments(
     String key,
     bool Function(Recording) shows,
@@ -112,12 +136,7 @@ class SefarimText implements TextSource {
   ) async {
     final chapter = await _text(key);
     if (chapter.readings.isEmpty) return null;
-    final all = [
-      for (final row in _chapters[key]!.recordings)
-        index.catalog.recordings[row],
-    ];
-    final shown = all.where(shows).toList();
-    final classes = shown.isEmpty ? all : shown;
+    final classes = classesOn(key, shows);
     final lectures = <text.ChapterAlignmentsLecture>[];
     final refs = <int, List<text.ChapterAlignmentsRef>>{};
     final opens = _chapters[key]!.opens.toSet();
@@ -128,8 +147,8 @@ class SefarimText implements TextSource {
           id: r.id,
           url: r.audioUrl,
           title: directed(r.title),
-          seriesId: _seriesId(r),
-          series: _speakerIn(r, words),
+          seriesId: seriesIdOf(r),
+          series: teacherOf(r, words),
           part: '',
           durationSeconds: _seconds(r.duration ?? Duration.zero),
           alignment: '',
@@ -162,6 +181,17 @@ class SefarimText implements TextSource {
     );
   }
 
+  /// The reader's series are the speakers. Saved on devices as the teacher
+  /// picked.
+  static String seriesIdOf(Recording r) => 'sp.${r.speaker?.id ?? 'none'}';
+
+  static String teacherOf(Recording r, AppLocalizations words) =>
+      (r.speaker?.name ?? ArchiveTree.unknownSpeaker).of(words);
+
+  /// Chapter [key] as the interface names it.
+  String nameOf(String key, AppLocalizations words) =>
+      _libraryIn(words).fullName(key);
+
   static Duration _first(List<Reading> readings) =>
       readings.map((v) => v.start).reduce((a, b) => a < b ? a : b);
 
@@ -178,22 +208,14 @@ class SefarimText implements TextSource {
     final hidden = ref.watch(hiddenLanguagesProvider);
     final words = ref.watch(interfaceWordsProvider);
     return (key) async {
-      final all = [
-        for (final row in _chapters[key]?.recordings ?? const <int>[])
-          index.catalog.recordings[row],
-      ];
-      final shown = [
-        for (final r in all)
-          if (_passes(r, hidden)) r,
-      ];
       return [
-        for (final r in shown.isEmpty ? all : shown)
+        for (final r in classesOn(key, (r) => _passes(r, hidden)))
           // Those whose speaker isn't known are not one teacher's.
           if (r.speaker case final speaker?)
             ChapterClass(
               id: r.id,
-              seriesId: _seriesId(r),
-              series: _speakerIn(r, words),
+              seriesId: seriesIdOf(r),
+              series: teacherOf(r, words),
               course: r.group?.id ?? r.id,
               seconds: (r.duration ?? Duration.zero).inSeconds,
               apart: speaker.isRebbe,
@@ -202,15 +224,28 @@ class SefarimText implements TextSource {
     };
   }
 
-  /// The reader's series are the speakers.
-  static String _seriesId(Recording r) => 'sp.${r.speaker?.id ?? 'none'}';
-
-  static String _speakerIn(Recording r, AppLocalizations words) =>
-      (r.speaker?.name ?? ArchiveTree.unknownSpeaker).of(words);
-
   int _count(String key, Set<String> hidden) => _chapters[key]!.recordings
       .where((row) => _passes(index.catalog.recordings[row], hidden))
       .length;
+
+  /// Which classes the reader shows now: those in the listener's languages,
+  /// and the one in the player whatever its language, where it reads one of
+  /// the chapters [on] lets through. Watched only as far as it changes that.
+  bool Function(Recording) watchShown(Ref ref, bool Function(String key) on) {
+    final hidden = ref.watch(hiddenLanguagesProvider);
+    final playing = ref.watch(
+      playbackProvider.select((s) {
+        final id = s.currentLecture?.id;
+        final row = index.byId[id];
+        return row == null ||
+                _passes(index.catalog.recordings[row], hidden) ||
+                !(chaptersOfClass[id]?.any(on) ?? false)
+            ? null
+            : id;
+      }),
+    );
+    return (r) => _passes(r, hidden) || r.id == playing;
+  }
 
   /// What gives the reader these classes, after `textReaderOverrides`.
   List<Override> get overrides => [
@@ -224,27 +259,13 @@ class SefarimText implements TextSource {
     // Known from the contents: the default opens every chapter to find out.
     lectureChaptersProvider.overrideWith((ref) async => chaptersOfClass),
     seriesFollowsClassProvider.overrideWithValue(true),
-    chapterAlignmentsProvider.overrideWith((ref, key) {
-      final hidden = ref.watch(hiddenLanguagesProvider);
-      // The class in the player is followed whatever its language. Watched
-      // only as far as it changes what shows.
-      final playing = ref.watch(
-        playbackProvider.select((s) {
-          final id = s.currentLecture?.id;
-          final row = index.byId[id];
-          return row == null ||
-                  _passes(index.catalog.recordings[row], hidden) ||
-                  !(chaptersOfClass[id]?.contains(key) ?? false)
-              ? null
-              : id;
-        }),
-      );
-      return alignments(
+    chapterAlignmentsProvider.overrideWith(
+      (ref, key) => alignments(
         key,
-        (r) => _passes(r, hidden) || r.id == playing,
+        watchShown(ref, (k) => k == key),
         ref.watch(interfaceWordsProvider),
-      );
-    }),
+      ),
+    ),
   ];
 }
 

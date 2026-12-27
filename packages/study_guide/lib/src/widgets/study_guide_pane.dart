@@ -107,6 +107,7 @@ class StudyGuidePane extends StatefulWidget {
     required this.onOpenChapter,
     this.said,
     this.teacher,
+    this.notices = const [],
     this.lectures = const [],
     this.playing,
     this.currentBlock,
@@ -166,6 +167,9 @@ class StudyGuidePane extends StatefulWidget {
   final ValueChanged<String> onOpenChapter;
 
   final String? teacher;
+
+  /// What the header says of where the guide comes from ([guideNotices]).
+  final List<String> notices;
 
   /// The guide's classes in class order (its lecture dividers' numbers).
   final List<String> lectures;
@@ -1235,6 +1239,7 @@ class StudyGuidePaneState extends State<StudyGuidePane> {
       GuideHeaderItem() => GuideHeader(
         guide: guide,
         teacher: widget.teacher,
+        notices: widget.notices,
         fontScale: scale,
         compact: _width < 600,
         onContents: _contents.isEmpty ? null : _openContents,

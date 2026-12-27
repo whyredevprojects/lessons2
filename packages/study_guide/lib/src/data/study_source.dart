@@ -18,6 +18,28 @@ abstract interface class StudySource {
   Future<StudyGuide?> chapter(String file);
 }
 
+/// A [StudySource] for a library of many books, where finding every guide
+/// there is up front would mean reading every book: the index is asked for
+/// a chapter at a time. No advanced series.
+abstract class LibraryStudySource implements StudySource {
+  const LibraryStudySource();
+
+  /// The guides of chapter [chapterKey], the one to show when neither the
+  /// class in the player nor the reader's teacher settles it first
+  /// (`StudyGuidePlugin.anyTeacher`), and a teacher's best first.
+  Future<StudyIndex?> indexOf(String chapterKey);
+
+  /// What must be said above the guide at [file] about where it comes from,
+  /// by class; empty for nothing.
+  Future<Map<String, String>> notices(String file) async => const {};
+
+  @override
+  Future<StudyIndex?> index() async => const StudyIndex(series: []);
+
+  @override
+  Future<StudyIndex?> advancedIndex() async => const StudyIndex(series: []);
+}
+
 /// [StudySource] over files held in memory (tests, demos), by path.
 class MemoryStudySource implements StudySource {
   MemoryStudySource(this.files);

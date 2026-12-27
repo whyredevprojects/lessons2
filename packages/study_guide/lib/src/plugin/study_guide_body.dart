@@ -12,6 +12,7 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
 import '../data/study_settings.dart';
+import '../data/study_source.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/class_starts.dart';
 import '../logic/guide_choice.dart';
@@ -282,15 +283,19 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
                 : null),
     };
     final keys = ref.watch(chapterKeysProvider).value ?? const <String>[];
-    final at = keys.indexOf(_key);
+    // The text's own previous and next: of this book, in an app of many.
+    final siblings =
+        ref.watch(siblingChapterKeysProvider(_key)).value ?? const <String>[];
+    final at = siblings.indexOf(_key);
     final name = ref.watch(chapterNameProvider);
-    ChapterLink? neighbour(int i) => i >= 0 && i < keys.length
-        ? (key: keys[i], label: name(keys[i], i))
+    ChapterLink? neighbour(int i) => i >= 0 && i < siblings.length
+        ? (key: siblings[i], label: name(siblings[i], i))
         : null;
     return StudyGuidePane(
       key: widget.paneKey,
       guide: guide.chapter,
       teacher: guide.ref.series.teacher,
+      notices: guideNotices(context.l10n, guide.notices, lectures),
       lectures: lectures,
       playing: choice is GuideShown ? choice.playing : null,
       currentBlock: now?.block,
@@ -382,6 +387,7 @@ class StudyGuideOption extends ReadingOption {
                 guideLoading: loaded.isLoading,
                 wide: wide,
                 hasTranslation: hasTranslation,
+                byChapter: ref.watch(studySourceProvider) is LibraryStudySource,
               ),
             ),
             value: on,
@@ -493,7 +499,8 @@ class StudyScrollTogetherOption extends ReadingOption {
 }
 
 /// The option's subtitle for [choice]: what the view shows, or why it
-/// can't show here.
+/// can't show here. [byChapter]: the guides known are this chapter's only
+/// ([LibraryStudySource]).
 @visibleForTesting
 String studyGuideAvailability(
   AppLocalizations words,
@@ -502,6 +509,7 @@ String studyGuideAvailability(
   bool guideLoading = false,
   bool wide = false,
   bool hasTranslation = true,
+  bool byChapter = false,
 }) => switch (choice) {
   GuideShown() when guideLoaded || guideLoading => switch ((
     hasTranslation,
@@ -515,21 +523,25 @@ String studyGuideAvailability(
   GuideShown() => words.needsConnection,
   NoGuide(reason: NoGuideReason.loading) => words.checkingGuide,
   NoGuide(reason: NoGuideReason.unreachable) => words.needsConnection,
+  NoGuide(guided: []) when byChapter => words.noGuideOnChapter,
   NoGuide(:final guided) =>
     guided.isEmpty
         ? words.guideOnlySome
         : words.guideOnlySomeList(_guidedList(words, guided)),
 };
 
-String _guidedList(AppLocalizations words, List<StudyIndexSeries> guided) => [
+/// Each series with its chapters, where they go by number; else its name.
+String _guidedList(AppLocalizations words, List<StudyIndexSeries> guided) => {
   for (final s in guided)
     if ([for (final c in s.chapters) ?chapterNumber(c.chapter)] case final ns)
-      words.seriesChapters(
-        isolated(studySeriesShortName(s)),
-        ns.toSet().length,
-        chapterRanges(ns),
-      ),
-].join('; ');
+      ns.isEmpty
+          ? isolated(studySeriesShortName(s))
+          : words.seriesChapters(
+              isolated(studySeriesShortName(s)),
+              ns.toSet().length,
+              chapterRanges(ns),
+            ),
+}.join('; ');
 
 /// A series' name in a sentence: its title without the catalog's
 /// "Series (Level)" ("Rabbi Markel Series (Advanced)" reads "Rabbi Markel,

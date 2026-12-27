@@ -44,6 +44,7 @@ class GuideHeader extends StatelessWidget {
     super.key,
     required this.guide,
     this.teacher,
+    this.notices = const [],
     required this.fontScale,
     required this.overviewOpen,
     required this.onOverview,
@@ -59,6 +60,9 @@ class GuideHeader extends StatelessWidget {
 
   final StudyGuide guide;
   final String? teacher;
+
+  /// Said under the title ([guideNotices]).
+  final List<String> notices;
   final double fontScale;
 
   /// A narrow pane (a phone's): a smaller title.
@@ -111,6 +115,8 @@ class GuideHeader extends StatelessWidget {
             InterfaceDirection(
               child: Text(context.l10n.textChanged, style: quiet),
             ),
+          for (final notice in notices)
+            GuideNotice(notice, style: quiet, folds: compact),
           if (overview != null || onContents != null)
             SelectionContainer.disabled(
               child: Wrap(
@@ -182,6 +188,72 @@ class GuideHeader extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// [byClass] (a notice for each class it is about) as the header says it:
+/// each text once, naming its classes by their numbers in [lectures] when
+/// it isn't about all of them.
+List<String> guideNotices(
+  AppLocalizations words,
+  Map<String, String> byClass,
+  List<String> lectures,
+) {
+  final classes = <String, List<int>>{};
+  for (final (i, l) in lectures.indexed) {
+    if (byClass[l] case final notice?) (classes[notice] ??= []).add(i + 1);
+  }
+  return [
+    for (final MapEntry(key: notice, value: numbers) in classes.entries)
+      numbers.length == lectures.length
+          ? notice
+          : words.classesNotice(
+              numbers.length,
+              numbers.join(', '),
+              isolated(notice),
+            ),
+  ];
+}
+
+/// A notice above the guide. On a narrow pane it [folds]: its first two
+/// lines, all of it when tapped.
+class GuideNotice extends StatefulWidget {
+  const GuideNotice(this.text, {super.key, this.style, this.folds = false});
+
+  final String text;
+  final TextStyle? style;
+  final bool folds;
+
+  @override
+  State<GuideNotice> createState() => _GuideNoticeState();
+}
+
+class _GuideNoticeState extends State<GuideNotice> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final folded = widget.folds && !_open;
+    final text = Text(
+      widget.text,
+      style: widget.style?.copyWith(fontStyle: FontStyle.italic),
+      textDirection: guideTextDirection(widget.text),
+      maxLines: folded ? 2 : null,
+      overflow: folded ? TextOverflow.ellipsis : null,
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 4, end: 8),
+      child: widget.folds
+          ? Semantics(
+              button: true,
+              expanded: _open,
+              child: InkWell(
+                onTap: () => setState(() => _open = !_open),
+                child: text,
+              ),
+            )
+          : text,
     );
   }
 }
@@ -505,22 +577,40 @@ class GuideFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(8, 24, 8, 48),
+    // Each takes at most half the row, so long names wrap instead of
+    // overflowing it.
     child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        if (previous case final p?)
-          TextButton.icon(
-            onPressed: () => onOpen(p.key),
-            icon: const Icon(Icons.chevron_left),
-            label: Text(p.label),
-          ),
-        const Spacer(),
-        if (next case final n?)
-          TextButton.icon(
-            onPressed: () => onOpen(n.key),
-            icon: const Icon(Icons.chevron_right),
-            label: Text(n.label),
-            iconAlignment: IconAlignment.end,
-          ),
+        Flexible(
+          child: switch (previous) {
+            final p? => TextButton.icon(
+              onPressed: () => onOpen(p.key),
+              icon: const Icon(Icons.chevron_left),
+              label: Text(
+                p.label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            null => const SizedBox.shrink(),
+          },
+        ),
+        Flexible(
+          child: switch (next) {
+            final n? => TextButton.icon(
+              onPressed: () => onOpen(n.key),
+              icon: const Icon(Icons.chevron_right),
+              label: Text(
+                n.label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              iconAlignment: IconAlignment.end,
+            ),
+            null => const SizedBox.shrink(),
+          },
+        ),
       ],
     ),
   );

@@ -212,6 +212,8 @@
   "guideExplanationUnder": "הסבר של השיעור, מתחת לטקסט.",
   "needsConnection": "בפעם הראשונה נדרש חיבור לרשת.",
   "checkingGuide": "בדיקה אם יש מדריך לימוד…",
+  "noGuideOnChapter": "אין מדריך לימוד לאף אחד מהשיעורים על פרק זה.",
+  "classesNotice": "{count, plural, =1{שיעור {numbers}: {notice}} other{שיעורים {numbers}: {notice}}}",
   "guideOnlySome": "רק לשיעורים שיש להם מדריך לימוד. לאחר ההפעלה הוא יוצג בניגון שיעור כזה.",
   "guideOnlySomeList": "רק לשיעורים שיש להם מדריך לימוד ({list}). לאחר ההפעלה הוא יוצג בניגון שיעור כזה.",
   "seriesChapters": "{count, plural, =1{{series}: פרק {ranges}} other{{series}: פרקים {ranges}}}",

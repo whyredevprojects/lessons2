@@ -18,6 +18,7 @@ class StudyGuidePlugin extends ReaderPlugin {
     required StudySource this.source,
     this.hasTranslation = true,
     this.defaultSeries,
+    this.anyTeacher = false,
   }) : sourceOf = null;
 
   /// With a source that depends on other providers (the language the guides
@@ -26,6 +27,7 @@ class StudyGuidePlugin extends ReaderPlugin {
     StudySource Function(Ref ref) this.sourceOf, {
     this.hasTranslation = true,
     this.defaultSeries,
+    this.anyTeacher = false,
   }) : source = null;
 
   /// Where the guides come from (`PublishedStudySource`, say), unless
@@ -41,6 +43,12 @@ class StudyGuidePlugin extends ReaderPlugin {
   /// classes read ([studyDefaultSeriesProvider]).
   final String? Function(Ref ref, String chapterKey)? defaultSeries;
 
+  /// Whether a chapter the reader's teacher has no guide of shows another
+  /// teacher's, the index's first: for an app with many teachers, where a
+  /// reader can't know which of them has one. Never over the class in the
+  /// player.
+  final bool anyTeacher;
+
   @override
   String get id => 'studyGuide';
 
@@ -52,6 +60,7 @@ class StudyGuidePlugin extends ReaderPlugin {
       studySourceProvider.overrideWith(sourceOf!),
     if (defaultSeries case final series?)
       studyDefaultSeriesProvider.overrideWith(series),
+    if (anyTeacher) studyAnyTeacherProvider.overrideWithValue(true),
   ];
 
   @override
@@ -68,11 +77,14 @@ class StudyGuidePlugin extends ReaderPlugin {
   List<SettingsRow> get settings => [_setting];
 
   /// The view's switch, once there is any guide it could show (or it is on
-  /// already, to turn it off).
+  /// already, to turn it off). A library's guides aren't known up front
+  /// ([LibraryStudySource]), but an app has one only for guides it has.
   Widget? _setting(BuildContext context, WidgetRef ref) {
     final on = ref.watch(studyGuideViewPref.provider);
-    final index = ref.watch(studyIndexProvider).value;
-    if (!on && (index == null || index.series.isEmpty)) return null;
+    if (!on && ref.watch(studySourceProvider) is! LibraryStudySource) {
+      final index = ref.watch(studyIndexProvider).value;
+      if (index == null || index.series.isEmpty) return null;
+    }
     final words = context.l10n;
     return SwitchListTile(
       key: const ValueKey('settings-study-guide'),
