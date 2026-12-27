@@ -7,7 +7,6 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart' show durationOfSeconds;
-import 'package:ui/ui.dart' show formatLength;
 
 import 'chapter_marks.dart';
 import 'teacher_plans.dart';
@@ -27,6 +26,9 @@ class ChapterGoals extends GoalKind {
 
   @override
   IconData get icon => Icons.menu_book_outlined;
+
+  @override
+  IconData get openIcon => Icons.menu_book;
 
   @override
   String get browseLocation => TextRoutes.home;
@@ -187,7 +189,7 @@ final chapterGoalStatusProvider = FutureProvider.autoDispose
         final seconds = classes.values.fold(0, (a, b) => a + b);
         final chapters = goal.items.length - doneAt.length;
         if (seconds >= 60) {
-          final time = formatLength(words, seconds);
+          final time = goalLength(words, seconds);
           left = on == chapters
               ? words.classesLeft(time)
               : words.classesLeftOn(time, on, chapters);

@@ -42,6 +42,7 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
   }
 
   late final _tabs = ref.read(libraryTabsProvider);
+  var _lastBreadcrumbs = const <NavigationCrumb>[];
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +61,13 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     final breadcrumbsAsync = target != null
         ? ref.watch(breadcrumbsProvider(target))
         : null;
-    final breadcrumbs = breadcrumbsAsync?.value ?? const [];
+    // The last page's until this one's are known: without them their bar
+    // would go and come back, and a list scrolled to its end would move.
+    final breadcrumbs = breadcrumbsAsync == null
+        ? const <NavigationCrumb>[]
+        : breadcrumbsAsync.value ??
+              (breadcrumbsAsync.isLoading ? _lastBreadcrumbs : const []);
+    _lastBreadcrumbs = breadcrumbs;
 
     // Mini-player suppression: hide if we are viewing the currently playing
     // lecture, unless its own player is scrolled out of view.

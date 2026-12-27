@@ -2,13 +2,20 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:app_shell/app_shell.dart';
 import 'package:chassidus_archive/src/catalog_index.dart';
 import 'package:chassidus_archive/src/sefarim_text.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
+import 'package:text_goals/text_goals.dart' show ClassesOfChapter;
 
 import 'support/sample_archive.dart';
+
+final classesOfChapterForTest = Provider<ClassesOfChapter>(
+  (ref) => throw UnimplementedError(),
+);
 
 void main() {
   // en1 0, en2 1, yi1 2, yi2 3, he1 4: yi2 reads both chapters.
@@ -134,6 +141,24 @@ void main() {
     ];
     expect(await ids(SpokenLanguage.yiddish), ['yi1', 'yi2']);
     expect(await ids(SpokenLanguage.hebrew), ['en1', 'yi1', 'yi2']);
+  });
+
+  test('a goal knows a chapter\'s classes without opening it', () async {
+    final c = ProviderContainer(
+      overrides: [
+        classesOfChapterForTest.overrideWith(source.classesOfChapter),
+        hiddenLanguagesProvider.overrideWithBuild((_, _) => const {'en'}),
+        interfaceWordsProvider.overrideWithValue(englishWords),
+      ],
+    );
+    addTearDown(c.dispose);
+    final before = loads;
+    final classes = await c.read(classesOfChapterForTest)('tanya:1');
+    expect(classes.map((k) => (k.id, k.course, k.series, k.seconds)), [
+      ('yi1', 's-yi', 'Reb A', 600),
+      ('yi2', 's-yi', 'Reb A', 600),
+    ]);
+    expect(loads, before);
   });
 
   test('a note in the text is known once its chapter is read', () async {

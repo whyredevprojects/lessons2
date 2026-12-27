@@ -27,6 +27,9 @@ class ClassGoals extends GoalKind {
   IconData get icon => Icons.headphones_outlined;
 
   @override
+  IconData get openIcon => Icons.play_arrow;
+
+  @override
   final String browseLocation;
 
   @override
@@ -223,7 +226,7 @@ final classGoalStatusProvider = FutureProvider.autoDispose
         total: goal.items.length,
         doneAt: doneAt,
         next: await next(),
-        left: left == 0 ? null : words.timeLeft(formatLength(words, left)),
+        left: left == 0 ? null : words.timeLeft(goalLength(words, left)),
         // Under a minute would read "0 min".
         lately: lately < 60
             ? null

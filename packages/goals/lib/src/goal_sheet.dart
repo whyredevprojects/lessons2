@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui/ui.dart' show formatLength;
 
 import 'goal.dart';
 import 'goal_kind.dart';
@@ -37,6 +36,8 @@ Future<bool> showGoalSheet(
     ..showSnackBar(
       SnackBar(
         content: Text(result.said),
+        // With an action it would stay up until it is dismissed.
+        persist: false,
         action: SnackBarAction(
           label: words.view,
           onPressed: () => router.go(goalLocation(result.goalId)),
@@ -171,7 +172,7 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
           Text(
             [
               kind.count(words, draft.items.length),
-              if (seconds > 0) formatLength(words, seconds),
+              if (seconds > 0) goalLength(words, seconds),
             ].join(' · '),
             style: quiet,
           ),

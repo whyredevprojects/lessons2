@@ -172,6 +172,12 @@ reason `app_core` was split out.
 - **An extension can have a row in the app's Settings** (`settings`), beside
   its rows in the reading options: only for what a reader would otherwise not
   find. app_shell's page shows them in a section of their own.
+- **A plugin can end a chapter and act on the contents** (`chapterFoot`,
+  `contentsActions`): something over the links to the chapters beside it, and
+  buttons for the whole contents or for chapters picked from them. A text of
+  several books offers the same on each part (`ContentsActions`). The tabs
+  are one list (`textTabsProvider`), with the app's own from
+  `LibraryConfig.tabs`.
 - **Recents of the text** (`TextResumeCards`): the home continues the last
   chapter read and the last class listened to, and "More" beside each lists
   the latest. What was read is this shell's own history; what was listened to

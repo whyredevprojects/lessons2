@@ -113,7 +113,7 @@ class GoalNextUp extends ConsumerWidget {
           children: [
             FilledButton.icon(
               onPressed: () => openGoalItem(context, ref, kind, goal, next.id),
-              icon: Icon(current ? Icons.graphic_eq : Icons.play_arrow),
+              icon: Icon(current ? Icons.graphic_eq : kind.openIcon),
               label: Text(
                 current
                     ? words.nowPlaying

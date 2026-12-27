@@ -72,6 +72,19 @@ void main() {
     expect(await list(two, 'sec:tanya:1'), ['en1', 'he1']);
   });
 
+  test('all the classes under a page, once, a series\' together', () {
+    List<String> under(ArchiveContent source, UserTarget page) => [
+      for (final c in source.classesUnder(page)) c.id,
+    ];
+    const tanya = UserTarget.navigationTag('work:tanya');
+    expect(under(source(), tanya), ['en1', 'en2', 'yi1', 'yi2', 'he1']);
+    expect(under(source({SpokenLanguage.english}), tanya), ['en1', 'en2']);
+    expect(under(source(), const UserTarget.series('s-old')), ['en1', 'en2']);
+    expect(source().classesUnder(const UserTarget.lecture('he1')), [
+      (id: 'he1', seconds: 600),
+    ]);
+  });
+
   test('what is opened by itself is found in any language', () async {
     final hebrew = source({SpokenLanguage.hebrew});
     expect((await hebrew.getLecture('yi1')).title, 'yi1');

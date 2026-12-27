@@ -73,6 +73,9 @@ likes.
   `extra` flag, or `NavigationTagScreen.isExtra`); `SeriesScreen` and
   `LectureScreen` take a `notice` slot. Which pages are extra content is
   app_shell's call, not this package's.
+- `Picking` / `Pickable` — picking several items of a list, by a long press
+  or a button, with a bar of what to do with them. Its picks end with the
+  page, and Back ends them first.
 - `AudioVersionNote` — the line about which version of the audio plays.
 - `SpeedMenu`, `SeekSlider`, `LectureLengthWithDownloadMark` — player and
   class-row pieces shared by `MiniPlayer`, `LectureScreen` and the class lists.

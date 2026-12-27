@@ -16,6 +16,9 @@ abstract class GoalKind {
   String get id;
   IconData get icon;
 
+  /// Of the button that goes on with one.
+  IconData get openIcon;
+
   /// "3 classes".
   String count(AppLocalizations words, int items);
 

@@ -38,12 +38,14 @@ lessons2/
 │   ├── app_services/          # Caching + local user state (Hive) services
 │   ├── offline/               # Lecture download management (Hive + background_downloader)
 │   ├── ui/                    # Pure, reusable Flutter widgets and screens
-│   ├── app_core/              # Shell-independent Riverpod providers: playback, progress, favorites, downloads…
+│   ├── app_core/              # Shell-independent Riverpod providers: playback, completions, favorites, downloads…
 │   ├── app_shell/             # Lecture-library shell: GoRouter, pages, scaffold over app_core
 │   ├── text_shell/            # Text-library shell: a book's text first, classes on its lines
 │   ├── text_library/          # Many books in text_shell's reader: their home and nested contents
 │   ├── text_sections/         # A text_shell layout: labelled, nested sections and their headings
 │   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class
+│   ├── goals/                 # What a listener sets out to learn: a tab, and "Set as goal" on the library's pages
+│   ├── text_goals/            # Goals of a text's chapters: a goals kind and a text_shell reader plugin
 │   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
@@ -54,6 +56,9 @@ lessons2/
 Everything points inward from the app toward pure data:
 
 ```
+goals ──> app_shell, app_core          (every app)
+text_goals ──> goals, text_shell       (every app with a text)
+
 demo (apps/demo)
   └── app_shell (a shell: routes + pages)
         ├── ui
@@ -106,7 +111,7 @@ shaar_hayichud (apps/shaar_hayichud)
   routing — it takes callbacks and data in, emits events out.
 - **`app_core`** holds everything stateful that does not depend on how an app
   is navigated: the Riverpod providers for content, playback (just_audio
-  behind ports), saved positions, progress, favorites, recents, downloads and
+  behind ports), saved positions, completions, favorites, recents, downloads and
   settings. It never imports a shell; shells change its behaviour by
   overriding providers.
 - **`app_shell`** is the lecture-library shell (category → series → class):
@@ -135,6 +140,12 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`class_notes`** is a plugin on `app_shell`'s class page slot: notes on a
   class (summary, chapters, write-up, lists) that an app maps onto its
   neutral model. For classes with notes but no text.
+- **`goals`** is goals the listener sets from the library (a section, a
+  series, classes picked from a page), with the tab that goes on with them:
+  on `app_shell`'s tab and item-action seams and `app_core`'s lecture queue.
+  Every app has it. The core counts no progress of its own.
+- **`text_goals`** adds goals of a text's chapters, with a teacher's classes
+  or without: a kind for `goals` and a plugin for `text_shell`.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
@@ -236,7 +247,7 @@ before committing it.
 Each package has its own `test/` directory (where tests exist).
 `packages/app_services/test/caching_content_data_source_test.dart` exercises the
 caching decorator; `packages/app_core/test/` covers playback completion,
-autoplay's next-lecture walk and progress. Run `flutter test` (or `dart test`) from the package
+autoplay's next-lecture walk and completions. Run `flutter test` (or `dart test`) from the package
 directory, or `melos exec -- flutter test` for all packages.
 
 ### Testing on a real deploy

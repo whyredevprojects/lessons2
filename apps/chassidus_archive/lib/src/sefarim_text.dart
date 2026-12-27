@@ -188,14 +188,16 @@ class SefarimText implements TextSource {
       ];
       return [
         for (final r in shown.isEmpty ? all : shown)
-          ChapterClass(
-            id: r.id,
-            seriesId: _seriesId(r),
-            series: _speakerIn(r, words),
-            course: r.group?.id ?? r.id,
-            seconds: (r.duration ?? Duration.zero).inSeconds,
-            apart: r.speaker?.isRebbe ?? false,
-          ),
+          // Those whose speaker isn't known are not one teacher's.
+          if (r.speaker case final speaker?)
+            ChapterClass(
+              id: r.id,
+              seriesId: _seriesId(r),
+              series: _speakerIn(r, words),
+              course: r.group?.id ?? r.id,
+              seconds: (r.duration ?? Duration.zero).inSeconds,
+              apart: speaker.isRebbe,
+            ),
       ];
     };
   }

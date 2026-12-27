@@ -202,6 +202,7 @@ class _ItemRow extends ConsumerWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(words.doneWord),
+          persist: false,
           action: SnackBarAction(
             label: words.undo,
             onPressed: () => kind.setDone(container.read, [item], done: false),

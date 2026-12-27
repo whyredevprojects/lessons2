@@ -85,6 +85,17 @@ void main() {
     expect(wrong.length, lessThan(from.length ~/ 50));
   });
 
+  test('all the classes under a page are the ones it counts', () {
+    for (final id in [
+      for (final e in tree.home) e.id,
+      ...pages.keys.take(200),
+    ]) {
+      final under = tree.inOrder(tree.scope(id)!);
+      expect(under.toSet(), hasLength(under.length), reason: id);
+      expect(under, hasLength(tree.count(id)), reason: id);
+    }
+  });
+
   test('a class and its series are found again without a way to them', () {
     // Whether the page has it, or only is its speaker's.
     var listed = 0;

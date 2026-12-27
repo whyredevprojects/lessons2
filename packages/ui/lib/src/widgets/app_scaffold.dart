@@ -237,7 +237,7 @@ Widget previewAppScaffoldHome() => AppScaffold(
   onNavIndexChanged: (_) {},
 );
 
-@Preview(name: 'AppScaffold - progress tab')
+@Preview(name: 'AppScaffold - goals tab')
 Widget previewAppScaffoldGoals() => AppScaffold(
   body: const Center(child: Text('Goals content')),
   currentNavIndex: 1,

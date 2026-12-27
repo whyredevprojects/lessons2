@@ -17,8 +17,6 @@ dependencies:
   # Its public seam only (text_shell.dart, text_shell_plugin.dart).
   text_shell:
     path: ../text_shell
-  ui:
-    path: ../ui
   flutter:
     sdk: flutter
   material_ui: ^1.10.0
@@ -27,6 +25,8 @@ dependencies:
   hive_ce: ^2.19.3
   shaar_hayichud_data: ^2.2.0
 dev_dependencies:
+  ui:
+    path: ../ui
   app_shell:
     path: ../app_shell
   flutter_test:

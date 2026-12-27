@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:l10n/l10n.dart';
+import 'package:ui/ui.dart' show formatLength;
+
 /// One thing to do in a [Goal]: a class, a chapter, whatever its kind's
 /// ids name.
 final class GoalItem {
@@ -204,3 +207,9 @@ final class GoalNext {
   final String? hint;
   final bool started;
 }
+
+/// How long a goal is. Of many hours, the minutes say nothing.
+String goalLength(AppLocalizations words, int seconds) => formatLength(
+  words,
+  seconds < 10 * 3600 ? seconds : (seconds / 3600).round() * 3600,
+);
