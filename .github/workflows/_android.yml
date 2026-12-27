@@ -1,10 +1,14 @@
-# The Android build and Google Play upload, called by android.yml (apps/shaar_hayichud/README.md,
+# One app's Android build and Google Play upload, called by android.yml (apps/shaar_hayichud/README.md,
 # "Android").
 name: Android build (reusable)
 
 on:
   workflow_call:
     inputs:
+      app:
+        description: The app's folder under apps/.
+        type: string
+        required: true
       format:
         description: apk, appbundle or both.
         type: string
@@ -32,9 +36,11 @@ jobs:
     timeout-minutes: 30
     outputs:
       build-number: ${{ steps.build-number.outputs.number }}
+      file-name: ${{ steps.names.outputs.file }}
+      package: ${{ steps.names.outputs.package }}
     defaults:
       run:
-        working-directory: apps/shaar_hayichud
+        working-directory: apps/${{ inputs.app }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,6 +68,19 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
           OFFSET: ${{ inputs.build-number-offset }}
         run: echo "number=$((RUN_NUMBER + OFFSET))" >> "$GITHUB_OUTPUT"
+      # The files are named after the app and the build; the package is the app's own applicationId.
+      - id: names
+        env:
+          APP: ${{ inputs.app }}
+          BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+        run: |
+          package=$(sed -n 's/^ *applicationId = "\(.*\)"$/\1/p' android/app/build.gradle.kts)
+          if [ -z "$package" ]; then
+            echo "::error::No applicationId in apps/$APP/android/app/build.gradle.kts."
+            exit 1
+          fi
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+          echo "file=${APP//_/-}-$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
       # The runner image has the Android SDK; its default Java changes with the image, so the JDK is
       # the one the Android Gradle Plugin is built for.
       - uses: actions/setup-java@v6
@@ -70,28 +89,33 @@ jobs:
           java-version: '17'
           cache: gradle
           cache-dependency-path: |
-            apps/shaar_hayichud/android/**/*.gradle*
-            apps/shaar_hayichud/android/**/gradle-wrapper.properties
+            apps/${{ inputs.app }}/android/**/*.gradle*
+            apps/${{ inputs.app }}/android/**/gradle-wrapper.properties
       - uses: ./.github/actions/flutter-setup
       # app/build.gradle.kts signs with android/key.properties when it exists. The secrets reach
-      # the script through the environment, never through its text.
+      # the script through the environment, never through its text. Each app has a key of its own, so
+      # its secrets start with its name (CHASSIDUS_ARCHIVE_ANDROID_KEYSTORE_BASE64); Shaar
+      # HaYichud's, the first, start with ANDROID.
       - name: Write the signing key
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_BASE64: ${{ secrets[format('{0}ANDROID_KEYSTORE_BASE64', inputs.app != 'shaar_hayichud' && format('{0}_', inputs.app) || '')] }}
+          KEYSTORE_PASSWORD: ${{ secrets[format('{0}ANDROID_KEYSTORE_PASSWORD', inputs.app != 'shaar_hayichud' && format('{0}_', inputs.app) || '')] }}
+          KEY_ALIAS: ${{ secrets[format('{0}ANDROID_KEY_ALIAS', inputs.app != 'shaar_hayichud' && format('{0}_', inputs.app) || '')] }}
+          APP: ${{ inputs.app }}
           TRACK: ${{ inputs.track }}
         run: |
+          prefix=ANDROID
+          if [ "$APP" != shaar_hayichud ]; then prefix="${APP^^}_ANDROID"; fi
           if [ -z "$KEYSTORE_BASE64" ]; then
             if [ "$TRACK" != none ]; then
-              echo "::error::Publishing needs the upload key: set the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS secrets."
+              echo "::error::Publishing needs the upload key: set the ${prefix}_KEYSTORE_BASE64, ${prefix}_KEYSTORE_PASSWORD and ${prefix}_KEY_ALIAS secrets."
               exit 1
             fi
-            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret, so this build is signed with a debug key: fine for a test device, not for Google Play."
+            echo "::warning::No ${prefix}_KEYSTORE_BASE64 secret, so this build is signed with a debug key: fine for a test device, not for Google Play."
             exit 0
           fi
           if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 is set, so ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS must be too."
+            echo "::error::${prefix}_KEYSTORE_BASE64 is set, so ${prefix}_KEYSTORE_PASSWORD and ${prefix}_KEY_ALIAS must be too."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
@@ -106,30 +130,32 @@ jobs:
         if: steps.formats.outputs.apk == 'true'
         env:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+          FILE_NAME: ${{ steps.names.outputs.file }}
         run: |
           flutter build apk --release --build-number="$BUILD_NUMBER"
           mkdir -p "$RUNNER_TEMP/out"
-          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/out/$FILE_NAME.apk"
       - name: Build the app bundle
         if: steps.formats.outputs.aab == 'true'
         env:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
+          FILE_NAME: ${{ steps.names.outputs.file }}
         run: |
           flutter build appbundle --release --build-number="$BUILD_NUMBER"
           mkdir -p "$RUNNER_TEMP/out"
-          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/shaar-hayichud-$BUILD_NUMBER.aab"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/out/$FILE_NAME.aab"
       # Unzipped, so each artifact downloads as the .apk or .aab itself, named after the file.
       - if: steps.formats.outputs.apk == 'true'
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/out/shaar-hayichud-${{ steps.build-number.outputs.number }}.apk
+          path: ${{ runner.temp }}/out/${{ steps.names.outputs.file }}.apk
           archive: false
           if-no-files-found: error
           retention-days: 14
       - if: steps.formats.outputs.aab == 'true'
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/out/shaar-hayichud-${{ steps.build-number.outputs.number }}.aab
+          path: ${{ runner.temp }}/out/${{ steps.names.outputs.file }}.aab
           archive: false
           if-no-files-found: error
           retention-days: 14
@@ -165,22 +191,39 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout: apps/shaar_hayichud/release_notes.json
+          sparse-checkout: |
+            apps/${{ inputs.app }}/release_notes.json
+            apps/${{ inputs.app }}/metadata/android/*/changelogs/default.txt
           sparse-checkout-cone-mode: false
-      # release_notes.json holds one entry per store listing language; the upload takes one
-      # whatsnew-<language> file each. Google Play rejects notes over 500 characters, after the
-      # bundle has uploaded, so they are checked first. Empty notes mean the release has none.
+      # The notes are release_notes.json, one entry per store listing language, or, in an app with a
+      # store listing in the repository, metadata/android/<language>/changelogs/default.txt. The
+      # upload takes one whatsnew-<language> file each. Google Play rejects notes over 500
+      # characters, after the bundle has uploaded, so they are checked first. Empty notes mean the
+      # release has none.
       - id: notes
         name: Write the release notes
+        env:
+          APP: ${{ inputs.app }}
         run: |
           dir="$RUNNER_TEMP/whatsnew"
           mkdir -p "$dir"
-          notes=apps/shaar_hayichud/release_notes.json
-          for language in $(jq -r '.[].language' "$notes"); do
-            jq -j --arg l "$language" '.[] | select(.language == $l) | .text' "$notes" > "$dir/whatsnew-$language"
-            length=$(LC_ALL=C.UTF-8 wc -m < "$dir/whatsnew-$language")
+          notes="apps/$APP/release_notes.json"
+          if [ -f "$notes" ]; then
+            for language in $(jq -r '.[].language' "$notes"); do
+              jq -j --arg l "$language" '.[] | select(.language == $l) | .text' "$notes" > "$dir/whatsnew-$language"
+            done
+          else
+            for changelog in "apps/$APP"/metadata/android/*/changelogs/default.txt; do
+              [ -f "$changelog" ] || continue
+              language=$(basename "$(dirname "$(dirname "$changelog")")")
+              cp "$changelog" "$dir/whatsnew-$language"
+            done
+          fi
+          for file in "$dir"/whatsnew-*; do
+            [ -f "$file" ] || continue
+            length=$(LC_ALL=C.UTF-8 wc -m < "$file")
             if [ "$length" -gt 500 ]; then
-              echo "::error file=apps/shaar_hayichud/release_notes.json::The $language notes are $length characters; Google Play takes at most 500."
+              echo "::error::The ${file##*/whatsnew-} notes of $APP are $length characters; Google Play takes at most 500."
               exit 1
             fi
           done
@@ -191,7 +234,7 @@ jobs:
           fi
       - uses: actions/download-artifact@v8
         with:
-          name: shaar-hayichud-${{ needs.build.outputs.build-number }}.aab
+          name: ${{ needs.build.outputs.file-name }}.aab
           path: dist
       - id: auth
         uses: google-github-actions/auth@v3
@@ -204,8 +247,7 @@ jobs:
       - uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
-          # android/app/build.gradle.kts's applicationId.
-          packageName: org.yrappdev.shaar_hayichud
+          packageName: ${{ needs.build.outputs.package }}
           releaseFiles: dist/**/*.aab
           track: ${{ inputs.track }}
           status: ${{ inputs.status }}
@@ -217,7 +259,7 @@ jobs:
       - name: Show the track
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
-          PACKAGE: org.yrappdev.shaar_hayichud
+          PACKAGE: ${{ needs.build.outputs.package }}
           TRACK: ${{ inputs.track }}
           VERSION_CODE: ${{ needs.build.outputs.build-number }}
         run: |

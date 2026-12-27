@@ -1,7 +1,6 @@
-# Builds the Shaar HaYichud app (apps/shaar_hayichud) for Android and, when a track is chosen,
-# publishes it to Google Play. It runs only when someone presses "Run workflow" on the Actions tab.
-# The builds are this run's artifacts either way. The upload key comes from the ANDROID_KEYSTORE_*
-# repository secrets; without them a build is signed with a throwaway debug key, which installs on a
+# Builds one of the apps for Android and, when a track is chosen, publishes it to Google Play. It runs only when someone presses "Run workflow" on the Actions tab.
+# The builds are this run's artifacts either way. The upload key comes from the app's own
+# *ANDROID_KEYSTORE_* repository secrets; without them a build is signed with a throwaway debug key, which installs on a
 # test device but can't go to Google Play. Publishing signs in to Google Play through the
 # google-play environment's variables (apps/shaar_hayichud/README.md, "Android"). The jobs
 # themselves are in _android.yml.
@@ -10,6 +9,11 @@ name: Android build
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: The app to build.
+        type: choice
+        options: [shaar_hayichud, chassidus_archive, emunas]
+        default: shaar_hayichud
       format:
         description: apk installs directly on a device; appbundle (.aab) is what Google Play takes.
         type: choice
@@ -38,10 +42,12 @@ jobs:
       id-token: write
     uses: ./.github/workflows/_android.yml
     with:
+      app: ${{ inputs.app }}
       format: ${{ inputs.format }}
       track: ${{ inputs.track }}
       status: ${{ inputs.status }}
       # Above every version code the retired closed beta took (its run number plus 100000), so
-      # production supersedes it on the testers' devices.
+      # production supersedes it on the testers' devices. The apps share the count, which only leaves
+      # gaps in each one's.
       build-number-offset: 200000
     secrets: inherit

@@ -43,8 +43,15 @@ The images are in `assets/icon/`. After changing them, run
 
 ## Releasing to Google Play
 
-The app's ID is `com.emunas.app`, on iOS too. Releases are built on a computer
-that has the upload key, and sent with the
+The app's ID is `com.emunas.app`, on iOS too. Bump `version` in `pubspec.yaml`,
+write what is new in `metadata/android/en-US/changelogs/default.txt`, then
+Actions tab → **Android build** → **Run workflow**, with this app chosen: the
+[archive app's](../chassidus_archive/README.md#releasing-to-google-play) way.
+It doesn't send the store text or pictures.
+
+### From a computer
+
+A computer that has the upload key can build a release and send it with the
 [gplay](https://github.com/tamtom/play-console-cli) command line tool.
 
 The key is `upload.jks` with its password in `upload-password.txt`, both in
@@ -52,9 +59,8 @@ The key is `upload.jks` with its password in `upload-password.txt`, both in
 build to it. Back the folder up somewhere private. Google holds the key that
 signs what people install, so a lost upload key can be reset in Play Console.
 
-Bump `version` in `pubspec.yaml` and write what is new in
-`metadata/android/en-US/changelogs/default.txt`. Then, with a build number
-above the last one Google Play has:
+With a build number above the last one Google Play has (the workflow's start
+at 200000):
 
 ```sh
 flutter build appbundle --release --build-number=<number>

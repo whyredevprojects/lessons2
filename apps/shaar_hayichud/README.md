@@ -51,6 +51,8 @@ again. The jobs live in the reusable `.github/workflows/_android.yml` and
 
 `.github/workflows/android.yml`:
 
+- **app**: this one, the [archive](../chassidus_archive/README.md#releasing-to-google-play)
+  or [Emunas](../emunas/README.md#releasing-to-google-play).
 - **format**: `apk` installs straight on a phone; `appbundle` (.aab) is what
   Google Play takes; `both` builds the two.
 - **track**: `none` only builds. `internal`, `alpha` (closed testing),
@@ -59,25 +61,43 @@ again. The jobs live in the reusable `.github/workflows/_android.yml` and
 - **status**: `completed` releases it on that track; `draft` leaves it for
   you to roll out in Play Console (for a staged rollout, say).
 
-The run's page lists `shaar-hayichud-<build number>.apk` and/or `.aab` under
-**Artifacts** for 14 days. A publishing run sends `release_notes.json` as
-"What's new" (one `whatsnew-<language>` per entry, at most 500 characters
-each, checked before uploading), then reads the track back from Google Play,
+The run's page lists `shaar-hayichud-<build number>.apk` and/or `.aab` (or
+the other app's name) under **Artifacts** for 14 days. A publishing run sends
+`release_notes.json` as "What's new" (one `whatsnew-<language>` per entry, at
+most 500 characters each, checked before uploading; the other apps' are in
+`metadata/android/<language>/changelogs/default.txt`), then reads the track back from Google Play,
 lists its releases in the run's summary, and fails if the new version code
 isn't there. A production release waits on Google's review before it goes
 live; until then Play Console shows it under **Publishing overview**.
 
 #### The upload key
 
-The keystore the app already uploads with. In the repository's Settings →
-Secrets and variables → Actions, add the repository secrets
-`ANDROID_KEYSTORE_BASE64` (`base64 -w0 upload-keystore.jks` on Linux,
-`base64 -i upload-keystore.jks` on macOS), `ANDROID_KEYSTORE_PASSWORD` and
-`ANDROID_KEY_ALIAS`. The workflow uses the one password for the store and
-the key, as keytool's default PKCS12 format does; a keystore with two
-different passwords needs converting first. Without the secrets, builds are
-signed with a debug key, which Google Play refuses; a run that asks to
-publish fails at once.
+Each app is signed with its own upload key, the one it already uploads with,
+kept in three repository secrets:
+
+| App | Secrets |
+| --- | --- |
+| shaar_hayichud | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` |
+| chassidus_archive | the same names after `CHASSIDUS_ARCHIVE_` |
+| emunas | the same names after `EMUNAS_` |
+
+On a computer that already builds the app for Google Play, its
+`android/key.properties` has all three. From the app's folder, with
+[gh](https://cli.github.com) signed in (this is the archive's prefix):
+
+```sh
+prefix=CHASSIDUS_ARCHIVE_
+prop() { sed -n "s/^$1=//p" android/key.properties | tr -d '\r\n'; }
+base64 < "$(prop storeFile)" | tr -d '\n' | gh secret set "${prefix}ANDROID_KEYSTORE_BASE64"
+prop storePassword | gh secret set "${prefix}ANDROID_KEYSTORE_PASSWORD"
+prop keyAlias | gh secret set "${prefix}ANDROID_KEY_ALIAS"
+```
+
+They can also be typed in under Settings → Secrets and variables → Actions.
+The workflow uses the one password for the store and the key, as keytool's
+default PKCS12 format does; a keystore with two different passwords needs
+converting first. Without the secrets, builds are signed with a debug key,
+which Google Play refuses; a run that asks to publish fails at once.
 
 #### Google Play
 
@@ -118,8 +138,8 @@ provider for this repository and a binding for its environment.
 
 2. **Play Console permissions.** Users and permissions: invite
    `play-publisher@PROJECT_ID.iam.gserviceaccount.com` (or, if it's already a
-   user, edit it), and under **App permissions** add Shaar HaYichud with
-   "Release apps to testing tracks" and "Release to production…".
+   user, edit it), and under **App permissions** add each app the workflow
+   publishes, with "Release apps to testing tracks" and "Release to production…".
 3. **GitHub environment.** Settings → Environments → **New environment**
    named `google-play`, with two **variables** (neither is a credential):
    `GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER` (the name from step 1) and
