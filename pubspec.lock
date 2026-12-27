@@ -205,10 +205,10 @@ packages:
     dependency: transitive
     description:
       name: chassidus_archive_snapshot
-      sha256: bf892a6a284ead51b0dc425656bce13a3a4c12757278f5455083e0c18a9b824e
+      sha256: "8f94b04bedefa7fcd21f72e7fa975f7dde6dbde6ebb4e529e9d4ad66ce06ec4a"
       url: "https://pub.dev"
     source: hosted
-    version: "1.20261225.0"
+    version: "1.20261227.1"
   checked_yaml:
     dependency: transitive
     description:
