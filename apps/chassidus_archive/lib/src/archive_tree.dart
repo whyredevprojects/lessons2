@@ -242,7 +242,11 @@ class ArchiveTree {
     final pool = _pool(rows);
     if (pool.length <= _short) return pool;
     final subject = scope.subject;
-    if (subject == null) return _speakerPage(scope, rows);
+    if (subject == null) {
+      return scope.last == Scope.rest
+          ? _classes(scope, rows)
+          : _speakerPage(scope, rows);
+    }
     return _subjectPage(scope, subject, rows);
   }
 
@@ -304,6 +308,7 @@ class ArchiveTree {
       for (final r in rows)
         if (recording(r).subjects.isEmpty) r,
     ];
+    final tooMany = _pool(loose).length > _long;
     return [
       // The program that reads his sichos is part of what the Rebbe said.
       if (index.speaker[scope.speaker]?.role == SpeakerRole.rebbe)
@@ -316,7 +321,15 @@ class ArchiveTree {
           if (scope.view(Scope.facetId(f)) case final id)
             FolderEntry(id, facets[f]!, count(id)),
       ..._spanningEntries(scope),
-      ..._classes(scope, loose),
+      if (tooMany)
+        FolderEntry(
+          scope.view(Scope.rest),
+          const Bilingual('Other classes', 'שיעורים נוספים'),
+          loose.length,
+          isName: false,
+        )
+      else
+        ..._classes(scope, loose),
     ];
   }
 
