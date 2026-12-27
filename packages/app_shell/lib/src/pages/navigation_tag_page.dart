@@ -9,6 +9,7 @@ import '../router/navigation_utils.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/lecture_tile.dart';
 import '../widgets/main_scaffold.dart';
+import '../widgets/page_actions.dart';
 
 class NavigationTagPage extends ConsumerWidget {
   final String tagId;
@@ -30,27 +31,38 @@ class NavigationTagPage extends ConsumerWidget {
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (children) => NavigationTagScreen(
-          children: children,
-          header: extraContentHeader(
-            isExtraContent: isExtraContent,
-            downloadBar: downloads
-                ? sectionDownloadBar(
-                    context.l10n,
-                    children,
-                    // Nothing is extra relative to a page of extra content.
-                    isExtra: isExtraContent ? (_) => false : null,
-                  )
-                : null,
+        data: (children) => Picking(
+          actions: pickActions(
+            context,
+            ref,
+            page: target,
+            order: [for (final c in children) c.target],
           ),
-          moreInitiallyExpanded: playingInExtra,
-          onChildTapped: (child) => navigateTo(context, child),
-          onPlayTapped: (child) =>
-              openAndPlayLecture(context, ref, child.lecture),
-          lectureTileBuilder: (ctx, lecture) => LectureTile(
-            lecture: lecture,
-            onTap: () => navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
-            onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+          builder: (context, picks) => NavigationTagScreen(
+            children: children,
+            picks: picks,
+            header: extraContentHeader(
+              isExtraContent: isExtraContent,
+              actions: PageActions(page: target, picks: picks, favorite: true),
+              downloadBar: downloads
+                  ? sectionDownloadBar(
+                      context.l10n,
+                      children,
+                      // Nothing is extra relative to a page of extra content.
+                      isExtra: isExtraContent ? (_) => false : null,
+                    )
+                  : null,
+            ),
+            moreInitiallyExpanded: playingInExtra,
+            onChildTapped: (child) => navigateTo(context, child),
+            onPlayTapped: (child) =>
+                openAndPlayLecture(context, ref, child.lecture),
+            lectureTileBuilder: (ctx, lecture) => LectureTile(
+              lecture: lecture,
+              onTap: () =>
+                  navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
+              onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+            ),
           ),
         ),
       ),
@@ -59,18 +71,22 @@ class NavigationTagPage extends ConsumerWidget {
 }
 
 /// A tag page's header: the [ExtraContentNotice] on a page of extra
-/// content, then [downloadBar]; null when there is neither.
-Widget? extraContentHeader({
+/// content, then what can be done with the page, then [downloadBar].
+Widget extraContentHeader({
   required bool isExtraContent,
+  required Widget actions,
   Widget? downloadBar,
-}) {
-  if (!isExtraContent) return downloadBar;
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [const ExtraContentNotice(), ?downloadBar],
-  );
-}
+}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    if (isExtraContent) ...[
+      const ExtraContentNotice(),
+      const SizedBox(height: 8),
+    ],
+    actions,
+    ?downloadBar,
+  ],
+);
 
 /// The bar that downloads a section's own classes (its direct children),
 /// or null when it has none. Classes in its sub-sections and series are

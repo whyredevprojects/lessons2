@@ -8,6 +8,7 @@ library;
 export 'package:app_shell/lecture_library.dart' show SettingsRow;
 export 'package:flutter_riverpod/misc.dart' show Override;
 
+export 'src/plugin/chapters_action.dart' show ChapterPick, ChaptersAction;
 export 'src/plugin/plain_text_layout.dart';
 export 'src/plugin/text_extension.dart';
 export 'src/plugin/text_pref.dart';

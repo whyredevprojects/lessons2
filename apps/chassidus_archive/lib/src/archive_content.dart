@@ -228,6 +228,27 @@ class ArchiveContent implements ContentDataSource {
     ];
   }
 
+  /// The classes on [page] and the pages under it, in order, with their
+  /// seconds. The pages cross each other over and over, so that walking them
+  /// would take in the same classes many times.
+  List<({String id, int seconds})> classesUnder(UserTarget page) {
+    final rows = switch (page) {
+      NavigationTagUserTarget(:final id) => switch (_scope(id)) {
+        final scope => _treeOf(scope).inOrder(scope),
+      },
+      SeriesUserTarget(:final id) => switch (index.groupOf(id)) {
+        final group? => _rows(group),
+        null => const <int>[],
+      },
+      LectureUserTarget(:final id) => [?index.rowOf(id)],
+      MetaTagUserTarget() => const <int>[],
+    };
+    return [
+      for (final r in rows.map((row) => index.catalog.recordings[row]))
+        (id: r.id, seconds: (r.duration ?? Duration.zero).inSeconds),
+    ];
+  }
+
   @override
   Future<List<NavigationCrumb>> resolveTags(List<UserTarget> targets) async => [
     for (final target in targets)

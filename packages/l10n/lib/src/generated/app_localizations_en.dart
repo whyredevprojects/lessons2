@@ -55,9 +55,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favorites => 'Favorites';
 
   @override
-  String get progress => 'Progress';
-
-  @override
   String get downloads => 'Downloads';
 
   @override
@@ -213,56 +210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String partCountMore(String parts, int more) {
     return '$parts · $more more';
-  }
-
-  @override
-  String get myProgress => 'My Progress';
-
-  @override
-  String get completed => 'Completed';
-
-  @override
-  String get totalLength => 'Total Length';
-
-  @override
-  String lecturesUnit(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'lectures',
-      one: 'lecture',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get completedUnit => 'completed';
-
-  @override
-  String get nothingInProgress => 'Nothing in progress yet';
-
-  @override
-  String get nothingInProgressDetail =>
-      'Start a lecture and pick up where you left off here.';
-
-  @override
-  String get modules => 'Modules';
-
-  @override
-  String get reset => 'Reset';
-
-  @override
-  String progressOf(int done, int total, int percent) {
-    return '$done of $total ($percent%)';
-  }
-
-  @override
-  String nextUp(String title) {
-    return 'Next Up: $title';
   }
 
   @override
@@ -519,18 +466,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageNotFound => 'Page Not Found';
-
-  @override
-  String get resetProgress => 'Reset progress?';
-
-  @override
-  String get resetProgressDetail =>
-      'This will mark all lectures in this module as not completed.';
-
-  @override
-  String resetFailed(String error) {
-    return 'Reset failed: $error';
-  }
 
   @override
   String get offState => 'Off';
@@ -1224,4 +1159,285 @@ class AppLocalizationsEn extends AppLocalizations {
   String playClassFrom(String ordinal, String time) {
     return 'Play class $ordinal from $time';
   }
+
+  @override
+  String get goals => 'Goals';
+
+  @override
+  String get noGoals => 'You don\'t have any goals yet';
+
+  @override
+  String get noGoalsDetail =>
+      'Would you like to set one? Find something you want to learn, and tap “Set as goal”.';
+
+  @override
+  String get browseClasses => 'Browse classes';
+
+  @override
+  String get browseText => 'Browse the text';
+
+  @override
+  String get setAsGoal => 'Set as goal';
+
+  @override
+  String get yourGoal => 'Your goal';
+
+  @override
+  String get addToGoal => 'Add to a goal';
+
+  @override
+  String get setAGoal => 'Set a goal';
+
+  @override
+  String get goalName => 'Name';
+
+  @override
+  String get setGoal => 'Set goal';
+
+  @override
+  String get orAddToGoal => 'Or add to a goal you have';
+
+  @override
+  String classesDoneAlready(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You\'ve already heard $countString of these. They count as done.',
+      one: 'You\'ve already heard 1 of these. It counts as done.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chaptersDoneAlready(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString of these are already done.',
+      one: '1 of these is already done.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bigGoal =>
+      'That\'s a big one. You could also start with a part of it.';
+
+  @override
+  String get nothingForGoal => 'There is nothing here to set as a goal.';
+
+  @override
+  String get goalSet => 'Goal set';
+
+  @override
+  String addedToGoal(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String alreadyInGoal(String name) {
+    return 'Already in $name';
+  }
+
+  @override
+  String get resumeGoal => 'Continue';
+
+  @override
+  String get startGoal => 'Start';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String nextInGoal(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String classesDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString classes',
+      one: '1 class',
+    );
+    return '$doneString of $_temp0';
+  }
+
+  @override
+  String chaptersDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString chapters',
+      one: '1 chapter',
+    );
+    return '$doneString of $_temp0';
+  }
+
+  @override
+  String heardLately(String time) {
+    return '$time heard in the last 7 days';
+  }
+
+  @override
+  String chaptersLately(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString chapters',
+      one: '1 chapter',
+    );
+    return '$_temp0 in the last 7 days';
+  }
+
+  @override
+  String classesLeft(String time) {
+    return 'About $time of classes left';
+  }
+
+  @override
+  String classesLeftOn(String time, int count, int total) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'About $time of classes left, on $countString of $totalString chapters';
+  }
+
+  @override
+  String goalFinished(String name) {
+    return 'You finished $name!';
+  }
+
+  @override
+  String finishedOn(String date) {
+    return 'Finished $date';
+  }
+
+  @override
+  String get finishedGoals => 'Finished';
+
+  @override
+  String get renameGoal => 'Rename';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get deleteGoal => 'Delete goal';
+
+  @override
+  String get deleteGoalQuestion => 'Delete this goal?';
+
+  @override
+  String get deleteGoalDetail => 'What you marked or heard stays marked.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get goalGone => 'This goal was deleted';
+
+  @override
+  String get removeFromGoal => 'Remove from goal';
+
+  @override
+  String get doneUpToHere => 'Done up to here';
+
+  @override
+  String get markDone => 'Mark done';
+
+  @override
+  String get doneWord => 'Done';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get markChapterDone => 'Mark chapter done';
+
+  @override
+  String doneInGoal(String progress, String name) {
+    return '$progress in $name';
+  }
+
+  @override
+  String get seeGoal => 'See goal';
+
+  @override
+  String get heardOnChapter =>
+      'You\'ve heard the class on this chapter. Is it done?';
+
+  @override
+  String get noPreference => 'No preference';
+
+  @override
+  String onChapters(int count, int total) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'On $countString of $totalString chapters';
+  }
+
+  @override
+  String get notAvailableAnyMore => 'No longer in the library';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String selectedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString selected';
+  }
+
+  @override
+  String get addToFavorites => 'Add to favorites';
+
+  @override
+  String get moreActions => 'More actions';
 }

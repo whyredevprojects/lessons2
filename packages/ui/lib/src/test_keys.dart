@@ -57,9 +57,14 @@ abstract class TestKeys {
   static Key recentsItemTile(String userTargetKey) =>
       Key('recents_item_tile_$userTargetKey');
 
+  // Picking several items of a list
+  static const pickingBar = Key('picking_bar');
+  static const startPicking = Key('start_picking');
+  static Key pickable(String id) => Key('pickable_$id');
+
   // Bottom nav / NavigationRail destinations
   static const navHome = Key('nav_home');
-  static const navProgress = Key('nav_progress');
+  static const navGoals = Key('nav_goals');
   static const navFavorites = Key('nav_favorites');
 
   // AppBar actions

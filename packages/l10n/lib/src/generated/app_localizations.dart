@@ -185,12 +185,6 @@ abstract class AppLocalizations {
   /// **'Favorites'**
   String get favorites;
 
-  /// No description provided for @progress.
-  ///
-  /// In en, this message translates to:
-  /// **'Progress'**
-  String get progress;
-
   /// No description provided for @downloads.
   ///
   /// In en, this message translates to:
@@ -388,72 +382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{parts} · {more} more'**
   String partCountMore(String parts, int more);
-
-  /// No description provided for @myProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'My Progress'**
-  String get myProgress;
-
-  /// No description provided for @completed.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get completed;
-
-  /// No description provided for @totalLength.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Length'**
-  String get totalLength;
-
-  /// No description provided for @lecturesUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{lecture} other{lectures}}'**
-  String lecturesUnit(int count);
-
-  /// No description provided for @completedUnit.
-  ///
-  /// In en, this message translates to:
-  /// **'completed'**
-  String get completedUnit;
-
-  /// No description provided for @nothingInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing in progress yet'**
-  String get nothingInProgress;
-
-  /// No description provided for @nothingInProgressDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a lecture and pick up where you left off here.'**
-  String get nothingInProgressDetail;
-
-  /// No description provided for @modules.
-  ///
-  /// In en, this message translates to:
-  /// **'Modules'**
-  String get modules;
-
-  /// No description provided for @reset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get reset;
-
-  /// No description provided for @progressOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total} ({percent}%)'**
-  String progressOf(int done, int total, int percent);
-
-  /// No description provided for @nextUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Next Up: {title}'**
-  String nextUp(String title);
 
   /// No description provided for @loadingCompletion.
   ///
@@ -766,24 +694,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page Not Found'**
   String get pageNotFound;
-
-  /// No description provided for @resetProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset progress?'**
-  String get resetProgress;
-
-  /// No description provided for @resetProgressDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'This will mark all lectures in this module as not completed.'**
-  String get resetProgressDetail;
-
-  /// No description provided for @resetFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset failed: {error}'**
-  String resetFailed(String error);
 
   /// No description provided for @offState.
   ///
@@ -1810,6 +1720,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play class {ordinal} from {time}'**
   String playClassFrom(String ordinal, String time);
+
+  /// No description provided for @goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goals;
+
+  /// No description provided for @noGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have any goals yet'**
+  String get noGoals;
+
+  /// No description provided for @noGoalsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to set one? Find something you want to learn, and tap “Set as goal”.'**
+  String get noGoalsDetail;
+
+  /// No description provided for @browseClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse classes'**
+  String get browseClasses;
+
+  /// No description provided for @browseText.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the text'**
+  String get browseText;
+
+  /// No description provided for @setAsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as goal'**
+  String get setAsGoal;
+
+  /// No description provided for @yourGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get yourGoal;
+
+  /// No description provided for @addToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a goal'**
+  String get addToGoal;
+
+  /// No description provided for @setAGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal'**
+  String get setAGoal;
+
+  /// No description provided for @goalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get goalName;
+
+  /// No description provided for @setGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Set goal'**
+  String get setGoal;
+
+  /// No description provided for @orAddToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Or add to a goal you have'**
+  String get orAddToGoal;
+
+  /// No description provided for @classesDoneAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'ve already heard 1 of these. It counts as done.} other{You\'ve already heard {count} of these. They count as done.}}'**
+  String classesDoneAlready(int count);
+
+  /// No description provided for @chaptersDoneAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of these is already done.} other{{count} of these are already done.}}'**
+  String chaptersDoneAlready(int count);
+
+  /// No description provided for @bigGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s a big one. You could also start with a part of it.'**
+  String get bigGoal;
+
+  /// No description provided for @nothingForGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing here to set as a goal.'**
+  String get nothingForGoal;
+
+  /// No description provided for @goalSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal set'**
+  String get goalSet;
+
+  /// No description provided for @addedToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {name}'**
+  String addedToGoal(String name);
+
+  /// No description provided for @alreadyInGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in {name}'**
+  String alreadyInGoal(String name);
+
+  /// No description provided for @resumeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get resumeGoal;
+
+  /// No description provided for @startGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startGoal;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get listen;
+
+  /// No description provided for @nextInGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String nextInGoal(String title);
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String timeLeft(String time);
+
+  /// No description provided for @classesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total, plural, =1{1 class} other{{total} classes}}'**
+  String classesDone(int done, int total);
+
+  /// No description provided for @chaptersDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total, plural, =1{1 chapter} other{{total} chapters}}'**
+  String chaptersDone(int done, int total);
+
+  /// No description provided for @heardLately.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} heard in the last 7 days'**
+  String heardLately(String time);
+
+  /// No description provided for @chaptersLately.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chapter} other{{count} chapters}} in the last 7 days'**
+  String chaptersLately(int count);
+
+  /// No description provided for @classesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} of classes left'**
+  String classesLeft(String time);
+
+  /// No description provided for @classesLeftOn.
+  ///
+  /// In en, this message translates to:
+  /// **'About {time} of classes left, on {count} of {total} chapters'**
+  String classesLeftOn(String time, int count, int total);
+
+  /// No description provided for @goalFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished {name}!'**
+  String goalFinished(String name);
+
+  /// No description provided for @finishedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished {date}'**
+  String finishedOn(String date);
+
+  /// No description provided for @finishedGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get finishedGoals;
+
+  /// No description provided for @renameGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameGoal;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @deleteGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal'**
+  String get deleteGoal;
+
+  /// No description provided for @deleteGoalQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this goal?'**
+  String get deleteGoalQuestion;
+
+  /// No description provided for @deleteGoalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What you marked or heard stays marked.'**
+  String get deleteGoalDetail;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @goalGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal was deleted'**
+  String get goalGone;
+
+  /// No description provided for @removeFromGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from goal'**
+  String get removeFromGoal;
+
+  /// No description provided for @doneUpToHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Done up to here'**
+  String get doneUpToHere;
+
+  /// No description provided for @markDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get markDone;
+
+  /// No description provided for @doneWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneWord;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @markChapterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark chapter done'**
+  String get markChapterDone;
+
+  /// No description provided for @doneInGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{progress} in {name}'**
+  String doneInGoal(String progress, String name);
+
+  /// No description provided for @seeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'See goal'**
+  String get seeGoal;
+
+  /// No description provided for @heardOnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve heard the class on this chapter. Is it done?'**
+  String get heardOnChapter;
+
+  /// No description provided for @noPreference.
+  ///
+  /// In en, this message translates to:
+  /// **'No preference'**
+  String get noPreference;
+
+  /// No description provided for @onChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'On {count} of {total} chapters'**
+  String onChapters(int count, int total);
+
+  /// No description provided for @notAvailableAnyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in the library'**
+  String get notAvailableAnyMore;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addToFavorites;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate

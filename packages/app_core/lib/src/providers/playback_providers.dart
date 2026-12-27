@@ -9,6 +9,7 @@ import '../audio/audio_player_port.dart';
 import '../audio/audio_session_port.dart';
 import '../audio/just_audio_port.dart';
 import '../audio/real_audio_session_port.dart';
+import '../playback/lecture_queue.dart';
 import '../playback/next_lecture_finder.dart';
 import '../playback/next_lecture_resolver.dart';
 import '../playback/position_rules.dart';
@@ -448,14 +449,12 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<bool> _maybeAutoplayNext(Lecture finished) async {
     final on = ref.read(appSettingsProvider).autoplayNext;
     if (!on) return false;
-    final next = await ref
-        .read(nextLectureResolverProvider)
-        .findNext(finished, seriesId: state.seriesId);
+    final next = await nextLecture(ref, finished, seriesId: state.seriesId);
     if (next == null) return false;
-    final (nextLecture, nextSeriesId) = next;
-    if (nextLecture.playableMedia == null) return false;
+    final (lecture, seriesId) = next;
+    if (lecture.playableMedia == null) return false;
     // From zero, even when the next class has a saved position.
-    await load(nextLecture, seriesId: nextSeriesId, startAt: Duration.zero);
+    await load(lecture, seriesId: seriesId, startAt: Duration.zero);
     return true;
   }
 

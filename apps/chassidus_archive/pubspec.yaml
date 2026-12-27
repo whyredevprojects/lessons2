@@ -25,6 +25,11 @@ dependencies:
     path: ../../packages/class_notes
   offline:
     path: ../../packages/offline
+  # Goals of classes, and of the text's chapters.
+  goals:
+    path: ../../packages/goals
+  text_goals:
+    path: ../../packages/text_goals
   # The sefarim: their contents, the reader, and the format it reads.
   text_library:
     path: ../../packages/text_library

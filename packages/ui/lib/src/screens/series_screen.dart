@@ -2,12 +2,14 @@ import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:l10n/l10n.dart';
+import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
 import '../widgets/download_button.dart';
 import '../widgets/lecture_length_with_download_mark.dart';
 import '../widgets/more_group.dart';
+import '../widgets/picking.dart';
 
 class SeriesScreen extends StatelessWidget {
   final Series series;
@@ -35,6 +37,13 @@ class SeriesScreen extends StatelessWidget {
   /// Opens the "More" group (e.g. when the class being played is in it).
   final bool moreInitiallyExpanded;
 
+  /// Whether the listener finished a class, marked on its row.
+  final bool Function(Lecture)? isCompleted;
+
+  /// Picks classes by the keys of their targets; null when they can't be
+  /// picked.
+  final Picks? picks;
+
   const SeriesScreen({
     super.key,
     required this.series,
@@ -48,6 +57,8 @@ class SeriesScreen extends StatelessWidget {
     this.notice,
     this.moreLabel,
     this.moreInitiallyExpanded = false,
+    this.isCompleted,
+    this.picks,
   });
 
   @override
@@ -73,9 +84,14 @@ class SeriesScreen extends StatelessWidget {
     // Numbered on from the main list, so numbers stay unique.
     Widget row(Lecture lecture, int number) {
       final status = downloadStatusOf?.call(lecture);
-      return ListTile(
+      final tile = ListTile(
         key: TestKeys.seriesLectureTile(lecture.id),
-        leading: CircleAvatar(radius: 16, child: Text('$number')),
+        leading: CircleAvatar(
+          radius: 16,
+          child: isCompleted?.call(lecture) ?? false
+              ? Icon(Icons.check, semanticLabel: context.l10n.doneWord)
+              : Text('$number'),
+        ),
         title: Text(lecture.title),
         subtitle: LectureLengthWithDownloadMark.orNull(
           subtitle: lecture.subtitle,
@@ -90,6 +106,15 @@ class SeriesScreen extends StatelessWidget {
             : const Icon(Icons.play_circle_outline),
         onTap: () => onLectureTapped(lecture),
         contentPadding: EdgeInsets.zero,
+      );
+      return Pickable(
+        picks: picks,
+        id: UserTarget.lecture(lecture.id).key,
+        title: lecture.title,
+        subtitle: lecture.durationSeconds > 0
+            ? formatLength(context.l10n, lecture.durationSeconds)
+            : null,
+        child: tile,
       );
     }
 

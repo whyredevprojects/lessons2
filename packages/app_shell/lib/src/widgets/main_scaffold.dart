@@ -159,7 +159,6 @@ class PageScaffold extends StatelessWidget {
 /// the active page unambiguously).
 enum PageId {
   home,
-  progress,
   favorites,
   recents,
   navigation,

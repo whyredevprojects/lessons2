@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' as text;
+import 'package:text_goals/text_goals.dart' show ChapterClass, ClassesOfChapter;
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
@@ -122,14 +123,13 @@ class SefarimText implements TextSource {
     final opens = _chapters[key]!.opens.toSet();
     for (final (i, r) in classes.indexed) {
       final readings = chapter.readings[r.index]!;
-      final speaker = (r.speaker?.name ?? ArchiveTree.unknownSpeaker).of(words);
       lectures.add(
         text.ChapterAlignmentsLecture(
           id: r.id,
           url: r.audioUrl,
           title: directed(r.title),
-          seriesId: 'sp.${r.speaker?.id ?? 'none'}',
-          series: speaker,
+          seriesId: _seriesId(r),
+          series: _speakerIn(r, words),
           part: '',
           durationSeconds: _seconds(r.duration ?? Duration.zero),
           alignment: '',
@@ -170,6 +170,41 @@ class SefarimText implements TextSource {
 
   static bool _passes(Recording r, Set<String> hidden) =>
       !hidden.contains(r.language?.code);
+
+  /// Known from the contents, for a goal of many chapters: opening each to
+  /// find out would read whole sefarim. A teacher who gave a sefer more than
+  /// once has a course for each of its series.
+  ClassesOfChapter classesOfChapter(Ref ref) {
+    final hidden = ref.watch(hiddenLanguagesProvider);
+    final words = ref.watch(interfaceWordsProvider);
+    return (key) async {
+      final all = [
+        for (final row in _chapters[key]?.recordings ?? const <int>[])
+          index.catalog.recordings[row],
+      ];
+      final shown = [
+        for (final r in all)
+          if (_passes(r, hidden)) r,
+      ];
+      return [
+        for (final r in shown.isEmpty ? all : shown)
+          ChapterClass(
+            id: r.id,
+            seriesId: _seriesId(r),
+            series: _speakerIn(r, words),
+            course: r.group?.id ?? r.id,
+            seconds: (r.duration ?? Duration.zero).inSeconds,
+            apart: r.speaker?.isRebbe ?? false,
+          ),
+      ];
+    };
+  }
+
+  /// The reader's series are the speakers.
+  static String _seriesId(Recording r) => 'sp.${r.speaker?.id ?? 'none'}';
+
+  static String _speakerIn(Recording r, AppLocalizations words) =>
+      (r.speaker?.name ?? ArchiveTree.unknownSpeaker).of(words);
 
   int _count(String key, Set<String> hidden) => _chapters[key]!.recordings
       .where((row) => _passes(index.catalog.recordings[row], hidden))

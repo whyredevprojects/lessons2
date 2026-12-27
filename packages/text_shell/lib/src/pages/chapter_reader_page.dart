@@ -742,6 +742,8 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                         ),
                       ),
                     ),
+                    for (final plugin in ref.watch(readerPluginsProvider))
+                      ?plugin.chapterFoot(context, _scope),
                     if (keys != null && at >= 0)
                       _ChapterNav(
                         previous: at > 0 ? link(at - 1) : null,

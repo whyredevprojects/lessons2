@@ -45,8 +45,10 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
     }
   }
 
+  late final _tabs = ref.read(textTabsProvider);
+
   Future<void> _onNavLongPress(int index) async {
-    final tab = TextTab.values[index];
+    final tab = _tabs[index];
     if (await confirmStartScreen(context, tab.label(context.l10n))) {
       await ref
           .read(appSettingsProvider.notifier)
@@ -56,14 +58,10 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      navigationShell.route.branches.length == TextTab.values.length,
-      'One branch per TextTab, in its order',
-    );
     final currentLecture = ref.watch(
       playbackProvider.select((s) => s.currentLecture),
     );
-    final startTab = TextTab.byName(
+    final startIndex = _tabs.startIndex(
       ref.watch(appSettingsProvider.select((s) => s.startDestination)),
     );
     final title = ref.watch(textShellTitleProvider);
@@ -83,12 +81,12 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
       beforeRestore: _followLastRead,
       child: TabBackScope(
         navigationShell: navigationShell,
-        startIndex: startTab.index,
+        startIndex: startIndex,
         child: AppScaffold(
           title: title,
           menu: AppMenu(title: title),
           breadcrumbs: breadcrumbs,
-          tabs: [for (final t in TextTab.values) t.navTab(context.l10n)],
+          tabs: [for (final t in _tabs) t.navTab(context.l10n)],
           currentNavIndex: navigationShell.currentIndex,
           onNavLongPress: _onNavLongPress,
           onNavIndexChanged: (i) => navigationShell.goBranch(
@@ -141,7 +139,7 @@ class _TextShellScaffoldState extends ConsumerState<TextShellScaffold> {
     if (!mounted) return;
     if (place != null) {
       context.go(TextRoutes.chapter(place.chapterKey, lineId: place.lineId));
-    } else if (navigationShell.currentIndex == TextTab.classes.index) {
+    } else if (navigationShell.currentIndex == classesTabIndex) {
       navigateToTarget(context, UserTarget.lecture(lectureId));
     } else {
       jumpToTarget(context, UserTarget.lecture(lectureId));

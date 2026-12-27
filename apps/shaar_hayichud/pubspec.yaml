@@ -48,6 +48,11 @@ dependencies:
     path: ../../packages/text_sections
   offline:
     path: ../../packages/offline
+  # Goals of classes, and of the text's chapters.
+  goals:
+    path: ../../packages/goals
+  text_goals:
+    path: ../../packages/text_goals
   # The study guide (a reader plugin): the public edition, and the advanced
   # series once the reader unlocks them.
   study_guide:

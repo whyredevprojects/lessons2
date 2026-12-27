@@ -221,12 +221,13 @@ class FakeUserStateDataSource implements UserStateDataSource {
   Future<void> markCompleted(
     String lectureId, {
     required int durationSeconds,
+    DateTime? at,
   }) async {
     calls.add('markCompleted:$lectureId@$durationSeconds');
     if (_completions.containsKey(lectureId)) return;
     _completions[lectureId] = CompletionItem(
       lectureId: lectureId,
-      completedAt: DateTime.now(),
+      completedAt: at ?? DateTime.now(),
       durationSeconds: durationSeconds,
     );
     _completionChanges.add(null);

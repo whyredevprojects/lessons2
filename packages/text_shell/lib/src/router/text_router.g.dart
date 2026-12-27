@@ -8,24 +8,21 @@ part of 'text_router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-/// favorites and progress; the Downloads page opens over them. The app
+/// The tabs ([textTabsProvider]); the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
 
 @ProviderFor(textRouter)
 final textRouterProvider = TextRouterProvider._();
 
-/// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-/// favorites and progress; the Downloads page opens over them. The app
+/// The tabs ([textTabsProvider]); the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
 
 final class TextRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
-  /// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-  /// favorites and progress; the Downloads page opens over them. The app
+  /// The tabs ([textTabsProvider]); the Downloads page opens over them. The app
   /// opens on the saved start screen (a long-press on a tab), the text by
   /// default; the text opens at the last place read, else at the contents.
   TextRouterProvider._()
@@ -61,4 +58,4 @@ final class TextRouterProvider
   }
 }
 
-String _$textRouterHash() => r'c085ac11a396befa15b336ff055621dbd99650a4';
+String _$textRouterHash() => r'5bbd6358bb320c1ccbc910cfa8e81f7c99b670fe';

@@ -1,69 +1,45 @@
-import 'package:l10n/l10n.dart';
+import 'package:app_shell/lecture_library.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import 'text_routes.dart';
+import 'book_route.dart';
 
-/// The text shell's tabs, in order. [name] is what a long-press saves as the
-/// start screen (app_core's `AppSettings.startDestination`).
-enum TextTab {
-  text(_text, Icons.menu_book_outlined, Icons.menu_book, TextRoutes.home),
-  classes(
-    _classes,
-    Icons.headphones_outlined,
-    Icons.headphones,
-    '/',
-    TestKeys.navHome,
-  ),
-  favorites(
-    _favorites,
-    Icons.favorite_outline,
-    Icons.favorite,
-    '/favorites',
-    TestKeys.navFavorites,
-  ),
-  progress(
-    _progress,
-    Icons.trending_up_outlined,
-    Icons.trending_up,
-    '/progress',
-    TestKeys.navProgress,
-  );
+/// The text shell's tabs, in order: the text, the lecture library
+/// ("Classes"), the app's own (`LibraryConfig.tabs`), then Favorites. The one
+/// list the router's branches, the tab bar and the start screen all follow.
+///
+/// A saved start screen no tab has the name of opens the first, the text;
+/// so does `home`, which is both the lecture shell's default and the value of
+/// everyone who never chose, so it can't mean "the catalog" here.
+final textTabsProvider = Provider<List<LibraryTab>>(
+  (ref) => List.unmodifiable([
+    LibraryTab(
+      name: 'text',
+      label: (w) => w.text,
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book,
+      route: bookRoute(),
+    ),
+    LibraryTab(
+      name: 'classes',
+      label: (w) => w.classes,
+      icon: Icons.headphones_outlined,
+      selectedIcon: Icons.headphones,
+      route: lectureLibraryRoute(),
+      key: TestKeys.navHome,
+    ),
+    ...ref.read(libraryConfigProvider).tabs,
+    LibraryTab(
+      name: 'favorites',
+      label: (w) => w.favorites,
+      icon: Icons.favorite_outline,
+      selectedIcon: Icons.favorite,
+      route: favoritesRoute(),
+      key: TestKeys.navFavorites,
+    ),
+  ]),
+);
 
-  const TextTab(
-    this.label,
-    this.icon,
-    this.selectedIcon,
-    this.route, [
-    this.key,
-  ]);
-
-  /// Its label, in the interface's language.
-  final String Function(AppLocalizations words) label;
-  final IconData icon;
-  final IconData selectedIcon;
-  final String route;
-  final Key? key;
-
-  NavTab navTab(AppLocalizations words) => NavTab(
-    icon: icon,
-    selectedIcon: selectedIcon,
-    label: label(words),
-    destinationKey: key,
-  );
-
-  static String _text(AppLocalizations w) => w.text;
-  static String _classes(AppLocalizations w) => w.classes;
-  static String _favorites(AppLocalizations w) => w.favorites;
-  static String _progress(AppLocalizations w) => w.progress;
-
-  /// The tab a saved start screen names. Unknown names open the text, and
-  /// so does `home`: it is both the lecture shell's default and the value of
-  /// everyone who never chose, so it can't mean "the catalog" here.
-  static TextTab byName(String name) {
-    for (final t in values) {
-      if (t.name == name) return t;
-    }
-    return text;
-  }
-}
+/// Where the lecture library is among [textTabsProvider]'s.
+const classesTabIndex = 1;

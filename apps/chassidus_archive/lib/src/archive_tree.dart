@@ -553,6 +553,17 @@ class ArchiveTree {
       if (_in[r.index]) r.index,
   ];
 
+  /// Every class on [scope]'s page and the pages under it, each once, in the
+  /// order the lists have them, a series' together.
+  List<int> inOrder(Scope scope) => [
+    for (final e in _pool(rowsOf(scope)))
+      ...switch (e) {
+        ClassEntry(:final row) => [row],
+        SeriesEntry(:final rows) => rows,
+        FolderEntry() => const <int>[],
+      },
+  ];
+
   SeriesEntry? _seriesIn(RecordingGroup group, Set<int> here) {
     final rows = rowsOfGroup(group);
     return rows.length > 1 && rows.every(here.contains)

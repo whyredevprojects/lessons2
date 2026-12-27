@@ -8,6 +8,7 @@ import 'package:l10n/l10n.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/download_actions.dart';
 import '../widgets/main_scaffold.dart';
+import '../widgets/page_actions.dart';
 import 'missing_content_actions.dart';
 
 class SeriesPage extends ConsumerWidget {
@@ -36,6 +37,8 @@ class SeriesPage extends ConsumerWidget {
             .watch(playingInsideExtraOfProvider(UserTarget.series(seriesId)))
             .value !=
         null;
+    final completed =
+        ref.watch(completedLectureIdsProvider).value ?? const <String>{};
     final downloadIndex = downloads
         ? ref.watch(downloadIndexProvider)
         : const <String, Never>{};
@@ -62,35 +65,50 @@ class SeriesPage extends ConsumerWidget {
             error: e,
             onRetry: () => ref.invalidate(seriesLecturesProvider(seriesId)),
           ),
-          data: (lectures) => SeriesScreen(
-            series: series,
-            lectures: lectures,
-            isFavorited: favAsync.value,
-            notice: isExtraContent ? const ExtraContentNotice() : null,
-            moreInitiallyExpanded: playingInExtra,
-            header: downloads
-                ? _seriesDownloadBar(
-                    context.l10n,
-                    lectures,
-                    isExtraContent: isExtraContent,
-                  )
-                : null,
-            downloadStatusOf: (lecture) =>
-                downloadMarkOf(downloadIndex[lecture.id]),
-            onLectureTapped: (lecture) =>
-                navigateToTarget(context, UserTarget.lecture(lecture.id)),
-            onPlayLectureTapped: (lecture) =>
-                openAndPlayLecture(context, ref, lecture, seriesId: seriesId),
-            onToggleFavorite: () {
-              if (favAsync.isLoading) return;
-              final target = UserTarget.series(seriesId);
-              final favNotifier = ref.read(favoritesProvider.notifier);
-              if (favAsync.value ?? false) {
-                favNotifier.remove(target);
-              } else {
-                favNotifier.add(target, series.title);
-              }
-            },
+          data: (lectures) => Picking(
+            actions: pickActions(
+              context,
+              ref,
+              page: UserTarget.series(seriesId),
+              order: [for (final l in lectures) UserTarget.lecture(l.id)],
+            ),
+            builder: (context, picks) => SeriesScreen(
+              series: series,
+              picks: picks,
+              isCompleted: (lecture) => completed.contains(lecture.id),
+              lectures: lectures,
+              isFavorited: favAsync.value,
+              notice: isExtraContent ? const ExtraContentNotice() : null,
+              moreInitiallyExpanded: playingInExtra,
+              header: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PageActions(page: UserTarget.series(seriesId), picks: picks),
+                  if (downloads)
+                    ?_seriesDownloadBar(
+                      context.l10n,
+                      lectures,
+                      isExtraContent: isExtraContent,
+                    ),
+                ],
+              ),
+              downloadStatusOf: (lecture) =>
+                  downloadMarkOf(downloadIndex[lecture.id]),
+              onLectureTapped: (lecture) =>
+                  navigateToTarget(context, UserTarget.lecture(lecture.id)),
+              onPlayLectureTapped: (lecture) =>
+                  openAndPlayLecture(context, ref, lecture, seriesId: seriesId),
+              onToggleFavorite: () {
+                if (favAsync.isLoading) return;
+                final target = UserTarget.series(seriesId);
+                final favNotifier = ref.read(favoritesProvider.notifier);
+                if (favAsync.value ?? false) {
+                  favNotifier.remove(target);
+                } else {
+                  favNotifier.add(target, series.title);
+                }
+              },
+            ),
           ),
         ),
       ),

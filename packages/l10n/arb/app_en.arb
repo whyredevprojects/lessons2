@@ -15,7 +15,6 @@
   "text": "Text",
   "library": "Library",
   "favorites": "Favorites",
-  "progress": "Progress",
   "downloads": "Downloads",
   "settings": "Settings",
   "about": "About",
@@ -143,45 +142,6 @@
       },
       "more": {
         "type": "int"
-      }
-    }
-  },
-  "myProgress": "My Progress",
-  "completed": "Completed",
-  "totalLength": "Total Length",
-  "lecturesUnit": "{count, plural, =1{lecture} other{lectures}}",
-  "@lecturesUnit": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "completedUnit": "completed",
-  "nothingInProgress": "Nothing in progress yet",
-  "nothingInProgressDetail": "Start a lecture and pick up where you left off here.",
-  "modules": "Modules",
-  "reset": "Reset",
-  "progressOf": "{done} of {total} ({percent}%)",
-  "@progressOf": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "nextUp": "Next Up: {title}",
-  "@nextUp": {
-    "placeholders": {
-      "title": {
-        "type": "String"
       }
     }
   },
@@ -399,16 +359,6 @@
     }
   },
   "pageNotFound": "Page Not Found",
-  "resetProgress": "Reset progress?",
-  "resetProgressDetail": "This will mark all lectures in this module as not completed.",
-  "resetFailed": "Reset failed: {error}",
-  "@resetFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "offState": "Off",
   "onState": "On",
   "aheadCount": "{count} ahead",
@@ -921,5 +871,210 @@
         "type": "String"
       }
     }
-  }
+  },
+  "goals": "Goals",
+  "noGoals": "You don't have any goals yet",
+  "noGoalsDetail": "Would you like to set one? Find something you want to learn, and tap “Set as goal”.",
+  "browseClasses": "Browse classes",
+  "browseText": "Browse the text",
+  "setAsGoal": "Set as goal",
+  "yourGoal": "Your goal",
+  "addToGoal": "Add to a goal",
+  "setAGoal": "Set a goal",
+  "goalName": "Name",
+  "setGoal": "Set goal",
+  "orAddToGoal": "Or add to a goal you have",
+  "classesDoneAlready": "{count, plural, =1{You've already heard 1 of these. It counts as done.} other{You've already heard {count} of these. They count as done.}}",
+  "@classesDoneAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "chaptersDoneAlready": "{count, plural, =1{1 of these is already done.} other{{count} of these are already done.}}",
+  "@chaptersDoneAlready": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "bigGoal": "That's a big one. You could also start with a part of it.",
+  "nothingForGoal": "There is nothing here to set as a goal.",
+  "goalSet": "Goal set",
+  "addedToGoal": "Added to {name}",
+  "@addedToGoal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyInGoal": "Already in {name}",
+  "@alreadyInGoal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeGoal": "Continue",
+  "startGoal": "Start",
+  "listen": "Listen",
+  "nextInGoal": "Next: {title}",
+  "@nextInGoal": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLeft": "{time} left",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classesDone": "{done} of {total, plural, =1{1 class} other{{total} classes}}",
+  "@classesDone": {
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "chaptersDone": "{done} of {total, plural, =1{1 chapter} other{{total} chapters}}",
+  "@chaptersDone": {
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "heardLately": "{time} heard in the last 7 days",
+  "@heardLately": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chaptersLately": "{count, plural, =1{1 chapter} other{{count} chapters}} in the last 7 days",
+  "@chaptersLately": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "classesLeft": "About {time} of classes left",
+  "@classesLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classesLeftOn": "About {time} of classes left, on {count} of {total} chapters",
+  "@classesLeftOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "goalFinished": "You finished {name}!",
+  "@goalFinished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedOn": "Finished {date}",
+  "@finishedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedGoals": "Finished",
+  "renameGoal": "Rename",
+  "save": "Save",
+  "deleteGoal": "Delete goal",
+  "deleteGoalQuestion": "Delete this goal?",
+  "deleteGoalDetail": "What you marked or heard stays marked.",
+  "delete": "Delete",
+  "goalGone": "This goal was deleted",
+  "removeFromGoal": "Remove from goal",
+  "doneUpToHere": "Done up to here",
+  "markDone": "Mark done",
+  "doneWord": "Done",
+  "undo": "Undo",
+  "markChapterDone": "Mark chapter done",
+  "doneInGoal": "{progress} in {name}",
+  "@doneInGoal": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seeGoal": "See goal",
+  "heardOnChapter": "You've heard the class on this chapter. Is it done?",
+  "noPreference": "No preference",
+  "onChapters": "On {count} of {total} chapters",
+  "@onChapters": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "notAvailableAnyMore": "No longer in the library",
+  "select": "Select",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "addToFavorites": "Add to favorites",
+  "moreActions": "More actions"
 }

@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 import '../home/home_providers.dart';
 import '../home/home_widgets.dart';
 import '../home/resume_cards.dart';
+import '../plugin/chapters_action.dart';
 import '../plugin/text_extension.dart';
 import '../providers/text_providers.dart';
 import '../router/text_routes.dart';
@@ -53,48 +54,78 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
 
   Widget _contents(BuildContext context, List<String> keys) {
     final theme = Theme.of(context);
-    final header = <Widget>[
+    final title = ref.watch(textShellTitleProvider);
+    List<Widget> header(Picks? picks) => [
       TextResumeCards(keys: keys),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-        child: Text(
-          context.l10n.contents,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.primary,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(
+              context.l10n.contents,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            ContentsActions(
+              part: ChapterPick(name: title, keys: keys, partId: _wholeBook),
+              picks: picks,
+            ),
+          ],
         ),
       ),
     ];
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _maxWidth),
-        child: ListView.builder(
-          padding: const EdgeInsets.only(top: 12, bottom: 24),
-          itemCount: header.length + keys.length,
-          itemBuilder: (context, i) {
-            if (i < header.length) return header[i];
-            final index = i - header.length;
-            final key = keys[index];
-            return _ChapterRow(
-              key: ValueKey(key),
-              chapterKey: key,
-              index: index,
-              expanded: _expanded.contains(key),
-              onToggle: () => setState(() {
-                if (!_expanded.remove(key)) _expanded.add(key);
-              }),
-            );
-          },
-        ),
+    return Picking(
+      actions: chapterPickActions(
+        context,
+        ref,
+        name: title,
+        ids: keys,
+        keysOf: (key) => [key],
       ),
+      builder: (context, picks) {
+        final top = header(picks);
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxWidth),
+            child: ListView.builder(
+              padding: const EdgeInsets.only(top: 12, bottom: 24),
+              itemCount: top.length + keys.length,
+              itemBuilder: (context, i) {
+                if (i < top.length) return top[i];
+                final index = i - top.length;
+                final key = keys[index];
+                return Pickable(
+                  key: ValueKey(key),
+                  picks: picks,
+                  id: key,
+                  title: ref.watch(chapterNameProvider)(key, index),
+                  child: _ChapterRow(
+                    chapterKey: key,
+                    index: index,
+                    expanded: _expanded.contains(key),
+                    onToggle: () => setState(() {
+                      if (!_expanded.remove(key)) _expanded.add(key);
+                    }),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
+/// The part that is all of a one-book text ([ChapterPick.partId]).
+const _wholeBook = 'book';
+
 class _ChapterRow extends ConsumerWidget {
   const _ChapterRow({
-    super.key,
     required this.chapterKey,
     required this.index,
     required this.expanded,

@@ -52,7 +52,6 @@ void main() {
       const place = ReadingPlace('chapter_10', 'w1');
       expect(start('classes', lastRead: place), '/');
       expect(start('favorites', lastRead: place), '/favorites');
-      expect(start('progress'), '/progress');
     });
   });
 
@@ -70,7 +69,6 @@ void main() {
     expect(matched('/meta/7'), '/meta/:metaId');
     expect(matched('/recents'), '/recents');
     expect(matched('/favorites'), '/favorites');
-    expect(matched('/progress'), '/progress');
   });
 
   test('Downloads opens over the tabs; its old path still matches', () {

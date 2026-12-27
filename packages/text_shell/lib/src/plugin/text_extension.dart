@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 import '../text/chapter_lines.dart';
+import 'chapters_action.dart';
 import 'text_pref.dart';
 
 /// What an app adds to the text shell, beside the core: a [TextLayout] (how
@@ -79,6 +80,13 @@ abstract class ReaderPlugin extends TextShellExtension {
   /// change that resizes it goes through [ReaderScope.reflow]. By default,
   /// [text] unchanged.
   Widget wrapBody(BuildContext context, ReaderScope scope, Widget text) => text;
+
+  /// Shown when the reader gets to the chapter's end, over the links to the
+  /// chapters beside it (marking it done, say); null for nothing.
+  Widget? chapterFoot(BuildContext context, ReaderScope scope) => null;
+
+  /// What can be done with chapters from the contents.
+  List<ChaptersAction> get contentsActions => const [];
 }
 
 /// One row in the reading options (the toolbar's "Aa").

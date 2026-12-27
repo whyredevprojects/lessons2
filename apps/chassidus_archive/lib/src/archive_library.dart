@@ -1,6 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_library/text_library.dart';
@@ -31,6 +32,7 @@ LibraryConfig archiveLibrary(
   }, withNone: _count(catalog, null)),
   underMiniPlayer: (_) => const FromStartBar(),
   appBarActions: const [LanguageFilterButton()],
+  itemsActions: const [SetGoalAction()],
   tabs: [
     LibraryTab(
       name: 'text',
@@ -39,6 +41,7 @@ LibraryConfig archiveLibrary(
       selectedIcon: Icons.menu_book,
       route: libraryRoute(),
     ),
+    goalsTab(),
   ],
 );
 
