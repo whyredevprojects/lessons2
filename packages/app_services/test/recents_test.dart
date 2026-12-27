@@ -70,6 +70,17 @@ void main() {
       expect(await source.getRecentItems(), isEmpty);
     });
 
+    test('one played again is once, at the top', () async {
+      for (final id in ['a', 'b', 'a']) {
+        await source.recordRecent(UserTarget.lecture(id), id);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(
+        [for (final r in await source.getRecentItems()) r.title],
+        ['a', 'b'],
+      );
+    });
+
     test('past its capacity the oldest goes, whatever its key', () async {
       await source.recordRecent(const UserTarget.lecture('zzz'), 'Oldest');
       await Future<void>.delayed(const Duration(milliseconds: 5));

@@ -39,6 +39,7 @@ final _library = TextLibrary([
     name: 'Torah Ohr',
     chapters: [_chapter('o1', 1), _chapter('o2', 2)],
   ),
+  ContentsNode(id: 'single', name: 'Single', chapters: [_chapter('s1', 1)]),
 ]);
 
 /// Which class reads which chapter's line, from when (in seconds). "both"
@@ -104,6 +105,17 @@ class _Source extends FakeTextSource {
 class _NoAlignments extends _Source {
   @override
   Future<ChapterAlignments?> chapterAlignments(String key) async => null;
+}
+
+/// The second chapter of "both" can't be read while [broken].
+class _Broken extends _Source {
+  bool broken = true;
+
+  @override
+  Future<ChapterAlignments?> chapterAlignments(String key) async =>
+      broken && key == 't2'
+      ? throw StateError('no $key')
+      : super.chapterAlignments(key);
 }
 
 /// Alignments that wait for [gate].
@@ -429,6 +441,102 @@ void main() {
     expect(node.label, contains('55% heard'));
     expect(node.role, isNot(SemanticsRole.progressBar));
     semantics.dispose();
+  });
+
+  testWidgets('finished is heard to the end and not started again', (
+    tester,
+  ) async {
+    final user = FakeUserStateDataSource(
+      recents: [_recent('ohr', 1), _recent('one', 2), _recent('both', 3)],
+      completions: [
+        for (final id in ['ohr', 'both'])
+          CompletionItem(lectureId: id, completedAt: DateTime(2026)),
+      ],
+    )..savePosition('ohr', const Duration(seconds: 30));
+    await pump(tester, user: user);
+    final classes = await container.read(recentlyListenedProvider.future);
+    expect(
+      {for (final c in classes) c.id: c.finished},
+      {'ohr': false, 'one': false, 'both': true},
+    );
+  });
+
+  testWidgets('a chapter that can\'t be read hides no other class, and is '
+      'tried again', (tester) async {
+    final source = _Broken();
+    await pump(
+      tester,
+      user: listened(),
+      source: source,
+      overrides: [
+        lectureChaptersProvider.overrideWith(
+          (ref) async => {
+            'ohr': ['o1'],
+            'both': ['t1', 't2'],
+          },
+        ),
+      ],
+    );
+    expect(find.text('Class ohr'), findsOneWidget);
+    source.broken = false;
+    container.invalidate(recentlyListenedProvider);
+    final classes = await container.read(recentlyListenedProvider.future);
+    expect(classes.last.chapterKey, 't2');
+  });
+
+  testWidgets('a class followed from the text is where it is followed', (
+    tester,
+  ) async {
+    await pump(tester, user: listened());
+    await container
+        .read(textPlaybackProvider)
+        .playLecture('t1', 'both', const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+    expect(find.text('Listening · Tanya'), findsOneWidget);
+    expect(find.text('Likkutei Amarim · Chapter 1'), findsOneWidget);
+  });
+
+  testWidgets('More lists ten, with how much was heard by then', (
+    tester,
+  ) async {
+    final user = FakeUserStateDataSource(
+      recents: [for (var i = 0; i < 12; i++) _recent('c$i', i)],
+    );
+    await pump(
+      tester,
+      user: user,
+      size: const Size(400, 2000),
+      overrides: [
+        lectureChaptersProvider.overrideWith(
+          (ref) async => {
+            for (var i = 0; i < 12; i++) 'c$i': ['o1'],
+          },
+        ),
+      ],
+    );
+    user.savePosition(
+      'c1',
+      const Duration(seconds: 500),
+      duration: const Duration(seconds: 1000),
+    );
+    await tap(tester, find.text('More'));
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.byType(ListTile)),
+      findsNWidgets(10),
+    );
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('a part of one chapter has no cards', (tester) async {
+    await pump(
+      tester,
+      read: const [ReadingPlace('s1', 'l1')],
+      at: contentsLocation('single'),
+    );
+    expect(find.text('Chapter 1'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Continue reading'), findsNothing);
   });
 
   testWidgets('side by side where there is room, nothing cut off on a phone', (
