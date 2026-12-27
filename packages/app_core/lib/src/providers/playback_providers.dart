@@ -317,15 +317,23 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       await _port.play();
       if (!superseded()) state = state.copyWith(error: null);
 
-      ref
-          .read(recentsProvider.notifier)
-          .record(UserTarget.lecture(lecture.id), lecture.title);
+      _recordRecent(current);
     } catch (e, st) {
       if (superseded()) return;
       _positionPending = false;
       debugPrint('PlaybackNotifier.load failed: $e\n$st');
       state = state.copyWith(isLoading: false, error: _playbackFailed);
     }
+  }
+
+  /// Records the class as listened to, once each time it is loaded.
+  void _recordRecent(_Current current) {
+    if (current.recorded) return;
+    current.recorded = true;
+    final lecture = current.lecture;
+    ref
+        .read(recentsProvider.notifier)
+        .record(UserTarget.lecture(lecture.id), lecture.title);
   }
 
   /// Opens the class loaded again when another version of its audio is
@@ -484,8 +492,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// moves within it ([seek], [playFrom]) or loads another class.
   Future<void> play() async {
     if (_current != null && _current?.lecture.id == _finishedId) return;
+    final current = _current;
     await ref.read(audioSessionPortProvider).setActive(true);
     await _port.play();
+    // One that was loaded paused is listened to from here.
+    if (current != null && current.started) _recordRecent(current);
   }
 
   Future<void> pause() async {
@@ -559,6 +570,9 @@ class _Current {
 
   /// Its audio is open and at its start position.
   bool started = false;
+
+  /// It is among the recents ([PlaybackNotifier._recordRecent]).
+  bool recorded = false;
 
   Duration position = Duration.zero;
   Duration duration;

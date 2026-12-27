@@ -73,7 +73,7 @@ void main() {
 
   group('load', () {
     test('startPlaying false leaves the session, the player and recents '
-        'alone; play() later activates the session', () async {
+        'alone; play() later activates the session and records it', () async {
       final h = harness();
       await h.load(a, startPlaying: false);
       expect(h.session.active, isEmpty);
@@ -85,6 +85,11 @@ void main() {
       await h.notifier.play();
       expect(h.session.active, [true]);
       expect(h.player.playCount, 1);
+      await h.notifier.pause();
+      await h.notifier.play();
+      expect(h.userState.recorded, [
+        'recordRecent:${const UserTarget.lecture('a').key}',
+      ], reason: 'once, not on every play');
     });
 
     test('a successful start records a recent', () async {

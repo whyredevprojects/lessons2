@@ -70,6 +70,19 @@ void main() {
       expect(await source.getRecentItems(), isEmpty);
     });
 
+    test('past its capacity the oldest goes, whatever its key', () async {
+      await source.recordRecent(const UserTarget.lecture('zzz'), 'Oldest');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      for (var i = 0; i < 200; i++) {
+        final id = 'a${'$i'.padLeft(3, '0')}';
+        await source.recordRecent(UserTarget.lecture(id), id);
+      }
+      final kept = {for (final r in await source.getRecentItems()) r.targetKey};
+      expect(kept, hasLength(200));
+      expect(kept, isNot(contains(const UserTarget.lecture('zzz').key)));
+      expect(kept, contains(const UserTarget.lecture('a000').key));
+    });
+
     test('watchRecent emits true after record, false after remove, '
         'and is unaffected by writes to other targets', () async {
       const target = UserTarget.lecture('lec1');
