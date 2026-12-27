@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import '../router/navigation_utils.dart';
 import '../widgets/lecture_tile.dart';
 import '../widgets/main_scaffold.dart';
+import '../widgets/page_actions.dart';
 import 'navigation_tag_page.dart' show extraContentHeader;
 
 class MetaTagPage extends ConsumerWidget {
@@ -28,18 +29,31 @@ class MetaTagPage extends ConsumerWidget {
       body: childrenAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(error: e),
-        data: (children) => NavigationTagScreen(
-          children: children,
-          isExtra: _extraChildren(ref, children),
-          header: extraContentHeader(isExtraContent: isExtraContent),
-          moreInitiallyExpanded: playingInExtra,
-          onChildTapped: (child) => navigateTo(context, child),
-          onPlayTapped: (child) =>
-              openAndPlayLecture(context, ref, child.lecture),
-          lectureTileBuilder: (ctx, lecture) => LectureTile(
-            lecture: lecture,
-            onTap: () => navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
-            onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+        data: (children) => Picking(
+          actions: pickActions(
+            context,
+            ref,
+            page: target,
+            order: [for (final c in children) c.target],
+          ),
+          builder: (context, picks) => NavigationTagScreen(
+            children: children,
+            picks: picks,
+            isExtra: _extraChildren(ref, children),
+            header: extraContentHeader(
+              isExtraContent: isExtraContent,
+              actions: PageActions(page: target, picks: picks, favorite: true),
+            ),
+            moreInitiallyExpanded: playingInExtra,
+            onChildTapped: (child) => navigateTo(context, child),
+            onPlayTapped: (child) =>
+                openAndPlayLecture(context, ref, child.lecture),
+            lectureTileBuilder: (ctx, lecture) => LectureTile(
+              lecture: lecture,
+              onTap: () =>
+                  navigateToTarget(ctx, UserTarget.lecture(lecture.id)),
+              onPlayTapped: () => openAndPlayLecture(ctx, ref, lecture),
+            ),
           ),
         ),
       ),
@@ -56,17 +70,10 @@ bool Function(NavigationChild)? _extraChildren(
 ) {
   final extraKeys = <String>{};
   for (final child in children) {
-    final target = _targetOf(child);
+    final target = child.target;
     final extra = ref.watch(isEffectivelyExtraProvider(target));
     if (!extra.hasValue) return null;
     if (extra.requireValue) extraKeys.add(target.key);
   }
-  return (child) => extraKeys.contains(_targetOf(child).key);
+  return (child) => extraKeys.contains(child.target.key);
 }
-
-UserTarget _targetOf(NavigationChild child) => switch (child) {
-  SubTagChild(:final tag) => UserTarget.navigationTag(tag.id),
-  LectureChild(:final lecture) => UserTarget.lecture(lecture.id),
-  SeriesChild(:final series) => UserTarget.series(series.id),
-  MetaTagChild(:final tag) => UserTarget.metaTag(tag.id),
-};

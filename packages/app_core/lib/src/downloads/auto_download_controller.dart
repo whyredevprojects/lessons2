@@ -2,6 +2,7 @@ import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../playback/lecture_queue.dart';
 import '../providers/app_settings_provider.dart';
 import '../providers/audio_version_providers.dart';
 import '../providers/infrastructure_providers.dart';
@@ -199,9 +200,7 @@ class AutoDownloadController extends _$AutoDownloadController {
       final (Lecture, String?)? next;
       try {
         // Read at walk time: a shell may change what "next" means.
-        next = await ref
-            .read(nextLectureResolverProvider)
-            .findNext(cursor, seriesId: cursorSeries);
+        next = await nextLecture(ref, cursor, seriesId: cursorSeries);
       } on Object {
         break; // offline, or the catalog failed: download what we have
       }

@@ -272,6 +272,7 @@ void main() {
     testWidgets('children effectively extra go behind More', (tester) async {
       await _pump(tester, LibraryPaths.metaTag('speaker_cohen'));
       await settle(tester);
+      await _scrollTo(tester, _toggle);
       expect(_toggle, findsOneWidget);
       await _open(
         tester,

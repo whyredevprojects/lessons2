@@ -19,6 +19,8 @@ route. It knows no app's data and no book by name.
   A language filter or any other choice goes in there.
 - **Each book's and part's page continues what was read and listened to in
   it**, with text_shell's `TextResumeCards` over the chapters under it.
+- **Plugins' actions on chapters** work on every part and on what is picked
+  from its page, a part standing for the chapters under it.
 - Names are shown as given. A name in the other script is set apart by
   direction here, whichever way the interface runs. The library may watch the
   interface's language, to give them in it.
@@ -27,4 +29,4 @@ route. It knows no app's data and no book by name.
 
 `test/text_library_test.dart` goes through the pages on the real reader, with
 the fakes of `text_shell_testing.dart`; `test/resume_test.dart` does the same
-for the cards that continue.
+for the cards that continue, and `test/picking_test.dart` for picking.

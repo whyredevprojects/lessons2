@@ -71,7 +71,7 @@ void main() {
     },
   );
 
-  testWidgets('bottom nav switches between Home, Progress and Favorites', (
+  testWidgets('bottom nav switches between Home, Goals and Favorites', (
     tester,
   ) async {
     final harness = await pumpApp(tester);
@@ -79,8 +79,8 @@ void main() {
 
     expectOnPage('home');
 
-    await tapAndSettle(tester, find.byKey(TestKeys.navProgress));
-    expectOnPage('progress');
+    await tapAndSettle(tester, find.byKey(TestKeys.navGoals));
+    expectOnPage('goals');
 
     await tapAndSettle(tester, find.byKey(TestKeys.navFavorites));
     expectOnPage('favorites');

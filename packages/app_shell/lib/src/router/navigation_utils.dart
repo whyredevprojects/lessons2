@@ -14,7 +14,7 @@ import 'web_history.dart';
 // another page of the same tab (drilling down, a recent item) therefore
 // *pushes* it, so Back returns to the page it was opened from. Jumps keep
 // `go`: breadcrumbs, and links from other tabs or from the shell (favorites,
-// progress, the mini player away from the library's tab), which switch to the
+// goals, the mini player away from the library's tab), which switch to the
 // library's tab and leave it at [/, target].
 
 /// Opens [child] one level down, over the current page: Back returns here.

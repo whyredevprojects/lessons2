@@ -1,6 +1,7 @@
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:emunas_data/emunas_data.dart' show EmunasCatalog;
+import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar, bookRoute;
@@ -22,16 +23,20 @@ LibraryConfig emunasLibrary(
   onAbout: showEmunasAbout,
   lecturePagePlugins: plugins,
   underMiniPlayer: (_) => const FromStartBar(),
+  itemsActions: const [SetGoalAction()],
   tabs: [
     LibraryTab(
       name: 'tanya',
-      label: (words) => words.pick(en: 'Tanya', he: 'תניא'),
+      label: tanyaName,
       icon: Icons.menu_book_outlined,
       selectedIcon: Icons.menu_book,
       route: bookRoute(),
     ),
+    goalsTab(),
   ],
 );
+
+String tanyaName(AppLocalizations words) => words.pick(en: 'Tanya', he: 'תניא');
 
 const _hebrewName = 'הגה"צ רבי משה וולפסון זצ"ל';
 

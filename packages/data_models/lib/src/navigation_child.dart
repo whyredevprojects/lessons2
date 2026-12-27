@@ -4,6 +4,7 @@ import 'lecture.dart';
 import 'meta_tag.dart';
 import 'navigation_tag.dart';
 import 'series.dart';
+import 'user_target.dart';
 
 part 'navigation_child.freezed.dart';
 part 'navigation_child.g.dart';
@@ -25,6 +26,13 @@ sealed class NavigationChild with _$NavigationChild {
     LectureChild(:final lecture) => lecture.title,
     SeriesChild(:final series) => series.title,
     MetaTagChild(:final tag) => tag.title,
+  };
+
+  UserTarget get target => switch (this) {
+    SubTagChild(:final tag) => UserTarget.navigationTag(tag.id),
+    LectureChild(:final lecture) => UserTarget.lecture(lecture.id),
+    SeriesChild(:final series) => UserTarget.series(series.id),
+    MetaTagChild(:final tag) => UserTarget.metaTag(tag.id),
   };
 
   /// The wrapped item's own (literal) `extra` flag; a meta tag is never

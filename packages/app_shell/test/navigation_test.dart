@@ -102,7 +102,6 @@ class _App {
 String _visiblePage() {
   for (final id in const [
     'home',
-    'progress',
     'favorites',
     'recents',
     'navigation',
@@ -244,20 +243,20 @@ void main() {
 
     testWidgets('the start tab is the saved start screen; going there '
         'keeps that tab\'s pages', (tester) async {
-      final app = _App(start: 'progress');
+      final app = _App(start: 'favorites');
       await app.pump(tester);
-      expect(app.location, '/progress');
+      expect(app.location, '/favorites');
       await app.tap(tester, TestKeys.navHome);
       await app.drill(tester);
 
-      // Back within the library first, then from its root to Progress.
+      // Back within the library first, then from its root to Favorites.
       await app.systemBack(tester);
       expect(app.location, '/nav/genesis');
       await app.tap(tester, TestKeys.appBarBack);
       await app.tap(tester, TestKeys.appBarBack);
       expect(app.location, '/');
       await app.systemBack(tester);
-      expect(app.location, '/progress');
+      expect(app.location, '/favorites');
       expect(app.platformCalls, isNot(contains('SystemNavigator.pop')));
     });
   });

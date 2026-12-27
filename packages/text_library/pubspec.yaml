@@ -12,6 +12,8 @@ dependencies:
     path: ../l10n
   text_shell:
     path: ../text_shell
+  ui:
+    path: ../ui
   flutter:
     sdk: flutter
   material_ui: ^1.10.0

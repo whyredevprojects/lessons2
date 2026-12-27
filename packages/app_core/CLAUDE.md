@@ -1,7 +1,7 @@
 # CLAUDE.md — packages/app_core
 
 The shell-independent core every shell builds on: the Riverpod providers for
-content, playback, saved positions, progress, favorites, recents, downloads
+content, playback, saved positions, completions, favorites, recents, downloads
 and settings, the audio ports, `PlaybackErrorListener` and
 `PlaybackSessionHost`. No routing and no pages — those belong to a shell
 (`app_shell` is the lecture-library shell).
@@ -15,6 +15,7 @@ and settings, the audio ports, `PlaybackErrorListener` and
 - A shell changes core behaviour by overriding a provider, not by adding
   branches here. Overridable today: the two infrastructure providers (must be
   overridden), `nextLectureResolverProvider` (autoplay's notion of "next"),
+  `lectureQueueProvider` (a list the listener goes through, asked before it),
   `lectureTopicsSourceProvider` (class topics; none by default) and
   `alternateAudioProvider` (a second version of the audio; none by default).
 - **The app's look is one app-wide preference** (`AppearanceMode`, saved by
@@ -94,9 +95,6 @@ is the effective one. Rules that follow from it:
 - Autoplay and its look-ahead (`NextLectureFinder`) never move from normal
   content into extras; from an extra class they continue inside its extra
   root and skip extras again once out of it.
-- Progress leaves extras out of a module that is not extra (totals and
-  "Next up"); an extra module counts everything in it and, like every
-  module, appears only once started.
 - A home tile's own flag is for the home list; the tag it targets carries
   the flag that everything else reads.
 
@@ -118,47 +116,16 @@ a saved resume offset can watch this without blocking on `PlaybackNotifier`.
 `savedPositionsProvider` edits the saved position of a class that is not
 loaded (a page's seek and skip for it), never touching the player.
 
-### `progress_providers.dart` + `progress_types.dart`
-Riverpod surface for completion / progress tracking. `completionsList` is the
-single Hive watch on the completions box — every other completion-derived
-provider (`completedLectureIds`, `progressSummary`, `tagProgress`,
-`nextUpForSeries`) is computed from it so the UI never opens more than one
-`box.watch()` subscription regardless of how many progress widgets are
-mounted. `isLectureCompleted(lectureId)` is a per-lecture stream wired directly to
-`UserStateDataSource.watchCompleted`; use it on single-lecture pages where
-`AsyncValue` loading/error states matter. Lists and tiles must derive
-completion via `completedLectureIdsProvider.select(...)` to preserve the
-single-watcher invariant.
+### `completion_providers.dart`
+Which classes were heard to their ends. `completionsList` is the single Hive
+watch on the completions box: whatever else is worked out from completions
+(here or in a package above) watches it, so the UI never opens more than one
+`box.watch()`. `isLectureCompleted(lectureId)` is a stream of its own, for
+single-lecture pages where `AsyncValue` states matter; lists and tiles use
+`completedLectureIdsProvider.select(...)`.
 
-**Index-based progress (performance).** `progressIndexProvider` (keepAlive)
-walks all progress-tracked modules once on first access and builds a
-`ProgressIndex` that maps each module tag id to its ordered list of lectures
-and provides a reverse `lectureId → moduleId` lookup. All per-module
-providers (`tagProgress`, `nextUpLectureForTag`, `lectureIdsUnderTag`) read
-from this index instead of re-walking the nav tree. `startedModuleIdsProvider`
-derives the set of modules the user has at least one completion in by crossing
-`completionsList` with the reverse map — cheap derived work, no tree walk.
-The Progress page drives its per-module fanout from `startedModuleIdsProvider`
-so un-started modules never trigger any per-module provider evaluation.
-
-**Progress denominators (product decision).** The index walk (and therefore
-`lectureIdsUnderTag`) traverses sub-tags, series, and direct lecture children
-but intentionally skips `MetaTagChild`. Meta tags are cross-cutting filters
-(speaker, topic, …) — counting them would let one lecture inflate the
-denominators of every meta dimension it appears in, and a lecture that
-lives only behind a meta tag would have no obvious "home" tag for its
-progress. Net effect:
-- A lecture reachable through any navigation tag counts toward that tag's
-  progress (and toward `progressSummary` if completed).
-- A lecture reachable *only* through a meta tag is silently excluded from
-  every per-tag denominator. If such a lecture should count, surface it
-  through the navigation tree as well.
-- Extra items under a module that is not extra are excluded too (see
-  "Extra items" above).
-
-The fixture test
-`packages/app_core/test/progress_providers_test.dart`
-("MetaTagChild lectures are excluded from denominators") pins this rule.
+There is no progress by section here, on purpose: what a listener sets out to
+finish is theirs to say, in the [`goals`](../goals/CLAUDE.md) package.
 
 ### `topics_providers.dart`
 Optional class topics (`LectureTopics` in `data_models`): an app that has

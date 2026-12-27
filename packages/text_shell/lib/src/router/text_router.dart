@@ -5,27 +5,26 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../providers/text_providers.dart';
 import '../widgets/text_shell_scaffold.dart';
-import 'book_route.dart';
 import 'text_routes.dart';
 import 'text_tabs.dart';
 
 part 'text_router.g.dart';
 
-/// Tabs, in order ([TextTab]): the text, the lecture library ("Classes"),
-/// favorites and progress; the Downloads page opens over them. The app
+/// The tabs ([textTabsProvider]); the Downloads page opens over them. The app
 /// opens on the saved start screen (a long-press on a tab), the text by
 /// default; the text opens at the last place read, else at the contents.
 @Riverpod(keepAlive: true)
 GoRouter textRouter(Ref ref) {
   // Kept alive: one router for the app's life (a new one would lose the
   // navigation stack); disposed with the container.
-  final tab = TextTab.byName(ref.read(appSettingsProvider).startDestination);
+  final tabs = ref.read(textTabsProvider);
+  final start = tabs.startIndex(ref.read(appSettingsProvider).startDestination);
   final lastRead = ref.read(textSettingsProvider).lastRead;
   final router = shellRouter(
     homeLocation: TextRoutes.home,
-    initialLocation: tab == TextTab.text && lastRead != null
+    initialLocation: start == 0 && lastRead != null
         ? TextRoutes.chapter(lastRead.chapterKey, lineId: lastRead.lineId)
-        : tab.route,
+        : tabs[start].location,
     routes: [
       // Over the shell, full screen: Back returns to the tab it came from.
       downloadsRoute(homeLocation: TextRoutes.home),
@@ -33,12 +32,8 @@ GoRouter textRouter(Ref ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             TextShellScaffold(navigationShell: navigationShell, state: state),
-        // In TextTab's order.
         branches: [
-          StatefulShellBranch(routes: [bookRoute()]),
-          StatefulShellBranch(routes: [lectureLibraryRoute()]),
-          StatefulShellBranch(routes: [favoritesRoute()]),
-          StatefulShellBranch(routes: [progressRoute()]),
+          for (final tab in tabs) StatefulShellBranch(routes: [tab.route]),
         ],
       ),
     ],

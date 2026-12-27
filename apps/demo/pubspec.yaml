@@ -17,6 +17,8 @@ dependencies:
     path: ../../packages/app_shell
   offline:
     path: ../../packages/offline
+  goals:
+    path: ../../packages/goals
   flutter:
     sdk: flutter
   material_ui: ^1.10.0

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
+import 'package:ui/ui.dart' show Pickable, Picking, Picks;
 
 import 'library.dart';
 import 'library_providers.dart';
@@ -14,11 +15,18 @@ import 'library_route.dart';
 class ContentsList extends ConsumerWidget {
   const ContentsList({
     super.key,
+    this.name = '',
+    this.part,
     required this.header,
     this.nodes = const [],
     this.chapters = const [],
   });
 
+  /// What this is the contents of.
+  final String name;
+
+  /// The part it is, when it is one that something can be done with.
+  final ChapterPick? part;
   final Widget header;
   final List<ContentsNode> nodes;
   final List<ContentsChapter> chapters;
@@ -43,60 +51,98 @@ class ContentsList extends ConsumerWidget {
       for (final c in chapters)
         if (c.number == null) c,
     ];
+    final parts = {
+      for (final n in nodes) _nodeId(n): n.chapterKeys,
+      for (final c in [...named, ...numbered]) c.key: [c.key],
+    };
+    final nodeIds = {for (final n in nodes) _nodeId(n): n.id};
     return Material(
       color: Theme.of(context).colorScheme.surface,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final side = box.maxWidth > _maxWidth
-              ? (box.maxWidth - _maxWidth) / 2
-              : 0.0;
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: side),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    SliverToBoxAdapter(child: header),
-                    SliverList.builder(
-                      itemCount: nodes.length,
-                      itemBuilder: (context, i) => _NodeTile(nodes[i]),
-                    ),
-                    SliverList.builder(
-                      itemCount: named.length,
-                      itemBuilder: (context, i) => _ChapterTile(
-                        named[i],
-                        classes(named[i].key),
-                        bookHasClasses: bookHasClasses,
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                      sliver: SliverGrid.builder(
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 96,
-                              mainAxisExtent: 72,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 8,
-                            ),
-                        itemCount: numbered.length,
-                        itemBuilder: (context, i) => _NumberCard(
-                          numbered[i],
-                          classes(numbered[i].key),
-                          bookHasClasses: bookHasClasses,
+      child: Picking(
+        actions: chapterPickActions(
+          context,
+          ref,
+          name: name,
+          ids: [...parts.keys],
+          keysOf: (id) => parts[id]!,
+          partIdOf: (id) => nodeIds[id],
+        ),
+        builder: (context, picks) => LayoutBuilder(
+          builder: (context, box) {
+            final side = box.maxWidth > _maxWidth
+                ? (box.maxWidth - _maxWidth) / 2
+                : 0.0;
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: side),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(child: header),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: ContentsActions(part: part, picks: picks),
                         ),
                       ),
-                    ),
-                  ],
+                      SliverList.builder(
+                        itemCount: nodes.length,
+                        itemBuilder: (context, i) => Pickable(
+                          picks: picks,
+                          id: _nodeId(nodes[i]),
+                          title: nodes[i].name,
+                          subtitle: context.l10n.chapterCount(
+                            nodes[i].chapterCount,
+                          ),
+                          child: _NodeTile(nodes[i]),
+                        ),
+                      ),
+                      SliverList.builder(
+                        itemCount: named.length,
+                        itemBuilder: (context, i) => Pickable(
+                          picks: picks,
+                          id: named[i].key,
+                          title: named[i].name,
+                          child: _ChapterTile(
+                            named[i],
+                            classes(named[i].key),
+                            bookHasClasses: bookHasClasses,
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                        sliver: SliverGrid.builder(
+                          gridDelegate:
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 96,
+                                mainAxisExtent: 72,
+                                crossAxisSpacing: 8,
+                                mainAxisSpacing: 8,
+                              ),
+                          itemCount: numbered.length,
+                          itemBuilder: (context, i) => _NumberCard(
+                            numbered[i],
+                            classes(numbered[i].key),
+                            bookHasClasses: bookHasClasses,
+                            picks: picks,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
+
+/// Apart from the chapters' keys.
+String _nodeId(ContentsNode node) => 'part:${node.id}';
 
 void _openChapter(BuildContext context, ContentsChapter chapter) =>
     // Over this page, so that Back comes back to it.
@@ -164,11 +210,17 @@ class _ChapterTile extends StatelessWidget {
 }
 
 class _NumberCard extends StatelessWidget {
-  const _NumberCard(this.chapter, this.classes, {required this.bookHasClasses});
+  const _NumberCard(
+    this.chapter,
+    this.classes, {
+    required this.bookHasClasses,
+    this.picks,
+  });
 
   final ContentsChapter chapter;
   final int classes;
   final bool bookHasClasses;
+  final Picks? picks;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +228,11 @@ class _NumberCard extends StatelessWidget {
     final card = quiet ? Card.outlined : Card.filled;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
+    final picks = this.picks;
+    final picking = picks != null && picks.active;
+    final picked = picking && picks.has(chapter.key);
+    void tap() =>
+        picking ? picks.toggle(chapter.key) : _openChapter(context, chapter);
     return Semantics(
       button: true,
       label: classes > 0
@@ -184,12 +241,16 @@ class _NumberCard extends StatelessWidget {
           ? '${chapter.name}, ${context.l10n.noClasses}'
           : chapter.name,
       excludeSemantics: true,
-      onTap: () => _openChapter(context, chapter),
+      checked: picking ? picked : null,
+      onTap: tap,
+      onLongPress: picks == null ? null : () => picks.start(chapter.key),
       child: card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
+        color: picked ? theme.colorScheme.primaryContainer : null,
         child: InkWell(
-          onTap: () => _openChapter(context, chapter),
+          onTap: tap,
+          onLongPress: picks == null ? null : () => picks.start(chapter.key),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

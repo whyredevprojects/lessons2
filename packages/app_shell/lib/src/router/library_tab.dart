@@ -47,8 +47,8 @@ final class LibraryTab {
   );
 }
 
-/// The shell's tabs, in order: the library, the app's own, then Progress
-/// and Favorites. The one list the router's branches, the tab bar and the
+/// The shell's tabs, in order: the library, the app's own, then
+/// Favorites. The one list the router's branches, the tab bar and the
 /// start screen all follow.
 @Riverpod(keepAlive: true)
 List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
@@ -61,14 +61,6 @@ List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
     key: TestKeys.navHome,
   ),
   ...ref.read(libraryConfigProvider).tabs,
-  LibraryTab(
-    name: 'progress',
-    label: (w) => w.progress,
-    icon: Icons.trending_up_outlined,
-    selectedIcon: Icons.trending_up,
-    route: progressRoute(),
-    key: TestKeys.navProgress,
-  ),
   LibraryTab(
     name: 'favorites',
     label: (w) => w.favorites,

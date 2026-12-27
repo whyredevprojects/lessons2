@@ -90,6 +90,7 @@ class FakeReaderPlayback extends PlaybackNotifier {
     String? seriesId,
     Duration? startAt,
     bool startPlaying = true,
+    bool inQueue = false,
   }) async {
     state = PlaybackState(
       currentLecture: lecture,

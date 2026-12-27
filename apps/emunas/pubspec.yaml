@@ -25,6 +25,11 @@ dependencies:
     path: ../../packages/class_notes
   offline:
     path: ../../packages/offline
+  # Goals of classes, and of the text's chapters.
+  goals:
+    path: ../../packages/goals
+  text_goals:
+    path: ../../packages/text_goals
   # The reader the Tanya opens in, and the format it reads.
   text_shell:
     path: ../../packages/text_shell

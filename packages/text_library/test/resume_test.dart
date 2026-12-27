@@ -346,14 +346,18 @@ void main() {
     expect(find.text('Torah Ohr · Chapter 1'), findsOneWidget);
   });
 
-  Future<void> load(String id, {int at = 0, bool playing = false}) async =>
-      container
-          .read(playbackProvider.notifier)
-          .load(
-            await container.read(contentDataSourceProvider).getLecture(id),
-            startAt: Duration(seconds: at),
-            startPlaying: playing,
-          );
+  Future<void> load(
+    String id, {
+    int at = 0,
+    bool playing = false,
+    bool inQueue = false,
+  }) async => container
+      .read(playbackProvider.notifier)
+      .load(
+        await container.read(contentDataSourceProvider).getLecture(id),
+        startAt: Duration(seconds: at),
+        startPlaying: playing,
+      );
 
   testWidgets('a class restored in the player opens where it stopped', (
     tester,

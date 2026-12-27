@@ -30,10 +30,10 @@ const _previewTabs = <NavTab>[
     destinationKey: TestKeys.navHome,
   ),
   NavTab(
-    icon: Icons.trending_up_outlined,
-    selectedIcon: Icons.trending_up,
-    label: 'Progress',
-    destinationKey: TestKeys.navProgress,
+    icon: Icons.flag_outlined,
+    selectedIcon: Icons.flag,
+    label: 'Goals',
+    destinationKey: TestKeys.navGoals,
   ),
   NavTab(
     icon: Icons.favorite_outline,
@@ -237,9 +237,9 @@ Widget previewAppScaffoldHome() => AppScaffold(
   onNavIndexChanged: (_) {},
 );
 
-@Preview(name: 'AppScaffold - progress tab')
-Widget previewAppScaffoldProgress() => AppScaffold(
-  body: const Center(child: Text('Progress content')),
+@Preview(name: 'AppScaffold - goals tab')
+Widget previewAppScaffoldGoals() => AppScaffold(
+  body: const Center(child: Text('Goals content')),
   currentNavIndex: 1,
   onNavIndexChanged: (_) {},
 );

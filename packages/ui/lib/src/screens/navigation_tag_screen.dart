@@ -7,6 +7,7 @@ import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
 import '../widgets/more_group.dart';
+import '../widgets/picking.dart';
 
 class NavigationTagScreen extends StatelessWidget {
   final List<NavigationChild> children;
@@ -31,6 +32,10 @@ class NavigationTagScreen extends StatelessWidget {
   /// Opens the "More" group (e.g. when the class being played is in it).
   final bool moreInitiallyExpanded;
 
+  /// Picks children by the keys of their [NavigationChild.target]s; null
+  /// when they can't be picked.
+  final Picks? picks;
+
   const NavigationTagScreen({
     super.key,
     required this.children,
@@ -41,6 +46,7 @@ class NavigationTagScreen extends StatelessWidget {
     this.isExtra,
     this.moreLabel,
     this.moreInitiallyExpanded = false,
+    this.picks,
   });
 
   static bool _literalExtra(NavigationChild child) => child.extra;
@@ -76,6 +82,7 @@ class NavigationTagScreen extends StatelessWidget {
           : null,
       lectureTileBuilder: lectureTileBuilder,
       inGrid: columns > 1,
+      picks: picks,
     );
 
     final header = this.header;
@@ -142,6 +149,7 @@ class _NavigationChildTile extends StatelessWidget {
   final VoidCallback? onPlayTapped;
   final Widget Function(BuildContext, Lecture)? lectureTileBuilder;
   final bool inGrid;
+  final Picks? picks;
 
   const _NavigationChildTile({
     required this.child,
@@ -149,24 +157,12 @@ class _NavigationChildTile extends StatelessWidget {
     this.onPlayTapped,
     this.lectureTileBuilder,
     required this.inGrid,
+    this.picks,
   });
 
   @override
   Widget build(BuildContext context) {
-    final tileKey = switch (child) {
-      SubTagChild(:final tag) => TestKeys.navigationChildTile(
-        UserTarget.navigationTag(tag.id).key,
-      ),
-      LectureChild(:final lecture) => TestKeys.navigationChildTile(
-        UserTarget.lecture(lecture.id).key,
-      ),
-      SeriesChild(:final series) => TestKeys.navigationChildTile(
-        UserTarget.series(series.id).key,
-      ),
-      MetaTagChild(:final tag) => TestKeys.navigationChildTile(
-        UserTarget.metaTag(tag.id).key,
-      ),
-    };
+    final tileKey = TestKeys.navigationChildTile(child.target.key);
     // A grid's tiles are one height, with room for two lines.
     Text name(String title) => inGrid
         ? Text(title, maxLines: 2, overflow: TextOverflow.ellipsis)
@@ -232,11 +228,26 @@ class _NavigationChildTile extends StatelessWidget {
       ),
     };
 
+    final row = Pickable(
+      picks: picks,
+      id: child.target.key,
+      title: child.title,
+      subtitle: switch (child) {
+        SubTagChild(:final tag) => tag.description,
+        LectureChild(:final lecture) when lecture.durationSeconds > 0 =>
+          formatLength(context.l10n, lecture.durationSeconds),
+        SeriesChild(:final series) => context.l10n.partCount(
+          series.lectureRefs.length,
+        ),
+        _ => null,
+      },
+      child: tile,
+    );
     // Wrap in Card for grid visual polish when in a multi-column grid
     if (inGrid) {
-      return Card(margin: EdgeInsets.zero, child: tile);
+      return Card(margin: EdgeInsets.zero, child: row);
     }
-    return tile;
+    return row;
   }
 }
 

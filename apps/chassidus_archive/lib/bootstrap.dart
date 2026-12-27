@@ -5,16 +5,17 @@ import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:goals/goals.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:offline/offline.dart';
+import 'package:text_goals/text_goals.dart';
 import 'package:text_shell/text_shell.dart';
 
 import 'archive_app.dart';
 import 'src/archive_content.dart';
 import 'src/archive_library.dart';
 import 'src/archive_notes.dart';
-import 'src/archive_progress.dart';
 import 'src/archive_study_guide.dart';
 import 'src/catalog_index.dart';
 import 'src/sefarim_text.dart';
@@ -69,15 +70,32 @@ Future<void> bootstrapArchive() async {
             plugins: [SefarimPlugin(sefarim), notes],
           ),
         ),
-        archiveProgress,
+        ...goalsOverrides(
+          store: await HiveGoalStore.open(),
+          kinds: const [ClassGoals(), ChapterGoals()],
+          classesUnder: (ref) {
+            final content =
+                ref.watch(contentDataSourceProvider) as ArchiveContent;
+            return (page) async => [
+              for (final c in content.classesUnder(page))
+                GoalItem(c.id, seconds: c.seconds),
+            ];
+          },
+        ),
         ...textReaderOverrides(
           source: sefarim,
           settings: await HiveTextSettingsStore.open(),
           layout: SefarimLayout(sefarim),
-          plugins: archiveStudyGuide(
-            ArchiveStudyGuides(sefarim, loadAsset),
-            notes: notes,
-          ),
+          plugins: [
+            TextGoalsPlugin(
+              marks: await HiveChapterMarksStore.open(),
+              classesOfChapter: sefarim.classesOfChapter,
+            ),
+            ...archiveStudyGuide(
+              ArchiveStudyGuides(sefarim, loadAsset),
+              notes: notes,
+            ),
+          ],
         ),
         ...sefarim.overrides,
       ],

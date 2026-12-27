@@ -5,12 +5,14 @@ import 'package:app_shell/app_shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:goals/goals.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:l10n/l10n.dart';
 import 'package:offline/offline.dart';
 import 'package:shaar_hayichud_snapshot/shaar_hayichud_snapshot.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_sections/text_sections.dart';
+import 'package:text_goals/text_goals.dart';
 import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
@@ -72,6 +74,7 @@ Future<void> bootstrapShaarHayichud() async {
     StudyGuidePlugin(
       source: PublishedStudySource(cache: await HiveStudyCache.open()),
     ),
+    TextGoalsPlugin(marks: await HiveChapterMarksStore.open()),
   ];
 
   runApp(
@@ -80,6 +83,17 @@ Future<void> bootstrapShaarHayichud() async {
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),
+        libraryConfigProvider.overrideWithValue(
+          LibraryConfig(
+            itemsActions: const [SetGoalAction()],
+            tabs: [goalsTab()],
+          ),
+        ),
+        ...goalsOverrides(
+          store: await HiveGoalStore.open(),
+          // The text comes first here.
+          kinds: const [ChapterGoals(), ClassGoals()],
+        ),
         lectureTopicsSourceProvider.overrideWith(
           (ref) => OutlineTopicsSource(
             textSource,

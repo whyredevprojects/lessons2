@@ -3,7 +3,6 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/lecture_library.dart';
 import 'package:data_mock/data_mock.dart';
 import 'package:data_models/data_models.dart';
-import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +119,8 @@ Future<void> _settle(WidgetTester tester) async {
 
 Finder _key(Key key) => find.byKey(key);
 final _back = find.byKey(TestKeys.appBarBack);
-Finder _tab(TextTab tab) => find.text(tab.label(englishWords));
+final _classesTab = find.byKey(TestKeys.navHome);
+final _favoritesTab = find.byKey(TestKeys.navFavorites);
 
 void main() {
   testWidgets('Classes tab: system Back goes up one level at a time', (
@@ -157,7 +157,7 @@ void main() {
     expect(app.location, TextRoutes.home);
     expect(_back, findsNothing);
 
-    await app.tap(tester, _tab(TextTab.classes));
+    await app.tap(tester, _classesTab);
     expect(_back, findsNothing);
     await app.tap(tester, _key(TestKeys.topLevelTile('top_torah')));
     expect(_back, findsOneWidget);
@@ -169,14 +169,14 @@ void main() {
       'start tab\'s root it leaves the app', (tester) async {
     final app = _App();
     await app.pump(tester);
-    await app.tap(tester, _tab(TextTab.favorites));
+    await app.tap(tester, _favoritesTab);
     expect(app.location, '/favorites');
     await app.systemBack(tester);
     expect(app.location, TextRoutes.home);
     expect(app.platformCalls, isNot(contains('SystemNavigator.pop')));
 
     // The Classes tab keeps its pages: Back walks them, then goes to Text.
-    await app.tap(tester, _tab(TextTab.classes));
+    await app.tap(tester, _classesTab);
     await app.tap(tester, _key(TestKeys.topLevelTile('top_torah')));
     await app.systemBack(tester);
     expect(app.location, '/');

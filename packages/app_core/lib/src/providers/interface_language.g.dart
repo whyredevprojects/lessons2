@@ -47,7 +47,7 @@ final class DeviceLanguageProvider
   }
 }
 
-String _$deviceLanguageHash() => r'8c03d0e9e9f1d337d9bd99614e0bf7cd5e666d94';
+String _$deviceLanguageHash() => r'727e86cb59882b12ab8a7d81c598978557f6831c';
 
 /// The language the device asks for ([InterfaceLanguage.forDevice]), kept up
 /// to date when its settings change.

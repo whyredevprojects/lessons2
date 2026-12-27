@@ -5,10 +5,12 @@ import 'package:emunas_data/emunas_data.dart' as em;
 import 'package:emunas_snapshot/emunas_snapshot.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:goals/goals.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:offline/offline.dart';
 import 'package:seforim_offline/seforim_offline.dart' show SeforimLibrary;
+import 'package:text_goals/text_goals.dart';
 import 'package:text_shell/text_shell.dart';
 
 import 'emunas_app.dart';
@@ -88,9 +90,18 @@ Future<void> bootstrapEmunas() async {
               alignments: alignments,
             ),
             TanyaGuideLanguage(catalog, notes: notes, alignments: alignments),
+            TextGoalsPlugin(marks: await HiveChapterMarksStore.open()),
           ],
         ),
         ...alignments.overrides,
+        // What a goal of the whole text is called.
+        textShellTitleProvider.overrideWith(
+          (ref) => tanyaName(ref.watch(interfaceWordsProvider)),
+        ),
+        ...goalsOverrides(
+          store: await HiveGoalStore.open(),
+          kinds: const [ClassGoals(), ChapterGoals()],
+        ),
         alternateAudioProvider.overrideWith(
           (ref) => improvedAudio(ref.watch(interfaceWordsProvider)),
         ),

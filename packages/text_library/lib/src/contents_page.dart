@@ -22,6 +22,12 @@ class ContentsPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final node = path.last;
     return ContentsList(
+      name: node.name,
+      part: ChapterPick(
+        name: node.name,
+        keys: [...node.chapterKeys],
+        partId: node.id,
+      ),
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

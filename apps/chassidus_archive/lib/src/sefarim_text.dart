@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart' as text;
+import 'package:text_goals/text_goals.dart' show ChapterClass, ClassesOfChapter;
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
@@ -199,6 +200,29 @@ class SefarimText implements TextSource {
 
   static bool _passes(Recording r, Set<String> hidden) =>
       !hidden.contains(r.language?.code);
+
+  /// Known from the contents, for a goal of many chapters: opening each to
+  /// find out would read whole sefarim. A teacher who gave a sefer more than
+  /// once has a course for each of its series.
+  ClassesOfChapter classesOfChapter(Ref ref) {
+    final hidden = ref.watch(hiddenLanguagesProvider);
+    final words = ref.watch(interfaceWordsProvider);
+    return (key) async {
+      return [
+        for (final r in classesOn(key, (r) => _passes(r, hidden)))
+          // Those whose speaker isn't known are not one teacher's.
+          if (r.speaker case final speaker?)
+            ChapterClass(
+              id: r.id,
+              seriesId: seriesIdOf(r),
+              series: teacherOf(r, words),
+              course: r.group?.id ?? r.id,
+              seconds: (r.duration ?? Duration.zero).inSeconds,
+              apart: speaker.isRebbe,
+            ),
+      ];
+    };
+  }
 
   int _count(String key, Set<String> hidden) => _chapters[key]!.recordings
       .where((row) => _passes(index.catalog.recordings[row], hidden))

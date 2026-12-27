@@ -55,9 +55,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get favorites => 'מועדפים';
 
   @override
-  String get progress => 'התקדמות';
-
-  @override
   String get downloads => 'הורדות';
 
   @override
@@ -221,56 +218,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String partCountMore(String parts, int more) {
     return '$parts · ועוד $more';
-  }
-
-  @override
-  String get myProgress => 'ההתקדמות שלי';
-
-  @override
-  String get completed => 'הושלם';
-
-  @override
-  String get totalLength => 'משך כולל';
-
-  @override
-  String lecturesUnit(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'שיעורים',
-      one: 'שיעור',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get completedUnit => 'הושלמו';
-
-  @override
-  String get nothingInProgress => 'אין עדיין שיעורים בתהליך';
-
-  @override
-  String get nothingInProgressDetail =>
-      'שיעור שהתחילו לשמוע יופיע כאן, ואפשר להמשיך מהמקום שבו נעצר.';
-
-  @override
-  String get modules => 'יחידות';
-
-  @override
-  String get reset => 'איפוס';
-
-  @override
-  String progressOf(int done, int total, int percent) {
-    return '$done מתוך $total ($percent%)';
-  }
-
-  @override
-  String nextUp(String title) {
-    return 'הבא בתור: $title';
   }
 
   @override
@@ -579,17 +526,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pageNotFound => 'הדף לא נמצא';
-
-  @override
-  String get resetProgress => 'לאפס את ההתקדמות?';
-
-  @override
-  String get resetProgressDetail => 'כל השיעורים ביחידה זו יסומנו כלא הושלמו.';
-
-  @override
-  String resetFailed(String error) {
-    return 'האיפוס נכשל: $error';
-  }
 
   @override
   String get offState => 'כבוי';
@@ -1312,4 +1248,288 @@ class AppLocalizationsHe extends AppLocalizations {
   String playClassFrom(String ordinal, String time) {
     return 'ניגון שיעור $ordinal מ־$time';
   }
+
+  @override
+  String get goals => 'יעדים';
+
+  @override
+  String get noGoals => 'אין עדיין יעדים';
+
+  @override
+  String get noGoalsDetail =>
+      'אפשר לקבוע יעד: בכל דבר שרוצים ללמוד יש כפתור ״קביעה כיעד״.';
+
+  @override
+  String get browseClasses => 'לשיעורים';
+
+  @override
+  String get browseText => 'לספרים';
+
+  @override
+  String get setAsGoal => 'קביעה כיעד';
+
+  @override
+  String get yourGoal => 'יעד שלך';
+
+  @override
+  String get addToGoal => 'הוספה ליעד';
+
+  @override
+  String get setAGoal => 'קביעת יעד';
+
+  @override
+  String get goalName => 'שם';
+
+  @override
+  String get setGoal => 'קביעה';
+
+  @override
+  String get orAddToGoal => 'או הוספה ליעד קיים';
+
+  @override
+  String classesDoneAlready(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString מאלה כבר הושמעו, והם נחשבים כגמורים.',
+      two: 'שניים מאלה כבר הושמעו, והם נחשבים כגמורים.',
+      one: 'אחד מאלה כבר הושמע, והוא נחשב כגמור.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chaptersDoneAlready(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString מאלה כבר גמורים.',
+      two: 'שניים מאלה כבר גמורים.',
+      one: 'אחד מאלה כבר גמור.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bigGoal => 'זה יעד גדול. אפשר גם להתחיל בחלק ממנו.';
+
+  @override
+  String get nothingForGoal => 'אין כאן מה לקבוע כיעד.';
+
+  @override
+  String get goalSet => 'היעד נקבע';
+
+  @override
+  String addedToGoal(String name) {
+    return 'נוסף ליעד $name';
+  }
+
+  @override
+  String alreadyInGoal(String name) {
+    return 'כבר נמצא ביעד $name';
+  }
+
+  @override
+  String get resumeGoal => 'המשך';
+
+  @override
+  String get startGoal => 'התחלה';
+
+  @override
+  String get listen => 'האזנה';
+
+  @override
+  String nextInGoal(String title) {
+    return 'הבא: $title';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return 'נותרו $time';
+  }
+
+  @override
+  String classesDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString שיעורים',
+      two: 'שני שיעורים',
+      one: 'שיעור אחד',
+    );
+    return '$doneString מתוך $_temp0';
+  }
+
+  @override
+  String chaptersDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString פרקים',
+      two: 'שני פרקים',
+      one: 'פרק אחד',
+    );
+    return '$doneString מתוך $_temp0';
+  }
+
+  @override
+  String heardLately(String time) {
+    return '$time הושמעו בשבעת הימים האחרונים';
+  }
+
+  @override
+  String chaptersLately(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString פרקים',
+      two: 'שני פרקים',
+      one: 'פרק אחד',
+    );
+    return '$_temp0 בשבעת הימים האחרונים';
+  }
+
+  @override
+  String classesLeft(String time) {
+    return 'נותרו כ־$time של שיעורים';
+  }
+
+  @override
+  String classesLeftOn(String time, int count, int total) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'נותרו כ־$time של שיעורים, על $countString מתוך $totalString פרקים';
+  }
+
+  @override
+  String goalFinished(String name) {
+    return 'סיימת את $name!';
+  }
+
+  @override
+  String finishedOn(String date) {
+    return 'הסתיים ב־$date';
+  }
+
+  @override
+  String get finishedGoals => 'יעדים שהושלמו';
+
+  @override
+  String get renameGoal => 'שינוי שם';
+
+  @override
+  String get save => 'שמירה';
+
+  @override
+  String get deleteGoal => 'מחיקת היעד';
+
+  @override
+  String get deleteGoalQuestion => 'למחוק את היעד?';
+
+  @override
+  String get deleteGoalDetail => 'מה שסומן או הושמע יישאר מסומן.';
+
+  @override
+  String get delete => 'מחיקה';
+
+  @override
+  String get goalGone => 'היעד נמחק';
+
+  @override
+  String get removeFromGoal => 'הסרה מהיעד';
+
+  @override
+  String get doneUpToHere => 'גמור עד כאן';
+
+  @override
+  String get markDone => 'סימון כגמור';
+
+  @override
+  String get doneWord => 'גמור';
+
+  @override
+  String get undo => 'ביטול';
+
+  @override
+  String get markChapterDone => 'סימון הפרק כגמור';
+
+  @override
+  String doneInGoal(String progress, String name) {
+    return '$progress ביעד $name';
+  }
+
+  @override
+  String get seeGoal => 'ליעד';
+
+  @override
+  String get heardOnChapter => 'השיעור על פרק זה כבר הושמע. האם הפרק גמור?';
+
+  @override
+  String get noPreference => 'ללא העדפה';
+
+  @override
+  String onChapters(int count, int total) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'על $countString מתוך $totalString פרקים';
+  }
+
+  @override
+  String get notAvailableAnyMore => 'אינו עוד בספרייה';
+
+  @override
+  String get select => 'בחירה';
+
+  @override
+  String selectedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString נבחרו';
+  }
+
+  @override
+  String get addToFavorites => 'הוספה למועדפים';
+
+  @override
+  String get moreActions => 'פעולות נוספות';
 }

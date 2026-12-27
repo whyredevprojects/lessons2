@@ -17,10 +17,12 @@ lessons2/
     ├── app_services/          Caching decorator + Hive-backed user state (favorites, recents, resume positions)
     ├── offline/               On-device lecture download management
     ├── ui/                    Pure Flutter widgets and screens (no Riverpod, no routing)
-    ├── app_core/              Shell-independent providers: playback, progress, favorites, downloads, settings
+    ├── app_core/              Shell-independent providers: playback, completions, favorites, downloads, settings
     ├── app_shell/             Lecture-library shell: GoRouter, pages and scaffold over app_core
     ├── text_shell/            Text-library shell: a book's text first, classes on its lines
     ├── text_sections/         A text_shell layout: labelled, nested sections and their headings
+    ├── goals/                 What a listener sets out to learn: a tab, and "Set as goal" on the library's pages
+    ├── text_goals/            Goals of a text's chapters, with a teacher's classes or without
     └── class_notes/           An app_shell class page plugin: notes on a class, in tabs by its player
 ```
 
@@ -40,7 +42,7 @@ Each package has its own `README.md` with more detail.
 - **`ui`** contains pure, dumb widgets and screens — they take data and
   callbacks and emit events. Easy to preview in isolation.
 - **`app_core`** holds the state every app needs whatever its navigation:
-  Riverpod providers for content, playback, resume positions, progress,
+  Riverpod providers for content, playback, resume positions, completions,
   favorites, recents and downloads.
 - **`app_shell`** is the lecture-library shell: `GoRouter` configuration and
   page-level widgets that bind `app_core` providers to `ui` screens.
@@ -53,6 +55,8 @@ Each package has its own `README.md` with more detail.
   outline).
 - **`class_notes`** is a plugin for `app_shell`'s class page: notes on a class
   (summary, chapters, write-up, lists), supplied by the app.
+- **`goals`** and **`text_goals`** are goals the listener sets, of classes and
+  of a text's chapters, over the shells' seams.
 - **`apps/demo`** constructs the concrete data sources (mock content + local
   user state) and runs the app.
 - **`apps/shaar_hayichud`** reads the catalog and chapter text published by

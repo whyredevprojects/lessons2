@@ -122,7 +122,7 @@ final class AutoDownloadControllerProvider
 }
 
 String _$autoDownloadControllerHash() =>
-    r'c5f98cb897a75df68a4f03d127f7299dcfa1a599';
+    r'2df8fe3539f12cd58a989940fe5db740ab2e7871';
 
 /// Automatic downloads: once enough of a class has been heard, downloads it
 /// and the classes due after it, and removes the oldest automatic

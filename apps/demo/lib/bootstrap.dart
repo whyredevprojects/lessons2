@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:goals/goals.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:offline/offline.dart';
 
@@ -51,6 +52,13 @@ Future<void> bootstrapDemoApp({
       overrides: [
         contentDataSourceProvider.overrideWithValue(MockContentDataSource()),
         userStateDataSourceProvider.overrideWithValue(userState),
+        libraryConfigProvider.overrideWithValue(
+          LibraryConfig(
+            itemsActions: const [SetGoalAction()],
+            tabs: [goalsTab()],
+          ),
+        ),
+        ...goalsOverrides(store: await HiveGoalStore.open()),
         ...extraOverrides,
       ],
       child: const DemoApp(),

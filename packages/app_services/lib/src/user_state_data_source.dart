@@ -26,7 +26,12 @@ abstract interface class UserStateDataSource {
 
   /// Idempotent: if [lectureId] is already completed, the existing
   /// [completedAt] and [durationSeconds] are kept (later calls are no-ops).
-  Future<void> markCompleted(String lectureId, {required int durationSeconds});
+  /// [at] is when it was completed, by default now.
+  Future<void> markCompleted(
+    String lectureId, {
+    required int durationSeconds,
+    DateTime? at,
+  });
   Future<void> markUncompleted(String lectureId);
   Future<bool> isCompleted(String lectureId);
   Stream<bool> watchCompleted(String lectureId);

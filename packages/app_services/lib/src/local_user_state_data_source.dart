@@ -260,13 +260,14 @@ class LocalUserStateDataSource implements UserStateDataSource {
   Future<void> markCompleted(
     String lectureId, {
     required int durationSeconds,
+    DateTime? at,
   }) async {
     if (_completionsBox.containsKey(lectureId)) return;
     await _completionsBox.put(
       lectureId,
       CompletionItem(
         lectureId: lectureId,
-        completedAt: DateTime.now(),
+        completedAt: at ?? DateTime.now(),
         durationSeconds: durationSeconds,
       ),
     );

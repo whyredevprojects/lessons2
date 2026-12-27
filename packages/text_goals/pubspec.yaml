@@ -1,0 +1,33 @@
+name: text_goals
+description: >-
+  Goals of a text, chapter by chapter: a goal kind for the goals package and
+  the reader plugin that sets such goals and marks chapters done.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  l10n:
+    path: ../l10n
+  app_core:
+    path: ../app_core
+  goals:
+    path: ../goals
+  # Its public seam only (text_shell.dart, text_shell_plugin.dart).
+  text_shell:
+    path: ../text_shell
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.3
+  hive_ce: ^2.19.3
+  shaar_hayichud_data: ^2.2.0
+dev_dependencies:
+  ui:
+    path: ../ui
+  app_shell:
+    path: ../app_shell
+  flutter_test:
+    sdk: flutter
