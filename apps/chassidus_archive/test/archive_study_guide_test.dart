@@ -59,16 +59,18 @@ void main() {
       for (final key in guided.keys) {
         byBook.update(sefarim.bookOf(key).id, (n) => n + 1, ifAbsent: () => 1);
       }
-      // Newer data may only add to these.
-      expect(byBook['tanya'], greaterThanOrEqualTo(63));
-      expect(byBook['torah_or'], greaterThanOrEqualTo(83));
-      expect(byBook['likkutei_torah'], greaterThanOrEqualTo(60));
+      // Newer data may only add to these. They fell once, by 15 chapters, in
+      // snapshot 1.20261228.1: their only guides were of classes on another
+      // chapter, which turn to this one in passing.
+      expect(byBook['tanya'], greaterThanOrEqualTo(54));
+      expect(byBook['torah_or'], greaterThanOrEqualTo(80));
+      expect(byBook['likkutei_torah'], greaterThanOrEqualTo(58));
       final classes = {
         for (final series in guided.values)
           for (final s in series)
             for (final l in s.chapters.single.lectures) l.id,
       };
-      expect(classes.length, greaterThanOrEqualTo(2069));
+      expect(classes.length, greaterThanOrEqualTo(2091));
       printOnFailure('$byBook, ${classes.length} classes');
     });
 
