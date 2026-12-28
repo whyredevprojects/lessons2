@@ -117,6 +117,15 @@ void main() {
     expect(resource.title, contains('source.example'));
   });
 
+  test('a class with no page at its source has no link', () async {
+    final s = ArchiveContent(
+      CatalogIndex(roundsCatalog([1])),
+      PagesSeen(),
+      words: englishWords,
+    );
+    expect((await s.getLecture('a0')).resources, isEmpty);
+  });
+
   group('a chapter taught more than once', () {
     ArchiveContent taught(List<int> rounds, {bool oneSeries = false}) =>
         ArchiveContent(

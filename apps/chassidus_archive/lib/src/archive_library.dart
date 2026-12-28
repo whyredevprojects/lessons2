@@ -94,8 +94,8 @@ void showArchiveAbout(
       section(
         words.classes,
         words.pick(
-          en: 'From $sources. Each class links to its page there.',
-          he: 'מתוך $sources. בכל שיעור יש קישור לדף שלו שם.',
+          en: 'From $sources. Most classes link to their page there.',
+          he: 'מתוך $sources. ברוב השיעורים יש קישור לדף שלהם שם.',
         ),
       ),
       section(

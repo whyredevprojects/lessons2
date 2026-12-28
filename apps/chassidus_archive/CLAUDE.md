@@ -71,7 +71,9 @@ when, are fields of the data.
 - **A class has many ways to it.** Its trail and autoplay go by the page it
   was last listed on (`PagesSeen`), so they follow how the listener came.
 - **Hebrew-script text carries its own direction** (`packages/l10n`'s marks).
-- **The notes are shown with the notice that AI wrote them**, and every class
-  links to its page at its source.
+- **The notes are shown with the notice that AI wrote them.**
+- **A class links to its page at its source only when the data gives one.**
+  Otzer HaChassidus's classes have none on purpose: the archive's data leaves
+  out links to that site, so never build one here.
 - **The texts' licenses are credited in About, from the data.** Most are
   non-commercial, and so the app has to be.
