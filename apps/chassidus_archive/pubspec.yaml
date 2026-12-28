@@ -36,6 +36,8 @@ dependencies:
   text_shell:
     path: ../../packages/text_shell
   shaar_hayichud_data: ^2.2.0
+  ui:
+    path: ../../packages/ui
   # The guide beside the text (a reader plugin), filled from the notes.
   study_guide:
     path: ../../packages/study_guide
@@ -43,7 +45,7 @@ dependencies:
   hive_ce: ^2.19.3
   just_audio_background: ^0.0.1-beta.17
   # Everything but the audio, from the chassidus-archive repository.
-  chassidus_archive_data: ^1.1.0
+  chassidus_archive_data: ^1.2.0
   chassidus_archive_snapshot: ^1.20261225.0
 
 dev_dependencies:

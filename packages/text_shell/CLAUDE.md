@@ -121,6 +121,14 @@ reason `app_core` was split out.
   block) gets the same rule through the seam: it says a play is the first
   of the class it shows (`ReaderScope.playAt`'s `first`) and the shell
   snaps or offers; `classStartAt` and `ClassStartRow` give it the row.
+- **A class that reads more than one chapter is chosen into this one.** From
+  the class picker it starts (or, already loaded, moves) at its part on the
+  chapter the text is open at, unless it stands in that chapter already; its
+  very start is the same "From start of class" offer. An app whose data says
+  what such a class is on tells the picker (`classPartsProvider`): in words
+  from when it is here, and which classes are on the chapter beside this one,
+  listed last under a heading. A class that only refers to a chapter is not
+  one on it: the data leaves it out (the owner's decision).
 - **Downloads from the text.** The class picker opens a sheet listing the
   teacher's classes on the chapter, each with its download button, and a
   bar downloading them all when there are two or more. The Downloads page

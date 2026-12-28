@@ -635,6 +635,29 @@
     }
   },
   "noChapters": "This book has no chapters yet",
+  "classesBeside": "Classes on what comes before or after, that go on into this",
+  "classLaterHere": "{chapter}, then here from {time}",
+  "@classLaterHere": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classUntilHere": "Here until {time}, then {chapter}",
+  "@classUntilHere": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
   "fromStartOfClass": "From start of class ({time} earlier)",
   "@fromStartOfClass": {
     "placeholders": {

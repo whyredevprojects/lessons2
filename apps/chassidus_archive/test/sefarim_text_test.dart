@@ -19,15 +19,20 @@ final classesOfChapterForTest = Provider<ClassesOfChapter>(
 
 void main() {
   // en1 0, en2 1, yi1 2, yi2 3, he1 4: yi2 reads both chapters.
-  BookChapter chapter(int n, List<int> recordings, List<int> opens) =>
-      BookChapter(
-        id: 'tanya:$n',
-        name: Bilingual('Chapter $n', null),
-        number: n,
-        pack: 0,
-        recordings: recordings,
-        opens: opens,
-      );
+  BookChapter chapter(
+    int n,
+    List<int> recordings,
+    List<int> opens, {
+    Map<int, String> over = const {},
+  }) => BookChapter(
+    id: 'tanya:$n',
+    name: Bilingual('Chapter $n', null),
+    number: n,
+    pack: 0,
+    recordings: recordings,
+    opens: opens,
+    over: over,
+  );
   final books = [
     ArchiveBook(
       id: 'tanya',
@@ -39,7 +44,7 @@ void main() {
           nodes: const [],
           chapters: [
             chapter(1, [0, 2, 3], [0, 2, 3]),
-            chapter(2, [3], []),
+            chapter(2, [3], [], over: const {3: 'tanya:1'}),
           ],
         ),
       ],
@@ -128,6 +133,18 @@ void main() {
     final two = (await source.chapterAlignments('tanya:2'))!;
     expect(one.lectures.last.chapterStartSeconds, 0);
     expect(two.lectures.single.chapterStartSeconds, 300);
+  });
+
+  test('a class on the chapter before says from when it is here', () async {
+    final parts = await source.classParts('tanya:2', englishWords);
+    expect(parts.keys, ['yi2']);
+    expect(parts['yi2']!.beside, isTrue);
+    expect(
+      parts['yi2']!.note!.replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      'Chapter 1, then here from 5:00',
+    );
+    // It opens on the first, and is on it: nothing to say there.
+    expect(await source.classParts('tanya:1', englishWords), isEmpty);
   });
 
   test('the languages chosen, or every class when none is in them', () async {
