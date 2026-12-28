@@ -15,6 +15,12 @@ final class Scope {
     var anySpeaker = true;
     final subjects = <Subject>[];
     for (final (i, p) in parts.indexed) {
+      if (_after(p, _round) case final round?) {
+        final about = subjects.lastOrNull;
+        if (about == null || index.round(speaker, about, round) == null) {
+          return null;
+        }
+      }
       if (p == speakersPart && i == 0 || p.startsWith(viewMark)) continue;
       if (i == 0 && p == notListed) {
         anySpeaker = false;
@@ -46,6 +52,7 @@ final class Scope {
   static const _facet = '@facet.';
   static const _decade = '@decade.';
   static const _page = '@page.';
+  static const _round = '@round.';
 
   static String speakerId(int? id) => id == null ? notListed : 'sp.$id';
   static String facetId(String facet) => '$_facet$facet';
@@ -74,6 +81,9 @@ final class Scope {
   int? get decade => int.tryParse(_after(last, _decade) ?? '');
   int? get page => int.tryParse(_after(last, _page) ?? '');
 
+  /// The [Round.id] of one of the times the speaker taught [subject].
+  String? get round => _after(last, _round);
+
   static String? _after(String part, String mark) =>
       part.startsWith(mark) ? part.substring(mark.length) : null;
 
@@ -84,6 +94,7 @@ final class Scope {
   String view(String name) => _with(name);
   String ofDecade(int decade) => _with('$_decade$decade');
   String ofPage(int page) => _with('$_page$page');
+  String ofRound(Round round) => _with('$_round${round.id}');
 
   /// Of the classes here, those also under [s].
   String and(Subject s) => _with(s.id);

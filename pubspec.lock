@@ -197,18 +197,18 @@ packages:
     dependency: transitive
     description:
       name: chassidus_archive_data
-      sha256: c83dce0496cc79eceda9595d5ffe60c40949f8b837b4246beb842d16c157a320
+      sha256: dd69e4210d3219b542370d391bb14d06920642a82e1df860cf15dd7109317660
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.1.0"
   chassidus_archive_snapshot:
     dependency: transitive
     description:
       name: chassidus_archive_snapshot
-      sha256: "8f94b04bedefa7fcd21f72e7fa975f7dde6dbde6ebb4e529e9d4ad66ce06ec4a"
+      sha256: "7aecdfc2d330abd1f5d8128d095d7f7bb4b9ba8fa16de5f9e8e1645534c71c41"
       url: "https://pub.dev"
     source: hosted
-    version: "1.20261227.1"
+    version: "1.20261228.0"
   checked_yaml:
     dependency: transitive
     description:

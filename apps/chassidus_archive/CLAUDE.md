@@ -34,6 +34,10 @@ where it is and what narrows it. Its rules, which
 - A page is never empty and never too long to look through; one that would be
   splits by what its classes really differ in.
 - A folder's count is exactly what opens from it.
+- **What a teacher taught again and again is listed by round** (the data's
+  field: a number and years) where his classes on a chapter or maamar are many
+  or a source's series mixes rounds. A short list stays a list: the names
+  tell the rounds apart.
 - **The Rebbe is first and apart**, never listed, ranked or counted with the
   speakers. The data says who that is.
 
@@ -67,7 +71,9 @@ when, are fields of the data.
 - **A class has many ways to it.** Its trail and autoplay go by the page it
   was last listed on (`PagesSeen`), so they follow how the listener came.
 - **Hebrew-script text carries its own direction** (`packages/l10n`'s marks).
-- **The notes are shown with the notice that AI wrote them**, and every class
-  links to its page at its source.
+- **The notes are shown with the notice that AI wrote them.**
+- **A class links to its page at its source only when the data gives one.**
+  Otzer HaChassidus's classes have none on purpose: the archive's data leaves
+  out links to that site, so never build one here.
 - **The texts' licenses are credited in About, from the data.** Most are
   non-commercial, and so the app has to be.

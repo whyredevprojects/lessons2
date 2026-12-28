@@ -89,3 +89,66 @@ ArchiveCatalog sampleCatalog() {
     sources: const [Source(name: Bilingual('Somewhere', null), url: null)],
   );
 }
+
+/// One speaker's classes on one chapter, each of the time he taught it that
+/// [rounds] says, in one series or in none.
+ArchiveCatalog roundsCatalog(List<int> rounds, {bool oneSeries = false}) {
+  const work = Subject(
+    id: 'work:s',
+    facet: 'work',
+    name: Bilingual('Sefer', null),
+    short: Bilingual('Sefer', null),
+    parent: null,
+    order: 0,
+  );
+  const chapter = Subject(
+    id: 'sec:1',
+    facet: 'section',
+    name: Bilingual('Chapter 1', null),
+    short: Bilingual('Chapter 1', null),
+    parent: work,
+    order: 1,
+  );
+  const speaker = Speaker(
+    id: 1,
+    name: Bilingual('Reb A', null),
+    role: SpeakerRole.teacher,
+  );
+  final group = RecordingGroup(id: 's-1', title: 'Chapter 1');
+  final taught = {
+    for (final n in rounds)
+      n: Round(
+        id: 'r$n',
+        name: Bilingual('Series $n', null),
+        about: chapter,
+        order: n,
+      ),
+  };
+  final recordings = [
+    for (final (i, n) in rounds.indexed)
+      Recording(
+        index: i,
+        id: 'a$i',
+        title: 'a$i',
+        speaker: speaker,
+        duration: null,
+        language: null,
+        part: null,
+        subjects: const [chapter],
+        group: oneSeries ? group : null,
+        round: taught[n],
+        audioUrl: 'https://audio.example/a$i.mp3',
+        sourceUrl: null,
+        notesPack: null,
+      ),
+  ];
+  group.recordings = oneSeries ? recordings : const [];
+  return ArchiveCatalog(
+    build: 'test',
+    subjects: const [work, chapter],
+    speakers: const [speaker],
+    groups: [if (oneSeries) group],
+    recordings: recordings,
+    sources: const [],
+  );
+}

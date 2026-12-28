@@ -69,6 +69,10 @@ class ArchiveTree {
   /// A speaker with fewer classes is listed apart.
   static const _few = 10;
 
+  /// Of what a speaker taught more than once, more classes than this are listed
+  /// by the time he taught it.
+  static const _oneRound = 10;
+
   static const facets = {
     'work': Bilingual('Seforim', 'ספרים'),
     'parsha': Bilingual('Parsha', 'פרשת השבוע'),
@@ -157,6 +161,8 @@ class ArchiveTree {
       for (final row in rows)
         if (_in[row] &&
             subjects.every((s) => index.isUnder(recording(row), s)) &&
+            (scope.round == null ||
+                _isOf(recording(row), scope.subject!, scope.round!)) &&
             (series == null || series.contains(row)) &&
             (structure == null ||
                 !structure.any((s) => index.isUnder(recording(row), s))) &&
@@ -239,9 +245,22 @@ class ArchiveTree {
     if (scope.last == Scope.series) return _series(scope, rows);
     if (scope.facet case final facet?) return _facetPage(scope, facet, rows);
 
-    final pool = _pool(rows);
-    if (pool.length <= _short) return pool;
     final subject = scope.subject;
+    if (subject != null && _isWhole(scope, subject, rows)) {
+      final rounds = _rounds(scope, subject, rows);
+      if (rounds.lines.isNotEmpty) {
+        final rest = _pool(rounds.rest);
+        return [
+          ...rounds.lines,
+          if (rest.length <= _short)
+            ...rest
+          else
+            ..._subjectPage(scope, subject, rounds.rest),
+        ];
+      }
+    }
+    final pool = _pool(rows);
+    if (pool.length <= _short || scope.round != null) return pool;
     if (subject == null) {
       return scope.last == Scope.rest
           ? _classes(scope, rows)
@@ -533,6 +552,104 @@ class ArchiveTree {
           isName: false,
         ),
     ];
+  }
+
+  // Rounds.
+
+  /// Whether all of [scope]'s classes are on [subject] itself and not on its
+  /// parts, which split them better than rounds do.
+  bool _isWhole(Scope scope, Subject subject, List<int> rows) {
+    if (scope.last == Scope.rest) return !scope.anySpeaker;
+    if (scope.last != subject.id) return false;
+    final parts = _structure(subject).toSet();
+    return !rows.any((r) => index.subjectsOf(recording(r)).any(parts.contains));
+  }
+
+  static bool _isOf(Recording r, Subject about, String round) =>
+      r.round?.about == about && r.round!.id == round;
+
+  /// What the speakers of [rows] taught [subject] in, for those whose classes
+  /// on it are too many, or in series too mixed, to be told apart in one list:
+  /// on such a speaker's page a line for each time he taught it, on everyone's
+  /// a line for him. The rest are the classes on none of the [lines].
+  ({List<Entry> lines, List<int> rest}) _rounds(
+    Scope scope,
+    Subject subject,
+    List<int> rows,
+  ) {
+    final bySpeaker = <int?, List<int>>{};
+    for (final r in rows) {
+      (bySpeaker[recording(r).speaker?.id] ??= []).add(r);
+    }
+    final split = {
+      for (final MapEntry(key: id, value: his) in bySpeaker.entries)
+        if (_hasRounds(subject, his)) id,
+    };
+    if (scope.anySpeaker) {
+      final most = split.toList()
+        ..sort((a, b) => bySpeaker[b]!.length.compareTo(bySpeaker[a]!.length));
+      return (
+        lines: [
+          for (final id in most)
+            FolderEntry(
+              scope.by(id),
+              index.speaker[id]!.name,
+              bySpeaker[id]!.length,
+            ),
+        ],
+        rest: [
+          for (final r in rows)
+            if (!split.contains(recording(r).speaker?.id)) r,
+        ],
+      );
+    }
+    if (split.isEmpty) return (lines: const [], rest: rows);
+    final byRound = <Round, List<int>>{};
+    final rest = <int>[];
+    for (final r in rows) {
+      final round = recording(r).round;
+      if (round?.about == subject) {
+        (byRound[round!] ??= []).add(r);
+      } else {
+        rest.add(r);
+      }
+    }
+    final rounds = byRound.keys.toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
+    return (
+      lines: [
+        for (final round in rounds)
+          if (byRound[round]! case [final only])
+            ClassEntry(only)
+          else
+            FolderEntry(
+              scope.ofRound(round),
+              round.name,
+              byRound[round]!.length,
+              isName: false,
+            ),
+      ],
+      rest: rest,
+    );
+  }
+
+  /// Whether one speaker's [rows] on [subject] are listed by round: there are
+  /// two or more, and many classes, or a series of several rounds, which as one
+  /// line would say nothing of them.
+  bool _hasRounds(Subject subject, List<int> rows) {
+    final rounds = <Round>{};
+    final ofGroup = <RecordingGroup, Round>{};
+    var mixed = false;
+    for (final row in rows) {
+      final r = recording(row);
+      final round = r.round;
+      if (round?.about != subject) continue;
+      rounds.add(round!);
+      if (r.group case final group?) {
+        mixed |= !identical(ofGroup.putIfAbsent(group, () => round), round);
+      }
+    }
+    return rounds.length > 1 && (rows.length > _oneRound || mixed);
   }
 
   // Classes.

@@ -109,6 +109,9 @@ class ArchiveContent implements ContentDataSource {
     if (scope.last == Scope.facetId(scope.facet ?? '')) {
       return ArchiveTree.facets[scope.facet]!;
     }
+    if (scope.round case final round?) {
+      return index.round(scope.speaker, scope.subject!, round)!.name;
+    }
     return switch (scope.last) {
       Scope.speakersPart => const Bilingual('Speakers', 'מגידי שיעור'),
       Scope.fewClasses => const Bilingual('More speakers', 'עוד מגידי שיעור'),
