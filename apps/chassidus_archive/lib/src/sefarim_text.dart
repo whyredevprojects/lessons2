@@ -12,6 +12,7 @@ import 'package:text_goals/text_goals.dart' show ChapterClass, ClassesOfChapter;
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
+import 'package:ui/ui.dart' show clockTime;
 
 import 'archive_content.dart' show NameIn;
 import 'archive_tree.dart' show ArchiveTree;
@@ -126,6 +127,48 @@ class SefarimText implements TextSource {
       }
     }
     return all..sort((a, b) => a.at.start.compareTo(b.at.start));
+  }
+
+  /// Less than this in another chapter first is not worth a word.
+  static const _lead = Duration(minutes: 3);
+
+  /// Where [key] is in each class on it that reads other chapters too, in
+  /// words, and which classes are on the chapter beside it ([BookChapter.over]).
+  Future<Map<String, ClassPart>> classParts(
+    String key,
+    AppLocalizations words,
+  ) async {
+    final chapter = _chapters[key];
+    if (chapter == null) return const {};
+    String name(String key) => isolated(_chapters[key]!.name.of(words));
+    String time(Duration at) => ltr(clockTime(at));
+    final parts = <String, ClassPart>{};
+    for (final row in chapter.recordings) {
+      final r = index.catalog.recordings[row];
+      if ((chaptersOfClass[r.id]?.length ?? 0) < 2) continue;
+      final on = chapter.over[row];
+      final all = await readingsOf(r);
+      final first = all.indexWhere((x) => x.chapter == key);
+      if (first < 0) continue;
+      final from = all[first].at.start;
+      final String? note;
+      if (first > 0) {
+        final long = from - all.first.at.start >= _lead;
+        note = on != null || long
+            ? words.classLaterHere(name(on ?? all.first.chapter), time(from))
+            : null;
+      } else if (on != null) {
+        final last = all.lastIndexWhere((x) => x.chapter == key);
+        final until = last + 1 < all.length
+            ? all[last + 1].at.start
+            : all[last].at.end;
+        note = words.classUntilHere(time(until), name(on));
+      } else {
+        note = null;
+      }
+      if (note != null) parts[r.id] = (note: note, beside: on != null);
+    }
+    return parts;
   }
 
   /// The [classesOn] [key], a series for each speaker.
@@ -259,6 +302,9 @@ class SefarimText implements TextSource {
     // Known from the contents: the default opens every chapter to find out.
     lectureChaptersProvider.overrideWith((ref) async => chaptersOfClass),
     seriesFollowsClassProvider.overrideWithValue(true),
+    classPartsProvider.overrideWith(
+      (ref, key) => classParts(key, ref.watch(interfaceWordsProvider)),
+    ),
     chapterAlignmentsProvider.overrideWith(
       (ref, key) => alignments(
         key,

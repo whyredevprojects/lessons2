@@ -13,7 +13,7 @@ import 'package:text_shell/text_shell_plugin.dart';
 /// too in the tests that say so).
 const _teachers = {'0': 'W', '7': 'M'};
 
-ChapterAlignmentsLecture _l(String id, String series) =>
+ChapterAlignmentsLecture _l(String id, String series, {double? from}) =>
     ChapterAlignmentsLecture(
       id: id,
       url: 'u/$id',
@@ -24,6 +24,7 @@ ChapterAlignmentsLecture _l(String id, String series) =>
       part: '',
       durationSeconds: 600,
       alignment: '',
+      chapterStartSeconds: from,
     );
 
 ChapterAlignmentsRef _r(int lecture, double start, double end) =>
@@ -47,12 +48,23 @@ final _data = ChapterAlignments(
   ],
 );
 
+/// The next chapter: A goes on into it at 300, after its place in [_data].
+final _next = ChapterAlignments(
+  chapter: 'chapter_02',
+  lectures: [_l('A', '0', from: 300)],
+  lines: [
+    ChapterAlignmentsLine(lineId: 'm1', refs: [_r(0, 300, 310)]),
+    ChapterAlignmentsLine(lineId: 'm2', refs: [_r(0, 400, 410)]),
+  ],
+);
+
 class _Source implements TextSource {
   @override
-  Future<List<String>> chapterKeys() async => ['chapter_01'];
+  Future<List<String>> chapterKeys() async => ['chapter_01', 'chapter_02'];
 
   @override
-  Future<ChapterAlignments?> chapterAlignments(String key) async => _data;
+  Future<ChapterAlignments?> chapterAlignments(String key) async =>
+      key == 'chapter_02' ? _next : _data;
 
   @override
   Future<Chapter> chapter(String key) async => const [];
@@ -86,6 +98,7 @@ class _Content implements ContentDataSource {
 
 class _Playback extends PlaybackNotifier {
   final loads = <String>[];
+  Duration? startedAt;
 
   @override
   PlaybackState build() => const PlaybackState();
@@ -99,12 +112,17 @@ class _Playback extends PlaybackNotifier {
     bool inQueue = false,
   }) async {
     loads.add(lecture.id);
+    startedAt = startAt;
     state = state.copyWith(
       currentLecture: lecture,
       isPlaying: startPlaying,
       position: startAt ?? Duration.zero,
     );
   }
+
+  @override
+  Future<void> seek(Duration position) async =>
+      state = state.copyWith(position: position);
 
   @override
   Future<void> playFrom(Duration position) async =>
@@ -129,7 +147,9 @@ Future<(ProviderContainer, _Playback)> _container({
         content ?? _Content(missing: missing),
       ),
       playbackProvider.overrideWith(() => playback),
-      if (user != null) userStateDataSourceProvider.overrideWithValue(user),
+      userStateDataSourceProvider.overrideWithValue(
+        user ?? FakeUserStateDataSource(),
+      ),
       if (follows) seriesFollowsClassProvider.overrideWithValue(true),
     ],
   );
@@ -329,6 +349,59 @@ void main() {
       expect(await choosing, isTrue);
       expect(c.read(playbackProvider).currentLecture?.id, 'A');
       expect(playback.loads, ['A']);
+    });
+
+    group('a class that goes on into the next chapter', () {
+      const minutes = Duration(minutes: 5);
+
+      Future<PlaybackState> chosen(
+        String chapter, {
+        Duration saved = Duration.zero,
+      }) async {
+        final (c, _) = await _container(
+          user: FakeUserStateDataSource()..savePosition('A', saved),
+        );
+        await c.read(textPlaybackProvider).selectClass(chapter, 'A');
+        final offer = c.read(fromStartOfferProvider);
+        final state = c.read(playbackProvider);
+        expect(offer?.start, state.position == minutes ? Duration.zero : null);
+        return state;
+      }
+
+      test('starts there at its part, and offers its start', () async {
+        expect((await chosen('chapter_02')).position, minutes);
+      });
+
+      test('starts at its beginning in the chapter it opens on', () async {
+        final state = await chosen(
+          'chapter_01',
+          saved: const Duration(seconds: 405),
+        );
+        expect(state.position, Duration.zero);
+      });
+
+      test('is moved there when it is loaded in the other chapter', () async {
+        final (c, playback) = await _container();
+        await _load(c, 'A');
+        await c.read(textPlaybackProvider).selectClass('chapter_02', 'A');
+        expect(playback.loads, ['A']);
+        expect(c.read(playbackProvider).position, minutes);
+        expect(c.read(playbackProvider).isPlaying, isFalse);
+        // Chosen again further on in the chapter, it stays.
+        await playback.seek(const Duration(seconds: 390));
+        await c.read(textPlaybackProvider).selectClass('chapter_02', 'A');
+        expect(c.read(playbackProvider).position, const Duration(seconds: 390));
+      });
+
+      test('resumes where it was saved in this chapter', () async {
+        final (c, playback) = await _container(
+          user: FakeUserStateDataSource()
+            ..savePosition('A', const Duration(seconds: 390)),
+        );
+        await c.read(textPlaybackProvider).selectClass('chapter_02', 'A');
+        // No start of its own: the player goes to the saved place.
+        expect(playback.startedAt, isNull);
+      });
     });
 
     test('a class not in the catalog: false, nothing loaded', () async {

@@ -39,6 +39,18 @@ ChapterName chapterName(Ref ref) {
 ChapterName chapterMark(Ref ref) =>
     (key, index) => '${index + 1}';
 
+/// What the class picker says of the classes on a chapter that are not on it
+/// alone, by class id. None by default; overridden by an app whose data says.
+@Riverpod(keepAlive: true)
+Future<Map<String, ClassPart>> classParts(Ref ref, String key) async =>
+    const {};
+
+/// Where a chapter is in a class that reads others too.
+/// [note]: in words, such as "Introduction, then here from 20:55".
+/// [beside]: the class is on the chapter before or after, and goes on into
+/// this one; the picker lists it after those on the chapter.
+typedef ClassPart = ({String? note, bool beside});
+
 typedef ChapterName = String Function(String key, int index);
 
 /// The book a chapter is of, where its name ([chapterName]) doesn't say;

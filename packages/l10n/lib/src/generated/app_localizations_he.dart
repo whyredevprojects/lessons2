@@ -921,6 +921,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noChapters => 'אין עדיין פרקים בספר זה';
 
   @override
+  String get classesBeside => 'שיעורים על מה שלפני או אחרי, שנכנסים גם לכאן';
+
+  @override
+  String classLaterHere(String chapter, String time) {
+    return '$chapter, וכאן מ־$time';
+  }
+
+  @override
+  String classUntilHere(String time, String chapter) {
+    return 'כאן עד $time, ואחר כך $chapter';
+  }
+
+  @override
   String fromStartOfClass(String time) {
     return 'מתחילת השיעור ($time קודם לכן)';
   }

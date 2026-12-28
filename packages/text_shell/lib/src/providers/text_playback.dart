@@ -175,7 +175,9 @@ class TextPlayback {
   /// Chooses [lectureId] as the class on [chapterKey]: loads it at its saved
   /// position, playing on when something was playing, else paused. A class
   /// already loaded (or loading) is kept; one whose load failed is loaded
-  /// again. False when the class is not in the catalog. When the reader
+  /// again. A class that stands in another chapter it reads goes to its part
+  /// on this one, where the text is open, and its earlier start is offered
+  /// ([fromStartOfferProvider]). False when the class is not in the catalog. When the reader
   /// asked for something else while the class was looked up (a line
   /// tapped meanwhile), that later request stands and nothing is loaded.
   Future<bool> selectClass(String chapterKey, String lectureId) async {
@@ -183,6 +185,11 @@ class TextPlayback {
     final before = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);
     if (before.currentLecture?.id == lectureId && before.error == null) {
+      if (before.isLoading) return true;
+      final part = await _partOn(chapterKey, lectureId, before.position);
+      if (part == null || request != _requests) return true;
+      _offer(part);
+      await _ref.read(playbackProvider.notifier).seek(part.start);
       return true;
     }
     final Lecture lecture;
@@ -194,12 +201,67 @@ class TextPlayback {
       return false;
     }
     if (lecture.playableMedia == null) return false;
+    final part = await _partOn(chapterKey, lectureId, null);
     if (request != _requests) return true;
     final now = _ref.read(playbackProvider);
+    _offer(part);
     await _ref
         .read(playbackProvider.notifier)
-        .load(lecture, startPlaying: now.isPlaying);
+        .load(lecture, startAt: part?.start, startPlaying: now.isPlaying);
     return true;
+  }
+
+  /// Where class [lectureId] starts on [chapterKey], and the offer of its
+  /// very start, when [at] (null: where it was saved) is not in the chapter
+  /// but in another one the class reads. Null when it can stay where it is.
+  Future<({Duration start, StartOffer? offer})?> _partOn(
+    String chapterKey,
+    String lectureId,
+    Duration? at,
+  ) async {
+    final List<String> chapters;
+    try {
+      chapters =
+          (await _ref.read(lectureChaptersProvider.future))[lectureId] ??
+          const [];
+    } on Object {
+      return null;
+    }
+    if (chapters.length < 2 || !chapters.contains(chapterKey)) return null;
+    final data = await _alignments(chapterKey);
+    final index = data?.lectureIndex(lectureId);
+    if (data == null || index == null) return null;
+    final from = data.lectures[index].chapterStartSeconds ?? 0;
+    final start = durationOfSeconds(from);
+    final position =
+        at ??
+        resumePoint(
+          await _ref
+              .read(userStateDataSourceProvider)
+              .getPlaybackPosition(lectureId),
+        ) ??
+        Duration.zero;
+    if (position >= start &&
+        await chapterAt(lectureId, chapters, position) == chapterKey) {
+      return null;
+    }
+    return (
+      start: start,
+      offer: start == Duration.zero
+          ? null
+          : StartOffer(
+              lectureId: lectureId,
+              start: Duration.zero,
+              lineStart: start,
+              until: startOfferUntilAt(data, index, from),
+            ),
+    );
+  }
+
+  void _offer(({Duration start, StartOffer? offer})? part) {
+    if (part?.offer case final offer?) {
+      _ref.read(fromStartOfferProvider.notifier).show(offer);
+    }
   }
 
   /// [line]'s refs, best first, for [teacherId] and the chosen class
@@ -365,7 +427,7 @@ class TextPlayback {
 
   /// The chapter class [lectureId] is on at [position], of those it reads
   /// ([chapters], at least one): the one with the last line it reached, else
-  /// the first.
+  /// the one it reads first.
   Future<String> chapterAt(
     String lectureId,
     List<String> chapters,
@@ -376,6 +438,7 @@ class TextPlayback {
     final t = secondsOf(position);
     var best = chapters.first;
     var reached = double.negativeInfinity;
+    var first = double.infinity;
     var complete = true;
     for (final key in chapters) {
       final data = await _alignments(key);
@@ -386,10 +449,12 @@ class TextPlayback {
       }
       for (final line in data.lines) {
         for (final r in line.refs) {
-          if (r.lecture == index &&
-              r.startSeconds <= t &&
-              r.startSeconds > reached) {
+          if (r.lecture != index) continue;
+          if (r.startSeconds <= t && r.startSeconds > reached) {
             reached = r.startSeconds;
+            best = key;
+          } else if (!reached.isFinite && r.startSeconds < first) {
+            first = r.startSeconds;
             best = key;
           }
         }

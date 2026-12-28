@@ -843,6 +843,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noChapters => 'This book has no chapters yet';
 
   @override
+  String get classesBeside =>
+      'Classes on what comes before or after, that go on into this';
+
+  @override
+  String classLaterHere(String chapter, String time) {
+    return '$chapter, then here from $time';
+  }
+
+  @override
+  String classUntilHere(String time, String chapter) {
+    return 'Here until $time, then $chapter';
+  }
+
+  @override
   String fromStartOfClass(String time) {
     return 'From start of class ($time earlier)';
   }

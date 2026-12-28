@@ -1211,6 +1211,24 @@ abstract class AppLocalizations {
   /// **'This book has no chapters yet'**
   String get noChapters;
 
+  /// No description provided for @classesBeside.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes on what comes before or after, that go on into this'**
+  String get classesBeside;
+
+  /// No description provided for @classLaterHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{chapter}, then here from {time}'**
+  String classLaterHere(String chapter, String time);
+
+  /// No description provided for @classUntilHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Here until {time}, then {chapter}'**
+  String classUntilHere(String time, String chapter);
+
   /// No description provided for @fromStartOfClass.
   ///
   /// In en, this message translates to:

@@ -820,6 +820,7 @@ class _ClassSheetBinding extends ConsumerWidget {
     return ClassSheet(
       classes: classes,
       selectedId: chosen?.id,
+      parts: ref.watch(classPartsProvider(chapterKey)).value ?? const {},
       onSelect: onSelect,
       title: teacher?.title,
       header: downloads && teacher != null && mine.length >= 2

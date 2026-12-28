@@ -256,6 +256,97 @@ final class ChapterMarkProvider
 
 String _$chapterMarkHash() => r'62445482193682a316bd4450bca6357ba15ca3b5';
 
+/// What the class picker says of the classes on a chapter that are not on it
+/// alone, by class id. None by default; overridden by an app whose data says.
+
+@ProviderFor(classParts)
+final classPartsProvider = ClassPartsFamily._();
+
+/// What the class picker says of the classes on a chapter that are not on it
+/// alone, by class id. None by default; overridden by an app whose data says.
+
+final class ClassPartsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, ClassPart>>,
+          Map<String, ClassPart>,
+          FutureOr<Map<String, ClassPart>>
+        >
+    with
+        $FutureModifier<Map<String, ClassPart>>,
+        $FutureProvider<Map<String, ClassPart>> {
+  /// What the class picker says of the classes on a chapter that are not on it
+  /// alone, by class id. None by default; overridden by an app whose data says.
+  ClassPartsProvider._({
+    required ClassPartsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'classPartsProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$classPartsHash();
+
+  @override
+  String toString() {
+    return r'classPartsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, ClassPart>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, ClassPart>> create(Ref ref) {
+    final argument = this.argument as String;
+    return classParts(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ClassPartsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$classPartsHash() => r'407093f40b77aff4b31a32e29ea0aaa232558af4';
+
+/// What the class picker says of the classes on a chapter that are not on it
+/// alone, by class id. None by default; overridden by an app whose data says.
+
+final class ClassPartsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Map<String, ClassPart>>, String> {
+  ClassPartsFamily._()
+    : super(
+        retry: null,
+        name: r'classPartsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// What the class picker says of the classes on a chapter that are not on it
+  /// alone, by class id. None by default; overridden by an app whose data says.
+
+  ClassPartsProvider call(String key) =>
+      ClassPartsProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'classPartsProvider';
+}
+
 /// The book a chapter is of, where its name ([chapterName]) doesn't say;
 /// null when it does. Overridden by an app of several books.
 
