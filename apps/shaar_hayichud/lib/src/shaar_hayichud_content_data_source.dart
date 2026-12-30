@@ -43,6 +43,26 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
     MetaTagChild() => 0,
   };
 
+  /// The nav tag [id], or a series of that id as one.
+  ///
+  /// A chapter that was a part of its own and is a series inside a part now
+  /// (Rabbi Walters' 2020 and 5784 chapters, December 2026) keeps its id, but
+  /// favorites saved before the move hold it as a tag. Its classes are found
+  /// under the id either way ([_buildChildIndex]).
+  NavigationTag? _tag(String id) {
+    final tag = _parsed.navTags[id];
+    if (tag != null) return tag;
+    final series = _parsed.series[id];
+    if (series == null) return null;
+    return NavigationTag(
+      id: series.id,
+      title: series.title,
+      parentId: series.parentId,
+      displayOrder: series.displayOrder,
+      extra: series.extra,
+    );
+  }
+
   @override
   Future<HomeData> getHomeData() async {
     return HomeData(topLevelItems: _parsed.topLevelItems);
@@ -65,7 +85,7 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
     return targets.map((target) {
       switch (target) {
         case NavigationTagUserTarget(:final id):
-          final tag = _parsed.navTags[id];
+          final tag = _tag(id);
           if (tag == null) throw ArgumentError('Unknown nav tag: $id');
           return NavigationCrumb(target: NavigationChild.subTag(tag));
         case SeriesUserTarget(:final id):
@@ -104,7 +124,7 @@ class ShaarHayichudContentDataSource implements ContentDataSource {
 
   @override
   Future<NavigationTag> getNavigationTag(String id) async {
-    final tag = _parsed.navTags[id];
+    final tag = _tag(id);
     if (tag == null) {
       throw ContentNotFoundException(kind: 'navigationTag', id: id);
     }
