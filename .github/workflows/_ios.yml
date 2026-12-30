@@ -79,6 +79,10 @@ jobs:
         env:
           BUILD_NUMBER: ${{ steps.build-number.outputs.number }}
         run: flutter build ipa --release --no-codesign --build-number="$BUILD_NUMBER"
+      # Signing does this itself; a run that only builds shows that it would work.
+      - name: Try the entitlements
+        if: ${{ !inputs.upload }}
+        run: ../shaar_hayichud/ios/fastlane/entitlements.sh put build/ios/archive/Runner.xcarchive ios/Runner/Runner.entitlements
       - name: Sign and upload
         if: inputs.upload
         env:

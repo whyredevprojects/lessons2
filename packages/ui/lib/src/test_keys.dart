@@ -98,6 +98,7 @@ abstract class TestKeys {
   // Signing in, and the account
   static const accountEmail = Key('account_email');
   static const accountCode = Key('account_code');
+  static const accountPasskey = Key('account_passkey');
 
   // The languages of the classes: the app bar's button, and each choice
   static const languageFilter = Key('language_filter');

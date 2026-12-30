@@ -4,6 +4,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:account/account.dart';
+import 'package:account/src/account_api.dart' show AccountError;
+import 'package:account/src/device_passkeys.dart';
 import 'package:account/src/saved_data.dart' show SavedItem;
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart' show HiveLanguageFilterStore;
@@ -25,6 +27,12 @@ class FakeServers {
 
   /// By address, the account's id.
   final accounts = <String, String>{};
+
+  /// By its id, the address of the account it signs in to.
+  final passkeys = <String, String>{};
+
+  /// Whether the sign-ins are recent enough to add one.
+  var fresh = true;
   final _items = <String, Map<(String, String), Map<String, Object?>>>{};
   final _revs = <String, int>{};
   var _made = 0;
@@ -56,28 +64,45 @@ class FakeServers {
     final email = sessions[token];
     http.Response json(Map<String, Object?> body, [int status = 200]) =>
         http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+    http.Response signedIn(String email) {
+      final token = 'token${++_made}';
+      sessions[token] = email;
+      return json({
+        'email': email,
+        'userId': accounts[email] ??= 'user${++_made}',
+        'token': token,
+      });
+    }
+
     switch (path) {
       case '/api/code':
         return json({'ok': true});
+      case '/api/passkeys/options' when body['purpose'] == 'sign-in':
+        return json({
+          'options': {'challenge': 'AAAA', 'rpId': 'torahlearningtools.com'},
+          'ticket': 'ticket',
+        });
+      case '/api/passkeys/sign-in':
+        final owner = passkeys[(body['response'] as Map)['id']];
+        if (owner == null) return json({'error': 'passkey_unknown'}, 400);
+        return signedIn(owner);
       case '/api/sign-in':
         if (body['code'] != code) {
           return json({'error': 'code_wrong', 'triesLeft': 4}, 400);
         }
-        final email = body['email'] as String;
-        final token = 'token${++_made}';
-        sessions[token] = email;
-        return json({
-          'email': email,
-          'userId': accounts[email] ??= 'user${++_made}',
-          'token': token,
-        });
+        sessions.remove(token);
+        fresh = true;
+        return signedIn(body['email'] as String);
     }
     if (email == null) return json({'error': 'signed_out'}, 401);
     switch (path) {
       case '/api/account':
         return json({
           'email': email,
-          'passkeys': const <Object>[],
+          'passkeys': [
+            for (final MapEntry(:key, :value) in passkeys.entries)
+              if (value == email) {'id': key, 'name': 'Android'},
+          ],
           'devices': [
             {
               'id': 'a',
@@ -87,6 +112,19 @@ class FakeServers {
             },
           ],
         });
+      case '/api/passkeys/options':
+        if (!fresh) return json({'error': 'not_fresh'}, 403);
+        return json({
+          'options': {
+            'challenge': 'AAAA',
+            'rp': {'id': 'torahlearningtools.com'},
+          },
+          'ticket': 'ticket',
+        });
+      case '/api/passkeys/add':
+        if (!fresh) return json({'error': 'not_fresh'}, 403);
+        passkeys[(body['response'] as Map)['id'] as String] = email;
+        return json({'ok': true});
       case '/api/delete':
         if (body['code'] != code) return json({'error': 'code_expired'}, 400);
         _items.remove(accounts.remove(email));
@@ -131,6 +169,34 @@ class FakeServers {
         return json({'ok': true});
     }
   }
+}
+
+/// A phone's passkeys: at most one, which it uses when asked, if [willing].
+class FakePasskeys extends DevicePasskeys {
+  String? kept;
+  var willing = true;
+  final forgotten = <String>[];
+
+  /// Runs while the listener is asked to make one.
+  void Function()? meanwhile;
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<Map<String, dynamic>?> make(Map<String, dynamic> options) async {
+    meanwhile?.call();
+    return willing ? {'id': kept = 'passkey'} : null;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> use(Map<String, dynamic> options) async {
+    if (kept == null) throw const AccountError('passkey_none');
+    return willing ? {'id': kept} : null;
+  }
+
+  @override
+  Future<void> forget(String domain, String id) async => forgotten.add(id);
 }
 
 /// One device: its stores in a folder. Hive has one folder at a time, so of

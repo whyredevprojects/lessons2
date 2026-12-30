@@ -17,6 +17,7 @@ import 'src/account_store.dart';
 import 'src/ui/account_page.dart';
 import 'src/ui/account_scaffold.dart';
 import 'src/ui/add_data_page.dart';
+import 'src/ui/add_passkey_page.dart';
 import 'src/ui/delete_page.dart';
 import 'src/ui/sign_in_page.dart';
 
@@ -51,6 +52,10 @@ List<RouteBase> accountPages() => [
     routes: [
       GoRoute(path: 'sign-in', builder: (context, state) => const SignInPage()),
       GoRoute(path: 'add', builder: (context, state) => const AddDataPage()),
+      GoRoute(
+        path: 'passkey',
+        builder: (context, state) => const AddPasskeyPage(),
+      ),
       GoRoute(
         path: 'delete',
         builder: (context, state) => const DeleteAccountPage(),

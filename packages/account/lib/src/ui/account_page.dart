@@ -8,6 +8,7 @@ import 'package:ui/ui.dart' show TestKeys, relativeTime;
 
 import '../account_api.dart';
 import '../account_notifier.dart';
+import '../device_passkeys.dart';
 import 'account_scaffold.dart';
 import 'sign_in_page.dart';
 
@@ -148,6 +149,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final details = _details;
+    final canAdd =
+        !session.ended && (ref.watch(passkeysAvailableProvider).value ?? false);
     Widget header(String text) => Padding(
       padding: const EdgeInsets.only(top: 24, bottom: 4),
       child: Semantics(
@@ -204,7 +207,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
             child: Text(words.accountAddDeviceData),
           ),
         ],
-        if (details != null && details.passkeys.isNotEmpty) ...[
+        if (details != null && (details.passkeys.isNotEmpty || canAdd)) ...[
           header(words.accountPasskeys),
           Text(words.accountPasskeysDetail, style: small),
           for (final passkey in details.passkeys)
@@ -232,6 +235,19 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   }
                 },
                 child: Text(words.remove),
+              ),
+            ),
+          if (canAdd)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: TestKeys.accountPasskey,
+                onPressed: () async {
+                  await context.push(addPasskeyPath);
+                  if (mounted) await _load();
+                },
+                icon: const Icon(Icons.fingerprint),
+                label: Text(words.accountPasskeyAdd),
               ),
             ),
         ],
