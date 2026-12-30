@@ -9,6 +9,7 @@ import '../account_api.dart';
 const accountPath = '/account';
 const signInPath = '$accountPath/sign-in';
 const addDataPath = '$accountPath/add';
+const addPasskeyPath = '$accountPath/passkey';
 const deleteAccountPath = '$accountPath/delete';
 
 /// Opens the sign-in page, for what needs one; it comes back here after.
@@ -212,6 +213,9 @@ extension AccountErrorWords on AccountError {
     'code_wrong' => words.accountCodeWrong(triesLeft ?? 1),
     'code_locked' => words.accountCodeLocked,
     'code_expired' => words.accountCodeExpired,
+    'passkey_none' || 'passkey_unknown' => words.accountPasskeyNone,
+    'passkey_exists' => words.accountPasskeyExists,
+    'passkey_failed' || 'passkey_expired' => words.accountPasskeyFailed,
     AccountError.signedOut => words.accountSessionEnded,
     _ => words.accountError,
   };

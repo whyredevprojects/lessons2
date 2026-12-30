@@ -11,6 +11,7 @@ import 'package:text_goals/text_goals.dart' show chapterMarksProvider;
 
 import 'account_api.dart';
 import 'account_store.dart';
+import 'device_passkeys.dart';
 import 'other_tabs_stub.dart'
     if (dart.library.js_interop) 'other_tabs_web.dart';
 
@@ -207,8 +208,31 @@ class AccountNotifier extends Notifier<AccountState> {
 
   Future<void> forgetAskedCode() => _store.setAskedCode(null);
 
-  Future<void> signIn(String email, String code) async {
-    final who = await _api.signIn(email, code);
+  Future<void> signIn(String email, String code) async =>
+      _signedIn(await _api.signIn(email, code));
+
+  /// False when the listener thought better of it.
+  Future<bool> signInWithPasskey() async {
+    final phone = ref.read(devicePasskeysProvider);
+    final (:options, :ticket) = await _api.passkeyQuestion();
+    final answer = await phone.use(options);
+    if (answer == null) return false;
+    final SignedIn who;
+    try {
+      who = await _api.signInWithPasskey(ticket, answer);
+    } on AccountError catch (e) {
+      if (e.code == 'passkey_unknown') {
+        unawaited(
+          phone.forget(options['rpId'] as String, answer['id'] as String),
+        );
+      }
+      rethrow;
+    }
+    await _signedIn(who);
+    return true;
+  }
+
+  Future<void> _signedIn(SignedIn who) async {
     final before = _store.session?.userId;
     if (before != who.userId) {
       // Of whoever was signed in until now. With nobody signed in, what plays
@@ -290,6 +314,42 @@ class AccountNotifier extends Notifier<AccountState> {
       _asked((t) => _api.signOutDevice(t, id));
   Future<void> removePasskey(String id) =>
       _asked((t) => _api.removePasskey(t, id));
+
+  /// Makes a passkey on this phone and adds it to the account; false when the
+  /// listener thought better of it. Throws `not_fresh` when they signed in too
+  /// long ago to add one, until [confirm].
+  Future<bool> addPasskey() => _asked((token) async {
+    final (:options, :ticket) = await _api.passkeyQuestion(token: token);
+    final phone = ref.read(devicePasskeysProvider);
+    final answer = await phone.make(options);
+    if (answer == null) return false;
+    try {
+      await _api.addPasskey(token, ticket, answer);
+    } on AccountError catch (e) {
+      // After anything else it may have been added all the same.
+      if (e.code != AccountError.offline && e.code != 'server') {
+        unawaited(
+          phone.forget(
+            (options['rp'] as Map)['id'] as String,
+            answer['id'] as String,
+          ),
+        );
+      }
+      rethrow;
+    }
+    return true;
+  });
+
+  /// Emails whoever is signed in a code, for [confirm].
+  Future<void> sendConfirmCode() => _asked(
+    (t) => _api.sendCode(_store.session!.email, language: _language, token: t),
+  );
+
+  /// Signs in anew, as the same.
+  Future<void> confirm(String code) async => _signedIn(
+    await _asked((t) => _api.signIn(_store.session!.email, code, token: t)),
+  );
+
   Future<void> sendDeleteCode() =>
       _asked((t) => _api.sendDeleteCode(t, language: _language));
 

@@ -5,7 +5,9 @@ an app (goals, what is done, favorites, places in classes, a few settings)
 synced between their devices. Optional: signed out, an app works as it did.
 
 - Sign-in is a six-digit code by email, typed in the app, so it works on a
-  phone with no browser.
+  phone with no browser. On Android 9 and iOS 16 and later a passkey
+  (fingerprint, face or screen lock) can be added on the Account page, and
+  then signs in without a code.
 - The account is one for all the apps; each app has its own saved data in it.
 - What was on the device before the sign-in is put aside, and joins the
   account only when the listener says so: the device may be shared.

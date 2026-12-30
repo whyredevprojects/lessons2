@@ -9,6 +9,7 @@ import 'package:ui/ui.dart' show TestKeys;
 
 import '../account_notifier.dart';
 import '../account_store.dart';
+import '../device_passkeys.dart';
 import '../email_address.dart';
 import 'account_scaffold.dart';
 import 'code_entry.dart';
@@ -33,6 +34,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   String? _error;
   String? _meant;
   var _sending = false;
+
+  /// While the phone asks for a finger or a face.
+  var _opening = false;
+  String? _passkeyError;
 
   @override
   void initState() {
@@ -92,11 +97,29 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final notifier = ref.read(accountProvider.notifier);
     await notifier.signIn(email, code);
     TextInput.finishAutofillContext();
-    if (!mounted) return;
+    if (mounted) _done();
+  }
+
+  Future<void> _usePasskey() async {
+    if (_opening || _sending) return;
+    setState(() {
+      _opening = true;
+      _passkeyError = null;
+    });
+    try {
+      final yes = await ref.read(accountProvider.notifier).signInWithPasskey();
+      if (yes && mounted) return _done();
+    } on Object catch (e) {
+      if (mounted) setState(() => _passkeyError = errorWords(e, context.l10n));
+    }
+    if (mounted) setState(() => _opening = false);
+  }
+
+  void _done() {
     final account = ref.read(accountProvider);
     final messenger = ScaffoldMessenger.of(context);
     final done = context.l10n.accountSignedInAs(
-      ltr(account.session?.email ?? email),
+      ltr(account.session?.email ?? ''),
     );
     if (widget.onDone case final done?) {
       done();
@@ -151,7 +174,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             controller: _email,
             focusNode: _focus,
             autofocus: true,
-            enabled: !_sending,
+            enabled: !_sending && !_opening,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.send,
             textDirection: TextDirection.ltr,
@@ -192,8 +215,23 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           label: words.accountSendCode,
           busyLabel: words.accountSending,
           busy: _sending,
-          onPressed: () => unawaited(_send()),
+          onPressed: _opening ? null : () => unawaited(_send()),
         ),
+        if (ref.watch(passkeysAvailableProvider).value ?? false) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: TestKeys.accountPasskey,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: _opening || _sending
+                ? null
+                : () => unawaited(_usePasskey()),
+            icon: const Icon(Icons.fingerprint),
+            label: Text(words.accountUsePasskey, textAlign: TextAlign.center),
+          ),
+          if (_passkeyError case final error?) ErrorNote(error),
+        ],
         const SizedBox(height: 24),
         Text(
           words.accountOptional,

@@ -2576,8 +2576,56 @@ abstract class AppLocalizations {
   /// No description provided for @accountPasskeysDetail.
   ///
   /// In en, this message translates to:
-  /// **'Added on accounts.torahlearningtools.com, to sign in there without a code.'**
+  /// **'They sign you in without a code: in our phone apps, and on accounts.torahlearningtools.com.'**
   String get accountPasskeysDetail;
+
+  /// No description provided for @accountUsePasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint, face or screen lock'**
+  String get accountUsePasskey;
+
+  /// No description provided for @accountPasskeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in without a code'**
+  String get accountPasskeyAdd;
+
+  /// No description provided for @accountPasskeyExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time, unlock your phone to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the phone; we never get them.'**
+  String get accountPasskeyExplain;
+
+  /// No description provided for @accountPasskeyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can unlock this phone will be able to sign in to your account. Add one only on a phone that is yours.'**
+  String get accountPasskeyShared;
+
+  /// No description provided for @accountPasskeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey added'**
+  String get accountPasskeyAdded;
+
+  /// No description provided for @accountPasskeyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No passkey for your account was found here. Sign in with your email instead.'**
+  String get accountPasskeyNone;
+
+  /// No description provided for @accountPasskeyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has a passkey for your account.'**
+  String get accountPasskeyExists;
+
+  /// No description provided for @accountPasskeyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The passkey didn\'t work. You can still sign in with your email.'**
+  String get accountPasskeyFailed;
 
   /// No description provided for @sleepTimer.
   ///

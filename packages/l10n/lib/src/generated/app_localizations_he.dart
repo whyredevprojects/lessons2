@@ -1893,7 +1893,36 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountPasskeysDetail =>
-      'נוספו באתר accounts.torahlearningtools.com, לכניסה בו בלי קוד.';
+      'לכניסה בלי קוד: באפליקציות שלנו ובאתר accounts.torahlearningtools.com.';
+
+  @override
+  String get accountUsePasskey =>
+      'כניסה בטביעת אצבע, בזיהוי פנים או בנעילת המסך';
+
+  @override
+  String get accountPasskeyAdd => 'כניסה בלי קוד';
+
+  @override
+  String get accountPasskeyExplain =>
+      'בפעם הבאה אפשר יהיה להיכנס בביטול נעילת הטלפון, בלי אימייל. זה נקרא מפתח גישה. טביעת האצבע והפנים נשארות בטלפון ואינן מגיעות אלינו.';
+
+  @override
+  String get accountPasskeyShared =>
+      'כל מי שיכול לפתוח את נעילת הטלפון יוכל להיכנס לחשבון. כדאי להוסיף רק בטלפון אישי.';
+
+  @override
+  String get accountPasskeyAdded => 'מפתח הגישה נוסף';
+
+  @override
+  String get accountPasskeyNone =>
+      'לא נמצא כאן מפתח גישה לחשבון. אפשר להיכנס באמצעות האימייל.';
+
+  @override
+  String get accountPasskeyExists => 'כבר יש בטלפון זה מפתח גישה לחשבון.';
+
+  @override
+  String get accountPasskeyFailed =>
+      'מפתח הגישה לא פעל. עדיין אפשר להיכנס באמצעות האימייל.';
 
   @override
   String get sleepTimer => 'טיימר שינה';

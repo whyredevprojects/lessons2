@@ -39,9 +39,14 @@ they nor the shells know of accounts, and an app without it loses nothing.
   kind this version doesn't know is left alone.
 - **Nobody is asked to sign in.** It is offered in the menu, in Settings and by
   one line on the Goals tab, which can be dismissed for good.
-- Passkeys are for the accounts site only so far. In an app they need the
-  signing keys' fingerprints on torahlearningtools.com (Android) and an
-  associated domain (iOS).
+- **A passkey is never the only way in.** It is offered beside the emailed
+  code, on phones that can have one, never in a browser (there they are for the
+  accounts site). They belong to torahlearningtools.com, so all the apps and
+  the site share them, and an app needs three things to use them: its line in
+  the accounts Worker's `PHONE_APPS` (which that domain's own files are made
+  from), its `Runner.entitlements` (iOS) and its `asset_statements` (Android).
+  A build signed with a key that isn't in `PHONE_APPS`, a debug one say, gets
+  "The passkey didn't work".
 
 ## Testing
 

@@ -181,7 +181,11 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
    with an Admin key). An existing Admin key works; a new one's `.p8` is
    offered for download once. Note its key ID and, above the list, the
    issuer ID.
-2. **GitHub environment.** Settings → Environments → **New environment**
+2. **Associated Domains**, for passkeys (`Runner.entitlements`). In the
+   Apple developer account: Certificates, Identifiers & Profiles →
+   Identifiers → the app's → tick **Associated Domains** → Save, once for
+   each app. The lane stops before the upload when the signed app lacks it.
+3. **GitHub environment.** Settings → Environments → **New environment**
    named `app-store`, with the **variables** `APP_STORE_CONNECT_KEY_ID` and
    `APP_STORE_CONNECT_ISSUER_ID` and the **secret**
    `APP_STORE_CONNECT_PRIVATE_KEY` (the `.p8` file's whole text). Add
