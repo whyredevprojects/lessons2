@@ -321,6 +321,7 @@ class SefarimText implements TextSource {
       detail: several && languages.length == 1
           ? words.languageName(languages.single)
           : null,
+      order: r.round?.order ?? 0,
       apart: r.speaker?.isRebbe ?? false,
     );
   }

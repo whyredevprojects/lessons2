@@ -67,8 +67,9 @@ List<ChapterAlignmentsLecture> partsOf(
     if (l.seriesId == seriesId) l,
 ];
 
-/// What [part] is called among [parts], its shiur's: by its number where the
-/// data numbers them and no two are alike, else by its title.
+/// What [part] is called in short among [parts], its shiur's: by its number
+/// where the data numbers them and no two are alike, else by its place among
+/// them.
 String partName(
   AppLocalizations words,
   ChapterAlignmentsLecture part,
@@ -77,7 +78,9 @@ String partName(
     int.tryParse(part.part) != null &&
         parts.where((p) => p.part == part.part).length == 1
     ? words.partNumber(part.part)
-    : part.title;
+    : isolated(
+        '${parts.indexWhere((p) => p.id == part.id) + 1}/${parts.length}',
+      );
 
 /// Where a shiur is started on a chapter, or gone on with.
 @immutable

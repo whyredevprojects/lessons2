@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
@@ -32,7 +33,20 @@ class ShiurSheet extends StatelessWidget {
     for (final s in shiurim) {
       (by[labelOf(s).teacher] ??= []).add(s);
     }
-    final all = [for (final l in by.values) (labelOf(l.first), l)];
+    final all = [
+      for (final l in by.values)
+        (
+          labelOf(l.first),
+          l.indexed
+              .sorted((a, b) {
+                final order = labelOf(a.$2).order
+                    .compareTo(labelOf(b.$2).order);
+                return order != 0 ? order : a.$1.compareTo(b.$1);
+              })
+              .map((e) => e.$2)
+              .toList(),
+        ),
+    ];
     int rank((SeriesLabel, List<Shiur>) t) => t.$1.apart
         ? 0
         : t.$2.any((s) => s.series.id == selectedId)

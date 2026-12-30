@@ -82,7 +82,7 @@ void main() {
           expect(lectures.length, inInclusiveRange(1, 8), reason: s.id);
           for (final l in lectures) {
             expect(sefarim.chaptersOfClass[l.id], contains(key));
-            expect(SefarimText.seriesIdOf(classOf(l.id)), s.catalogSeriesId);
+            expect(SefarimText.shiurIdOf(classOf(l.id)), s.catalogSeriesId);
             expect(l.end, greaterThan(l.start), reason: '$key ${l.id}');
           }
         }
@@ -263,7 +263,10 @@ void main() {
 
     testWidgets('the teacher picked comes first', (tester) async {
       await open(tester, tanya12, teacher: 'sp.58', (c, _) async {
-        expect(shown(c, tanya12).guide.series.catalogSeriesId, 'sp.58');
+        expect(
+          shown(c, tanya12).guide.series.catalogSeriesId,
+          startsWith('sp.58.r.'),
+        );
         expect(find.byType(StudyGuidePane), findsOneWidget);
       });
     });
@@ -276,7 +279,7 @@ void main() {
         () => guides.source().indexOf(tanya12),
       ))!.series;
       final id = series
-          .lastWhere((s) => s.catalogSeriesId == 'sp.58')
+          .lastWhere((s) => s.catalogSeriesId.startsWith('sp.58.'))
           .chapters
           .single
           .lectures

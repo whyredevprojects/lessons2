@@ -62,10 +62,14 @@ class ReaderToolbar extends StatelessWidget {
     );
     final playing = [
       if (start case final start?) ...[
-        StartButton(start: start, onPressed: onStart),
+        Flexible(
+          flex: 3,
+          child: StartButton(start: start, onPressed: onStart),
+        ),
         const SizedBox(width: 4),
       ],
       Flexible(
+        flex: 2,
         child: PartPicker(
           parts: parts,
           selected:
@@ -165,6 +169,7 @@ class StartButton extends StatelessWidget {
         label: Text(
           start.resumes ? words.continueShiur : words.startShiur,
           softWrap: false,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );
@@ -194,7 +199,7 @@ class PartPicker extends StatelessWidget {
     final theme = Theme.of(context);
     final words = context.l10n;
     return Tooltip(
-      message: words.partsOfShiur,
+      message: selected?.title ?? words.partsOfShiur,
       child: InkWell(
         key: const ValueKey('reader-class'),
         borderRadius: BorderRadius.circular(8),
@@ -207,8 +212,12 @@ class PartPicker extends StatelessWidget {
               Flexible(
                 child: Text(
                   switch (selected) {
-                    final part? => partName(words, part, parts),
-                    null => words.partsOnChapter(parts.length),
+                    final part? when parts.length > 1 => partName(
+                      words,
+                      part,
+                      parts,
+                    ),
+                    _ => words.partsOnChapter(parts.length),
                   },
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge,

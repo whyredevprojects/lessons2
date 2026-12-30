@@ -111,12 +111,14 @@ final class SeriesWording {
 
 /// How the shiur picker names a series: the [teacher] it is listed under,
 /// and among several of theirs which it is ([round]). [detail]: something
-/// more to tell it apart by, such as its language. [apart]: its teacher
+/// more to tell it apart by, such as its language. [order]: its place among
+/// the teacher's; the data's order decides between equals. [apart]: its teacher
 /// stands before the others.
 typedef SeriesLabel = ({
   String teacher,
   String? round,
   String? detail,
+  int order,
   bool apart,
 });
 
@@ -128,6 +130,7 @@ SeriesLabel Function(Shiur shiur) seriesLabel(Ref ref) =>
       teacher: s.series.teacher ?? s.series.title,
       round: s.series.teacher == null ? null : s.series.title,
       detail: null,
+      order: 0,
       apart: false,
     );
 

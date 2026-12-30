@@ -624,7 +624,7 @@ final class SeriesLabelProvider
   }
 }
 
-String _$seriesLabelHash() => r'09a44e0b0cf2716e64742287d16b4b02510f7ef8';
+String _$seriesLabelHash() => r'f4e63e7c16af42414aeee450c7f828818de748b3';
 
 @ProviderFor(TextSettingsNotifier)
 final textSettingsProvider = TextSettingsNotifierProvider._();
