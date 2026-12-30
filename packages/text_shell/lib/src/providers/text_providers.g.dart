@@ -462,22 +462,22 @@ String _$chapterHasUnalignedClassHash() =>
     r'ba66feca7768684b548d2fe26f966acf968cf0ae';
 
 /// What the reader calls the choice between a chapter's series of classes;
-/// overridden by an app whose series differ in something else than the
-/// teacher (the language, say).
+/// overridden by an app whose series differ in something else (the
+/// language, say).
 
 @ProviderFor(seriesWording)
 final seriesWordingProvider = SeriesWordingProvider._();
 
 /// What the reader calls the choice between a chapter's series of classes;
-/// overridden by an app whose series differ in something else than the
-/// teacher (the language, say).
+/// overridden by an app whose series differ in something else (the
+/// language, say).
 
 final class SeriesWordingProvider
     extends $FunctionalProvider<SeriesWording, SeriesWording, SeriesWording>
     with $Provider<SeriesWording> {
   /// What the reader calls the choice between a chapter's series of classes;
-  /// overridden by an app whose series differ in something else than the
-  /// teacher (the language, say).
+  /// overridden by an app whose series differ in something else (the
+  /// language, say).
   SeriesWordingProvider._()
     : super(
         from: null,
@@ -511,7 +511,7 @@ final class SeriesWordingProvider
   }
 }
 
-String _$seriesWordingHash() => r'f31f793236338aafea320d3133eb02430161b664';
+String _$seriesWordingHash() => r'6272ea5cdbb6726762a5071806051a15c6b4447c';
 
 /// Whether the reader's series is the chosen class's, over the one picked.
 /// Overridden by an app whose catalog leads to a class on a text from many
@@ -568,6 +568,63 @@ final class SeriesFollowsClassProvider
 
 String _$seriesFollowsClassHash() =>
     r'76a708a90ffcc6f846a62a5a4f110a958d4caeaf';
+
+/// Names a chapter's series for the picker. By default from the series
+/// itself; overridden by an app whose data says more.
+
+@ProviderFor(seriesLabel)
+final seriesLabelProvider = SeriesLabelProvider._();
+
+/// Names a chapter's series for the picker. By default from the series
+/// itself; overridden by an app whose data says more.
+
+final class SeriesLabelProvider
+    extends
+        $FunctionalProvider<
+          SeriesLabel Function(Shiur shiur),
+          SeriesLabel Function(Shiur shiur),
+          SeriesLabel Function(Shiur shiur)
+        >
+    with $Provider<SeriesLabel Function(Shiur shiur)> {
+  /// Names a chapter's series for the picker. By default from the series
+  /// itself; overridden by an app whose data says more.
+  SeriesLabelProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'seriesLabelProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$seriesLabelHash();
+
+  @$internal
+  @override
+  $ProviderElement<SeriesLabel Function(Shiur shiur)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SeriesLabel Function(Shiur shiur) create(Ref ref) {
+    return seriesLabel(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SeriesLabel Function(Shiur shiur) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SeriesLabel Function(Shiur shiur)>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$seriesLabelHash() => r'f4e63e7c16af42414aeee450c7f828818de748b3';
 
 @ProviderFor(TextSettingsNotifier)
 final textSettingsProvider = TextSettingsNotifierProvider._();

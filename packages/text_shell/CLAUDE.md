@@ -34,17 +34,26 @@ reason `app_core` was split out.
   Where an app's data has the words read (`chapterWordsProvider`; none by
   default), they are marked in the line and are the bounds instead, so a
   line taller than the screen is followed through.
-- **The chosen class** is the one loaded in the player (picked with the
-  reader's class picker or by playing a line). It plays every line it
-  reads; other lines still play, the best other class (the site's rule,
-  from `shaar_hayichud_data`). Another class of the same teacher plays
-  silently: to the listener it's the same teacher, so only a line that
-  plays another teacher is marked and gets a note. With no class chosen,
-  lines the teacher has no class on are marked the same way. Picking
-  another teacher loads their first class on the chapter when a class of
-  another teacher is loaded. With follow along on, choosing a class
-  scrolls the text to where it is (where it resumes, else its first line),
-  playing or not.
+- **What a reader chooses is a shiur, not a recording** (the owner's
+  decision): one teacher's one time through the text, which in the data is a
+  series (`Shiur`; an app maps its own data onto that). The recordings of it
+  on a chapter are its parts. The picker lists shiurim only, under their
+  teachers (`seriesLabelProvider` names them); the parts have a list of their
+  own, with the downloads. Choosing a shiur starts nothing, but it takes the
+  place of one that is playing, at the same line where it reads it.
+- **Start and Continue** (`shiurStart`): one button plays the chosen shiur on
+  this chapter, from the part heard last, else from its first part. It goes
+  away while a part plays: the player has the controls then. It never means
+  the line in view; that is the line's own play button.
+- **The chosen class** is the one loaded in the player. It plays every line it
+  reads; for other lines its shiur's other parts come next, then the
+  teacher's other shiurim, then anyone's (the rest is the site's rule, from
+  `shaar_hayichud_data`). A line that plays another shiur is marked and gets a
+  note naming it. With follow along on, choosing a class scrolls the text to
+  where it is (where it resumes, else its first line), playing or not.
+- **The shiur is kept from chapter to chapter**: where it isn't on a chapter,
+  another of the same teacher's is, else the first the data gives. An app
+  whose series are in no order of preference puts the fullest first.
 - **Deliberately small.** The core is the text, the classes on its lines,
   playing from a line and following along. Class topics are a property of
   a class, not the book, so they live in the white-label player (app_core's
