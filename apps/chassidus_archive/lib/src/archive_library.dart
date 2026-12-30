@@ -3,6 +3,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:class_search/class_search.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,12 +106,12 @@ void showArchiveAbout(
         words.pick(
           en:
               '${words.classCount(catalog.recordings.length)} on Chassidus and '
-              'the Rambam. Everything but the audio, and the search inside '
-              'the classes, is kept on the device.',
+              'the Rambam.${kIsWeb ? '' : ' Everything but the audio, and the '
+                        'search inside the classes, is kept on the device.'}',
           he:
               '${words.classCount(catalog.recordings.length)} בחסידות '
-              'וברמב״ם. הכול נשמר במכשיר, מלבד השמע והחיפוש בתוך '
-              'השיעורים.',
+              'וברמב״ם.${kIsWeb ? '' : ' הכול נשמר במכשיר, מלבד השמע והחיפוש '
+                        'בתוך השיעורים.'}',
         ),
       ),
       section(

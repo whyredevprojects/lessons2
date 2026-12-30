@@ -339,9 +339,11 @@ void main() {
     });
 
     testWidgets('off until the reader turns it on', (tester) async {
-      await open(tester, tanya12, view: false, (c, _) async {
+      await open(tester, tanya12, view: false, (c, settle) async {
         expect(find.byType(StudyGuidePane), findsNothing);
-        // The switch says that there is one.
+        // The switch, once the reading options are open, says that there is one.
+        c.listen(studyGuideChoiceProvider(tanya12), (_, _) {});
+        await settle();
         expect(c.read(studyGuideChoiceProvider(tanya12)), isA<GuideShown>());
       });
     });

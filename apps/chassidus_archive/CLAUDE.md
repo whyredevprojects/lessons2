@@ -87,5 +87,7 @@ when, are fields of the data.
   out links to that site, so never build one here.
 - **New data reaches installed apps by itself**, without a release: what the
   code takes for granted about the data is checked there, before it is served.
+- **On the web, nothing comes from Google's hosts** and little is downloaded
+  before it is needed (README, "On the web").
 - **The texts' licenses are credited in About, from the data.** Most are
   non-commercial, and so the app has to be.

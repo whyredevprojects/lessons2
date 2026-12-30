@@ -73,7 +73,8 @@ class FirstDownloadApp extends StatelessWidget {
       children: [
         icon,
         Text(title, style: style.headlineSmall, textAlign: TextAlign.center),
-        if (trouble != DataTrouble.oldApp)
+        // A browser gets it each time, mostly from what it kept.
+        if (!kIsWeb && trouble != DataTrouble.oldApp)
           Text(
             returning ? '${words.dataOnce} ${words.dataKept}' : words.dataOnce,
             style: style.bodyLarge,

@@ -1,0 +1,18 @@
+// The app on the web: the built files, and worker.js for the fonts. Deployed by .github/workflows/archive-web.yml,
+// from `master` to the real address and from `staging` to one for trying things out, on the staging servers.
+{
+  "name": "shiurim-app",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../build/web", "binding": "ASSETS" },
+  "routes": [{ "pattern": "app.shiurim.torahlearningtools.com", "custom_domain": true }],
+  "env": {
+    "staging": {
+      "name": "shiurim-app-staging",
+      "assets": { "directory": "../build/web", "binding": "ASSETS" },
+      "routes": [{ "pattern": "app-staging.shiurim.torahlearningtools.com", "custom_domain": true }]
+    }
+  }
+}
