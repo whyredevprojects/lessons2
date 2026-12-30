@@ -75,8 +75,7 @@ Future<void> bootstrapShaarHayichud() async {
   final textSettings = await HiveTextSettingsStore.open();
 
   // The study guide: the public edition of the series whose teacher allowed
-  // publication (/data/v1/study/), and the advanced series, which the reader
-  // shows only once unlocked. Cached in their own box.
+  // publication (/data/v1/study/). Cached in their own box.
   final plugins = [
     StudyGuidePlugin(
       source: PublishedStudySource(cache: await HiveStudyCache.open()),

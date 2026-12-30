@@ -53,10 +53,13 @@ that round isn't.
 
 ## The study guides
 
-`archive_study_guide.dart` makes them from the notes of the classes that learn
-a chapter; the data has no guides of its own. Which lines a class reads, and
-when, are fields of the data.
+The data has its own for Shaar HaYichud (`BookChapter.guidesPack`), one of each
+teacher, with a translation phrase by phrase. For every other sefer
+`archive_study_guide.dart` makes them from the notes of the classes that learn a
+chapter. Which lines a class reads, and when, are fields of the data.
 
+- **The data's guides come first**, and its classes get no other: their notes are
+  taken from the guide. They are in English only.
 - **The view is off until the reader turns it on** (the owner's decision).
 - **A reader sees one without knowing whom to pick**: with the view on, a
   chapter the teacher picked has none of shows another's, named in its header.

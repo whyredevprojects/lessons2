@@ -81,8 +81,7 @@ and `.github/workflows/ios.yml` (TestFlight, signed by fastlane in
 `ios/fastlane/`), which call the reusable `_android.yml` / `_ios.yml`. The
 README's Android and iOS sections cover running them and the one-time store
 and GitHub setup. Every build is the same app (no build flags); the study
-guide reads the public edition, its advanced series hidden until unlocked
-(`packages/study_guide`). Never give the study guide assets.
+guide reads the public edition (`packages/study_guide`). Never give the study guide assets.
 
 - **Bundled data:** before a store release, cut a snapshot in
   shaar-hayichud-sections (push a `shaar_hayichud_snapshot-v1.<YYYYMMDD>.<n>`

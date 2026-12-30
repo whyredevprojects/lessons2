@@ -56,8 +56,7 @@ dependencies:
     path: ../../packages/goals
   text_goals:
     path: ../../packages/text_goals
-  # The study guide (a reader plugin): the public edition, and the advanced
-  # series once the reader unlocks them.
+  # The study guide (a reader plugin): the public edition.
   study_guide:
     path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3

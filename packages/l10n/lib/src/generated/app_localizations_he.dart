@@ -1014,21 +1014,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get studyGuideView => 'תצוגת מדריך הלימוד';
 
   @override
-  String get advancedUnlocked => 'מדריכי הלימוד למתקדמים נפתחו';
-
-  @override
-  String get advancedHidden => 'מדריכי הלימוד למתקדמים הוסתרו';
-
-  @override
-  String get advancedGuides => 'מדריכי לימוד למתקדמים';
-
-  @override
-  String get checkingAdvanced => 'בדיקה אם יש מדריכי לימוד למתקדמים…';
-
-  @override
-  String get noneAvailable => 'אין עדיין.';
-
-  @override
   String get translationInGuide => 'תרגום במדריך הלימוד';
 
   @override

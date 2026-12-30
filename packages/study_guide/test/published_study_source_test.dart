@@ -34,7 +34,6 @@ class _Site {
 }
 
 const _index = 'study/index.json';
-const _advanced = 'study/index-advanced.json';
 const _chapterFile = 'study/markel-advanced/chapter_09.json';
 
 /// The source's cache key of [path].
@@ -51,11 +50,7 @@ void main() {
       );
 
   setUp(() {
-    site = _Site({
-      _index: publicIndexJson(),
-      _advanced: advancedIndexJson(),
-      _chapterFile: chapter09Json(),
-    });
+    site = _Site({_index: publicIndexJson(), _chapterFile: chapter09Json()});
     cache = MemoryStudyCache();
   });
 
@@ -77,17 +72,16 @@ void main() {
   test('fetched and cached when nothing is cached', () async {
     final s = source();
     final idx = await s.index();
-    expect(idx!.series.map((s) => s.id), ['walters-original']);
+    expect(idx!.series.map((s) => s.id), [
+      'walters-original',
+      'markel-advanced',
+    ]);
     expect(cache.read(_key(_index)), publicIndexJson());
-    final advanced = await s.advancedIndex();
-    expect(advanced!.series.map((s) => s.id), ['markel-advanced']);
-    expect(cache.read(_key(_advanced)), advancedIndexJson());
     final guide = await s.chapter(_chapterFile);
     expect(guide!.blocks, hasLength(10));
     expect(cache.read(_key(_chapterFile)), isNotNull);
     expect(site.requests.map((u) => u.path), [
       '/data/v1/study/index.json',
-      '/data/v1/study/index-advanced.json',
       '/data/v1/$_chapterFile',
     ]);
   });
@@ -150,23 +144,6 @@ void main() {
     expect(await source().index(), isNotNull);
   });
 
-  test('the advanced index not published yet (a 404): absent, nothing '
-      'cached, the public index read as ever', () async {
-    site.files.remove(_advanced);
-    final s = source();
-    expect(await s.advancedIndex(), isNull);
-    expect(cache.read(_key(_advanced)), isNull);
-    expect(await s.index(), isNotNull);
-  });
-
-  test('a cached advanced index is kept when the site drops it', () async {
-    cache = MemoryStudyCache({_key(_advanced): advancedIndexJson()});
-    site.files.remove(_advanced);
-    expect(await source().advancedIndex(), isNotNull);
-    await pumpEventQueue();
-    expect(cache.read(_key(_advanced)), advancedIndexJson());
-  });
-
   test('a slow site times out as absent', () async {
     final hang = Completer<http.Response>();
     final s = PublishedStudySource(
@@ -180,21 +157,13 @@ void main() {
   test('MemoryStudySource reads what it holds', () async {
     final s = MemoryStudySource({
       _index: publicIndexJson(),
-      _advanced: advancedIndexJson(),
       _chapterFile: chapter09Json(),
       'bad.json': '[]',
     });
     expect(await s.index(), isNotNull);
-    expect(await s.advancedIndex(), isNotNull);
     expect(await s.chapter(_chapterFile), isNotNull);
     expect(await s.chapter('bad.json'), isNull);
     expect(await s.chapter('none.json'), isNull);
-    expect(s.requests, [
-      _index,
-      _advanced,
-      _chapterFile,
-      'bad.json',
-      'none.json',
-    ]);
+    expect(s.requests, [_index, _chapterFile, 'bad.json', 'none.json']);
   });
 }

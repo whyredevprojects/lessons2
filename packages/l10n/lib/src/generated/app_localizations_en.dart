@@ -937,21 +937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyGuideView => 'Study guide view';
 
   @override
-  String get advancedUnlocked => 'Advanced study guides unlocked';
-
-  @override
-  String get advancedHidden => 'Advanced study guides hidden';
-
-  @override
-  String get advancedGuides => 'Advanced study guides';
-
-  @override
-  String get checkingAdvanced => 'Checking for advanced study guides…';
-
-  @override
-  String get noneAvailable => 'None available yet.';
-
-  @override
   String get translationInGuide => 'Translation in the study guide';
 
   @override

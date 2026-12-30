@@ -196,12 +196,11 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
 Every build has the study guide
 ([`packages/study_guide`](../../packages/study_guide/README.md), registered
 in `bootstrap.dart`), reading what shaar-hayichud-sections publishes at
-`/data/v1/study/`, in its public edition: the series whose teacher allowed
-publication, and the advanced series (Rabbi Markel's), which a reader sees
-only once unlocked. Which series are in which tier is decided there, in the
-data, and reaches every build without an app release.
+`/data/v1/study/`, in its public edition: Rabbi Walters' and Rabbi
+Markel's. Which series are there is decided in that repository, and reaches
+every build without an app release.
 
 There used to be a closed beta (its own workflows, a build flag and a CI
-gate) for series not yet published; it was retired when the advanced series
-went public. Google Play's `alpha` track is now an ordinary closed testing
+gate) for series not yet published, and then a hidden switch for Rabbi
+Markel's guide; both are gone, since every series is published. Google Play's `alpha` track is now an ordinary closed testing
 track.
