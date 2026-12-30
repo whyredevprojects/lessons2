@@ -25,9 +25,12 @@ reason `app_core` was split out.
   the same rule, so the highlight and the scroll target can't diverge.
 - **Follow along follows the class in the player**, however it was started
   (a line, the class picker, the Classes tab, a restored session): while it
-  plays, its current line is kept wholly in view, catching up when the
-  chapter opens, when loading ends, and once the quiet window after a
-  scroll by hand (or an open at another line) is over.
+  plays, each line is brought wholly into view as it becomes current,
+  catching up when the chapter opens and when loading ends. Between two
+  lines only the bounds are known, so a reader who scrolls is left alone
+  while anything from the current line through the next is in view
+  (`followRange`); scrolled away from all of that (or opened at another
+  line), the text catches up once the quiet window is over.
 - **The chosen class** is the one loaded in the player (picked with the
   reader's class picker or by playing a line). It plays every line it
   reads; other lines still play, the best other class (the site's rule,
