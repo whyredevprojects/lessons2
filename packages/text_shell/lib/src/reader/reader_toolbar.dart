@@ -1,46 +1,50 @@
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:ui/ui.dart' show clockTime;
 
-import '../providers/text_providers.dart' show SeriesWording;
 import 'reading_options.dart';
+import 'shiur.dart';
 
-/// The reader's toolbar: the teacher whose classes play from the text, the
-/// chosen class, Follow along, and the reading options ("Aa": text size and
-/// the app's look). The pickers and Follow
-/// along are shown only when [series] is not empty (the chapter has aligned
-/// classes).
+/// The reader's toolbar: the shiur that plays from the text, the button that
+/// starts it or goes on with it, its parts, Follow along, and the reading
+/// options ("Aa": text size and the app's look). All but the last are shown
+/// only when [series] is not empty (the chapter has aligned classes).
 class ReaderToolbar extends StatelessWidget {
   const ReaderToolbar({
     super.key,
     this.series = const [],
-    this.teacher,
-    this.seriesName,
-    this.onTeacher,
-    this.classes = const [],
-    this.selectedClass,
+    this.shiur,
+    this.chooseLabel,
+    this.onOpenShiurim,
+    this.start,
+    this.onStart,
+    this.parts = const [],
+    this.selectedPart,
     this.selectedDownloaded = false,
-    this.onOpenClasses,
+    this.onOpenParts,
     this.followAlong = false,
     this.onFollowAlong,
     required this.readingOptions,
   });
 
+  /// The shiurim on the chapter, the one chosen, what choosing one is called
+  /// and what opens the list of them.
   final List<ChapterSeries> series;
-  final ChapterSeries? teacher;
+  final ChapterSeries? shiur;
+  final String? chooseLabel;
+  final VoidCallback? onOpenShiurim;
 
-  /// What a series is to the listener ([SeriesWording.name]); null for a
-  /// teacher.
-  final String? seriesName;
-  final ValueChanged<ChapterSeries>? onTeacher;
+  /// Where [onStart] plays the shiur from; null for no button.
+  final ShiurStart? start;
+  final VoidCallback? onStart;
 
-  /// The classes offered by the class picker (the teacher's on this
-  /// chapter), the chosen one (null: any class), whether it is downloaded,
-  /// and what opens the class list.
-  final List<ChapterAlignmentsLecture> classes;
-  final ChapterAlignmentsLecture? selectedClass;
+  /// The recordings of the shiur on this chapter, the one in the player (or
+  /// null), whether it is downloaded, and what opens the list of them.
+  final List<ChapterAlignmentsLecture> parts;
+  final ChapterAlignmentsLecture? selectedPart;
   final bool selectedDownloaded;
-  final VoidCallback? onOpenClasses;
+  final VoidCallback? onOpenParts;
   final bool followAlong;
   final ValueChanged<bool>? onFollowAlong;
 
@@ -50,21 +54,25 @@ class ReaderToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final aligned = series.isNotEmpty;
-    final pickers = [
-      Expanded(
-        child: TeacherPicker(
-          series: series,
-          teacher: teacher,
-          name: seriesName,
-          onSelected: onTeacher,
-        ),
-      ),
-      Expanded(
-        child: ClassPicker(
-          classes: classes,
-          selected: selectedClass,
+    final picker = ShiurPicker(
+      series: series,
+      shiur: shiur,
+      label: chooseLabel,
+      onOpen: onOpenShiurim,
+    );
+    final playing = [
+      if (start case final start?) ...[
+        StartButton(start: start, onPressed: onStart),
+        const SizedBox(width: 4),
+      ],
+      Flexible(
+        child: PartPicker(
+          parts: parts,
+          selected:
+              selectedPart ??
+              (start != null && start!.resumes ? start!.part : null),
           downloaded: selectedDownloaded,
-          onOpen: onOpenClasses,
+          onOpen: onOpenParts,
         ),
       ),
     ];
@@ -100,18 +108,30 @@ class ReaderToolbar extends StatelessWidget {
           if (!aligned) {
             return Row(children: [const Spacer(), ...controls]);
           }
-          // Teacher and class pickers share a row with the controls when
-          // there is room; on a phone they get a row of their own.
+          // The shiur shares a row with the rest when there is room; on a
+          // phone its name gets a row of its own.
           if (box.maxWidth >= 600) {
             return Row(
-              children: [...pickers, const SizedBox(width: 8), ...controls],
+              children: [
+                Expanded(child: picker),
+                Expanded(child: Row(children: playing)),
+                const SizedBox(width: 8),
+                ...controls,
+              ],
             );
           }
           return Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: pickers),
-              Row(children: [const Spacer(), ...controls]),
+              Align(alignment: AlignmentDirectional.centerStart, child: picker),
+              Row(
+                children: [
+                  Expanded(child: Row(children: playing)),
+                  const SizedBox(width: 4),
+                  ...controls,
+                ],
+              ),
             ],
           );
         },
@@ -120,135 +140,153 @@ class ReaderToolbar extends StatelessWidget {
   }
 }
 
-/// A compact class selector: the class whose lines play (null: any class,
-/// the teacher's first for each line). Lines it doesn't read play another
-/// class of its teacher when one does. A tap opens the class list ([onOpen]), where
-/// choosing a class switches the player to it. Marked when the chosen class
-/// is [downloaded].
-class ClassPicker extends StatelessWidget {
-  const ClassPicker({
+/// Starts the shiur on this chapter, or goes on where it was left.
+class StartButton extends StatelessWidget {
+  const StartButton({super.key, required this.start, this.onPressed});
+
+  final ShiurStart start;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.l10n;
+    return Tooltip(
+      message: start.resumes
+          ? words.continueShiurFrom(clockTime(start.at))
+          : words.startShiur,
+      child: FilledButton.icon(
+        key: const ValueKey('reader-start'),
+        style: FilledButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsetsDirectional.only(start: 10, end: 14),
+        ),
+        onPressed: onPressed,
+        icon: const Icon(Icons.play_arrow, size: 20),
+        label: Text(
+          start.resumes ? words.continueShiur : words.startShiur,
+          softWrap: false,
+        ),
+      ),
+    );
+  }
+}
+
+/// The parts of the shiur on this chapter: the one in the player ([selected])
+/// or how many there are. A tap opens the list ([onOpen]). Marked when the
+/// selected one is [downloaded].
+class PartPicker extends StatelessWidget {
+  const PartPicker({
     super.key,
-    required this.classes,
+    required this.parts,
     this.selected,
     this.downloaded = false,
     this.onOpen,
   });
 
-  final List<ChapterAlignmentsLecture> classes;
+  final List<ChapterAlignmentsLecture> parts;
   final ChapterAlignmentsLecture? selected;
   final bool downloaded;
   final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
+    if (parts.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final label = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.headphones_outlined,
-          size: 18,
-          color: theme.colorScheme.primary,
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            selected?.title ?? context.l10n.anyClass,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge,
-          ),
-        ),
-        if (downloaded && selected != null) ...[
-          const SizedBox(width: 4),
-          Icon(
-            Icons.offline_pin,
-            size: 14,
-            color: theme.colorScheme.primary,
-            semanticLabel: context.l10n.downloaded,
-          ),
-        ],
-        if (classes.isNotEmpty) const Icon(Icons.arrow_drop_down, size: 20),
-      ],
-    );
-    if (classes.isEmpty || onOpen == null) {
-      return Tooltip(
-        message: context.l10n.classWord,
-        child: Padding(padding: const EdgeInsets.all(8), child: label),
-      );
-    }
+    final words = context.l10n;
     return Tooltip(
-      message: context.l10n.classPlaysAll,
+      message: words.partsOfShiur,
       child: InkWell(
         key: const ValueKey('reader-class'),
         borderRadius: BorderRadius.circular(8),
         onTap: onOpen,
-        child: Padding(padding: const EdgeInsets.all(8), child: label),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  switch (selected) {
+                    final part? => partName(words, part, parts),
+                    null => words.partsOnChapter(parts.length),
+                  },
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+              if (downloaded && selected != null) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.offline_pin,
+                  size: 14,
+                  color: theme.colorScheme.primary,
+                  semanticLabel: words.downloaded,
+                ),
+              ],
+              if (onOpen != null) const Icon(Icons.arrow_drop_down, size: 20),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// A compact teacher (series) selector.
-class TeacherPicker extends StatelessWidget {
-  const TeacherPicker({
+/// The shiur chosen, by name; a tap opens the list of them ([onOpen]) where
+/// the chapter has more than one.
+class ShiurPicker extends StatelessWidget {
+  const ShiurPicker({
     super.key,
     required this.series,
-    this.teacher,
-    this.name,
-    this.onSelected,
+    this.shiur,
+    this.label,
+    this.onOpen,
   });
 
   final List<ChapterSeries> series;
-  final ChapterSeries? teacher;
+  final ChapterSeries? shiur;
 
-  /// What a series is to the listener ([SeriesWording.name]); null for a
-  /// teacher.
-  final String? name;
-  final ValueChanged<ChapterSeries>? onSelected;
+  /// What is being chosen, when it isn't a shiur.
+  final String? label;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final name = this.name ?? context.l10n.teacher;
+    final label = this.label ?? context.l10n.chooseShiur;
     final theme = Theme.of(context);
-    final label = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.record_voice_over_outlined,
-          size: 18,
-          color: theme.colorScheme.primary,
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            teacher?.title ?? name,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge,
+    final choice = series.length > 1 && onOpen != null;
+    final name = Padding(
+      padding: const EdgeInsets.all(8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.record_voice_over_outlined,
+            size: 18,
+            color: theme.colorScheme.primary,
           ),
-        ),
-        if (series.length > 1) const Icon(Icons.arrow_drop_down, size: 20),
-      ],
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              shiur?.title ?? label,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelLarge,
+            ),
+          ),
+          if (choice) const Icon(Icons.arrow_drop_down, size: 20),
+        ],
+      ),
     );
-    if (series.length < 2 || onSelected == null) {
-      return Tooltip(
-        message: name,
-        child: Padding(padding: const EdgeInsets.all(8), child: label),
-      );
-    }
-    return PopupMenuButton<ChapterSeries>(
-      key: const ValueKey('reader-teacher'),
-      tooltip: name,
-      initialValue: teacher,
-      onSelected: onSelected,
-      itemBuilder: (_) => [
-        for (final s in series)
-          CheckedPopupMenuItem(
-            value: s,
-            checked: s == teacher,
-            child: Text(s.title),
-          ),
-      ],
-      child: Padding(padding: const EdgeInsets.all(8), child: label),
+    return Tooltip(
+      message: label,
+      child: choice
+          ? InkWell(
+              key: const ValueKey('reader-shiur'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: onOpen,
+              child: name,
+            )
+          : name,
     );
   }
 }

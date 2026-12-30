@@ -71,13 +71,13 @@ enum NoGuideReason {
 /// [index] is the study index: null while it is read ([loading]), or
 /// [unreachable]. [loadedLecture] is the class in the player, playing or
 /// not; [loadedReadsChapter] whether it reads this chapter (the reader's
-/// chosen class). [teacherId] is the reader's teacher (a catalog series id).
+/// chosen class). [seriesIds] are the reader's shiur and, after it, its
+/// teacher's others (catalog series ids).
 ///
 /// The guide is that of the loaded class's series when the index lists the
 /// class on this chapter, with it as the focus. Else, when the loaded class
 /// reads this chapter, none (its teacher has no guide here). Else the
-/// teacher's guide, nothing playing in it. Two series of one teacher: the
-/// index's first. With [anyTeacher], a chapter the teacher has no guide of
+/// guide of the first of [seriesIds] that has one, nothing playing in it. With [anyTeacher], a chapter the teacher has no guide of
 /// shows the index's first, whoever's it is; never while the loaded class
 /// reads this chapter.
 GuideChoice chooseGuide({
@@ -86,7 +86,7 @@ GuideChoice chooseGuide({
   required String chapterKey,
   String? loadedLecture,
   bool loadedReadsChapter = false,
-  String? teacherId,
+  List<String> seriesIds = const [],
   bool anyTeacher = false,
 }) {
   if (index == null) {
@@ -107,9 +107,9 @@ GuideChoice chooseGuide({
       return NoGuide(NoGuideReason.playingHasNone, guided: guided);
     }
   }
-  if (teacherId != null) {
+  for (final id in seriesIds) {
     for (final g in guides) {
-      if (g.series.catalogSeriesId == teacherId) return GuideShown(g);
+      if (g.series.catalogSeriesId == id) return GuideShown(g);
     }
   }
   if (anyTeacher && guides.isNotEmpty) return GuideShown(guides.first);

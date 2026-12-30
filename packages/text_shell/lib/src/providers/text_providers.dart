@@ -6,6 +6,7 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import '../data/reading_history.dart';
 import '../data/text_settings.dart';
 import '../data/text_source.dart';
+import '../reader/shiur.dart';
 import 'recent_providers.dart';
 
 part 'text_providers.g.dart';
@@ -67,11 +68,11 @@ bool Function(String key) chapterHasUnalignedClass(Ref ref) =>
     (key) => false;
 
 /// What the reader calls the choice between a chapter's series of classes;
-/// overridden by an app whose series differ in something else than the
-/// teacher (the language, say).
+/// overridden by an app whose series differ in something else (the
+/// language, say).
 @Riverpod(keepAlive: true)
 SeriesWording seriesWording(Ref ref) =>
-    SeriesWording.teachers(ref.watch(interfaceWordsProvider));
+    SeriesWording.shiurim(ref.watch(interfaceWordsProvider));
 
 /// Whether the reader's series is the chosen class's, over the one picked.
 /// Overridden by an app whose catalog leads to a class on a text from many
@@ -81,7 +82,8 @@ SeriesWording seriesWording(Ref ref) =>
 bool seriesFollowsClass(Ref ref) => false;
 
 /// The reader's words for a class series, the one picked and the others: by
-/// default, each is a teacher ([SeriesWording.teachers]).
+/// default, each is a shiur ([SeriesWording.shiurim]): one teacher's one time
+/// through the text.
 final class SeriesWording {
   const SeriesWording({
     required this.name,
@@ -90,9 +92,9 @@ final class SeriesWording {
     required this.noneOnChapter,
   });
 
-  SeriesWording.teachers(AppLocalizations words)
-    : name = words.teacher,
-      another = words.anotherTeacher,
+  SeriesWording.shiurim(AppLocalizations words)
+    : name = words.chooseShiur,
+      another = words.anotherShiur,
       noneOnLine = words.noneOnLine,
       noneOnChapter = words.noneOnChapter;
 
@@ -106,6 +108,28 @@ final class SeriesWording {
   final String noneOnLine;
   final String noneOnChapter;
 }
+
+/// How the shiur picker names a series: the [teacher] it is listed under,
+/// and among several of theirs which it is ([round]). [detail]: something
+/// more to tell it apart by, such as its language. [apart]: its teacher
+/// stands before the others.
+typedef SeriesLabel = ({
+  String teacher,
+  String? round,
+  String? detail,
+  bool apart,
+});
+
+/// Names a chapter's series for the picker. By default from the series
+/// itself; overridden by an app whose data says more.
+@Riverpod(keepAlive: true)
+SeriesLabel Function(Shiur shiur) seriesLabel(Ref ref) =>
+    (s) => (
+      teacher: s.series.teacher ?? s.series.title,
+      round: s.series.teacher == null ? null : s.series.title,
+      detail: null,
+      apart: false,
+    );
 
 @Riverpod(keepAlive: true)
 class TextSettingsNotifier extends _$TextSettingsNotifier {

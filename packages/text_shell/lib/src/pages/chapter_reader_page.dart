@@ -25,6 +25,8 @@ import '../reader/reader_toolbar.dart';
 import '../reader/reader_colors.dart';
 import '../reader/reading_options.dart';
 import '../reader/reading_place_saver.dart';
+import '../reader/shiur.dart';
+import '../reader/shiur_sheet.dart';
 import '../providers/recent_providers.dart';
 import '../router/text_routes.dart';
 import '../text/fonts.dart';
@@ -525,19 +527,71 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _scroller.bringIntoView(line);
   }
 
-  /// Makes [series] the teacher, loading their first class on this chapter
-  /// when another teacher's class is chosen ([classOnTeacherPick]).
-  Future<void> _chooseTeacher(ChapterSeries series) async {
-    await _settings.setPreferredSeries(series.id, teacher: series.teacher);
+  /// The list of the shiurim on this chapter.
+  void _openShiurim() {
     final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    if (index == null) return;
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (sheetContext) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
+        ),
+        child: ShiurSheet(
+          shiurim: shiurimOn(index.data),
+          labelOf: ref.read(seriesLabelProvider),
+          title: ref.read(seriesWordingProvider).name,
+          selectedId: ref.read(readerTeacherProvider(widget.chapterKey))?.id,
+          onSelect: (series) {
+            Navigator.of(sheetContext).pop();
+            unawaited(_chooseShiur(series));
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Makes [series] the reader's shiur. It starts nothing by itself, but
+  /// takes the place of another shiur in the player: of one that plays, at
+  /// the line it is on when [series] reads it too.
+  Future<void> _chooseShiur(ChapterSeries series) async {
+    final key = widget.chapterKey;
+    final span = ref.read(readerCurrentSpanProvider(key));
+    await _settings.setPreferredSeries(series.id, teacher: series.teacher);
+    final index = ref.read(chapterFollowIndexProvider(key)).value;
     if (index == null || !mounted) return;
+    final data = index.data;
     final first = classOnTeacherPick(
-      index.data,
-      ref.read(readerSelectedClassProvider(widget.chapterKey)),
+      data,
+      ref.read(readerSelectedClassProvider(key)),
       series.id,
     );
-    if (first != null) await _chooseClass(first);
+    if (first == null) return;
+    if (span != null && ref.read(playbackProvider).isPlaying) {
+      for (final line in data.lines) {
+        if (!span.keys.contains(line.lineId)) continue;
+        for (final r in line.refs) {
+          final lecture = data.lectures[r.lecture];
+          if (lecture.seriesId != series.id) continue;
+          await _playAt(lecture.id, durationOfSeconds(r.startSeconds));
+          return;
+        }
+      }
+    }
+    await _chooseClass(
+      await ref
+              .read(textPlaybackProvider)
+              .partToGoOnWith(key, data, series.id) ??
+          first,
+    );
   }
+
+  /// The toolbar's Start or Continue.
+  void _start(ShiurStart start) => unawaited(_playAt(start.part.id, start.at));
 
   // ── Build ──
 
@@ -550,9 +604,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.fontScale),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    final (:teacher, :chosen, :classes, own: _) = ref.watch(
+    final (:teacher, :chosen, classes: _, :own) = ref.watch(
       readerClassChoiceProvider(key),
     );
+    final start = ref.watch(readerShiurStartProvider(key));
     final chosenDownloaded = ref.watch(
       downloadIndexProvider.select(
         (i) => chosen != null && (i[chosen.id]?.isFinished ?? false),
@@ -583,15 +638,17 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   ),
                   child: ReaderToolbar(
                     series: index?.data.series ?? const [],
-                    teacher: teacher,
-                    seriesName: ref.watch(
+                    shiur: teacher,
+                    chooseLabel: ref.watch(
                       seriesWordingProvider.select((w) => w.name),
                     ),
-                    onTeacher: _chooseTeacher,
-                    classes: classes,
-                    selectedClass: chosen,
+                    onOpenShiurim: _openShiurim,
+                    start: start,
+                    onStart: start == null ? null : () => _start(start),
+                    parts: own,
+                    selectedPart: chosen,
                     selectedDownloaded: chosenDownloaded,
-                    onOpenClasses: _openClasses,
+                    onOpenParts: _openClasses,
                     followAlong: follow,
                     onFollowAlong: _settings.setFollowAlong,
                     readingOptions: (_) => _ReadingOptionsBinding(
