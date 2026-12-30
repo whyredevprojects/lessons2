@@ -80,4 +80,37 @@ void main() {
       [('yi1', 60, 'Part of yi1'), ('en1', 60, 'Part of en1-copy')],
     );
   });
+
+  test('an answer names every source, and plays the classes it has', () async {
+    final answer = await ArchiveAnswers(
+      ArchiveContent(index, PagesSeen(), words: englishWords, hidden: {'yi'}),
+      MeaningAnswers(
+        Uri.parse('https://search.example'),
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'paragraphs': [
+                ['Joy', 1, 2],
+              ],
+              'sources': [
+                for (final (i, id) in ['yi1', 'not-here-yet'].indexed)
+                  {
+                    'n': i + 1,
+                    'id': id,
+                    's': 60,
+                    'title': ['Part of $id', null],
+                  },
+              ],
+            }),
+            200,
+          ),
+        ),
+      ),
+      openSignIn: (_) {},
+    ).ask('joy');
+    expect(
+      [for (final s in answer.sources) (s.title, s.moment?.lecture.id)],
+      [('Part of yi1', 'yi1'), ('Part of not-here-yet', null)],
+    );
+  });
 }

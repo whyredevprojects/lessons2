@@ -2001,4 +2001,56 @@ class AppLocalizationsHe extends AppLocalizations {
 
     return 'כל $countString המקומות';
   }
+
+  @override
+  String get answerAsk => 'תשובה של AI';
+
+  @override
+  String get answerSignIn => 'התחברות לקבלת תשובה של AI';
+
+  @override
+  String get answerBusy => 'קורא בשיעורים…';
+
+  @override
+  String get answerNote =>
+      'נכתב בידי AI לפי סיכומי ה־AI של שיעורים אלה. צפויות טעויות: לחיצה על מספר משמיעה את השיעור עצמו. בשאלה למעשה יש לשאול רב.';
+
+  @override
+  String get answerNone => 'אין בשיעורים דבר קרוב דיו כדי לענות על כך.';
+
+  @override
+  String get answerShort => 'כדאי לשאול בעוד כמה מילים.';
+
+  @override
+  String get answerFailed => 'לא התקבלה תשובה. אפשר לנסות שוב בעוד רגע.';
+
+  @override
+  String answerUsedUp(String when) {
+    return 'תשובות ה־AI נוצלו לעת עתה. הן יחזרו ב־$when. החיפוש פועל כרגיל.';
+  }
+
+  @override
+  String answerYoursUsedUp(String when) {
+    return 'תשובות ה־AI שלכם נוצלו לעת עתה. עוד תשובות יהיו ב־$when. החיפוש פועל כרגיל.';
+  }
+
+  @override
+  String answerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נותרו $countString היום',
+      one: 'נותרה אחת היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String answerSource(int number, String time) {
+    return 'מקור $number, השמעה מ־$time';
+  }
 }

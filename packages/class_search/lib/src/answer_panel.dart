@@ -1,0 +1,231 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import 'answer_source.dart';
+import 'play_moment.dart';
+
+/// How answers stand, asked once while the search is open and again when
+/// somebody signs in or out.
+final _nowProvider = FutureProvider.autoDispose<AnswersNow?>(
+  (ref) async => ref.watch(classAnswersProvider)?.now(),
+);
+
+/// "Answer with AI" for [question], and the answer. Nothing is shown where
+/// there are no answers to be had, and nothing is asked without a tap.
+class AnswerPanel extends ConsumerStatefulWidget {
+  const AnswerPanel(this.question, {super.key});
+
+  final String question;
+
+  @override
+  ConsumerState<AnswerPanel> createState() => _AnswerPanelState();
+}
+
+class _AnswerPanelState extends ConsumerState<AnswerPanel> {
+  ClassAnswer? _answer;
+  AnswerRefusal? _refusal;
+  bool _busy = false;
+
+  Future<void> _ask(ClassAnswers answers) async {
+    setState(() {
+      _busy = true;
+      _refusal = null;
+    });
+    ClassAnswer? answer;
+    AnswerRefusal? refusal;
+    try {
+      answer = await answers.ask(widget.question);
+    } on AnswerRefused catch (e) {
+      refusal = e.why;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _answer = answer;
+      _refusal = refusal;
+    });
+    ref.invalidate(_nowProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Signed in since: what was refused before says nothing now.
+    ref.listen(classAnswersProvider, (_, _) => setState(() => _refusal = null));
+    final answers = ref.watch(classAnswersProvider);
+    final now = ref.watch(_nowProvider).value;
+    final answer = _answer;
+    if (answers == null || (now == null && answer == null)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: answer != null ? _written(answer) : _offer(answers, now!),
+      ),
+    );
+  }
+
+  List<Widget> _offer(ClassAnswers answers, AnswersNow now) {
+    final words = context.l10n;
+    final refusal = _refusal ?? now.why;
+    if (refusal?.back(DateTime.now()) case final back?) {
+      final when = MaterialLocalizations.of(context)
+          .formatMediumDate(back.toLocal());
+      final everyones =
+          refusal == AnswerRefusal.month || refusal == AnswerRefusal.day;
+      return [
+        _Note(
+          everyones ? words.answerUsedUp(when) : words.answerYoursUsedUp(when),
+        ),
+      ];
+    }
+    if (!now.signedIn || refusal == AnswerRefusal.signIn) {
+      return [
+        OutlinedButton.icon(
+          icon: const Icon(Icons.auto_awesome_outlined),
+          label: Text(words.answerSignIn),
+          onPressed: () => answers.signIn(context),
+        ),
+      ];
+    }
+    return [
+      Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          OutlinedButton.icon(
+            icon: _busy
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.auto_awesome_outlined),
+            label: Text(_busy ? words.answerBusy : words.answerAsk),
+            onPressed: _busy ? null : () => _ask(answers),
+          ),
+          if (now.leftToday case final left? when !_busy)
+            _Note(words.answerLeft(left)),
+        ],
+      ),
+      if (refusal != null)
+        _Note(
+          refusal == AnswerRefusal.short
+              ? words.answerShort
+              : words.answerFailed,
+        ),
+    ];
+  }
+
+  List<Widget> _written(ClassAnswer answer) {
+    final words = context.l10n;
+    if (answer.paragraphs.isEmpty) return [_Note(words.answerNone)];
+    final sources = {for (final s in answer.sources) s.number: s};
+    return [
+      _Note(words.answerNote),
+      Semantics(
+        liveRegion: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final p in answer.paragraphs) _paragraph(p, sources)],
+        ),
+      ),
+      for (final s in answer.sources)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Text(
+            '${s.number}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          title: Text(directed(s.title)),
+          subtitle: Text(
+            joinIsolated([
+              ltr(clockTime(s.at)),
+              ?s.moment?.lecture.title,
+              ?s.moment?.lecture.subtitle,
+            ]),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          onTap: _play(s),
+        ),
+      const Divider(),
+    ];
+  }
+
+  VoidCallback? _play(AnswerSource? source) => switch (source?.moment) {
+    final moment? => () => playMoment(context, ref, moment),
+    null => null,
+  };
+
+  Widget _paragraph(List<AnswerPiece> pieces, Map<int, AnswerSource> sources) {
+    final hebrew = startsInHebrew(pieces.map((p) => p.text).join());
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            for (final (:text, :source) in pieces)
+              source == null
+                  ? TextSpan(text: text)
+                  : WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: _number(source, sources[source]),
+                    ),
+          ],
+        ),
+        textDirection: hebrew ? TextDirection.rtl : TextDirection.ltr,
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
+    );
+  }
+
+  Widget _number(int number, AnswerSource? source) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: context.l10n.answerSource(
+        number,
+        clockTime(source?.at ?? Duration.zero),
+      ),
+      onTap: _play(source),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: _play(source),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            '$number',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSecondaryContainer,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    ),
+  );
+}

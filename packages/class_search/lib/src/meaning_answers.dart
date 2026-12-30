@@ -1,0 +1,100 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'answer_source.dart';
+import 'meaning_search.dart';
+
+typedef WrittenAnswer = ({
+  List<List<AnswerPiece>> paragraphs,
+  List<({int number, NearPart part})> sources,
+});
+
+/// The same server's answers (chassidus-archive `sites/apps/search`), asked
+/// for with the [token] of the listener's account.
+class MeaningAnswers {
+  MeaningAnswers(this.server, {this.token, http.Client? client})
+    : _client = client ?? http.Client();
+
+  final Uri server;
+  final String? token;
+  final http.Client _client;
+
+  /// The server gives the model a minute.
+  static const _patience = Duration(seconds: 75);
+
+  static const _refusals = {
+    'month': AnswerRefusal.month,
+    'day': AnswerRefusal.day,
+    'user_month': AnswerRefusal.userMonth,
+    'user_day': AnswerRefusal.userDay,
+    'signin': AnswerRefusal.signIn,
+    'short': AnswerRefusal.short,
+  };
+
+  Uri get _url => server.replace(path: '/v1/answers');
+  Map<String, String> get _who => {
+    if (token case final token?) 'authorization': 'Bearer $token',
+  };
+
+  /// Null when the server gives no answers, or none can reach it.
+  Future<AnswersNow?> now() async {
+    try {
+      final r = await _client
+          .get(_url, headers: _who)
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode != 200) return null;
+      final body = _body(r);
+      return AnswersNow(
+        signedIn: body['signed_in']! as bool,
+        why: switch (body['why']) {
+          null => null,
+          final why => _refusals[why] ?? AnswerRefusal.failed,
+        },
+        leftToday: (body['left'] as Map?)?['day'] as int?,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Throws [AnswerRefused].
+  Future<WrittenAnswer> ask(String text) async {
+    try {
+      final r = await _client
+          .post(
+            _url,
+            headers: {..._who, 'content-type': 'application/json'},
+            body: jsonEncode({'q': text}),
+          )
+          .timeout(_patience);
+      final body = _body(r);
+      if (r.statusCode != 200) {
+        throw AnswerRefused(_refusals[body['error']] ?? AnswerRefusal.failed);
+      }
+      return (
+        paragraphs: [
+          for (final p in (body['paragraphs']! as List).cast<List<Object?>>())
+            [
+              for (final x in p)
+                x is num
+                    ? (text: '', source: x.toInt())
+                    : (text: x! as String, source: null),
+            ],
+        ],
+        sources: [
+          for (final s
+              in (body['sources']! as List).cast<Map<String, Object?>>())
+            (number: s['n']! as int, part: nearPart(s)),
+        ],
+      );
+    } on AnswerRefused {
+      rethrow;
+    } on Object {
+      throw const AnswerRefused(AnswerRefusal.failed);
+    }
+  }
+
+  static Map<String, Object?> _body(http.Response r) =>
+      jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, Object?>;
+}

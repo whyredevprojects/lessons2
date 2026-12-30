@@ -431,5 +431,16 @@
   "searchNoConnection": "לחיפוש בתוך השיעורים נדרש חיבור לאינטרנט.",
   "searchNothingInside": "אין דבר קרוב לזה בתוך השיעורים.",
   "searchAllClasses": "כל {count} השיעורים",
-  "searchAllMoments": "כל {count} המקומות"
+  "searchAllMoments": "כל {count} המקומות",
+  "answerAsk": "תשובה של AI",
+  "answerSignIn": "התחברות לקבלת תשובה של AI",
+  "answerBusy": "קורא בשיעורים…",
+  "answerNote": "נכתב בידי AI לפי סיכומי ה־AI של שיעורים אלה. צפויות טעויות: לחיצה על מספר משמיעה את השיעור עצמו. בשאלה למעשה יש לשאול רב.",
+  "answerNone": "אין בשיעורים דבר קרוב דיו כדי לענות על כך.",
+  "answerShort": "כדאי לשאול בעוד כמה מילים.",
+  "answerFailed": "לא התקבלה תשובה. אפשר לנסות שוב בעוד רגע.",
+  "answerUsedUp": "תשובות ה־AI נוצלו לעת עתה. הן יחזרו ב־{when}. החיפוש פועל כרגיל.",
+  "answerYoursUsedUp": "תשובות ה־AI שלכם נוצלו לעת עתה. עוד תשובות יהיו ב־{when}. החיפוש פועל כרגיל.",
+  "answerLeft": "{count, plural, =1{נותרה אחת היום} other{נותרו {count} היום}}",
+  "answerSource": "מקור {number}, השמעה מ־{time}"
 }

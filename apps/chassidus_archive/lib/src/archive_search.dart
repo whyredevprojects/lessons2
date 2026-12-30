@@ -1,6 +1,7 @@
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_models/data_models.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 
 import 'archive_content.dart';
 import 'catalog_index.dart';
@@ -47,21 +48,58 @@ class ArchiveSearch implements ClassSearchSource {
   }
 
   @override
-  Future<List<FoundMoment>> moments(String text) async {
-    final words = content.words;
-    final recordings = content.index.catalog.recordings;
-    return [
-      for (final part in await meaning.near(text))
-        // The server can know classes that came after this version's catalog.
-        if (content.index.rowOf(part.id) case final row?)
-          if (_shows(recordings[row]))
-            FoundMoment(
-              lecture: content.lectureAt(row),
-              at: part.at,
-              title: Bilingual(part.en, part.he).of(words),
-            ),
-    ];
+  Future<List<FoundMoment>> moments(String text) async => [
+    for (final part in await meaning.near(text))
+      if (_moment(content, part) case final moment?)
+        if (_shows(
+          content.index.catalog.recordings[content.index.rowOf(part.id)!],
+        ))
+          moment,
+  ];
+}
+
+/// Null when the server knows a class that came after this version's catalog.
+FoundMoment? _moment(ArchiveContent content, NearPart part) =>
+    switch (content.index.rowOf(part.id)) {
+      final row? => FoundMoment(
+        lecture: content.lectureAt(row),
+        at: part.at,
+        title: Bilingual(part.en, part.he).of(content.words),
+      ),
+      null => null,
+    };
+
+/// The archive's answers with AI, for the account signed in to the app.
+class ArchiveAnswers implements ClassAnswers {
+  ArchiveAnswers(this.content, this.answers, {required this.openSignIn});
+
+  final ArchiveContent content;
+  final MeaningAnswers answers;
+  final void Function(BuildContext context) openSignIn;
+
+  @override
+  Future<AnswersNow?> now() => answers.now();
+
+  /// A source in a language the listener hides stays: the answer rests on it.
+  @override
+  Future<ClassAnswer> ask(String text) async {
+    final (:paragraphs, :sources) = await answers.ask(text);
+    return ClassAnswer(
+      paragraphs: paragraphs,
+      sources: [
+        for (final (:number, :part) in sources)
+          AnswerSource(
+            number: number,
+            at: part.at,
+            title: Bilingual(part.en, part.he).of(content.words),
+            moment: _moment(content, part),
+          ),
+      ],
+    );
   }
+
+  @override
+  void signIn(BuildContext context) => openSignIn(context);
 }
 
 /// The names in the catalog, for finding them by any of their words in either

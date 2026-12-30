@@ -29,13 +29,18 @@ class MeaningSearch {
     final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
     return [
       for (final hit in (body['hits'] as List).cast<Map<String, Object?>>())
-        if (hit['title'] case [final String? en, final String? he])
-          (
-            id: hit['id']! as String,
-            at: Duration(milliseconds: ((hit['s']! as num) * 1000).round()),
-            en: en,
-            he: he,
-          ),
+        nearPart(hit),
     ];
   }
+}
+
+/// The place that [json] names, of a search's or an answer's.
+NearPart nearPart(Map<String, Object?> json) {
+  final [en, he] = (json['title']! as List).cast<String?>();
+  return (
+    id: json['id']! as String,
+    at: Duration(milliseconds: ((json['s']! as num) * 1000).round()),
+    en: en,
+    he: he,
+  );
 }

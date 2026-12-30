@@ -1380,5 +1380,48 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "answerAsk": "Answer with AI",
+  "answerSignIn": "Sign in for an answer with AI",
+  "answerBusy": "Reading the classes…",
+  "answerNote": "Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.",
+  "answerNone": "Nothing in the classes is close enough to answer this from.",
+  "answerShort": "Ask in a few words more.",
+  "answerFailed": "No answer came. Try again in a moment.",
+  "answerUsedUp": "AI answers are used up for now. They are back on {when}. Search works as always.",
+  "@answerUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "answerYoursUsedUp": "You have used your AI answers for now. You get more on {when}. Search works as always.",
+  "@answerYoursUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "answerLeft": "{count, plural, =1{1 left today} other{{count} left today}}",
+  "@answerLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "answerSource": "Source {number}, play from {time}",
+  "@answerSource": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }
