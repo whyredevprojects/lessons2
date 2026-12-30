@@ -21,6 +21,8 @@ A search page for the lecture library shell. The app says what can be found
   package knows nothing of accounts: the app gives it `ClassAnswers`.
 - Every source of an answer is listed, also one the app can't play or whose
   language is hidden: the answer rests on it.
+- When answers have run out it is said why, until when, and that one's own AI
+  can search the classes. Never ask for money there: the stores forbid it.
 - Where the server has no answers, or can't be reached, nothing is said of
   them.
 - An answer to an earlier question is never shown under a later one.

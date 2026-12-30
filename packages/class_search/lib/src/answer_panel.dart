@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'answer_source.dart';
 import 'play_moment.dart';
@@ -79,18 +81,46 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     );
   }
 
+  /// With the hour: the server's day ends at midnight UTC, which is the evening
+  /// of the same day in America.
+  String _when(DateTime at) {
+    final words = MaterialLocalizations.of(context);
+    final hour = words.formatTimeOfDay(
+      TimeOfDay.fromDateTime(at),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    return '${words.formatMediumDate(at)}, $hour';
+  }
+
+  Future<void> _open(Uri page) async {
+    try {
+      await launchUrl(page, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // No browser: the address is on the button.
+    }
+  }
+
   List<Widget> _offer(ClassAnswers answers, AnswersNow now) {
     final words = context.l10n;
     final refusal = _refusal ?? now.why;
     if (refusal?.back(DateTime.now()) case final back?) {
-      final when = MaterialLocalizations.of(context)
-          .formatMediumDate(back.toLocal());
-      final everyones =
-          refusal == AnswerRefusal.month || refusal == AnswerRefusal.day;
+      final said = switch (refusal) {
+        AnswerRefusal.month => words.answerMonthUsedUp,
+        AnswerRefusal.userMonth => words.answerYourMonthUsedUp,
+        AnswerRefusal.userDay => words.answerYourDayUsedUp,
+        _ => words.answerDayUsedUp,
+      };
+      // No request for money here: the stores allow it only to registered
+      // nonprofits (chassidus_archive's store/play-answers.md).
       return [
-        _Note(
-          everyones ? words.answerUsedUp(when) : words.answerYoursUsedUp(when),
-        ),
+        _Note('$said ${words.answerBack(_when(back.toLocal()))}'),
+        if (answers.ownAi case final page?) ...[
+          _Note(words.answerOwnAi),
+          TextButton(
+            onPressed: () => _open(page),
+            child: Text(words.answerOwnAiHow(ltr('${page.host}${page.path}'))),
+          ),
+        ],
       ];
     }
     if (!now.signedIn || refusal == AnswerRefusal.signIn) {

@@ -96,6 +96,10 @@ abstract interface class ClassAnswers {
   /// to [text] with this [key]. False when it didn't get there.
   Future<bool> report(String text, String key);
 
+  /// The page on asking in one's own AI instead, for when these run out; null
+  /// for none.
+  Uri? get ownAi;
+
   /// Opens the app's sign-in, and comes back.
   void signIn(BuildContext context);
 }
