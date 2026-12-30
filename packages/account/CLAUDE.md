@@ -15,7 +15,13 @@ they nor the shells know of accounts, and an app without it loses nothing.
   and whatever the stores have otherwise is an edit; a thing that is missing
   was deleted. So data that was *lost* must be told from data deleted:
   `openWholeBox` says when a box was cut short. A new store has to do the
-  same.
+  same. The loss is remembered until `AccountStore.open` has seen to it.
+- **Nothing awaits between noting edits and writing over them** (`_apply`): Hive
+  has a change in memory at once, so a `SavedKind.write` must reach its store
+  before its first `await`. What is being written is kept (`applying`) until
+  both the stores and the journal are on the disk.
+- **The player stops when the data it saves places in leaves**, and a
+  browser's other tabs start again: they have the old data in memory.
 - **What the app does by itself is no edit** (`Saved.sign`): a goal catching up
   with its pages must not beat a rename, or bring back a deleted goal. When a
   goal was last used is a thing of its own for the same reason.

@@ -6,13 +6,12 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show TestKeys;
 
-import '../account_api.dart';
 import '../account_notifier.dart';
 import 'account_scaffold.dart';
 import 'code_entry.dart';
 
 /// Deletes the account: what that means, a code by email (a device that is
-/// signed in may be shared), and a last question.
+/// signed in may be shared), after a last question.
 class DeleteAccountPage extends ConsumerStatefulWidget {
   const DeleteAccountPage({super.key});
 
@@ -31,21 +30,6 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
   AccountNotifier get _account => ref.read(accountProvider.notifier);
 
   Future<void> _send() async {
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      await _account.sendDeleteCode();
-      if (mounted) setState(() => _sentAt = DateTime.now());
-    } on AccountError catch (e) {
-      if (mounted) setState(() => _error = e.words(context.l10n));
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  Future<void> _delete(String code) async {
     final words = context.l10n;
     final yes = await showDialog<bool>(
       context: context,
@@ -63,18 +47,34 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(words.accountDelete),
+            child: Text(words.accountContinue),
           ),
         ],
       ),
     );
     if (yes != true || !mounted) return;
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await _account.sendDeleteCode();
+      if (mounted) setState(() => _sentAt = DateTime.now());
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = errorWords(e, words));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _delete(String code) async {
+    final words = context.l10n;
     final router = GoRouter.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _deleting = true);
     try {
       await _account.deleteAccount(code, keep: _keep);
-    } on AccountError {
+    } on Object {
       if (mounted) setState(() => _deleting = false);
       rethrow;
     }
@@ -88,7 +88,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     final words = context.l10n;
     if (_sentAt case final sentAt?) {
       return AccountScaffold(
-        title: words.accountConfirmYou,
+        title: words.accountDelete,
         onBack: _deleting ? () {} : null,
         children: [
           CodeEntry(
@@ -96,6 +96,8 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
             sentAt: sentAt,
             onCode: _delete,
             onSendAgain: _account.sendDeleteCode,
+            action: words.accountDelete,
+            danger: true,
           ),
         ],
       );

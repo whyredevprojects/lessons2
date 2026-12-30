@@ -51,7 +51,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     try {
       final details = await _account.details();
       if (mounted) setState(() => _details = details);
-    } on AccountError {
+    } on Object {
       // The line about syncing says what is wrong.
     }
   }
@@ -94,8 +94,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     try {
       await change();
       await _load();
-    } on AccountError catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.words(words))));
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorWords(e, words))));
     }
   }
 
@@ -115,7 +115,15 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     if (!yes || !mounted) return;
     setState(() => _leaving = true);
     final router = GoRouter.of(context);
-    await _account.signOut();
+    try {
+      await _account.signOut();
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() => _leaving = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errorWords(e, words))));
+      return;
+    }
     leaveAccountPages(router);
   }
 
@@ -151,7 +159,15 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       key: TestKeys.page('account'),
       title: words.account,
       children: [
-        SelectableText(ltr(session.email), style: theme.textTheme.titleMedium),
+        // In a browser, selectable text says nothing to a screen reader.
+        Semantics(
+          label: session.email,
+          excludeSemantics: true,
+          child: SelectableText(
+            ltr(session.email),
+            style: theme.textTheme.titleMedium,
+          ),
+        ),
         const SizedBox(height: 4),
         Text(words.accountSameEverywhere, style: small),
         const SizedBox(height: 16),
@@ -224,7 +240,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
           for (final device in details.devices)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(directed(device.client)),
+              title: Text(directed(_device(words, device.client))),
               subtitle: device.current
                   ? Text(words.accountThisDevice)
                   : switch (device.lastUsed) {
@@ -239,10 +255,10 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                       onPressed: () async {
                         final yes = await _confirm(
                           words.accountDeviceSignOutQuestion(
-                            isolated(device.client),
+                            isolated(_device(words, device.client)),
                           ),
                           words.accountDeviceSignOutDetail,
-                          words.accountSignOut,
+                          words.accountDeviceSignOut,
                         );
                         if (yes && mounted) {
                           await _change(
@@ -250,7 +266,12 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                           );
                         }
                       },
-                      child: Text(words.accountSignOut),
+                      child: Text(
+                        words.accountDeviceSignOut,
+                        semanticsLabel:
+                            '${words.accountDeviceSignOut}: '
+                            '${isolated(_device(words, device.client))}',
+                      ),
                     ),
             ),
         ],
@@ -260,7 +281,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
             minimumSize: const Size.fromHeight(48),
           ),
           onPressed: _leaving ? null : () => unawaited(_signOut()),
-          child: Text(words.accountSignOut),
+          child: Text(
+            _leaving ? words.accountSigningOut : words.accountSignOut,
+          ),
         ),
         const SizedBox(height: 8),
         // It takes a code, and the server takes one only from who is signed in.
@@ -276,6 +299,19 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       ],
     );
   }
+}
+
+/// The server's name for a device ("Emunas, Web"), in the app's language.
+String _device(AppLocalizations words, String client) {
+  final comma = client.lastIndexOf(', ');
+  final platform = switch (client.substring(comma + 1).trim()) {
+    'Web' => words.accountOnWeb,
+    'Android' => words.accountOnAndroid,
+    'iPhone or iPad' => words.accountOnApple,
+    _ => null,
+  };
+  if (platform == null) return client;
+  return comma < 0 ? platform : '${client.substring(0, comma)}, $platform';
 }
 
 class _SyncLine extends StatelessWidget {

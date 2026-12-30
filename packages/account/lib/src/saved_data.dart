@@ -58,6 +58,7 @@ final class SavedKind {
     this.id, {
     required this.read,
     required this.write,
+    this.signOf,
     this.ofDevice = false,
     this.latestWins = false,
     this.crowdedOut,
@@ -67,8 +68,12 @@ final class SavedKind {
 
   final Map<String, Saved> Function() read;
 
+  /// The [Saved.sign] a value will have here, when that isn't the value;
+  /// null for one it can't read.
+  final String? Function(String value)? signOf;
+
   /// Saves the value at a key, or deletes it (null). Throws on a value it
-  /// can't read.
+  /// can't read. What is read right after it is called has the change.
   final Future<void> Function(String key, String? value) write;
 
   /// Whether it belongs to the device as much as to a person: it stays when
@@ -101,13 +106,25 @@ class SavedData {
 
   /// Whether something was lost as the stores were opened: what is missing
   /// then was not deleted.
-  bool get lostSome => user.lostSome || goals.lostSome || marks.lostSome;
+  bool get lostSome =>
+      user.lostSome ||
+      goals.lostSome ||
+      marks.lostSome ||
+      (languages?.lostSome ?? false);
 
   static const goal = 'goal';
 
   /// In the order they are written: a goal before when it was used.
   late final List<SavedKind> kinds = List.unmodifiable([
-    SavedKind(goal, read: _readGoals, write: _writeGoal),
+    SavedKind(
+      goal,
+      read: _readGoals,
+      write: _writeGoal,
+      signOf: (value) => switch (Goal.decode(value)) {
+        final goal? => _signOf(goal),
+        null => null,
+      },
+    ),
     SavedKind(
       'goal_used',
       read: () => {
@@ -279,7 +296,7 @@ class SavedData {
           ),
   ];
 
-  /// Writes [item]; false when there is no reading it (a later version of the
+  /// Writes [item], as [SavedKind.write] does; false when there is no reading it (a later version of the
   /// app's, say).
   Future<bool> write(SavedItem item) async {
     final kind = this.kind(item.kind);
@@ -356,22 +373,37 @@ class SavedData {
   }
 
   Map<String, Saved> _readGoals() => {
-    for (final g in goals.read())
-      g.id: Saved(
-        g.encode(),
-        sign: jsonEncode([
-          g.name,
-          g.kind,
-          [
-            for (final i in g.items)
-              if (!i.followed) i.id,
-          ],
-          _sorted(g.sources),
-          _sorted(g.removed),
-          for (final key in _sorted(g.options.keys)) [key, g.options[key]],
-        ]),
-      ),
+    for (final g in goals.read()) g.id: Saved(_encoded(g), sign: _signOf(g)),
   };
+
+  static const _longGoal = 150000;
+
+  /// A goal of a huge page goes without what it only follows, which each
+  /// device finds by itself: the server takes only so much for one thing.
+  static String _encoded(Goal goal) {
+    final all = goal.encode();
+    if (all.length <= _longGoal) return all;
+    return goal
+        .copyWith(
+          items: [
+            for (final i in goal.items)
+              if (!i.followed) i,
+          ],
+        )
+        .encode();
+  }
+
+  static String _signOf(Goal g) => jsonEncode([
+    g.name,
+    g.kind,
+    [
+      for (final i in g.items)
+        if (!i.followed) i.id,
+    ],
+    _sorted(g.sources),
+    _sorted(g.removed),
+    for (final key in _sorted(g.options.keys)) [key, g.options[key]],
+  ]);
 
   Future<void> _writeGoal(String key, String? value) async {
     if (value == null) return goals.delete(key);

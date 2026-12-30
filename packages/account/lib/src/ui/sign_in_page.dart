@@ -7,7 +7,6 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show TestKeys;
 
-import '../account_api.dart';
 import '../account_notifier.dart';
 import '../account_store.dart';
 import '../email_address.dart';
@@ -54,7 +53,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     if (_sending) return;
     final email = emailAddress(_email.text);
     if (email == null) {
-      setState(() => _error = context.l10n.accountEmailInvalid);
+      setState(() {
+        _error = context.l10n.accountEmailInvalid;
+        _meant = null;
+      });
       focusAgain(_focus);
       return;
     }
@@ -65,6 +67,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
         _meant = meant;
         _error = null;
       });
+      focusAgain(_focus);
       return;
     }
     setState(() {
@@ -77,8 +80,8 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       if (mounted) {
         setState(() => _asked = (email: email, at: DateTime.now()));
       }
-    } on AccountError catch (e) {
-      if (mounted) setState(() => _error = e.words(context.l10n));
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = errorWords(e, context.l10n));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -156,12 +159,19 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             autofillHints: const [AutofillHints.email],
             decoration: InputDecoration(
               labelText: words.accountEmail,
+              error: switch (_error) {
+                final error? => ErrorNote(error),
+                null => null,
+              },
               border: const OutlineInputBorder(),
             ),
+            onChanged: (_) {
+              if (_error == null && _meant == null) return;
+              setState(() => _error = _meant = null);
+            },
             onSubmitted: (_) => unawaited(_send()),
           ),
         ),
-        if (_error case final error?) ErrorNote(error),
         if (_meant case final meant?)
           Semantics(
             liveRegion: true,
@@ -171,7 +181,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                 onPressed: () {
                   _email.text = meant;
                   setState(() => _meant = null);
-                  unawaited(_send());
+                  focusAgain(_focus);
                 },
                 child: Text(words.accountDidYouMean(ltr(meant))),
               ),

@@ -13,6 +13,9 @@ final class AccountError implements Exception {
   static const offline = 'offline';
   static const signedOut = 'signed_out';
 
+  /// Ended here, by signing out or in meanwhile.
+  static const stopped = 'stopped';
+
   /// The server's word for it, or one of those above.
   final String code;
   final int? triesLeft;

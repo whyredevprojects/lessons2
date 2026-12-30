@@ -14,6 +14,11 @@ const deleteAccountPath = '$accountPath/delete';
 /// Leaves the account's pages for what is under them; for the app's first when
 /// there is nothing.
 void leaveAccountPages(GoRouter router) {
+  final first = router.routerDelegate.currentConfiguration.matches.firstOrNull;
+  if (first?.matchedLocation.startsWith(accountPath) ?? true) {
+    // Popping down to the account's own page would leave that one empty.
+    return router.go('/');
+  }
   bool here() => router.state.uri.path.startsWith(accountPath);
   while (here() && router.canPop()) {
     router.pop();
@@ -32,7 +37,7 @@ void focusAgain(FocusNode field) {
 }
 
 /// One narrow column that scrolls, for a small screen with its keyboard open.
-class AccountScaffold extends StatelessWidget {
+class AccountScaffold extends StatefulWidget {
   const AccountScaffold({
     super.key,
     required this.title,
@@ -47,25 +52,47 @@ class AccountScaffold extends StatelessWidget {
   final VoidCallback? onBack;
 
   @override
+  State<AccountScaffold> createState() => _AccountScaffoldState();
+}
+
+class _AccountScaffoldState extends State<AccountScaffold> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => PopScope(
-    canPop: onBack == null,
+    canPop: widget.onBack == null,
     onPopInvokedWithResult: (popped, _) {
-      if (!popped) onBack?.call();
+      if (!popped) widget.onBack?.call();
     },
     child: Scaffold(
       appBar: AppBar(
-        leading: onBack == null && !context.canPop()
-            ? IconButton(
-                icon: const Icon(Icons.close),
-                tooltip: context.l10n.close,
-                onPressed: () => context.go('/'),
-              )
-            : BackButton(onPressed: onBack ?? () => context.pop()),
+        // Going back to the top with the Tab key shows the top.
+        leading: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (focused) {
+            if (focused && _scroll.hasClients) _scroll.jumpTo(0);
+          },
+          child: widget.onBack == null && !context.canPop()
+              ? IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: context.l10n.close,
+                  onPressed: () => context.go('/'),
+                )
+              : BackButton(onPressed: widget.onBack ?? () => context.pop()),
+        ),
       ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
           child: SingleChildScrollView(
+            controller: _scroll,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
@@ -75,12 +102,12 @@ class AccountScaffold extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      title,
+                      widget.title,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...children,
+                  ...widget.children,
                 ],
               ),
             ),
@@ -166,6 +193,10 @@ class BusyButton extends StatelessWidget {
         : Text(label, textAlign: TextAlign.center),
   );
 }
+
+/// What to say of anything that went wrong.
+String errorWords(Object error, AppLocalizations words) =>
+    error is AccountError ? error.words(words) : words.accountError;
 
 extension AccountErrorWords on AccountError {
   String words(AppLocalizations words) => switch (code) {

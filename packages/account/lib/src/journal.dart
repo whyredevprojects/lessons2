@@ -76,24 +76,27 @@ class Journal {
     return _box.clear();
   }
 
-  /// Forgets what isn't waiting to be sent, after some of [data] was lost on
-  /// the device: what is missing isn't deleted, and comes back from the
-  /// server.
+  /// Forgets what is missing after some of [data] was lost on the device: it
+  /// isn't deleted, and comes back from the server. So do the settings, which
+  /// are never missing but may be back at how the app came.
   Future<void> forgetLost(SavedData data) async {
     for (final kind in data.kinds) {
       final here = kind.read();
       for (final MapEntry(:key, value: entry) in [...?_all[kind.id]?.entries]) {
-        if (!entry.waiting || (entry.sign != null && here[key] == null)) {
+        if (kind.ofDevice || (entry.sign != null && here[key] == null)) {
           await _forget(kind.id, key);
         }
       }
     }
   }
 
-  /// Notes what was edited since the last time, at [now] unless it says when.
-  Future<void> note(SavedData data, int now) async {
+  /// Notes what was edited since the last time, at [now] unless it says when;
+  /// of the device's [settings] only when asked. All of it is noted by the
+  /// time this returns, though not yet on the disk.
+  Future<void> note(SavedData data, int now, {bool settings = true}) {
     final writes = <Future<void>>[];
     for (final kind in data.kinds) {
+      if (kind.ofDevice && !settings) continue;
       final here = kind.read();
       for (final MapEntry(:key, value: saved) in here.entries) {
         final known = of(kind.id, key);
@@ -104,6 +107,8 @@ class Journal {
           put(kind.id, key, JournalEntry(at, saved.sign, waiting: true)),
         );
       }
+      // Nobody deletes a setting.
+      if (kind.ofDevice) continue;
       for (final MapEntry(:key, value: known) in [...?_all[kind.id]?.entries]) {
         final sign = known.sign;
         if (sign == null || here.containsKey(key)) continue;
@@ -118,6 +123,6 @@ class Journal {
         );
       }
     }
-    await Future.wait(writes);
+    return Future.wait(writes);
   }
 }

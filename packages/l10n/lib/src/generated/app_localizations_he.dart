@@ -1676,14 +1676,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get accountConfirmYou => 'אישור הזהות';
-
-  @override
   String get accountAddQuestion => 'להוסיף לחשבון את מה ששמור במכשיר?';
 
   @override
   String get accountAddDetail =>
-      'אם הדברים שייכים למישהו אחר, יש לבחור ״לא עכשיו״. לאחר ההוספה אי אפשר להפריד ביניהם.';
+      'אם הדברים שייכים למישהו אחר, יש לבחור ״לא עכשיו״. לאחר ההוספה אי אפשר להפריד ביניהם.\n\nבבחירה ב״לא עכשיו״ הדברים יישארו במכשיר, אך לא יוצגו עד ליציאה מהחשבון. אפשר להוסיף אותם מאוחר יותר בדף החשבון.';
 
   @override
   String accountAddCounts(String items) {
@@ -1707,9 +1704,9 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count סימונים של גמור',
-      two: 'שני סימונים של גמור',
-      one: 'סימון אחד של גמור',
+      other: '$count שסומנו כגמורים',
+      two: 'שניים שסומנו כגמורים',
+      one: 'אחד שסומן כגמור',
     );
     return '$_temp0';
   }
@@ -1767,7 +1764,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountWhatSyncs =>
-      'מסתנכרנים: יעדים, סימוני גמור, מועדפים, שיעורים אחרונים, המקום בכל שיעור, והעדפות ההאזנה.';
+      'מסתנכרנים: יעדים, מה שסומן כגמור, מועדפים, שיעורים אחרונים, המקום בכל שיעור, והעדפות ההאזנה.';
 
   @override
   String get accountWhatDoesnt =>
@@ -1810,6 +1807,21 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountSignOut => 'יציאה מהחשבון';
+
+  @override
+  String get accountSigningOut => 'היציאה מתבצעת…';
+
+  @override
+  String get accountDeviceSignOut => 'ניתוק';
+
+  @override
+  String get accountOnWeb => 'דפדפן';
+
+  @override
+  String get accountOnAndroid => 'אנדרואיד';
+
+  @override
+  String get accountOnApple => 'אייפון או אייפד';
 
   @override
   String get accountSignOutQuestion => 'לצאת מהחשבון?';

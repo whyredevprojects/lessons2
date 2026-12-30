@@ -25,7 +25,8 @@ class _AccountHostState extends ConsumerState<AccountHost> {
   @override
   void initState() {
     super.initState();
-    if (ref.read(accountProvider.notifier).askedCode == null) return;
+    // Once: whoever left it then meant to.
+    if (!ref.read(accountProvider.notifier).takeReopening()) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(ref.read(widget.router).push(accountPath));
     });

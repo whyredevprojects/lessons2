@@ -80,6 +80,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
       return box;
     } catch (e, st) {
       _lostSome = true;
+      await noteLostBox(name);
       debugPrint('Hive box "$name" is unreadable; resetting it. $e\n$st');
       // openBox closes the failed box without awaiting it; on IO that close
       // races this delete for the lock file, so retry once.

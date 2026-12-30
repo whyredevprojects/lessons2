@@ -1,7 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:account/src/account_api.dart';
 import 'package:account/src/email_address.dart';
+import 'package:app_services/app_services.dart' show noteLostBox;
 import 'package:data_models/data_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goals/goals.dart';
@@ -358,6 +361,137 @@ void main() {
     await phone.open();
     await phone.sync();
     expect(phone.user.allFavorites.single.title, 'One');
+  });
+
+  test('what was lost is still known at the next start, and edits that were '
+      'waiting stay', () async {
+    await phone.signIn('a@x.com');
+    await phone.user.addFavorite(_one, 'One');
+    await phone.sync();
+    servers.online = false;
+    await phone.goals.save(goalOf('waits'));
+    await phone.account.note();
+    await Device.closeAll();
+    // As if the app closed while it opened its boxes.
+    Hive.init(phone.folder.path);
+    await noteLostBox('favorites_v2');
+    await Hive.deleteBoxFromDisk('favorites_v2');
+    await Hive.close();
+
+    await phone.open();
+    expect(phone.account.hasUnsent, isTrue);
+    servers.online = true;
+    await phone.sync();
+    expect(phone.user.allFavorites.single.title, 'One');
+    expect(servers.itemsOf('a@x.com').keys, contains(('goal', 'waits')));
+    expect(phone.data.user.lostSome, isTrue);
+    await tablet.open();
+    await phone.open();
+    expect(phone.data.lostSome, isFalse);
+  });
+
+  test("what is edited before the account's data came is not lost", () async {
+    await phone.signIn('a@x.com');
+    await phone.goals.save(goalOf('early'));
+    await phone.languages.write(['en']);
+    servers.online = false;
+    await expectLater(phone.sync(), throwsA(isA<AccountError>()));
+    await phone.account.note();
+    expect(phone.account.hasUnsent, isTrue);
+    await tablet.open();
+    await phone.open();
+    servers.online = true;
+    await phone.sync();
+    expect(servers.itemsOf('a@x.com').keys, contains(('goal', 'early')));
+  });
+
+  test(
+    'of an edit here and a later one elsewhere, the later is kept',
+    () async {
+      await phone.signIn('a@x.com');
+      await phone.goals.save(goalOf('g', name: 'First'));
+      await phone.sync();
+      servers.online = false;
+      await phone.goals.save(goalOf('g', name: 'Here'));
+      await phone.account.note();
+      servers.online = true;
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await tablet.open();
+      await tablet.signIn('a@x.com');
+      await tablet.sync();
+      await tablet.goals.save(goalOf('g', name: 'There'));
+      await tablet.sync();
+      await phone.open();
+      await phone.sync();
+      expect(names(phone), ['There']);
+      expect(phone.account.hasUnsent, isFalse);
+    },
+  );
+
+  test('a page that was cut short is finished, and is no edit', () async {
+    await phone.signIn('a@x.com');
+    await phone.goals.save(goalOf('g'));
+    await phone.sync();
+    await tablet.open();
+    await tablet.signIn('a@x.com');
+    await tablet.sync();
+    // Closed after the journal had the page, and before the goals did.
+    final item = tablet.data.all().firstWhere((i) => i.kind == 'goal');
+    await Hive.box<String>('account').put(
+      'applying',
+      jsonEncode({
+        'items': [item],
+        'rev': servers.itemsOf('a@x.com').length,
+        'waiting': false,
+      }),
+    );
+    await tablet.goals.delete('g');
+    await phone.open();
+    await tablet.open();
+    expect(names(tablet), ['g']);
+    await tablet.sync();
+    expect(servers.itemsOf('a@x.com')[('goal', 'g')]!['value'], isNotNull);
+  });
+
+  test('a goal too long to send goes without what it follows', () async {
+    await phone.signIn('a@x.com');
+    await phone.goals.save(
+      goalOf(
+        'big',
+        sources: {'nav:1'},
+        items: [
+          const GoalItem('own'),
+          for (var i = 0; i < 12000; i++)
+            GoalItem('lecture-number-$i', followed: true),
+        ],
+      ),
+    );
+    await phone.sync();
+    expect(phone.account.hasUnsent, isFalse);
+    expect(phone.goals.read().single.items, hasLength(12001));
+    await tablet.open();
+    await tablet.signIn('a@x.com');
+    await tablet.sync();
+    expect(tablet.goals.read().single.items.single.id, 'own');
+  });
+
+  test('one that is too long all the same says so', () async {
+    await phone.signIn('a@x.com');
+    await phone.goals.save(goalOf('big', name: 'x' * 210000));
+    await phone.goals.save(goalOf('small'));
+    await expectLater(phone.sync(), throwsA(isA<AccountError>()));
+    expect(servers.itemsOf('a@x.com').keys, contains(('goal', 'small')));
+    expect(phone.account.syncedAt, isNull);
+  });
+
+  test('signing out ends a sync that hangs', () async {
+    await phone.signIn('a@x.com');
+    servers.meanwhile = () => Completer<void>().future;
+    final hangs = expectLater(phone.sync(), throwsA(isA<AccountError>()));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await phone.account.signOut().timeout(const Duration(seconds: 2));
+    await hangs;
+    expect(phone.account.session, isNull);
   });
 
   test('recents that make room for others are not deleted', () async {

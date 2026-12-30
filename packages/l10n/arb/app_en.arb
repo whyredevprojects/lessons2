@@ -1190,9 +1190,8 @@
       }
     }
   },
-  "accountConfirmYou": "Confirm it's you",
   "accountAddQuestion": "Add what's on this device to your account?",
-  "accountAddDetail": "If this is someone else's, choose “Not now”. Once added, it can't be separated again.",
+  "accountAddDetail": "If this is someone else's, choose “Not now”. Once added, it can't be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.",
   "accountAddCounts": "On this device: {items}",
   "@accountAddCounts": {
     "placeholders": {
@@ -1276,6 +1275,11 @@
   },
   "accountDeviceSignOutDetail": "It will stop syncing. What is already on it stays there until someone signs out on it.",
   "accountSignOut": "Sign out",
+  "accountSigningOut": "Signing out…",
+  "accountDeviceSignOut": "Sign out",
+  "accountOnWeb": "Web",
+  "accountOnAndroid": "Android",
+  "accountOnApple": "iPhone or iPad",
   "accountSignOutQuestion": "Sign out?",
   "accountSignOutDetail": "Your goals and other saved data will be removed from this device. They stay in your account, and come back when you sign in. Downloads stay here.",
   "accountSignOutUnsynced": "Some changes may not have synced yet. They'll be kept hidden on this device, and sync when you sign in here again. Downloads stay here.",

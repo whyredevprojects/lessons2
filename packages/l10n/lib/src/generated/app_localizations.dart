@@ -2285,12 +2285,6 @@ abstract class AppLocalizations {
   /// **'Signed in as {email}'**
   String accountSignedInAs(String email);
 
-  /// No description provided for @accountConfirmYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm it\'s you'**
-  String get accountConfirmYou;
-
   /// No description provided for @accountAddQuestion.
   ///
   /// In en, this message translates to:
@@ -2300,7 +2294,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountAddDetail.
   ///
   /// In en, this message translates to:
-  /// **'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.'**
+  /// **'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.'**
   String get accountAddDetail;
 
   /// No description provided for @accountAddCounts.
@@ -2464,6 +2458,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get accountSignOut;
+
+  /// No description provided for @accountSigningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out…'**
+  String get accountSigningOut;
+
+  /// No description provided for @accountDeviceSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountDeviceSignOut;
+
+  /// No description provided for @accountOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web'**
+  String get accountOnWeb;
+
+  /// No description provided for @accountOnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get accountOnAndroid;
+
+  /// No description provided for @accountOnApple.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone or iPad'**
+  String get accountOnApple;
 
   /// No description provided for @accountSignOutQuestion.
   ///

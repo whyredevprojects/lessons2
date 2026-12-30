@@ -18,6 +18,8 @@ class CodeEntry extends StatefulWidget {
     required this.onCode,
     required this.onSendAgain,
     this.onChangeEmail,
+    this.action,
+    this.danger = false,
   });
 
   final String email;
@@ -27,6 +29,10 @@ class CodeEntry extends StatefulWidget {
   final Future<void> Function(String code) onCode;
   final Future<void> Function() onSendAgain;
   final VoidCallback? onChangeEmail;
+
+  /// What the button says that the code does, in place of "Continue".
+  final String? action;
+  final bool danger;
 
   @override
   State<CodeEntry> createState() => _CodeEntryState();
@@ -102,12 +108,13 @@ class _CodeEntryState extends State<CodeEntry> {
     try {
       await widget.onCode(_code.text);
       if (mounted) setState(() => _checking = false);
-    } on AccountError catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
+      final code = e is AccountError ? e.code : null;
       setState(() {
         _checking = false;
-        _error = e.words(context.l10n);
-        _dead = e.code == 'code_locked' || e.code == 'code_expired';
+        _error = errorWords(e, context.l10n);
+        _dead = code == 'code_locked' || code == 'code_expired';
       });
       if (_dead) {
         _newCode.requestFocus();
@@ -137,8 +144,8 @@ class _CodeEntryState extends State<CodeEntry> {
       });
       _countDown();
       focusAgain(_focus);
-    } on AccountError catch (e) {
-      if (mounted) setState(() => _error = e.words(context.l10n));
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = errorWords(e, context.l10n));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -180,8 +187,14 @@ class _CodeEntryState extends State<CodeEntry> {
             style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 6),
             autofillHints: const [AutofillHints.oneTimeCode],
             inputFormatters: const [_SixDigits()],
+            // So that the button under it is above the keyboard too.
+            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
             decoration: InputDecoration(
               labelText: words.accountCode,
+              error: switch (_error) {
+                final error? => ErrorNote(error),
+                null => null,
+              },
               border: const OutlineInputBorder(),
             ),
             onChanged: (text) {
@@ -190,7 +203,6 @@ class _CodeEntryState extends State<CodeEntry> {
             onSubmitted: (_) => unawaited(_check()),
           ),
         ),
-        if (_error case final error?) ErrorNote(error),
         const SizedBox(height: 12),
         if (_dead)
           FilledButton(
@@ -205,7 +217,8 @@ class _CodeEntryState extends State<CodeEntry> {
           )
         else ...[
           BusyButton(
-            label: words.accountContinue,
+            label: widget.action ?? words.accountContinue,
+            color: widget.danger ? theme.colorScheme.error : null,
             busyLabel: words.accountChecking,
             busy: _checking,
             onPressed: () => unawaited(_check()),

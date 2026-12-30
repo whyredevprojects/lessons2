@@ -4,7 +4,6 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show TestKeys;
 
-import '../account_api.dart';
 import '../account_notifier.dart';
 import 'account_scaffold.dart';
 
@@ -31,11 +30,11 @@ class _AddDataPageState extends ConsumerState<AddDataPage> {
     try {
       await ref.read(accountProvider.notifier).addAside();
       if (mounted) _leave();
-    } on AccountError catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         setState(() {
           _adding = false;
-          _error = e.words(context.l10n);
+          _error = errorWords(e, context.l10n);
         });
       }
     }

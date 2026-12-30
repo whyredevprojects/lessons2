@@ -1601,15 +1601,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accountConfirmYou => 'Confirm it\'s you';
-
-  @override
   String get accountAddQuestion =>
       'Add what\'s on this device to your account?';
 
   @override
   String get accountAddDetail =>
-      'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.';
+      'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.';
 
   @override
   String accountAddCounts(String items) {
@@ -1733,6 +1730,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSigningOut => 'Signing out…';
+
+  @override
+  String get accountDeviceSignOut => 'Sign out';
+
+  @override
+  String get accountOnWeb => 'Web';
+
+  @override
+  String get accountOnAndroid => 'Android';
+
+  @override
+  String get accountOnApple => 'iPhone or iPad';
 
   @override
   String get accountSignOutQuestion => 'Sign out?';

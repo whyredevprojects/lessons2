@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:app_core/app_core.dart' show interfaceLanguageProvider;
+import 'package:app_core/app_core.dart'
+    show interfaceLanguageProvider, playbackProvider;
 import 'package:app_shell/app_shell.dart' show hiddenLanguagesProvider;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,8 @@ import 'package:text_goals/text_goals.dart' show chapterMarksProvider;
 
 import 'account_api.dart';
 import 'account_store.dart';
+import 'other_tabs_stub.dart'
+    if (dart.library.js_interop) 'other_tabs_web.dart';
 
 /// What [accountProvider] works with.
 final accountStoreProvider = Provider<AccountStore>(
@@ -88,14 +91,16 @@ class AccountNotifier extends Notifier<AccountState> {
       // An edit just made is noted, with its time, and sent if there is time.
       onHide: () => unawaited(sync()),
     );
-    ref.onDispose(() {
-      for (final sub in subs) {
-        unawaited(sub.cancel());
-      }
-      life.dispose();
-      _soon?.cancel();
-      _retry?.cancel();
-    });
+    ref
+      ..onDispose(onOtherTab())
+      ..onDispose(() {
+        for (final sub in subs) {
+          unawaited(sub.cancel());
+        }
+        life.dispose();
+        _soon?.cancel();
+        _retry?.cancel();
+      });
     Timer.run(() {
       if (ref.mounted) unawaited(sync());
     });
@@ -148,14 +153,16 @@ class AccountNotifier extends Notifier<AccountState> {
     try {
       await _store.sync(_api, onChange: _reload);
       _failures = 0;
-    } on AccountError catch (e) {
+    } on Object catch (e) {
       if (!ref.mounted) return;
-      status = switch (e.code) {
-        AccountError.signedOut => SyncStatus.idle,
+      final code = e is AccountError ? e.code : null;
+      if (code == null) debugPrint('Syncing failed: $e');
+      status = switch (code) {
+        AccountError.signedOut || AccountError.stopped => SyncStatus.idle,
         AccountError.offline => SyncStatus.offline,
         _ => SyncStatus.failed,
       };
-      if (e.code != AccountError.signedOut) {
+      if (status != SyncStatus.idle) {
         final wait = Duration(minutes: 1 << min(_failures++, 5));
         _retry = Timer(
           wait > _mostWait ? _mostWait : wait,
@@ -180,6 +187,9 @@ class AccountNotifier extends Notifier<AccountState> {
 
   AskedCode? get askedCode => _store.askedCode;
 
+  /// Whether to open the page for the code by itself, true once for each code.
+  bool takeReopening() => _store.takeReopening();
+
   Future<void> sendCode(String email) async {
     await _api.sendCode(email, language: _language);
     await _store.setAskedCode(email);
@@ -189,8 +199,15 @@ class AccountNotifier extends Notifier<AccountState> {
 
   Future<void> signIn(String email, String code) async {
     final who = await _api.signIn(email, code);
+    final before = _store.session?.userId;
+    if (before != who.userId) {
+      // Of whoever was signed in until now. With nobody signed in, what plays
+      // goes on: it is the one signing in who hears it.
+      await _stopPlayer(evenPlaying: before != null);
+    }
     await _store.signedIn(who);
     await _store.setAskedCode(null);
+    if (before != who.userId) tellOtherTabs();
     _reload();
     _failures = 0;
     state = _read();
@@ -218,18 +235,44 @@ class AccountNotifier extends Notifier<AccountState> {
 
   bool get hasUnsent => _store.hasUnsent;
 
+  /// The class in the player keeps saving its place, and that belongs to the
+  /// data that is leaving.
+  Future<void> _stopPlayer({bool evenPlaying = true}) async {
+    final playback = ref.read(playbackProvider);
+    if (playback.currentLecture == null) return;
+    if (playback.isPlaying && !evenPlaying) return;
+    try {
+      await ref.read(playbackProvider.notifier).stop();
+    } on Object catch (e) {
+      // It keeps nobody from signing out.
+      debugPrint('Stopping the player failed: $e');
+    }
+  }
+
+  /// How long signing out waits for the last edits to be sent; they are kept
+  /// when they aren't.
+  static const _lastSync = Duration(seconds: 5);
+
   Future<void> signOut() async {
     final session = _store.session;
     if (session == null) return;
+    await _stopPlayer();
     if (!session.ended) {
-      await _store.note();
-      if (_store.hasUnsent) await sync();
+      // After one under way, which may be past the last edits.
+      Future<void> send() async {
+        await _syncing;
+        await _store.note();
+        if (_store.hasUnsent) await sync();
+      }
+
+      await send().timeout(_lastSync, onTimeout: () {});
     }
     await _store.signOut();
+    tellOtherTabs();
     _reload();
     state = _read();
     // Only so that the server forgets it: here it is gone.
-    unawaited(_api.signOut(session.token).catchError((Object _) {}));
+    _api.signOut(session.token).ignore();
   }
 
   Future<AccountDetails> details() => _asked((t) => _api.details(t));
@@ -242,7 +285,9 @@ class AccountNotifier extends Notifier<AccountState> {
 
   Future<void> deleteAccount(String code, {required bool keep}) async {
     await _asked((t) => _api.deleteAccount(t, code, language: _language));
+    if (!keep) await _stopPlayer();
     await _store.deleted(keep: keep);
+    tellOtherTabs();
     _reload();
     state = _read();
   }

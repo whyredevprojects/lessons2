@@ -105,7 +105,10 @@ class FakeServers {
           final key = (item['kind'] as String, item['key'] as String);
           final at = min(item['at'] as int, now);
           final rev = _revs[id] = (_revs[id] ?? 0) + 1;
-          if (all[key] case final had? when (had['at']! as int) >= at) continue;
+          if (all[key] case final had? when (had['at']! as int) >= at) {
+            all[key] = {...had, 'rev': rev};
+            continue;
+          }
           all[key] = {...item, 'at': at, 'rev': rev};
         }
         final since = body['since'] as int;
@@ -165,6 +168,7 @@ class Device {
       await Hive.openBox<CompletionItem>('completions', bytes: none);
       await Hive.openBox<int>('chapters_done', bytes: none);
       await Hive.openBox<List<dynamic>>('archive_languages', bytes: none);
+      await Hive.openBox<bool>('lost_boxes', bytes: none);
       for (final name in ['goals', 'account', 'account_journal']) {
         await Hive.openBox<String>(name, bytes: none);
       }

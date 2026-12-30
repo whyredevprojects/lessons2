@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:account/account.dart';
@@ -146,6 +147,9 @@ void main() {
     await app.tap(find.text(words.accountSendCode));
     expect(servers.asked, isEmpty);
     await app.tap(find.textContaining('a@gmail.com'));
+    // Only filled in, to be looked at.
+    expect(servers.asked, isEmpty);
+    await app.tap(find.text(words.accountSendCode));
     expect(find.text(words.accountCheckEmail), findsOneWidget);
 
     await tester.enterText(find.byKey(TestKeys.accountCode), 'no 00-00 00');
@@ -209,13 +213,17 @@ void main() {
     await app.settle();
     await app.signIn('a@x.com');
     await app.device.goals.save(goalOf('Kept'));
-    await app.tap(find.text(words.accountDelete));
+    // On its own address, as a browser opens it: nothing is under it.
+    app.router.go('/account/delete');
+    await app.settle();
     await app.tap(find.text(words.accountDeleteSendCode));
+    expect(servers.asked, isNot(contains('/api/delete/code')));
+    await app.tap(find.text(words.accountContinue));
     await tester.enterText(find.byKey(TestKeys.accountCode), FakeServers.code);
     await app.settle();
-    await app.tap(find.text(words.accountDelete).last);
     expect(servers.accounts, isEmpty);
-    expect(app.location, isNot(startsWith('/account')));
+    expect(app.location, '/');
+    expect(find.byKey(TestKeys.menuButton), findsOneWidget);
     expect(app.goals, ['Kept']);
     await app.close();
   });
@@ -226,6 +234,54 @@ void main() {
     final app = await start(tester, (d) => d.account.setAskedCode('a@x.com'));
     expect(find.text(words.accountCheckEmail), findsOneWidget);
     expect(find.textContaining('a@x.com'), findsOneWidget);
+    // Not again at the next start.
+    expect(app.device.account.askedCode?.email, 'a@x.com');
+    expect(app.device.account.takeReopening(), isFalse);
+    await app.close();
+  });
+
+  testWidgets('the player stops for a sign-out, and its place leaves with the '
+      'account', (tester) async {
+    final app = await start(tester);
+    // The test font is wide for the recents' heading.
+    tester.view.physicalSize = const Size(800, 844);
+    final player = app.container.read(playbackProvider.notifier);
+    app.router.go('/account');
+    await app.settle();
+    final lecture = await tester.runAsync(
+      () async => (await MockContentDataSource().getLecture('lec1')),
+    );
+    unawaited(player.load(lecture!));
+    await app.settle();
+    // What plays as someone signs in goes on.
+    await app.signIn('a@x.com');
+    expect(app.container.read(playbackProvider).currentLecture, isNotNull);
+    final own = jsonEncode(app.device.account.aside);
+    await app.tap(find.text(words.accountNotNow));
+    await app.tap(find.text(words.accountSignOut));
+    await app.tap(find.text(words.accountSignOut).last);
+    expect(app.container.read(playbackProvider).currentLecture, isNull);
+    // As the device had it, with nothing of what was played since.
+    expect(jsonEncode(app.device.data.all()), own);
+    await app.close();
+  });
+
+  testWidgets('a server that hangs holds up no sign-out', (tester) async {
+    final app = await start(tester);
+    app.router.go('/account');
+    await app.settle();
+    await app.signIn('a@x.com');
+    servers.meanwhile = () => Completer<void>().future;
+    unawaited(app.device.goals.save(goalOf('Late')));
+    await app.tap(find.text(words.accountSignOut));
+    await app.tap(find.text(words.accountSignOut).last);
+    expect(find.text(words.accountSigningOut), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await app.settle();
+    expect(app.container.read(accountProvider).session, isNull);
+    expect(app.goals, isEmpty);
+    // The request itself, given up on.
+    await tester.pump(const Duration(seconds: 30));
     await app.close();
   });
 }
