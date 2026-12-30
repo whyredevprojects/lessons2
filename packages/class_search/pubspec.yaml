@@ -1,0 +1,32 @@
+name: class_search
+description: >-
+  Search for a lecture library: its pages and classes by name on the device,
+  and what is said inside the classes, by meaning, from a server.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  l10n:
+    path: ../l10n
+  data_models:
+    path: ../data_models
+  app_core:
+    path: ../app_core
+  # Its page, action and link seams only (lecture_library.dart).
+  app_shell:
+    path: ../app_shell
+  ui:
+    path: ../ui
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.3
+  http: ^1.2.0
+dev_dependencies:
+  data_mock:
+    path: ../data_mock
+  flutter_test:
+    sdk: flutter

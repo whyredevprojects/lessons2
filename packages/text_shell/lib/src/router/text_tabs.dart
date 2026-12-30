@@ -26,7 +26,7 @@ final textTabsProvider = Provider<List<LibraryTab>>(
       label: (w) => w.classes,
       icon: Icons.headphones_outlined,
       selectedIcon: Icons.headphones,
-      route: lectureLibraryRoute(),
+      route: lectureLibraryRoute(pages: ref.read(libraryConfigProvider).pages),
       key: TestKeys.navHome,
     ),
     ...ref.read(libraryConfigProvider).tabs,

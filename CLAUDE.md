@@ -46,6 +46,7 @@ lessons2/
 │   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class
 │   ├── goals/                 # What a listener sets out to learn: a tab, and "Set as goal" on the library's pages
 │   ├── text_goals/            # Goals of a text's chapters: a goals kind and a text_shell reader plugin
+│   ├── class_search/          # A search page for app_shell: names on the device, inside the classes from a server
 │   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
@@ -78,6 +79,7 @@ emunas (apps/emunas)
 
 chassidus_archive (apps/chassidus_archive)
   ├── class_notes (a class page plugin) ──> app_shell
+  ├── class_search (the search page) ──> app_shell
   ├── app_shell
   ├── text_library (the seforim, as a tab) ──> text_shell
   ├── study_guide (beside the seforim, filled from the classes' notes)
@@ -141,6 +143,8 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`class_notes`** is a plugin on `app_shell`'s class page slot: notes on a
   class (summary, chapters, write-up, lists) that an app maps onto its
   neutral model. For classes with notes but no text.
+- **`class_search`** is a search page for `app_shell`: the app supplies what
+  can be found by name; what is said inside the classes comes from a server.
 - **`goals`** is goals the listener sets from the library (a section, a
   series, classes picked from a page), with the tab that goes on with them:
   on `app_shell`'s tab and item-action seams and `app_core`'s lecture queue.

@@ -1,0 +1,41 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// A part of a class near to a question in meaning, as the server names it.
+typedef NearPart = ({String id, Duration at, String? en, String? he});
+
+/// The archive's search by meaning (chassidus-archive `sites/apps/search`):
+/// the question is sent, and nothing about who asks.
+class MeaningSearch {
+  MeaningSearch(this.server, {http.Client? client})
+    : _client = client ?? http.Client();
+
+  final Uri server;
+  final http.Client _client;
+
+  static const _patience = Duration(seconds: 10);
+
+  /// Nearest first; empty when nothing there is near.
+  Future<List<NearPart>> near(String text) async {
+    final url = server.replace(
+      path: '/v1/search',
+      queryParameters: {'q': text},
+    );
+    final response = await _client.get(url).timeout(_patience);
+    if (response.statusCode != 200) {
+      throw http.ClientException('${response.statusCode}', url);
+    }
+    final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+    return [
+      for (final hit in (body['hits'] as List).cast<Map<String, Object?>>())
+        if (hit['title'] case [final String? en, final String? he])
+          (
+            id: hit['id']! as String,
+            at: Duration(milliseconds: ((hit['s']! as num) * 1000).round()),
+            en: en,
+            he: he,
+          ),
+    ];
+  }
+}
