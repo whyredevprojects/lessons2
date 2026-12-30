@@ -30,7 +30,14 @@ void main() {
   // Expectations come from the bundled catalog itself, so a new snapshot
   // with more (or reordered) series doesn't break them.
   final bundledSeries = parseCatalog(bundled).series;
-  final bundledTopIds = [for (final s in bundledSeries) 'top_${s.id}'];
+  final hiddenIds = {
+    for (final s in (jsonDecode(bundled) as Map)['series'] as List)
+      if ((s as Map)['hidden'] == true) s['id'] as String,
+  };
+  final bundledTopIds = [
+    for (final s in bundledSeries)
+      if (!hiddenIds.contains(s.id)) 'top_${s.id}',
+  ];
   // A valid catalog that differs from the bundled one: drop the last series.
   final live = () {
     final json = jsonDecode(bundled) as Map<String, dynamic>;
@@ -67,6 +74,26 @@ void main() {
     expect(extra, contains(true));
     expect(extra.skipWhile((e) => !e), everyElement(isTrue));
   });
+
+  test(
+    'a hidden series is not listed, but what was saved from it opens',
+    () async {
+      expect(hiddenIds, isNotEmpty);
+      final content = ShaarHayichudContent.parse(bundled);
+      final ds = ShaarHayichudContentDataSource(content);
+      for (final s in bundledSeries.where((s) => hiddenIds.contains(s.id))) {
+        expect(
+          content.topLevelItems.map((t) => t.id),
+          isNot(contains('top_${s.id}')),
+        );
+        expect((await ds.getNavigationTag(s.id)).extra, isTrue);
+        expect(
+          (await ds.getLecture(s.allLectures.first.id)).representations,
+          isNotEmpty,
+        );
+      }
+    },
+  );
 
   test('load ignores an invalid cached copy', () {
     final content = loader(

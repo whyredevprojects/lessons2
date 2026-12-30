@@ -67,7 +67,7 @@ class CatalogLoader {
       final content = _tryBuild(cached);
       if (content != null) return content;
     }
-    return ShaarHayichudContent.fromCatalog(parseCatalog(bundled));
+    return ShaarHayichudContent.parse(bundled);
   }
 
   /// Fetches the live catalog and caches it if it is valid. Returns whether
@@ -92,7 +92,7 @@ class CatalogLoader {
 
   static ShaarHayichudContent? _tryBuild(String body) {
     try {
-      return ShaarHayichudContent.fromCatalog(parseCatalog(body));
+      return ShaarHayichudContent.parse(body);
     } catch (_) {
       // Anything unusable (bad JSON, schema mismatch, structure the app can't
       // map) means "don't use this copy"; never fail startup over it.
