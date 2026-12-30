@@ -8,4 +8,5 @@ export 'src/class_languages.dart';
 export 'src/library_config.dart';
 export 'src/router/app_router.dart';
 export 'src/router/library_tab.dart' show LibraryTab;
+export 'src/widgets/app_menu.dart' show AppMenu;
 export 'src/widgets/privacy_policy_button.dart';

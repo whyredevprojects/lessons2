@@ -16,7 +16,7 @@ import 'auto_download_settings_page.dart';
 /// The app's settings, opened from the menu: a full-screen page over the
 /// shell. The interface's language, then only what the app offers
 /// (its classes' languages, what helps read its text, a second audio version,
-/// downloads).
+/// downloads, and what the app adds).
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key, this.homeLocation = '/'});
 
@@ -77,6 +77,7 @@ class SettingsPage extends ConsumerWidget {
             ),
             if (ref.watch(downloadsSupportedProvider))
               AutoDownloadsEntry(onTap: () => context.push(autoDownloadsPath)),
+            ...ref.watch(libraryConfigProvider).settingsItems,
           ],
         ),
       ),

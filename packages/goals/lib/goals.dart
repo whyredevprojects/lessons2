@@ -20,7 +20,12 @@ export 'src/class_goals.dart'
 export 'src/goal.dart';
 export 'src/goal_kind.dart';
 export 'src/goal_providers.dart'
-    show GoalsNotifier, goalProvider, goalsProvider;
+    show
+        GoalsNote,
+        GoalsNotifier,
+        goalProvider,
+        goalsProvider,
+        playingGoalProvider;
 export 'src/goal_routes.dart' show goalLocation, goalsLocation, goalsTab;
 export 'src/goal_sheet.dart' show GoalDraft, showGoalSheet;
 export 'src/goal_store.dart';
@@ -28,14 +33,16 @@ export 'src/set_goal_action.dart' show SetGoalAction, goalName;
 
 /// [store] keeps the goals, and [kinds] is what they can be made of.
 /// [classesUnder] answers for a page's classes in place of a walk through
-/// the catalog.
+/// the catalog. [note] is shown on the tab, under the goals.
 List<Override> goalsOverrides({
   required GoalStore store,
   List<GoalKind> kinds = const [ClassGoals()],
   ClassesUnder Function(Ref ref)? classesUnder,
+  GoalsNote? note,
 }) => [
   goalStoreProvider.overrideWithValue(store),
   goalKindsProvider.overrideWithValue(List.unmodifiable(kinds)),
   lectureQueueProvider.overrideWith(GoalQueue.new),
+  if (note != null) goalsNoteProvider.overrideWithValue(note),
   if (classesUnder != null) classesUnderProvider.overrideWith(classesUnder),
 ];

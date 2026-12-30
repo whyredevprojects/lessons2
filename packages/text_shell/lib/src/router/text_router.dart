@@ -29,6 +29,7 @@ GoRouter textRouter(Ref ref) {
       // Over the shell, full screen: Back returns to the tab it came from.
       downloadsRoute(homeLocation: TextRoutes.home),
       settingsRoute(homeLocation: TextRoutes.home),
+      ...ref.read(libraryConfigProvider).pages,
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             TextShellScaffold(navigationShell: navigationShell, state: state),

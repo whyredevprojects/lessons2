@@ -83,6 +83,9 @@ class HiveLanguageFilterStore implements LanguageFilterStore {
   static Future<HiveLanguageFilterStore> open() async =>
       HiveLanguageFilterStore._(await Hive.openBox<List<dynamic>>(_boxName));
 
+  /// Each change to the choice.
+  Stream<void> get edits => _box.watch();
+
   @override
   List<String>? read() => _box.get(_key)?.cast<String>();
 

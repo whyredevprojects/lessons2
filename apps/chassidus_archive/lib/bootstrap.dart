@@ -1,3 +1,4 @@
+import 'package:account/account.dart';
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
@@ -36,6 +37,18 @@ Future<void> bootstrapArchive() async {
   final userState = await LocalUserStateDataSource.init();
   await initOfflineHive();
 
+  final goals = await HiveGoalStore.open();
+  final marks = await HiveChapterMarksStore.open();
+  final languages = await HiveLanguageFilterStore.open();
+  final account = await AccountStore.open(
+    SavedData(
+      user: userState,
+      goals: goals,
+      marks: marks,
+      languages: languages,
+    ),
+  );
+
   // Everything but the audio is in the app: nothing is fetched or refreshed.
   final catalog = await compute(parseCatalog, await loadAsset(catalogAsset));
   final books = parseLibrary(await loadAsset(contentsAsset));
@@ -51,9 +64,7 @@ Future<void> bootstrapArchive() async {
     ProviderScope(
       retry: appRetry,
       overrides: [
-        languageFilterStoreProvider.overrideWithValue(
-          await HiveLanguageFilterStore.open(),
-        ),
+        languageFilterStoreProvider.overrideWithValue(languages),
         contentDataSourceProvider.overrideWith(
           (ref) => ArchiveContent(
             index,
@@ -63,6 +74,12 @@ Future<void> bootstrapArchive() async {
           ),
         ),
         userStateDataSourceProvider.overrideWithValue(userState),
+        ...accountOverrides(
+          store: account,
+          api: AccountApi.forApp('archive'),
+          name: appName,
+          privacy: PrivacyPolicyButton(privacyPolicy),
+        ),
         libraryConfigProvider.overrideWithValue(
           archiveLibrary(
             catalog,
@@ -71,7 +88,8 @@ Future<void> bootstrapArchive() async {
           ),
         ),
         ...goalsOverrides(
-          store: await HiveGoalStore.open(),
+          store: goals,
+          note: accountGoalsNote,
           kinds: const [ClassGoals(), ChapterGoals()],
           classesUnder: (ref) {
             final content =
@@ -88,7 +106,7 @@ Future<void> bootstrapArchive() async {
           layout: SefarimLayout(sefarim),
           plugins: [
             TextGoalsPlugin(
-              marks: await HiveChapterMarksStore.open(),
+              marks: marks,
               classesOfChapter: sefarim.classesOfChapter,
             ),
             ...archiveStudyGuide(
@@ -99,7 +117,7 @@ Future<void> bootstrapArchive() async {
         ),
         ...sefarim.overrides,
       ],
-      child: const ArchiveApp(),
+      child: AccountHost(router: appRouterProvider, child: const ArchiveApp()),
     ),
   );
 }

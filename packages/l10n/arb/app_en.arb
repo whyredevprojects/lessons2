@@ -1114,5 +1114,176 @@
     }
   },
   "addToFavorites": "Add to favorites",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "account": "Account",
+  "accountSignIn": "Sign in",
+  "accountSignInDetail": "Optional. Your goals on all your devices",
+  "accountSignInAgain": "Sign in again",
+  "accountGoalsLine": "These goals are saved on this device only.",
+  "accountGoalsLineDismiss": "Don't show this again",
+  "accountHaveGoals": "Have goals on another device? Sign in",
+  "accountIntro": "{app} uses a Torah Learning Tools account. We'll email you a code. No password needed.",
+  "@accountIntro": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOptional": "Everything in the app also works without signing in.",
+  "accountEmail": "Email address",
+  "accountEmailInvalid": "Check the email address. It should look like name@example.com.",
+  "accountDidYouMean": "Did you mean {email}?",
+  "@accountDidYouMean": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSendCode": "Email me a code",
+  "accountSending": "Sending…",
+  "accountOffline": "No connection. Connect to the internet and try again.",
+  "accountWaitMinutes": "{count, plural, =1{Too many tries. Wait 1 minute.} other{Too many tries. Wait {count} minutes.}}",
+  "@accountWaitMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSendFailed": "We couldn't send the email. Try again in a few minutes.",
+  "accountError": "Something went wrong. Try again.",
+  "accountCheckEmail": "Check your email",
+  "accountCodeSentTo": "We sent a 6-digit code to:",
+  "accountChangeEmail": "Change email",
+  "accountCode": "6-digit code",
+  "accountCodeHelp": "You can read the email on any device, and type the code here. If it isn't there, look in spam.",
+  "accountContinue": "Continue",
+  "accountChecking": "Checking…",
+  "accountCodeWrong": "{count, plural, =1{That code isn't right. 1 try left.} other{That code isn't right. {count} tries left.}}",
+  "@accountCodeWrong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCodeLocked": "Too many wrong codes. Get a new one to go on.",
+  "accountCodeExpired": "This code has expired. Get a new one to go on.",
+  "accountSendAgain": "Send it again",
+  "accountSendAgainIn": "Send it again (in {seconds} s)",
+  "@accountSendAgainIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSendNewCode": "Send a new code",
+  "accountSentAgain": "Sent again. The code in either email works.",
+  "accountSignedInAs": "Signed in as {email}",
+  "@accountSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountConfirmYou": "Confirm it's you",
+  "accountAddQuestion": "Add what's on this device to your account?",
+  "accountAddDetail": "If this is someone else's, choose “Not now”. Once added, it can't be separated again.",
+  "accountAddCounts": "On this device: {items}",
+  "@accountAddCounts": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCountGoals": "{count, plural, =1{1 goal} other{{count} goals}}",
+  "@accountCountGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCountDone": "{count, plural, =1{1 marked done} other{{count} marked done}}",
+  "@accountCountDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCountFavorites": "{count, plural, =1{1 favorite} other{{count} favorites}}",
+  "@accountCountFavorites": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCountListening": "listening history",
+  "accountAdd": "Add to my account",
+  "accountNotNow": "Not now",
+  "accountAddDeviceData": "Add what's saved on this device",
+  "accountSameEverywhere": "A Torah Learning Tools account. It also works in Chassidus Archive, Emunas and Shaar HaYichud. Each app keeps its own goals.",
+  "accountSynced": "Synced: {when}",
+  "@accountSynced": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSyncing": "Syncing…",
+  "accountSyncOffline": "No connection. Changes are kept here and sync later.",
+  "accountSyncFailed": "Couldn't sync. Changes are kept here, and the app will try again.",
+  "accountSyncNow": "Sync now",
+  "accountSessionEnded": "This device was signed out. What you have here still works, but doesn't sync.",
+  "accountWhatSyncs": "Synced: goals, what you marked done, favorites, recently played, your place in each class, and listening choices.",
+  "accountWhatDoesnt": "On this device only: downloads, start screen, app language and appearance.",
+  "accountPasskeys": "Passkeys",
+  "accountPasskeyAddedOn": "Added {date}",
+  "@accountPasskeyAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPasskeyRemoveQuestion": "Remove this passkey?",
+  "accountPasskeyRemoveDetail": "It won't sign you in any more. Your device may still list it until you delete it in the device's password settings. You can still sign in with your email.",
+  "accountDevices": "Signed-in devices",
+  "accountThisDevice": "This device",
+  "accountLastUsed": "Last used: {when}",
+  "@accountLastUsed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeviceSignOutQuestion": "Sign out {device}?",
+  "@accountDeviceSignOutQuestion": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeviceSignOutDetail": "It will stop syncing. What is already on it stays there until someone signs out on it.",
+  "accountSignOut": "Sign out",
+  "accountSignOutQuestion": "Sign out?",
+  "accountSignOutDetail": "Your goals and other saved data will be removed from this device. They stay in your account, and come back when you sign in. Downloads stay here.",
+  "accountSignOutUnsynced": "Some changes may not have synced yet. They'll be kept hidden on this device, and sync when you sign in here again. Downloads stay here.",
+  "accountDelete": "Delete account",
+  "accountDeleteDetail": "This deletes your Torah Learning Tools account and everything saved in it, from Chassidus Archive, Emunas and Shaar HaYichud. It can't be undone. Devices that are signed in stop syncing; what is already on them stays until it is removed there.",
+  "accountDeleteKeep": "Keep this app's goals and other saved data on this device",
+  "accountDeleteSendCode": "Email me a code to delete it",
+  "accountDeleteFinal": "Delete your account for good?",
+  "accountDeleted": "Your account was deleted",
+  "accountPasskeysDetail": "Added on accounts.torahlearningtools.com, to sign in there without a code."
 }

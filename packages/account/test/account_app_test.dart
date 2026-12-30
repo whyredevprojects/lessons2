@@ -1,0 +1,231 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:account/account.dart';
+import 'package:account/src/account_notifier.dart';
+import 'package:app_core/app_core_testing.dart';
+import 'package:app_shell/app_shell.dart';
+import 'package:data_mock/data_mock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:goals/goals.dart';
+import 'package:l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import 'support/fakes.dart';
+
+/// Signing in and out by taps, on the real lecture shell.
+
+class _App {
+  _App(this.tester, this.device);
+
+  final WidgetTester tester;
+  final Device device;
+  late final ProviderContainer container;
+  late final GoRouter router;
+
+  Future<void> pump() async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final downloads = FakeDownloadService();
+    container = ProviderContainer(
+      retry: appRetry,
+      overrides: [
+        contentDataSourceProvider.overrideWithValue(MockContentDataSource()),
+        userStateDataSourceProvider.overrideWithValue(device.user),
+        audioPlayerPortProvider.overrideWithValue(FakeAudioPlayerPort()),
+        audioSessionPortProvider.overrideWithValue(FakeAudioSessionPort()),
+        downloadServiceProvider.overrideWithValue(downloads),
+        allDownloadsProvider.overrideWith((ref) => downloads.watchAll()),
+        downloadSettingsRepositoryProvider.overrideWithValue(
+          FakeDownloadSettingsRepository(),
+        ),
+        languageFilterStoreProvider.overrideWithValue(device.languages),
+        libraryConfigProvider.overrideWithValue(
+          LibraryConfig(
+            tabs: [goalsTab()],
+            menuItems: const [AccountMenuItem()],
+            settingsItems: const [AccountSettingsItem()],
+            pages: accountPages(),
+          ),
+        ),
+        ...goalsOverrides(store: device.goals, note: accountGoalsNote),
+        ...accountOverrides(
+          store: device.account,
+          api: device.servers.api(),
+          name: 'Emunas',
+        ),
+      ],
+    );
+    router = container.read(appRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: AccountHost(
+          router: appRouterProvider,
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: interfaceDelegates,
+            supportedLocales: const [Locale('en'), Locale('he')],
+          ),
+        ),
+      ),
+    );
+    await settle();
+  }
+
+  Future<void> settle() async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await settle();
+  }
+
+  Future<void> signIn(String email) async {
+    await tester.enterText(find.byKey(TestKeys.accountEmail), email);
+    await tap(find.text(words.accountSendCode));
+    await tester.enterText(find.byKey(TestKeys.accountCode), FakeServers.code);
+    await settle();
+  }
+
+  String get location => router.state.uri.path;
+  List<String> get goals => [
+    for (final g in container.read(goalsProvider)) g.name,
+  ];
+  Future<void> close() async {
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await Device.closeAll();
+  }
+}
+
+final words = englishWords;
+
+void main() {
+  late FakeServers servers;
+  late Directory folder;
+
+  setUp(() {
+    folder = Directory.systemTemp.createTempSync('account_app');
+    servers = FakeServers();
+  });
+  tearDown(() => folder.deleteSync(recursive: true));
+
+  Future<_App> start(
+    WidgetTester tester, [
+    Future<void> Function(Device)? before,
+  ]) async {
+    final device = Device(servers, folder);
+    await device.open(inMemory: true);
+    await before?.call(device);
+    final app = _App(tester, device);
+    await app.pump();
+    return app;
+  }
+
+  testWidgets('from the menu: a wrong code, the right one, and out again', (
+    tester,
+  ) async {
+    final app = await start(tester);
+    await app.tap(find.byKey(TestKeys.menuButton));
+    await app.tap(find.byKey(TestKeys.menuAccount));
+    expect(app.location, '/account');
+
+    await tester.enterText(find.byKey(TestKeys.accountEmail), 'nobody');
+    await app.tap(find.text(words.accountSendCode));
+    expect(find.text(words.accountEmailInvalid), findsOneWidget);
+    await tester.enterText(find.byKey(TestKeys.accountEmail), 'a@gmial.com');
+    await app.tap(find.text(words.accountSendCode));
+    expect(servers.asked, isEmpty);
+    await app.tap(find.textContaining('a@gmail.com'));
+    expect(find.text(words.accountCheckEmail), findsOneWidget);
+
+    await tester.enterText(find.byKey(TestKeys.accountCode), 'no 00-00 00');
+    await app.settle();
+    expect(find.text(words.accountCodeWrong(4)), findsOneWidget);
+    await tester.enterText(find.byKey(TestKeys.accountCode), FakeServers.code);
+    await app.settle();
+    expect(app.location, '/account');
+    expect(find.text(words.accountSignOut), findsOneWidget);
+    expect(find.text(words.accountSynced(words.justNow)), findsOneWidget);
+
+    await app.tap(find.text(words.accountSignOut));
+    await app.tap(find.text(words.accountSignOut).last);
+    expect(app.location, '/');
+    expect(app.container.read(accountProvider).session, isNull);
+    expect(servers.sessions, isEmpty);
+    await app.close();
+  });
+
+  testWidgets('from the goals: asks about those here, and goes back', (
+    tester,
+  ) async {
+    final app = await start(tester, (d) => d.goals.save(goalOf('Mine')));
+    await app.tap(find.byKey(TestKeys.navGoals));
+    await app.tap(find.text(words.accountSignIn));
+    await app.signIn('a@x.com');
+    expect(find.text(words.accountAddQuestion), findsOneWidget);
+    expect(app.goals, isEmpty);
+    await app.tap(find.text(words.accountAdd));
+    expect(app.location, '/goals');
+    expect(app.goals, ['Mine']);
+    expect(find.text(words.accountGoalsLine), findsNothing);
+    expect(servers.itemsOf('a@x.com').keys, contains(('goal', 'Mine')));
+
+    // Changed on another device meanwhile.
+    await servers.api().sync(
+      servers.sessions.keys.single,
+      since: 0,
+      items: [app.device.data.all().first.withoutValue()],
+    );
+    unawaited(app.container.read(accountProvider.notifier).sync());
+    await app.settle();
+    expect(app.goals, isEmpty);
+    await app.close();
+  });
+
+  testWidgets('the line under the goals can be sent away for good', (
+    tester,
+  ) async {
+    final app = await start(tester, (d) => d.goals.save(goalOf('Mine')));
+    await app.tap(find.byKey(TestKeys.navGoals));
+    await app.tap(find.byTooltip(words.accountGoalsLineDismiss));
+    expect(find.text(words.accountGoalsLine), findsNothing);
+    expect(app.device.account.goalsNoteOff, isTrue);
+    await app.close();
+  });
+
+  testWidgets('deleting the account can leave what is here', (tester) async {
+    final app = await start(tester);
+    app.router.go('/account');
+    await app.settle();
+    await app.signIn('a@x.com');
+    await app.device.goals.save(goalOf('Kept'));
+    await app.tap(find.text(words.accountDelete));
+    await app.tap(find.text(words.accountDeleteSendCode));
+    await tester.enterText(find.byKey(TestKeys.accountCode), FakeServers.code);
+    await app.settle();
+    await app.tap(find.text(words.accountDelete).last);
+    expect(servers.accounts, isEmpty);
+    expect(app.location, isNot(startsWith('/account')));
+    expect(app.goals, ['Kept']);
+    await app.close();
+  });
+
+  testWidgets('back at the code after the app was closed for the email', (
+    tester,
+  ) async {
+    final app = await start(tester, (d) => d.account.setAskedCode('a@x.com'));
+    expect(find.text(words.accountCheckEmail), findsOneWidget);
+    expect(find.textContaining('a@x.com'), findsOneWidget);
+    await app.close();
+  });
+}

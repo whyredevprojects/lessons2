@@ -12,6 +12,8 @@ dependencies:
     path: ../l10n
   data_models:
     path: ../data_models
+  app_services:
+    path: ../app_services
   app_core:
     path: ../app_core
   # Its tab, action and link seams only (lecture_library.dart).
