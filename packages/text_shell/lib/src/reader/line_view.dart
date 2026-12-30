@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:ui/ui.dart' show clockTime;
 
+import '../data/line_words.dart';
 import '../text/chapter_lines.dart';
 import 'reader_providers.dart' show ClassStart;
 import 'reader_colors.dart';
+import 'words_highlight.dart';
 
 export 'reader_colors.dart' show readerAccent;
 
@@ -20,6 +22,7 @@ class ReaderLineView extends StatelessWidget {
     required this.style,
     required this.current,
     required this.marked,
+    this.words,
     this.markHint,
     this.onPlay,
     this.onTap,
@@ -38,6 +41,10 @@ class ReaderLineView extends StatelessWidget {
   final TextStyle style;
   final ValueListenable<Set<String>> current;
   final ValueListenable<String?> marked;
+
+  /// The words being read, highlighted when they are this line's; null when
+  /// the book's data doesn't have them.
+  final ValueListenable<LineWords?>? words;
   final VoidCallback? onPlay;
 
   /// A tap on the line's words (not its play button). It doesn't play, so
@@ -67,9 +74,20 @@ class ReaderLineView extends StatelessWidget {
       ),
       style: style,
     );
-    final words = onTap == null
+    final colors = ReaderColors.of(context);
+    final read = this.words;
+    final marks = read == null
         ? text
-        : GestureDetector(onTap: onTap, child: text);
+        : WordsHighlight(
+            lineId: line.id,
+            words: read,
+            leading: onPlay == null ? 0 : 1,
+            color: colors.wordsFill,
+            child: text,
+          );
+    final words = onTap == null
+        ? marks
+        : GestureDetector(onTap: onTap, child: marks);
     final start = classStart;
     final body = start == null
         ? words
@@ -81,7 +99,6 @@ class ReaderLineView extends StatelessWidget {
               words,
             ],
           );
-    final colors = ReaderColors.of(context);
     final clear = colors.followBar.withValues(alpha: 0);
     return ListenableSelector<(bool, bool)>(
       listenable: Listenable.merge([current, marked]),

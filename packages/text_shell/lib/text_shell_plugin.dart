@@ -37,5 +37,10 @@ export 'src/reader/reader_providers.dart'
         ClassStart,
         classStartAt;
 export 'src/text/chapter_lines.dart'
-    show ReaderLine, cleanLineText, TextGroup, chapterParagraphs;
+    show
+        ReaderLine,
+        cleanLineOffset,
+        cleanLineText,
+        TextGroup,
+        chapterParagraphs;
 export 'src/text/fonts.dart' show hebrewStyle;

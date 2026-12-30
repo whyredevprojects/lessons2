@@ -10,6 +10,7 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 import 'package:text_shell/src/pages/chapter_reader_page.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/src/reader/class_sheet.dart';
+import 'package:text_shell/src/reader/words_highlight.dart';
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_testing.dart';
 import 'package:ui/ui.dart';
@@ -106,6 +107,7 @@ Future<ProviderContainer> _pump(
   double width = 420,
   bool themed = false,
   List<TextNode>? text,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = Size(width, 860);
   tester.view.devicePixelRatio = 1;
@@ -118,6 +120,7 @@ Future<ProviderContainer> _pump(
     userState: userState,
     content: content ?? FakeContent(missing: missing),
     playing: playing,
+    overrides: overrides,
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
@@ -1096,6 +1099,108 @@ void main() {
       player(container).at(const Duration(seconds: 61));
       await tester.pumpAndSettle();
       expect(scrollOffset(tester), offset);
+    });
+
+    /// Class A reads l2, taller than the view, in three goes, then l3.
+    group('the words of a tall line', () {
+      final long = [for (var i = 0; i < 900; i++) 'מילה'].join(' ');
+      LineWords words(int from, double start) =>
+          LineWords(lineId: 'l2', from: from, to: from + 9, start: start);
+      final chapter = [
+        for (var i = 1; i <= 4; i++)
+          TextNode(
+            label: '',
+            children: [TextLine(id: 'l$i', text: i == 2 ? long : _name(i))],
+          ),
+      ];
+      final aligned = ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_lecture('A', '0')],
+        lines: [
+          ChapterAlignmentsLine(lineId: 'l2', refs: [_ref(0, 10, 200)]),
+          ChapterAlignmentsLine(lineId: 'l3', refs: [_ref(0, 300, 310)]),
+        ],
+      );
+      final readings = [words(0, 10), words(2000, 100), words(2100, 190)];
+
+      Future<ProviderContainer> open(WidgetTester tester, int at) => _pump(
+        tester,
+        text: chapter,
+        alignments: aligned,
+        playing: ('A', Duration(seconds: at)),
+        overrides: [
+          chapterWordsProvider.overrideWith(
+            (ref, key) async => {'A': readings},
+          ),
+        ],
+      );
+
+      /// Where [w] is in the view, by their top.
+      double topOf(WidgetTester tester, LineWords w) {
+        final line = tester.renderObject<RenderWordsHighlight>(
+          find.byWidgetPredicate(
+            (x) => x is WordsHighlight && x.lineId == w.lineId,
+          ),
+        );
+        return line.localToGlobal(line.rectOf(w)!.topLeft).dy -
+            tester.getRect(find.byType(SingleChildScrollView)).top;
+      }
+
+      double height(WidgetTester tester) =>
+          tester.getRect(find.byType(SingleChildScrollView)).height;
+
+      testWidgets('are followed through it', (tester) async {
+        final container = await open(tester, 15);
+        expect(topOf(tester, readings[0]), inInclusiveRange(0, 300));
+        player(container).at(const Duration(seconds: 101));
+        await tester.pumpAndSettle();
+        expect(topOf(tester, readings[1]), closeTo(height(tester) / 4, 2));
+        // The next are in view already.
+        final offset = scrollOffset(tester);
+        expect(topOf(tester, readings[2]), lessThan(height(tester) - 40));
+        player(container).at(const Duration(seconds: 191));
+        await tester.pumpAndSettle();
+        expect(scrollOffset(tester), offset);
+      });
+
+      testWidgets('a class opened in the middle of it opens at them', (
+        tester,
+      ) async {
+        await open(tester, 150);
+        expect(topOf(tester, readings[1]), closeTo(height(tester) / 4, 2));
+      });
+
+      testWidgets('a reader between two of them stays; past the next, the '
+          'text catches up', (tester) async {
+        await open(tester, 15);
+        final view = find.byType(SingleChildScrollView);
+        await tester.drag(view, const Offset(0, -900));
+        await tester.pumpAndSettle();
+        final offset = scrollOffset(tester);
+        expect(topOf(tester, readings[0]), lessThan(0));
+        expect(topOf(tester, readings[1]), greaterThan(0));
+        await tester.pump(const Duration(seconds: 6));
+        await tester.pumpAndSettle();
+        expect(scrollOffset(tester), offset);
+        await tester.drag(view, Offset(0, -topOf(tester, readings[1]) - 200));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 6));
+        await tester.pumpAndSettle();
+        expect(topOf(tester, readings[0]), greaterThanOrEqualTo(-1));
+      });
+
+      testWidgets('are painted, whatever is selected', (tester) async {
+        final container = await open(tester, 15);
+        final line = find.byWidgetPredicate(
+          (x) => x is WordsHighlight && x.lineId == 'l2',
+        );
+        expect(line, paints..rrect());
+        await container
+            .read(textSettingsProvider.notifier)
+            .setFollowAlong(false);
+        await tester.pumpAndSettle();
+        expect(line, isNot(paints..rrect()));
+      });
     });
 
     testWidgets('a current line only partly in view is brought into view', (

@@ -3,7 +3,9 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../plugin/text_extension.dart';
+import '../data/line_words.dart';
 import 'reader_model.dart';
+import 'words_highlight.dart';
 
 /// Scrolls and measures the reader's text: which lines are in view, the
 /// topmost one, bringing a line into view, and keeping the reader's place
@@ -84,10 +86,59 @@ class LineScroller {
     return (top: top, bottom: top + box.size.height);
   }
 
+  /// [_extent] of [words], or null when they are not laid out.
+  ({double top, double bottom})? _extentOf(LineWords words) {
+    RenderWordsHighlight? line;
+    void find(RenderObject o) {
+      if (line != null) return;
+      if (o is RenderWordsHighlight) {
+        line = o;
+      } else {
+        o.visitChildren(find);
+      }
+    }
+
+    final e = _extent(words.lineId);
+    final box = _lineKeys[words.lineId]?.currentContext?.findRenderObject();
+    if (e == null || box is! RenderBox) return null;
+    find(box);
+    final rect = line?.rectOf(words);
+    if (rect == null) return null;
+    final by = line!.localToGlobal(Offset.zero, ancestor: box).dy;
+    return (top: e.top + by + rect.top, bottom: e.top + by + rect.bottom);
+  }
+
+  /// Whether [lineId] is taller than the view.
+  bool isTall(String lineId) {
+    final e = _extent(lineId);
+    final height = _viewport?.size.height;
+    return e != null && height != null && e.bottom - e.top > height;
+  }
+
+  /// Whether [words] are wholly in view, or fill it from their top; null when
+  /// unknown.
+  bool? areVisible(LineWords words) => _shows(_extentOf(words));
+
+  /// Whether anything from [words] through [next], the ones read after them,
+  /// is in view; with no [next], anything after them, and with one before
+  /// them, only they. Null when unknown.
+  bool? betweenInView(LineWords words, LineWords? next) {
+    final from = _extentOf(words);
+    final height = _viewport?.size.height;
+    if (from == null || height == null) return null;
+    final to = next == null ? null : _extentOf(next);
+    if (next != null && to == null) return null;
+    final bottom = to == null || to.bottom > from.bottom
+        ? to?.bottom ?? double.infinity
+        : from.bottom;
+    return bottom > 8 && from.top < height - 8;
+  }
+
   /// Whether [lineId] is wholly in view (null when unknown). A line taller
   /// than the view is in view when it fills it from its top.
-  bool? isVisible(String lineId) {
-    final e = _extent(lineId);
+  bool? isVisible(String lineId) => _shows(_extent(lineId));
+
+  bool? _shows(({double top, double bottom})? e) {
     final vp = _viewport;
     if (e == null || vp == null) return null;
     final height = vp.size.height;
@@ -169,12 +220,9 @@ class LineScroller {
   }) {
     if (isVisible(lineId) == true) return false;
     _anchor = null;
-    final e = _extent(lineId);
-    final vp = _viewport;
-    final tall = e != null && vp != null && e.bottom - e.top > vp.size.height;
     _scrollTo(
       lineId,
-      alignment: tall ? 0 : 0.5,
+      alignment: isTall(lineId) ? 0 : 0.5,
       cause: cause,
       duration: const Duration(milliseconds: 450),
     );
@@ -190,27 +238,53 @@ class LineScroller {
     bool animate = true,
   }) {
     final e = _extent(lineId);
+    if (e == null) return;
+    _align(
+      e.top,
+      alignment: alignment,
+      cause: ReaderScrollCause.plugin,
+      duration: animate ? const Duration(milliseconds: 300) : null,
+    );
+  }
+
+  /// Follow along going to [words], in a line too tall to show whole: they
+  /// go where the eye does on a line opened at.
+  void bringWords(LineWords words) {
+    final e = _extentOf(words);
+    if (e == null) return;
+    _align(
+      e.top,
+      alignment: anchorAlignment,
+      cause: ReaderScrollCause.follow,
+      duration: const Duration(milliseconds: 450),
+    );
+  }
+
+  /// Scrolls what is at [top] in the view to [alignment] of it, at once
+  /// without a [duration].
+  void _align(
+    double top, {
+    required double alignment,
+    required ReaderScrollCause cause,
+    required Duration? duration,
+  }) {
     final vp = _viewport;
-    if (e == null || vp == null || !controller.hasClients) return;
+    if (vp == null || !controller.hasClients) return;
     _anchor = null;
     final p = controller.position;
-    final target = (p.pixels + e.top - alignment * vp.size.height).clamp(
+    final target = (p.pixels + top - alignment * vp.size.height).clamp(
       p.minScrollExtent,
       p.maxScrollExtent,
     );
     final move = ++_moves;
-    _cause = ReaderScrollCause.plugin;
+    _cause = cause;
     void done() {
       if (move == _moves) _cause = null;
     }
 
-    if (animate) {
+    if (duration != null) {
       p
-          .animateTo(
-            target,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          )
+          .animateTo(target, duration: duration, curve: Curves.easeInOut)
           .whenComplete(done);
     } else {
       p.jumpTo(target);

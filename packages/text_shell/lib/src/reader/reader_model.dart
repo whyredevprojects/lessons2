@@ -1,5 +1,7 @@
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../data/line_words.dart';
+
 export '../text/chapter_lines.dart';
 
 /// A chapter's alignment index prepared for the reader: which lines can
@@ -100,6 +102,22 @@ List<String> followRange(List<String> order, List<Span> spans, Span span) {
       ? order.length - 1
       : order.indexWhere(next.keys.contains);
   return order.sublist(at.first, (end > at.last ? end : at.last) + 1);
+}
+
+/// The last of [words] (in time order) started by [t], or null before the
+/// first.
+LineWords? wordsAt(List<LineWords> words, double t) {
+  var lo = 0;
+  var hi = words.length;
+  while (lo < hi) {
+    final mid = (lo + hi) >> 1;
+    if (words[mid].start <= t) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo == 0 ? null : words[lo - 1];
 }
 
 /// [d] in (fractional) seconds, the unit of the alignment data.

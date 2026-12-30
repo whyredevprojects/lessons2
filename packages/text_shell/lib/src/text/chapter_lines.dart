@@ -33,6 +33,19 @@ final _spaces = RegExp(r'\s+');
 String cleanLineText(String text) =>
     text.replaceAll(_digits, '').replaceAll(_spaces, ' ').trim();
 
+/// Where [offset] in a line's [text] is in its display text
+/// ([cleanLineText]).
+int cleanLineOffset(String text, int offset) {
+  final before = text
+      .substring(0, offset)
+      .replaceAll(_digits, '')
+      .replaceAll(_spaces, ' ')
+      .trimLeft()
+      .length;
+  final all = cleanLineText(text).length;
+  return before < all ? before : all;
+}
+
 /// [text] as the site shows it ([cleanLineText]); cut at a word boundary to
 /// about [maxChars] characters (with an ellipsis) when longer.
 String readableSnippet(String text, {int? maxChars}) {

@@ -31,6 +31,9 @@ reason `app_core` was split out.
   while anything from the current line through the next is in view
   (`followRange`); scrolled away from all of that (or opened at another
   line), the text catches up once the quiet window is over.
+  Where an app's data has the words read (`chapterWordsProvider`; none by
+  default), they are marked in the line and are the bounds instead, so a
+  line taller than the screen is followed through.
 - **What a reader chooses is a shiur, not a recording** (the owner's
   decision): one teacher's one time through the text, which in the data is a
   series (`Shiur`; an app maps its own data onto that). The recordings of it
