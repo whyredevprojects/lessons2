@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app_core/app_core.dart';
 import 'package:app_shell/lecture_library.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +8,8 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import 'answer_panel.dart';
+import 'play_moment.dart';
 import 'search_source.dart';
 
 const _location = '/search';
@@ -102,6 +103,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           if (!asked)
             _note(words.searchHint)
           else ...[
+            // Its own for every question: an answer goes with what was asked.
+            SliverToBoxAdapter(child: AnswerPanel(_text, key: ValueKey(_text))),
             if (pages.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -301,12 +304,7 @@ class _MomentRow extends ConsumerWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
-      onTap: () {
-        navigateToTarget(context, UserTarget.lecture(lecture.id));
-        unawaited(
-          ref.read(playbackProvider.notifier).load(lecture, startAt: at),
-        );
-      },
+      onTap: () => playMoment(context, ref, moment),
     );
   }
 }

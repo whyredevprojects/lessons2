@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://archive.shiurim.torahlearningtools.com/about/privacy` |
-| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites) and **Product Interaction** (what was heard, and where they stopped) |
+| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites) **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers they had) |
 
 ## Pricing and Availability
 
@@ -45,7 +45,13 @@ is in `metadata/ios/`.
 > The recordings are streamed from the archives that publish them, with
 > permission. The books come from Sefaria, and each edition's license is
 > credited under About. The class notes were written by AI ahead of time and
-> are marked so in the app; the app itself calls no AI service.
+> are marked so in the app. The search finds classes by meaning with a language
+> model, through our server. Someone signed in can also tap "Answer with AI":
+> the question, with nothing about the person, goes through our server to
+> Anthropic's Claude, as the app says beside the button. The answer is written
+> only from the class notes, names the classes it rests on, is marked as written
+> by AI, and can be reported under it. To try it: sign in, open the search, type a
+> question.
 
 - Apple can ask for proof of the right to distribute the recordings. Have it
   in writing from the sources.

@@ -2686,6 +2686,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All {count} places'**
   String searchAllMoments(int count);
+
+  /// No description provided for @answerAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer with AI'**
+  String get answerAsk;
+
+  /// No description provided for @answerSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in for an answer with AI'**
+  String get answerSignIn;
+
+  /// No description provided for @answerBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the classes…'**
+  String get answerBusy;
+
+  /// No description provided for @answerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.'**
+  String get answerNote;
+
+  /// No description provided for @answerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.'**
+  String get answerSent;
+
+  /// No description provided for @answerReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get answerReport;
+
+  /// No description provided for @answerReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported. Thank you.'**
+  String get answerReported;
+
+  /// No description provided for @answerReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report didn’t go through. Try again in a moment.'**
+  String get answerReportFailed;
+
+  /// No description provided for @answerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the classes is close enough to answer this from.'**
+  String get answerNone;
+
+  /// No description provided for @answerShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask in a few words more.'**
+  String get answerShort;
+
+  /// No description provided for @answerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer came. Try again in a moment.'**
+  String get answerFailed;
+
+  /// No description provided for @answerUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'AI answers are used up for now. They are back on {when}. Search works as always.'**
+  String answerUsedUp(String when);
+
+  /// No description provided for @answerYoursUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used your AI answers for now. You get more on {when}. Search works as always.'**
+  String answerYoursUsedUp(String when);
+
+  /// No description provided for @answerLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 left today} other{{count} left today}}'**
+  String answerLeft(int count);
+
+  /// No description provided for @answerSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source {number}, play from {time}'**
+  String answerSource(int number, String time);
 }
 
 class _AppLocalizationsDelegate

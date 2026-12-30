@@ -100,6 +100,16 @@ Future<void> bootstrapArchive() async {
             meaning: meaning,
           ),
         ),
+        classAnswersProvider.overrideWith(
+          (ref) => ArchiveAnswers(
+            ref.watch(contentDataSourceProvider) as ArchiveContent,
+            MeaningAnswers(
+              searchServer,
+              token: ref.watch(accountTokenProvider),
+            ),
+            openSignIn: openSignIn,
+          ),
+        ),
         ...goalsOverrides(
           store: goals,
           note: accountGoalsNote,

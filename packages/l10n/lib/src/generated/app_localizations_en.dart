@@ -1914,4 +1914,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'All $countString places';
   }
+
+  @override
+  String get answerAsk => 'Answer with AI';
+
+  @override
+  String get answerSignIn => 'Sign in for an answer with AI';
+
+  @override
+  String get answerBusy => 'Reading the classes…';
+
+  @override
+  String get answerNote =>
+      'Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.';
+
+  @override
+  String get answerSent =>
+      'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String get answerReport => 'Report this answer';
+
+  @override
+  String get answerReported => 'Reported. Thank you.';
+
+  @override
+  String get answerReportFailed =>
+      'The report didn’t go through. Try again in a moment.';
+
+  @override
+  String get answerNone =>
+      'Nothing in the classes is close enough to answer this from.';
+
+  @override
+  String get answerShort => 'Ask in a few words more.';
+
+  @override
+  String get answerFailed => 'No answer came. Try again in a moment.';
+
+  @override
+  String answerUsedUp(String when) {
+    return 'AI answers are used up for now. They are back on $when. Search works as always.';
+  }
+
+  @override
+  String answerYoursUsedUp(String when) {
+    return 'You have used your AI answers for now. You get more on $when. Search works as always.';
+  }
+
+  @override
+  String answerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString left today',
+      one: '1 left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String answerSource(int number, String time) {
+    return 'Source $number, play from $time';
+  }
 }

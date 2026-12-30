@@ -61,16 +61,76 @@ class _Source implements ClassSearchSource {
   }
 }
 
+class _Answers implements ClassAnswers {
+  _Answers(this.lecture);
+
+  final Lecture lecture;
+  AnswersNow? stand = const AnswersNow(signedIn: true, leftToday: 5);
+  AnswerRefusal? refuse;
+  final asked = <String>[];
+  int signIns = 0;
+  bool reports = false;
+  final reported = <(String, String)>[];
+
+  @override
+  Future<AnswersNow?> now() async => stand;
+
+  @override
+  Future<ClassAnswer> ask(String text) async {
+    asked.add(text);
+    if (refuse case final why?) throw AnswerRefused(why);
+    const at = Duration(seconds: 65);
+    return ClassAnswer(
+      paragraphs: const [
+        [
+          (text: 'Joy breaks walls', source: null),
+          (text: '', source: 1),
+          (text: ' and gives life', source: null),
+          (text: '', source: 2),
+        ],
+      ],
+      sources: [
+        AnswerSource(
+          number: 1,
+          at: at,
+          title: 'On joy',
+          moment: FoundMoment(lecture: lecture, at: at, title: 'On joy'),
+        ),
+        const AnswerSource(number: 2, at: at, title: 'A newer class'),
+      ],
+      key: 'k',
+    );
+  }
+
+  @override
+  Future<bool> report(String text, String key) async {
+    reported.add((text, key));
+    return reports;
+  }
+
+  @override
+  void signIn(BuildContext context) => signIns++;
+}
+
 void main() {
   late _Source source;
+  _Answers? answers;
 
-  Future<void> pump(WidgetTester tester) async {
+  setUp(() => answers = null);
+
+  Future<void> pump(
+    WidgetTester tester, {
+    void Function(_Answers)? withAnswers,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     _loaded.clear();
     final mock = MockContentDataSource();
     source = _Source([await mock.getLecture(_aLecture)]);
+    if (withAnswers != null) {
+      withAnswers(answers = _Answers(source.lectures.first));
+    }
     final downloads = FakeDownloadService();
     final container = ProviderContainer(
       retry: appRetry,
@@ -92,6 +152,7 @@ void main() {
           ),
         ),
         classSearchSourceProvider.overrideWithValue(source),
+        classAnswersProvider.overrideWithValue(answers),
       ],
     );
     addTearDown(container.dispose);
@@ -191,5 +252,97 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Old'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('answers only when tapped, and plays its sources', (
+    tester,
+  ) async {
+    await pump(tester, withAnswers: (_) {});
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    expect(find.text('5 left today'), findsOneWidget);
+    expect(find.textContaining('sent to Claude'), findsOneWidget);
+    expect(answers!.asked, isEmpty);
+    await tester.tap(find.text('Answer with AI'));
+    await tester.pump();
+    await tester.pump();
+    expect(answers!.asked, ['how to be happy']);
+    expect(find.textContaining('Written by AI'), findsOneWidget);
+    expect(find.text('On joy'), findsOneWidget);
+    // A class this app doesn't have yet is named, and plays nothing.
+    await tester.tap(find.text('A newer class'));
+    await tester.pump();
+    expect(_loaded, isEmpty);
+    await tester.tap(find.text('1').first);
+    await tester.pump();
+    expect(_loaded, [(_aLecture, const Duration(seconds: 65))]);
+  });
+
+  testWidgets('an answer can be reported', (tester) async {
+    await pump(tester, withAnswers: (_) {});
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    await tester.tap(find.text('Answer with AI'));
+    await tester.pump();
+    await tester.pump();
+    final report = find.text('Report this answer');
+    await tester.ensureVisible(report);
+    await tester.tap(report);
+    await tester.pump();
+    expect(find.textContaining('didn’t go through'), findsOneWidget);
+    answers!.reports = true;
+    await tester.ensureVisible(report);
+    await tester.tap(report);
+    await tester.pump();
+    expect(find.text('Reported. Thank you.'), findsOneWidget);
+    expect(report, findsNothing);
+    expect(answers!.reported, List.filled(2, ('how to be happy', 'k')));
+  });
+
+  testWidgets('an answer goes away with its question', (tester) async {
+    await pump(tester, withAnswers: (_) {});
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    await tester.tap(find.text('Answer with AI'));
+    await tester.pump();
+    await tester.pump();
+    await type(tester, 'teshuva');
+    await tester.pump();
+    expect(find.text('On joy'), findsNothing);
+    expect(find.text('Answer with AI'), findsOneWidget);
+  });
+
+  testWidgets('offers the sign-in, and says when answers are back', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      withAnswers: (a) => a.stand = const AnswersNow(signedIn: false),
+    );
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    await tester.tap(find.text('Sign in for an answer with AI'));
+    expect(answers!.signIns, 1);
+  });
+
+  testWidgets('a refusal is said in words', (tester) async {
+    await pump(tester, withAnswers: (a) => a.refuse = AnswerRefusal.userDay);
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    await tester.tap(find.text('Answer with AI'));
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.textContaining('You have used your AI answers'),
+      findsOneWidget,
+    );
+    expect(find.text('Answer with AI'), findsNothing);
+  });
+
+  testWidgets('no answers to be had, nothing about them', (tester) async {
+    await pump(tester, withAnswers: (a) => a.stand = null);
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    expect(find.textContaining('AI'), findsNothing);
   });
 }

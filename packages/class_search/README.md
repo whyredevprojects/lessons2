@@ -15,5 +15,9 @@ libraryConfigProvider.overrideWithValue(
 classSearchSourceProvider.overrideWith((ref) => ...), // the app's own
 ```
 
-`MeaningSearch` asks the server the Chassidus archive runs (`sites/apps/search`
+With `classAnswersProvider` too, "Answer with AI" stands above the results: an
+answer written from the classes, each claim with a number that plays its
+source, for someone signed in. Without it the page is a search alone.
+
+`MeaningSearch` and `MeaningAnswers` ask the server the Chassidus archive runs (`sites/apps/search`
 in the chassidus-archive repository).
