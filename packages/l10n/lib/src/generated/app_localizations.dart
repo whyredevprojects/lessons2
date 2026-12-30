@@ -2117,6 +2117,468 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get moreActions;
 
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountSignInDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Your goals on all your devices'**
+  String get accountSignInDetail;
+
+  /// No description provided for @accountSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get accountSignInAgain;
+
+  /// No description provided for @accountGoalsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'These goals are saved on this device only.'**
+  String get accountGoalsLine;
+
+  /// No description provided for @accountGoalsLineDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show this again'**
+  String get accountGoalsLineDismiss;
+
+  /// No description provided for @accountHaveGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Have goals on another device? Sign in'**
+  String get accountHaveGoals;
+
+  /// No description provided for @accountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} uses a Torah Learning Tools account. We\'ll email you a code. No password needed.'**
+  String accountIntro(String app);
+
+  /// No description provided for @accountOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in the app also works without signing in.'**
+  String get accountOptional;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get accountEmail;
+
+  /// No description provided for @accountEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email address. It should look like name@example.com.'**
+  String get accountEmailInvalid;
+
+  /// No description provided for @accountDidYouMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean {email}?'**
+  String accountDidYouMean(String email);
+
+  /// No description provided for @accountSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a code'**
+  String get accountSendCode;
+
+  /// No description provided for @accountSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get accountSending;
+
+  /// No description provided for @accountOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Connect to the internet and try again.'**
+  String get accountOffline;
+
+  /// No description provided for @accountWaitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Too many tries. Wait 1 minute.} other{Too many tries. Wait {count} minutes.}}'**
+  String accountWaitMinutes(int count);
+
+  /// No description provided for @accountSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send the email. Try again in a few minutes.'**
+  String get accountSendFailed;
+
+  /// No description provided for @accountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get accountError;
+
+  /// No description provided for @accountCheckEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get accountCheckEmail;
+
+  /// No description provided for @accountCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to:'**
+  String get accountCodeSentTo;
+
+  /// No description provided for @accountChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get accountChangeEmail;
+
+  /// No description provided for @accountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get accountCode;
+
+  /// No description provided for @accountCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.'**
+  String get accountCodeHelp;
+
+  /// No description provided for @accountContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get accountContinue;
+
+  /// No description provided for @accountChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get accountChecking;
+
+  /// No description provided for @accountCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{That code isn\'t right. 1 try left.} other{That code isn\'t right. {count} tries left.}}'**
+  String accountCodeWrong(int count);
+
+  /// No description provided for @accountCodeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Get a new one to go on.'**
+  String get accountCodeLocked;
+
+  /// No description provided for @accountCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Get a new one to go on.'**
+  String get accountCodeExpired;
+
+  /// No description provided for @accountSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it again'**
+  String get accountSendAgain;
+
+  /// No description provided for @accountSendAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it again (in {seconds} s)'**
+  String accountSendAgainIn(int seconds);
+
+  /// No description provided for @accountSendNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get accountSendNewCode;
+
+  /// No description provided for @accountSentAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent again. The code in either email works.'**
+  String get accountSentAgain;
+
+  /// No description provided for @accountSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String accountSignedInAs(String email);
+
+  /// No description provided for @accountAddQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what\'s on this device to your account?'**
+  String get accountAddQuestion;
+
+  /// No description provided for @accountAddDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.'**
+  String get accountAddDetail;
+
+  /// No description provided for @accountAddCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device: {items}'**
+  String accountAddCounts(String items);
+
+  /// No description provided for @accountCountGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 goal} other{{count} goals}}'**
+  String accountCountGoals(int count);
+
+  /// No description provided for @accountCountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 marked done} other{{count} marked done}}'**
+  String accountCountDone(int count);
+
+  /// No description provided for @accountCountFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 favorite} other{{count} favorites}}'**
+  String accountCountFavorites(int count);
+
+  /// No description provided for @accountCountListening.
+  ///
+  /// In en, this message translates to:
+  /// **'listening history'**
+  String get accountCountListening;
+
+  /// No description provided for @accountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my account'**
+  String get accountAdd;
+
+  /// No description provided for @accountNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get accountNotNow;
+
+  /// No description provided for @accountAddDeviceData.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what\'s saved on this device'**
+  String get accountAddDeviceData;
+
+  /// No description provided for @accountSameEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'A Torah Learning Tools account. It also works in Chassidus Archive, Emunas and Shaar HaYichud. Each app keeps its own goals.'**
+  String get accountSameEverywhere;
+
+  /// No description provided for @accountSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced: {when}'**
+  String accountSynced(String when);
+
+  /// No description provided for @accountSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get accountSyncing;
+
+  /// No description provided for @accountSyncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Changes are kept here and sync later.'**
+  String get accountSyncOffline;
+
+  /// No description provided for @accountSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Changes are kept here, and the app will try again.'**
+  String get accountSyncFailed;
+
+  /// No description provided for @accountSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get accountSyncNow;
+
+  /// No description provided for @accountSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was signed out. What you have here still works, but doesn\'t sync.'**
+  String get accountSessionEnded;
+
+  /// No description provided for @accountWhatSyncs.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced: goals, what you marked done, favorites, recently played, your place in each class, and listening choices.'**
+  String get accountWhatSyncs;
+
+  /// No description provided for @accountWhatDoesnt.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device only: downloads, start screen, app language and appearance.'**
+  String get accountWhatDoesnt;
+
+  /// No description provided for @accountPasskeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys'**
+  String get accountPasskeys;
+
+  /// No description provided for @accountPasskeyAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String accountPasskeyAddedOn(String date);
+
+  /// No description provided for @accountPasskeyRemoveQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this passkey?'**
+  String get accountPasskeyRemoveQuestion;
+
+  /// No description provided for @accountPasskeyRemoveDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t sign you in any more. Your device may still list it until you delete it in the device\'s password settings. You can still sign in with your email.'**
+  String get accountPasskeyRemoveDetail;
+
+  /// No description provided for @accountDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed-in devices'**
+  String get accountDevices;
+
+  /// No description provided for @accountThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get accountThisDevice;
+
+  /// No description provided for @accountLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used: {when}'**
+  String accountLastUsed(String when);
+
+  /// No description provided for @accountDeviceSignOutQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out {device}?'**
+  String accountDeviceSignOutQuestion(String device);
+
+  /// No description provided for @accountDeviceSignOutDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It will stop syncing. What is already on it stays there until someone signs out on it.'**
+  String get accountDeviceSignOutDetail;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSigningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out…'**
+  String get accountSigningOut;
+
+  /// No description provided for @accountDeviceSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountDeviceSignOut;
+
+  /// No description provided for @accountOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web'**
+  String get accountOnWeb;
+
+  /// No description provided for @accountOnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get accountOnAndroid;
+
+  /// No description provided for @accountOnApple.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone or iPad'**
+  String get accountOnApple;
+
+  /// No description provided for @accountSignOutQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get accountSignOutQuestion;
+
+  /// No description provided for @accountSignOutDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals and other saved data will be removed from this device. They stay in your account, and come back when you sign in. Downloads stay here.'**
+  String get accountSignOutDetail;
+
+  /// No description provided for @accountSignOutUnsynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes may not have synced yet. They\'ll be kept hidden on this device, and sync when you sign in here again. Downloads stay here.'**
+  String get accountSignOutUnsynced;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your Torah Learning Tools account and everything saved in it, from Chassidus Archive, Emunas and Shaar HaYichud. It can\'t be undone. Devices that are signed in stop syncing; what is already on them stays until it is removed there.'**
+  String get accountDeleteDetail;
+
+  /// No description provided for @accountDeleteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this app\'s goals and other saved data on this device'**
+  String get accountDeleteKeep;
+
+  /// No description provided for @accountDeleteSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a code to delete it'**
+  String get accountDeleteSendCode;
+
+  /// No description provided for @accountDeleteFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account for good?'**
+  String get accountDeleteFinal;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @accountPasskeysDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Added on accounts.torahlearningtools.com, to sign in there without a code.'**
+  String get accountPasskeysDetail;
+
   /// No description provided for @sleepTimer.
   ///
   /// In en, this message translates to:

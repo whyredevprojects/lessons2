@@ -1,3 +1,4 @@
+import 'package:app_services/app_services.dart' show openWholeBox;
 import 'package:hive_ce/hive_ce.dart';
 
 import 'goal.dart';
@@ -36,7 +37,7 @@ class MemoryGoalStore implements GoalStore {
 /// In a Hive box of JSON (no adapters, so no type ids to keep stable). Hive
 /// must already be initialised.
 class HiveGoalStore implements GoalStore {
-  HiveGoalStore._(this._box);
+  HiveGoalStore._(this._box, {required this.lostSome});
 
   static const boxName = 'goals';
   static const _goal = 'goal:';
@@ -44,8 +45,16 @@ class HiveGoalStore implements GoalStore {
 
   final Box<String> _box;
 
-  static Future<HiveGoalStore> open() async =>
-      HiveGoalStore._(await Hive.openBox<String>(boxName));
+  static Future<HiveGoalStore> open() async {
+    final (:box, :lost) = await openWholeBox<String>(boxName);
+    return HiveGoalStore._(box, lostSome: lost);
+  }
+
+  /// Whether some were lost as it was opened, and not deleted by anyone.
+  final bool lostSome;
+
+  /// Each change to a goal.
+  Stream<void> get edits => _box.watch();
 
   @override
   List<Goal> read() => [

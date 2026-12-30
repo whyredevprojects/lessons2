@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goals/goals.dart';
 import 'package:goals/src/class_goals.dart';
-import 'package:goals/src/goal_providers.dart';
 import 'package:hive_ce/hive_ce.dart';
 
 Goal _goal(List<String> ids, {DateTime? createdAt}) => Goal(

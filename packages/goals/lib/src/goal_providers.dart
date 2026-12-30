@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show BuildContext, Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'goal.dart';
@@ -11,6 +12,15 @@ final goalStoreProvider = Provider<GoalStore>((ref) => MemoryGoalStore());
 /// What the app's goals can be made of ([GoalKind]), in the order they are
 /// offered.
 final goalKindsProvider = Provider<List<GoalKind>>((ref) => const []);
+
+/// What an app says on the tab under the goals ([hasGoals]), or under the way
+/// to set the first.
+typedef GoalsNote = Widget Function(
+  BuildContext context, {
+  required bool hasGoals,
+});
+
+final goalsNoteProvider = Provider<GoalsNote?>((ref) => null);
 
 /// The goals, the last gone on with first.
 final goalsProvider = NotifierProvider<GoalsNotifier, List<Goal>>(

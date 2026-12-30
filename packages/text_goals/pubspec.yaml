@@ -10,6 +10,8 @@ resolution: workspace
 dependencies:
   l10n:
     path: ../l10n
+  app_services:
+    path: ../app_services
   app_core:
     path: ../app_core
   goals:

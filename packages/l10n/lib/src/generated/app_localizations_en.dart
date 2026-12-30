@@ -1506,6 +1506,317 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreActions => 'More actions';
 
   @override
+  String get account => 'Account';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountSignInDetail => 'Optional. Your goals on all your devices';
+
+  @override
+  String get accountSignInAgain => 'Sign in again';
+
+  @override
+  String get accountGoalsLine => 'These goals are saved on this device only.';
+
+  @override
+  String get accountGoalsLineDismiss => 'Don\'t show this again';
+
+  @override
+  String get accountHaveGoals => 'Have goals on another device? Sign in';
+
+  @override
+  String accountIntro(String app) {
+    return '$app uses a Torah Learning Tools account. We\'ll email you a code. No password needed.';
+  }
+
+  @override
+  String get accountOptional =>
+      'Everything in the app also works without signing in.';
+
+  @override
+  String get accountEmail => 'Email address';
+
+  @override
+  String get accountEmailInvalid =>
+      'Check the email address. It should look like name@example.com.';
+
+  @override
+  String accountDidYouMean(String email) {
+    return 'Did you mean $email?';
+  }
+
+  @override
+  String get accountSendCode => 'Email me a code';
+
+  @override
+  String get accountSending => 'Sending…';
+
+  @override
+  String get accountOffline =>
+      'No connection. Connect to the internet and try again.';
+
+  @override
+  String accountWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Too many tries. Wait $count minutes.',
+      one: 'Too many tries. Wait 1 minute.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSendFailed =>
+      'We couldn\'t send the email. Try again in a few minutes.';
+
+  @override
+  String get accountError => 'Something went wrong. Try again.';
+
+  @override
+  String get accountCheckEmail => 'Check your email';
+
+  @override
+  String get accountCodeSentTo => 'We sent a 6-digit code to:';
+
+  @override
+  String get accountChangeEmail => 'Change email';
+
+  @override
+  String get accountCode => '6-digit code';
+
+  @override
+  String get accountCodeHelp =>
+      'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.';
+
+  @override
+  String get accountContinue => 'Continue';
+
+  @override
+  String get accountChecking => 'Checking…';
+
+  @override
+  String accountCodeWrong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'That code isn\'t right. $count tries left.',
+      one: 'That code isn\'t right. 1 try left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCodeLocked =>
+      'Too many wrong codes. Get a new one to go on.';
+
+  @override
+  String get accountCodeExpired =>
+      'This code has expired. Get a new one to go on.';
+
+  @override
+  String get accountSendAgain => 'Send it again';
+
+  @override
+  String accountSendAgainIn(int seconds) {
+    return 'Send it again (in $seconds s)';
+  }
+
+  @override
+  String get accountSendNewCode => 'Send a new code';
+
+  @override
+  String get accountSentAgain => 'Sent again. The code in either email works.';
+
+  @override
+  String accountSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get accountAddQuestion =>
+      'Add what\'s on this device to your account?';
+
+  @override
+  String get accountAddDetail =>
+      'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.';
+
+  @override
+  String accountAddCounts(String items) {
+    return 'On this device: $items';
+  }
+
+  @override
+  String accountCountGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marked done',
+      one: '1 marked done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountFavorites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorites',
+      one: '1 favorite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCountListening => 'listening history';
+
+  @override
+  String get accountAdd => 'Add to my account';
+
+  @override
+  String get accountNotNow => 'Not now';
+
+  @override
+  String get accountAddDeviceData => 'Add what\'s saved on this device';
+
+  @override
+  String get accountSameEverywhere =>
+      'A Torah Learning Tools account. It also works in Chassidus Archive, Emunas and Shaar HaYichud. Each app keeps its own goals.';
+
+  @override
+  String accountSynced(String when) {
+    return 'Synced: $when';
+  }
+
+  @override
+  String get accountSyncing => 'Syncing…';
+
+  @override
+  String get accountSyncOffline =>
+      'No connection. Changes are kept here and sync later.';
+
+  @override
+  String get accountSyncFailed =>
+      'Couldn\'t sync. Changes are kept here, and the app will try again.';
+
+  @override
+  String get accountSyncNow => 'Sync now';
+
+  @override
+  String get accountSessionEnded =>
+      'This device was signed out. What you have here still works, but doesn\'t sync.';
+
+  @override
+  String get accountWhatSyncs =>
+      'Synced: goals, what you marked done, favorites, recently played, your place in each class, and listening choices.';
+
+  @override
+  String get accountWhatDoesnt =>
+      'On this device only: downloads, start screen, app language and appearance.';
+
+  @override
+  String get accountPasskeys => 'Passkeys';
+
+  @override
+  String accountPasskeyAddedOn(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String get accountPasskeyRemoveQuestion => 'Remove this passkey?';
+
+  @override
+  String get accountPasskeyRemoveDetail =>
+      'It won\'t sign you in any more. Your device may still list it until you delete it in the device\'s password settings. You can still sign in with your email.';
+
+  @override
+  String get accountDevices => 'Signed-in devices';
+
+  @override
+  String get accountThisDevice => 'This device';
+
+  @override
+  String accountLastUsed(String when) {
+    return 'Last used: $when';
+  }
+
+  @override
+  String accountDeviceSignOutQuestion(String device) {
+    return 'Sign out $device?';
+  }
+
+  @override
+  String get accountDeviceSignOutDetail =>
+      'It will stop syncing. What is already on it stays there until someone signs out on it.';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSigningOut => 'Signing out…';
+
+  @override
+  String get accountDeviceSignOut => 'Sign out';
+
+  @override
+  String get accountOnWeb => 'Web';
+
+  @override
+  String get accountOnAndroid => 'Android';
+
+  @override
+  String get accountOnApple => 'iPhone or iPad';
+
+  @override
+  String get accountSignOutQuestion => 'Sign out?';
+
+  @override
+  String get accountSignOutDetail =>
+      'Your goals and other saved data will be removed from this device. They stay in your account, and come back when you sign in. Downloads stay here.';
+
+  @override
+  String get accountSignOutUnsynced =>
+      'Some changes may not have synced yet. They\'ll be kept hidden on this device, and sync when you sign in here again. Downloads stay here.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteDetail =>
+      'This deletes your Torah Learning Tools account and everything saved in it, from Chassidus Archive, Emunas and Shaar HaYichud. It can\'t be undone. Devices that are signed in stop syncing; what is already on them stays until it is removed there.';
+
+  @override
+  String get accountDeleteKeep =>
+      'Keep this app\'s goals and other saved data on this device';
+
+  @override
+  String get accountDeleteSendCode => 'Email me a code to delete it';
+
+  @override
+  String get accountDeleteFinal => 'Delete your account for good?';
+
+  @override
+  String get accountDeleted => 'Your account was deleted';
+
+  @override
+  String get accountPasskeysDetail =>
+      'Added on accounts.torahlearningtools.com, to sign in there without a code.';
+
+  @override
   String get sleepTimer => 'Sleep timer';
 
   @override

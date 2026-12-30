@@ -1,0 +1,207 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart' show TestKeys;
+
+import '../account_notifier.dart';
+import '../account_store.dart';
+import '../email_address.dart';
+import 'account_scaffold.dart';
+import 'code_entry.dart';
+
+/// An email address, then the code sent to it.
+class SignInPage extends ConsumerStatefulWidget {
+  const SignInPage({super.key, this.onDone});
+
+  /// In place of going back where it was opened from.
+  final VoidCallback? onDone;
+
+  @override
+  ConsumerState<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends ConsumerState<SignInPage> {
+  late final _email = TextEditingController();
+  final _focus = FocusNode();
+
+  /// The code being waited for; null while an address is asked for.
+  AskedCode? _asked;
+  String? _error;
+  String? _meant;
+  var _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _asked = ref.read(accountProvider.notifier).askedCode;
+    _email.text =
+        _asked?.email ?? ref.read(accountProvider).session?.email ?? '';
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_sending) return;
+    final email = emailAddress(_email.text);
+    if (email == null) {
+      setState(() {
+        _error = context.l10n.accountEmailInvalid;
+        _meant = null;
+      });
+      focusAgain(_focus);
+      return;
+    }
+    final meant = likelyMeant(email);
+    if (meant != null && meant != _meant) {
+      // Asked once: sending again sends as typed.
+      setState(() {
+        _meant = meant;
+        _error = null;
+      });
+      focusAgain(_focus);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+      _meant = null;
+    });
+    try {
+      await ref.read(accountProvider.notifier).sendCode(email);
+      if (mounted) {
+        setState(() => _asked = (email: email, at: DateTime.now()));
+      }
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = errorWords(e, context.l10n));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _signIn(String code) async {
+    final email = _asked!.email;
+    final notifier = ref.read(accountProvider.notifier);
+    await notifier.signIn(email, code);
+    TextInput.finishAutofillContext();
+    if (!mounted) return;
+    final account = ref.read(accountProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.l10n.accountSignedInAs(
+      ltr(account.session?.email ?? email),
+    );
+    if (widget.onDone case final done?) {
+      done();
+    } else if (!context.canPop()) {
+      context.go(accountPath);
+    } else if (account.aside.isEmpty) {
+      context.pop();
+    } else {
+      context.pushReplacement(addDataPath);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(done)));
+  }
+
+  void _changeEmail() {
+    unawaited(ref.read(accountProvider.notifier).forgetAskedCode());
+    setState(() => _asked = null);
+    _email.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _email.text.length,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.l10n;
+    final theme = Theme.of(context);
+    if (_asked case final asked?) {
+      return AccountScaffold(
+        key: TestKeys.page('accountCode'),
+        title: words.accountCheckEmail,
+        children: [
+          CodeEntry(
+            email: asked.email,
+            sentAt: asked.at,
+            onCode: _signIn,
+            onSendAgain: () =>
+                ref.read(accountProvider.notifier).sendCode(asked.email),
+            onChangeEmail: _changeEmail,
+          ),
+        ],
+      );
+    }
+    return AccountScaffold(
+      key: TestKeys.page('accountSignIn'),
+      title: words.accountSignIn,
+      children: [
+        Text(words.accountIntro(isolated(ref.watch(accountAppNameProvider)))),
+        const SizedBox(height: 16),
+        AutofillGroup(
+          child: TextField(
+            key: TestKeys.accountEmail,
+            controller: _email,
+            focusNode: _focus,
+            autofocus: true,
+            enabled: !_sending,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.send,
+            textDirection: TextDirection.ltr,
+            autocorrect: false,
+            autofillHints: const [AutofillHints.email],
+            decoration: InputDecoration(
+              labelText: words.accountEmail,
+              error: switch (_error) {
+                final error? => ErrorNote(error),
+                null => null,
+              },
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) {
+              if (_error == null && _meant == null) return;
+              setState(() => _error = _meant = null);
+            },
+            onSubmitted: (_) => unawaited(_send()),
+          ),
+        ),
+        if (_meant case final meant?)
+          Semantics(
+            liveRegion: true,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () {
+                  _email.text = meant;
+                  setState(() => _meant = null);
+                  focusAgain(_focus);
+                },
+                child: Text(words.accountDidYouMean(ltr(meant))),
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
+        BusyButton(
+          label: words.accountSendCode,
+          busyLabel: words.accountSending,
+          busy: _sending,
+          onPressed: () => unawaited(_send()),
+        ),
+        const SizedBox(height: 24),
+        Text(
+          words.accountOptional,
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        ?ref.watch(accountPrivacyProvider),
+      ],
+    );
+  }
+}

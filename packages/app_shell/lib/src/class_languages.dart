@@ -1,3 +1,4 @@
+import 'package:app_services/app_services.dart' show openWholeBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:l10n/l10n.dart';
@@ -72,7 +73,7 @@ class MemoryLanguageFilterStore implements LanguageFilterStore {
 
 /// In a Hive box of its own; Hive must already be initialised.
 class HiveLanguageFilterStore implements LanguageFilterStore {
-  HiveLanguageFilterStore._(this._box);
+  HiveLanguageFilterStore._(this._box, {required this.lostSome});
 
   // On users' devices: never rename either.
   static const _boxName = 'archive_languages';
@@ -80,8 +81,16 @@ class HiveLanguageFilterStore implements LanguageFilterStore {
 
   final Box<List<dynamic>> _box;
 
-  static Future<HiveLanguageFilterStore> open() async =>
-      HiveLanguageFilterStore._(await Hive.openBox<List<dynamic>>(_boxName));
+  static Future<HiveLanguageFilterStore> open() async {
+    final (:box, :lost) = await openWholeBox<List<dynamic>>(_boxName);
+    return HiveLanguageFilterStore._(box, lostSome: lost);
+  }
+
+  /// Whether the choice may have been lost as it was opened.
+  final bool lostSome;
+
+  /// Each change to the choice.
+  Stream<void> get edits => _box.watch();
 
   @override
   List<String>? read() => _box.get(_key)?.cast<String>();

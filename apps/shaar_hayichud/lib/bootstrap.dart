@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:account/account.dart';
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,12 @@ Future<void> bootstrapShaarHayichud() async {
 
   final userState = await LocalUserStateDataSource.init();
   await initOfflineHive();
+
+  final goals = await HiveGoalStore.open();
+  final marks = await HiveChapterMarksStore.open();
+  final account = await AccountStore.open(
+    SavedData(user: userState, goals: goals, marks: marks),
+  );
 
   // Content comes from the published catalog. Startup never waits on the
   // network: use the last cached network copy, else the bundled snapshot,
@@ -74,7 +81,7 @@ Future<void> bootstrapShaarHayichud() async {
     StudyGuidePlugin(
       source: PublishedStudySource(cache: await HiveStudyCache.open()),
     ),
-    TextGoalsPlugin(marks: await HiveChapterMarksStore.open()),
+    TextGoalsPlugin(marks: marks),
   ];
 
   runApp(
@@ -83,14 +90,23 @@ Future<void> bootstrapShaarHayichud() async {
       overrides: [
         contentDataSourceProvider.overrideWithValue(dataSource),
         userStateDataSourceProvider.overrideWithValue(userState),
+        ...accountOverrides(
+          store: account,
+          api: AccountApi.forApp('shaar_hayichud'),
+          name: 'Shaar HaYichud',
+        ),
         libraryConfigProvider.overrideWithValue(
           LibraryConfig(
             itemsActions: const [SetGoalAction()],
             tabs: [goalsTab()],
+            menuItems: const [AccountMenuItem()],
+            settingsItems: const [AccountSettingsItem()],
+            fullPages: accountPages(),
           ),
         ),
         ...goalsOverrides(
-          store: await HiveGoalStore.open(),
+          store: goals,
+          note: accountGoalsNote,
           // The text comes first here.
           kinds: const [ChapterGoals(), ClassGoals()],
         ),
@@ -110,7 +126,10 @@ Future<void> bootstrapShaarHayichud() async {
           plugins: plugins,
         ),
       ],
-      child: const ShaarHayichudApp(),
+      child: AccountHost(
+        router: textRouterProvider,
+        child: const ShaarHayichudApp(),
+      ),
     ),
   );
 }

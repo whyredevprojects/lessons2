@@ -1,3 +1,4 @@
+import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:emunas_data/emunas_data.dart' show EmunasCatalog;
@@ -34,6 +35,9 @@ LibraryConfig emunasLibrary(
     ),
     goalsTab(),
   ],
+  menuItems: const [AccountMenuItem()],
+  settingsItems: const [AccountSettingsItem()],
+  fullPages: accountPages(),
 );
 
 String tanyaName(AppLocalizations words) => words.pick(en: 'Tanya', he: 'תניא');

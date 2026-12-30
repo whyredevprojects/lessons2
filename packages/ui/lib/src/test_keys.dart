@@ -92,6 +92,12 @@ abstract class TestKeys {
   static const menuDownloads = Key('menu_downloads');
   static const menuSettings = Key('menu_settings');
   static const menuAbout = Key('menu_about');
+  static const menuAccount = Key('menu_account');
+  static const settingsAccount = Key('settings_account');
+
+  // Signing in, and the account
+  static const accountEmail = Key('account_email');
+  static const accountCode = Key('account_code');
 
   // The languages of the classes: the app bar's button, and each choice
   static const languageFilter = Key('language_filter');

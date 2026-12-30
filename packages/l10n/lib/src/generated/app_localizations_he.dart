@@ -1584,6 +1584,318 @@ class AppLocalizationsHe extends AppLocalizations {
   String get moreActions => 'פעולות נוספות';
 
   @override
+  String get account => 'חשבון';
+
+  @override
+  String get accountSignIn => 'כניסה לחשבון';
+
+  @override
+  String get accountSignInDetail => 'לא חובה. היעדים שלך בכל המכשירים';
+
+  @override
+  String get accountSignInAgain => 'כניסה מחדש';
+
+  @override
+  String get accountGoalsLine => 'היעדים האלה שמורים במכשיר זה בלבד.';
+
+  @override
+  String get accountGoalsLineDismiss => 'לא להציג שוב';
+
+  @override
+  String get accountHaveGoals => 'יש יעדים במכשיר אחר? כניסה לחשבון';
+
+  @override
+  String accountIntro(String app) {
+    return 'הכניסה אל $app היא בחשבון Torah Learning Tools. נשלח קוד באימייל, ואין צורך בסיסמה.';
+  }
+
+  @override
+  String get accountOptional => 'כל האפליקציה פועלת גם בלי חשבון.';
+
+  @override
+  String get accountEmail => 'כתובת אימייל';
+
+  @override
+  String get accountEmailInvalid =>
+      'יש לבדוק את הכתובת. היא צריכה להיראות כך: name@example.com.';
+
+  @override
+  String accountDidYouMean(String email) {
+    return 'האם הכוונה לכתובת $email?';
+  }
+
+  @override
+  String get accountSendCode => 'שליחת קוד באימייל';
+
+  @override
+  String get accountSending => 'בשליחה…';
+
+  @override
+  String get accountOffline => 'אין חיבור לרשת. אפשר לנסות שוב לאחר התחברות.';
+
+  @override
+  String accountWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'היו יותר מדי ניסיונות. יש להמתין $count דקות.',
+      two: 'היו יותר מדי ניסיונות. יש להמתין שתי דקות.',
+      one: 'היו יותר מדי ניסיונות. יש להמתין דקה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSendFailed =>
+      'לא ניתן היה לשלוח את האימייל. אפשר לנסות שוב בעוד כמה דקות.';
+
+  @override
+  String get accountError => 'אירעה שגיאה. אפשר לנסות שוב.';
+
+  @override
+  String get accountCheckEmail => 'הקוד נשלח באימייל';
+
+  @override
+  String get accountCodeSentTo => 'קוד בן 6 ספרות נשלח אל:';
+
+  @override
+  String get accountChangeEmail => 'שינוי הכתובת';
+
+  @override
+  String get accountCode => 'קוד בן 6 ספרות';
+
+  @override
+  String get accountCodeHelp =>
+      'אפשר לקרוא את האימייל בכל מכשיר, ולהקליד כאן את הקוד. אם הוא לא הגיע, כדאי לבדוק בדואר הזבל.';
+
+  @override
+  String get accountContinue => 'המשך';
+
+  @override
+  String get accountChecking => 'בבדיקה…';
+
+  @override
+  String accountCodeWrong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הקוד אינו נכון. נותרו $count ניסיונות.',
+      two: 'הקוד אינו נכון. נותרו שני ניסיונות.',
+      one: 'הקוד אינו נכון. נותר ניסיון אחד.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCodeLocked =>
+      'הוקלדו יותר מדי קודים שגויים. כדי להמשיך יש לקבל קוד חדש.';
+
+  @override
+  String get accountCodeExpired => 'תוקף הקוד פג. כדי להמשיך יש לקבל קוד חדש.';
+
+  @override
+  String get accountSendAgain => 'שליחה חוזרת';
+
+  @override
+  String accountSendAgainIn(int seconds) {
+    return 'שליחה חוזרת (בעוד $seconds שנ׳)';
+  }
+
+  @override
+  String get accountSendNewCode => 'שליחת קוד חדש';
+
+  @override
+  String get accountSentAgain => 'נשלח שוב. הקוד בכל אחת מההודעות תקף.';
+
+  @override
+  String accountSignedInAs(String email) {
+    return 'הכניסה הושלמה: $email';
+  }
+
+  @override
+  String get accountAddQuestion => 'להוסיף לחשבון את מה ששמור במכשיר?';
+
+  @override
+  String get accountAddDetail =>
+      'אם הדברים שייכים למישהו אחר, יש לבחור ״לא עכשיו״. לאחר ההוספה אי אפשר להפריד ביניהם.\n\nבבחירה ב״לא עכשיו״ הדברים יישארו במכשיר, אך לא יוצגו עד ליציאה מהחשבון. אפשר להוסיף אותם מאוחר יותר בדף החשבון.';
+
+  @override
+  String accountAddCounts(String items) {
+    return 'במכשיר זה: $items';
+  }
+
+  @override
+  String accountCountGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count יעדים',
+      two: 'שני יעדים',
+      one: 'יעד אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שסומנו כגמורים',
+      two: 'שניים שסומנו כגמורים',
+      one: 'אחד שסומן כגמור',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountFavorites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מועדפים',
+      two: 'שני מועדפים',
+      one: 'מועדף אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCountListening => 'היסטוריית האזנה';
+
+  @override
+  String get accountAdd => 'הוספה לחשבון';
+
+  @override
+  String get accountNotNow => 'לא עכשיו';
+
+  @override
+  String get accountAddDeviceData => 'הוספת מה ששמור במכשיר';
+
+  @override
+  String get accountSameEverywhere =>
+      'חשבון Torah Learning Tools. הוא פועל גם באפליקציות Chassidus Archive, Emunas ו־Shaar HaYichud. לכל אפליקציה יעדים משלה.';
+
+  @override
+  String accountSynced(String when) {
+    return 'סונכרן: $when';
+  }
+
+  @override
+  String get accountSyncing => 'בסנכרון…';
+
+  @override
+  String get accountSyncOffline =>
+      'אין חיבור לרשת. השינויים נשמרים כאן ויסונכרנו בהמשך.';
+
+  @override
+  String get accountSyncFailed =>
+      'הסנכרון לא הצליח. השינויים נשמרים כאן, והאפליקציה תנסה שוב.';
+
+  @override
+  String get accountSyncNow => 'סנכרון כעת';
+
+  @override
+  String get accountSessionEnded =>
+      'המכשיר נותק מהחשבון. מה שנמצא כאן ממשיך לפעול, אך אינו מסתנכרן.';
+
+  @override
+  String get accountWhatSyncs =>
+      'מסתנכרנים: יעדים, מה שסומן כגמור, מועדפים, שיעורים אחרונים, המקום בכל שיעור, והעדפות ההאזנה.';
+
+  @override
+  String get accountWhatDoesnt =>
+      'במכשיר זה בלבד: הורדות, מסך הפתיחה, שפת האפליקציה והמראה.';
+
+  @override
+  String get accountPasskeys => 'מפתחות גישה';
+
+  @override
+  String accountPasskeyAddedOn(String date) {
+    return 'נוסף ב־$date';
+  }
+
+  @override
+  String get accountPasskeyRemoveQuestion => 'להסיר את מפתח הגישה?';
+
+  @override
+  String get accountPasskeyRemoveDetail =>
+      'לא תהיה אפשרות להיכנס באמצעותו. ייתכן שהוא עדיין יופיע במכשיר, עד למחיקתו בהגדרות הסיסמאות. עדיין אפשר להיכנס באמצעות האימייל.';
+
+  @override
+  String get accountDevices => 'מכשירים מחוברים';
+
+  @override
+  String get accountThisDevice => 'מכשיר זה';
+
+  @override
+  String accountLastUsed(String when) {
+    return 'שימוש אחרון: $when';
+  }
+
+  @override
+  String accountDeviceSignOutQuestion(String device) {
+    return 'לנתק את $device?';
+  }
+
+  @override
+  String get accountDeviceSignOutDetail =>
+      'הסנכרון בו ייפסק. מה שכבר נמצא בו יישאר, עד ליציאה מהחשבון במכשיר עצמו.';
+
+  @override
+  String get accountSignOut => 'יציאה מהחשבון';
+
+  @override
+  String get accountSigningOut => 'היציאה מתבצעת…';
+
+  @override
+  String get accountDeviceSignOut => 'ניתוק';
+
+  @override
+  String get accountOnWeb => 'דפדפן';
+
+  @override
+  String get accountOnAndroid => 'אנדרואיד';
+
+  @override
+  String get accountOnApple => 'אייפון או אייפד';
+
+  @override
+  String get accountSignOutQuestion => 'לצאת מהחשבון?';
+
+  @override
+  String get accountSignOutDetail =>
+      'היעדים ושאר הנתונים השמורים יוסרו מהמכשיר. הם נשארים בחשבון, ויחזרו בכניסה הבאה. ההורדות נשארות כאן.';
+
+  @override
+  String get accountSignOutUnsynced =>
+      'ייתכן שחלק מהשינויים עדיין לא סונכרנו. הם יישמרו במכשיר בלי להיות מוצגים, ויסונכרנו בכניסה הבאה לחשבון במכשיר זה. ההורדות נשארות כאן.';
+
+  @override
+  String get accountDelete => 'מחיקת החשבון';
+
+  @override
+  String get accountDeleteDetail =>
+      'הפעולה מוחקת את חשבון Torah Learning Tools ואת כל מה שנשמר בו, מהאפליקציות Chassidus Archive, Emunas ו־Shaar HaYichud. אי אפשר לבטל אותה. הסנכרון במכשירים המחוברים ייפסק; מה שכבר נמצא בהם יישאר עד להסרתו שם.';
+
+  @override
+  String get accountDeleteKeep =>
+      'להשאיר במכשיר את היעדים ושאר הנתונים של אפליקציה זו';
+
+  @override
+  String get accountDeleteSendCode => 'שליחת קוד למחיקה באימייל';
+
+  @override
+  String get accountDeleteFinal => 'למחוק את החשבון לצמיתות?';
+
+  @override
+  String get accountDeleted => 'החשבון נמחק';
+
+  @override
+  String get accountPasskeysDetail =>
+      'נוספו באתר accounts.torahlearningtools.com, לכניסה בו בלי קוד.';
+
+  @override
   String get sleepTimer => 'טיימר שינה';
 
   @override

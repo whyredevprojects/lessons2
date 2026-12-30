@@ -48,6 +48,9 @@ dependencies:
     path: ../../packages/text_sections
   offline:
     path: ../../packages/offline
+  # Sign-in, and what is saved synced between devices.
+  account:
+    path: ../../packages/account
   # Goals of classes, and of the text's chapters.
   goals:
     path: ../../packages/goals

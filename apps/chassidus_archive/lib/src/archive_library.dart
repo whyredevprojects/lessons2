@@ -1,3 +1,4 @@
+import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
@@ -45,6 +46,9 @@ LibraryConfig archiveLibrary(
     ),
     goalsTab(),
   ],
+  menuItems: const [AccountMenuItem()],
+  settingsItems: const [AccountSettingsItem()],
+  fullPages: accountPages(),
 );
 
 int _count(ArchiveCatalog catalog, SpokenLanguage? language) =>

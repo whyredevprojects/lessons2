@@ -46,6 +46,7 @@ lessons2/
 │   ├── study_guide/           # A text_shell reader plugin: the study guide synced to the class
 │   ├── goals/                 # What a listener sets out to learn: a tab, and "Set as goal" on the library's pages
 │   ├── text_goals/            # Goals of a text's chapters: a goals kind and a text_shell reader plugin
+│   ├── account/               # Sign-in, and what is saved synced between devices
 │   ├── class_search/          # A search page for app_shell: names on the device, inside the classes from a server
 │   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
@@ -59,6 +60,7 @@ Everything points inward from the app toward pure data:
 ```
 goals ──> app_shell, app_core          (every app)
 text_goals ──> goals, text_shell       (every app with a text)
+account ──> goals, text_goals, app_shell (every app but the demo)
 
 demo (apps/demo)
   └── app_shell (a shell: routes + pages)
@@ -151,6 +153,10 @@ shaar_hayichud (apps/shaar_hayichud)
   Every app has it. The core counts no progress of its own.
 - **`text_goals`** adds goals of a text's chapters, with a teacher's classes
   or without: a kind for `goals` and a plugin for `text_shell`.
+- **`account`** signs a listener in, for whoever wants to, and syncs what
+  they saved through the `accounts` and `shiurim-api` Workers of the
+  [torahlearningtools](https://github.com/yringler/torahlearningtools)
+  repository. Nothing else here knows of accounts.
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
