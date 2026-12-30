@@ -12,7 +12,9 @@ import 'downloads_route.dart';
 /// lectures, series, navigation and meta tags as child
 /// routes. The pages and `navigation_utils` link to these exact paths, so a
 /// shell that reuses the pages mounts this route as-is, in one branch.
-GoRoute lectureLibraryRoute() {
+///
+/// [pages] are the app's own, beside them.
+GoRoute lectureLibraryRoute({List<GoRoute> pages = const []}) {
   return GoRoute(
     path: '/',
     builder: (context, state) => const HomePage(),
@@ -46,6 +48,7 @@ GoRoute lectureLibraryRoute() {
         builder: (context, state) =>
             MetaTagPage(metaTagId: state.pathParameters['metaId']!),
       ),
+      ...pages,
     ],
   );
 }

@@ -35,6 +35,18 @@ void jumpToTarget(BuildContext context, UserTarget target) {
   context.go(LibraryPaths.target(target));
 }
 
+/// Opens [location], a page of the library's tab, from anywhere in the shell
+/// (its app bar): over the current page in the library's own tab, a jump from
+/// another one. Does nothing when it is the page on screen.
+void openInLibrary(BuildContext context, String location) {
+  final router = GoRouter.of(context);
+  final tab = _currentTabMatches(router) ?? const [];
+  if (tab.lastOrNull?.matchedLocation == location) return;
+  tab.firstOrNull?.matchedLocation == LibraryPaths.home
+      ? context.push(location)
+      : context.go(location);
+}
+
 /// Parses the current [state] to derive a [UserTarget] if the path matches
 /// one of the canonical detail routes.
 UserTarget? deriveTarget(GoRouterState state) {

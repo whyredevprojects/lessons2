@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'class_languages.dart';
@@ -21,6 +22,7 @@ final class LibraryConfig {
     this.appBarActions = const [],
     this.itemsActions = const [],
     this.tabs = const [],
+    this.pages = const [],
   });
 
   /// The app bar's title.
@@ -55,6 +57,10 @@ final class LibraryConfig {
   /// say). A [LectureLink] can open their pages. Read once, when the router
   /// is made.
   final List<LibraryTab> tabs;
+
+  /// Pages of the app's own in the library's tab (a search, say), with paths
+  /// under its root. Open them with `openInLibrary`. Read once, as [tabs] is.
+  final List<GoRoute> pages;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

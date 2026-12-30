@@ -1545,4 +1545,48 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moreActions => 'פעולות נוספות';
+
+  @override
+  String get search => 'חיפוש';
+
+  @override
+  String get clear => 'ניקוי';
+
+  @override
+  String get searchHint =>
+      'מגיד שיעור, ספר, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.';
+
+  @override
+  String get searchByTitle => 'לפי הכותרת';
+
+  @override
+  String get searchInside => 'בתוך השיעורים';
+
+  @override
+  String get searchByAi =>
+      'הקרובים בתוכנם תחילה. נמצא בידי AI, מתוך סיכומים שנכתבו בידי AI, וצפויות טעויות. המקור הוא השיעור עצמו.';
+
+  @override
+  String get searchNoConnection => 'לחיפוש בתוך השיעורים נדרש חיבור לאינטרנט.';
+
+  @override
+  String get searchNothingInside => 'אין דבר קרוב לזה בתוך השיעורים.';
+
+  @override
+  String searchAllClasses(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'כל $countString השיעורים';
+  }
+
+  @override
+  String searchAllMoments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'כל $countString המקומות';
+  }
 }

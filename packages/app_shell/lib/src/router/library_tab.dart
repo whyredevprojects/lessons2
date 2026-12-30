@@ -57,7 +57,7 @@ List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
     label: (w) => w.home,
     icon: Icons.home_outlined,
     selectedIcon: Icons.home,
-    route: lectureLibraryRoute(),
+    route: lectureLibraryRoute(pages: ref.read(libraryConfigProvider).pages),
     key: TestKeys.navHome,
   ),
   ...ref.read(libraryConfigProvider).tabs,

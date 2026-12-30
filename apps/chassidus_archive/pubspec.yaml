@@ -23,6 +23,9 @@ dependencies:
   # The AI-made notes on the class page (a class page plugin).
   class_notes:
     path: ../../packages/class_notes
+  # The search page, and the server that searches by meaning.
+  class_search:
+    path: ../../packages/class_search
   offline:
     path: ../../packages/offline
   # Goals of classes, and of the text's chapters.
@@ -56,6 +59,7 @@ dev_dependencies:
   app_core:
     path: ../../packages/app_core
   archive: ^4.0.0
+  http: ^1.2.0
   flutter_lints: ^6.0.0
   icons_launcher: ^3.1.0
 

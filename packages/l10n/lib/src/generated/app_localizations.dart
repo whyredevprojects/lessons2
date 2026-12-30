@@ -2086,6 +2086,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More actions'**
   String get moreActions;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.'**
+  String get searchHint;
+
+  /// No description provided for @searchByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By title'**
+  String get searchByTitle;
+
+  /// No description provided for @searchInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the classes'**
+  String get searchInside;
+
+  /// No description provided for @searchByAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.'**
+  String get searchByAi;
+
+  /// No description provided for @searchNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching inside the classes needs an internet connection.'**
+  String get searchNoConnection;
+
+  /// No description provided for @searchNothingInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing close to this inside the classes.'**
+  String get searchNothingInside;
+
+  /// No description provided for @searchAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} classes'**
+  String searchAllClasses(int count);
+
+  /// No description provided for @searchAllMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} places'**
+  String searchAllMoments(int count);
 }
 
 class _AppLocalizationsDelegate

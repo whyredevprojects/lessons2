@@ -195,6 +195,10 @@ class ArchiveContent implements ContentDataSource {
     return parts.isEmpty ? null : joinIsolated(parts);
   }
 
+  /// The class at [row] of the catalog, for a list that is no page of the
+  /// tree (a search): it is then where [getLecture] says.
+  Lecture lectureAt(int row) => _lecture(row, from: null);
+
   @override
   Future<Lecture> getLecture(String lectureId) async {
     final row = index.rowOf(lectureId);
