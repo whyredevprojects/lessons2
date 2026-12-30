@@ -1114,5 +1114,37 @@
     }
   },
   "addToFavorites": "Add to favorites",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "sleepTimer": "Sleep timer",
+  "sleepTimerDetail": "Playback pauses by itself",
+  "sleepAtClassEnd": "End of this class",
+  "sleepAfterMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@sleepAfterMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sleepAddMinutes": "{count, plural, =1{Add 1 minute} other{Add {count} minutes}}",
+  "@sleepAddMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sleepTimerOff": "Turn off timer",
+  "sleepTimerLeft": "Sleep timer: {count} min left",
+  "@sleepTimerLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sleepTimerAtClassEnd": "Sleep timer: end of this class"
 }

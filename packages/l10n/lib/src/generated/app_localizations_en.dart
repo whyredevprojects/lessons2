@@ -1469,4 +1469,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String get sleepTimerDetail => 'Playback pauses by itself';
+
+  @override
+  String get sleepAtClassEnd => 'End of this class';
+
+  @override
+  String sleepAfterMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepAddMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $countString minutes',
+      one: 'Add 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerOff => 'Turn off timer';
+
+  @override
+  String sleepTimerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sleep timer: $countString min left';
+  }
+
+  @override
+  String get sleepTimerAtClassEnd => 'Sleep timer: end of this class';
 }

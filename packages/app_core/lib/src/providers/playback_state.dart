@@ -1,6 +1,8 @@
 import 'package:data_models/data_models.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../playback/sleep_timer.dart';
+
 part 'playback_state.freezed.dart';
 
 @freezed
@@ -21,5 +23,8 @@ abstract class PlaybackState with _$PlaybackState {
     /// The version of [currentLecture]'s audio that is loaded; null for the
     /// original. A download can hold another than the one preferred.
     String? audioVersion,
+
+    /// When playback is to pause by itself; null while no timer is set.
+    SleepTimer? sleepTimer,
   }) = _PlaybackState;
 }

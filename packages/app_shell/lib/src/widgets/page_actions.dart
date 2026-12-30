@@ -111,16 +111,19 @@ class FavoriteSection extends ConsumerWidget {
   }
 }
 
-/// The app's `ItemsAction`s for one class, under its player.
+/// What can be done with one class, under its player: [first], then the app's
+/// `ItemsAction`s.
 class ClassActions extends ConsumerWidget {
-  const ClassActions(this.lecture, {super.key});
+  const ClassActions(this.lecture, {super.key, required this.first});
 
   final Lecture lecture;
+
+  /// The page's own action, before the app's.
+  final Widget first;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = ref.watch(libraryConfigProvider).itemsActions;
-    if (actions.isEmpty) return const SizedBox.shrink();
     final target = UserTarget.lecture(lecture.id);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -128,6 +131,7 @@ class ClassActions extends ConsumerWidget {
         spacing: 12,
         runSpacing: 8,
         children: [
+          first,
           for (final action in actions)
             if (action.isOn(ref, target) case final on)
               TextButton.icon(
