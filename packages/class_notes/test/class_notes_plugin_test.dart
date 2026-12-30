@@ -485,7 +485,7 @@ void main() {
       tester,
     ) async {
       final app = await _phone(tester);
-      await _drag(tester, -650);
+      await _drag(tester, -670);
       final before = _offset(tester);
       await _tap(tester, find.text('עברית'));
       expect(_offset(tester), before);
