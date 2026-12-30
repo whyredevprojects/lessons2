@@ -71,7 +71,7 @@ dependencies:
   # the app works offline from the first launch. Its assets are bundled under
   # packages/shaar_hayichud_snapshot/. Refresh before a release with
   # `dart pub upgrade shaar_hayichud_snapshot`.
-  shaar_hayichud_snapshot: ^1.20261126.2
+  shaar_hayichud_snapshot: ^1.20261230.1
 
 dev_dependencies:
   flutter_test:
