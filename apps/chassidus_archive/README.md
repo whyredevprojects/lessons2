@@ -10,7 +10,7 @@ search inside the classes, is kept on the device.
 cd apps/chassidus_archive
 flutter run
 flutter test
-flutter build web --release --wasm
+tool/build_web.sh          # for the web, as it is deployed
 ```
 
 ## The data
@@ -25,15 +25,38 @@ repository builds and serves it (its `sites/packages/app-data/README.md`), and
 has the package that reads it, `chassidus_archive_data`, which `pubspec.yaml`
 takes from there by commit. New data needs no release of the app.
 
-On a device the app reads `app-data.shiurim.torahlearningtools.com`; web
-previews and a web build on `localhost` read what that repository's `staging`
-branch made. The tests read all of it from `.data`:
+On a device the app reads `app-data.shiurim.torahlearningtools.com`; the
+staging site, web previews and a web build on `localhost` read what that
+repository's `staging` branch made. The tests read all of it from `.data`:
 
 ```sh
 dart run tool/fetch_data.dart            # or with --staging
 ```
 
-## Web preview
+## On the web
+
+The app in a browser, for computers and for phones that can't install it. The
+[archive's website](https://archive.shiurim.torahlearningtools.com) stays the
+one that search engines show and that opens fast; this has what the website
+doesn't: goals, favorites and places in classes that sync, beside the same reader as on the phone. Not
+on the web: downloads, and anything without a connection.
+
+`.github/workflows/archive-web.yml` deploys a Cloudflare Worker (`cloudflare/`):
+
+| Branch | Address | Servers |
+|---|---|---|
+| `master` | `https://app.shiurim.torahlearningtools.com` | the real ones |
+| `staging` | `https://app-staging.shiurim.torahlearningtools.com` | staging (search has none, so it is the real one) |
+
+The data has to be served first, so chassidus-archive is deployed before this;
+the workflow stops if it isn't. The accounts and the shiurim API
+(torahlearningtools) let only the addresses in their `APP_ORIGINS` in.
+
+**Nothing may come from Google's hosts**, which filtered connections can
+block: the engine is built in, and the letters the app has no font of come
+through the Worker.
+
+### Previews
 
 A pull request that touches this app or a package gets a preview at
 `https://archive-pr-<number>.lessons2.pages.dev`

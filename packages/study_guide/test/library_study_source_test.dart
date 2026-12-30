@@ -95,9 +95,15 @@ void main() {
   });
 
   testWidgets('the view is off until turned on', (tester) async {
-    final (container, _) = await _pump(tester, view: false);
+    final (container, library) = await _pump(tester, view: false);
     expect(container.read(studyGuideViewPref.provider), isFalse);
     expect(find.byType(StudyGuidePane), findsNothing);
+    // Finding a chapter's guides can be a download of megabytes.
+    expect(library.asked, isEmpty);
+
+    await container.read(studyGuideViewPref.provider.notifier).set(true);
+    await tester.pumpAndSettle();
+    expect(find.byType(StudyGuidePane), findsOneWidget);
   });
 
   testWidgets('Settings offers the view, though no guide is known up front', (

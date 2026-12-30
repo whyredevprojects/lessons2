@@ -32,6 +32,16 @@ final studyGuideShownProvider = Provider.autoDispose.family<bool, String>(
   name: 'studyGuideShown',
 );
 
+/// The guide the view shows on chapter [key], or why none; null while the view
+/// is off, so that nothing is read for it: a library finds a chapter's guides
+/// in the notes of all its classes ([LibraryStudySource]).
+final _viewChoiceProvider = Provider.autoDispose.family<GuideChoice?, String>(
+  (ref, key) => ref.watch(studyGuideViewPref.provider)
+      ? ref.watch(studyGuideChoiceProvider(key))
+      : null,
+  name: 'studyViewChoice',
+);
+
 /// The reader's body with the study guide (the plugin's `wrapBody`): the
 /// text alone until the view is on and there is a guide, then the text and
 /// the guide split ([SplitLayout]). The text stays mounted either way; a
@@ -72,7 +82,7 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
         if (mounted) setState(() => _shown = shown);
       });
     });
-    ref.listenManual(studyGuideChoiceProvider(_key), _onChoice);
+    ref.listenManual<GuideChoice?>(_viewChoiceProvider(_key), _onChoice);
   }
 
   @override
@@ -83,11 +93,10 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
 
   /// A class with no guide here took over from one with a guide: the view
   /// gives way to the text, once said per class.
-  void _onChoice(GuideChoice? previous, GuideChoice next) {
+  void _onChoice(GuideChoice? previous, GuideChoice? next) {
     if (previous is! GuideShown ||
         next is! NoGuide ||
-        next.reason != NoGuideReason.playingHasNone ||
-        !ref.read(studyGuideViewPref.provider)) {
+        next.reason != NoGuideReason.playingHasNone) {
       return;
     }
     final lecture = ref.read(playbackProvider).currentLecture?.id;

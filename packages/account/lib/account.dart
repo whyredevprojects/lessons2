@@ -21,7 +21,7 @@ import 'src/ui/add_passkey_page.dart';
 import 'src/ui/delete_page.dart';
 import 'src/ui/sign_in_page.dart';
 
-export 'src/account_api.dart' show AccountApi;
+export 'src/account_api.dart' show AccountApi, isStagingPage;
 export 'src/account_notifier.dart' show accountTokenProvider;
 export 'src/account_store.dart' show AccountStore;
 export 'src/saved_data.dart' show SavedData;

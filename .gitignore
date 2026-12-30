@@ -65,3 +65,6 @@ coverage/
 # dotenv
 .env
 .claude/scheduled_tasks.lock
+
+# Wrangler (apps/chassidus_archive/cloudflare)
+.wrangler/

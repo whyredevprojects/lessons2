@@ -32,7 +32,7 @@ jobs:
           melos: 'true'
       - name: Build Flutter web
         working-directory: apps/chassidus_archive
-        run: flutter build web --release --wasm --base-href=/
+        run: tool/build_web.sh
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:

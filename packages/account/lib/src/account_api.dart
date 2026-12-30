@@ -46,6 +46,14 @@ typedef AccountDetails = ({
   List<AccountDevice> devices,
 });
 
+/// Whether a web build at the address [page] is for trying things out, and so
+/// uses the staging servers: a pull request's preview, the archive app's
+/// staging site, or one run on a developer's computer.
+bool isStagingPage(Uri page) => switch (page.host) {
+  'localhost' || 'app-staging.shiurim.torahlearningtools.com' => true,
+  final host => host.endsWith('.lessons2.pages.dev'),
+};
+
 /// The accounts Worker (sign-in) and the shiurim API (what is saved), both in
 /// the torahlearningtools repository.
 class AccountApi {
@@ -60,8 +68,7 @@ class AccountApi {
   /// run on a developer's computer, use the staging ones, which have no one's
   /// real data.
   factory AccountApi.forApp(String app, {Uri? page, http.Client? client}) {
-    final host = (page ?? Uri.base).host;
-    final staging = host == 'localhost' || host.endsWith('.lessons2.pages.dev');
+    final staging = isStagingPage(page ?? Uri.base);
     return AccountApi(
       app: app,
       client: client,
