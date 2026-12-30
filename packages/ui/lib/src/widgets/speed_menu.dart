@@ -8,6 +8,15 @@ const playbackSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
 String formatSpeed(double speed) =>
     speed == speed.truncateToDouble() ? '${speed.toInt()}×' : '$speed×';
 
+/// The entries of a menu of [playbackSpeeds].
+List<PopupMenuEntry<double>> speedMenuItems() => [
+  for (final s in playbackSpeeds)
+    PopupMenuItem(
+      value: s,
+      child: Text(formatSpeed(s), textDirection: TextDirection.ltr),
+    ),
+];
+
 /// A menu of [playbackSpeeds]; [builder] draws the button from the current
 /// speed's label. Disabled when [onSetSpeed] is null.
 class SpeedMenu extends StatelessWidget {
@@ -30,10 +39,7 @@ class SpeedMenu extends StatelessWidget {
       enabled: onSetSpeed != null,
       tooltip: context.l10n.playbackSpeed,
       child: builder(formatSpeed(speed)),
-      itemBuilder: (_) => [
-        for (final s in playbackSpeeds)
-          PopupMenuItem(value: s, child: Text(formatSpeed(s))),
-      ],
+      itemBuilder: (_) => speedMenuItems(),
     );
   }
 }
