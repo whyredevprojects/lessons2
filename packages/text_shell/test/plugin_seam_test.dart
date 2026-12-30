@@ -533,9 +533,7 @@ void main() {
     expect(state.currentLecture?.id, 'A');
     expect(state.position, const Duration(seconds: 10));
     expect(
-      findWords(
-        'Your teacher has no classes on this chapter; playing Teacher 0.',
-      ),
+      findWords('Your shiur isn\'t on this chapter; playing Teacher 0.'),
       findsOneWidget,
     );
   });

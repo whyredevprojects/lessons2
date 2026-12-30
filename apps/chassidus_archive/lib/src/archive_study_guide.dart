@@ -172,7 +172,7 @@ class ArchiveStudyGuides {
 
   /// A class in no series is a course of its own.
   static String _courseOf(Recording r) =>
-      '${SefarimText.seriesIdOf(r)}.${r.group?.id ?? r.id}';
+      '${SefarimText.shiurIdOf(r)}.${r.group?.id ?? r.id}';
 
   static List<_ClassPart> _inOrder(List<_ClassPart> classes) {
     final order = classes.first.recording.group?.recordings;
@@ -212,7 +212,7 @@ class _ArchiveStudySource extends LibraryStudySource {
       for (final g in await _guides._guidesOf(chapterKey, _shows))
         StudyIndexSeries(
           id: g.id,
-          catalogSeriesId: SefarimText.seriesIdOf(g.classes.first.recording),
+          catalogSeriesId: SefarimText.shiurIdOf(g.classes.first.recording),
           teacher: SefarimText.teacherOf(g.classes.first.recording, _words),
           title: '',
           chapters: [
@@ -254,7 +254,7 @@ class _ArchiveStudySource extends LibraryStudySource {
     final (key, classes) = await _read(file);
     if (classes.isEmpty) return null;
     return StudyGuide(
-      series: SefarimText.seriesIdOf(classes.first.recording),
+      series: SefarimText.shiurIdOf(classes.first.recording),
       chapter: key,
       title: _guides.sefarim.nameOf(key, _words),
       status: StudyGuideStatus.draft,

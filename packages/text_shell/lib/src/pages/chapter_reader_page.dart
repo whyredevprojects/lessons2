@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:app_shell/lecture_library.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +26,8 @@ import '../reader/reader_toolbar.dart';
 import '../reader/reader_colors.dart';
 import '../reader/reading_options.dart';
 import '../reader/reading_place_saver.dart';
+import '../reader/shiur.dart';
+import '../reader/shiur_sheet.dart';
 import '../providers/recent_providers.dart';
 import '../router/text_routes.dart';
 import '../text/fonts.dart';
@@ -90,6 +93,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
 
   /// Follow-along waiting out the quiet window ([_follow]).
   Timer? _followTimer;
+
+  /// The followed lines the text was last placed for: by follow-along
+  /// showing them, or by the reader scrolling while they were current. While
+  /// they stay current, [_follow] leaves the reader anywhere the class may be
+  /// ([followRange]). Null when the next follow is to show the line itself.
+  Set<String>? _placedFor;
 
   /// Whether the text has been laid out once (follow-along catches up then).
   bool _laidOut = false;
@@ -201,6 +210,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// Highlights the followed [span] and brings it into view ([_follow]).
   void _onSpan(Span? span) {
     _current.value = span?.keys.toSet() ?? const {};
+    if (span == null) _placedFor = null;
     _follow();
   }
 
@@ -208,10 +218,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   /// way the class was started (a line here, the class picker, the Classes
   /// tab, a restored session). Not while the class is still loading (its
   /// position isn't its own yet) or a class just chosen is about to be
-  /// revealed. After the reader scrolls by hand it waits out the quiet
-  /// window, then catches up, rather than waiting for the next line (which
-  /// can be minutes of explanation away). Before the text is laid out, the
-  /// first layout catches up. Not while a plugin holds it
+  /// revealed.
+  ///
+  /// A line is brought into view when it becomes current. After that only
+  /// its start is known, not where past it the class is, so a reader who
+  /// scrolls on is left alone while any line the class may be on is in view
+  /// ([followRange]). Scrolled away from all of them, follow-along waits out
+  /// the quiet window, then catches up, rather than waiting for the next
+  /// line (which can be minutes of explanation away). Before the text is
+  /// laid out, the first layout catches up. Not while a plugin holds it
   /// ([_followPaused]).
   void _follow() {
     _followTimer?.cancel();
@@ -227,6 +242,13 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       return;
     }
     if (!_scroller.isLaidOut(span.keys.first)) return;
+    if (setEquals(_placedFor, _current.value) &&
+        _scroller.anyInView(_rangeOf(span))) {
+      // The reader is with the class: caught up where they are.
+      _scroller.publish(ReaderScrollCause.follow);
+      return;
+    }
+    _placedFor = _current.value;
     if (!_scroller.bringIntoView(
       span.keys.first,
       cause: ReaderScrollCause.follow,
@@ -234,6 +256,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       // Already in view: follow along has caught up all the same.
       _scroller.publish(ReaderScrollCause.follow);
     }
+  }
+
+  /// The lines the class in the player may be on during [span].
+  List<String> _rangeOf(Span span) {
+    final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    final spans = index?.spansFor(
+      ref.read(playbackProvider).currentLecture?.id,
+    );
+    return followRange(_scroller.order, spans ?? const [], span);
   }
 
   /// A plugin holds follow along ([ReaderScope.pauseFollow]).
@@ -252,8 +283,11 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
   }
 
   /// Any play the reader asks for lets go of a plugin's hold (the play's
-  /// own reveal and follow-along then apply).
-  void _releaseFollow() => _followPaused.value = false;
+  /// own reveal and follow-along then apply), and shows the line it plays.
+  void _releaseFollow() {
+    _followPaused.value = false;
+    _placedFor = null;
+  }
 
   // ── Opening at a line, keeping the place ──
 
@@ -271,6 +305,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     // scroll by hand before it moves away to the playing line.
     final followed = ref.read(readerFollowedSpanProvider(widget.chapterKey));
     if (followed != null && !followed.keys.contains(id)) {
+      _placedFor = _current.value;
       _scroller.quiet.userScrolled(clock.now());
     }
     // Schedules the catch-up once that window ends: nothing else may (the
@@ -313,6 +348,7 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _scroller.bringIntoView(lineId);
     final followed = ref.read(readerFollowedSpanProvider(widget.chapterKey));
     if (followed != null && !followed.keys.contains(lineId)) {
+      _placedFor = _current.value;
       _scroller.quiet.userScrolled(clock.now());
       _follow();
     }
@@ -332,6 +368,12 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       n,
       onSettled: (top) => _place.queue(ReadingPlace(widget.chapterKey, top)),
     );
+    if (n is ScrollUpdateNotification &&
+        n.depth == 0 &&
+        _scroller.lastCause == ReaderScrollCause.user &&
+        _current.value.isNotEmpty) {
+      _placedFor = _current.value;
+    }
     // The reader scrolled the followed line back into view: a plugin's
     // hold is over.
     if (n is ScrollEndNotification &&
@@ -525,19 +567,71 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
     _scroller.bringIntoView(line);
   }
 
-  /// Makes [series] the teacher, loading their first class on this chapter
-  /// when another teacher's class is chosen ([classOnTeacherPick]).
-  Future<void> _chooseTeacher(ChapterSeries series) async {
-    await _settings.setPreferredSeries(series.id, teacher: series.teacher);
+  /// The list of the shiurim on this chapter.
+  void _openShiurim() {
     final index = ref.read(chapterFollowIndexProvider(widget.chapterKey)).value;
+    if (index == null) return;
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (sheetContext) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
+        ),
+        child: ShiurSheet(
+          shiurim: shiurimOn(index.data),
+          labelOf: ref.read(seriesLabelProvider),
+          title: ref.read(seriesWordingProvider).name,
+          selectedId: ref.read(readerTeacherProvider(widget.chapterKey))?.id,
+          onSelect: (series) {
+            Navigator.of(sheetContext).pop();
+            unawaited(_chooseShiur(series));
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Makes [series] the reader's shiur. It starts nothing by itself, but
+  /// takes the place of another shiur in the player: of one that plays, at
+  /// the line it is on when [series] reads it too.
+  Future<void> _chooseShiur(ChapterSeries series) async {
+    final key = widget.chapterKey;
+    final span = ref.read(readerCurrentSpanProvider(key));
+    await _settings.setPreferredSeries(series.id, teacher: series.teacher);
+    final index = ref.read(chapterFollowIndexProvider(key)).value;
     if (index == null || !mounted) return;
+    final data = index.data;
     final first = classOnTeacherPick(
-      index.data,
-      ref.read(readerSelectedClassProvider(widget.chapterKey)),
+      data,
+      ref.read(readerSelectedClassProvider(key)),
       series.id,
     );
-    if (first != null) await _chooseClass(first);
+    if (first == null) return;
+    if (span != null && ref.read(playbackProvider).isPlaying) {
+      for (final line in data.lines) {
+        if (!span.keys.contains(line.lineId)) continue;
+        for (final r in line.refs) {
+          final lecture = data.lectures[r.lecture];
+          if (lecture.seriesId != series.id) continue;
+          await _playAt(lecture.id, durationOfSeconds(r.startSeconds));
+          return;
+        }
+      }
+    }
+    await _chooseClass(
+      await ref
+              .read(textPlaybackProvider)
+              .partToGoOnWith(key, data, series.id) ??
+          first,
+    );
   }
+
+  /// The toolbar's Start or Continue.
+  void _start(ShiurStart start) => unawaited(_playAt(start.part.id, start.at));
 
   // ── Build ──
 
@@ -550,9 +644,10 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
       textSettingsProvider.select((s) => s.fontScale),
     );
     final follow = ref.watch(textSettingsProvider.select((s) => s.followAlong));
-    final (:teacher, :chosen, :classes, own: _) = ref.watch(
+    final (:teacher, :chosen, classes: _, :own) = ref.watch(
       readerClassChoiceProvider(key),
     );
+    final start = ref.watch(readerShiurStartProvider(key));
     final chosenDownloaded = ref.watch(
       downloadIndexProvider.select(
         (i) => chosen != null && (i[chosen.id]?.isFinished ?? false),
@@ -583,15 +678,17 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                   ),
                   child: ReaderToolbar(
                     series: index?.data.series ?? const [],
-                    teacher: teacher,
-                    seriesName: ref.watch(
+                    shiur: teacher,
+                    chooseLabel: ref.watch(
                       seriesWordingProvider.select((w) => w.name),
                     ),
-                    onTeacher: _chooseTeacher,
-                    classes: classes,
-                    selectedClass: chosen,
+                    onOpenShiurim: _openShiurim,
+                    start: start,
+                    onStart: start == null ? null : () => _start(start),
+                    parts: own,
+                    selectedPart: chosen,
                     selectedDownloaded: chosenDownloaded,
-                    onOpenClasses: _openClasses,
+                    onOpenParts: _openClasses,
                     followAlong: follow,
                     onFollowAlong: _settings.setFollowAlong,
                     readingOptions: (_) => _ReadingOptionsBinding(

@@ -76,6 +76,32 @@ List<Span> followSpans(ChapterAlignments data, int lecture) {
   return [Span(part, first.end, first.keys), ...spans.skip(1)];
 }
 
+/// The lines the class may be on during [span] (one of [spans], its
+/// [followSpans]), in [order] (the chapter's line ids in reading order):
+/// from the line last read through the next one it reads. In between it is
+/// known only to be past the one and not yet at the other (the teacher
+/// explains, or reads lines the alignment missed), so a reader anywhere
+/// there is with the class.
+///
+/// A line read again is the same place, not the next. After the class's last
+/// line here nothing bounds it, so the rest of the chapter counts. When the
+/// class goes back to an earlier line next, only the current one does.
+List<String> followRange(List<String> order, List<Span> spans, Span span) {
+  final at = [
+    for (final (i, id) in order.indexed)
+      if (span.keys.contains(id)) i,
+  ];
+  if (at.isEmpty) return const [];
+  final next = spans
+      .skipWhile((s) => s.start <= span.start)
+      .where((s) => !s.keys.every(span.keys.contains))
+      .firstOrNull;
+  final end = next == null
+      ? order.length - 1
+      : order.indexWhere(next.keys.contains);
+  return order.sublist(at.first, (end > at.last ? end : at.last) + 1);
+}
+
 /// [d] in (fractional) seconds, the unit of the alignment data.
 double secondsOf(Duration d) =>
     d.inMicroseconds / Duration.microsecondsPerSecond;

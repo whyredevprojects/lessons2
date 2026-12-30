@@ -120,13 +120,16 @@ void main() {
     expect(loads, 0);
   });
 
-  test('the classes on each line, grouped by speaker', () async {
-    final all = (await source.chapterAlignments('tanya:1'))!;
-    expect(all.lectures.map((l) => l.id), ['en1', 'yi1', 'yi2']);
-    expect(all.lectures.map((l) => l.series).toSet(), {'Reb A'});
-    expect(all.lines.first.lineId, 'aaaa');
-    expect(all.lines.first.refs.map((r) => r.startSeconds), [5, 60]);
-  });
+  test(
+    'the classes on each line, a shiur\'s in the order of the text',
+    () async {
+      final all = (await source.chapterAlignments('tanya:1'))!;
+      expect(all.lectures.map((l) => l.id), ['en1', 'yi2', 'yi1']);
+      expect(all.lectures.map((l) => l.series).toSet(), {'Reb A'});
+      expect(all.lines.first.lineId, 'aaaa');
+      expect(all.lines.first.refs.map((r) => r.startSeconds), [5, 60]);
+    },
+  );
 
   test('only a class\'s first chapter has its introduction', () async {
     final one = (await source.chapterAlignments('tanya:1'))!;
@@ -156,8 +159,8 @@ void main() {
       ))!.lectures)
         l.id,
     ];
-    expect(await ids(SpokenLanguage.yiddish), ['yi1', 'yi2']);
-    expect(await ids(SpokenLanguage.hebrew), ['en1', 'yi1', 'yi2']);
+    expect(await ids(SpokenLanguage.yiddish), ['yi2', 'yi1']);
+    expect(await ids(SpokenLanguage.hebrew), ['en1', 'yi2', 'yi1']);
   });
 
   test('a goal knows a chapter\'s classes without opening it', () async {

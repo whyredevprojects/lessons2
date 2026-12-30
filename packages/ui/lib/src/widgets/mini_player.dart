@@ -22,6 +22,10 @@ class MiniPlayer extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
 
+  /// Opens the sleep timer. When given, it and Stop share a menu, as the bar
+  /// has no room for another button.
+  final VoidCallback? onSleepTimer;
+
   /// The topic under way, shown under the title ("Now: …"), when the class
   /// has topics.
   final String? currentTopic;
@@ -45,6 +49,7 @@ class MiniPlayer extends StatelessWidget {
     this.onSkipBackward,
     this.onSeek,
     this.onSetSpeed,
+    this.onSleepTimer,
     this.currentTopic,
     this.onShowTopics,
   });
@@ -177,7 +182,34 @@ class MiniPlayer extends StatelessWidget {
                       child: Text(label, style: theme.textTheme.labelMedium),
                     ),
                   ),
-                if (onStop != null)
+                if (onSleepTimer != null)
+                  PopupMenuButton<VoidCallback>(
+                    key: TestKeys.playerMenu,
+                    icon: const Icon(Icons.more_vert),
+                    iconSize: 22,
+                    style: IconButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    tooltip: context.l10n.moreActions,
+                    onSelected: (action) => action(),
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        key: TestKeys.playerMenuSleepTimer,
+                        value: onSleepTimer,
+                        child: _MenuRow(
+                          Icons.bedtime_outlined,
+                          context.l10n.sleepTimer,
+                        ),
+                      ),
+                      if (onStop != null)
+                        PopupMenuItem(
+                          key: TestKeys.playerMenuStop,
+                          value: onStop,
+                          child: _MenuRow(Icons.stop, context.l10n.stop),
+                        ),
+                    ],
+                  )
+                else if (onStop != null)
                   IconButton(
                     icon: const Icon(Icons.stop),
                     iconSize: 22,
@@ -192,6 +224,22 @@ class MiniPlayer extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow(this.icon, this.label);
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      Icon(icon),
+      Flexible(child: Text(label)),
+    ],
+  );
 }
 
 @Preview(name: 'MiniPlayer - playing')

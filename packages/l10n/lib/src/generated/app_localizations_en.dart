@@ -691,16 +691,57 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get teacher => 'Teacher';
+  String get chooseShiur => 'Choose a shiur';
 
   @override
-  String get anotherTeacher => 'another teacher';
+  String shiurCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shiurim',
+      one: '1 shiur',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnLine => 'Your teacher has no class on this line';
+  String partsOnChapter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnChapter => 'Your teacher has no classes on this chapter';
+  String partNumber(String number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get notWholeText => 'Not the whole text';
+
+  @override
+  String get startShiur => 'Start';
+
+  @override
+  String get continueShiur => 'Continue';
+
+  @override
+  String continueShiurFrom(String time) {
+    return 'Continue from $time';
+  }
+
+  @override
+  String get anotherShiur => 'another shiur';
+
+  @override
+  String get noneOnLine => 'This shiur doesn\'t read this line';
+
+  @override
+  String get noneOnChapter => 'Your shiur isn\'t on this chapter';
 
   @override
   String playingInstead(String reason, String playing) {
@@ -772,13 +813,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Follow along: highlight and scroll to the line being discussed; tapping a line plays it';
 
   @override
-  String get anyClass => 'Any class';
-
-  @override
-  String get classWord => 'Class';
-
-  @override
-  String get classPlaysAll => 'Class: plays every line it reads';
+  String get partsOfShiur => 'Parts of this shiur';
 
   @override
   String get continueReading => 'Continue reading';
@@ -1780,4 +1815,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountPasskeysDetail =>
       'Added on accounts.torahlearningtools.com, to sign in there without a code.';
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String get sleepTimerDetail => 'Playback pauses by itself';
+
+  @override
+  String get sleepAtClassEnd => 'End of this class';
+
+  @override
+  String sleepAfterMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepAddMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $countString minutes',
+      one: 'Add 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerOff => 'Turn off timer';
+
+  @override
+  String sleepTimerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sleep timer: $countString min left';
+  }
+
+  @override
+  String get sleepTimerAtClassEnd => 'Sleep timer: end of this class';
 }

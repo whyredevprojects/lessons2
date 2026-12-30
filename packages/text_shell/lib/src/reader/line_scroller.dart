@@ -99,6 +99,16 @@ class LineScroller {
     return e.top >= -slack && e.bottom <= height + slack;
   }
 
+  /// Whether any of [lineIds] shows in the view, by more than a sliver.
+  bool anyInView(Iterable<String> lineIds) {
+    final height = _viewport?.size.height;
+    if (height == null) return false;
+    return lineIds.any((id) {
+      final e = _extent(id);
+      return e != null && e.bottom > 8 && e.top < height - 8;
+    });
+  }
+
   /// The first line whose bottom is below the viewport's top.
   String? topmostLine() {
     for (var i = _firstBelow(8); i < order.length; i++) {
@@ -149,18 +159,22 @@ class LineScroller {
     }
   }
 
-  /// Brings [lineId] to the middle of the view, animated, unless it is
-  /// already wholly in view: following a class ([cause] follow), or going
-  /// to one just chosen. Whether it moved.
+  /// Brings [lineId] to the middle of the view (one taller than the view,
+  /// its start to the top), animated, unless it is already wholly in view:
+  /// following a class ([cause] follow), or going to one just chosen.
+  /// Whether it moved.
   bool bringIntoView(
     String lineId, {
     ReaderScrollCause cause = ReaderScrollCause.reveal,
   }) {
     if (isVisible(lineId) == true) return false;
     _anchor = null;
+    final e = _extent(lineId);
+    final vp = _viewport;
+    final tall = e != null && vp != null && e.bottom - e.top > vp.size.height;
     _scrollTo(
       lineId,
-      alignment: 0.5,
+      alignment: tall ? 0 : 0.5,
       cause: cause,
       duration: const Duration(milliseconds: 450),
     );

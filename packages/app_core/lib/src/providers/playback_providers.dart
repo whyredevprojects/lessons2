@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_services/app_services.dart';
+import 'package:clock/clock.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,6 +15,7 @@ import '../playback/next_lecture_finder.dart';
 import '../playback/next_lecture_resolver.dart';
 import '../playback/position_rules.dart';
 import '../playback/resume_point.dart';
+import '../playback/sleep_timer.dart';
 import 'app_settings_provider.dart';
 import 'audio_version_providers.dart';
 import 'infrastructure_providers.dart';
@@ -80,6 +82,13 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   bool _resumeAfterInterruption = false;
   bool _autoplayInFlight = false;
 
+  Timer? _sleepTimer;
+
+  /// The sleep timer paused playback, and nothing was asked to play since: a
+  /// load still under way, or autoplay's next class, opens paused. Pausing
+  /// the player alone would not hold them, as they play when they are ready.
+  bool _slept = false;
+
   @override
   PlaybackState build() {
     _userStateDS = ref.read(userStateDataSourceProvider);
@@ -90,6 +99,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       (_, _) => unawaited(_applyAudioVersion()),
     );
     ref.onDispose(() {
+      _sleepTimer?.cancel();
       _savePosition(force: true);
       _disposeSubscriptions();
     });
@@ -100,13 +110,18 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _subscriptions.add(
       _port.playingStream.listen((playing) {
         state = state.copyWith(isPlaying: playing);
-        if (!playing) {
+        if (playing) {
+          // Also from the lock screen, which doesn't go through [play].
+          _wake();
+        } else {
           _savePosition(force: true);
         }
       }),
     );
     _subscriptions.add(
       _port.positionStream.listen((pos) {
+        // The timer can be late where the device slept; the audio isn't.
+        _checkSleep();
         if (_positionPending) return;
         _current?.position = pos;
         state = state.copyWith(position: pos);
@@ -131,6 +146,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         if (procState == AudioProcessingState.completed) {
           final finishedLecture = state.currentLecture;
           _finishedId = finishedLecture?.id;
+          _checkSleep();
+          if (state.sleepTimer is SleepAtClassEnd) _sleep();
           if (finishedLecture == null) {
             _stopAtEnd();
           } else if (!_autoplayInFlight) {
@@ -172,6 +189,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final sessionPort = ref.read(audioSessionPortProvider);
     _subscriptions.add(
       sessionPort.interruptionStream.listen((interruption) {
+        _checkSleep(); // due during a call: its end resumes nothing
         switch (interruption) {
           case AudioInterruption.begin:
             if (_port.isPlaying) {
@@ -244,6 +262,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final opensAgain =
         _current?.lecture.id == lecture.id && !atEnd && seriesId == null;
     if (!inQueue && !opensAgain) ref.read(lectureQueueProvider)?.leave();
+    if (!inQueue) _wake();
     return _load(
       lecture,
       seriesId: seriesId,
@@ -273,6 +292,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final generation = ++_loadGeneration;
     bool superseded() => generation != _loadGeneration;
     _resumeAfterInterruption = false;
+    _slept = false;
     // The outgoing class keeps where it got to (the periodic save may be up
     // to an interval behind), unless it just finished.
     _savePosition(force: true);
@@ -325,7 +345,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       state = state.copyWith(position: at ?? Duration.zero);
       // A failure the player reported on its error stream while a
       // downloaded file failed to open is over: the class streams instead.
-      if (!startPlaying) {
+      _checkSleep();
+      if (!startPlaying || _slept) {
         state = state.copyWith(isLoading: false, error: null);
         if (current.playAsked) _recordRecent(current);
         return;
@@ -372,7 +393,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       lecture,
       seriesId: state.seriesId,
       startAt: at ?? (started ? current.position : current.startAt),
-      startPlaying: started ? state.isPlaying : current.startPlaying,
+      startPlaying: started ? state.isPlaying : current.startPlaying && !_slept,
       from: at ?? current.position,
     );
     return true;
@@ -451,6 +472,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// after completing, would really start it until the pause landed);
   /// pressing play does nothing ([play]).
   void _stopAtEnd() {
+    cancelSleepTimer();
     // Where the player says it ended (its last tick), not the catalog's
     // length, which is rounded and can differ from the audio's.
     state = state.copyWith(
@@ -467,11 +489,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     if (next == null) return false;
     final (lecture, seriesId) = next;
     if (lecture.playableMedia == null) return false;
-    // From zero, even when the next class has a saved position.
+    // From zero, even when the next class has a saved position. After the
+    // sleep timer it only stands ready, for play to go on with: play does
+    // nothing in a class that ended.
+    _checkSleep();
     await load(
       lecture,
       seriesId: seriesId,
       startAt: Duration.zero,
+      startPlaying: !_slept,
       inQueue: true,
     );
     return true;
@@ -513,6 +539,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// moves within it ([seek], [playFrom]) or loads another class.
   Future<void> play() async {
     if (atEnd) return;
+    _wake();
     final current = _current;
     await ref.read(audioSessionPortProvider).setActive(true);
     await _port.play();
@@ -532,6 +559,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     _loadGeneration++; // a load still in flight must not start playing
     _positionPending = false;
     _resumeAfterInterruption = false;
+    _slept = false;
+    _sleepTimer?.cancel();
     _savePosition(force: true);
     await _port.stop();
     await ref.read(audioSessionPortProvider).setActive(false);
@@ -569,6 +598,61 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> setSpeed(double speed) async {
     await _port.setSpeed(speed);
     state = state.copyWith(speed: speed);
+  }
+
+  /// Pauses playback [after] this long, in place of any timer set. It goes on
+  /// through pauses and from class to class. Does nothing with no class
+  /// loaded.
+  void sleepAfter(Duration after) =>
+      _setSleepTimer(SleepAt(clock.now().add(after)));
+
+  /// Gives a running [SleepAt] this much longer.
+  void extendSleepTimer(Duration by) {
+    if (state.sleepTimer case SleepAt(:final deadline)) {
+      _setSleepTimer(SleepAt(deadline.add(by)));
+    }
+  }
+
+  /// Pauses playback when the class loaded ends, whatever autoplay says; the
+  /// next class then stands ready, paused at its start.
+  void sleepAtClassEnd() => _setSleepTimer(const SleepAtClassEnd());
+
+  void cancelSleepTimer() {
+    _sleepTimer?.cancel();
+    if (state.sleepTimer != null) state = state.copyWith(sleepTimer: null);
+  }
+
+  void _setSleepTimer(SleepTimer timer) {
+    if (_current == null) return;
+    _sleepTimer?.cancel();
+    state = state.copyWith(sleepTimer: timer);
+    if (timer is SleepAt) _sleepTimer = Timer(timer.left, _checkSleep);
+  }
+
+  /// Pauses if the timer is due.
+  void _checkSleep() {
+    if (state.sleepTimer case final SleepAt timer) {
+      if (timer.isDue) {
+        _sleep();
+      } else if (_sleepTimer?.isActive != true) {
+        // It ran early by the clock, which was set back meanwhile.
+        _sleepTimer = Timer(timer.left, _checkSleep);
+      }
+    }
+  }
+
+  void _sleep() {
+    cancelSleepTimer();
+    _slept = true;
+    _resumeAfterInterruption = false;
+    _port.pause();
+  }
+
+  /// The listener asked to play: a timer that came due while playback was
+  /// paused (the device may have held it back) must not pause it now.
+  void _wake() {
+    _slept = false;
+    if (state.sleepTimer case SleepAt(isDue: true)) cancelSleepTimer();
   }
 }
 

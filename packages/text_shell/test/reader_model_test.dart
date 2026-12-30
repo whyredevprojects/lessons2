@@ -182,6 +182,47 @@ void main() {
     });
   });
 
+  group('followRange', () {
+    const order = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5'];
+    const spans = [
+      Span(0, 10, ['l1']),
+      Span(10, 20, ['l1']), // read again
+      Span(20, 30, ['l4']),
+      Span(30, 40, ['l2']), // back to an earlier line
+      Span(40, 50, ['l5', 'l3']), // together, out of order
+      Span(50, 60, ['l4']),
+    ];
+    List<String> range(int i) => followRange(order, spans, spans[i]);
+
+    test(
+      'from the line last read through the next one, with those between',
+      () {
+        expect(range(1), ['l1', 'l2', 'l3', 'l4']);
+      },
+    );
+
+    test('a line read again is not the next', () {
+      expect(range(0), ['l1', 'l2', 'l3', 'l4']);
+    });
+
+    test('going back next: the current line alone', () {
+      expect(range(2), ['l4']);
+    });
+
+    test('to the first of lines read together; from the first of them', () {
+      expect(range(3), ['l2', 'l3']);
+      expect(range(4), ['l3', 'l4', 'l5']);
+    });
+
+    test('after the last line: the rest of the chapter', () {
+      expect(range(5), ['l4', 'l5']);
+    });
+
+    test('a line not in the chapter has none', () {
+      expect(followRange(order, spans, const Span(0, 1, ['x'])), isEmpty);
+    });
+  });
+
   test('ScrollQuiet waits 5 s after a hand scroll', () {
     final q = ScrollQuiet();
     final t0 = DateTime(2026);

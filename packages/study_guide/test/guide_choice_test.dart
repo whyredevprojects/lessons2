@@ -19,7 +19,7 @@ void main() {
     chapterKey: chapter,
     loadedLecture: loaded,
     loadedReadsChapter: readsChapter,
-    teacherId: teacher,
+    seriesIds: [?teacher],
     anyTeacher: anyTeacher,
   );
 
