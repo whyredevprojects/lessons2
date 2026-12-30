@@ -41,10 +41,11 @@ void main() {
   });
 
   test('no page is empty or too long to look through', () {
-    for (final MapEntry(key: id, value: page) in pages.entries) {
-      expect(page, isNotEmpty, reason: id);
-      expect(page.length, lessThanOrEqualTo(300), reason: id);
-    }
+    // All of them at once: one import can lengthen several.
+    expect({
+      for (final MapEntry(key: id, value: page) in pages.entries)
+        if (page.isEmpty || page.length > 300) id: page.length,
+    }, isEmpty);
   });
 
   test('no line hides the times a speaker taught one thing', () {

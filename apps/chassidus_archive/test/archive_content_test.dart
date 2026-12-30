@@ -63,10 +63,16 @@ void main() {
   test('only the languages chosen are listed, and what has none', () async {
     final english = source({SpokenLanguage.english});
     expect(await list(english, 'sp.1'), ['s-en (2)']);
-    expect(await list(english, 'speakers~@few'), [
-      'Reb A: 2 classes',
-      'Reb B: 1 class',
+    // A speaker of one class is apart from those of a few, and back from him
+    // goes to where he is listed.
+    expect(await list(english, 'speakers'), [
+      '1 more speaker: 2 classes',
+      '1 speaker with one class: 1 class',
     ]);
+    expect(await list(english, 'speakers~@few'), ['Reb A: 2 classes']);
+    expect(await list(english, 'speakers~@one'), ['Reb B: 1 class']);
+    expect((await english.getNavigationTag('sp.1')).parentId, 'speakers~@few');
+    expect((await english.getNavigationTag('sp.2')).parentId, 'speakers~@one');
     expect(await list(english, 'sp.2'), ['niggun']);
     final two = source({SpokenLanguage.english, SpokenLanguage.hebrew});
     expect(await list(two, 'sec:tanya:1'), ['en1', 'he1']);
