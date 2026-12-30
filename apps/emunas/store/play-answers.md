@@ -7,10 +7,19 @@ and the forms together. The listing's text and images are in
 
 ## What the app sends anywhere
 
-Only requests for audio files, to media.emunas.com (Cloudflare), when a class
-is played or downloaded. Nothing else is fetched. There are no accounts, ads,
-analytics, crash reporting or tracking. Favorites, recents, positions,
-settings and downloads stay on the device; Android may include them in the
+Requests for audio files, to media.emunas.com (Cloudflare), when a class is
+played or downloaded.
+
+**Only from someone who signs in**, which is optional: their email address goes
+to `accounts.torahlearningtools.com` (the code is emailed through Resend), and
+their goals, what they marked done, favorites, recents, places in classes and
+listening settings go to `api.shiurim.torahlearningtools.com`, to show them on
+their other devices. Both are ours, on Cloudflare. In a web preview the staging
+servers get them instead.
+
+Nothing else is fetched or sent. There are no ads, analytics, crash reporting
+or tracking. Signed out, favorites, goals, recents, positions and settings stay
+on the device, and downloads always do; Android may include them in the
 person's own device backup.
 
 ## App content
@@ -25,7 +34,9 @@ person's own device backup.
 | Appeals to children | No |
 | News app, government app, financial features, health | No |
 | Advertising ID | No |
-| Data safety | Collects or shares any required user data: **No** |
+| Data safety | Collects or shares any required user data: **Yes**, only from who signs in. Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. Encrypted in transit: Yes. A way to ask for deletion: Yes, by the link below |
+| Account creation | Yes, optional: "Username and other authentication" (an email address and an emailed code) |
+| Delete account link | `https://accounts.torahlearningtools.com/delete`. In the app: Account, Delete account |
 
 ### Foreground service
 

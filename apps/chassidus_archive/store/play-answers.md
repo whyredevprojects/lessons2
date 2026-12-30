@@ -22,11 +22,18 @@ language model to find classes by meaning. Nothing about the person goes with
 it. The server keeps the result under the words for a day, for whoever asks the
 same.
 
+**Only from someone who signs in**, which is optional: their email address goes
+to `accounts.torahlearningtools.com` (the code is emailed through Resend), and
+their goals, what they marked done, favorites, recents, places in classes and
+listening settings go to `api.shiurim.torahlearningtools.com`, to show them on
+their other devices. Both are ours, on Cloudflare. In a web preview the staging
+servers get them instead.
+
 Nothing else is fetched or sent: the catalog, notes, texts and fonts are in the app. A
 link to a class's page, or to the privacy policy, opens in the browser. There
-are no accounts, ads, analytics, crash reporting or tracking. Favorites,
-recents, positions, settings and downloads stay on the device; Android may
-include them in the person's own device backup.
+are no ads, analytics, crash reporting or tracking. Signed out, favorites,
+goals, recents, positions and settings stay on the device, and downloads always
+do; Android may include them in the person's own device backup.
 
 ## App content
 
@@ -40,7 +47,9 @@ include them in the person's own device backup.
 | Appeals to children | No |
 | News app, government app, financial features, health | No |
 | Advertising ID | No |
-| Data safety | Collects or shares any required user data: **Yes**, one type: App activity, In-app search history. Collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. A way to ask for deletion: No, nothing says whose it was |
+| Data safety | Collects or shares any required user data: **Yes**. App activity, In-app search history: collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. Nothing says whose it was, so nobody can ask for it to be deleted. Only from who signs in: Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. A way to ask for deletion: Yes, by the link below |
+| Account creation | Yes, optional: "Username and other authentication" (an email address and an emailed code) |
+| Delete account link | `https://accounts.torahlearningtools.com/delete`. In the app: Account, Delete account |
 
 ### Foreground service
 
