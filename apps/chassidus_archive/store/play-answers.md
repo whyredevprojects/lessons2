@@ -40,10 +40,16 @@ servers get them instead.
 The catalog, notes and texts are downloaded from `app-data.shiurim.torahlearningtools.com`
 (ours, on Cloudflare) when the app is first opened, and what is new in them later.
 Nothing else is fetched or sent. A
-link to a class's page, or to the privacy policy, opens in the browser. There
+link to a class's page, to the privacy policy, or to our page on searching with
+one's own AI, opens in the browser. There
 are no ads, analytics, crash reporting or tracking. Signed out, favorites,
 goals, recents, positions and settings stay on the device, and downloads always
 do; Android may include them in the person's own device backup.
+
+**No link to a donation page, anywhere in the app.** Google Play lets an app take
+donations outside its billing only for a tax-exempt organization, and Apple only
+an approved nonprofit; Google blocked AnkiDroid's updates over one such link in
+August 2026.
 
 ## App content
 

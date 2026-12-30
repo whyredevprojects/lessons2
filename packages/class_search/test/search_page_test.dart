@@ -109,6 +109,9 @@ class _Answers implements ClassAnswers {
   }
 
   @override
+  Uri? get ownAi => Uri.parse('https://example.org/ai');
+
+  @override
   void signIn(BuildContext context) => signIns++;
 }
 
@@ -333,11 +336,32 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(
-      find.textContaining('You have used your AI answers'),
+      find.textContaining('You have used all your AI answers for today'),
       findsOneWidget,
     );
     expect(find.text('Answer with AI'), findsNothing);
   });
+
+  for (final (why, says) in [
+    (AnswerRefusal.day, 'Today’s AI answers are used up'),
+    (AnswerRefusal.month, 'This month’s AI answers are used up'),
+    (AnswerRefusal.userDay, 'all your AI answers for today'),
+    (AnswerRefusal.userMonth, 'all your AI answers for this month'),
+  ]) {
+    testWidgets('run out (${why.name}): why, until when, and what else', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        withAnswers: (a) => a.stand = AnswersNow(signedIn: true, why: why),
+      );
+      await type(tester, 'how to be happy');
+      await tester.pump();
+      expect(find.textContaining(says), findsOneWidget);
+      expect(find.textContaining('There will be more from'), findsOneWidget);
+      expect(find.textContaining('example.org/ai'), findsOneWidget);
+    });
+  }
 
   testWidgets('no answers to be had, nothing about them', (tester) async {
     await pump(tester, withAnswers: (a) => a.stand = null);

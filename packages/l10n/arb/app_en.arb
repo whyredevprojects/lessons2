@@ -1395,18 +1395,23 @@
   "answerNone": "Nothing in the classes is close enough to answer this from.",
   "answerShort": "Ask in a few words more.",
   "answerFailed": "No answer came. Try again in a moment.",
-  "answerUsedUp": "AI answers are used up for now. They are back on {when}. Search works as always.",
-  "@answerUsedUp": {
+  "answerDayUsedUp": "Today’s AI answers are used up. Each one costs us money, so there is a small daily budget for everyone together.",
+  "answerMonthUsedUp": "This month’s AI answers are used up. Each one costs us money, so there is a small monthly budget for everyone together.",
+  "answerYourDayUsedUp": "You have used all your AI answers for today.",
+  "answerYourMonthUsedUp": "You have used all your AI answers for this month.",
+  "answerBack": "There will be more from {when}. Until then, search works as always.",
+  "@answerBack": {
     "placeholders": {
       "when": {
         "type": "String"
       }
     }
   },
-  "answerYoursUsedUp": "You have used your AI answers for now. You get more on {when}. Search works as always.",
-  "@answerYoursUsedUp": {
+  "answerOwnAi": "You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.",
+  "answerOwnAiHow": "How to connect it: {address}",
+  "@answerOwnAiHow": {
     "placeholders": {
-      "when": {
+      "address": {
         "type": "String"
       }
     }

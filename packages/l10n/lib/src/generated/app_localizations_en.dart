@@ -1967,13 +1967,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerFailed => 'No answer came. Try again in a moment.';
 
   @override
-  String answerUsedUp(String when) {
-    return 'AI answers are used up for now. They are back on $when. Search works as always.';
+  String get answerDayUsedUp =>
+      'Today’s AI answers are used up. Each one costs us money, so there is a small daily budget for everyone together.';
+
+  @override
+  String get answerMonthUsedUp =>
+      'This month’s AI answers are used up. Each one costs us money, so there is a small monthly budget for everyone together.';
+
+  @override
+  String get answerYourDayUsedUp =>
+      'You have used all your AI answers for today.';
+
+  @override
+  String get answerYourMonthUsedUp =>
+      'You have used all your AI answers for this month.';
+
+  @override
+  String answerBack(String when) {
+    return 'There will be more from $when. Until then, search works as always.';
   }
 
   @override
-  String answerYoursUsedUp(String when) {
-    return 'You have used your AI answers for now. You get more on $when. Search works as always.';
+  String get answerOwnAi =>
+      'You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.';
+
+  @override
+  String answerOwnAiHow(String address) {
+    return 'How to connect it: $address';
   }
 
   @override

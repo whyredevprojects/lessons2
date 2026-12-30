@@ -2771,17 +2771,47 @@ abstract class AppLocalizations {
   /// **'No answer came. Try again in a moment.'**
   String get answerFailed;
 
-  /// No description provided for @answerUsedUp.
+  /// No description provided for @answerDayUsedUp.
   ///
   /// In en, this message translates to:
-  /// **'AI answers are used up for now. They are back on {when}. Search works as always.'**
-  String answerUsedUp(String when);
+  /// **'Today’s AI answers are used up. Each one costs us money, so there is a small daily budget for everyone together.'**
+  String get answerDayUsedUp;
 
-  /// No description provided for @answerYoursUsedUp.
+  /// No description provided for @answerMonthUsedUp.
   ///
   /// In en, this message translates to:
-  /// **'You have used your AI answers for now. You get more on {when}. Search works as always.'**
-  String answerYoursUsedUp(String when);
+  /// **'This month’s AI answers are used up. Each one costs us money, so there is a small monthly budget for everyone together.'**
+  String get answerMonthUsedUp;
+
+  /// No description provided for @answerYourDayUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all your AI answers for today.'**
+  String get answerYourDayUsedUp;
+
+  /// No description provided for @answerYourMonthUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all your AI answers for this month.'**
+  String get answerYourMonthUsedUp;
+
+  /// No description provided for @answerBack.
+  ///
+  /// In en, this message translates to:
+  /// **'There will be more from {when}. Until then, search works as always.'**
+  String answerBack(String when);
+
+  /// No description provided for @answerOwnAi.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.'**
+  String get answerOwnAi;
+
+  /// No description provided for @answerOwnAiHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to connect it: {address}'**
+  String answerOwnAiHow(String address);
 
   /// No description provided for @answerLeft.
   ///

@@ -2052,13 +2052,31 @@ class AppLocalizationsHe extends AppLocalizations {
   String get answerFailed => 'לא התקבלה תשובה. אפשר לנסות שוב בעוד רגע.';
 
   @override
-  String answerUsedUp(String when) {
-    return 'תשובות ה־AI נוצלו לעת עתה. הן יחזרו ב־$when. החיפוש פועל כרגיל.';
+  String get answerDayUsedUp =>
+      'תשובות ה־AI של היום נוצלו. כל תשובה עולה לנו כסף, ולכן יש תקציב יומי קטן לכולם יחד.';
+
+  @override
+  String get answerMonthUsedUp =>
+      'תשובות ה־AI של החודש נוצלו. כל תשובה עולה לנו כסף, ולכן יש תקציב חודשי קטן לכולם יחד.';
+
+  @override
+  String get answerYourDayUsedUp => 'ניצלתם את כל תשובות ה־AI שלכם להיום.';
+
+  @override
+  String get answerYourMonthUsedUp => 'ניצלתם את כל תשובות ה־AI שלכם לחודש זה.';
+
+  @override
+  String answerBack(String when) {
+    return 'תשובות נוספות יהיו החל מ־$when. בינתיים החיפוש פועל כרגיל.';
   }
 
   @override
-  String answerYoursUsedUp(String when) {
-    return 'תשובות ה־AI שלכם נוצלו לעת עתה. עוד תשובות יהיו ב־$when. החיפוש פועל כרגיל.';
+  String get answerOwnAi =>
+      'אפשר גם לשאול ב־AI שלכם, כמו Claude או ChatGPT, והוא יחפש בשבילכם בתוך השיעורים.';
+
+  @override
+  String answerOwnAiHow(String address) {
+    return 'איך מחברים: $address';
   }
 
   @override
