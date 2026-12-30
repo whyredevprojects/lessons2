@@ -25,6 +25,7 @@ final class LibraryConfig {
     this.tabs = const [],
     this.menuItems = const [],
     this.settingsItems = const [],
+    this.fullPages = const [],
     this.pages = const [],
   });
 
@@ -70,7 +71,11 @@ final class LibraryConfig {
 
   /// Pages of the app's own over the shell, full screen, like Settings. Read
   /// once, when the router is made.
-  final List<RouteBase> pages;
+  final List<RouteBase> fullPages;
+
+  /// Pages of the app's own in the library's tab (a search, say), with paths
+  /// under its root. Open them with `openInLibrary`. Read once, as [tabs] is.
+  final List<GoRoute> pages;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

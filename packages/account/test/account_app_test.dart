@@ -50,7 +50,7 @@ class _App {
             tabs: [goalsTab()],
             menuItems: const [AccountMenuItem()],
             settingsItems: const [AccountSettingsItem()],
-            pages: accountPages(),
+            fullPages: accountPages(),
           ),
         ),
         ...goalsOverrides(store: device.goals, note: accountGoalsNote),
@@ -160,12 +160,17 @@ void main() {
     expect(app.location, '/account');
     expect(find.text(words.accountSignOut), findsOneWidget);
     expect(find.text(words.accountSynced(words.justNow)), findsOneWidget);
+    expect(
+      app.container.read(accountTokenProvider),
+      servers.sessions.keys.single,
+    );
 
     await app.tap(find.text(words.accountSignOut));
     await app.tap(find.text(words.accountSignOut).last);
     expect(app.location, '/');
     expect(app.container.read(accountProvider).session, isNull);
     expect(servers.sessions, isEmpty);
+    expect(app.container.read(accountTokenProvider), isNull);
     await app.close();
   });
 

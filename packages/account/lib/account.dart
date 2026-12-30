@@ -21,9 +21,11 @@ import 'src/ui/delete_page.dart';
 import 'src/ui/sign_in_page.dart';
 
 export 'src/account_api.dart' show AccountApi;
+export 'src/account_notifier.dart' show accountTokenProvider;
 export 'src/account_store.dart' show AccountStore;
 export 'src/saved_data.dart' show SavedData;
 export 'src/ui/account_host.dart' show AccountHost;
+export 'src/ui/account_scaffold.dart' show openSignIn;
 export 'src/ui/offers.dart'
     show AccountMenuItem, AccountSettingsItem, accountGoalsNote;
 
@@ -41,7 +43,7 @@ List<Override> accountOverrides({
   accountPrivacyProvider.overrideWithValue(privacy),
 ];
 
-/// The account's pages, for `LibraryConfig.pages`.
+/// The account's pages, for `LibraryConfig.fullPages`.
 List<RouteBase> accountPages() => [
   GoRoute(
     path: accountPath,

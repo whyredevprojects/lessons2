@@ -1869,4 +1869,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sleepTimerAtClassEnd => 'Sleep timer: end of this class';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get searchHint =>
+      'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.';
+
+  @override
+  String get searchByTitle => 'By title';
+
+  @override
+  String get searchInside => 'Inside the classes';
+
+  @override
+  String get searchByAi =>
+      'Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.';
+
+  @override
+  String get searchNoConnection =>
+      'Searching inside the classes needs an internet connection.';
+
+  @override
+  String get searchNothingInside => 'Nothing close to this inside the classes.';
+
+  @override
+  String searchAllClasses(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString classes';
+  }
+
+  @override
+  String searchAllMoments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString places';
+  }
 }

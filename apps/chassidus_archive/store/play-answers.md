@@ -7,7 +7,7 @@ and the forms together. The listing's text and images are in
 
 ## What the app sends anywhere
 
-Only requests for audio files, when a class is played or downloaded, to
+Requests for audio files, when a class is played or downloaded, to
 wherever its source keeps them:
 
 - `media.heichalapp.com` (Heichal Menachem)
@@ -16,7 +16,13 @@ wherever its source keeps them:
 - `audio.zichronos.app`
 - `anchor.fm`
 
-Nothing else is fetched: the catalog, notes, texts and fonts are in the app. A
+What is typed in the search goes to `search.shiurim.torahlearningtools.com`,
+the archive's own server, which passes it through OpenRouter to Google's
+language model to find classes by meaning. Nothing about the person goes with
+it. The server keeps the result under the words for a day, for whoever asks the
+same.
+
+Nothing else is fetched or sent: the catalog, notes, texts and fonts are in the app. A
 link to a class's page, or to the privacy policy, opens in the browser. There
 are no accounts, ads, analytics, crash reporting or tracking. Favorites,
 recents, positions, settings and downloads stay on the device; Android may
@@ -34,7 +40,7 @@ include them in the person's own device backup.
 | Appeals to children | No |
 | News app, government app, financial features, health | No |
 | Advertising ID | No |
-| Data safety | Collects or shares any required user data: **No** |
+| Data safety | Collects or shares any required user data: **Yes**, one type: App activity, In-app search history. Collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. A way to ask for deletion: No, nothing says whose it was |
 
 ### Foreground service
 

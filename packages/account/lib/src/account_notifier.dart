@@ -59,6 +59,16 @@ final accountProvider = NotifierProvider<AccountNotifier, AccountState>(
   AccountNotifier.new,
 );
 
+/// The token to send another server of ours as `Authorization: Bearer`; null
+/// while nobody is signed in, and once the server ended their session.
+final accountTokenProvider = Provider<String?>(
+  (ref) => ref.watch(
+    accountProvider.select(
+      (a) => (a.session?.ended ?? true) ? null : a.session?.token,
+    ),
+  ),
+);
+
 /// Who is signed in, and the syncing of what they save: soon after an edit, as
 /// the app starts and comes back, and again after a failure.
 class AccountNotifier extends Notifier<AccountState> {

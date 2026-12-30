@@ -421,5 +421,15 @@
   "sleepAddMinutes": "{count, plural, =1{הוספת דקה} =2{הוספת שתי דקות} other{הוספת {count} דקות}}",
   "sleepTimerOff": "כיבוי הטיימר",
   "sleepTimerLeft": "{count, plural, =1{טיימר שינה: נותרה דקה אחת} =2{טיימר שינה: נותרו שתי דקות} other{טיימר שינה: נותרו {count} דקות}}",
-  "sleepTimerAtClassEnd": "טיימר שינה: בסיום השיעור"
+  "sleepTimerAtClassEnd": "טיימר שינה: בסיום השיעור",
+  "search": "חיפוש",
+  "clear": "ניקוי",
+  "searchHint": "מגיד שיעור, ספר, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.",
+  "searchByTitle": "לפי הכותרת",
+  "searchInside": "בתוך השיעורים",
+  "searchByAi": "הקרובים בתוכנם תחילה. נמצא בידי AI, מתוך סיכומים שנכתבו בידי AI, וצפויות טעויות. המקור הוא השיעור עצמו.",
+  "searchNoConnection": "לחיפוש בתוך השיעורים נדרש חיבור לאינטרנט.",
+  "searchNothingInside": "אין דבר קרוב לזה בתוך השיעורים.",
+  "searchAllClasses": "כל {count} השיעורים",
+  "searchAllMoments": "כל {count} המקומות"
 }

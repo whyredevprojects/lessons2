@@ -1,0 +1,312 @@
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:app_shell/lecture_library.dart';
+import 'package:data_models/data_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import 'search_source.dart';
+
+const _location = '/search';
+
+/// The search page, for `LibraryConfig.pages`.
+GoRoute classSearchRoute() =>
+    GoRoute(path: 'search', builder: (context, state) => const SearchPage());
+
+/// Opens the search, for `LibraryConfig.appBarActions`.
+class SearchButton extends StatelessWidget {
+  const SearchButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: context.l10n.search,
+    icon: const Icon(Icons.search),
+    onPressed: () => openInLibrary(context, _location),
+  );
+}
+
+/// How long the typing rests before the server is asked.
+const _rest = Duration(milliseconds: 500);
+
+class SearchPage extends ConsumerStatefulWidget {
+  const SearchPage({super.key});
+
+  @override
+  ConsumerState<SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends ConsumerState<SearchPage> {
+  final _field = TextEditingController();
+  Timer? _timer;
+  String _text = '';
+  Future<List<FoundMoment>>? _moments;
+  bool _allClasses = false;
+  bool _allMoments = false;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _typed(String value) {
+    final text = value.trim();
+    if (text == _text) return;
+    _timer?.cancel();
+    setState(() {
+      _text = text;
+      _moments = null;
+      _allClasses = _allMoments = false;
+    });
+    if (text.length > 1) _timer = Timer(_rest, _ask);
+  }
+
+  void _ask() {
+    _timer?.cancel();
+    if (_text.length < 2) return;
+    final moments = ref.read(classSearchSourceProvider).moments(_text);
+    // Not an arrow: setState refuses a callback that gives a future.
+    setState(() {
+      _moments = moments;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Other languages to show, or another language to name things in: what was
+    // found is found again.
+    ref.listen(classSearchSourceProvider, (_, _) {
+      if (_moments != null) _ask();
+    });
+    final source = ref.watch(classSearchSourceProvider);
+    final words = context.l10n;
+    final asked = _text.length > 1;
+    final pages = asked ? source.pages(_text) : const <FoundPage>[];
+    final classes = asked ? source.classes(_text) : FoundClasses.none;
+    const few = 4;
+    final shown = _allClasses ? classes.length : classes.length.clamp(0, few);
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverToBoxAdapter(child: _box(words)),
+          ),
+          if (!asked)
+            _note(words.searchHint)
+          else ...[
+            if (pages.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: SliverToBoxAdapter(child: _Pages(pages)),
+              ),
+            if (classes.length > 0) ...[
+              _Heading(words.searchByTitle),
+              SliverList.builder(
+                itemCount: shown,
+                itemBuilder: (context, i) => _ClassRow(classes.at(i)),
+              ),
+              if (shown < classes.length)
+                _More(
+                  words.searchAllClasses(classes.length),
+                  () => setState(() => _allClasses = true),
+                ),
+            ],
+            _Heading(words.searchInside),
+            FutureBuilder(
+              key: ObjectKey(_moments),
+              future: _moments,
+              builder: (context, found) => _inside(words, found),
+            ),
+          ],
+          const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+        ],
+      ),
+    );
+  }
+
+  Widget _box(AppLocalizations words) => TextField(
+    controller: _field,
+    autofocus: true,
+    textInputAction: TextInputAction.search,
+    onChanged: _typed,
+    onSubmitted: (_) => _ask(),
+    decoration: InputDecoration(
+      hintText: words.search,
+      prefixIcon: const Icon(Icons.search),
+      border: const OutlineInputBorder(),
+      suffixIcon: _text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: words.clear,
+              icon: const Icon(Icons.close),
+              onPressed: () {
+                _field.clear();
+                _typed('');
+              },
+            ),
+    ),
+  );
+
+  Widget _inside(
+    AppLocalizations words,
+    AsyncSnapshot<List<FoundMoment>> found,
+  ) {
+    if (found.hasError) {
+      return SliverToBoxAdapter(
+        child: ListTile(
+          leading: const Icon(Icons.cloud_off_outlined),
+          title: Text(words.searchNoConnection),
+          trailing: TextButton(onPressed: _ask, child: Text(words.retry)),
+        ),
+      );
+    }
+    final moments = found.data;
+    if (moments == null) {
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+    if (moments.isEmpty) return _note(words.searchNothingInside);
+    const few = 10;
+    final shown = _allMoments ? moments.length : moments.length.clamp(0, few);
+    return SliverMainAxisGroup(
+      slivers: [
+        _note(words.searchByAi),
+        SliverList.builder(
+          itemCount: shown,
+          itemBuilder: (context, i) => _MomentRow(moments[i]),
+        ),
+        if (shown < moments.length)
+          _More(
+            words.searchAllMoments(moments.length),
+            () => setState(() => _allMoments = true),
+          ),
+      ],
+    );
+  }
+
+  Widget _note(String text) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+    ),
+  );
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+    sliver: SliverToBoxAdapter(
+      child: Semantics(
+        header: true,
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    ),
+  );
+}
+
+class _More extends StatelessWidget {
+  const _More(this.text, this.onPressed);
+
+  final String text;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    sliver: SliverToBoxAdapter(
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(onPressed: onPressed, child: Text(text)),
+      ),
+    ),
+  );
+}
+
+class _Pages extends StatelessWidget {
+  const _Pages(this.pages);
+
+  final List<FoundPage> pages;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final page in pages)
+        ActionChip(
+          // A series often has the name of the sefer it is on.
+          avatar: page.target is SeriesUserTarget
+              ? const Icon(Icons.playlist_play)
+              : null,
+          label: Text(
+            joinIsolated([page.title, context.l10n.classCount(page.count)]),
+          ),
+          onPressed: () => navigateToTarget(context, page.target),
+        ),
+    ],
+  );
+}
+
+class _ClassRow extends StatelessWidget {
+  const _ClassRow(this.lecture);
+
+  final Lecture lecture;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    title: Text(lecture.title),
+    subtitle: switch (lecture.subtitle) {
+      final subtitle? => Text(subtitle),
+      null => null,
+    },
+    onTap: () => navigateToTarget(context, UserTarget.lecture(lecture.id)),
+  );
+}
+
+/// Opens the class and plays it from there.
+class _MomentRow extends ConsumerWidget {
+  const _MomentRow(this.moment);
+
+  final FoundMoment moment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final FoundMoment(:lecture, :at, :title) = moment;
+    return ListTile(
+      leading: const Icon(Icons.play_arrow),
+      title: Text(directed(title)),
+      subtitle: Text(
+        joinIsolated([ltr(clockTime(at)), lecture.title, ?lecture.subtitle]),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      onTap: () {
+        navigateToTarget(context, UserTarget.lecture(lecture.id));
+        unawaited(
+          ref.read(playbackProvider.notifier).load(lecture, startAt: at),
+        );
+      },
+    );
+  }
+}

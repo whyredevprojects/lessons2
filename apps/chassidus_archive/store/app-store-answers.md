@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://archive.shiurim.torahlearningtools.com/about/privacy` |
-| Data collection | **Data Not Collected** |
+| Data collection | One type: **Search History**, for App Functionality, not linked to the person, not used for tracking |
 
 ## Pricing and Availability
 
@@ -33,7 +33,8 @@ is in `metadata/ios/`.
 - Notes:
 
 > The app plays recorded Torah classes and shows the Hebrew books they teach.
-> It has no accounts, ads or purchases, and collects no data. To try it: Home,
+> It has no accounts, ads or purchases. What is typed in the search is sent to
+> our server to find classes, with nothing about the person. To try it: Home,
 > Seforim, Tanya, then any class; or Library, Tanya, Chapter 2, and press a
 > line to hear it explained.
 >

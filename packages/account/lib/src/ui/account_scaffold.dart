@@ -11,6 +11,9 @@ const signInPath = '$accountPath/sign-in';
 const addDataPath = '$accountPath/add';
 const deleteAccountPath = '$accountPath/delete';
 
+/// Opens the sign-in page, for what needs one; it comes back here after.
+Future<void> openSignIn(BuildContext context) => context.push(signInPath);
+
 /// Leaves the account's pages for what is under them; for the app's first when
 /// there is nothing.
 void leaveAccountPages(GoRouter router) {

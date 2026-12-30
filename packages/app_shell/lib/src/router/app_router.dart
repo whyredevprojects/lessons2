@@ -25,7 +25,7 @@ GoRouter appRouter(Ref ref) {
     routes: [
       downloadsRoute(),
       settingsRoute(),
-      ...ref.read(libraryConfigProvider).pages,
+      ...ref.read(libraryConfigProvider).fullPages,
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShellWrapper(navigationShell: navigationShell, state: state),

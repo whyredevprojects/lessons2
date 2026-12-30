@@ -1354,5 +1354,31 @@
       }
     }
   },
-  "sleepTimerAtClassEnd": "Sleep timer: end of this class"
+  "sleepTimerAtClassEnd": "Sleep timer: end of this class",
+  "search": "Search",
+  "clear": "Clear",
+  "searchHint": "A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.",
+  "searchByTitle": "By title",
+  "searchInside": "Inside the classes",
+  "searchByAi": "Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.",
+  "searchNoConnection": "Searching inside the classes needs an internet connection.",
+  "searchNothingInside": "Nothing close to this inside the classes.",
+  "searchAllClasses": "All {count} classes",
+  "@searchAllClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchAllMoments": "All {count} places",
+  "@searchAllMoments": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  }
 }

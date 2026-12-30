@@ -101,7 +101,7 @@ Future<void> bootstrapShaarHayichud() async {
             tabs: [goalsTab()],
             menuItems: const [AccountMenuItem()],
             settingsItems: const [AccountSettingsItem()],
-            pages: accountPages(),
+            fullPages: accountPages(),
           ),
         ),
         ...goalsOverrides(

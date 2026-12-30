@@ -37,7 +37,7 @@ LibraryConfig emunasLibrary(
   ],
   menuItems: const [AccountMenuItem()],
   settingsItems: const [AccountSettingsItem()],
-  pages: accountPages(),
+  fullPages: accountPages(),
 );
 
 String tanyaName(AppLocalizations words) => words.pick(en: 'Tanya', he: 'תניא');

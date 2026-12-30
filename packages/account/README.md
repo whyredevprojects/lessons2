@@ -26,7 +26,7 @@ libraryConfigProvider.overrideWithValue(
   LibraryConfig(
     menuItems: const [AccountMenuItem()],
     settingsItems: const [AccountSettingsItem()],
-    pages: accountPages(),
+    fullPages: accountPages(),
   ),
 ),
 ...goalsOverrides(store: goals, note: accountGoalsNote),

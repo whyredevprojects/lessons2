@@ -4,6 +4,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart';
+import 'package:class_search/class_search.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:goals/goals.dart';
@@ -17,6 +18,7 @@ import 'archive_app.dart';
 import 'src/archive_content.dart';
 import 'src/archive_library.dart';
 import 'src/archive_notes.dart';
+import 'src/archive_search.dart';
 import 'src/archive_study_guide.dart';
 import 'src/catalog_index.dart';
 import 'src/sefarim_text.dart';
@@ -49,7 +51,8 @@ Future<void> bootstrapArchive() async {
     ),
   );
 
-  // Everything but the audio is in the app: nothing is fetched or refreshed.
+  // Everything but the audio and the search inside classes is in the app:
+  // nothing is refreshed.
   final catalog = await compute(parseCatalog, await loadAsset(catalogAsset));
   final books = parseLibrary(await loadAsset(contentsAsset));
   final index = CatalogIndex(catalog);
@@ -59,6 +62,9 @@ Future<void> bootstrapArchive() async {
     source: ArchiveNotes(index, loadAsset),
     languages: await HiveNotesLanguageStore.open(),
   );
+
+  final names = CatalogNames(index);
+  final meaning = MeaningSearch(searchServer);
 
   runApp(
     ProviderScope(
@@ -85,6 +91,13 @@ Future<void> bootstrapArchive() async {
             catalog,
             books,
             plugins: [SefarimPlugin(sefarim), notes],
+          ),
+        ),
+        classSearchSourceProvider.overrideWith(
+          (ref) => ArchiveSearch(
+            ref.watch(contentDataSourceProvider) as ArchiveContent,
+            names: names,
+            meaning: meaning,
           ),
         ),
         ...goalsOverrides(
