@@ -10,7 +10,9 @@ likes.
 
 ### Screens (`lib/src/screens/`)
 
-- `HomeScreen` — hero image + top-level tiles + recent items grid.
+- `HomeScreen` — hero image + top-level items + recent items. The items are
+  compact rows (small tiles on wider screens); they are cards only when one of
+  them has an image.
   Callbacks: `onTopLevelItemTapped`, `onRecentItemTapped`, `onViewAllRecents`.
 - `NavigationTagScreen` — list of `NavigationChild`s under a tag.
 - `LectureScreen` — lecture detail view (play controls, resources, favorite).
