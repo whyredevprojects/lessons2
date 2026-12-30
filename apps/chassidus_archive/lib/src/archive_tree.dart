@@ -66,7 +66,8 @@ class ArchiveTree {
   /// Of one subject's classes, more than this are listed by speaker.
   static const _manySpeakers = 60;
 
-  /// A speaker with fewer classes is listed apart.
+  /// A speaker with fewer classes is listed apart, and one with a single class
+  /// apart from those too: imports keep adding speakers of one class.
   static const _few = 10;
 
   /// Of what a speaker taught more than once, more classes than this are listed
@@ -118,6 +119,14 @@ class ArchiveTree {
           },
       ];
     }
+    if (scope.isOfFew && !scope.isSpeakers) {
+      final all = rowsOf(_up(scope));
+      final counts = _bySpeakerId(all);
+      return [
+        for (final row in all)
+          if (_apart(recording(row).speaker, counts) == scope.last) row,
+      ];
+    }
     List<int> rows;
     var subjects = scope.subjects;
     if (!scope.anySpeaker) {
@@ -126,10 +135,9 @@ class ArchiveTree {
       rows = [
         for (final s in index.catalog.speakers)
           if (!s.isRebbe &&
-              (!scope.parts.contains(Scope.fewClasses) || _isFew(s)))
+              (scope.last == Scope.speakersPart || _viewOf(s) == scope.last))
             ...index.rowsOfSpeaker(s.id),
-        if (!scope.parts.contains(Scope.fewClasses))
-          ...index.rowsOfSpeaker(null),
+        if (scope.last == Scope.speakersPart) ...index.rowsOfSpeaker(null),
       ];
     } else if (subjects.isNotEmpty) {
       final smallest = subjects.reduce(
@@ -195,10 +203,10 @@ class ArchiveTree {
           return null;
         case SpeakerRole.rebbeCollection:
           return this.scope(rebbeId!);
-        case SpeakerRole.teacher when _countOf(scope.speaker) < _few:
-          return this.scope(
-            this.scope(Scope.speakersPart)!.view(Scope.fewClasses),
-          );
+        case SpeakerRole.teacher:
+          if (_viewOf(index.speaker[scope.speaker]!) case final view?) {
+            return this.scope(this.scope(Scope.speakersPart)!.view(view));
+          }
         default:
       }
     }
@@ -241,7 +249,10 @@ class ArchiveTree {
       return all.skip((page - 1) * _long).take(_long).toList();
     }
     final rows = rowsOf(scope);
-    if (scope.last == Scope.teachers) return _bySpeaker(_up(scope), rows);
+    if (scope.last == Scope.teachers) {
+      return _bySpeaker(_up(scope), rows, on: scope);
+    }
+    if (scope.isOfFew) return _bySpeaker(scope, rows);
     if (scope.last == Scope.series) return _series(scope, rows);
     if (scope.facet case final facet?) return _facetPage(scope, facet, rows);
 
@@ -271,7 +282,72 @@ class ArchiveTree {
 
   // Speakers.
 
-  bool _isFew(Speaker s) => _countOf(s.id) < _few;
+  /// The view that lists a speaker of [count] classes apart from those of
+  /// more; null for none.
+  static String? _viewFor(int count) => switch (count) {
+    <= 1 => Scope.oneClass,
+    < _few => Scope.fewClasses,
+    _ => null,
+  };
+
+  /// The view of the speakers' page that lists [s]; null for the page itself.
+  String? _viewOf(Speaker s) => _viewFor(_countOf(s.id));
+
+  /// The same on another page, of [counts] classes by speaker. Only teachers
+  /// are listed apart.
+  static String? _apart(Speaker? s, Map<int?, int> counts) =>
+      s?.role == SpeakerRole.teacher ? _viewFor(counts[s!.id]!) : null;
+
+  Map<int?, int> _bySpeakerId(List<int> rows) {
+    final counts = <int?, int>{};
+    for (final r in rows) {
+      final id = recording(r).speaker?.id;
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  /// On [page], the ways to the teachers it lists apart, given how many
+  /// classes each of its teachers has there.
+  List<Entry> _fewFolders(Scope page, Iterable<int> counts) {
+    final few = counts.where((n) => _viewFor(n) == Scope.fewClasses).toList();
+    final one = counts.where((n) => _viewFor(n) == Scope.oneClass).length;
+    return [
+      if (few.isNotEmpty)
+        FolderEntry(
+          page.view(Scope.fewClasses),
+          Bilingual(
+            few.length == 1 ? '1 more speaker' : '${few.length} more speakers',
+            few.length == 1
+                ? 'עוד מגיד שיעור אחד'
+                : 'עוד ${few.length} מגידי שיעור',
+          ),
+          few.fold(0, (sum, n) => sum + n),
+          isName: false,
+        ),
+      if (one > 0)
+        FolderEntry(
+          page.view(Scope.oneClass),
+          Bilingual(
+            one == 1
+                ? '1 speaker with one class'
+                : '$one speakers with one class each',
+            one == 1
+                ? 'מגיד שיעור אחד עם שיעור אחד'
+                : '$one מגידי שיעור עם שיעור אחד כל אחד',
+          ),
+          one,
+          isName: false,
+        ),
+    ];
+  }
+
+  /// By name, apart from the title before it, for speakers of as many classes.
+  String _speakerKey(Speaker s) =>
+      ((inHebrew ? s.name.he ?? s.name.en : s.name.en ?? s.name.he) ?? '')
+          .toLowerCase()
+          .replaceFirst(RegExp("^(rabbi|reb|הרב|ר'|ר׳) "), '');
+
   int _countOf(int? speaker) =>
       index.rowsOfSpeaker(speaker).where((r) => _in[r]).length;
 
@@ -280,27 +356,23 @@ class ArchiveTree {
     final teachers = [
       for (final s in index.catalog.speakers)
         if (s.role == SpeakerRole.teacher && _countOf(s.id) > 0) s,
-    ]..sort((a, b) => _countOf(b.id).compareTo(_countOf(a.id)));
-    final few = teachers.where(_isFew).toList();
+    ];
+    final counts = {for (final s in teachers) s: _countOf(s.id)};
+    final keys = {for (final s in teachers) s: _speakerKey(s)};
+    teachers.sort((a, b) {
+      final byCount = counts[b]!.compareTo(counts[a]!);
+      return byCount != 0 ? byCount : keys[a]!.compareTo(keys[b]!);
+    });
+    Iterable<Speaker> listedOn(String? view) =>
+        teachers.where((s) => _viewFor(counts[s]!) == view);
     List<Entry> folders(Iterable<Speaker> speakers) => [
       for (final s in speakers)
         FolderEntry(Scope.speakerId(s.id), s.name, _countOf(s.id)),
     ];
-    if (scope.last == Scope.fewClasses) return folders(few);
+    if (scope.last != Scope.speakersPart) return folders(listedOn(scope.last));
     return [
-      ...folders(teachers.where((s) => !_isFew(s))),
-      if (few.isNotEmpty)
-        FolderEntry(
-          scope.view(Scope.fewClasses),
-          Bilingual(
-            few.length == 1 ? '1 more speaker' : '${few.length} more speakers',
-            few.length == 1
-                ? 'עוד מגיד שיעור אחד'
-                : 'עוד ${few.length} מגידי שיעור',
-          ),
-          few.fold(0, (n, s) => n + _countOf(s.id)),
-          isName: false,
-        ),
+      ...folders(listedOn(null)),
+      ..._fewFolders(scope, counts.values),
       ...folders(
         index.catalog.speakers.where(
           (s) => s.role == SpeakerRole.collection && _countOf(s.id) > 0,
@@ -352,12 +424,13 @@ class ArchiveTree {
     ];
   }
 
-  List<Entry> _bySpeaker(Scope scope, List<int> rows) {
-    final counts = <int?, int>{};
-    for (final r in rows) {
-      final id = recording(r).speaker?.id;
-      counts[id] = (counts[id] ?? 0) + 1;
-    }
+  /// [scope]'s classes by speaker, as listed [on] its page or a view of it. In
+  /// a long list the teachers of few classes are apart, on pages of their own.
+  List<Entry> _bySpeaker(Scope scope, List<int> rows, {Scope? on}) {
+    final page = on ?? scope;
+    final counts = _bySpeakerId(rows);
+    final split = counts.length > _long && !page.isOfFew;
+    bool isApart(int? id) => split && _apart(index.speaker[id], counts) != null;
     // The Rebbe first and apart, then who teaches the most.
     int rank(int? id) => id == null
         ? 3
@@ -366,19 +439,37 @@ class ArchiveTree {
             SpeakerRole.teacher => 1,
             SpeakerRole.collection => 2,
           };
+    final keys = {
+      for (final id in counts.keys)
+        id: switch (index.speaker[id]) {
+          final s? => _speakerKey(s),
+          null => '',
+        },
+    };
     final ids = counts.keys.toList()
       ..sort((a, b) {
         final byRank = rank(a).compareTo(rank(b));
-        return byRank != 0 ? byRank : counts[b]!.compareTo(counts[a]!);
+        if (byRank != 0) return byRank;
+        final byCount = counts[b]!.compareTo(counts[a]!);
+        return byCount != 0 ? byCount : keys[a]!.compareTo(keys[b]!);
       });
-    return [
-      for (final id in ids)
+    List<Entry> folders(bool Function(int? id) where) => [
+      for (final id in ids.where(where))
         FolderEntry(
           scope.by(id),
           index.speaker[id]?.name ?? unknownSpeaker,
           counts[id]!,
           isName: id != null,
         ),
+    ];
+    return [
+      ...folders((id) => rank(id) < 2 && !isApart(id)),
+      if (split)
+        ..._fewFolders(page, [
+          for (final id in ids)
+            if (rank(id) == 1) counts[id]!,
+        ]),
+      ...folders((id) => rank(id) >= 2),
     ];
   }
 
@@ -846,6 +937,7 @@ class ArchiveTree {
             under.speaker == at.speaker &&
             under.anySpeaker == at.anySpeaker &&
             under.last != Scope.teachers &&
+            !under.isOfFew &&
             rowsOf(under).toSet().containsAll(needed)) {
           final found = search(under);
           if (found != null) return found;
