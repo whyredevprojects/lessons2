@@ -41,6 +41,13 @@ where it is and what narrows it. Its rules, which
 - **The Rebbe is first and apart**, never listed, ranked or counted with the
   speakers. The data says who that is.
 
+## The reader's shiurim
+
+`sefarim_text.dart` makes them of the data's speaker and round: a teacher who
+taught a sefer ten times has ten, and one with no round has one. A shiur's id
+is saved on devices with the speaker's, which stands for it on a chapter where
+that round isn't.
+
 ## The study guides
 
 `archive_study_guide.dart` makes them from the notes of the classes that learn
