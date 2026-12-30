@@ -37,7 +37,9 @@ listening settings go to `api.shiurim.torahlearningtools.com`, to show them on
 their other devices. Both are ours, on Cloudflare. In a web preview the staging
 servers get them instead.
 
-Nothing else is fetched or sent: the catalog, notes, texts and fonts are in the app. A
+The catalog, notes and texts are downloaded from `app-data.shiurim.torahlearningtools.com`
+(ours, on Cloudflare) when the app is first opened, and what is new in them later.
+Nothing else is fetched or sent. A
 link to a class's page, or to the privacy policy, opens in the browser. There
 are no ads, analytics, crash reporting or tracking. Signed out, favorites,
 goals, recents, positions and settings stay on the device, and downloads always

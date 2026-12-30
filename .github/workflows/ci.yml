@@ -29,5 +29,9 @@ jobs:
           melos: 'true'
       - name: Analyze
         run: melos analyze
+      # Its tests read the whole archive, as the app downloads it.
+      - name: Fetch the Chassidus archive's data
+        working-directory: apps/chassidus_archive
+        run: dart run tool/fetch_data.dart ${{ github.base_ref == 'staging' && '--staging' || '' }}
       - name: Test
         run: melos test

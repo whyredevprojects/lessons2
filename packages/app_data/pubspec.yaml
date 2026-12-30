@@ -1,0 +1,23 @@
+name: app_data
+description: >-
+  The data an app shows, downloaded the first time it is opened, kept on the
+  device and brought up to date, with the screen for the first time.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  l10n:
+    path: ../l10n
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  connectivity_plus: ^7.3.2
+  crypto: ^3.0.6
+  http: ^1.2.0
+  intl: any
+  path_provider: ^2.1.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

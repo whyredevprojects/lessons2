@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:app_data/app_data.dart' show LoadFile;
 import 'package:app_shell/app_shell.dart'
     show interfaceLanguageProvider, interfaceWordsProvider;
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart' show ClassNotesPlugin;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -13,7 +13,6 @@ import 'package:text_shell/text_shell_plugin.dart';
 
 import 'archive_notes.dart';
 import 'sefarim_text.dart';
-import 'snapshot_files.dart';
 
 /// The study guides beside the sefarim, put together from the notes on the
 /// classes that learn a chapter: each part of a class, in the order it is
@@ -26,7 +25,7 @@ class ArchiveStudyGuides {
   ArchiveStudyGuides(this.sefarim, this._load);
 
   final SefarimText sefarim;
-  final LoadAsset _load;
+  final LoadFile _load;
 
   /// How many readings in a row make a chapter one the class learns; fewer is
   /// a line quoted on the way.
@@ -53,7 +52,7 @@ class ArchiveStudyGuides {
 
   Future<Map<String, RecordingNotes>> _read(int pack) async => {
     for (final MapEntry(:key, :value) in parseNotes(
-      await _load(notesAsset(pack)),
+      await _load(notesFile(pack)),
     ).entries)
       if (sefarim.chaptersOfClass.containsKey(key)) key: value,
   };

@@ -27,7 +27,7 @@ This is a Melos-managed Dart/Flutter workspace.
 ```
 lessons2/
 ├── apps/
-│   ├── chassidus_archive/     # The Chassidus archive (app_shell): bundled catalog, notes and seforim
+│   ├── chassidus_archive/     # The Chassidus archive (app_shell): downloaded catalog, notes and seforim
 │   ├── demo/                  # Flutter app entry point (runnable demo)
 │   ├── emunas/                # Emunas: Harav Moshe Wolfson's shiurim (app_shell), bundled catalog and notes
 │   └── shaar_hayichud/        # Shaar HaYichud: the book's text first (text_shell), real CDN audio
@@ -36,6 +36,7 @@ lessons2/
 │   ├── data_models/           # Freezed/JSON models + ContentDataSource interface
 │   ├── data_mock/             # In-memory mock ContentDataSource implementation
 │   ├── app_services/          # Caching + local user state (Hive) services
+│   ├── app_data/              # An app's data: downloaded on first launch, kept, brought up to date
 │   ├── offline/               # Lecture download management (Hive + background_downloader)
 │   ├── ui/                    # Pure, reusable Flutter widgets and screens
 │   ├── app_core/              # Shell-independent Riverpod providers: playback, completions, favorites, downloads…
@@ -85,8 +86,8 @@ chassidus_archive (apps/chassidus_archive)
   ├── app_shell
   ├── text_library (the seforim, as a tab) ──> text_shell
   ├── study_guide (beside the seforim, filled from the classes' notes)
-  └── chassidus_archive_data, chassidus_archive_snapshot (all the data but the
-      audio; the chassidus-archive repo)
+  ├── app_data (downloads all of its data but the audio)
+  └── chassidus_archive_data (reads it; the chassidus-archive repo)
 
 shaar_hayichud (apps/shaar_hayichud)
   ├── text_sections (its layout of the text) ──> text_shell
@@ -112,6 +113,8 @@ shaar_hayichud (apps/shaar_hayichud)
   recents).
 - **`offline`** manages lecture audio downloads on-device. Uses `background_downloader`
   on IO platforms and a no-op stub on web via conditional imports.
+- **`app_data`** downloads the data of an app that doesn't ship it, on the
+  first launch and when there is something new, with the screen for it.
 - **`ui`** contains presentation-only screens and widgets. No Riverpod, no
   routing — it takes callbacks and data in, emits events out.
 - **`app_core`** holds everything stateful that does not depend on how an app
@@ -167,7 +170,7 @@ shaar_hayichud (apps/shaar_hayichud)
   [apps/emunas/README.md](apps/emunas/README.md).
 - **`chassidus_archive`** maps the
   [chassidus-archive](https://github.com/yringler/chassidus-archive)
-  repository's data (two packages of its own) onto the lecture library, by
+  repository's data (downloaded, `packages/app_data`) onto the lecture library, by
   speaker, sefer, calendar and topic, with the same language filter: [apps/chassidus_archive/README.md](apps/chassidus_archive/README.md).
 - **`shaar_hayichud`** builds a `ShaarHayichudContentDataSource` from the
   catalog published by

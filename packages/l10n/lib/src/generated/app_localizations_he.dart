@@ -2095,4 +2095,44 @@ class AppLocalizationsHe extends AppLocalizations {
   String answerSource(int number, String time) {
     return 'מקור $number, השמעה מ־$time';
   }
+
+  @override
+  String get dataOnce =>
+      'נדרש חיבור חד־פעמי לאינטרנט כדי להוריד את הטקסטים ואת רשימת השיעורים. אחר כך האינטרנט נחוץ רק לשיעורים שלא הורדו למכשיר.';
+
+  @override
+  String get dataDownloading => 'הורדת הטקסטים ורשימת השיעורים…';
+
+  @override
+  String get dataOffline =>
+      'אין חיבור לאינטרנט. ההורדה תתחיל מעצמה כשיהיה חיבור.';
+
+  @override
+  String get dataServer =>
+      'ההורדה אינה פועלת כרגע. ייעשה ניסיון נוסף באופן אוטומטי.';
+
+  @override
+  String get dataNoRoom => 'אין די מקום פנוי במכשיר. ההורדה תימשך כשיהיה מקום.';
+
+  @override
+  String get dataOldApp =>
+      'גרסה זו של האפליקציה ישנה מכדי לקבל את הטקסטים. יש לעדכן את האפליקציה.';
+
+  @override
+  String get dataTryNow => 'ניסיון נוסף עכשיו';
+
+  @override
+  String get dataKept => 'כל מה שנשמר עדיין כאן.';
+
+  @override
+  String dataRest(String percent) {
+    return 'הורדת שאר הטקסטים והסיכומים: $percent';
+  }
+
+  @override
+  String get dataRestOffline =>
+      'שאר הטקסטים והסיכומים יורדו כשיהיה חיבור לאינטרנט.';
+
+  @override
+  String get dataRestStopped => 'שאר הטקסטים והסיכומים יורדו מאוחר יותר.';
 }

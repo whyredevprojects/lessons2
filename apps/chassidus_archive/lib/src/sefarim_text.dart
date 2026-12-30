@@ -1,8 +1,8 @@
+import 'package:app_data/app_data.dart' show LoadFile;
 import 'package:app_shell/app_shell.dart'
     show hiddenLanguagesProvider, interfaceWordsProvider, playbackProvider;
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:data_models/data_models.dart' show ContentNotFoundException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -18,9 +18,8 @@ import 'archive_content.dart' show NameIn;
 import 'archive_tree.dart' show ArchiveTree;
 import 'catalog_index.dart';
 import 'sefarim.dart';
-import 'snapshot_files.dart';
 
-/// The bundled sefarim, for the text reader: their words, and which classes
+/// The archive's sefarim, for the text reader: their words, and which classes
 /// read which lines.
 class SefarimText implements TextSource {
   SefarimText(this.index, this.books, this._load)
@@ -46,7 +45,7 @@ class SefarimText implements TextSource {
   TextLibrary _libraryIn(AppLocalizations words) =>
       words.isHebrew ? _hebrew : library;
 
-  final LoadAsset _load;
+  final LoadFile _load;
   final Map<String, BookChapter> _chapters;
 
   /// The chapters each class reads, in the sefer's order.
@@ -68,7 +67,7 @@ class SefarimText implements TextSource {
   }
 
   Future<Map<String, ChapterText>> _read(int pack) async =>
-      parseChapters(await _load(textsAsset(pack)));
+      parseChapters(await _load(textsFile(pack)), (id) => _chapters[id]!);
 
   /// The lines that are notes in the text, of the chapters read so far.
   final _notes = <String>{};

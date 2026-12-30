@@ -2824,6 +2824,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source {number}, play from {time}'**
   String answerSource(int number, String time);
+
+  /// No description provided for @dataOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'A one-time internet connection is needed to download the texts and the catalog. After that, internet is only needed for classes you haven\'t downloaded.'**
+  String get dataOnce;
+
+  /// No description provided for @dataDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the texts and the catalog…'**
+  String get dataDownloading;
+
+  /// No description provided for @dataOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no internet connection. The download will start by itself when there is.'**
+  String get dataOffline;
+
+  /// No description provided for @dataServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The download isn\'t working right now. It will be tried again by itself.'**
+  String get dataServer;
+
+  /// No description provided for @dataNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'There isn\'t enough room on this device. The download will go on when there is.'**
+  String get dataNoRoom;
+
+  /// No description provided for @dataOldApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app is too old to get its texts. Please update the app.'**
+  String get dataOldApp;
+
+  /// No description provided for @dataTryNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Try now'**
+  String get dataTryNow;
+
+  /// No description provided for @dataKept.
+  ///
+  /// In en, this message translates to:
+  /// **'What you saved is still here.'**
+  String get dataKept;
+
+  /// No description provided for @dataRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the rest of the texts and notes: {percent}'**
+  String dataRest(String percent);
+
+  /// No description provided for @dataRestOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of the texts and notes will download when there is internet.'**
+  String get dataRestOffline;
+
+  /// No description provided for @dataRestStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of the texts and notes will download later.'**
+  String get dataRestStopped;
 }
 
 class _AppLocalizationsDelegate
