@@ -230,6 +230,25 @@ void main() {
     await app.close();
   });
 
+  testWidgets('a passkey refused once it was made is not left on the phone', (
+    tester,
+  ) async {
+    final phone = FakePasskeys();
+    final app = await start(tester, null, phone);
+    app.router.go('/account');
+    await app.settle();
+    await app.signIn('a@x.com');
+    await app.tap(find.byKey(TestKeys.accountPasskey));
+    phone.meanwhile = () => servers.fresh = false;
+    await app.tap(find.text(words.accountContinue));
+    expect(phone.forgotten, ['passkey']);
+    phone.meanwhile = null;
+    await tester.enterText(find.byKey(TestKeys.accountCode), FakeServers.code);
+    await app.settle();
+    expect(servers.passkeys, {'passkey': 'a@x.com'});
+    await app.close();
+  });
+
   testWidgets('no word of passkeys where there are none', (tester) async {
     final app = await start(tester);
     app.router.go('/account');

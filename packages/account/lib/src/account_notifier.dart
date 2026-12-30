@@ -222,7 +222,9 @@ class AccountNotifier extends Notifier<AccountState> {
       who = await _api.signInWithPasskey(ticket, answer);
     } on AccountError catch (e) {
       if (e.code == 'passkey_unknown') {
-        unawaited(phone.forget(options, answer['id'] as String));
+        unawaited(
+          phone.forget(options['rpId'] as String, answer['id'] as String),
+        );
       }
       rethrow;
     }
@@ -318,9 +320,23 @@ class AccountNotifier extends Notifier<AccountState> {
   /// long ago to add one, until [confirm].
   Future<bool> addPasskey() => _asked((token) async {
     final (:options, :ticket) = await _api.passkeyQuestion(token: token);
-    final answer = await ref.read(devicePasskeysProvider).make(options);
+    final phone = ref.read(devicePasskeysProvider);
+    final answer = await phone.make(options);
     if (answer == null) return false;
-    await _api.addPasskey(token, ticket, answer);
+    try {
+      await _api.addPasskey(token, ticket, answer);
+    } on AccountError catch (e) {
+      // After anything else it may have been added all the same.
+      if (e.code != AccountError.offline && e.code != 'server') {
+        unawaited(
+          phone.forget(
+            (options['rp'] as Map)['id'] as String,
+            answer['id'] as String,
+          ),
+        );
+      }
+      rethrow;
+    }
     return true;
   });
 

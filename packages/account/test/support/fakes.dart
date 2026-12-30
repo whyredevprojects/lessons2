@@ -115,10 +115,14 @@ class FakeServers {
       case '/api/passkeys/options':
         if (!fresh) return json({'error': 'not_fresh'}, 403);
         return json({
-          'options': {'challenge': 'AAAA'},
+          'options': {
+            'challenge': 'AAAA',
+            'rp': {'id': 'torahlearningtools.com'},
+          },
           'ticket': 'ticket',
         });
       case '/api/passkeys/add':
+        if (!fresh) return json({'error': 'not_fresh'}, 403);
         passkeys[(body['response'] as Map)['id'] as String] = email;
         return json({'ok': true});
       case '/api/delete':
@@ -173,12 +177,17 @@ class FakePasskeys extends DevicePasskeys {
   var willing = true;
   final forgotten = <String>[];
 
+  /// Runs while the listener is asked to make one.
+  void Function()? meanwhile;
+
   @override
   Future<bool> available() async => true;
 
   @override
-  Future<Map<String, dynamic>?> make(Map<String, dynamic> options) async =>
-      willing ? {'id': kept = 'passkey'} : null;
+  Future<Map<String, dynamic>?> make(Map<String, dynamic> options) async {
+    meanwhile?.call();
+    return willing ? {'id': kept = 'passkey'} : null;
+  }
 
   @override
   Future<Map<String, dynamic>?> use(Map<String, dynamic> options) async {
@@ -187,8 +196,7 @@ class FakePasskeys extends DevicePasskeys {
   }
 
   @override
-  Future<void> forget(Map<String, dynamic> options, String id) async =>
-      forgotten.add(id);
+  Future<void> forget(String domain, String id) async => forgotten.add(id);
 }
 
 /// One device: its stores in a folder. Hive has one folder at a time, so of

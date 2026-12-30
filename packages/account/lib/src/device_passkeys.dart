@@ -10,8 +10,9 @@ final devicePasskeysProvider = Provider<DevicePasskeys>(
   (ref) => const DevicePasskeys(),
 );
 
-/// Whether the device can sign in with a passkey: false until it says so.
-final passkeysAvailableProvider = FutureProvider<bool>(
+/// Whether the device can sign in with a passkey: false until it says so. Asked
+/// again by each page: a screen lock may have been set meanwhile.
+final passkeysAvailableProvider = FutureProvider.autoDispose<bool>(
   (ref) => ref.watch(devicePasskeysProvider).available(),
 );
 
@@ -66,11 +67,11 @@ class DevicePasskeys {
 
   /// Tells the phone that the account has no such passkey any more, so that it
   /// stops offering it. Not every phone listens.
-  Future<void> forget(Map<String, dynamic> options, String id) async {
+  Future<void> forget(String domain, String id) async {
     try {
       await _phone.signalUnknownCredential(
         SignalUnknownCredentialRequestType(
-          relyingPartyId: options['rpId'] as String,
+          relyingPartyId: domain,
           credentialId: id,
         ),
       );
