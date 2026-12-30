@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:account/account.dart';
 import 'package:account/src/account_notifier.dart';
+import 'package:account/src/device_passkeys.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:data_mock/data_mock.dart';
@@ -20,10 +21,13 @@ import 'support/fakes.dart';
 /// Signing in and out by taps, on the real lecture shell.
 
 class _App {
-  _App(this.tester, this.device);
+  _App(this.tester, this.device, this.passkeys);
 
   final WidgetTester tester;
   final Device device;
+
+  /// Null for a device with none, as the test's own is.
+  final FakePasskeys? passkeys;
   late final ProviderContainer container;
   late final GoRouter router;
 
@@ -59,6 +63,8 @@ class _App {
           api: device.servers.api(),
           name: 'Emunas',
         ),
+        if (passkeys case final passkeys?)
+          devicePasskeysProvider.overrideWithValue(passkeys),
       ],
     );
     router = container.read(appRouterProvider);
@@ -123,11 +129,12 @@ void main() {
   Future<_App> start(
     WidgetTester tester, [
     Future<void> Function(Device)? before,
+    FakePasskeys? passkeys,
   ]) async {
     final device = Device(servers, folder);
     await device.open(inMemory: true);
     await before?.call(device);
-    final app = _App(tester, device);
+    final app = _App(tester, device, passkeys);
     await app.pump();
     return app;
   }
@@ -171,6 +178,65 @@ void main() {
     expect(app.container.read(accountProvider).session, isNull);
     expect(servers.sessions, isEmpty);
     expect(app.container.read(accountTokenProvider), isNull);
+    await app.close();
+  });
+
+  testWidgets('a passkey: added after a code, then used, then unknown', (
+    tester,
+  ) async {
+    final phone = FakePasskeys();
+    final app = await start(tester, null, phone);
+    app.router.go('/account');
+    await app.settle();
+    await app.tap(find.byKey(TestKeys.accountPasskey));
+    expect(find.text(words.accountPasskeyNone), findsOneWidget);
+    await app.signIn('a@x.com');
+
+    // Signed in a while ago: who is it?
+    servers.fresh = false;
+    await app.tap(find.byKey(TestKeys.accountPasskey));
+    await app.tap(find.text(words.accountContinue));
+    expect(find.text(words.accountCheckEmail), findsOneWidget);
+    phone.willing = false;
+    await tester.enterText(find.byKey(TestKeys.accountCode), FakeServers.code);
+    await app.settle();
+    // Not wanted after all: still here, with nothing said to be wrong.
+    expect(servers.passkeys, isEmpty);
+    expect(app.location, '/account/passkey');
+    phone.willing = true;
+    await app.tap(find.text(words.accountContinue));
+    expect(servers.passkeys, {'passkey': 'a@x.com'});
+    expect(app.location, '/account');
+    expect(find.text(words.accountPasskeyAdded), findsOneWidget);
+    expect(find.text(words.remove), findsOneWidget);
+    // The confirmed session is instead of the one before.
+    expect(servers.sessions, hasLength(1));
+
+    await app.container.read(accountProvider.notifier).signOut();
+    app.router.go('/account/sign-in');
+    await app.settle();
+    phone.willing = false;
+    await app.tap(find.byKey(TestKeys.accountPasskey));
+    expect(app.container.read(accountProvider).session, isNull);
+    servers.passkeys.clear();
+    phone.willing = true;
+    await app.tap(find.byKey(TestKeys.accountPasskey));
+    expect(find.text(words.accountPasskeyNone), findsOneWidget);
+    expect(phone.forgotten, ['passkey']);
+    servers.passkeys['passkey'] = 'a@x.com';
+    await app.tap(find.byKey(TestKeys.accountPasskey));
+    expect(app.container.read(accountProvider).session?.email, 'a@x.com');
+    expect(app.location, '/account');
+    await app.close();
+  });
+
+  testWidgets('no word of passkeys where there are none', (tester) async {
+    final app = await start(tester);
+    app.router.go('/account');
+    await app.settle();
+    expect(find.byKey(TestKeys.accountPasskey), findsNothing);
+    await app.signIn('a@x.com');
+    expect(find.byKey(TestKeys.accountPasskey), findsNothing);
     await app.close();
   });
 

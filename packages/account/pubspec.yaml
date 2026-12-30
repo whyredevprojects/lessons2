@@ -33,6 +33,11 @@ dependencies:
   hive_ce: ^2.19.3
   http: ^1.2.0
   web: ^1.1.0
+  # Passkeys on Android and iOS. Not `passkeys`, which joins them: its web part
+  # needs a script of its own in every page, and without it closes the window.
+  passkeys_android: ^2.15.0
+  passkeys_darwin: ^0.4.8
+  passkeys_platform_interface: ^2.11.0
 dev_dependencies:
   data_mock:
     path: ../data_mock

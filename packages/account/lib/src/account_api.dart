@@ -31,6 +31,9 @@ typedef SignedIn = ({String email, String userId, String token});
 /// What another device's changes come with.
 typedef SyncChanges = ({int rev, List<SavedItem> items, bool more});
 
+/// What a phone is asked about a passkey, and what its answer goes back with.
+typedef PasskeyQuestion = ({Map<String, dynamic> options, String ticket});
+
 typedef AccountPasskey = ({String id, String? name, DateTime? addedAt});
 typedef AccountDevice = ({
   String id,
@@ -79,26 +82,84 @@ class AccountApi {
 
   static const _wait = Duration(seconds: 25);
 
-  Future<void> sendCode(String email, {required String language}) => _send(
+  /// With a [token], for whoever is signed in to confirm that it is them.
+  Future<void> sendCode(
+    String email, {
+    required String language,
+    String? token,
+  }) => _send(
     accounts.resolve('/api/code'),
-    body: {'email': email, 'app': app, 'lang': language, 'purpose': 'sign-in'},
+    token: token,
+    body: {
+      'email': email,
+      'app': app,
+      'lang': language,
+      'purpose': token == null ? 'sign-in' : 'confirm',
+    },
   );
 
-  Future<SignedIn> signIn(String email, String code) async {
+  /// The new session is instead of [token]'s, if there is one.
+  Future<SignedIn> signIn(String email, String code, {String? token}) async =>
+      _signedIn(
+        await _send(
+          accounts.resolve('/api/sign-in'),
+          token: token,
+          body: {'email': email, 'code': code},
+        ),
+      );
+
+  static SignedIn _signedIn(Map<String, dynamic> json) => switch (json) {
+    {
+      'email': final String email,
+      'userId': final String userId,
+      'token': final String token,
+    } =>
+      (email: email, userId: userId, token: token),
+    _ => throw const AccountError('server'),
+  };
+
+  /// What to ask the phone's passkeys: to make one for who is signed in with
+  /// [token], or without it to sign in with one.
+  Future<PasskeyQuestion> passkeyQuestion({String? token}) async {
     final json = await _send(
-      accounts.resolve('/api/sign-in'),
-      body: {'email': email, 'code': code},
+      accounts.resolve('/api/passkeys/options'),
+      token: token,
+      body: {'purpose': token == null ? 'sign-in' : 'add'},
     );
     return switch (json) {
       {
-        'email': final String email,
-        'userId': final String userId,
-        'token': final String token,
+        'options': final Map<String, dynamic> options,
+        'ticket': final String ticket,
       } =>
-        (email: email, userId: userId, token: token),
+        (options: options, ticket: ticket),
       _ => throw const AccountError('server'),
     };
   }
+
+  Future<SignedIn> signInWithPasskey(
+    String ticket,
+    Map<String, dynamic> answer,
+  ) async => _signedIn(
+    await _send(
+      accounts.resolve('/api/passkeys/sign-in'),
+      body: {'ticket': ticket, 'response': answer},
+    ),
+  );
+
+  Future<void> addPasskey(
+    String token,
+    String ticket,
+    Map<String, dynamic> answer,
+  ) => _send(
+    accounts.resolve('/api/passkeys/add'),
+    token: token,
+    body: {
+      'ticket': ticket,
+      'response': answer,
+      // What the list of them calls it.
+      'name': _platform == 'ios' ? 'iPhone' : 'Android',
+    },
+  );
 
   Future<void> signOut(String token) => _send(
     accounts.resolve('/api/auth/sign-out'),

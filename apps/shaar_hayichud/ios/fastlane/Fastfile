@@ -32,6 +32,7 @@ platform :ios do
 
   # Exports (signs) the archive flutter built, into ../build/ios/ipa.
   def export_archive(key)
+    entitlements("put", "../../build/ios/archive/Runner.xcarchive")
     build_app(
       skip_build_archive: true,
       archive_path: "../build/ios/archive/Runner.xcarchive",
@@ -51,6 +52,13 @@ platform :ios do
       ].join(" "),
       output_directory: "../build/ios/ipa"
     )
+    entitlements("check", lane_context[SharedValues::IPA_OUTPUT_PATH])
+  end
+
+  # entitlements.sh, from the folder of the app that fastlane runs in (its ios/fastlane).
+  def entitlements(task, file)
+    sh(File.expand_path("../../../shaar_hayichud/ios/fastlane/entitlements.sh"), task, File.expand_path(file),
+       File.expand_path("../Runner/Runner.entitlements"))
   end
 
   # The App Store Connect API key from the environment: fastlane's form of it for its actions, and
