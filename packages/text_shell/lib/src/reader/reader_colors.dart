@@ -74,6 +74,9 @@ class ReaderColors extends ThemeExtension<ReaderColors> {
   /// The fill behind the line being followed.
   final Color followFill;
 
+  /// The fill behind the words being read, over [followFill].
+  Color get wordsFill => followBar.withValues(alpha: 0.28);
+
   /// The start-side bar beside the line being followed.
   final Color followBar;
 

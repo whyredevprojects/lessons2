@@ -23,6 +23,7 @@ import 'src/providers/text_next_lecture_resolver.dart';
 import 'src/providers/text_providers.dart';
 import 'src/text/fonts.dart';
 
+export 'src/data/line_words.dart';
 export 'src/data/published_text_source.dart';
 export 'src/data/text_settings.dart';
 export 'src/data/text_source.dart';
@@ -40,6 +41,7 @@ export 'src/router/text_router.dart';
 export 'src/router/text_routes.dart';
 export 'src/router/text_tabs.dart';
 export 'src/reader/reader_colors.dart' show ReaderColors;
+export 'src/reader/shiur.dart' show Shiur;
 export 'src/text/fonts.dart' show textShellTextTheme, useBundledFontsOnly;
 export 'src/text/text_shell_theme.dart';
 export 'src/widgets/from_start_bar.dart' show FromStartBar;

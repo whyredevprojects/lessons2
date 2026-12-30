@@ -436,7 +436,7 @@ void main() {
     expect(container.read(playbackProvider).currentLecture?.id, 'A');
     expect(
       findWords(
-        'Your teacher has no class on this line; playing Teacher: '
+        'This shiur doesn\'t read this line; playing Teacher: '
         'Part A.',
       ),
       findsOneWidget,

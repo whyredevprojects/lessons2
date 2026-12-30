@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:text_goals/text_goals.dart' show ClassesOfChapter;
+import 'package:text_shell/text_shell_plugin.dart' show cleanLineText;
 
 import 'support/sample_archive.dart';
 
@@ -85,13 +86,21 @@ void main() {
           },
           'tanya:2': {
             'lines': [
-              ['cccc', 'ג'],
+              ['cccc', '(יב) ג 1 דה'],
             ],
             'classes': [
               [
                 3,
                 [
-                  [300, 400, 0],
+                  [
+                    300,
+                    400,
+                    0,
+                    [
+                      [300, 310, 5, 6],
+                      [390, 400, 9, 11],
+                    ],
+                  ],
                 ],
               ],
             ],
@@ -120,12 +129,26 @@ void main() {
     expect(loads, 0);
   });
 
-  test('the classes on each line, grouped by speaker', () async {
-    final all = (await source.chapterAlignments('tanya:1'))!;
-    expect(all.lectures.map((l) => l.id), ['en1', 'yi1', 'yi2']);
-    expect(all.lectures.map((l) => l.series).toSet(), {'Reb A'});
-    expect(all.lines.first.lineId, 'aaaa');
-    expect(all.lines.first.refs.map((r) => r.startSeconds), [5, 60]);
+  test(
+    'the classes on each line, a shiur\'s in the order of the text',
+    () async {
+      final all = (await source.chapterAlignments('tanya:1'))!;
+      expect(all.lectures.map((l) => l.id), ['en1', 'yi2', 'yi1']);
+      expect(all.lectures.map((l) => l.series).toSet(), {'Reb A'});
+      expect(all.lines.first.lineId, 'aaaa');
+      expect(all.lines.first.refs.map((r) => r.startSeconds), [5, 60]);
+    },
+  );
+
+  test('the words each class reads, as the reader shows them', () async {
+    final words = (await source.words('tanya:2'))['yi2']!;
+    expect(words.map((w) => (w.lineId, w.start)), [
+      ('cccc', 300),
+      ('cccc', 390),
+    ]);
+    final shown = cleanLineText('(יב) ג 1 דה');
+    expect(words.map((w) => shown.substring(w.from, w.to)), ['ג', 'דה']);
+    expect((await source.words('tanya:1'))['en1'], isEmpty);
   });
 
   test('only a class\'s first chapter has its introduction', () async {
@@ -156,8 +179,8 @@ void main() {
       ))!.lectures)
         l.id,
     ];
-    expect(await ids(SpokenLanguage.yiddish), ['yi1', 'yi2']);
-    expect(await ids(SpokenLanguage.hebrew), ['en1', 'yi1', 'yi2']);
+    expect(await ids(SpokenLanguage.yiddish), ['yi2', 'yi1']);
+    expect(await ids(SpokenLanguage.hebrew), ['en1', 'yi2', 'yi1']);
   });
 
   test('a goal knows a chapter\'s classes without opening it', () async {

@@ -171,7 +171,9 @@ class SefarimText implements TextSource {
     return parts;
   }
 
-  /// The [classesOn] [key], a series for each speaker.
+  /// The [classesOn] [key], a series for each shiur, its classes in the order
+  /// they go through the chapter. The shiurim that read the most of it come
+  /// first: the reader starts with one of those while none is chosen.
   Future<text.ChapterAlignments?> alignments(
     String key,
     bool Function(Recording) shows,
@@ -179,7 +181,7 @@ class SefarimText implements TextSource {
   ) async {
     final chapter = await _text(key);
     if (chapter.readings.isEmpty) return null;
-    final classes = classesOn(key, shows);
+    final classes = _inOrder(_chapters[key]!, chapter, classesOn(key, shows));
     final lectures = <text.ChapterAlignmentsLecture>[];
     final refs = <int, List<text.ChapterAlignmentsRef>>{};
     final opens = _chapters[key]!.opens.toSet();
@@ -190,9 +192,12 @@ class SefarimText implements TextSource {
           id: r.id,
           url: r.audioUrl,
           title: directed(r.title),
-          seriesId: seriesIdOf(r),
-          series: teacherOf(r, words),
-          part: '',
+          seriesId: shiurIdOf(r),
+          series: shiurOf(r, words),
+          // Never shown: what the reader goes by from one shiur of a teacher
+          // to another, and from the teacher a goal or an older version saved.
+          teacher: r.speaker == null ? null : seriesIdOf(r),
+          part: r.part?.toString() ?? '',
           durationSeconds: _seconds(r.duration ?? Duration.zero),
           alignment: '',
           // Only what comes before the class's first chapter is an
@@ -224,8 +229,133 @@ class SefarimText implements TextSource {
     );
   }
 
-  /// The reader's series are the speakers. Saved on devices as the teacher
-  /// picked.
+  static List<Recording> _inOrder(
+    BookChapter at,
+    ChapterText chapter,
+    List<Recording> classes,
+  ) {
+    final shiurim = <String, List<Recording>>{};
+    for (final r in classes) {
+      (shiurim[shiurIdOf(r)] ??= []).add(r);
+    }
+    int lines(List<Recording> shiur) => {
+      for (final r in shiur)
+        for (final v in chapter.readings[r.index]!) v.line,
+    }.length;
+    final all = [for (final s in shiurim.values) (lines(s), s)];
+    // Sorting isn't stable: ties stay in the catalog's order.
+    final place = {for (final (i, r) in classes.indexed) r.index: i};
+    all.sort((a, b) {
+      final apart = _last(a.$2.first).compareTo(_last(b.$2.first));
+      if (apart != 0) return apart;
+      final most = b.$1.compareTo(a.$1);
+      return most != 0
+          ? most
+          : place[a.$2.first.index]!.compareTo(place[b.$2.first.index]!);
+    });
+    final opens = at.opens.toSet();
+    int begins(Recording r) => chapter.readings[r.index]!
+        .map((v) => v.line)
+        .reduce((a, b) => a < b ? a : b);
+    return [
+      for (final (_, shiur) in all)
+        ...() {
+          final own = [
+            for (final r in shiur)
+              if (!at.over.containsKey(r.index)) r.part,
+          ];
+          final numbered =
+              !own.contains(null) && own.toSet().length == own.length;
+          // What runs over from the chapter before leads up to the first part.
+          int rank(Recording r) => !at.over.containsKey(r.index)
+              ? 1
+              : opens.contains(r.index)
+              ? 2
+              : 0;
+          return shiur..sort((a, b) {
+            for (final d in [
+              rank(a) - rank(b),
+              if (numbered && rank(a) == 1) a.part! - b.part!,
+              begins(a) - begins(b),
+            ]) {
+              if (d != 0) return d;
+            }
+            return place[a.index]! - place[b.index]!;
+          });
+        }(),
+    ];
+  }
+
+  /// The Rebbe is not the default among the teachers.
+  static int _last(Recording r) => r.speaker?.isRebbe ?? false ? 1 : 0;
+
+  /// The reader's series are the shiurim: a teacher, and which of the times
+  /// they taught it where there were several. Saved on devices as the one
+  /// picked, with [seriesIdOf]. Classes whose teacher isn't known are not one
+  /// teacher's.
+  static String shiurIdOf(Recording r) => r.speaker == null
+      ? 'x.${r.group?.id ?? r.id}'
+      : [seriesIdOf(r), ?r.round?.id].join('.r.');
+
+  static String shiurOf(Recording r, AppLocalizations words) => [
+    teacherOf(r, words),
+    if (r.speaker == null)
+      directed(r.group?.title ?? r.title)
+    else
+      ?r.round?.name.of(words),
+  ].join(' · ');
+
+  /// How the picker names a shiur, with its language where the listener has
+  /// classes in several.
+  SeriesLabel _label(Shiur shiur, AppLocalizations words, Set<String> hidden) {
+    final classes = [
+      for (final p in shiur.parts) index.catalog.recordings[index.byId[p.id]!],
+    ];
+    final r = classes.first;
+    final languages = {for (final c in classes) ?c.language?.code};
+    final several =
+        SpokenLanguage.values.where((l) => !hidden.contains(l.code)).length > 1;
+    return (
+      teacher: r.speaker == null ? shiur.series.title : teacherOf(r, words),
+      round: r.round?.name.of(words),
+      detail: several && languages.length == 1
+          ? words.languageName(languages.single)
+          : null,
+      order: r.round?.order ?? 0,
+      apart: r.speaker?.isRebbe ?? false,
+    );
+  }
+
+  /// Which words of [key]'s lines each class reads when.
+  Future<Map<String, List<LineWords>>> words(String key) async {
+    final chapter = await _text(key);
+    // Nearly every line is shown as it is; finding a place in one that isn't
+    // is slow, over the thousands of readings of a long chapter.
+    final asIs = [
+      for (final l in chapter.lines) cleanLineText(l.text) == l.text,
+    ];
+    LineWords wordsOf(int line, WordsRead w) {
+      final TextLine(:id, :text) = chapter.lines[line];
+      int place(int at) => asIs[line] ? at : cleanLineOffset(text, at);
+      return LineWords(
+        lineId: id,
+        from: place(w.from),
+        to: place(w.to),
+        start: _seconds(w.start),
+      );
+    }
+
+    return {
+      for (final MapEntry(key: row, value: readings)
+          in chapter.readings.entries)
+        index.catalog.recordings[row].id: [
+          for (final r in readings)
+            for (final w in r.words) wordsOf(r.line, w),
+        ]..sort((a, b) => a.start.compareTo(b.start)),
+    };
+  }
+
+  /// A speaker as the goals keep them. Saved on devices.
   static String seriesIdOf(Recording r) => 'sp.${r.speaker?.id ?? 'none'}';
 
   static String teacherOf(Recording r, AppLocalizations words) =>
@@ -302,9 +432,15 @@ class SefarimText implements TextSource {
     // Known from the contents: the default opens every chapter to find out.
     lectureChaptersProvider.overrideWith((ref) async => chaptersOfClass),
     seriesFollowsClassProvider.overrideWithValue(true),
+    seriesLabelProvider.overrideWith((ref) {
+      final words = ref.watch(interfaceWordsProvider);
+      final hidden = ref.watch(hiddenLanguagesProvider);
+      return (shiur) => _label(shiur, words, hidden);
+    }),
     classPartsProvider.overrideWith(
       (ref, key) => classParts(key, ref.watch(interfaceWordsProvider)),
     ),
+    chapterWordsProvider.overrideWith((ref, key) => words(key)),
     chapterAlignmentsProvider.overrideWith(
       (ref, key) => alignments(
         key,

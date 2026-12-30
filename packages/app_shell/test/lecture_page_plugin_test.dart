@@ -228,6 +228,7 @@ void main() {
       'Now',
       'Other',
     ]);
+    await _drag(tester, -200); // the tab's content into view
     await tester.tap(find.byKey(TestKeys.lectureTab('other')));
     await settle(tester);
     expect(find.text('other content'), findsOneWidget);
@@ -239,6 +240,7 @@ void main() {
   ) async {
     final app = _App();
     await app.pump(tester, plugins: [_Notes(), const _Other()]);
+    await _drag(tester, -200); // the tab's content into view
     await tester.tap(find.byKey(TestKeys.lectureTab('other')));
     await settle(tester);
     app.container.read(_notesReady.notifier).set(false);

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/src/data/line_words.dart';
 import 'package:text_shell/src/reader/reader_model.dart';
 
 ChapterAlignments _alignments() => ChapterAlignments(
@@ -179,6 +180,74 @@ void main() {
       final index = ChapterFollowIndex(_alignments());
       expect(index.lecture('C')!.seriesId, '7');
       expect(index.lecture('Z'), isNull);
+    });
+  });
+
+  test('cleanLineOffset finds a place of the text in the text as shown', () {
+    const raw = '  אחת 12 שתים3  שלוש ';
+    final shown = cleanLineText(raw);
+    for (final word in ['אחת', 'שתים', 'שלוש']) {
+      final at = raw.indexOf(word);
+      expect(
+        shown.substring(
+          cleanLineOffset(raw, at),
+          cleanLineOffset(raw, at + word.length),
+        ),
+        word,
+      );
+    }
+    expect(cleanLineOffset(raw, raw.length), shown.length);
+  });
+
+  test('wordsAt: the last started, however long ago', () {
+    const words = [
+      LineWords(lineId: 'l1', from: 0, to: 4, start: 5),
+      LineWords(lineId: 'l1', from: 5, to: 9, start: 8),
+    ];
+    expect(wordsAt(words, 4.9), isNull);
+    expect(wordsAt(words, 5), words[0]);
+    expect(wordsAt(words, 900), words[1]);
+    expect(wordsAt(const [], 1), isNull);
+  });
+
+  group('followRange', () {
+    const order = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5'];
+    const spans = [
+      Span(0, 10, ['l1']),
+      Span(10, 20, ['l1']), // read again
+      Span(20, 30, ['l4']),
+      Span(30, 40, ['l2']), // back to an earlier line
+      Span(40, 50, ['l5', 'l3']), // together, out of order
+      Span(50, 60, ['l4']),
+    ];
+    List<String> range(int i) => followRange(order, spans, spans[i]);
+
+    test(
+      'from the line last read through the next one, with those between',
+      () {
+        expect(range(1), ['l1', 'l2', 'l3', 'l4']);
+      },
+    );
+
+    test('a line read again is not the next', () {
+      expect(range(0), ['l1', 'l2', 'l3', 'l4']);
+    });
+
+    test('going back next: the current line alone', () {
+      expect(range(2), ['l4']);
+    });
+
+    test('to the first of lines read together; from the first of them', () {
+      expect(range(3), ['l2', 'l3']);
+      expect(range(4), ['l3', 'l4', 'l5']);
+    });
+
+    test('after the last line: the rest of the chapter', () {
+      expect(range(5), ['l4', 'l5']);
+    });
+
+    test('a line not in the chapter has none', () {
+      expect(followRange(order, spans, const Span(0, 1, ['x'])), isEmpty);
     });
   });
 

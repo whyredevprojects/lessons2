@@ -120,7 +120,7 @@ void main() {
 
   test('refresh decodes the body as UTF-8 without a charset', () async {
     final hebrew = live.replaceFirst(
-      '"title":"Rabbi Benyamin Walters Original Class"',
+      '"title":${jsonEncode(bundledSeries.first.title)}',
       '"title":"שער היחוד"',
     );
     expect(hebrew, isNot(live));
@@ -140,7 +140,7 @@ void main() {
       loader(
         cache,
         MockClient((_) async => http.Response('', 500)),
-      ).load().navTags['0']!.title,
+      ).load().navTags[bundledSeries.first.id]!.title,
       contains('שער היחוד'),
     );
   });

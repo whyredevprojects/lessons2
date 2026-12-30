@@ -762,16 +762,59 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get teacher => 'מגיד שיעור';
+  String get chooseShiur => 'בחירת שיעור';
 
   @override
-  String get anotherTeacher => 'מגיד שיעור אחר';
+  String shiurCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שיעורים',
+      two: 'שני שיעורים',
+      one: 'שיעור אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnLine => 'אין שיעור של מגיד השיעור שנבחר על שורה זו';
+  String partsOnChapter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חלקים',
+      two: 'שני חלקים',
+      one: 'חלק אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnChapter => 'אין שיעורים של מגיד השיעור שנבחר על פרק זה';
+  String partNumber(String number) {
+    return 'חלק $number';
+  }
+
+  @override
+  String get notWholeText => 'לא כל הטקסט';
+
+  @override
+  String get startShiur => 'התחלה';
+
+  @override
+  String get continueShiur => 'המשך';
+
+  @override
+  String continueShiurFrom(String time) {
+    return 'המשך מ־$time';
+  }
+
+  @override
+  String get anotherShiur => 'שיעור אחר';
+
+  @override
+  String get noneOnLine => 'השיעור שנבחר אינו קורא שורה זו';
+
+  @override
+  String get noneOnChapter => 'השיעור שנבחר אינו על פרק זה';
 
   @override
   String playingInstead(String reason, String playing) {
@@ -843,13 +886,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'מעקב: הדגשה וגלילה לשורה הנלמדת; לחיצה על שורה מנגנת אותה';
 
   @override
-  String get anyClass => 'כל שיעור';
-
-  @override
-  String get classWord => 'שיעור';
-
-  @override
-  String get classPlaysAll => 'שיעור: מנגן כל שורה שנקראת בו';
+  String get partsOfShiur => 'חלקי השיעור';
 
   @override
   String get continueReading => 'המשך קריאה';
@@ -1545,6 +1582,69 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moreActions => 'פעולות נוספות';
+
+  @override
+  String get sleepTimer => 'טיימר שינה';
+
+  @override
+  String get sleepTimerDetail => 'הניגון ייעצר מעצמו';
+
+  @override
+  String get sleepAtClassEnd => 'בסיום השיעור';
+
+  @override
+  String sleepAfterMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString דקות',
+      two: 'שתי דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepAddMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוספת $countString דקות',
+      two: 'הוספת שתי דקות',
+      one: 'הוספת דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerOff => 'כיבוי הטיימר';
+
+  @override
+  String sleepTimerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'טיימר שינה: נותרו $countString דקות',
+      two: 'טיימר שינה: נותרו שתי דקות',
+      one: 'טיימר שינה: נותרה דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerAtClassEnd => 'טיימר שינה: בסיום השיעור';
 
   @override
   String get search => 'חיפוש';

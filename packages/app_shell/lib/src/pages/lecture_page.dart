@@ -16,6 +16,7 @@ import '../widgets/hidden_player.dart';
 import '../widgets/lecture_links.dart';
 import '../widgets/main_scaffold.dart';
 import '../widgets/page_actions.dart';
+import '../widgets/sleep_timer.dart';
 import 'missing_content_actions.dart';
 
 class LecturePage extends StatelessWidget {
@@ -246,7 +247,11 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
               children: [
                 if (links.isNotEmpty) LectureLinks(links),
                 AudioVersionLine(lecture: lecture),
-                ClassActions(lecture),
+                ClassActions(
+                  lecture,
+                  // Beside them: a row of its own would push the tabs down.
+                  first: SleepTimerButton(enabled: isCurrentLecture),
+                ),
               ],
             ),
             lecture: lecture,

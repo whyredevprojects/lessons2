@@ -953,28 +953,70 @@ abstract class AppLocalizations {
   /// **'Chapter {number}'**
   String chapterNumber(int number);
 
-  /// No description provided for @teacher.
+  /// No description provided for @chooseShiur.
   ///
   /// In en, this message translates to:
-  /// **'Teacher'**
-  String get teacher;
+  /// **'Choose a shiur'**
+  String get chooseShiur;
 
-  /// No description provided for @anotherTeacher.
+  /// No description provided for @shiurCount.
   ///
   /// In en, this message translates to:
-  /// **'another teacher'**
-  String get anotherTeacher;
+  /// **'{count, plural, =1{1 shiur} other{{count} shiurim}}'**
+  String shiurCount(int count);
+
+  /// No description provided for @partsOnChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String partsOnChapter(int count);
+
+  /// No description provided for @partNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {number}'**
+  String partNumber(String number);
+
+  /// No description provided for @notWholeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not the whole text'**
+  String get notWholeText;
+
+  /// No description provided for @startShiur.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startShiur;
+
+  /// No description provided for @continueShiur.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueShiur;
+
+  /// No description provided for @continueShiurFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue from {time}'**
+  String continueShiurFrom(String time);
+
+  /// No description provided for @anotherShiur.
+  ///
+  /// In en, this message translates to:
+  /// **'another shiur'**
+  String get anotherShiur;
 
   /// No description provided for @noneOnLine.
   ///
   /// In en, this message translates to:
-  /// **'Your teacher has no class on this line'**
+  /// **'This shiur doesn\'t read this line'**
   String get noneOnLine;
 
   /// No description provided for @noneOnChapter.
   ///
   /// In en, this message translates to:
-  /// **'Your teacher has no classes on this chapter'**
+  /// **'Your shiur isn\'t on this chapter'**
   String get noneOnChapter;
 
   /// No description provided for @playingInstead.
@@ -1097,23 +1139,11 @@ abstract class AppLocalizations {
   /// **'Follow along: highlight and scroll to the line being discussed; tapping a line plays it'**
   String get followDetail;
 
-  /// No description provided for @anyClass.
+  /// No description provided for @partsOfShiur.
   ///
   /// In en, this message translates to:
-  /// **'Any class'**
-  String get anyClass;
-
-  /// No description provided for @classWord.
-  ///
-  /// In en, this message translates to:
-  /// **'Class'**
-  String get classWord;
-
-  /// No description provided for @classPlaysAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Class: plays every line it reads'**
-  String get classPlaysAll;
+  /// **'Parts of this shiur'**
+  String get partsOfShiur;
 
   /// No description provided for @continueReading.
   ///
@@ -2086,6 +2116,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More actions'**
   String get moreActions;
+
+  /// No description provided for @sleepTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimer;
+
+  /// No description provided for @sleepTimerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback pauses by itself'**
+  String get sleepTimerDetail;
+
+  /// No description provided for @sleepAtClassEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of this class'**
+  String get sleepAtClassEnd;
+
+  /// No description provided for @sleepAfterMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String sleepAfterMinutes(int count);
+
+  /// No description provided for @sleepAddMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 minute} other{Add {count} minutes}}'**
+  String sleepAddMinutes(int count);
+
+  /// No description provided for @sleepTimerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off timer'**
+  String get sleepTimerOff;
+
+  /// No description provided for @sleepTimerLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer: {count} min left'**
+  String sleepTimerLeft(int count);
+
+  /// No description provided for @sleepTimerAtClassEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer: end of this class'**
+  String get sleepTimerAtClassEnd;
 
   /// No description provided for @search.
   ///

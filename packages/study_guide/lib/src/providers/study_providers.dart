@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
+    show ChapterAlignmentsIndex, ChapterSeries;
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
@@ -91,6 +93,19 @@ final studyDefaultSeriesProvider = Provider.autoDispose.family<String?, String>(
   name: 'studyDefaultSeries',
 );
 
+/// The reader's shiur on chapter [key], then its teacher's others there.
+List<String> _seriesOf(Ref ref, String key) {
+  final own = ref.watch(readerTeacherProvider(key));
+  if (own == null) return [?ref.watch(studyDefaultSeriesProvider(key))];
+  final here = ref.watch(chapterFollowIndexProvider(key)).value?.data.series;
+  return [
+    own.id,
+    if (own.teacher case final teacher?)
+      for (final s in here ?? const <ChapterSeries>[])
+        if (s.teacher == teacher && s.id != own.id) s.id,
+  ];
+}
+
 /// Which guide chapter [key] shows, or why none ([chooseGuide]): for the
 /// class in the player and the reader's teacher. Also the reason the
 /// reading options give when there is none.
@@ -107,9 +122,7 @@ final studyGuideChoiceProvider = Provider.autoDispose
         loadedReadsChapter: ref.watch(
           readerClassChoiceProvider(key).select((c) => c.chosen != null),
         ),
-        teacherId:
-            ref.watch(readerTeacherProvider(key).select((t) => t?.id)) ??
-            ref.watch(studyDefaultSeriesProvider(key)),
+        seriesIds: _seriesOf(ref, key),
         // Not before the chapter's classes are known: whose they are, and
         // whether the one in the player reads it, come first.
         anyTeacher:

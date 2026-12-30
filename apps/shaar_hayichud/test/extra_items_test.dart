@@ -71,8 +71,8 @@ void main() {
     });
   }
 
-  for (final id in ['90', '102']) {
-    test('the edited series $id is not extra, nor anything under it', () async {
+  for (final id in ['0', '102']) {
+    test('the series $id is not extra, nor anything under it', () async {
       expect(tile(id).extra, isFalse);
       expect(content.navTags[id]!.extra, isFalse);
       expect(
