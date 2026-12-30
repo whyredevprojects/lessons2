@@ -28,10 +28,14 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
   AnswerRefusal? _refusal;
   bool _busy = false;
 
+  /// Whether a report of the answer got there; null before one.
+  bool? _reported;
+
   Future<void> _ask(ClassAnswers answers) async {
     setState(() {
       _busy = true;
       _refusal = null;
+      _reported = null;
     });
     ClassAnswer? answer;
     AnswerRefusal? refusal;
@@ -49,6 +53,11 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     ref.invalidate(_nowProvider);
   }
 
+  Future<void> _report(ClassAnswers answers, String key) async {
+    final ok = await answers.report(widget.question, key);
+    if (mounted) setState(() => _reported = ok);
+  }
+
   @override
   Widget build(BuildContext context) {
     // Signed in since: what was refused before says nothing now.
@@ -63,7 +72,9 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: answer != null ? _written(answer) : _offer(answers, now!),
+        children: answer != null
+            ? _written(answers, answer)
+            : _offer(answers, now!),
       ),
     );
   }
@@ -110,6 +121,8 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
             _Note(words.answerLeft(left)),
         ],
       ),
+      // Said before the tap that sends it, as the App Store asks.
+      _Note(words.answerSent),
       if (refusal != null)
         _Note(
           refusal == AnswerRefusal.short
@@ -119,7 +132,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     ];
   }
 
-  List<Widget> _written(ClassAnswer answer) {
+  List<Widget> _written(ClassAnswers answers, ClassAnswer answer) {
     final words = context.l10n;
     if (answer.paragraphs.isEmpty) return [_Note(words.answerNone)];
     final sources = {for (final s in answer.sources) s.number: s};
@@ -151,6 +164,17 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
           ),
           onTap: _play(s),
         ),
+      // Google Play asks for a way to report what AI wrote, inside the app.
+      if (_reported ?? false)
+        _Note(words.answerReported)
+      else if (answer.key case final key?) ...[
+        TextButton.icon(
+          icon: const Icon(Icons.flag_outlined),
+          label: Text(words.answerReport),
+          onPressed: () => _report(answers, key),
+        ),
+        if (_reported == false) _Note(words.answerReportFailed),
+      ],
       const Divider(),
     ];
   }

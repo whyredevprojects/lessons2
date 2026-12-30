@@ -1929,6 +1929,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.';
 
   @override
+  String get answerSent =>
+      'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String get answerReport => 'Report this answer';
+
+  @override
+  String get answerReported => 'Reported. Thank you.';
+
+  @override
+  String get answerReportFailed =>
+      'The report didn’t go through. Try again in a moment.';
+
+  @override
   String get answerNone =>
       'Nothing in the classes is close enough to answer this from.';
 

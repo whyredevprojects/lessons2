@@ -83,8 +83,9 @@ class ArchiveAnswers implements ClassAnswers {
   /// A source in a language the listener hides stays: the answer rests on it.
   @override
   Future<ClassAnswer> ask(String text) async {
-    final (:paragraphs, :sources) = await answers.ask(text);
+    final (:paragraphs, :sources, :key) = await answers.ask(text);
     return ClassAnswer(
+      key: key,
       paragraphs: paragraphs,
       sources: [
         for (final (:number, :part) in sources)
@@ -97,6 +98,9 @@ class ArchiveAnswers implements ClassAnswers {
       ],
     );
   }
+
+  @override
+  Future<bool> report(String text, String key) => answers.report(text, key);
 
   @override
   void signIn(BuildContext context) => openSignIn(context);

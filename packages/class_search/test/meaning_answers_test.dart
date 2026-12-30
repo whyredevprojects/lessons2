@@ -32,6 +32,7 @@ void main() {
           'title': ['Joy', null],
         },
       ],
+      'key': 'k1',
       'left': {'day': 4, 'month': 29},
     }, token: 'abc').ask('what is joy');
     expect(sent.headers['authorization'], 'Bearer abc');
@@ -43,8 +44,18 @@ void main() {
         (text: '.', source: null),
       ],
     ]);
+    expect(a.key, 'k1');
     expect(a.sources.single.number, 1);
     expect(a.sources.single.part.at, const Duration(milliseconds: 61500));
+  });
+
+  test('reports an answer', () async {
+    final ok = await answers(200, {'ok': true}, token: 'abc').report('q', 'k1');
+    expect(ok, isTrue);
+    expect(sent.url.path, '/v1/reports');
+    expect(sent.headers['authorization'], 'Bearer abc');
+    expect(jsonDecode(sent.body), {'q': 'q', 'key': 'k1'});
+    expect(await answers(503, {'error': 'off'}).report('q', 'k1'), isFalse);
   });
 
   test('says how answers stand', () async {

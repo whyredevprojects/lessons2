@@ -69,6 +69,8 @@ class _Answers implements ClassAnswers {
   AnswerRefusal? refuse;
   final asked = <String>[];
   int signIns = 0;
+  bool reports = false;
+  final reported = <(String, String)>[];
 
   @override
   Future<AnswersNow?> now() async => stand;
@@ -96,7 +98,14 @@ class _Answers implements ClassAnswers {
         ),
         const AnswerSource(number: 2, at: at, title: 'A newer class'),
       ],
+      key: 'k',
     );
+  }
+
+  @override
+  Future<bool> report(String text, String key) async {
+    reported.add((text, key));
+    return reports;
   }
 
   @override
@@ -252,6 +261,7 @@ void main() {
     await type(tester, 'how to be happy');
     await tester.pump();
     expect(find.text('5 left today'), findsOneWidget);
+    expect(find.textContaining('sent to Claude'), findsOneWidget);
     expect(answers!.asked, isEmpty);
     await tester.tap(find.text('Answer with AI'));
     await tester.pump();
@@ -266,6 +276,27 @@ void main() {
     await tester.tap(find.text('1').first);
     await tester.pump();
     expect(_loaded, [(_aLecture, const Duration(seconds: 65))]);
+  });
+
+  testWidgets('an answer can be reported', (tester) async {
+    await pump(tester, withAnswers: (_) {});
+    await type(tester, 'how to be happy');
+    await tester.pump();
+    await tester.tap(find.text('Answer with AI'));
+    await tester.pump();
+    await tester.pump();
+    final report = find.text('Report this answer');
+    await tester.ensureVisible(report);
+    await tester.tap(report);
+    await tester.pump();
+    expect(find.textContaining('didn’t go through'), findsOneWidget);
+    answers!.reports = true;
+    await tester.ensureVisible(report);
+    await tester.tap(report);
+    await tester.pump();
+    expect(find.text('Reported. Thank you.'), findsOneWidget);
+    expect(report, findsNothing);
+    expect(answers!.reported, List.filled(2, ('how to be happy', 'k')));
   });
 
   testWidgets('an answer goes away with its question', (tester) async {

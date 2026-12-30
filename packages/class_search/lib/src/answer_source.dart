@@ -69,11 +69,18 @@ final class AnswerSource {
 }
 
 final class ClassAnswer {
-  const ClassAnswer({required this.paragraphs, required this.sources});
+  const ClassAnswer({
+    required this.paragraphs,
+    required this.sources,
+    this.key,
+  });
 
   /// None when nothing in the classes is near the question.
   final List<List<AnswerPiece>> paragraphs;
   final List<AnswerSource> sources;
+
+  /// What the server knows it by, to report it; null when nothing was written.
+  final String? key;
 }
 
 /// Answers written by AI from the classes. Each costs money, so one is only
@@ -84,6 +91,10 @@ abstract interface class ClassAnswers {
 
   /// Throws [AnswerRefused].
   Future<ClassAnswer> ask(String text);
+
+  /// Tells whoever runs the archive that something is wrong with the answer
+  /// to [text] with this [key]. False when it didn't get there.
+  Future<bool> report(String text, String key);
 
   /// Opens the app's sign-in, and comes back.
   void signIn(BuildContext context);

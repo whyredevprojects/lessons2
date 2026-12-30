@@ -2711,6 +2711,30 @@ abstract class AppLocalizations {
   /// **'Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.'**
   String get answerNote;
 
+  /// No description provided for @answerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.'**
+  String get answerSent;
+
+  /// No description provided for @answerReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get answerReport;
+
+  /// No description provided for @answerReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported. Thank you.'**
+  String get answerReported;
+
+  /// No description provided for @answerReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report didn’t go through. Try again in a moment.'**
+  String get answerReportFailed;
+
   /// No description provided for @answerNone.
   ///
   /// In en, this message translates to:

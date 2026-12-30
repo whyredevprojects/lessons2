@@ -8,6 +8,7 @@ import 'meaning_search.dart';
 typedef WrittenAnswer = ({
   List<List<AnswerPiece>> paragraphs,
   List<({int number, NearPart part})> sources,
+  String? key,
 });
 
 /// The same server's answers (chassidus-archive `sites/apps/search`), asked
@@ -33,6 +34,7 @@ class MeaningAnswers {
   };
 
   Uri get _url => server.replace(path: '/v1/answers');
+  Uri get _reports => server.replace(path: '/v1/reports');
   Map<String, String> get _who => {
     if (token case final token?) 'authorization': 'Bearer $token',
   };
@@ -87,11 +89,28 @@ class MeaningAnswers {
               in (body['sources']! as List).cast<Map<String, Object?>>())
             (number: s['n']! as int, part: nearPart(s)),
         ],
+        key: body['key'] as String?,
       );
     } on AnswerRefused {
       rethrow;
     } on Object {
       throw const AnswerRefused(AnswerRefusal.failed);
+    }
+  }
+
+  /// False when it didn't get there.
+  Future<bool> report(String text, String key) async {
+    try {
+      final r = await _client
+          .post(
+            _reports,
+            headers: {..._who, 'content-type': 'application/json'},
+            body: jsonEncode({'q': text, 'key': key}),
+          )
+          .timeout(const Duration(seconds: 10));
+      return r.statusCode == 200;
+    } on Object {
+      return false;
     }
   }
 

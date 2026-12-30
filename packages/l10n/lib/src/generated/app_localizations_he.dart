@@ -2016,6 +2016,19 @@ class AppLocalizationsHe extends AppLocalizations {
       'נכתב בידי AI לפי סיכומי ה־AI של שיעורים אלה. צפויות טעויות: לחיצה על מספר משמיעה את השיעור עצמו. בשאלה למעשה יש לשאול רב.';
 
   @override
+  String get answerSent =>
+      'השאלה נשלחת ל־Claude, ה־AI של Anthropic, בלי שום פרט מזהה.';
+
+  @override
+  String get answerReport => 'דיווח על התשובה';
+
+  @override
+  String get answerReported => 'הדיווח נשלח. תודה.';
+
+  @override
+  String get answerReportFailed => 'הדיווח לא נשלח. אפשר לנסות שוב בעוד רגע.';
+
+  @override
   String get answerNone => 'אין בשיעורים דבר קרוב דיו כדי לענות על כך.';
 
   @override
