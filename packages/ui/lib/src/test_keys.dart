@@ -14,7 +14,7 @@ abstract class TestKeys {
   static const nowPlayingChip = Key('now_playing_chip');
 
   static const playerMenu = Key('player_menu');
-  static const playerMenuStop = Key('player_menu_stop');
+  static const playerMenuSpeed = Key('player_menu_speed');
 
   // The sleep timer: the mini player's menu entry and running row, the class
   // page's button, and the sheet they open

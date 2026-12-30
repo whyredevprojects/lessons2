@@ -123,9 +123,9 @@ void main() {
       expect(tester.widget<Slider>(find.byType(Slider)).value, 1.0);
     });
 
-    testWidgets('speed label: whole and fractional speeds', (tester) async {
+    testWidgets('the menu button shows a speed other than 1×', (tester) async {
       await tester.pumpWidget(_wrap(player(onSetSpeed: (_) {})));
-      expect(find.text('1×'), findsOneWidget);
+      expect(find.text('1×'), findsNothing);
 
       await tester.pumpWidget(_wrap(player(speed: 1.5, onSetSpeed: (_) {})));
       expect(find.text('1.5×'), findsOneWidget);
@@ -134,7 +134,10 @@ void main() {
     testWidgets('picking a speed reports it', (tester) async {
       final picked = <double>[];
       await tester.pumpWidget(_wrap(player(onSetSpeed: picked.add)));
-      await tester.tap(find.byTooltip('Playback speed'));
+      await tester.tap(find.byKey(TestKeys.playerMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('1×'), findsOneWidget);
+      await tester.tap(find.byKey(TestKeys.playerMenuSpeed));
       await tester.pumpAndSettle();
       await tester.tap(find.text('1.25×').last);
       await tester.pumpAndSettle();
@@ -149,7 +152,7 @@ void main() {
       expect(find.byKey(TestKeys.skipForward), findsNothing);
       expect(find.byKey(TestKeys.showTopics), findsNothing);
       expect(find.byTooltip('Stop'), findsNothing);
-      expect(find.byTooltip('Playback speed'), findsNothing);
+      expect(find.byKey(TestKeys.playerMenu), findsNothing);
       expect(find.byKey(TestKeys.miniPlayerTopic), findsNothing);
 
       var stops = 0, back = 0, fwd = 0, topics = 0;
@@ -166,7 +169,7 @@ void main() {
         ),
       );
       expect(find.text('Now: Unity'), findsOneWidget);
-      expect(find.byTooltip('Playback speed'), findsOneWidget);
+      expect(find.byKey(TestKeys.playerMenu), findsOneWidget);
       await tester.tap(find.byTooltip('Stop'));
       await tester.tap(find.byKey(TestKeys.skipBackward));
       await tester.tap(find.byKey(TestKeys.skipForward));

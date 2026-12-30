@@ -447,13 +447,22 @@ void main() {
       expect(s.player.isPlaying, isTrue);
     });
 
-    testWidgets('Stop is in the mini player\'s menu', (tester) async {
+    testWidgets('Stop and the speed are on the mini player and in its menu', (
+      tester,
+    ) async {
       final s = _Shell();
       await s.pump(tester);
       await s.listen(tester, s.a);
       await tester.tap(find.byKey(TestKeys.playerMenu));
       await settle(tester);
-      await tester.tap(find.byKey(TestKeys.playerMenuStop));
+      await tester.tap(find.byKey(TestKeys.playerMenuSpeed));
+      await settle(tester);
+      await tester.tap(find.text('1.5×'));
+      await settle(tester);
+      expect(s.state.speed, 1.5);
+      expect(find.text('1.5×'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Stop'));
       await settle(tester);
       expect(s.state.currentLecture, isNull);
       expect(find.byKey(TestKeys.miniPlayer), findsNothing);

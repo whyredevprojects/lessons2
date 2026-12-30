@@ -63,8 +63,8 @@ likes.
   icon button.
   When given the current topic and a show-topics callback it adds a "Now: …"
   line and a topics button (`TopicList` renders the list).
-  Given a sleep-timer callback, it puts that and Stop in a menu: the bar has
-  no room for another button on a small phone.
+  The speed and the sleep timer are in its menu, whose button shows a speed
+  other than 1×; Stop stays on the bar, as the more used (the owner's choice).
 - `SliverMoreGroup` — the "More (N)" group at the end of a list, holding
   the items marked `extra` (kept available, not offered by default):
   closed per visit, opened by a tap or by the page (`initiallyExpanded`),
