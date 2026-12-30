@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:data_models/data_models.dart';
 import 'package:l10n/l10n.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
@@ -18,15 +20,40 @@ class ShaarHayichudContent {
     required this.topLevelItems,
   });
 
+  /// Maps the text of a published `catalog.json`; see [fromCatalog].
+  ///
+  /// Throws if it is not a valid catalog.
+  factory ShaarHayichudContent.parse(String body) =>
+      ShaarHayichudContent.fromCatalog(
+        parseCatalog(body),
+        hiddenSeriesIds: _hiddenSeriesIds(body),
+      );
+
+  /// The series marked `hidden`, read from the JSON because the catalog
+  /// models drop the flag before shaar_hayichud_data 2.3.0 (`isHidden`).
+  static Set<String> _hiddenSeriesIds(String body) {
+    final json = jsonDecode(body) as Map<String, dynamic>;
+    return {
+      for (final s in (json['series'] as List).cast<Map<String, dynamic>>())
+        if (s['hidden'] == true) s['id'] as String,
+    };
+  }
+
   /// Maps a catalog into nav tags (`#` / `##`), series (`###`) and lectures.
   ///
   /// The catalog's `extra` flag is carried onto the marked node only, as in
   /// the catalog; app_core derives that its descendants are extra too.
   ///
+  /// [hiddenSeriesIds] are left out of [topLevelItems] only: a newer or edited
+  /// recording replaces them, but what a listener saved from one still opens.
+  ///
   /// Throws [FormatException] if the catalog violates the structure the app
   /// relies on (unknown nesting, duplicate IDs), so a bad network copy can be
   /// rejected in favour of the bundled snapshot.
-  factory ShaarHayichudContent.fromCatalog(Catalog catalog) {
+  factory ShaarHayichudContent.fromCatalog(
+    Catalog catalog, {
+    Set<String> hiddenSeriesIds = const {},
+  }) {
     final navTags = <String, NavigationTag>{};
     final seriesMap = <String, Series>{};
     final lectures = <String, Lecture>{};
@@ -119,6 +146,8 @@ class ShaarHayichudContent {
         title: directed(top.title),
         extra: top.isExtra,
       );
+      addTagChildren(top, allowSubTags: true);
+      if (hiddenSeriesIds.contains(top.id)) continue;
       // The home list sees only the tile's flag, so a top-level extra marks
       // both the tile and the tag it opens.
       topLevelItems.add(
@@ -129,7 +158,6 @@ class ShaarHayichudContent {
           extra: top.isExtra,
         ),
       );
-      addTagChildren(top, allowSubTags: true);
     }
 
     return ShaarHayichudContent(
