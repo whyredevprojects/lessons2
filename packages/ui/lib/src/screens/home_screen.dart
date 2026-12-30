@@ -56,21 +56,52 @@ class HomeScreen extends StatelessWidget {
       for (final item in homeData.topLevelItems)
         if (item.extra) item,
     ];
-    final gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: columns,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 3 / 2,
-    );
-    Widget listCard(TopLevelItem item) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: _TopLevelCard(item: item, onTap: () => onTopLevelItemTapped(item)),
-    );
-    Widget gridCard(TopLevelItem item) => _TopLevelCard(
-      item: item,
-      onTap: () => onTopLevelItemTapped(item),
-      gridMode: true,
-    );
+    // Cards are for pictures. With none on the page the items are plain rows,
+    // as on the pages under this one; one picture (even under "More") makes
+    // them all cards, so that the two never mix.
+    final asCards = homeData.topLevelItems.any((i) => i.imageUrl != null);
+    // Two lines of title (16 at a line height of 1.5) and the row's own
+    // padding.
+    final tileHeight = 16 + 3 * MediaQuery.textScalerOf(context).scale(16);
+    final gridDelegate = asCards
+        ? SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 3 / 2,
+          )
+        : SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            mainAxisExtent: tileHeight,
+          );
+    // A row brings its own side padding.
+    final listPad = asCards ? hPad : 0.0;
+    Widget listItem(TopLevelItem item) => asCards
+        ? Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _TopLevelCard(
+              item: item,
+              onTap: () => onTopLevelItemTapped(item),
+            ),
+          )
+        : _TopLevelRow(item: item, onTap: () => onTopLevelItemTapped(item));
+    Widget gridItem(TopLevelItem item) => asCards
+        ? _TopLevelCard(
+            item: item,
+            onTap: () => onTopLevelItemTapped(item),
+            gridMode: true,
+          )
+        : Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: _TopLevelRow(
+              item: item,
+              onTap: () => onTopLevelItemTapped(item),
+              height: tileHeight,
+            ),
+          );
 
     return ContentConstraint(
       child: CustomScrollView(
@@ -154,13 +185,13 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
-          // Browse cards — list on compact, grid on medium/expanded
+          // Browse items — list on compact, grid on medium/expanded
           if (columns == 1)
             SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: hPad),
+              padding: EdgeInsets.symmetric(horizontal: listPad),
               sliver: SliverList.builder(
                 itemCount: main.length,
-                itemBuilder: (context, index) => listCard(main[index]),
+                itemBuilder: (context, index) => listItem(main[index]),
               ),
             )
           else
@@ -169,7 +200,7 @@ class HomeScreen extends StatelessWidget {
               sliver: SliverGrid.builder(
                 gridDelegate: gridDelegate,
                 itemCount: main.length,
-                itemBuilder: (context, index) => gridCard(main[index]),
+                itemBuilder: (context, index) => gridItem(main[index]),
               ),
             ),
 
@@ -187,15 +218,12 @@ class HomeScreen extends StatelessWidget {
                 hPad,
                 0,
               ),
-              itemsPadding: EdgeInsets.fromLTRB(
-                hPad,
-                columns == 1 || main.isEmpty ? 0 : 8,
-                hPad,
-                0,
-              ),
+              itemsPadding: columns == 1
+                  ? EdgeInsets.symmetric(horizontal: listPad)
+                  : EdgeInsets.fromLTRB(hPad, main.isEmpty ? 0 : 8, hPad, 0),
               itemBuilder: (context, index) => columns == 1
-                  ? listCard(extras[index])
-                  : gridCard(extras[index]),
+                  ? listItem(extras[index])
+                  : gridItem(extras[index]),
             ),
 
           const SliverPadding(padding: EdgeInsets.only(bottom: 80)),
@@ -203,6 +231,31 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TopLevelRow extends StatelessWidget {
+  final TopLevelItem item;
+  final VoidCallback onTap;
+
+  /// A grid tile's height, with room for two lines of title. Null in a list,
+  /// where the title takes the lines it needs.
+  final double? height;
+
+  const _TopLevelRow({required this.item, required this.onTap, this.height});
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    key: TestKeys.topLevelTile(item.id),
+    // Centers the title in the tile.
+    minTileHeight: height,
+    title: Text(
+      item.title,
+      maxLines: height == null ? null : 2,
+      overflow: height == null ? null : TextOverflow.ellipsis,
+    ),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
 }
 
 class _TopLevelCard extends StatelessWidget {
