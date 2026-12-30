@@ -46,6 +46,7 @@ final class Scope {
 
   // Views: what a page lists of its classes, when not all.
   static const fewClasses = '@few';
+  static const oneClass = '@one';
   static const teachers = '@teachers';
   static const series = '@series';
   static const rest = '@rest';
@@ -71,6 +72,10 @@ final class Scope {
   String get last => parts.last;
 
   bool get isSpeakers => parts.first == speakersPart;
+
+  /// Whether the page is of the speakers its parent page lists apart, having
+  /// few classes there.
+  bool get isOfFew => last == fewClasses || last == oneClass;
 
   /// The subject the page is of; null for a speaker's own page, or a facet's.
   Subject? get subject => subjects.lastOrNull;
@@ -103,7 +108,7 @@ final class Scope {
   String by(int? speaker) => [
     speakerId(speaker),
     for (final p in parts)
-      if (p != teachers) p,
+      if (!const {teachers, fewClasses, oneClass}.contains(p)) p,
   ].join(_joint);
 
   /// The page of [s], which is under [subject] or in this [facet].
