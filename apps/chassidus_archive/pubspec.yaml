@@ -50,9 +50,16 @@ dependencies:
   flutter_riverpod: ^3.4.3
   hive_ce: ^2.19.3
   just_audio_background: ^0.0.1-beta.17
-  # Everything but the audio, from the chassidus-archive repository.
-  chassidus_archive_data: ^1.3.0
-  chassidus_archive_snapshot: ^1.20261230.0
+  # Everything but the audio is downloaded: from where, and how it is read, by
+  # the chassidus-archive repository's package. It is also on pub.dev, which
+  # needs a release for each change.
+  app_data:
+    path: ../../packages/app_data
+  chassidus_archive_data:
+    git:
+      url: https://github.com/yringler/chassidus-archive.git
+      path: dart/chassidus_archive_data
+      ref: fb98e23cef21454ac3d34c44b25c7ddf50e8df3c
 
 dev_dependencies:
   integration_test:

@@ -2,6 +2,8 @@
 // when each is ready: tool/ios_screenshots.sh takes the pictures, from outside
 // the app so that they have the status bar. It fails when a page doesn't open
 // or the audio doesn't start, so it is a check of the iOS app too.
+import 'dart:async';
+
 import 'package:app_shell/app_shell.dart';
 import 'package:chassidus_archive/archive_app.dart';
 import 'package:chassidus_archive/bootstrap.dart';
@@ -36,7 +38,11 @@ void main() {
       await wait(6);
     }
 
-    await bootstrapArchive();
+    unawaited(bootstrapArchive());
+    // The first time it is opened it downloads its data.
+    for (var i = 0; i < 60 && find.byType(ArchiveApp).evaluate().isEmpty; i++) {
+      await wait(1);
+    }
     await wait(3);
     final app = ProviderScope.containerOf(
       tester.element(find.byType(ArchiveApp)),

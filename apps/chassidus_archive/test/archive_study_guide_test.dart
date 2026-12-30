@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:app_core/app_core.dart';
@@ -14,7 +13,6 @@ import 'package:chassidus_archive/src/archive_study_guide.dart';
 import 'package:chassidus_archive/src/catalog_index.dart';
 import 'package:chassidus_archive/src/sefarim_text.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,20 +23,18 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/text_shell_testing.dart';
 
-import 'support/package_root.dart';
+import 'support/real_data.dart';
 
-/// The study guides of the whole bundled archive, and in the real reader.
+/// The study guides of the whole archive, and in the real reader.
 void main() {
-  final root = packageRoot('chassidus_archive_snapshot');
-  Uint8List file(String asset) => File.fromUri(
-    root.resolve(
-      asset.replaceFirst('packages/chassidus_archive_snapshot/', ''),
-    ),
-  ).readAsBytesSync();
-  Future<Uint8List> load(String asset) async => file(asset);
+  Future<Uint8List> load(String path) async => realFile(path);
 
-  final index = CatalogIndex(parseCatalog(file(catalogAsset)));
-  final sefarim = SefarimText(index, parseLibrary(file(contentsAsset)), load);
+  final index = CatalogIndex(parseCatalog(realFile(catalogFile)));
+  final sefarim = SefarimText(
+    index,
+    parseLibrary(realFile(contentsFile)),
+    load,
+  );
   final guides = ArchiveStudyGuides(sefarim, load);
   Recording classOf(String id) => index.catalog.recordings[index.byId[id]!];
 

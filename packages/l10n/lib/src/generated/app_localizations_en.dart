@@ -1981,4 +1981,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String answerSource(int number, String time) {
     return 'Source $number, play from $time';
   }
+
+  @override
+  String get dataOnce =>
+      'A one-time internet connection is needed to download the texts and the catalog. After that, internet is only needed for classes you haven\'t downloaded.';
+
+  @override
+  String get dataDownloading => 'Downloading the texts and the catalog…';
+
+  @override
+  String get dataOffline =>
+      'There is no internet connection. The download will start by itself when there is.';
+
+  @override
+  String get dataServer =>
+      'The download isn\'t working right now. It will be tried again by itself.';
+
+  @override
+  String get dataNoRoom =>
+      'There isn\'t enough room on this device. The download will go on when there is.';
+
+  @override
+  String get dataOldApp =>
+      'This version of the app is too old to get its texts. Please update the app.';
+
+  @override
+  String get dataTryNow => 'Try now';
+
+  @override
+  String get dataKept => 'What you saved is still here.';
+
+  @override
+  String dataRest(String percent) {
+    return 'Downloading the rest of the texts and notes: $percent';
+  }
+
+  @override
+  String get dataRestOffline =>
+      'The rest of the texts and notes will download when there is internet.';
+
+  @override
+  String get dataRestStopped =>
+      'The rest of the texts and notes will download later.';
 }

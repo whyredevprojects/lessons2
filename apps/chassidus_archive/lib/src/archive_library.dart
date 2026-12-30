@@ -54,6 +54,23 @@ LibraryConfig archiveLibrary(
 int _count(ArchiveCatalog catalog, SpokenLanguage? language) =>
     catalog.recordings.where((r) => r.language == language).length;
 
+class ArchiveIcon extends StatelessWidget {
+  const ArchiveIcon({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size / 4),
+    child: Image.asset(
+      'assets/icon/icon.png',
+      width: size,
+      height: size,
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
 void showArchiveAbout(
   BuildContext context,
   ArchiveCatalog catalog,
@@ -82,20 +99,17 @@ void showArchiveAbout(
   showAboutDialog(
     context: context,
     applicationName: appName,
-    applicationIcon: ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.asset('assets/icon/icon.png', width: 48, height: 48),
-    ),
+    applicationIcon: const ArchiveIcon(size: 48),
     children: [
       Text(
         words.pick(
           en:
               '${words.classCount(catalog.recordings.length)} on Chassidus and '
               'the Rambam. Everything but the audio, and the search inside '
-              'the classes, is in the app.',
+              'the classes, is kept on the device.',
           he:
               '${words.classCount(catalog.recordings.length)} בחסידות '
-              'וברמב״ם. הכול כלול באפליקציה, מלבד השמע והחיפוש בתוך '
+              'וברמב״ם. הכול נשמר במכשיר, מלבד השמע והחיפוש בתוך '
               'השיעורים.',
         ),
       ),

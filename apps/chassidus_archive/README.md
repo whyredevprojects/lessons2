@@ -4,7 +4,7 @@ Flutter app for the Chassidus Shiurim Archive: every class of the archive by
 speaker, sefer, parsha, date and topic, AI-made notes on thousands of them,
 and the seforim themselves, with the classes on their lines and study guides
 made from the notes beside them. Everything but the audio, and the
-search inside the classes, is in the app.
+search inside the classes, is kept on the device.
 
 ```sh
 cd apps/chassidus_archive
@@ -15,26 +15,23 @@ flutter build web --release --wasm
 
 ## The data
 
-It comes from the
-[chassidus-archive](https://github.com/yringler/chassidus-archive) repository
-as two packages: `chassidus_archive_data`, the models, and
-`chassidus_archive_snapshot`, the files. `pubspec.lock` pins the snapshot a
-build ships; to ship newer data, run
-`flutter pub upgrade chassidus_archive_snapshot` and release.
+None of it is in the app. The first time the app is opened it downloads what
+it opens with (3 MB), and the rest (34 MB) while it is in use; after that it
+looks for newer data each time it is opened, downloads what differs, and opens
+with it the next time ([`packages/app_data`](../../packages/app_data/README.md)).
 
-To try data that isn't published, build it (that repository's
-`dart/README.md`) and point a git-ignored `pubspec_overrides.yaml` at this
-workspace's root to it:
+The [chassidus-archive](https://github.com/yringler/chassidus-archive)
+repository builds and serves it (its `sites/packages/app-data/README.md`), and
+has the package that reads it, `chassidus_archive_data`, which `pubspec.yaml`
+takes from there by commit. New data needs no release of the app.
 
-```yaml
-dependency_overrides:
-  chassidus_archive_data:
-    path: /path/to/chassidus-archive/dart/chassidus_archive_data
-  chassidus_archive_snapshot:
-    path: /path/to/chassidus-archive/dart/chassidus_archive_snapshot
+On a device the app reads `app-data.shiurim.torahlearningtools.com`; web
+previews and a web build on `localhost` read what that repository's `staging`
+branch made. The tests read all of it from `.data`:
+
+```sh
+dart run tool/fetch_data.dart            # or with --staging
 ```
-
-`pub get` then writes those paths into `pubspec.lock`; don't commit them.
 
 ## Web preview
 

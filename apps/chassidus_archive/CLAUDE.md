@@ -14,8 +14,8 @@ The way through it follows the archive's plain site, not its mini-sites.
 - This folder holds what is the archive's own: the tree of pages
   and mapping the data onto the packages' models. Anything
   another app could want belongs in a package.
-- **The data is the chassidus-archive repository's**, in two packages
-  (README). Nothing is fetched but the audio, fonts included, and
+- **The data is the chassidus-archive repository's**, downloaded and kept by
+  `packages/app_data` (README). Nothing else is fetched but the audio, and
   nothing is sent but what is typed in the search or asked of the AI, to the
   archive's own server (`archive_search.dart`), and what someone who signs in
   saves (`packages/account`): the privacy
@@ -85,5 +85,7 @@ when, are fields of the data.
 - **A class links to its page at its source only when the data gives one.**
   Otzer HaChassidus's classes have none on purpose: the archive's data leaves
   out links to that site, so never build one here.
+- **New data reaches installed apps by itself**, without a release: what the
+  code takes for granted about the data is checked there, before it is served.
 - **The texts' licenses are credited in About, from the data.** Most are
   non-commercial, and so the app has to be.
