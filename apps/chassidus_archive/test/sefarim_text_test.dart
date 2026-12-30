@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:text_goals/text_goals.dart' show ClassesOfChapter;
+import 'package:text_shell/text_shell_plugin.dart' show cleanLineText;
 
 import 'support/sample_archive.dart';
 
@@ -85,13 +86,21 @@ void main() {
           },
           'tanya:2': {
             'lines': [
-              ['cccc', 'ג'],
+              ['cccc', '(יב) ג 1 דה'],
             ],
             'classes': [
               [
                 3,
                 [
-                  [300, 400, 0],
+                  [
+                    300,
+                    400,
+                    0,
+                    [
+                      [300, 310, 5, 6],
+                      [390, 400, 9, 11],
+                    ],
+                  ],
                 ],
               ],
             ],
@@ -130,6 +139,17 @@ void main() {
       expect(all.lines.first.refs.map((r) => r.startSeconds), [5, 60]);
     },
   );
+
+  test('the words each class reads, as the reader shows them', () async {
+    final words = (await source.words('tanya:2'))['yi2']!;
+    expect(words.map((w) => (w.lineId, w.start)), [
+      ('cccc', 300),
+      ('cccc', 390),
+    ]);
+    final shown = cleanLineText('(יב) ג 1 דה');
+    expect(words.map((w) => shown.substring(w.from, w.to)), ['ג', 'דה']);
+    expect((await source.words('tanya:1'))['en1'], isEmpty);
+  });
 
   test('only a class\'s first chapter has its introduction', () async {
     final one = (await source.chapterAlignments('tanya:1'))!;

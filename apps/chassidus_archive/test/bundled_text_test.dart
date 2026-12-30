@@ -47,6 +47,13 @@ void main() {
               inInclusiveRange(0, text.lines.length - 1),
               reason: '${chapter.id} $row',
             );
+            final line = text.lines[stay.line].text;
+            expect(stay.words, isNotEmpty, reason: '${chapter.id} $row');
+            for (final w in stay.words) {
+              if (w.from < 0 || w.from >= w.to || w.to > line.length) {
+                fail('${chapter.id} $row: ${w.from}-${w.to}');
+              }
+            }
           }
         }
       }
