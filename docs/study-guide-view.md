@@ -2,9 +2,9 @@
 
 > **Superseded (later in November 2026):** the closed beta, its build flag,
 > release channels and CI gate, and the study-beta export are gone. Every
-> build reads `/data/v1/study/`: the public series' index and the advanced
-> series' (`index-advanced.json`), both public edition; the advanced series
-> are hidden until a reader unlocks them in the plugin. Everything below
+> build reads the public edition at `/data/v1/study/`. Rabbi Markel's guide
+> was hidden there until a reader unlocked it; since 2026-12-30 it is one of
+> the regular ones, and there is no hidden series. Everything below
 > about the beta, `feature_flags`, `tool/ci/` and `/data/study-beta/` is
 > history. Current rules: `packages/study_guide/CLAUDE.md`.
 >

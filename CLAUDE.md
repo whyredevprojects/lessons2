@@ -141,10 +141,8 @@ shaar_hayichud (apps/shaar_hayichud)
   outline).
 - **`study_guide`** is a reader plugin on the same seam: a class series'
   study guide of the chapter beside the text, synced to the playing class,
-  from the sections repo's public edition (`/data/v1/study/`): the series
-  whose teacher allowed publication, and the advanced series, which stay
-  hidden until a reader unlocks them in the plugin; both read with
-  `shaar_hayichud_data`'s models.
+  from the sections repo's public edition (`/data/v1/study/`), read with
+  `shaar_hayichud_data`'s models, or from guides an app makes itself.
 - **`class_notes`** is a plugin on `app_shell`'s class page slot: notes on a
   class (summary, chapters, write-up, lists) that an app maps onto its
   neutral model. For classes with notes but no text.

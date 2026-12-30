@@ -74,6 +74,9 @@ class SefarimText implements TextSource {
 
   bool isNote(String lineId) => _notes.contains(lineId);
 
+  /// The file [key]'s own study guides are in, if it has any.
+  int? guidesPackOf(String key) => _chapters[key]?.guidesPack;
+
   ArchiveBook bookOf(String key) {
     final id = library.pathOfChapter(key).first.id;
     return books.firstWhere((b) => b.id == id);

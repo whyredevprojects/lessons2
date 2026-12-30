@@ -197,11 +197,11 @@ packages:
     dependency: transitive
     description:
       path: "dart/chassidus_archive_data"
-      ref: fb98e23cef21454ac3d34c44b25c7ddf50e8df3c
-      resolved-ref: fb98e23cef21454ac3d34c44b25c7ddf50e8df3c
+      ref: "34491797056724b949ec370cd4a2506204aa6fae"
+      resolved-ref: "34491797056724b949ec370cd4a2506204aa6fae"
       url: "https://github.com/yringler/chassidus-archive.git"
     source: git
-    version: "2.0.0"
+    version: "2.1.0"
   checked_yaml:
     dependency: transitive
     description:

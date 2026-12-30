@@ -1331,36 +1331,6 @@ abstract class AppLocalizations {
   /// **'Study guide view'**
   String get studyGuideView;
 
-  /// No description provided for @advancedUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced study guides unlocked'**
-  String get advancedUnlocked;
-
-  /// No description provided for @advancedHidden.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced study guides hidden'**
-  String get advancedHidden;
-
-  /// No description provided for @advancedGuides.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced study guides'**
-  String get advancedGuides;
-
-  /// No description provided for @checkingAdvanced.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking for advanced study guides…'**
-  String get checkingAdvanced;
-
-  /// No description provided for @noneAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'None available yet.'**
-  String get noneAvailable;
-
   /// No description provided for @translationInGuide.
   ///
   /// In en, this message translates to:

@@ -170,9 +170,6 @@ class _TanyaStudySource implements StudySource {
   Future<StudyIndex?> index() async => _guides._index(_words);
 
   @override
-  Future<StudyIndex?> advancedIndex() async => const StudyIndex(series: []);
-
-  @override
   Future<StudyGuide?> chapter(String file) =>
       _guides._guide(file, _languageOf, _words);
 }

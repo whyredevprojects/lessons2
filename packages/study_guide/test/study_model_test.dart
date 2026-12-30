@@ -92,29 +92,14 @@ void main() {
   });
 
   group('the index', () {
-    for (final (name, idx) in [
-      ('the advanced', parseStudyIndex(advancedIndexJson())),
-      ('the public', parseStudyIndex(publicIndexJson())),
-    ]) {
-      test('$name index lists its chapters in order, with their path', () {
-        for (final s in idx.series) {
-          final keys = [for (final c in s.chapters) c.chapter];
-          expect(keys, [...keys]..sort());
-          for (final c in s.chapters) {
-            expect(c.path, 'study/${s.id}/${c.chapter}.json');
-          }
+    test('lists its chapters in order, with their path', () {
+      for (final s in index().series) {
+        final keys = [for (final c in s.chapters) c.chapter];
+        expect(keys, [...keys]..sort());
+        for (final c in s.chapters) {
+          expect(c.path, 'study/${s.id}/${c.chapter}.json');
         }
-      });
-    }
-
-    test('the advanced index has Markel\'s series, the public one '
-        'Walters\'', () {
-      expect(parseStudyIndex(advancedIndexJson()).series.map((s) => s.id), [
-        'markel-advanced',
-      ]);
-      expect(parseStudyIndex(publicIndexJson()).series.map((s) => s.id), [
-        'walters-original',
-      ]);
+      }
     });
 
     test('reads a series and its chapter entries', () {

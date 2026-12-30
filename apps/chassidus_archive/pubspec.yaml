@@ -59,7 +59,7 @@ dependencies:
     git:
       url: https://github.com/yringler/chassidus-archive.git
       path: dart/chassidus_archive_data
-      ref: fb98e23cef21454ac3d34c44b25c7ddf50e8df3c
+      ref: 34491797056724b949ec370cd4a2506204aa6fae
 
 dev_dependencies:
   integration_test:

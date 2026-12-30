@@ -9,10 +9,6 @@ abstract interface class StudySource {
   /// when it can't be read.
   Future<StudyIndex?> index();
 
-  /// The index of the advanced series, which the reader shows only once
-  /// unlocked; null when it can't be read or isn't published.
-  Future<StudyIndex?> advancedIndex();
-
   /// The guide at [file] (an index entry's file, relative to the index), or
   /// null when it can't be read.
   Future<StudyGuide?> chapter(String file);
@@ -20,7 +16,7 @@ abstract interface class StudySource {
 
 /// A [StudySource] for a library of many books, where finding every guide
 /// there is up front would mean reading every book: the index is asked for
-/// a chapter at a time. No advanced series.
+/// a chapter at a time.
 abstract class LibraryStudySource implements StudySource {
   const LibraryStudySource();
 
@@ -35,16 +31,13 @@ abstract class LibraryStudySource implements StudySource {
 
   @override
   Future<StudyIndex?> index() async => const StudyIndex(series: []);
-
-  @override
-  Future<StudyIndex?> advancedIndex() async => const StudyIndex(series: []);
 }
 
 /// [StudySource] over files held in memory (tests, demos), by path.
 class MemoryStudySource implements StudySource {
   MemoryStudySource(this.files);
 
-  /// JSON bodies by path (`study/index.json`, `study/index-advanced.json`,
+  /// JSON bodies by path (`study/index.json`,
   /// `study/<series>/<chapter>.json`).
   final Map<String, String> files;
 
@@ -65,10 +58,6 @@ class MemoryStudySource implements StudySource {
   @override
   Future<StudyIndex?> index() async =>
       _parse('study/index.json', parseStudyIndex);
-
-  @override
-  Future<StudyIndex?> advancedIndex() async =>
-      _parse('study/index-advanced.json', parseStudyIndex);
 
   @override
   Future<StudyGuide?> chapter(String file) async =>
