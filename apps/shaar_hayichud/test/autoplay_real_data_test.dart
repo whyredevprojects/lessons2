@@ -145,7 +145,11 @@ void main() {
     // 214 reads chapter 41 (0-1014 s), then chapter 42 (1050-1826 s), where
     // 215 follows it. Followed in chapter 41 (a line tapped there), it is
     // the teacher's last class on chapter 41.
-    expect(await playToEnd('chapter_41', 0), '215 Tape46-Side2-ch 42.mp3');
+    final data = parseChapterAlignments(
+      readBundledSnapshot('alignments/chapters/chapter_41.json'),
+    );
+    final at = data.lectures.indexWhere((l) => l.id.startsWith('214 '));
+    expect(await playToEnd('chapter_41', at), '215 Tape46-Side2-ch 42.mp3');
   });
 
   test(
