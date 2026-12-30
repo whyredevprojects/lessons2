@@ -226,10 +226,11 @@ Future<void> _drag(WidgetTester tester, double dy) async {
   await _settle(tester);
 }
 
-/// A phone, with [_long] notes on [tab] and the class playing.
+/// A phone (taller by the row the sleep timer takes here, where no app's action
+/// shares it), with [_long] notes on [tab] and the class playing.
 Future<_App> _phone(WidgetTester tester, {String tab = 'chapters'}) async {
   final app = _App();
-  await app.pump(tester, notes: _long, height: 850);
+  await app.pump(tester, notes: _long, height: 910);
   await _tap(tester, _playButton);
   await _tap(tester, _tab(tab));
   return app;
@@ -484,7 +485,7 @@ void main() {
       tester,
     ) async {
       final app = await _phone(tester);
-      await _drag(tester, -590);
+      await _drag(tester, -670);
       final before = _offset(tester);
       await _tap(tester, find.text('עברית'));
       expect(_offset(tester), before);
@@ -544,7 +545,7 @@ void main() {
     testWidgets('nothing loaded: no mark, no chip, no mini player', (
       tester,
     ) async {
-      await _App().pump(tester, notes: _long, height: 850);
+      await _App().pump(tester, notes: _long, height: 910);
       await _tap(tester, _tab('chapters'));
       await _drag(tester, -900);
       expect(_chip, findsNothing);

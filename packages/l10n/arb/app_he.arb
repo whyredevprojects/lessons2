@@ -336,5 +336,13 @@
   "select": "בחירה",
   "selectedCount": "{count} נבחרו",
   "addToFavorites": "הוספה למועדפים",
-  "moreActions": "פעולות נוספות"
+  "moreActions": "פעולות נוספות",
+  "sleepTimer": "טיימר שינה",
+  "sleepTimerDetail": "הניגון ייעצר מעצמו",
+  "sleepAtClassEnd": "בסיום השיעור",
+  "sleepAfterMinutes": "{count, plural, =1{דקה אחת} =2{שתי דקות} other{{count} דקות}}",
+  "sleepAddMinutes": "{count, plural, =1{הוספת דקה} =2{הוספת שתי דקות} other{הוספת {count} דקות}}",
+  "sleepTimerOff": "כיבוי הטיימר",
+  "sleepTimerLeft": "{count, plural, =1{טיימר שינה: נותרה דקה אחת} =2{טיימר שינה: נותרו שתי דקות} other{טיימר שינה: נותרו {count} דקות}}",
+  "sleepTimerAtClassEnd": "טיימר שינה: בסיום השיעור"
 }

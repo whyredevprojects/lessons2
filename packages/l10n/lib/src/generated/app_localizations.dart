@@ -2116,6 +2116,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More actions'**
   String get moreActions;
+
+  /// No description provided for @sleepTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get sleepTimer;
+
+  /// No description provided for @sleepTimerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback pauses by itself'**
+  String get sleepTimerDetail;
+
+  /// No description provided for @sleepAtClassEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of this class'**
+  String get sleepAtClassEnd;
+
+  /// No description provided for @sleepAfterMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String sleepAfterMinutes(int count);
+
+  /// No description provided for @sleepAddMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 minute} other{Add {count} minutes}}'**
+  String sleepAddMinutes(int count);
+
+  /// No description provided for @sleepTimerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off timer'**
+  String get sleepTimerOff;
+
+  /// No description provided for @sleepTimerLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer: {count} min left'**
+  String sleepTimerLeft(int count);
+
+  /// No description provided for @sleepTimerAtClassEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer: end of this class'**
+  String get sleepTimerAtClassEnd;
 }
 
 class _AppLocalizationsDelegate

@@ -394,4 +394,69 @@ void main() {
     // Skips on the loaded class go to the player, not to saved positions.
     expect(s.userState.saves.length, savesBefore);
   });
+
+  group('the sleep timer', () {
+    testWidgets('is set from the class page, and shows there', (tester) async {
+      final s = _Shell();
+      await s.pump(tester);
+      await s.go(tester, '/lecture/a');
+      TextButton button() =>
+          tester.widget(find.byKey(TestKeys.sleepTimerButton));
+      expect(button().onPressed, isNull, reason: 'the class is not loaded');
+
+      await s.listen(tester, s.a);
+      await tester.tap(find.byKey(TestKeys.sleepTimerButton));
+      await settle(tester);
+      expect(find.byKey(TestKeys.sleepTimerOff), findsNothing);
+      await tester.tap(find.byKey(TestKeys.sleepAfter(15)));
+      await settle(tester);
+      expect(find.byKey(TestKeys.sleepTimerSheet), findsNothing);
+      expect(find.text('Sleep timer: 15 min left'), findsOneWidget);
+
+      await tester.pump(const Duration(minutes: 15));
+      await settle(tester);
+      expect(s.player.isPlaying, isFalse);
+      expect(find.text('Sleep timer'), findsOneWidget);
+    });
+
+    testWidgets('is set from the mini player, extended and turned off', (
+      tester,
+    ) async {
+      final s = _Shell();
+      await s.pump(tester);
+      await s.listen(tester, s.a);
+      expect(find.byKey(TestKeys.sleepTimerBar), findsNothing);
+      await tester.tap(find.byKey(TestKeys.playerMenu));
+      await settle(tester);
+      await tester.tap(find.byKey(TestKeys.playerMenuSleepTimer));
+      await settle(tester);
+      await tester.tap(find.byKey(TestKeys.sleepAfter(10)));
+      await settle(tester);
+
+      await tester.tap(find.byKey(TestKeys.sleepTimerBar));
+      await settle(tester);
+      await tester.tap(find.byKey(TestKeys.sleepTimerAdd));
+      await settle(tester);
+      expect(find.text('Sleep timer: 20 min left'), findsOneWidget);
+
+      await tester.tap(find.byKey(TestKeys.sleepTimerBar));
+      await settle(tester);
+      await tester.tap(find.byKey(TestKeys.sleepTimerOff));
+      await settle(tester);
+      expect(find.byKey(TestKeys.sleepTimerBar), findsNothing);
+      expect(s.player.isPlaying, isTrue);
+    });
+
+    testWidgets('Stop is in the mini player\'s menu', (tester) async {
+      final s = _Shell();
+      await s.pump(tester);
+      await s.listen(tester, s.a);
+      await tester.tap(find.byKey(TestKeys.playerMenu));
+      await settle(tester);
+      await tester.tap(find.byKey(TestKeys.playerMenuStop));
+      await settle(tester);
+      expect(s.state.currentLecture, isNull);
+      expect(find.byKey(TestKeys.miniPlayer), findsNothing);
+    });
+  });
 }

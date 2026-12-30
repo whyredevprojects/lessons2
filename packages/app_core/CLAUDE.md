@@ -255,6 +255,18 @@ changing the player.
   finished class's end, never back at its start, and nothing saves its tail
   back over the cleared position. Pressing play then does nothing; seeking
   within it makes play work again and its position worth saving again.
+- **The sleep timer** (`playback/sleep_timer.dart`) is part of the player, as
+  it has to hold back loads and autoplay. Invariants:
+  - It is a moment on the clock, checked by a timer and by position ticks (a
+    timer runs late where the device slept). What is left is worked out from
+    it, never stored.
+  - It pauses, never stops: the class and its place stay. What would have
+    played after that (a load under way, autoplay's next class) opens paused.
+  - At the end of a class the next one is still loaded, paused at its start,
+    because play does nothing in a class that ended.
+  - One that came due while paused is dropped when the listener plays, from
+    the lock screen too; a call that ends after it resumes nothing.
+  - It isn't kept when the app is closed.
 - `autoplayNextProvider` (`AutoplayNextNotifier`) is a thin `bool` projection
   over `appSettingsProvider.autoplayNext` with a `toggle()` method.
   `LecturePage` watches it and renders a toggle in `LectureScreen`.

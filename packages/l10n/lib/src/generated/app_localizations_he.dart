@@ -1582,4 +1582,67 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moreActions => 'פעולות נוספות';
+
+  @override
+  String get sleepTimer => 'טיימר שינה';
+
+  @override
+  String get sleepTimerDetail => 'הניגון ייעצר מעצמו';
+
+  @override
+  String get sleepAtClassEnd => 'בסיום השיעור';
+
+  @override
+  String sleepAfterMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString דקות',
+      two: 'שתי דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepAddMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוספת $countString דקות',
+      two: 'הוספת שתי דקות',
+      one: 'הוספת דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerOff => 'כיבוי הטיימר';
+
+  @override
+  String sleepTimerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'טיימר שינה: נותרו $countString דקות',
+      two: 'טיימר שינה: נותרו שתי דקות',
+      one: 'טיימר שינה: נותרה דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerAtClassEnd => 'טיימר שינה: בסיום השיעור';
 }
