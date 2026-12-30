@@ -224,6 +224,35 @@ class SefarimText implements TextSource {
     );
   }
 
+  /// Which words of [key]'s lines each class reads when.
+  Future<Map<String, List<LineWords>>> words(String key) async {
+    final chapter = await _text(key);
+    // Nearly every line is shown as it is; finding a place in one that isn't
+    // is slow, over the thousands of readings of a long chapter.
+    final asIs = [
+      for (final l in chapter.lines) cleanLineText(l.text) == l.text,
+    ];
+    LineWords wordsOf(int line, WordsRead w) {
+      final TextLine(:id, :text) = chapter.lines[line];
+      int place(int at) => asIs[line] ? at : cleanLineOffset(text, at);
+      return LineWords(
+        lineId: id,
+        from: place(w.from),
+        to: place(w.to),
+        start: _seconds(w.start),
+      );
+    }
+
+    return {
+      for (final MapEntry(key: row, value: readings)
+          in chapter.readings.entries)
+        index.catalog.recordings[row].id: [
+          for (final r in readings)
+            for (final w in r.words) wordsOf(r.line, w),
+        ]..sort((a, b) => a.start.compareTo(b.start)),
+    };
+  }
+
   /// The reader's series are the speakers. Saved on devices as the teacher
   /// picked.
   static String seriesIdOf(Recording r) => 'sp.${r.speaker?.id ?? 'none'}';
@@ -305,6 +334,7 @@ class SefarimText implements TextSource {
     classPartsProvider.overrideWith(
       (ref, key) => classParts(key, ref.watch(interfaceWordsProvider)),
     ),
+    chapterWordsProvider.overrideWith((ref, key) => words(key)),
     chapterAlignmentsProvider.overrideWith(
       (ref, key) => alignments(
         key,

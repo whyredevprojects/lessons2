@@ -23,6 +23,7 @@ import 'src/providers/text_next_lecture_resolver.dart';
 import 'src/providers/text_providers.dart';
 import 'src/text/fonts.dart';
 
+export 'src/data/line_words.dart';
 export 'src/data/published_text_source.dart';
 export 'src/data/text_settings.dart';
 export 'src/data/text_source.dart';

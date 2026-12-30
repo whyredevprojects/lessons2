@@ -916,6 +916,111 @@ final class ChapterAlignmentsFamily extends $Family
   String toString() => r'chapterAlignmentsProvider';
 }
 
+/// Which words of [key]'s lines each class reads when, by class id, each in
+/// the order it reads them; the reader marks them and follows them through a
+/// line taller than the screen. None by default; overridden by an app whose
+/// data says.
+
+@ProviderFor(chapterWords)
+final chapterWordsProvider = ChapterWordsFamily._();
+
+/// Which words of [key]'s lines each class reads when, by class id, each in
+/// the order it reads them; the reader marks them and follows them through a
+/// line taller than the screen. None by default; overridden by an app whose
+/// data says.
+
+final class ChapterWordsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, List<LineWords>>>,
+          Map<String, List<LineWords>>,
+          FutureOr<Map<String, List<LineWords>>>
+        >
+    with
+        $FutureModifier<Map<String, List<LineWords>>>,
+        $FutureProvider<Map<String, List<LineWords>>> {
+  /// Which words of [key]'s lines each class reads when, by class id, each in
+  /// the order it reads them; the reader marks them and follows them through a
+  /// line taller than the screen. None by default; overridden by an app whose
+  /// data says.
+  ChapterWordsProvider._({
+    required ChapterWordsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chapterWordsProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chapterWordsHash();
+
+  @override
+  String toString() {
+    return r'chapterWordsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, List<LineWords>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, List<LineWords>>> create(Ref ref) {
+    final argument = this.argument as String;
+    return chapterWords(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChapterWordsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chapterWordsHash() => r'ea02c93c6dce9e2a5ddd73d20937127fc2eeb21d';
+
+/// Which words of [key]'s lines each class reads when, by class id, each in
+/// the order it reads them; the reader marks them and follows them through a
+/// line taller than the screen. None by default; overridden by an app whose
+/// data says.
+
+final class ChapterWordsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<Map<String, List<LineWords>>>,
+          String
+        > {
+  ChapterWordsFamily._()
+    : super(
+        retry: null,
+        name: r'chapterWordsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Which words of [key]'s lines each class reads when, by class id, each in
+  /// the order it reads them; the reader marks them and follows them through a
+  /// line taller than the screen. None by default; overridden by an app whose
+  /// data says.
+
+  ChapterWordsProvider call(String key) =>
+      ChapterWordsProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'chapterWordsProvider';
+}
+
 /// Every aligned class's chapters, in reading order: lecture id → chapter
 /// keys. A class that reads across a chapter boundary has two.
 

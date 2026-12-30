@@ -3,6 +3,7 @@ import 'package:l10n/l10n.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../data/line_words.dart';
 import '../data/reading_history.dart';
 import '../data/text_settings.dart';
 import '../data/text_source.dart';
@@ -173,6 +174,14 @@ Future<Chapter> chapter(Ref ref, String key) =>
 @Riverpod(keepAlive: true)
 Future<ChapterAlignments?> chapterAlignments(Ref ref, String key) =>
     ref.watch(textSourceProvider).chapterAlignments(key);
+
+/// Which words of [key]'s lines each class reads when, by class id, each in
+/// the order it reads them; the reader marks them and follows them through a
+/// line taller than the screen. None by default; overridden by an app whose
+/// data says.
+@Riverpod(keepAlive: true)
+Future<Map<String, List<LineWords>>> chapterWords(Ref ref, String key) async =>
+    const {};
 
 /// Every aligned class's chapters, in reading order: lecture id → chapter
 /// keys. A class that reads across a chapter boundary has two.

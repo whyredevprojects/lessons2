@@ -303,6 +303,195 @@ final class ReaderFollowedSpanFamily extends $Family
   String toString() => r'readerFollowedSpanProvider';
 }
 
+/// The words the class in the player last started to read of the followed
+/// line on chapter [key] ([chapterWords]): they stay current until it reads
+/// others, as a line does. Null when nothing is followed, before the line's
+/// first words, or when the data doesn't say.
+
+@ProviderFor(readerFollowedWords)
+final readerFollowedWordsProvider = ReaderFollowedWordsFamily._();
+
+/// The words the class in the player last started to read of the followed
+/// line on chapter [key] ([chapterWords]): they stay current until it reads
+/// others, as a line does. Null when nothing is followed, before the line's
+/// first words, or when the data doesn't say.
+
+final class ReaderFollowedWordsProvider
+    extends $FunctionalProvider<LineWords?, LineWords?, LineWords?>
+    with $Provider<LineWords?> {
+  /// The words the class in the player last started to read of the followed
+  /// line on chapter [key] ([chapterWords]): they stay current until it reads
+  /// others, as a line does. Null when nothing is followed, before the line's
+  /// first words, or when the data doesn't say.
+  ReaderFollowedWordsProvider._({
+    required ReaderFollowedWordsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'readerFollowedWordsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerFollowedWordsHash();
+
+  @override
+  String toString() {
+    return r'readerFollowedWordsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<LineWords?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LineWords? create(Ref ref) {
+    final argument = this.argument as String;
+    return readerFollowedWords(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LineWords? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LineWords?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderFollowedWordsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$readerFollowedWordsHash() =>
+    r'aa4a77f99a80c46ef0e04acbf3c860fb8194d600';
+
+/// The words the class in the player last started to read of the followed
+/// line on chapter [key] ([chapterWords]): they stay current until it reads
+/// others, as a line does. Null when nothing is followed, before the line's
+/// first words, or when the data doesn't say.
+
+final class ReaderFollowedWordsFamily extends $Family
+    with $FunctionalFamilyOverride<LineWords?, String> {
+  ReaderFollowedWordsFamily._()
+    : super(
+        retry: null,
+        name: r'readerFollowedWordsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The words the class in the player last started to read of the followed
+  /// line on chapter [key] ([chapterWords]): they stay current until it reads
+  /// others, as a line does. Null when nothing is followed, before the line's
+  /// first words, or when the data doesn't say.
+
+  ReaderFollowedWordsProvider call(String key) =>
+      ReaderFollowedWordsProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'readerFollowedWordsProvider';
+}
+
+/// Every reading of words on chapter [key] by the class in the player.
+
+@ProviderFor(readerClassWords)
+final readerClassWordsProvider = ReaderClassWordsFamily._();
+
+/// Every reading of words on chapter [key] by the class in the player.
+
+final class ReaderClassWordsProvider
+    extends
+        $FunctionalProvider<List<LineWords>, List<LineWords>, List<LineWords>>
+    with $Provider<List<LineWords>> {
+  /// Every reading of words on chapter [key] by the class in the player.
+  ReaderClassWordsProvider._({
+    required ReaderClassWordsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'readerClassWordsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$readerClassWordsHash();
+
+  @override
+  String toString() {
+    return r'readerClassWordsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<LineWords>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<LineWords> create(Ref ref) {
+    final argument = this.argument as String;
+    return readerClassWords(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<LineWords> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<LineWords>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReaderClassWordsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$readerClassWordsHash() => r'd6a3969a6a3e9c091efe7cd4eb11cc7562b512e9';
+
+/// Every reading of words on chapter [key] by the class in the player.
+
+final class ReaderClassWordsFamily extends $Family
+    with $FunctionalFamilyOverride<List<LineWords>, String> {
+  ReaderClassWordsFamily._()
+    : super(
+        retry: null,
+        name: r'readerClassWordsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Every reading of words on chapter [key] by the class in the player.
+
+  ReaderClassWordsProvider call(String key) =>
+      ReaderClassWordsProvider._(argument: key, from: this);
+
+  @override
+  String toString() => r'readerClassWordsProvider';
+}
+
 /// The class chosen on chapter [key] ([chosenClassIn]): the one in the
 /// player when it reads this chapter (an index into its lectures), else
 /// null. It plays every line it reads; other lines play another class of

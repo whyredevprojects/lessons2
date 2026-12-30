@@ -31,6 +31,9 @@ reason `app_core` was split out.
   while anything from the current line through the next is in view
   (`followRange`); scrolled away from all of that (or opened at another
   line), the text catches up once the quiet window is over.
+  Where an app's data has the words read (`chapterWordsProvider`; none by
+  default), they are marked in the line and are the bounds instead, so a
+  line taller than the screen is followed through.
 - **The chosen class** is the one loaded in the player (picked with the
   reader's class picker or by playing a line). It plays every line it
   reads; other lines still play, the best other class (the site's rule,

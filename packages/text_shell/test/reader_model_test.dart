@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
+import 'package:text_shell/src/data/line_words.dart';
 import 'package:text_shell/src/reader/reader_model.dart';
 
 ChapterAlignments _alignments() => ChapterAlignments(
@@ -180,6 +181,33 @@ void main() {
       expect(index.lecture('C')!.seriesId, '7');
       expect(index.lecture('Z'), isNull);
     });
+  });
+
+  test('cleanLineOffset finds a place of the text in the text as shown', () {
+    const raw = '  אחת 12 שתים3  שלוש ';
+    final shown = cleanLineText(raw);
+    for (final word in ['אחת', 'שתים', 'שלוש']) {
+      final at = raw.indexOf(word);
+      expect(
+        shown.substring(
+          cleanLineOffset(raw, at),
+          cleanLineOffset(raw, at + word.length),
+        ),
+        word,
+      );
+    }
+    expect(cleanLineOffset(raw, raw.length), shown.length);
+  });
+
+  test('wordsAt: the last started, however long ago', () {
+    const words = [
+      LineWords(lineId: 'l1', from: 0, to: 4, start: 5),
+      LineWords(lineId: 'l1', from: 5, to: 9, start: 8),
+    ];
+    expect(wordsAt(words, 4.9), isNull);
+    expect(wordsAt(words, 5), words[0]);
+    expect(wordsAt(words, 900), words[1]);
+    expect(wordsAt(const [], 1), isNull);
   });
 
   group('followRange', () {

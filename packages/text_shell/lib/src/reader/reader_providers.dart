@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../data/line_words.dart';
 import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import 'reader_model.dart';
@@ -44,6 +45,31 @@ Span? readerFollowedSpan(Ref ref, String key) =>
     ref.watch(textSettingsProvider.select((s) => s.followAlong))
     ? ref.watch(readerCurrentSpanProvider(key))
     : null;
+
+/// The words the class in the player last started to read of the followed
+/// line on chapter [key] ([chapterWords]): they stay current until it reads
+/// others, as a line does. Null when nothing is followed, before the line's
+/// first words, or when the data doesn't say.
+@riverpod
+LineWords? readerFollowedWords(Ref ref, String key) {
+  final span = ref.watch(readerFollowedSpanProvider(key));
+  if (span == null) return null;
+  final words = ref.watch(readerClassWordsProvider(key));
+  if (words.isEmpty) return null;
+  return ref.watch(
+    playbackProvider.select((s) {
+      final at = wordsAt(words, secondsOf(s.position));
+      return at != null && span.keys.contains(at.lineId) ? at : null;
+    }),
+  );
+}
+
+/// Every reading of words on chapter [key] by the class in the player.
+@riverpod
+List<LineWords> readerClassWords(Ref ref, String key) {
+  final id = ref.watch(playbackProvider.select((s) => s.currentLecture?.id));
+  return ref.watch(chapterWordsProvider(key)).value?[id] ?? const [];
+}
 
 /// The class chosen on chapter [key] ([chosenClassIn]): the one in the
 /// player when it reads this chapter (an index into its lectures), else
