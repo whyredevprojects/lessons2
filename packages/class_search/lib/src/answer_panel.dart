@@ -198,6 +198,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       if (_reported ?? false)
         _Note(words.answerReported)
       else if (answer.key case final key?) ...[
+        _Note(words.answerOff(ltr(answers.contact))),
         TextButton.icon(
           icon: const Icon(Icons.flag_outlined),
           label: Text(words.answerReport),

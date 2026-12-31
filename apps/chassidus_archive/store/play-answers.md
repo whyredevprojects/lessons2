@@ -27,8 +27,8 @@ their account's token to the same server, which passes the question and parts of
 our class notes to Anthropic (Claude), with nothing about the person. The app
 says so beside the button. The server keeps for two months how many answers the
 account had, not what was asked, and the answer for 30 days, without who asked.
-An answer they report is kept 90 days with its question, without who reported
-it.
+An answer they report is emailed to us with its question and kept 90 days,
+without who reported it.
 
 **Only from someone who signs in**, which is optional: their email address goes
 to `accounts.torahlearningtools.com` (the code is emailed through Resend), and

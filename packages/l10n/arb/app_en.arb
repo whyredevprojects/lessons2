@@ -1406,6 +1406,14 @@
   "answerBusy": "Reading the classes…",
   "answerNote": "Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.",
   "answerSent": "Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.",
+  "answerOff": "Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to {address}.",
+  "@answerOff": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "answerReport": "Report this answer",
   "answerReported": "Reported. Thank you.",
   "answerReportFailed": "The report didn’t go through. Try again in a moment.",
