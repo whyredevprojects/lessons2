@@ -44,6 +44,7 @@ class AccountStore {
   static const _rev = 'rev';
   static const _synced = 'synced';
   static const _asked = 'asked_code';
+  static const _usedLinks = 'used_links';
   static const _noteOff = 'goals_note_off';
   static const _aside = 'aside';
   static const _kept = 'kept:';
@@ -142,6 +143,23 @@ class AccountStore {
   Future<void> setAskedCode(String? email) => email == null
       ? _box.delete(_asked)
       : _box.put(_asked, jsonEncode({'email': email, 'at': _now}));
+
+  /// The last links in emails that are done with. Android opens an app that it
+  /// closed with the link that first started it, once more.
+  List<String> get usedLinks => [
+    if (_read(_usedLinks) case final List<dynamic> all) ...all.cast<String>(),
+  ];
+
+  Future<void> addUsedLink(String link) {
+    final all = [...usedLinks.where((l) => l != link), link];
+    return _box.put(
+      _usedLinks,
+      jsonEncode(all.length > 5 ? all.sublist(all.length - 5) : all),
+    );
+  }
+
+  /// "Send it again" sends the same code, and so the same link.
+  Future<void> forgetUsedLinks() => _box.delete(_usedLinks);
 
   /// Whether a code is waited for that this didn't say so of before.
   bool takeReopening() {

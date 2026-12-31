@@ -2231,6 +2231,36 @@ abstract class AppLocalizations {
   /// **'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.'**
   String get accountCodeHelp;
 
+  /// No description provided for @accountCodeHelpLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button in the email on this device, or type the code here. If the email isn\'t there, look in spam.'**
+  String get accountCodeHelpLink;
+
+  /// No description provided for @accountLinkQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in on this device?'**
+  String get accountLinkQuestion;
+
+  /// No description provided for @accountLinkSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as another address. This will sign that account out:'**
+  String get accountLinkSwitch;
+
+  /// No description provided for @accountLinkDead.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired or was already used. Use the newest email, or get a new code.'**
+  String get accountLinkDead;
+
+  /// No description provided for @accountSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get accountSigningIn;
+
   /// No description provided for @accountContinue.
   ///
   /// In en, this message translates to:

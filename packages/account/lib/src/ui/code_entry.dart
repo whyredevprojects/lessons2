@@ -19,6 +19,7 @@ class CodeEntry extends StatefulWidget {
     required this.onSendAgain,
     this.onChangeEmail,
     this.action,
+    this.help,
     this.danger = false,
   });
 
@@ -33,6 +34,9 @@ class CodeEntry extends StatefulWidget {
   /// What the button says that the code does, in place of "Continue".
   final String? action;
   final bool danger;
+
+  /// In place of where else the email can be read.
+  final String? help;
 
   @override
   State<CodeEntry> createState() => _CodeEntryState();
@@ -232,7 +236,10 @@ class _CodeEntryState extends State<CodeEntry> {
                 style: TextStyle(color: theme.colorScheme.primary),
               ),
             ),
-          Text(words.accountCodeHelp, style: theme.textTheme.bodySmall),
+          Text(
+            widget.help ?? words.accountCodeHelp,
+            style: theme.textTheme.bodySmall,
+          ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(

@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>webcredentials:torahlearningtools.com</string>
+		<string>applinks:accounts.torahlearningtools.com</string>
 	</array>
 </dict>
 </plist>
