@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:goals/goals.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-import 'package:l10n/l10n.dart';
 import 'package:offline/offline.dart';
 import 'package:shaar_hayichud_snapshot/shaar_hayichud_snapshot.dart';
 import 'package:study_guide/study_guide.dart';
@@ -17,6 +16,7 @@ import 'package:text_goals/text_goals.dart';
 import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
+import 'src/about.dart';
 import 'src/catalog_loader.dart';
 import 'src/outline_topics_source.dart';
 import 'src/shaar_hayichud_content_data_source.dart';
@@ -93,9 +93,11 @@ Future<void> bootstrapShaarHayichud() async {
           store: account,
           api: AccountApi.forApp('shaar_hayichud'),
           name: 'Shaar HaYichud',
+          privacy: PrivacyPolicyButton(privacyPolicy),
         ),
         libraryConfigProvider.overrideWithValue(
           LibraryConfig(
+            onAbout: showShaarHayichudAbout,
             itemsActions: const [SetGoalAction()],
             tabs: [goalsTab()],
             menuItems: const [AccountMenuItem()],
@@ -118,7 +120,7 @@ Future<void> bootstrapShaarHayichud() async {
         ...textShellOverrides(
           source: textSource,
           settings: textSettings,
-          title: (words) => words.pick(en: 'Shaar HaYichud', he: 'שער היחוד'),
+          title: appName,
           // Labelled sections from the first chapter on: declared, so the
           // headings option never waits on a scan of the book.
           layout: const SectionedTextLayout(hasLabels: true),

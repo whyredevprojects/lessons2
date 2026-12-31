@@ -87,6 +87,9 @@ guide reads the public edition (`packages/study_guide`). Never give the study gu
   shaar-hayichud-sections (push a `shaar_hayichud_snapshot-v1.<YYYYMMDD>.<n>`
   tag; its `packages/snapshot/README.md`), then run
   `dart pub upgrade shaar_hayichud_snapshot` here and commit `pubspec.lock`.
+- **Store forms:** what to answer is in `store/`, and the privacy policy is
+  `site/hugo/content/privacy.md` in shaar-hayichud-sections. When the app
+  starts sending or keeping something new, change them together.
 - **Version:** bump the version name in `pubspec.yaml` for a new store
   release. The build number comes from the workflow's run number (plus an
   offset each workflow sets), not from here.
