@@ -1,15 +1,14 @@
 # class_search
 
-The search page of an app on `app_shell`. It finds pages (speakers, sefarim,
+The search tab of an app on `app_shell`. It finds pages (speakers, sefarim,
 series) and classes by their names, on the device and as you type, and places
 inside the classes by meaning, from a server. Tapping a place opens the class
-and plays it from there.
+and plays it from there, over the results, so Back returns to them.
 
 ```dart
 libraryConfigProvider.overrideWithValue(
   LibraryConfig(
-    appBarActions: const [SearchButton()],
-    pages: [classSearchRoute()],
+    tabs: [classSearchTab()],
   ),
 ),
 classSearchSourceProvider.overrideWith((ref) => ...), // the app's own
