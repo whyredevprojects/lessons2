@@ -563,12 +563,12 @@ void main() {
       await pump(tester, withAnswers: had);
       source.answer.complete(const []);
       await tap(find.textContaining('what is joy'));
-      await tap(find.text('Share'));
+      await tap(find.text('Share this answer'));
       expect(find.text('Make this answer public?'), findsOne);
       expect(find.textContaining('Anyone with the link'), findsOne);
       await tap(find.text('Cancel'));
       expect(answers!.shared, isEmpty);
-      await tap(find.text('Share'));
+      await tap(find.text('Share this answer'));
       await tap(find.text('Create link'));
       expect(find.textContaining('The link wasn’t made'), findsOne);
       answers!.link = Uri.parse('https://example.org/a/x');
@@ -587,13 +587,37 @@ void main() {
       await tap(find.text('Cancel'));
       await tap(find.textContaining('what is joy'));
       // The link is there already: nothing to confirm.
-      await tap(find.text('Share'));
+      await tap(find.text('Share this answer'));
       expect(find.text('Your link is ready'), findsOne);
       await tap(find.text('Close'));
       await tap(find.text('Take down'));
       await tap(find.text('Take down').last);
       expect(find.textContaining('Kept until'), findsOne);
       expect(find.textContaining('Public: anyone'), findsNothing);
+    });
+
+    testWidgets('are shared from the list, but not one that was reported', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        withAnswers: (a) => a
+          ..had = [
+            a.before(28, 'what is joy'),
+            a.before(27, 'what is fear', reported: true),
+          ]
+          ..link = Uri.parse('https://example.org/a/x'),
+      );
+      expect(find.byTooltip(RegExp('^Share the answer')), findsOne);
+      await tester.tap(find.byTooltip(RegExp('^Share the answer')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create link'));
+      await tester.pumpAndSettle();
+      expect(answers!.shared, [28]);
+      expect(find.text('https://example.org/a/x'), findsOne);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Public ones stay'), findsOne);
     });
 
     testWidgets('has a new answer on top, and one that was reported marked', (
