@@ -19,10 +19,11 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
 - This folder holds what is Emunas's own: mapping the catalog and notes onto
   the core's models, the words for the improved audio, the home header and
   colors. Anything another app could want belongs in a package.
-- **The data is the emunas repository's** (`emunas_data`, the models;
-  `emunas_snapshot`, the files). Everything but the audio is bundled:
-  nothing is fetched, and new data is a new package version and a release.
-  Fix a title or a note there, never here.
+- **The data is the emunas repository's**, which serves it; the app downloads
+  it on the first launch and keeps it (`packages/app_data`, README). New data
+  needs no release. Fix a title or a note there, never here.
+- **`emunas_snapshot` is for the tests only.** As a dependency of the app it
+  would put 17 MB back into it.
 - **The Tanya is `seforim_offline`'s** (Sefaria's text), and the app's pubspec
   lists the one book it ships. Its license is CC BY-NC: the app stays
   non-commercial, and the credit stays under the text and in About.

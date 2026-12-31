@@ -1,11 +1,9 @@
 import 'package:class_notes/class_notes.dart';
 import 'package:emunas_data/emunas_data.dart' as em;
-import 'package:emunas_snapshot/emunas_snapshot.dart';
-import 'package:flutter/services.dart';
 
-/// The notes bundled in `emunas_snapshot`, as the class notes plugin's.
+/// The notes of the emunas repository, as the class notes plugin's.
 class EmunasNotesSource implements ClassNotesSource {
-  EmunasNotesSource(this.catalog)
+  EmunasNotesSource(this.catalog, {required this.loadNotes})
     : _classes = {for (final c in catalog.classes) c.id: c},
       _languages = {
         for (final l in catalog.languages)
@@ -13,6 +11,7 @@ class EmunasNotesSource implements ClassNotesSource {
       };
 
   final em.EmunasCatalog catalog;
+  final Future<em.ClassNotes> Function(String classId) loadNotes;
   final Map<String, em.EmunasClass> _classes;
   final Map<String, NotesLanguage> _languages;
 
@@ -20,8 +19,7 @@ class EmunasNotesSource implements ClassNotesSource {
   Future<ClassNotes?> notesFor(String lectureId) async {
     final shiur = _classes[lectureId];
     if (shiur == null || !shiur.hasNotes) return null;
-    final data = await rootBundle.load(notesAsset(lectureId));
-    final notes = em.parseClassNotes(Uint8List.sublistView(data));
+    final notes = await loadNotes(lectureId);
     return ClassNotes(
       defaultLanguage: shiur.language,
       editions: [for (final l in catalog.languages) _edition(notes, l)],

@@ -6,3 +6,4 @@ export 'src/build.dart';
 export 'src/data_store.dart';
 export 'src/download_strip.dart';
 export 'src/first_download.dart';
+export 'src/manifest.dart';
