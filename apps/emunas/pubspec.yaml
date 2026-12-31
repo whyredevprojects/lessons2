@@ -61,7 +61,7 @@ dev_dependencies:
   url_launcher_platform_interface: ^2.3.2
   # The data the tests read, as it was on one day. Never a dependency of the
   # app: its 17 MB would be in it.
-  emunas_snapshot: ^1.20261224.2
+  emunas_snapshot: ^1.20261231.0
   crypto: ^3.0.0
   http: ^1.0.0
   icons_launcher: ^3.1.0
