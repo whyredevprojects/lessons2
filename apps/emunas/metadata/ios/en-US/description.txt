@@ -7,7 +7,7 @@ Find a shiur
 Listen
 • Keep listening with the screen off, with controls on the lock screen.
 • Pick up each shiur where you left off, and change the speed.
-• Download shiurim to hear them without a connection.
+• Download shiurim to hear them without a connection. Everything else is downloaded once, when you first open the app, and then works offline.
 • Hear any shiur with the sound improved by AI, which removes noise and hiss. The original is what plays unless you choose it.
 
 Follow along

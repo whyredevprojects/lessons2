@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The downloaded texts (packages/app_data) can be downloaded again, and are more than the 25 MB that Android
+     backs up: with them it would back up nothing, the goals and favorites too. Everything else is backed up as before. -->
+<full-backup-content>
+    <exclude domain="file" path="app_data/" />
+</full-backup-content>

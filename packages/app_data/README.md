@@ -7,4 +7,4 @@ The data an app shows, downloaded instead of shipped in it: an update of the app
 - Each time the app is opened it asks for the newest manifest. What differs is downloaded without a word, and is what the app opens with the next time.
 - In a browser nothing is stored: each file is fetched as it is needed, and the browser keeps it.
 
-The server has a manifest and files named by their hash. The first app on it is `apps/chassidus_archive`.
+The server has a manifest and files named by their hash. `apps/chassidus_archive` and `apps/emunas` use it.
