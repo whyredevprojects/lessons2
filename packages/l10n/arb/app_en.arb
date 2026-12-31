@@ -1478,6 +1478,9 @@
   "historyPublicKept": "Public ones stay until you take them down.",
   "historyDeleteLinks": "Public links to them will stop working too.",
   "share": "Share",
+  "linkCopied": "Copied, with its link.",
+  "openOnWebsite": "Open on the website",
+  "classNotHere": "This class isn’t in the app. It may have been added to the website since the app was last updated.",
   "shareAnswer": "Share this answer",
   "historyShare": "Share the answer to: {question}",
   "@historyShare": {

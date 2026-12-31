@@ -2089,6 +2089,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
+  String get linkCopied => 'Copied, with its link.';
+
+  @override
+  String get openOnWebsite => 'Open on the website';
+
+  @override
+  String get classNotHere =>
+      'This class isn’t in the app. It may have been added to the website since the app was last updated.';
+
+  @override
   String get shareAnswer => 'Share this answer';
 
   @override

@@ -2172,6 +2172,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get share => 'שיתוף';
 
   @override
+  String get linkCopied => 'הועתק, עם הקישור.';
+
+  @override
+  String get openOnWebsite => 'פתיחה באתר';
+
+  @override
+  String get classNotHere =>
+      'השיעור הזה אינו באפליקציה. ייתכן שנוסף לאתר אחרי העדכון האחרון שלה.';
+
+  @override
   String get shareAnswer => 'שיתוף התשובה';
 
   @override

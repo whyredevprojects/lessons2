@@ -50,6 +50,24 @@ The shell does the buttons and the picking (`page_actions.dart`, over `ui`'s
 `Picking`), and knows nothing of what an action does. With no actions nothing
 can be picked. A section's page also has a heart, as a series and a class do.
 
+### Sharing a class (`src/class_links.dart`)
+
+An app whose classes have public pages sets `LibraryConfig.classLinks`: "Share"
+is then on a class's page, and a tapped link to one opens here, by a
+`ClassLinkHost` around the app.
+- **The addresses are the website's own**, never one of ours in between: a
+  shared link has to work without the app, for as long as the site does.
+- **A tapped link plays nothing.** A time in it is offered above the player;
+  the class's own Play goes on from where the listener stopped.
+- **Links come from `openedLinksProvider`**, not as Flutter's routes. It is one
+  stream for everyone who listens (`account` too): take only your own.
+- A phone opens the links only when all three agree: the app's manifest, its
+  `Runner.entitlements`, and the website's `.well-known` files. Before Android
+  12, one host of the manifest that doesn't vouch for the app stops all of
+  them, sign-in's included: the website goes live before the app does.
+- A class that isn't in the app is offered on the website, in a page inside
+  the app: handed to the device, its link would come back.
+
 ## Widgets
 
 ### `src/widgets/main_scaffold.dart` + `src/router/library_tab.dart`

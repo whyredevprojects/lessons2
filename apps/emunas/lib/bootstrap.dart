@@ -177,7 +177,7 @@ Future<void> bootstrapEmunas() async {
       ],
       child: AccountHost(
         router: appRouterProvider,
-        child: EmunasApp(download: data.progress),
+        child: ClassLinkHost(child: EmunasApp(download: data.progress)),
       ),
     ),
   );

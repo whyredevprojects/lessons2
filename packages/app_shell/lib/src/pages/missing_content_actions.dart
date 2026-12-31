@@ -6,11 +6,12 @@ import 'package:app_core/app_core.dart';
 import 'package:l10n/l10n.dart';
 
 import '../router/library_paths.dart';
+import '../widgets/share_class.dart';
 
 /// Builds the remediation buttons shown on a lecture/series load error when
 /// the underlying content no longer exists. Returns an empty list for any
 /// other error (transient network, parse failure, …) — those are recoverable
-/// via the retry button alone.
+/// via the retry button alone. [page] is where the website has it.
 List<Widget> missingContentActions({
   required BuildContext context,
   required WidgetRef ref,
@@ -18,9 +19,11 @@ List<Widget> missingContentActions({
   required UserTarget target,
   required bool isFavorited,
   required bool isRecent,
+  Uri? page,
 }) {
   if (error is! ContentNotFoundException) return const [];
   return [
+    if (page != null) OpenOnWebsiteButton(page),
     if (isFavorited)
       OutlinedButton.icon(
         onPressed: () {
