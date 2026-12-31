@@ -1472,6 +1472,15 @@
   "historyPublicKept": "Public ones stay until you take them down.",
   "historyDeleteLinks": "Public links to them will stop working too.",
   "share": "Share",
+  "shareAnswer": "Share this answer",
+  "historyShare": "Share the answer to: {question}",
+  "@historyShare": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
   "sharePublic": "Public: anyone with the link can see it.",
   "shareQuestion": "Make this answer public?",
   "shareDetail": "Anyone with the link will see your question, the answer and its classes, without your name. It stays up until you take it down.",

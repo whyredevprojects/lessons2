@@ -228,6 +228,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     final before = _answer == null ? widget.saved : null;
     if (answer.paragraphs.isEmpty) return [_Note(words.answerNone)];
     final sources = {for (final s in answer.sources) s.number: s};
+    final reported = _reported ?? before?.reported ?? false;
     return [
       if (before case SavedAnswer(:final at))
         Semantics(
@@ -240,6 +241,15 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
                   )
                 : words.answerFromPublic(dates.formatShortMonthDay(at)),
           ),
+        ),
+      // Over the words: under them, or under the classes, nobody saw it.
+      if ((answer.saved?.id ?? before?.id, reported) case (final id?, false))
+        ShareAnswer(
+          question: before?.question ?? widget.question,
+          link: answer.link,
+          share: () => answers.share(id),
+          unshare: () => answers.unshare(id),
+          onLink: (link) => _linked(id, link),
         ),
       _Note(words.answerNote),
       Semantics(
@@ -269,21 +279,13 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
           onTap: _play(s),
         ),
       // Google Play asks for a way to report what AI wrote, inside the app.
-      if (_reported ?? before?.reported ?? false) ...[
+      if (reported) ...[
         _Note(words.answerReported),
         if (_wasPublic) _Note(words.answerReportedLink),
         if (now case AnswersNow(signedIn: true, why: null))
           _askButton(answers, now, words.answerAgain),
         if (_refusal != null) _Note(words.answerFailed),
       ] else if (answer.key case final key?) ...[
-        if (answer.saved?.id ?? before?.id case final id?)
-          ShareAnswer(
-            question: before?.question ?? widget.question,
-            link: answer.link,
-            share: () => answers.share(id),
-            unshare: () => answers.unshare(id),
-            onLink: (link) => _linked(id, link),
-          ),
         _Note(words.answerOff(ltr(answers.contact))),
         TextButton.icon(
           icon: const Icon(Icons.flag_outlined),

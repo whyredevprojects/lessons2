@@ -2068,6 +2068,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
+  String get shareAnswer => 'Share this answer';
+
+  @override
+  String historyShare(String question) {
+    return 'Share the answer to: $question';
+  }
+
+  @override
   String get sharePublic => 'Public: anyone with the link can see it.';
 
   @override
