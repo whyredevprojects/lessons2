@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_shell/app_shell.dart' show opensLinks;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

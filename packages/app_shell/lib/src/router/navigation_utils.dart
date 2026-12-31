@@ -54,6 +54,25 @@ void openInLibrary(
       : context.go(location);
 }
 
+/// Opens [location], a page of the library's tab that a link from outside the
+/// app is to, on whatever is showing: over the current page in the library's
+/// own tab, so Back returns to it, and a jump from anywhere else.
+void openFromOutside(GoRouter router, String location) {
+  final matches = router.routerDelegate.currentConfiguration.matches;
+  final tab = matches.lastOrNull is ShellRouteMatch
+      ? _currentTabMatches(router) ?? const <RouteMatchBase>[]
+      : const <RouteMatchBase>[];
+  final path = Uri.decodeFull(Uri.parse(location).path);
+  if (tab.isNotEmpty && Uri.decodeFull(tab.last.matchedLocation) == path) {
+    // Its page is open already: the link may be to another time in it.
+    router.replace<void>(location);
+  } else if (tab.firstOrNull?.matchedLocation == LibraryPaths.home) {
+    router.push<void>(location);
+  } else {
+    router.go(location);
+  }
+}
+
 /// Parses the current [state] to derive a [UserTarget] if the path matches
 /// one of the canonical detail routes.
 UserTarget? deriveTarget(GoRouterState state) {

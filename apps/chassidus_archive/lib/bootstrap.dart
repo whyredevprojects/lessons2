@@ -182,7 +182,7 @@ Future<void> bootstrapArchive() async {
       ],
       child: AccountHost(
         router: appRouterProvider,
-        child: ArchiveApp(download: data.progress),
+        child: ClassLinkHost(child: ArchiveApp(download: data.progress)),
       ),
     ),
   );

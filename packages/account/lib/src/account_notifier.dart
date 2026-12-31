@@ -3,7 +3,8 @@ import 'dart:math';
 
 import 'package:app_core/app_core.dart'
     show interfaceLanguageProvider, playbackProvider;
-import 'package:app_shell/app_shell.dart' show hiddenLanguagesProvider;
+import 'package:app_shell/app_shell.dart'
+    show hiddenLanguagesProvider, opensLinks;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:goals/goals.dart' show goalsProvider, playingGoalProvider;

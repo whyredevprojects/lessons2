@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:account/account.dart';
 import 'package:account/src/account_notifier.dart';
 import 'package:account/src/device_passkeys.dart';
-import 'package:account/src/sign_in_links.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:data_mock/data_mock.dart';

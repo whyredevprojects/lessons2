@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'class_languages.dart';
+import 'class_links.dart';
 import 'items_action.dart';
 import 'plugin/lecture_page_plugin.dart';
 import 'router/library_tab.dart';
@@ -28,6 +29,7 @@ final class LibraryConfig {
     this.fullPages = const [],
     this.pages = const [],
     this.slimNavigation = false,
+    this.classLinks,
   });
 
   /// The app bar's title.
@@ -83,6 +85,11 @@ final class LibraryConfig {
   /// menu alone. The menu's button then stands beside Back too, so that both
   /// are as near from every page. Read once, as [tabs] is.
   final bool slimNavigation;
+
+  /// The public addresses of the classes: gives a class's page its "Share",
+  /// and lets a `ClassLinkHost` open them here. Null for an app whose classes
+  /// have none.
+  final ClassLinks? classLinks;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

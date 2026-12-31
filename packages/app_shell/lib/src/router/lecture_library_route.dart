@@ -30,8 +30,13 @@ GoRoute lectureLibraryRoute({List<GoRoute> pages = const []}) {
       ),
       GoRoute(
         path: 'lecture/:lectureId',
-        builder: (context, state) =>
-            LecturePage(lectureId: state.pathParameters['lectureId']!),
+        builder: (context, state) => LecturePage(
+          lectureId: state.pathParameters['lectureId']!,
+          at: switch (int.tryParse(state.uri.queryParameters['t'] ?? '')) {
+            final s? when s > 0 => Duration(seconds: s),
+            _ => null,
+          },
+        ),
       ),
       GoRoute(
         path: 'series/:seriesId',

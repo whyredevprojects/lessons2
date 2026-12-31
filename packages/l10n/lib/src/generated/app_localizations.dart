@@ -2951,6 +2951,24 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get share;
 
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied, with its link.'**
+  String get linkCopied;
+
+  /// No description provided for @openOnWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the website'**
+  String get openOnWebsite;
+
+  /// No description provided for @classNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This class isn’t in the app. It may have been added to the website since the app was last updated.'**
+  String get classNotHere;
+
   /// No description provided for @shareAnswer.
   ///
   /// In en, this message translates to:

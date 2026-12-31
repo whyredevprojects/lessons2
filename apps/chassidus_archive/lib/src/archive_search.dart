@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:playlists/playlists.dart';
 
 import 'archive_content.dart';
+import 'archive_links.dart';
 import 'catalog_index.dart';
 import 'scope.dart';
 
@@ -173,11 +174,9 @@ PlaylistServer archivePlaylists(
     null => null,
   },
   titled: (en, he) => Bilingual(en, he).of(content.words),
-  page: (id, at) => Uri.https(
-    'archive.shiurim.torahlearningtools.com',
-    '/r/$id',
-    {'t': '${at.inSeconds}'},
-  ),
+  page: (id, at) => const ArchiveLinks()
+      .of(id, content.words)
+      .replace(queryParameters: {'t': '${at.inSeconds}'}),
   openSignIn: openSignIn,
 );
 

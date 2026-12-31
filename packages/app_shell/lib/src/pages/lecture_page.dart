@@ -2,6 +2,7 @@ import 'package:data_models/data_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:app_core/app_core.dart';
@@ -16,25 +17,30 @@ import '../widgets/hidden_player.dart';
 import '../widgets/lecture_links.dart';
 import '../widgets/main_scaffold.dart';
 import '../widgets/page_actions.dart';
+import '../widgets/share_class.dart';
 import '../widgets/sleep_timer.dart';
 import 'missing_content_actions.dart';
 
 class LecturePage extends StatelessWidget {
   final String lectureId;
 
-  const LecturePage({super.key, required this.lectureId});
+  /// A time in it that a link is to, which the page offers to play from.
+  final Duration? at;
+
+  const LecturePage({super.key, required this.lectureId, this.at});
 
   // Keyed by class: following autoplay replaces the page in place, and the
   // next class starts with a state of its own.
   @override
   Widget build(BuildContext context) =>
-      _LecturePage(key: ValueKey(lectureId), lectureId: lectureId);
+      _LecturePage(key: ValueKey(lectureId), lectureId: lectureId, at: at);
 }
 
 class _LecturePage extends ConsumerStatefulWidget {
-  const _LecturePage({super.key, required this.lectureId});
+  const _LecturePage({super.key, required this.lectureId, this.at});
 
   final String lectureId;
+  final Duration? at;
 
   @override
   ConsumerState<_LecturePage> createState() => _LecturePageState();
@@ -42,6 +48,15 @@ class _LecturePage extends ConsumerStatefulWidget {
 
 class _LecturePageState extends ConsumerState<_LecturePage> {
   String get lectureId => widget.lectureId;
+
+  /// The link's time, until it is played from.
+  late Duration? _at = widget.at;
+
+  @override
+  void didUpdateWidget(_LecturePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _at = widget.at;
+  }
 
   /// [LecturePageScope.position].
   final _position = ValueNotifier<Duration?>(null);
@@ -128,6 +143,28 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
     );
   }
 
+  Widget? _notice(Lecture lecture, {required bool isExtraContent}) {
+    final at = switch (_at) {
+      final at? when at.inSeconds < lecture.durationSeconds => at,
+      _ => null,
+    };
+    if (at == null) return isExtraContent ? const ExtraContentNotice() : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        if (isExtraContent) const ExtraContentNotice(),
+        PlayFromButton(
+          at,
+          onPressed: () {
+            setState(() => _at = null);
+            _playFrom(lecture, at);
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _page(
     BuildContext context,
     WidgetRef ref,
@@ -178,13 +215,16 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
     final isCurrentlyPlaying = live?.isPlaying ?? false;
 
     final notifier = ref.read(playbackProvider.notifier);
+    final classLinks = ref.watch(libraryConfigProvider).classLinks;
 
     return PageScaffold(
       pageId: PageId.lecture,
       body: lectureAsync.when(
         loading: () => const ContentLoadingIndicator(),
         error: (e, _) => ContentErrorWidget(
-          error: e,
+          error: e is ContentNotFoundException && classLinks != null
+              ? context.l10n.classNotHere
+              : e,
           onRetry: () => ref.invalidate(lectureProvider(lectureId)),
           actions: missingContentActions(
             context: context,
@@ -193,6 +233,7 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
             target: UserTarget.lecture(lectureId),
             isFavorited: favAsync.value ?? false,
             isRecent: isRecentAsync.value ?? false,
+            page: classLinks?.of(lectureId, context.l10n),
           ),
         ),
         data: (lecture) {
@@ -252,12 +293,15 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
                 ClassActions(
                   lecture,
                   // Beside them: a row of its own would push the tabs down.
-                  first: SleepTimerButton(enabled: isCurrentLecture),
+                  first: [
+                    if (classLinks != null) ShareClassButton(lecture),
+                    SleepTimerButton(enabled: isCurrentLecture),
+                  ],
                 ),
               ],
             ),
             lecture: lecture,
-            notice: isExtraContent ? const ExtraContentNotice() : null,
+            notice: _notice(lecture, isExtraContent: isExtraContent),
             isFavorited: favAsync.value,
             isPlaying: isCurrentlyPlaying,
             isLoading: live?.isLoading ?? false,

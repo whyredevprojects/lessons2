@@ -12,6 +12,7 @@ import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar;
 
 import 'archive_content.dart' show NameIn;
+import 'archive_links.dart';
 import 'sefarim.dart';
 
 const appName = 'Chassidus Archive';
@@ -40,6 +41,7 @@ LibraryConfig archiveLibrary(
   ),
   appBarActions: const [LanguageFilterButton()],
   slimNavigation: true,
+  classLinks: const ArchiveLinks(),
   itemsActions: const [SetGoalAction()],
   tabs: [
     classSearchTab(pages: playlistPages()),
