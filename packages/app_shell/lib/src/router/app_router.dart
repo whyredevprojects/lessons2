@@ -9,6 +9,7 @@ import 'library_paths.dart';
 import 'library_tab.dart';
 import 'settings_route.dart';
 import 'shell_router.dart';
+import 'tab_routes.dart';
 
 part 'app_router.g.dart';
 
@@ -17,11 +18,15 @@ GoRouter appRouter(Ref ref) {
   // Kept alive: one router for the app's life (a new one would lose the
   // navigation stack); disposed with the container.
   final tabs = ref.read(libraryTabsProvider);
+  final start = ref.read(appSettingsProvider).startDestination;
   final router = shellRouter(
     homeLocation: LibraryPaths.home,
     initialLocation:
-        tabs[tabs.startIndex(ref.read(appSettingsProvider).startDestination)]
-            .location,
+        // Saved while Favorites was a tab: it still opens there.
+        start == favoritesTabName &&
+            ref.read(libraryConfigProvider).slimNavigation
+        ? favoritesPath
+        : tabs[tabs.startIndex(start)].location,
     routes: [
       downloadsRoute(),
       settingsRoute(),

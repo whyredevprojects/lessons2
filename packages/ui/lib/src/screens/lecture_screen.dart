@@ -384,58 +384,115 @@ class _FullPlayerControls extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        // Transport controls
-        Row(
-          children: [
-            // Time runs left to right in every language.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              textDirection: TextDirection.ltr,
-              children: [
-                IconButton(
-                  key: TestKeys.skipBackward,
-                  icon: const Icon(Icons.replay_10),
-                  onPressed: onSkipBackward,
-                  tooltip: context.l10n.back10,
-                ),
-                IconButton(
-                  key: TestKeys.skipForward,
-                  icon: const Icon(Icons.forward_10),
-                  onPressed: onSkipForward,
-                  tooltip: context.l10n.forward10,
-                ),
-              ],
-            ),
-            const SizedBox(width: 4),
-            SpeedMenu(
-              speed: speed,
-              onSetSpeed: onSetSpeed,
-              builder: (label) => Chip(label: Text(label)),
-            ),
-            IconButton(
-              icon: Icon(
-                Icons.queue_play_next,
-                color: autoplayNext
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
+        // Transport controls: one line on a phone, two where the text is large
+        // or the screen very narrow.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Time runs left to right in every language.
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    textDirection: TextDirection.ltr,
+                    children: [
+                      IconButton(
+                        key: TestKeys.skipBackward,
+                        icon: const Icon(Icons.replay_10),
+                        onPressed: onSkipBackward,
+                        tooltip: context.l10n.back10,
+                      ),
+                      IconButton(
+                        key: TestKeys.skipForward,
+                        icon: const Icon(Icons.forward_10),
+                        onPressed: onSkipForward,
+                        tooltip: context.l10n.forward10,
+                      ),
+                    ],
+                  ),
+                  SpeedMenu(
+                    speed: speed,
+                    onSetSpeed: onSetSpeed,
+                    builder: (label) => Chip(label: Text(label)),
+                  ),
+                ],
               ),
-              onPressed: onToggleAutoplay,
-              tooltip: autoplayNext
-                  ? context.l10n.autoplayOn
-                  : context.l10n.autoplayOff,
-            ),
-            const Spacer(),
-            TextButton.icon(
-              onPressed: onStop,
-              icon: const Icon(Icons.stop, size: 18),
-              label: Text(context.l10n.stop),
-              style: TextButton.styleFrom(
-                foregroundColor: theme.colorScheme.onSurfaceVariant,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: _AutoplayToggle(
+                      value: autoplayNext,
+                      onToggle: onToggleAutoplay,
+                    ),
+                  ),
+                  IconButton(
+                    key: TestKeys.stopLecture,
+                    onPressed: onStop,
+                    icon: const Icon(Icons.stop),
+                    color: theme.colorScheme.onSurfaceVariant,
+                    tooltip: context.l10n.stop,
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// Whether the next class plays when this one ends. A named switch, since no
+/// icon alone says this and a phone shows no tooltip. The whole of it is one
+/// button.
+class _AutoplayToggle extends StatelessWidget {
+  final bool value;
+  final VoidCallback? onToggle;
+
+  const _AutoplayToggle({required this.value, this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final onToggle = this.onToggle;
+    return MergeSemantics(
+      child: InkWell(
+        key: TestKeys.autoplayToggle,
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  context.l10n.autoplay,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              ExcludeFocus(
+                child: Switch(
+                  padding: EdgeInsets.zero,
+                  value: value,
+                  onChanged: onToggle == null ? null : (_) => onToggle(),
+                  thumbIcon: const WidgetStateProperty.fromMap({
+                    WidgetState.selected: Icon(Icons.play_arrow),
+                  }),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

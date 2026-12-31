@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://emunas.com/privacy/` |
-| Data collection | From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites) and **Product Interaction** (what was heard, and where they stopped) |
+| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites) and **Product Interaction** (what was heard, and where they stopped) |
 
 ## Pricing and Availability
 
@@ -42,8 +42,9 @@ is in `metadata/ios/`.
 >
 > The recordings are used with permission. The text of the Tanya comes from
 > Sefaria, credited under the text and in About. The class notes were written
-> by AI ahead of time and are marked so in the app; the app itself calls no AI
-> service.
+> by AI ahead of time and are marked so in the app; the app itself calls no
+> generative AI service. What is typed in the search is sent to our own server,
+> which finds shiurim by meaning with a language model; it writes nothing.
 
 - Apple can ask for proof of the right to distribute the recordings.
 

@@ -222,12 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markComplete => 'Mark complete';
 
   @override
-  String get autoplayOn => 'Autoplay on';
-
-  @override
-  String get autoplayOff => 'Autoplay off';
-
-  @override
   String get resources => 'Resources';
 
   @override
@@ -1912,8 +1906,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clear => 'Clear';
 
   @override
+  String get searchBox => 'Search or ask a question';
+
+  @override
+  String get searchIntro => 'Search inside the classes';
+
+  @override
   String get searchHint =>
-      'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.';
+      'Type a teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish. Tap a result to hear that part of the class.';
+
+  @override
+  String get searchTry => 'Try asking';
+
+  @override
+  String get searchExampleJoy => 'How can I be happy when things are hard?';
+
+  @override
+  String get searchExampleWorld => 'Why did Hashem create the world?';
+
+  @override
+  String get searchExampleDavening =>
+      'What should I think about before davening?';
+
+  @override
+  String get searchAnswerIntro =>
+      'AI can also write you an answer from the classes. Ask a question, then tap “Answer with AI”.';
+
+  @override
+  String get searchAnswerIntroSignIn =>
+      'Once you’re signed in, AI can also write you an answer from the classes.';
 
   @override
   String searchCovered(int count, int all, int percent) {
@@ -2066,6 +2087,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get share => 'Share';
+
+  @override
+  String get shareAnswer => 'Share this answer';
+
+  @override
+  String historyShare(String question) {
+    return 'Share the answer to: $question';
+  }
 
   @override
   String get sharePublic => 'Public: anyone with the link can see it.';

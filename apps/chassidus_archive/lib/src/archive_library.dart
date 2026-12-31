@@ -34,10 +34,11 @@ LibraryConfig archiveLibrary(
     for (final l in SpokenLanguage.values) l.code: _count(catalog, l),
   }, withNone: _count(catalog, null)),
   underMiniPlayer: (_) => const FromStartBar(),
-  appBarActions: const [SearchButton(), LanguageFilterButton()],
-  pages: [classSearchRoute()],
+  appBarActions: const [LanguageFilterButton()],
+  slimNavigation: true,
   itemsActions: const [SetGoalAction()],
   tabs: [
+    classSearchTab(),
     LibraryTab(
       name: 'text',
       label: (words) => words.library,

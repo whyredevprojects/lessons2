@@ -1,6 +1,8 @@
-• The shiurim's notes now download inside the app, so corrections reach you without an update. You need the internet the first time you open it.
+• Search: find a shiur by its name, or by what is said inside it.
+• The shiurim's notes download inside the app. You need the internet the first time you open it.
 • Sign in, if you like, to keep goals, favorites and your place on all your devices.
 • Sleep timer, in the player's menu.
 • The Tanya now shows every shiur on each chapter.
 • Scrolling over the progress bar no longer moves the audio.
+• Autoplay is a clear switch.
 • A new logo.

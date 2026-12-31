@@ -223,12 +223,12 @@ void main() {
 
   testWidgets('tabs come from every plugin, in order', (tester) async {
     await _App().pump(tester, plugins: [_Notes(), const _Other()]);
+    await _drag(tester, -200); // the tabs and their content into view
     expect(tester.widgetList<Tab>(find.byType(Tab)).map((t) => t.text), [
       'Chapters',
       'Now',
       'Other',
     ]);
-    await _drag(tester, -200); // the tab's content into view
     await tester.tap(find.byKey(TestKeys.lectureTab('other')));
     await settle(tester);
     expect(find.text('other content'), findsOneWidget);

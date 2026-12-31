@@ -148,8 +148,6 @@
   "loadingCompletion": "Loading completion state",
   "markIncomplete": "Mark incomplete",
   "markComplete": "Mark complete",
-  "autoplayOn": "Autoplay on",
-  "autoplayOff": "Autoplay off",
   "resources": "Resources",
   "autoDownloadIntro": "Classes you listen to, and the ones after them, are saved on this device so they play without a connection. They don't appear in your downloads, and older ones are removed to make room.",
   "autoDownloadDetail": "After 25 seconds of a class, save it and the next ones",
@@ -1366,7 +1364,15 @@
   "sleepTimerAtClassEnd": "Sleep timer: end of this class",
   "search": "Search",
   "clear": "Clear",
-  "searchHint": "A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.",
+  "searchBox": "Search or ask a question",
+  "searchIntro": "Search inside the classes",
+  "searchHint": "Type a teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish. Tap a result to hear that part of the class.",
+  "searchTry": "Try asking",
+  "searchExampleJoy": "How can I be happy when things are hard?",
+  "searchExampleWorld": "Why did Hashem create the world?",
+  "searchExampleDavening": "What should I think about before davening?",
+  "searchAnswerIntro": "AI can also write you an answer from the classes. Ask a question, then tap “Answer with AI”.",
+  "searchAnswerIntroSignIn": "Once you’re signed in, AI can also write you an answer from the classes.",
   "searchCovered": "Searches inside {count} of {all} classes so far ({percent}%), and finds the rest by title.",
   "@searchCovered": {
     "placeholders": {
@@ -1472,6 +1478,15 @@
   "historyPublicKept": "Public ones stay until you take them down.",
   "historyDeleteLinks": "Public links to them will stop working too.",
   "share": "Share",
+  "shareAnswer": "Share this answer",
+  "historyShare": "Share the answer to: {question}",
+  "@historyShare": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
   "sharePublic": "Public: anyone with the link can see it.",
   "shareQuestion": "Make this answer public?",
   "shareDetail": "Anyone with the link will see your question, the answer and its classes, without your name. It stays up until you take it down.",

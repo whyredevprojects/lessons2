@@ -230,12 +230,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get markComplete => 'סימון כהושלם';
 
   @override
-  String get autoplayOn => 'ניגון רצוף פועל';
-
-  @override
-  String get autoplayOff => 'ניגון רצוף כבוי';
-
-  @override
   String get resources => 'קישורים';
 
   @override
@@ -2000,8 +1994,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String get clear => 'ניקוי';
 
   @override
+  String get searchBox => 'חיפוש או שאלה';
+
+  @override
+  String get searchIntro => 'חיפוש בתוך השיעורים';
+
+  @override
   String get searchHint =>
-      'מגיד שיעור, ספר, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.';
+      'כתבו מגיד שיעור, ספר, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית. לחיצה על תוצאה משמיעה את המקום בשיעור.';
+
+  @override
+  String get searchTry => 'אפשר לשאול';
+
+  @override
+  String get searchExampleJoy => 'איך שמחים כשקשה?';
+
+  @override
+  String get searchExampleWorld => 'למה ברא ה׳ את העולם?';
+
+  @override
+  String get searchExampleDavening => 'על מה להתבונן לפני התפילה?';
+
+  @override
+  String get searchAnswerIntro =>
+      'אפשר גם לקבל תשובה שנכתבת בידי AI מתוך השיעורים. שאלו שאלה ולחצו על ״תשובה של AI״.';
+
+  @override
+  String get searchAnswerIntroSignIn =>
+      'אחרי הכניסה לחשבון אפשר גם לקבל תשובה שנכתבת בידי AI מתוך השיעורים.';
 
   @override
   String searchCovered(int count, int all, int percent) {
@@ -2150,6 +2170,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get share => 'שיתוף';
+
+  @override
+  String get shareAnswer => 'שיתוף התשובה';
+
+  @override
+  String historyShare(String question) {
+    return 'שיתוף התשובה על: $question';
+  }
 
   @override
   String get sharePublic => 'ציבורי: כל מי שיש לו הקישור יכול לראות.';

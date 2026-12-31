@@ -14,7 +14,22 @@ class ShareAnswer extends StatelessWidget {
     required this.unshare,
     required this.onLink,
     super.key,
-  });
+  }) : _row = false;
+
+  /// A button in the list of recent questions. Taking down is left to the
+  /// answer itself.
+  const ShareAnswer.row({
+    required this.question,
+    required this.link,
+    required this.share,
+    required this.onLink,
+    super.key,
+  }) : _row = true,
+       unshare = _never;
+
+  static Future<bool> _never() async => false;
+
+  final bool _row;
 
   final String question;
 
@@ -75,6 +90,13 @@ class ShareAnswer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.l10n;
+    if (_row) {
+      return IconButton(
+        tooltip: words.historyShare(isolated(question)),
+        icon: Icon(Icons.adaptive.share),
+        onPressed: () => _share(context),
+      );
+    }
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -82,9 +104,9 @@ class ShareAnswer extends StatelessWidget {
         spacing: 12,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          OutlinedButton.icon(
+          FilledButton.tonalIcon(
             icon: Icon(Icons.adaptive.share),
-            label: Text(words.share),
+            label: Text(words.shareAnswer),
             onPressed: () => _share(context),
           ),
           if (link != null) ...[
