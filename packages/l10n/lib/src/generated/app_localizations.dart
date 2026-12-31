@@ -2753,6 +2753,12 @@ abstract class AppLocalizations {
   /// **'By title'**
   String get searchByTitle;
 
+  /// What was looked for in place of what was typed: this week's parsha by its name
+  ///
+  /// In en, this message translates to:
+  /// **'Searched for: {text}'**
+  String searchedFor(String text);
+
   /// No description provided for @searchInside.
   ///
   /// In en, this message translates to:

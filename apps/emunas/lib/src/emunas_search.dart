@@ -49,7 +49,7 @@ class EmunasSearch implements ClassSearchSource {
   }
 
   @override
-  Future<List<FoundMoment>> moments(String text) async => [
+  Future<FoundInside> moments(String text) async => FoundInside([
     for (final found in await server.near(text, languages: _shown))
       if (names.at(found.shiurId, found.at) case (:final of, :final at)
           when !content.hidden.contains(of.language))
@@ -58,7 +58,7 @@ class EmunasSearch implements ClassSearchSource {
           at: at,
           title: found.title.pick(content.reader).value,
         ),
-  ];
+  ]);
 
   /// Null for all of them.
   Set<String>? get _shown => content.hidden.isEmpty

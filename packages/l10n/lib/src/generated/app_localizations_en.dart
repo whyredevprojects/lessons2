@@ -1957,6 +1957,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchByTitle => 'By title';
 
   @override
+  String searchedFor(String text) {
+    return 'Searched for: $text';
+  }
+
+  @override
   String get searchInside => 'Inside the classes';
 
   @override

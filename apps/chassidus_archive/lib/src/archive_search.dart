@@ -61,14 +61,17 @@ class ArchiveSearch implements ClassSearchSource {
   }
 
   @override
-  Future<List<FoundMoment>> moments(String text) async => [
-    for (final part in await meaning.near(text))
-      if (_moment(content, part) case final moment?)
-        if (_shows(
-          content.index.catalog.recordings[content.index.rowOf(part.id)!],
-        ))
-          moment,
-  ];
+  Future<FoundInside> moments(String text) async {
+    final (:parts, :searchedFor) = await meaning.near(text);
+    return FoundInside([
+      for (final part in parts)
+        if (_moment(content, part) case final moment?)
+          if (_shows(
+            content.index.catalog.recordings[content.index.rowOf(part.id)!],
+          ))
+            moment,
+    ], searchedFor: searchedFor);
+  }
 }
 
 /// Null when the server knows a class that came after this version's catalog.
@@ -121,11 +124,12 @@ class ArchiveAnswers implements ClassAnswers {
   Future<bool> unshare(int id) => answers.unshare(id);
 
   ClassAnswer _answer(WrittenAnswer written) {
-    final (:paragraphs, :sources, :key, :saved, :link) = written;
+    final (:paragraphs, :sources, :key, :saved, :link, :question) = written;
     return ClassAnswer(
       key: key,
       saved: saved,
       link: link,
+      question: question,
       paragraphs: paragraphs,
       sources: [
         for (final (:number, :part) in sources)

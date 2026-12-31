@@ -82,7 +82,12 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     });
     if (answer case ClassAnswer(saved: (:final id, :final at)) && final a) {
       widget.onSaved(
-        SavedAnswer(id: id, at: at, question: widget.question, answer: a),
+        SavedAnswer(
+          id: id,
+          at: at,
+          question: a.question ?? widget.question,
+          answer: a,
+        ),
       );
     }
     ref.invalidate(answersNowProvider);
@@ -245,7 +250,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       // Over the words: under them, or under the classes, nobody saw it.
       if ((answer.saved?.id ?? before?.id, reported) case (final id?, false))
         ShareAnswer(
-          question: before?.question ?? widget.question,
+          question: before?.question ?? answer.question ?? widget.question,
           link: answer.link,
           share: () => answers.share(id),
           unshare: () => answers.unshare(id),
