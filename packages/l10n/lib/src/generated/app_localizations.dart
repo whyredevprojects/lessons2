@@ -2681,11 +2681,59 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get clear;
 
+  /// No description provided for @searchBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or ask a question'**
+  String get searchBox;
+
+  /// No description provided for @searchIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Search inside the classes'**
+  String get searchIntro;
+
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.'**
+  /// **'Type a teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish. Tap a result to hear that part of the class.'**
   String get searchHint;
+
+  /// No description provided for @searchTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try asking'**
+  String get searchTry;
+
+  /// No description provided for @searchExampleJoy.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I be happy when things are hard?'**
+  String get searchExampleJoy;
+
+  /// No description provided for @searchExampleWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did Hashem create the world?'**
+  String get searchExampleWorld;
+
+  /// No description provided for @searchExampleDavening.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I think about before davening?'**
+  String get searchExampleDavening;
+
+  /// No description provided for @searchAnswerIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can also write you an answer from the classes. Ask a question, then tap “Answer with AI”.'**
+  String get searchAnswerIntro;
+
+  /// No description provided for @searchAnswerIntroSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you’re signed in, AI can also write you an answer from the classes.'**
+  String get searchAnswerIntroSignIn;
 
   /// No description provided for @searchCovered.
   ///

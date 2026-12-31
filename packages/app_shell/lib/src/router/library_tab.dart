@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
@@ -21,6 +22,8 @@ final class LibraryTab {
     required this.selectedIcon,
     required this.route,
     this.key,
+    this.opensLibraryPages = false,
+    this.onReselected,
   });
 
   /// What is saved when the listener makes it the start screen
@@ -37,6 +40,14 @@ final class LibraryTab {
   final GoRoute route;
   final Key? key;
 
+  /// Whether the library's pages (a class, a series) open over this tab's own,
+  /// by `push`, so that Back returns to it (a search's results, say). Links
+  /// from any other tab jump to the library's.
+  final bool opensLibraryPages;
+
+  /// A tap on the tab while it is on screen, at its first page.
+  final void Function(WidgetRef ref)? onReselected;
+
   String get location => route.path;
 
   NavTab navTab(AppLocalizations words) => NavTab(
@@ -48,7 +59,7 @@ final class LibraryTab {
 }
 
 /// The shell's tabs, in order: the library, the app's own, then
-/// Favorites. The one list the router's branches, the tab bar and the
+/// Favorites (unless [LibraryConfig.slimNavigation] has it in the menu). The one list the router's branches, the tab bar and the
 /// start screen all follow.
 @Riverpod(keepAlive: true)
 List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
@@ -57,18 +68,25 @@ List<LibraryTab> libraryTabs(Ref ref) => List.unmodifiable([
     label: (w) => w.home,
     icon: Icons.home_outlined,
     selectedIcon: Icons.home,
-    route: lectureLibraryRoute(pages: ref.read(libraryConfigProvider).pages),
+    route: lectureLibraryRoute(
+      pages: [
+        if (ref.read(libraryConfigProvider).slimNavigation)
+          favoritesRoute(inLibrary: true),
+        ...ref.read(libraryConfigProvider).pages,
+      ],
+    ),
     key: TestKeys.navHome,
   ),
   ...ref.read(libraryConfigProvider).tabs,
-  LibraryTab(
-    name: 'favorites',
-    label: (w) => w.favorites,
-    icon: Icons.favorite_outline,
-    selectedIcon: Icons.favorite,
-    route: favoritesRoute(),
-    key: TestKeys.navFavorites,
-  ),
+  if (!ref.read(libraryConfigProvider).slimNavigation)
+    LibraryTab(
+      name: favoritesTabName,
+      label: (w) => w.favorites,
+      icon: Icons.favorite_outline,
+      selectedIcon: Icons.favorite,
+      route: favoritesRoute(),
+      key: TestKeys.navFavorites,
+    ),
 ]);
 
 extension StartTab on List<LibraryTab> {

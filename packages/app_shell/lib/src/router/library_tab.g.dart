@@ -9,14 +9,14 @@ part of 'library_tab.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The shell's tabs, in order: the library, the app's own, then
-/// Favorites. The one list the router's branches, the tab bar and the
+/// Favorites (unless [LibraryConfig.slimNavigation] has it in the menu). The one list the router's branches, the tab bar and the
 /// start screen all follow.
 
 @ProviderFor(libraryTabs)
 final libraryTabsProvider = LibraryTabsProvider._();
 
 /// The shell's tabs, in order: the library, the app's own, then
-/// Favorites. The one list the router's branches, the tab bar and the
+/// Favorites (unless [LibraryConfig.slimNavigation] has it in the menu). The one list the router's branches, the tab bar and the
 /// start screen all follow.
 
 final class LibraryTabsProvider
@@ -28,7 +28,7 @@ final class LibraryTabsProvider
         >
     with $Provider<List<LibraryTab>> {
   /// The shell's tabs, in order: the library, the app's own, then
-  /// Favorites. The one list the router's branches, the tab bar and the
+  /// Favorites (unless [LibraryConfig.slimNavigation] has it in the menu). The one list the router's branches, the tab bar and the
   /// start screen all follow.
   LibraryTabsProvider._()
     : super(
@@ -63,4 +63,4 @@ final class LibraryTabsProvider
   }
 }
 
-String _$libraryTabsHash() => r'1ccbfb6916ca1f864ee7d3a3391730d23df473b5';
+String _$libraryTabsHash() => r'61ebb17799c1b9f35273452bc2927d848fdaca29';

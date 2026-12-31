@@ -11,7 +11,7 @@ import 'share_answer.dart';
 
 /// How answers stand, asked once while the search is open and again when
 /// somebody signs in or out.
-final _nowProvider = FutureProvider.autoDispose<AnswersNow?>(
+final answersNowProvider = FutureProvider.autoDispose<AnswersNow?>(
   (ref) async => ref.watch(classAnswersProvider)?.now(),
 );
 
@@ -85,7 +85,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
         SavedAnswer(id: id, at: at, question: widget.question, answer: a),
       );
     }
-    ref.invalidate(_nowProvider);
+    ref.invalidate(answersNowProvider);
   }
 
   Future<void> _report(ClassAnswers answers, String key) async {
@@ -115,7 +115,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     // Signed in since: what was refused before says nothing now.
     ref.listen(classAnswersProvider, (_, _) => setState(() => _refusal = null));
     final answers = ref.watch(classAnswersProvider);
-    final now = ref.watch(_nowProvider).value;
+    final now = ref.watch(answersNowProvider).value;
     final answer = _answer ?? widget.saved?.answer;
     if (answers == null || (now == null && answer == null)) {
       return const SizedBox.shrink();

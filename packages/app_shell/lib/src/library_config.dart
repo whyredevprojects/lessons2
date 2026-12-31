@@ -27,6 +27,7 @@ final class LibraryConfig {
     this.settingsItems = const [],
     this.fullPages = const [],
     this.pages = const [],
+    this.slimNavigation = false,
   });
 
   /// The app bar's title.
@@ -76,6 +77,12 @@ final class LibraryConfig {
   /// Pages of the app's own in the library's tab (a search, say), with paths
   /// under its root. Open them with `openInLibrary`. Read once, as [tabs] is.
   final List<GoRoute> pages;
+
+  /// Leaves the tabs and the app bar to what matters most: Favorites is a page
+  /// of the library opened from the menu, not a tab, and Downloads is in the
+  /// menu alone. The menu's button then stands beside Back too, so that both
+  /// are as near from every page. Read once, as [tabs] is.
+  final bool slimNavigation;
 }
 
 /// The app's [LibraryConfig]; an app overrides it with its own.

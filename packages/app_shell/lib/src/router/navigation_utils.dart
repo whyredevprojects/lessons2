@@ -37,12 +37,19 @@ void jumpToTarget(BuildContext context, UserTarget target) {
 
 /// Opens [location], a page of the library's tab, from anywhere in the shell
 /// (its app bar): over the current page in the library's own tab, a jump from
-/// another one. Does nothing when it is the page on screen.
-void openInLibrary(BuildContext context, String location) {
+/// another one, unless it is one of [over], the first locations of tabs that
+/// the library's pages open over (`LibraryTab.opensLibraryPages`). Does nothing
+/// when it is the page on screen.
+void openInLibrary(
+  BuildContext context,
+  String location, {
+  Iterable<String> over = const [],
+}) {
   final router = GoRouter.of(context);
   final tab = _currentTabMatches(router) ?? const [];
   if (tab.lastOrNull?.matchedLocation == location) return;
-  tab.firstOrNull?.matchedLocation == LibraryPaths.home
+  final root = tab.firstOrNull?.matchedLocation;
+  root == LibraryPaths.home || over.contains(root)
       ? context.push(location)
       : context.go(location);
 }

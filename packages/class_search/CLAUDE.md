@@ -1,10 +1,16 @@
 # CLAUDE.md — packages/class_search
 
-A search page for the lecture library shell. The app says what can be found
+A search tab for the lecture library shell. The app says what can be found
 (`ClassSearchSource`); the page knows nothing of its catalog or its server.
 
 ## Boundaries and invariants
 
+- **What is found opens over the search**, in its own tab: Back returns to the
+  results, and they stay while other tabs are visited.
+- **The empty page says what the search can do**, with questions to try: the
+  tab says only "Search", because names are found without AI and an answer
+  can't always be had. A question to try has to find good classes: check it
+  against the server before changing one.
 - **Names work with no connection**, at once; only what is said inside the
   classes is asked of the server, and only when the typing rests. With no
   connection the page says so in that section alone.
