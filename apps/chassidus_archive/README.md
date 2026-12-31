@@ -33,6 +33,15 @@ repository's `staging` branch made. The tests read all of it from `.data`:
 dart run tool/fetch_data.dart            # or with --staging
 ```
 
+## Links to classes
+
+"Share" on a class gives its page on the
+[archive's website](https://archive.shiurim.torahlearningtools.com), whose ids
+are the app's, and a tapped link to such a page opens the class in the app
+(`lib/src/archive_links.dart`). The website says that this app may, in the
+files that `sites/apps/archive/src/build/app-links.ts` in the chassidus-archive
+repository makes: they are live before an app that has a new address.
+
 ## On the web
 
 The app in a browser, for computers and for phones that can't install it. The

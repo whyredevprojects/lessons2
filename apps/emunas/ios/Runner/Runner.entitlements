@@ -6,6 +6,7 @@
 	<array>
 		<string>webcredentials:torahlearningtools.com</string>
 		<string>applinks:accounts.torahlearningtools.com</string>
+		<string>applinks:library.emunas.com</string>
 	</array>
 </dict>
 </plist>

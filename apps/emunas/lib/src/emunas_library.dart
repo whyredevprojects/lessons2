@@ -8,6 +8,7 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar, bookRoute;
 
+import 'emunas_links.dart';
 import 'tanya_text.dart' show tanyaCredit;
 
 /// What the app sets about the lecture library, with the [plugins] that add
@@ -40,6 +41,7 @@ LibraryConfig emunasLibrary(
   menuItems: const [AccountMenuItem()],
   settingsItems: const [AccountSettingsItem()],
   fullPages: accountPages(),
+  classLinks: EmunasLinks(catalog),
 );
 
 String tanyaName(AppLocalizations words) => words.pick(en: 'Tanya', he: 'תניא');

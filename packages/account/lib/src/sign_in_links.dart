@@ -1,18 +1,5 @@
-import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// Whether links in our emails open this app: never its web version.
-bool get opensLinks =>
-    !kIsWeb &&
-    (defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS);
-
-/// The links that opened the app, that which started it among them: the
-/// plugin keeps those from before the first listener.
-final openedLinksProvider = Provider<Stream<Uri>>(
-  (ref) => opensLinks ? AppLinks().uriLinkStream : const Stream.empty(),
-);
 
 /// The "Sign in" button of an email: the address and the code sent to it.
 @immutable
