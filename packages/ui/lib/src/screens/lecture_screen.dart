@@ -378,8 +378,8 @@ class _FullPlayerControls extends StatelessWidget {
             textDirection: TextDirection.ltr,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(_fmt(position), style: theme.textTheme.labelSmall),
-              Text(_fmt(duration), style: theme.textTheme.labelSmall),
+              Text(formatPosition(position), style: theme.textTheme.labelSmall),
+              Text(formatPosition(duration), style: theme.textTheme.labelSmall),
             ],
           ),
         ),
@@ -437,13 +437,6 @@ class _FullPlayerControls extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _fmt(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 }
 
