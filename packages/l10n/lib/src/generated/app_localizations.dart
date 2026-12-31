@@ -2582,7 +2582,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPasskeysDetail.
   ///
   /// In en, this message translates to:
-  /// **'They sign you in without a code: in our phone apps, and on accounts.torahlearningtools.com.'**
+  /// **'They sign you in without a code: in our apps, and on accounts.torahlearningtools.com.'**
   String get accountPasskeysDetail;
 
   /// No description provided for @accountUsePasskey.
@@ -2600,13 +2600,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountPasskeyExplain.
   ///
   /// In en, this message translates to:
-  /// **'Next time, unlock your phone to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the phone; we never get them.'**
+  /// **'Next time, unlock your device to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the device; we never get them.'**
   String get accountPasskeyExplain;
 
   /// No description provided for @accountPasskeyShared.
   ///
   /// In en, this message translates to:
-  /// **'Anyone who can unlock this phone will be able to sign in to your account. Add one only on a phone that is yours.'**
+  /// **'Anyone who can unlock this device will be able to sign in to your account. Add one only on a device that is yours.'**
   String get accountPasskeyShared;
 
   /// No description provided for @accountPasskeyAdded.
@@ -2624,7 +2624,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPasskeyExists.
   ///
   /// In en, this message translates to:
-  /// **'This phone already has a passkey for your account.'**
+  /// **'This device already has a passkey for your account.'**
   String get accountPasskeyExists;
 
   /// No description provided for @accountPasskeyFailed.

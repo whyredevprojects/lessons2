@@ -159,16 +159,12 @@ class AccountApi {
   Future<void> addPasskey(
     String token,
     String ticket,
-    Map<String, dynamic> answer,
-  ) => _send(
+    Map<String, dynamic> answer, {
+    required String name,
+  }) => _send(
     accounts.resolve('/api/passkeys/add'),
     token: token,
-    body: {
-      'ticket': ticket,
-      'response': answer,
-      // What the list of them calls it.
-      'name': _platform == 'ios' ? 'iPhone' : 'Android',
-    },
+    body: {'ticket': ticket, 'response': answer, 'name': name},
   );
 
   Future<void> signOut(String token) => _send(

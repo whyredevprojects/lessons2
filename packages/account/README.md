@@ -7,7 +7,8 @@ synced between their devices. Optional: signed out, an app works as it did.
 - Sign-in is a six-digit code by email, typed in the app, so it works on a
   phone with no browser. On Android 9 and iOS 16 and later a passkey
   (fingerprint, face or screen lock) can be added on the Account page, and
-  then signs in without a code.
+  then signs in without a code. So it can in the web app, in a browser that
+  has passkeys, but not on the previews' addresses.
 - The same email has a "Sign in" button that opens the app on Android and
   iPhone and signs in there.
 - The account is one for all the apps; each app has its own saved data in it.

@@ -1910,11 +1910,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountPasskeyExplain =>
-      'בפעם הבאה אפשר יהיה להיכנס בביטול נעילת הטלפון, בלי אימייל. זה נקרא מפתח גישה. טביעת האצבע והפנים נשארות בטלפון ואינן מגיעות אלינו.';
+      'בפעם הבאה אפשר יהיה להיכנס בביטול נעילת המכשיר, בלי אימייל. זה נקרא מפתח גישה. טביעת האצבע והפנים נשארות במכשיר ואינן מגיעות אלינו.';
 
   @override
   String get accountPasskeyShared =>
-      'כל מי שיכול לפתוח את נעילת הטלפון יוכל להיכנס לחשבון. כדאי להוסיף רק בטלפון אישי.';
+      'כל מי שיכול לפתוח את נעילת המכשיר יוכל להיכנס לחשבון. כדאי להוסיף רק במכשיר אישי.';
 
   @override
   String get accountPasskeyAdded => 'מפתח הגישה נוסף';
@@ -1924,7 +1924,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא נמצא כאן מפתח גישה לחשבון. אפשר להיכנס באמצעות האימייל.';
 
   @override
-  String get accountPasskeyExists => 'כבר יש בטלפון זה מפתח גישה לחשבון.';
+  String get accountPasskeyExists => 'כבר יש במכשיר זה מפתח גישה לחשבון.';
 
   @override
   String get accountPasskeyFailed =>
