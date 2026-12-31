@@ -10,6 +10,7 @@ typedef WrittenAnswer = ({
   List<({int number, NearPart part})> sources,
   String? key,
   ({int id, DateTime at})? saved,
+  Uri? link,
 });
 typedef WrittenBefore = ({
   String question,
@@ -42,6 +43,7 @@ class MeaningAnswers {
   Uri get _url => server.replace(path: '/v1/answers');
   Uri get _reports => server.replace(path: '/v1/reports');
   Uri get _saved => server.replace(path: '/v1/saved');
+  Uri get _shared => server.replace(path: '/v1/shared');
   Map<String, String> get _who => {
     if (token case final token?) 'authorization': 'Bearer $token',
   };
@@ -111,6 +113,10 @@ class MeaningAnswers {
       ),
       _ => null,
     },
+    link: switch (body['link']) {
+      final String link => Uri.tryParse(link),
+      _ => null,
+    },
   );
 
   /// What the account asked before, the last first; empty when there is no
@@ -144,6 +150,38 @@ class MeaningAnswers {
             _saved.replace(
               queryParameters: id == null ? {'all': '1'} : {'id': '$id'},
             ),
+            headers: _who,
+          )
+          .timeout(const Duration(seconds: 10));
+      return r.statusCode == 200;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Makes one public: the link to it. Null when that failed.
+  Future<Uri?> share(int id) async {
+    try {
+      final r = await _client
+          .post(
+            _shared,
+            headers: {..._who, 'content-type': 'application/json'},
+            body: jsonEncode({'id': id}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode != 200) return null;
+      return Uri.parse(_body(r)['link']! as String);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Takes it down. False when that is not certain.
+  Future<bool> unshare(int id) async {
+    try {
+      final r = await _client
+          .delete(
+            _shared.replace(queryParameters: {'id': '$id'}),
             headers: _who,
           )
           .timeout(const Duration(seconds: 10));

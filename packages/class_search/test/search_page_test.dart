@@ -5,6 +5,7 @@ import 'package:app_shell/app_shell.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_mock/data_mock.dart';
 import 'package:data_models/data_models.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
@@ -101,6 +102,19 @@ class _Answers implements ClassAnswers {
     deleted.add(id);
     return deletes;
   }
+
+  Uri? link;
+  final shared = <int>[];
+  bool takesDown = true;
+
+  @override
+  Future<Uri?> share(int id) async {
+    shared.add(id);
+    return link;
+  }
+
+  @override
+  Future<bool> unshare(int id) async => takesDown;
 
   @override
   Future<AnswersNow?> now() async => stand;
@@ -527,6 +541,61 @@ void main() {
       expect(find.text('Your recent questions'), findsNothing);
     });
 
+    testWidgets('is made public once that is confirmed, and taken down', (
+      tester,
+    ) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      Future<void> tap(Finder what) async {
+        await tester.ensureVisible(what);
+        await tester.tap(what);
+        await tester.pumpAndSettle();
+      }
+
+      await pump(tester, withAnswers: had);
+      source.answer.complete(const []);
+      await tap(find.textContaining('what is joy'));
+      await tap(find.text('Share'));
+      expect(find.text('Make this answer public?'), findsOne);
+      expect(find.textContaining('Anyone with the link'), findsOne);
+      await tap(find.text('Cancel'));
+      expect(answers!.shared, isEmpty);
+      await tap(find.text('Share'));
+      await tap(find.text('Create link'));
+      expect(find.textContaining('The link wasn’t made'), findsOne);
+      answers!.link = Uri.parse('https://example.org/a/x');
+      await tap(find.text('Create link'));
+      expect(answers!.shared, [28, 28]);
+      expect(find.text('https://example.org/a/x'), findsOne);
+      await tap(find.text('Copy link'));
+      expect(copied, ['https://example.org/a/x']);
+      await tap(find.text('Close'));
+      expect(find.textContaining('Kept while it’s public.'), findsOne);
+      // Listed as that, with what deleting it does.
+      await tap(find.byTooltip('Clear'));
+      expect(find.textContaining('Public ones stay'), findsOne);
+      await tap(find.byIcon(Icons.delete_outline).first);
+      expect(find.textContaining('Public links to them'), findsOne);
+      await tap(find.text('Cancel'));
+      await tap(find.textContaining('what is joy'));
+      // The link is there already: nothing to confirm.
+      await tap(find.text('Share'));
+      expect(find.text('Your link is ready'), findsOne);
+      await tap(find.text('Close'));
+      await tap(find.text('Take down'));
+      await tap(find.text('Take down').last);
+      expect(find.textContaining('Kept until'), findsOne);
+      expect(find.textContaining('Public: anyone'), findsNothing);
+    });
+
     testWidgets('has a new answer on top, and one that was reported marked', (
       tester,
     ) async {
@@ -539,6 +608,7 @@ void main() {
       await tester.pump();
       final report = find.text('Report this answer');
       await tester.ensureVisible(report);
+      await tester.pump();
       await tester.tap(report);
       await tester.pump();
       await tester.tap(find.byTooltip('Clear'));
@@ -549,6 +619,7 @@ void main() {
       await tester.pump();
       final again = find.text('Ask again');
       await tester.ensureVisible(again);
+      await tester.pump();
       await tester.tap(again);
       await tester.pump();
       await tester.pump();

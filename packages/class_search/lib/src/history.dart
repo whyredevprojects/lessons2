@@ -30,7 +30,11 @@ class History extends StatelessWidget {
   Future<void> _delete(BuildContext context, SavedAnswer? one) async {
     final done = await showDialog<bool>(
       context: context,
-      builder: (_) => _DeleteDialog(one, () => delete(one?.id)),
+      builder: (_) => _DeleteDialog(
+        one,
+        () => delete(one?.id),
+        links: (one == null ? saved : [one]).any((x) => x.answer.link != null),
+      ),
     );
     if (!(done ?? false) || !context.mounted) return;
     ScaffoldMessenger.maybeOf(context)
@@ -63,7 +67,11 @@ class History extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Text(
-              words.historyKept,
+              [
+                words.historyKept,
+                if (saved.any((x) => x.answer.link != null))
+                  words.historyPublicKept,
+              ].join(' '),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -81,7 +89,12 @@ class History extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text(dates.formatShortMonthDay(one.at)),
+              subtitle: Text(
+                joinIsolated([
+                  dates.formatShortMonthDay(one.at),
+                  if (one.answer.link != null) words.answerPublicTag,
+                ]),
+              ),
               trailing: IconButton(
                 tooltip: words.historyDelete(isolated(one.question)),
                 icon: const Icon(Icons.delete_outline),
@@ -110,11 +123,14 @@ class History extends StatelessWidget {
 
 /// Gives true once it is deleted, and stays open while it isn't.
 class _DeleteDialog extends StatefulWidget {
-  const _DeleteDialog(this.one, this.delete);
+  const _DeleteDialog(this.one, this.delete, {required this.links});
 
   /// Null for all.
   final SavedAnswer? one;
   final Future<bool> Function() delete;
+
+  /// Whether there are public pages that go with it.
+  final bool links;
 
   @override
   State<_DeleteDialog> createState() => _DeleteDialogState();
@@ -161,6 +177,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
               overflow: TextOverflow.ellipsis,
             ),
           Text(words.historyDeleteDetail),
+          if (widget.links) Text(words.historyDeleteLinks),
           if (_failed)
             Semantics(
               liveRegion: true,

@@ -111,11 +111,18 @@ class ArchiveAnswers implements ClassAnswers {
   @override
   Future<bool> deleteSaved(int? id) => answers.deleteSaved(id);
 
+  @override
+  Future<Uri?> share(int id) => answers.share(id);
+
+  @override
+  Future<bool> unshare(int id) => answers.unshare(id);
+
   ClassAnswer _answer(WrittenAnswer written) {
-    final (:paragraphs, :sources, :key, :saved) = written;
+    final (:paragraphs, :sources, :key, :saved, :link) = written;
     return ClassAnswer(
       key: key,
       saved: saved,
+      link: link,
       paragraphs: paragraphs,
       sources: [
         for (final (:number, :part) in sources)
