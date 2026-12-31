@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:app_core/app_core.dart';
 
+import '../library_config.dart';
 import '../widgets/main_scaffold.dart';
 import 'downloads_route.dart';
 import 'library_paths.dart';
@@ -24,6 +25,7 @@ GoRouter appRouter(Ref ref) {
     routes: [
       downloadsRoute(),
       settingsRoute(),
+      ...ref.read(libraryConfigProvider).fullPages,
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShellWrapper(navigationShell: navigationShell, state: state),

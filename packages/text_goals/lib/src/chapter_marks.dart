@@ -1,3 +1,4 @@
+import 'package:app_services/app_services.dart' show openWholeBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce/hive_ce.dart';
 
@@ -23,14 +24,22 @@ class MemoryChapterMarksStore implements ChapterMarksStore {
 
 /// In a Hive box of times by chapter key. Hive must already be initialised.
 class HiveChapterMarksStore implements ChapterMarksStore {
-  HiveChapterMarksStore._(this._box);
+  HiveChapterMarksStore._(this._box, {required this.lostSome});
 
   static const boxName = 'chapters_done';
 
   final Box<int> _box;
 
-  static Future<HiveChapterMarksStore> open() async =>
-      HiveChapterMarksStore._(await Hive.openBox<int>(boxName));
+  static Future<HiveChapterMarksStore> open() async {
+    final (:box, :lost) = await openWholeBox<int>(boxName);
+    return HiveChapterMarksStore._(box, lostSome: lost);
+  }
+
+  /// Whether some were lost as it was opened, and not taken off by anyone.
+  final bool lostSome;
+
+  /// Each change to a mark.
+  Stream<void> get edits => _box.watch();
 
   @override
   Map<String, DateTime> read() => {

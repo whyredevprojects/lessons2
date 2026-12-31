@@ -10,9 +10,8 @@ import 'study_source.dart';
 
 /// [StudySource] over the guides the site publishes beside the book, under
 /// `/data/v1/study/` on [DataUrls.siteBase]: the index of the series whose
-/// teacher allowed publication ([indexPath]), the index of the advanced
-/// series ([advancedIndexPath]), and the chapter files both list, all in
-/// their public edition and the same v1 shape.
+/// teacher allowed publication ([indexPath]) and the chapter files it lists,
+/// in their public edition.
 ///
 /// A cached copy is read first; each file is then refreshed in the
 /// background once per run, and the new copy is what the next read gets
@@ -39,9 +38,6 @@ class PublishedStudySource implements StudySource {
 
   /// The index of the series whose teacher allowed publication, in [folder].
   static const indexPath = 'study/index.json';
-
-  /// The index of the advanced series, in [folder].
-  static const advancedIndexPath = 'study/index-advanced.json';
 
   /// [folder] on [urls]' site, with a trailing slash.
   static Uri baseOf(DataUrls urls) {
@@ -70,10 +66,6 @@ class PublishedStudySource implements StudySource {
 
   @override
   Future<StudyIndex?> index() => read(indexPath, parseStudyIndex);
-
-  @override
-  Future<StudyIndex?> advancedIndex() =>
-      read(advancedIndexPath, parseStudyIndex);
 
   @override
   Future<StudyGuide?> chapter(String file) => read(file, parseStudyGuide);

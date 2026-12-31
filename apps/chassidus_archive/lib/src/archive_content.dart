@@ -115,6 +115,10 @@ class ArchiveContent implements ContentDataSource {
     return switch (scope.last) {
       Scope.speakersPart => const Bilingual('Speakers', 'מגידי שיעור'),
       Scope.fewClasses => const Bilingual('More speakers', 'עוד מגידי שיעור'),
+      Scope.oneClass => const Bilingual(
+        'Speakers with one class',
+        'מגידי שיעור עם שיעור אחד',
+      ),
       Scope.teachers => const Bilingual('By speaker', 'לפי מגיד השיעור'),
       Scope.series => const Bilingual('Series', 'סדרות'),
       Scope.rest => const Bilingual('Other classes', 'שיעורים נוספים'),
@@ -194,6 +198,10 @@ class ArchiveContent implements ContentDataSource {
     ];
     return parts.isEmpty ? null : joinIsolated(parts);
   }
+
+  /// The class at [row] of the catalog, for a list that is no page of the
+  /// tree (a search): it is then where [getLecture] says.
+  Lecture lectureAt(int row) => _lecture(row, from: null);
 
   @override
   Future<Lecture> getLecture(String lectureId) async {

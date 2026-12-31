@@ -1,0 +1,45 @@
+name: account
+description: >-
+  Sign-in to a Torah Learning Tools account, and what the listener saved
+  (goals, favorites, places) synced between their devices through it.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  l10n:
+    path: ../l10n
+  data_models:
+    path: ../data_models
+  app_services:
+    path: ../app_services
+  app_core:
+    path: ../app_core
+  # Its menu, settings and page seams only.
+  app_shell:
+    path: ../app_shell
+  goals:
+    path: ../goals
+  text_goals:
+    path: ../text_goals
+  ui:
+    path: ../ui
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.3
+  hive_ce: ^2.19.3
+  http: ^1.2.0
+  web: ^1.1.0
+  # Passkeys on Android and iOS. Not `passkeys`, which joins them: its web part
+  # needs a script of its own in every page, and without it closes the window.
+  passkeys_android: ^2.15.0
+  passkeys_darwin: ^0.4.8
+  passkeys_platform_interface: ^2.11.0
+dev_dependencies:
+  data_mock:
+    path: ../data_mock
+  flutter_test:
+    sdk: flutter

@@ -122,7 +122,6 @@ Future<ProviderContainer> _pump(
   (String, Duration)? playing,
   String? lineId,
   Map<String, Object> prefs = const {},
-  bool advanced = true,
   Chapter? text,
   ChapterAlignments? alignments,
   FakeReaderPlayback Function() player = FakeReaderPlayback.new,
@@ -140,17 +139,12 @@ Future<ProviderContainer> _pump(
           files ??
               {
                 'study/index.json': publicIndexJson(),
-                'study/index-advanced.json': advancedIndexJson(),
                 'study/markel-advanced/$_key.json': chapter09Json(),
               },
         ),
       ),
     ],
-    prefs: {
-      if (on) studyGuideViewPref.key: true,
-      if (advanced) studyAdvancedUnlockedPref.key: true,
-      ...prefs,
-    },
+    prefs: {if (on) studyGuideViewPref.key: true, ...prefs},
     playing: playing,
     player: player,
   );
@@ -440,48 +434,6 @@ void main() {
       expect(_pane(tester).items.items.whereType<PhrasesItem>(), isNotEmpty);
     });
 
-    testWidgets('held 20 s, it unlocks the advanced series: their switch '
-        'appears, and the guide; held again, they are locked away', (
-      tester,
-    ) async {
-      final container = await _pump(tester, advanced: false);
-      final store = container.read(textSettingsStoreProvider);
-      expect(find.byType(StudyGuidePane), findsNothing);
-      await _openOptions(tester);
-      final advanced = find.byKey(const ValueKey('reading-study-advanced'));
-      final row = find.byKey(const ValueKey('reading-study-guide'));
-      expect(advanced, findsNothing);
-
-      Future<void> hold() async {
-        final g = await tester.startGesture(tester.getCenter(row));
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pump(const Duration(seconds: 19));
-        await g.up();
-        await tester.pumpAndSettle();
-      }
-
-      await hold();
-      expect(advanced, findsOneWidget);
-      expect(
-        find.descendant(
-          of: advanced,
-          matching: find.text('Rabbi Markel, Advanced'),
-        ),
-        findsOneWidget,
-      );
-      expect(store.readValue(studyAdvancedUnlockedPref.key), true);
-      expect(store.readValue(studyAdvancedPref.key), true);
-      // The hold never toggled the view.
-      expect(container.read(studyGuideViewPref.provider), isTrue);
-      expect(find.byType(StudyGuidePane), findsOneWidget);
-
-      await hold();
-      expect(advanced, findsNothing);
-      expect(store.readValue(studyAdvancedUnlockedPref.key), false);
-      expect(store.readValue(studyAdvancedPref.key), false);
-      expect(find.byType(StudyGuidePane), findsNothing);
-    });
-
     testWidgets('the switch in Settings turns the view on, in its place', (
       tester,
     ) async {
@@ -506,7 +458,6 @@ void main() {
       final container = await _pump(
         tester,
         on: false,
-        advanced: false,
         files: const {'study/index.json': '{"series": []}'},
       );
       Future<bool> offered() async {
@@ -526,26 +477,6 @@ void main() {
       expect(await offered(), isFalse);
       await container.read(studyGuideViewPref.provider.notifier).set(true);
       expect(await offered(), isTrue);
-    });
-
-    testWidgets('the advanced switch turns their guides off and on', (
-      tester,
-    ) async {
-      final container = await _pump(tester);
-      await _openOptions(tester);
-      final advanced = find.byKey(const ValueKey('reading-study-advanced'));
-      expect(advanced, findsOneWidget);
-      await tester.tap(advanced);
-      await tester.pumpAndSettle();
-      expect(container.read(studyAdvancedPref.provider), isFalse);
-      expect(find.byType(StudyGuidePane), findsNothing);
-      // The option's subtitle now lists the guided series: a taller row.
-      await tester.ensureVisible(advanced);
-      await tester.pumpAndSettle();
-      await tester.tap(advanced);
-      await tester.pumpAndSettle();
-      expect(container.read(studyAdvancedPref.provider), isTrue);
-      expect(find.byType(StudyGuidePane), findsOneWidget);
     });
 
     testWidgets('on a chapter whose teacher has no guide: why not', (
@@ -897,7 +828,6 @@ void main() {
         alignments: _alignmentsOf(start058: 0),
         files: {
           'study/index.json': publicIndexJson(),
-          'study/index-advanced.json': advancedIndexJson(),
           'study/markel-advanced/$_key.json': _firstBlockAt(75),
         },
       );

@@ -1,8 +1,4 @@
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
-import 'package:flutter/semantics.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
@@ -16,9 +12,9 @@ import '../data/study_source.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/class_starts.dart';
 import '../logic/guide_choice.dart';
+import '../model/study_model.dart';
 import '../providers/study_providers.dart';
 import '../widgets/guide_parts.dart';
-import '../widgets/secret_hold.dart';
 import '../widgets/split_layout.dart';
 import '../widgets/study_guide_pane.dart';
 import 'scroll_together.dart';
@@ -30,6 +26,16 @@ final studyGuideShownProvider = Provider.autoDispose.family<bool, String>(
       ref.watch(studyGuideViewPref.provider) &&
       ref.watch(studyGuideProvider(key)).value != null,
   name: 'studyGuideShown',
+);
+
+/// The guide the view shows on chapter [key], or why none; null while the view
+/// is off, so that nothing is read for it: a library finds a chapter's guides
+/// in the notes of all its classes ([LibraryStudySource]).
+final _viewChoiceProvider = Provider.autoDispose.family<GuideChoice?, String>(
+  (ref, key) => ref.watch(studyGuideViewPref.provider)
+      ? ref.watch(studyGuideChoiceProvider(key))
+      : null,
+  name: 'studyViewChoice',
 );
 
 /// The reader's body with the study guide (the plugin's `wrapBody`): the
@@ -72,7 +78,7 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
         if (mounted) setState(() => _shown = shown);
       });
     });
-    ref.listenManual(studyGuideChoiceProvider(_key), _onChoice);
+    ref.listenManual<GuideChoice?>(_viewChoiceProvider(_key), _onChoice);
   }
 
   @override
@@ -83,11 +89,10 @@ class _StudyGuideBodyState extends ConsumerState<StudyGuideBody> {
 
   /// A class with no guide here took over from one with a guide: the view
   /// gives way to the text, once said per class.
-  void _onChoice(GuideChoice? previous, GuideChoice next) {
+  void _onChoice(GuideChoice? previous, GuideChoice? next) {
     if (previous is! GuideShown ||
         next is! NoGuide ||
-        next.reason != NoGuideReason.playingHasNone ||
-        !ref.read(studyGuideViewPref.provider)) {
+        next.reason != NoGuideReason.playingHasNone) {
       return;
     }
     final lecture = ref.read(playbackProvider).currentLecture?.id;
@@ -345,127 +350,50 @@ class _StudyGuidePaneBindingState extends ConsumerState<StudyGuidePaneBinding> {
 }
 
 /// "Study guide view" in the reading options, with why it can or can't
-/// show here. Held long enough ([SecretHold]), it unlocks the advanced
-/// series' guides, or locks them again; once unlocked, their switch
-/// ([StudyAdvancedSwitch]) shows under it.
+/// show here.
 class StudyGuideOption extends ReadingOption {
-  const StudyGuideOption({
-    this.hasTranslation = true,
-    this.claimAfter = const Duration(seconds: 1),
-    this.holdFor = const Duration(seconds: 20),
-  });
+  const StudyGuideOption({this.hasTranslation = true});
 
-  /// Whether the guides translate the text as well as explain it.
+  /// Whether any of the guides translate the text as well as explain it.
   final bool hasTranslation;
-
-  /// [SecretHold]'s durations.
-  final Duration claimAfter;
-  final Duration holdFor;
 
   @override
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
-    final on = ref.watch(studyGuideViewPref.provider);
-    final choice = ref.watch(studyGuideChoiceProvider(scope.chapterKey));
     final loaded = ref.watch(studyGuideProvider(scope.chapterKey));
-    final unlocked = ref.watch(studyAdvancedUnlockedPref.provider);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SecretHold(
-          claimAfter: claimAfter,
-          holdFor: holdFor,
-          onHeld: () => toggleStudyAdvancedUnlock(context, ref),
-          child: SwitchListTile(
-            key: const ValueKey('reading-study-guide'),
-            title: Text(context.l10n.studyGuideView),
-            subtitle: Text(
-              studyGuideAvailability(
-                context.l10n,
-                choice,
-                guideLoaded: loaded.value != null,
-                guideLoading: loaded.isLoading,
-                wide: wide,
-                hasTranslation: hasTranslation,
-                byChapter: ref.watch(studySourceProvider) is LibraryStudySource,
-              ),
-            ),
-            value: on,
-            // The body reflows itself when the view comes or goes.
-            onChanged: (v) =>
-                ref.read(studyGuideViewPref.provider.notifier).set(v),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-          alignment: AlignmentDirectional.topCenter,
-          child: unlocked
-              ? const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: StudyAdvancedSwitch(),
-                )
-              : const SizedBox(width: double.infinity),
-        ),
-      ],
-    );
-  }
-}
-
-/// Unlocks the advanced series' guides (and turns them on), or, when they
-/// are unlocked, locks them again (and turns them off); says so with a
-/// buzz and to a screen reader.
-@visibleForTesting
-Future<void> toggleStudyAdvancedUnlock(
-  BuildContext context,
-  WidgetRef ref,
-) async {
-  final unlock = !ref.read(studyAdvancedUnlockedPref.provider);
-  final view = View.of(context);
-  final words = context.l10n;
-  final direction = Directionality.of(context);
-  unawaited(HapticFeedback.heavyImpact());
-  await ref.read(studyAdvancedUnlockedPref.provider.notifier).set(unlock);
-  await ref.read(studyAdvancedPref.provider.notifier).set(unlock);
-  await SemanticsService.sendAnnouncement(
-    view,
-    unlock ? words.advancedUnlocked : words.advancedHidden,
-    direction,
-  );
-}
-
-/// "Advanced study guides": whether the guides of the advanced series
-/// (named under it) are shown. Only in the reading options once unlocked.
-class StudyAdvancedSwitch extends ConsumerWidget {
-  const StudyAdvancedSwitch({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final series = ref.watch(studyTiersProvider).value?.advancedSeries;
     return SwitchListTile(
-      key: const ValueKey('reading-study-advanced'),
-      title: Text(context.l10n.advancedGuides),
-      subtitle: Text(switch (series) {
-        null => context.l10n.checkingAdvanced,
-        [] => context.l10n.noneAvailable,
-        final s => s.map(studySeriesShortName).join('; '),
-      }),
-      value: ref.watch(studyAdvancedPref.provider),
-      onChanged: (v) => ref.read(studyAdvancedPref.provider.notifier).set(v),
+      key: const ValueKey('reading-study-guide'),
+      title: Text(context.l10n.studyGuideView),
+      subtitle: Text(
+        studyGuideAvailability(
+          context.l10n,
+          ref.watch(studyGuideChoiceProvider(scope.chapterKey)),
+          guideLoaded: loaded.value != null,
+          guideLoading: loaded.isLoading,
+          wide: MediaQuery.sizeOf(context).width >= 900,
+          hasTranslation:
+              hasTranslation && (loaded.value?.chapter.hasTranslation ?? true),
+          byChapter: ref.watch(studySourceProvider) is LibraryStudySource,
+        ),
+      ),
+      value: ref.watch(studyGuideViewPref.provider),
+      // The body reflows itself when the view comes or goes.
+      onChanged: (v) => ref.read(studyGuideViewPref.provider.notifier).set(v),
       contentPadding: EdgeInsets.zero,
     );
   }
 }
 
 /// "Translation" in the reading options, under "Study guide view" while
-/// that is on: whether the guide shows its passages' translation.
+/// that is on: whether the guide shows its passages' translation. Not on a
+/// chapter whose guide has none.
 class StudyTranslationOption extends ReadingOption {
   const StudyTranslationOption();
 
   @override
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
     if (!ref.watch(studyGuideViewPref.provider)) return null;
+    final guide = ref.watch(studyGuideProvider(scope.chapterKey)).value;
+    if (guide != null && !guide.chapter.hasTranslation) return null;
     return SwitchListTile(
       key: const ValueKey('reading-study-translation'),
       title: Text(context.l10n.translationInGuide),

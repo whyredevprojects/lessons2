@@ -32,6 +32,7 @@ class GoalsPage extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: _GoalCard(goal, key: ValueKey(goal.id)),
     );
+    final note = ref.watch(goalsNoteProvider);
     return Material(
       key: TestKeys.page('goals'),
       color: Theme.of(context).colorScheme.surface,
@@ -60,6 +61,10 @@ class GoalsPage extends ConsumerWidget {
                             initiallyExpanded: open.isEmpty,
                             itemsPadding: const EdgeInsets.only(top: 12),
                             itemBuilder: (_, i) => card(finished[i]),
+                          ),
+                        if (note != null)
+                          SliverToBoxAdapter(
+                            child: note(context, hasGoals: true),
                           ),
                       ],
                     ),
@@ -165,6 +170,7 @@ class _NoGoals extends ConsumerWidget {
                     ),
                 ],
               ),
+              ?ref.watch(goalsNoteProvider)?.call(context, hasGoals: false),
             ],
           ),
         ),

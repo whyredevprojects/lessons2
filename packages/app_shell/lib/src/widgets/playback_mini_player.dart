@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
-/// [MiniPlayer] bound to [playbackProvider]. [onTap] opens wherever the
+import 'sleep_timer.dart';
+
+/// [MiniPlayer] bound to [playbackProvider], over a running sleep timer's
+/// [SleepTimerBar]. [onTap] opens wherever the
 /// shell shows the playing class.
 class PlaybackMiniPlayer extends ConsumerWidget {
   const PlaybackMiniPlayer({super.key, required this.onTap});
@@ -18,7 +21,7 @@ class PlaybackMiniPlayer extends ConsumerWidget {
     if (lecture == null) return const SizedBox.shrink();
     final topics = ref.watch(lectureTopicsProvider(lecture.id)).value;
     final topicIndex = topics?.indexAt(playbackState.position);
-    return MiniPlayer(
+    final player = MiniPlayer(
       currentTopic: topicIndex == null
           ? null
           : topics!.topics[topicIndex].title,
@@ -42,6 +45,11 @@ class PlaybackMiniPlayer extends ConsumerWidget {
       onSkipBackward: playbackNotifier.skipBackward,
       onSeek: playbackNotifier.seek,
       onSetSpeed: playbackNotifier.setSpeed,
+      onSleepTimer: () => showSleepTimer(context),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [player, const SleepTimerBar()],
     );
   }
 

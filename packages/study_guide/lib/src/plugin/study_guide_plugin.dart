@@ -9,8 +9,8 @@ import '../providers/study_providers.dart';
 import 'study_guide_body.dart';
 
 /// The study guide, as a reader plugin: its data source, its preferences,
-/// its reading options ("Study guide view", with the advanced series' switch
-/// once unlocked, its "Translation" and "Keep text and guide together")
+/// its reading options ("Study guide view", its "Translation" and "Keep text
+/// and guide together")
 /// and its pane beside the text
 /// ([StudyGuideBody]).
 class StudyGuidePlugin extends ReaderPlugin {
@@ -35,8 +35,8 @@ class StudyGuidePlugin extends ReaderPlugin {
   final StudySource? source;
   final StudySource Function(Ref ref)? sourceOf;
 
-  /// Whether the guides have a phrase by phrase translation of the text;
-  /// without it, no option or description offers one.
+  /// Whether any of the guides has a phrase by phrase translation of the
+  /// text; without it, no option or description offers one.
   final bool hasTranslation;
 
   /// The catalog series whose guide shows on a chapter (by its key) none of the text's

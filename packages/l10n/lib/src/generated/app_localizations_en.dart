@@ -691,16 +691,57 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get teacher => 'Teacher';
+  String get chooseShiur => 'Choose a shiur';
 
   @override
-  String get anotherTeacher => 'another teacher';
+  String shiurCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shiurim',
+      one: '1 shiur',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnLine => 'Your teacher has no class on this line';
+  String partsOnChapter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnChapter => 'Your teacher has no classes on this chapter';
+  String partNumber(String number) {
+    return 'Part $number';
+  }
+
+  @override
+  String get notWholeText => 'Not the whole text';
+
+  @override
+  String get startShiur => 'Start';
+
+  @override
+  String get continueShiur => 'Continue';
+
+  @override
+  String continueShiurFrom(String time) {
+    return 'Continue from $time';
+  }
+
+  @override
+  String get anotherShiur => 'another shiur';
+
+  @override
+  String get noneOnLine => 'This shiur doesn\'t read this line';
+
+  @override
+  String get noneOnChapter => 'Your shiur isn\'t on this chapter';
 
   @override
   String playingInstead(String reason, String playing) {
@@ -772,13 +813,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Follow along: highlight and scroll to the line being discussed; tapping a line plays it';
 
   @override
-  String get anyClass => 'Any class';
-
-  @override
-  String get classWord => 'Class';
-
-  @override
-  String get classPlaysAll => 'Class: plays every line it reads';
+  String get partsOfShiur => 'Parts of this shiur';
 
   @override
   String get continueReading => 'Continue reading';
@@ -900,21 +935,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studyGuideView => 'Study guide view';
-
-  @override
-  String get advancedUnlocked => 'Advanced study guides unlocked';
-
-  @override
-  String get advancedHidden => 'Advanced study guides hidden';
-
-  @override
-  String get advancedGuides => 'Advanced study guides';
-
-  @override
-  String get checkingAdvanced => 'Checking for advanced study guides…';
-
-  @override
-  String get noneAvailable => 'None available yet.';
 
   @override
   String get translationInGuide => 'Translation in the study guide';
@@ -1469,4 +1489,594 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountSignInDetail => 'Optional. Your goals on all your devices';
+
+  @override
+  String get accountSignInAgain => 'Sign in again';
+
+  @override
+  String get accountGoalsLine => 'These goals are saved on this device only.';
+
+  @override
+  String get accountGoalsLineDismiss => 'Don\'t show this again';
+
+  @override
+  String get accountHaveGoals => 'Have goals on another device? Sign in';
+
+  @override
+  String accountIntro(String app) {
+    return '$app uses a Torah Learning Tools account. We\'ll email you a code. No password needed.';
+  }
+
+  @override
+  String get accountOptional =>
+      'Everything in the app also works without signing in.';
+
+  @override
+  String get accountEmail => 'Email address';
+
+  @override
+  String get accountEmailInvalid =>
+      'Check the email address. It should look like name@example.com.';
+
+  @override
+  String accountDidYouMean(String email) {
+    return 'Did you mean $email?';
+  }
+
+  @override
+  String get accountSendCode => 'Email me a code';
+
+  @override
+  String get accountSending => 'Sending…';
+
+  @override
+  String get accountOffline =>
+      'No connection. Connect to the internet and try again.';
+
+  @override
+  String accountWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Too many tries. Wait $count minutes.',
+      one: 'Too many tries. Wait 1 minute.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSendFailed =>
+      'We couldn\'t send the email. Try again in a few minutes.';
+
+  @override
+  String get accountError => 'Something went wrong. Try again.';
+
+  @override
+  String get accountCheckEmail => 'Check your email';
+
+  @override
+  String get accountCodeSentTo => 'We sent a 6-digit code to:';
+
+  @override
+  String get accountChangeEmail => 'Change email';
+
+  @override
+  String get accountCode => '6-digit code';
+
+  @override
+  String get accountCodeHelp =>
+      'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.';
+
+  @override
+  String get accountContinue => 'Continue';
+
+  @override
+  String get accountChecking => 'Checking…';
+
+  @override
+  String accountCodeWrong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'That code isn\'t right. $count tries left.',
+      one: 'That code isn\'t right. 1 try left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCodeLocked =>
+      'Too many wrong codes. Get a new one to go on.';
+
+  @override
+  String get accountCodeExpired =>
+      'This code has expired. Get a new one to go on.';
+
+  @override
+  String get accountSendAgain => 'Send it again';
+
+  @override
+  String accountSendAgainIn(int seconds) {
+    return 'Send it again (in $seconds s)';
+  }
+
+  @override
+  String get accountSendNewCode => 'Send a new code';
+
+  @override
+  String get accountSentAgain => 'Sent again. The code in either email works.';
+
+  @override
+  String accountSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get accountAddQuestion =>
+      'Add what\'s on this device to your account?';
+
+  @override
+  String get accountAddDetail =>
+      'If this is someone else\'s, choose “Not now”. Once added, it can\'t be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.';
+
+  @override
+  String accountAddCounts(String items) {
+    return 'On this device: $items';
+  }
+
+  @override
+  String accountCountGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marked done',
+      one: '1 marked done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountFavorites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorites',
+      one: '1 favorite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCountListening => 'listening history';
+
+  @override
+  String get accountAdd => 'Add to my account';
+
+  @override
+  String get accountNotNow => 'Not now';
+
+  @override
+  String get accountAddDeviceData => 'Add what\'s saved on this device';
+
+  @override
+  String get accountSameEverywhere =>
+      'A Torah Learning Tools account. It also works in Chassidus Archive, Emunas and Shaar HaYichud. Each app keeps its own goals.';
+
+  @override
+  String accountSynced(String when) {
+    return 'Synced: $when';
+  }
+
+  @override
+  String get accountSyncing => 'Syncing…';
+
+  @override
+  String get accountSyncOffline =>
+      'No connection. Changes are kept here and sync later.';
+
+  @override
+  String get accountSyncFailed =>
+      'Couldn\'t sync. Changes are kept here, and the app will try again.';
+
+  @override
+  String get accountSyncNow => 'Sync now';
+
+  @override
+  String get accountSessionEnded =>
+      'This device was signed out. What you have here still works, but doesn\'t sync.';
+
+  @override
+  String get accountWhatSyncs =>
+      'Synced: goals, what you marked done, favorites, recently played, your place in each class, and listening choices.';
+
+  @override
+  String get accountWhatDoesnt =>
+      'On this device only: downloads, start screen, app language and appearance.';
+
+  @override
+  String get accountPasskeys => 'Passkeys';
+
+  @override
+  String accountPasskeyAddedOn(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String get accountPasskeyRemoveQuestion => 'Remove this passkey?';
+
+  @override
+  String get accountPasskeyRemoveDetail =>
+      'It won\'t sign you in any more. Your device may still list it until you delete it in the device\'s password settings. You can still sign in with your email.';
+
+  @override
+  String get accountDevices => 'Signed-in devices';
+
+  @override
+  String get accountThisDevice => 'This device';
+
+  @override
+  String accountLastUsed(String when) {
+    return 'Last used: $when';
+  }
+
+  @override
+  String accountDeviceSignOutQuestion(String device) {
+    return 'Sign out $device?';
+  }
+
+  @override
+  String get accountDeviceSignOutDetail =>
+      'It will stop syncing. What is already on it stays there until someone signs out on it.';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSigningOut => 'Signing out…';
+
+  @override
+  String get accountDeviceSignOut => 'Sign out';
+
+  @override
+  String get accountOnWeb => 'Web';
+
+  @override
+  String get accountOnAndroid => 'Android';
+
+  @override
+  String get accountOnApple => 'iPhone or iPad';
+
+  @override
+  String get accountSignOutQuestion => 'Sign out?';
+
+  @override
+  String get accountSignOutDetail =>
+      'Your goals and other saved data will be removed from this device. They stay in your account, and come back when you sign in. Downloads stay here.';
+
+  @override
+  String get accountSignOutUnsynced =>
+      'Some changes may not have synced yet. They\'ll be kept hidden on this device, and sync when you sign in here again. Downloads stay here.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteDetail =>
+      'This deletes your Torah Learning Tools account and everything saved in it, from Chassidus Archive, Emunas and Shaar HaYichud. It can\'t be undone. Devices that are signed in stop syncing; what is already on them stays until it is removed there.';
+
+  @override
+  String get accountDeleteKeep =>
+      'Keep this app\'s goals and other saved data on this device';
+
+  @override
+  String get accountDeleteSendCode => 'Email me a code to delete it';
+
+  @override
+  String get accountDeleteFinal => 'Delete your account for good?';
+
+  @override
+  String get accountDeleted => 'Your account was deleted';
+
+  @override
+  String get accountPasskeysDetail =>
+      'They sign you in without a code: in our phone apps, and on accounts.torahlearningtools.com.';
+
+  @override
+  String get accountUsePasskey => 'Use fingerprint, face or screen lock';
+
+  @override
+  String get accountPasskeyAdd => 'Sign in without a code';
+
+  @override
+  String get accountPasskeyExplain =>
+      'Next time, unlock your phone to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the phone; we never get them.';
+
+  @override
+  String get accountPasskeyShared =>
+      'Anyone who can unlock this phone will be able to sign in to your account. Add one only on a phone that is yours.';
+
+  @override
+  String get accountPasskeyAdded => 'Passkey added';
+
+  @override
+  String get accountPasskeyNone =>
+      'No passkey for your account was found here. Sign in with your email instead.';
+
+  @override
+  String get accountPasskeyExists =>
+      'This phone already has a passkey for your account.';
+
+  @override
+  String get accountPasskeyFailed =>
+      'The passkey didn\'t work. You can still sign in with your email.';
+
+  @override
+  String get sleepTimer => 'Sleep timer';
+
+  @override
+  String get sleepTimerDetail => 'Playback pauses by itself';
+
+  @override
+  String get sleepAtClassEnd => 'End of this class';
+
+  @override
+  String sleepAfterMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepAddMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $countString minutes',
+      one: 'Add 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerOff => 'Turn off timer';
+
+  @override
+  String sleepTimerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Sleep timer: $countString min left';
+  }
+
+  @override
+  String get sleepTimerAtClassEnd => 'Sleep timer: end of this class';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get searchHint =>
+      'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.';
+
+  @override
+  String searchCovered(int count, int all, int percent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat allNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String allString = allNumberFormat.format(all);
+
+    return 'Searches inside $countString of $allString classes so far ($percent%), and finds the rest by title.';
+  }
+
+  @override
+  String get searchCoverGrows =>
+      'Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.';
+
+  @override
+  String get searchByTitle => 'By title';
+
+  @override
+  String get searchInside => 'Inside the classes';
+
+  @override
+  String get searchByAi =>
+      'Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.';
+
+  @override
+  String get searchNoConnection =>
+      'Searching inside the classes needs an internet connection.';
+
+  @override
+  String get searchNothingInside => 'Nothing close to this inside the classes.';
+
+  @override
+  String searchAllClasses(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString classes';
+  }
+
+  @override
+  String searchAllMoments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString places';
+  }
+
+  @override
+  String get answerAsk => 'Answer with AI';
+
+  @override
+  String get answerSignIn => 'Sign in for an answer with AI';
+
+  @override
+  String get answerBusy => 'Reading the classes…';
+
+  @override
+  String get answerNote =>
+      'Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.';
+
+  @override
+  String get answerSent =>
+      'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String answerOff(String address) {
+    return 'Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to $address.';
+  }
+
+  @override
+  String get answerReport => 'Report this answer';
+
+  @override
+  String get answerReported => 'Reported. Thank you.';
+
+  @override
+  String get answerReportFailed =>
+      'The report didn’t go through. Try again in a moment.';
+
+  @override
+  String get answerNone =>
+      'Nothing in the classes is close enough to answer this from.';
+
+  @override
+  String get answerShort => 'Ask in a few words more.';
+
+  @override
+  String get answerFailed => 'No answer came. Try again in a moment.';
+
+  @override
+  String get answerDayUsedUp =>
+      'Today’s AI answers are used up. Each one costs us money, so there is a small daily budget for everyone together.';
+
+  @override
+  String get answerMonthUsedUp =>
+      'This month’s AI answers are used up. Each one costs us money, so there is a small monthly budget for everyone together.';
+
+  @override
+  String get answerYourDayUsedUp =>
+      'You have used all your AI answers for today.';
+
+  @override
+  String get answerYourMonthUsedUp =>
+      'You have used all your AI answers for this month.';
+
+  @override
+  String answerBack(String when) {
+    return 'There will be more from $when. Until then, search works as always.';
+  }
+
+  @override
+  String get answerOwnAi =>
+      'You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.';
+
+  @override
+  String answerOwnAiHow(String address) {
+    return 'How to connect it: $address';
+  }
+
+  @override
+  String answerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString left today',
+      one: '1 left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String answerSource(int number, String time) {
+    return 'Source $number, play from $time';
+  }
+
+  @override
+  String get dataOnce =>
+      'A one-time internet connection is needed to download the texts and the catalog. After that, internet is only needed for classes you haven\'t downloaded.';
+
+  @override
+  String get dataDownloading => 'Downloading the texts and the catalog…';
+
+  @override
+  String get dataOffline =>
+      'There is no internet connection. The download will start by itself when there is.';
+
+  @override
+  String get dataServer =>
+      'The download isn\'t working right now. It will be tried again by itself.';
+
+  @override
+  String get dataNoRoom =>
+      'There isn\'t enough room on this device. The download will go on when there is.';
+
+  @override
+  String get dataOldApp =>
+      'This version of the app is too old to get its texts. Please update the app.';
+
+  @override
+  String get dataTryNow => 'Try now';
+
+  @override
+  String get dataKept => 'What you saved is still here.';
+
+  @override
+  String dataRest(String percent) {
+    return 'Downloading the rest of the texts and notes: $percent';
+  }
+
+  @override
+  String get dataRestOffline =>
+      'The rest of the texts and notes will download when there is internet.';
+
+  @override
+  String get dataRestStopped =>
+      'The rest of the texts and notes will download later.';
 }

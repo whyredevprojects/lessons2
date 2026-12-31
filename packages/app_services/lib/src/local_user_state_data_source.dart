@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:data_models/data_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import '../hive/hive_registrar.g.dart';
+import 'open_box.dart';
 import 'user_state_data_source.dart';
 
 class LocalUserStateDataSource implements UserStateDataSource {
@@ -15,7 +18,7 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   /// Enough that a part of the catalog left for a while still has its own
   /// recents among them.
-  static const _recentsCapacity = 200;
+  static const recentsCapacity = 200;
 
   late final Box<FavoriteItem> _favoritesBox;
   late final Box<RecentItem> _recentsBox;
@@ -50,13 +53,17 @@ class LocalUserStateDataSource implements UserStateDataSource {
 
   static Future<LocalUserStateDataSource> _openBoxes() async {
     final instance = LocalUserStateDataSource._();
-    instance._favoritesBox = await _openBox<FavoriteItem>(_favoritesBoxName);
-    instance._recentsBox = await _openBox<RecentItem>(_recentsBoxName);
-    instance._positionsBox = await _openBox<PlaybackPositionItem>(
+    instance._favoritesBox = await instance._openBox<FavoriteItem>(
+      _favoritesBoxName,
+    );
+    instance._recentsBox = await instance._openBox<RecentItem>(_recentsBoxName);
+    instance._positionsBox = await instance._openBox<PlaybackPositionItem>(
       _positionsBoxName,
     );
-    instance._appSettingsBox = await _openBox<AppSettings>(_appSettingsBoxName);
-    instance._completionsBox = await _openBox<CompletionItem>(
+    instance._appSettingsBox = await instance._openBox<AppSettings>(
+      _appSettingsBoxName,
+    );
+    instance._completionsBox = await instance._openBox<CompletionItem>(
       _completionsBoxName,
     );
     return instance;
@@ -66,10 +73,14 @@ class LocalUserStateDataSource implements UserStateDataSource {
   /// read (e.g. written under an incompatible schema). A plain [Box] decodes
   /// every record on open, so one bad record would otherwise stop the app from
   /// starting; losing that box's local state is the lesser harm.
-  static Future<Box<T>> _openBox<T>(String name) async {
+  Future<Box<T>> _openBox<T>(String name) async {
     try {
-      return await Hive.openBox<T>(name);
+      final (:box, :lost) = await openWholeBox<T>(name);
+      if (lost) _lostSome = true;
+      return box;
     } catch (e, st) {
+      _lostSome = true;
+      await noteLostBox(name);
       debugPrint('Hive box "$name" is unreadable; resetting it. $e\n$st');
       // openBox closes the failed box without awaiting it; on IO that close
       // races this delete for the lock file, so retry once.
@@ -78,6 +89,60 @@ class LocalUserStateDataSource implements UserStateDataSource {
       return Hive.openBox<T>(name);
     }
   }
+
+  // --- All of it, as it is: for what copies it elsewhere (packages/account) ---
+
+  /// Whether some of what was saved was lost as it was opened ([_openBox]):
+  /// what is missing then was not removed by anyone.
+  bool get lostSome => _lostSome;
+  bool _lostSome = false;
+
+  /// Each change, but for a place in a class.
+  Stream<void> get edits => _merged([
+    _favoritesBox.watch(),
+    _recentsBox.watch(),
+    _completionsBox.watch(),
+    _appSettingsBox.watch(),
+  ]);
+
+  /// Each change to a place in a class: every few seconds while one plays.
+  Stream<void> get placeEdits => _positionsBox.watch();
+
+  static Stream<void> _merged(List<Stream<void>> streams) {
+    late final StreamController<void> all;
+    final subs = <StreamSubscription<void>>[];
+    all = StreamController(
+      onListen: () => subs.addAll([for (final s in streams) s.listen(all.add)]),
+      onCancel: () => Future.wait([for (final s in subs) s.cancel()]),
+    );
+    return all.stream;
+  }
+
+  Iterable<FavoriteItem> get allFavorites => _favoritesBox.values;
+  Iterable<RecentItem> get allRecents => _recentsBox.values;
+  Iterable<PlaybackPositionItem> get allPlaces => _positionsBox.values;
+  Iterable<CompletionItem> get allCompletions => _completionsBox.values;
+
+  /// Each saved with the time it has, in place of the one it is of.
+  Future<void> putFavorite(FavoriteItem item) =>
+      _favoritesBox.put(item.targetKey, item);
+  Future<void> putRecent(RecentItem item) async {
+    await _recentsBox.put(item.targetKey, item);
+    await _trimRecents();
+  }
+
+  Future<void> putPlace(PlaybackPositionItem item) =>
+      _positionsBox.put(item.lectureId, item);
+  Future<void> putCompletion(CompletionItem item) =>
+      _completionsBox.put(item.lectureId, item);
+
+  /// Removes all of it but the settings, which are the device's.
+  Future<void> clear() => Future.wait([
+    _favoritesBox.clear(),
+    _recentsBox.clear(),
+    _positionsBox.clear(),
+    _completionsBox.clear(),
+  ]);
 
   /// Close all Hive boxes. Call before [Hive.close] in test teardown.
   Future<void> dispose() async {
@@ -182,10 +247,15 @@ class LocalUserStateDataSource implements UserStateDataSource {
         playedAt: DateTime.now(),
       ),
     );
-    if (_recentsBox.length > _recentsCapacity) {
-      // By time: the box orders its records by key.
-      await _recentsBox.delete(_getAllRecents().last.targetKey);
-    }
+    await _trimRecents();
+  }
+
+  Future<void> _trimRecents() async {
+    if (_recentsBox.length <= recentsCapacity) return;
+    // By time: the box orders its records by key.
+    await _recentsBox.deleteAll([
+      for (final r in _getAllRecents().skip(recentsCapacity)) r.targetKey,
+    ]);
   }
 
   @override

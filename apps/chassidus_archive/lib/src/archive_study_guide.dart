@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:app_data/app_data.dart' show LoadFile;
 import 'package:app_shell/app_shell.dart'
     show interfaceLanguageProvider, interfaceWordsProvider;
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart' show ClassNotesPlugin;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -11,13 +11,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:study_guide/study_guide.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
+import 'archive_content.dart' show NameIn;
 import 'archive_notes.dart';
 import 'sefarim_text.dart';
-import 'snapshot_files.dart';
 
-/// The study guides beside the sefarim, put together from the notes on the
-/// classes that learn a chapter: each part of a class, in the order it is
-/// said, beside the lines being read at the time, with the stories told.
+/// The study guides beside the sefarim: those the data has (Shaar HaYichud's,
+/// which translate the text phrase by phrase), else ones put together from
+/// the notes on the classes that learn a chapter: each part of a class, in
+/// the order it is said, beside the lines being read at the time, with the
+/// stories told.
 ///
 /// Which class reads which line when, and what its notes say, are the
 /// data's. The notes' questions have no answers and some parts have only a
@@ -26,7 +28,7 @@ class ArchiveStudyGuides {
   ArchiveStudyGuides(this.sefarim, this._load);
 
   final SefarimText sefarim;
-  final LoadAsset _load;
+  final LoadFile _load;
 
   /// How many readings in a row make a chapter one the class learns; fewer is
   /// a line quoted on the way.
@@ -42,6 +44,41 @@ class ArchiveStudyGuides {
   final _packs = <int, Future<Map<String, RecordingNotes>>>{};
   static const _kept = 32;
 
+  /// The files of the data's own guides read last.
+  final _guidePacks = <int, Future<Map<String, ChapterGuides>>>{};
+  static const _guidePacksKept = 3;
+
+  /// The data's own guides of chapter [key].
+  Future<ChapterGuides?> _ownOf(String key) async {
+    final pack = sefarim.guidesPackOf(key);
+    if (pack == null) return null;
+    final file =
+        _guidePacks.remove(pack) ?? _load(guidesFile(pack)).then(parseGuides);
+    _guidePacks[pack] = file;
+    if (_guidePacks.length > _guidePacksKept) {
+      _guidePacks.remove(_guidePacks.keys.first);
+    }
+    return (await file)[key];
+  }
+
+  Recording? _recording(String id) => switch (sefarim.index.byId[id]) {
+    final row? => sefarim.index.catalog.recordings[row],
+    null => null,
+  };
+
+  /// Those of [own] to show: of classes [shows] lets through, or all when it
+  /// lets none through (as a chapter's classes are).
+  List<ChapterGuide> _shown(
+    List<ChapterGuide> own,
+    bool Function(Recording) shows,
+  ) {
+    final shown = [
+      for (final g in own)
+        if (g.classes.any((c) => shows(_recording(c.recording)!))) g,
+    ];
+    return shown.isEmpty ? own : shown;
+  }
+
   Future<RecordingNotes?> _notesOf(Recording r) async {
     final pack = r.notesPack;
     if (pack == null) return null;
@@ -53,7 +90,7 @@ class ArchiveStudyGuides {
 
   Future<Map<String, RecordingNotes>> _read(int pack) async => {
     for (final MapEntry(:key, :value) in parseNotes(
-      await _load(notesAsset(pack)),
+      await _load(notesFile(pack)),
     ).entries)
       if (sefarim.chaptersOfClass.containsKey(key)) key: value,
   };
@@ -172,7 +209,7 @@ class ArchiveStudyGuides {
 
   /// A class in no series is a course of its own.
   static String _courseOf(Recording r) =>
-      '${SefarimText.seriesIdOf(r)}.${r.group?.id ?? r.id}';
+      '${SefarimText.shiurIdOf(r)}.${r.group?.id ?? r.id}';
 
   static List<_ClassPart> _inOrder(List<_ClassPart> classes) {
     final order = classes.first.recording.group?.recordings;
@@ -206,37 +243,96 @@ class _ArchiveStudySource extends LibraryStudySource {
   /// when other classes are in it.
   static const _separator = '|';
 
-  @override
-  Future<StudyIndex?> indexOf(String chapterKey) async => StudyIndex(
-    series: [
-      for (final g in await _guides._guidesOf(chapterKey, _shows))
-        StudyIndexSeries(
-          id: g.id,
-          catalogSeriesId: SefarimText.seriesIdOf(g.classes.first.recording),
-          teacher: SefarimText.teacherOf(g.classes.first.recording, _words),
-          title: '',
-          chapters: [
-            StudyIndexChapter(
-              chapter: chapterKey,
-              path: [
-                chapterKey,
-                for (final c in g.classes) c.recording.id,
-              ].join(_separator),
-              status: StudyIndexChapterStatus.draft,
-              lectures: [
-                for (final c in g.classes)
-                  StudyIndexLecture(
-                    id: c.recording.id,
-                    start: _seconds(c.start),
-                    end: _seconds(c.end),
-                    continuesIn: c.continuesIn,
-                  ),
-              ],
-            ),
+  /// In the place of the classes, before its speaker: one of the data's own.
+  static const _own = 'guide';
+
+  static bool isOwn(String path) => path.split(_separator)[1] == _own;
+
+  StudyIndexSeries _ownSeries(String key, ChapterGuide g) {
+    final first = g.classes.firstOrNull;
+    return StudyIndexSeries(
+      id: '$_own.${g.speaker}',
+      // A chapter that no class was recorded on has a guide of the text.
+      catalogSeriesId: first == null
+          ? 'sp.${g.speaker}'
+          : SefarimText.shiurIdOf(_guides._recording(first.recording)!),
+      teacher: _guides.sefarim.index.catalog.speakers
+          .firstWhere((s) => s.id == g.speaker)
+          .name
+          .of(_words),
+      title: '',
+      chapters: [
+        StudyIndexChapter(
+          chapter: key,
+          path: [key, _own, g.speaker].join(_separator),
+          status: StudyIndexChapterStatus.draft,
+          lectures: [
+            for (final c in g.classes)
+              StudyIndexLecture(
+                id: c.recording,
+                start: _seconds(c.start),
+                end: _seconds(c.end),
+                continuesIn: c.continuesIn,
+              ),
           ],
         ),
-    ],
-  );
+      ],
+    );
+  }
+
+  Future<(ChapterGuides, ChapterGuide)?> _readOwn(String path) async {
+    final [key, _, speaker] = path.split(_separator);
+    final own = await _guides._ownOf(key);
+    for (final g in own?.guides ?? const <ChapterGuide>[]) {
+      if ('${g.speaker}' == speaker) return (own!, g);
+    }
+    return null;
+  }
+
+  @override
+  Future<StudyIndex?> indexOf(String chapterKey) async {
+    final own = (await _guides._ownOf(chapterKey))?.guides ?? const [];
+    // The notes on its classes are taken from the guide itself.
+    final used = {
+      for (final g in own)
+        for (final c in g.classes) c.recording,
+    };
+    final made = [
+      for (final g in await _guides._guidesOf(chapterKey, _shows))
+        if (!g.classes.any((c) => used.contains(c.recording.id))) g,
+    ];
+    return StudyIndex(
+      series: [
+        for (final g in _guides._shown(own, _shows)) _ownSeries(chapterKey, g),
+        for (final g in made)
+          StudyIndexSeries(
+            id: g.id,
+            catalogSeriesId: SefarimText.shiurIdOf(g.classes.first.recording),
+            teacher: SefarimText.teacherOf(g.classes.first.recording, _words),
+            title: '',
+            chapters: [
+              StudyIndexChapter(
+                chapter: chapterKey,
+                path: [
+                  chapterKey,
+                  for (final c in g.classes) c.recording.id,
+                ].join(_separator),
+                status: StudyIndexChapterStatus.draft,
+                lectures: [
+                  for (final c in g.classes)
+                    StudyIndexLecture(
+                      id: c.recording.id,
+                      start: _seconds(c.start),
+                      end: _seconds(c.end),
+                      continuesIn: c.continuesIn,
+                    ),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 
   Future<(String, List<_ClassPart>)> _read(String file) async {
     final [key, ...ids] = file.split(_separator);
@@ -251,10 +347,16 @@ class _ArchiveStudySource extends LibraryStudySource {
 
   @override
   Future<StudyGuide?> chapter(String file) async {
+    if (isOwn(file)) {
+      return switch (await _readOwn(file)) {
+        (_, final guide) => _ofOwn(file, guide),
+        null => null,
+      };
+    }
     final (key, classes) = await _read(file);
     if (classes.isEmpty) return null;
     return StudyGuide(
-      series: SefarimText.seriesIdOf(classes.first.recording),
+      series: SefarimText.shiurIdOf(classes.first.recording),
       chapter: key,
       title: _guides.sefarim.nameOf(key, _words),
       status: StudyGuideStatus.draft,
@@ -270,8 +372,101 @@ class _ArchiveStudySource extends LibraryStudySource {
   }
 
   @override
-  Future<Map<String, String>> notices(String file) async => {
-    for (final c in (await _read(file)).$2) c.recording.id: _in(c.notes.notice),
+  Future<Map<String, String>> notices(String file) async {
+    if (isOwn(file)) {
+      final read = await _readOwn(file);
+      if (read == null) return const {};
+      // In the interface's language: the guide has only the one.
+      final notice = read.$1.notice.of(_words);
+      return {
+        for (final c in read.$2.classes) c.recording: notice,
+        if (read.$2.classes.isEmpty) '': notice,
+      };
+    }
+    return {
+      for (final c in (await _read(file)).$2)
+        c.recording.id: _in(c.notes.notice),
+    };
+  }
+
+  /// One of the data's guides as the pane takes it.
+  static StudyGuide _ofOwn(String path, ChapterGuide g) => StudyGuide(
+    series: '$_own.${g.speaker}',
+    chapter: path.split(_separator).first,
+    title: g.title,
+    status: StudyGuideStatus.draft,
+    provenance: const StudyGuideProvenance(
+      method: StudyGuideProvenanceMethod.generated,
+    ),
+    overview: g.overview,
+    sections: [
+      for (final s in g.sections)
+        StudyGuideSection(
+          title: s.title,
+          summary: s.summary,
+          passages: [
+            for (final p in s.passages)
+              StudyGuidePassage(
+                lines: p.lines,
+                skip: switch (p.skip) {
+                  GuideSkip.noRecording => const StudyGuidePassageSkip(
+                    reason: StudyGuidePassageSkipReason.noRecording,
+                  ),
+                  GuideSkip.readOnly => const StudyGuidePassageSkip(
+                    reason: StudyGuidePassageSkipReason.readOnly,
+                  ),
+                  null => null,
+                },
+                phrases: [
+                  for (final x in p.phrases)
+                    StudyGuidePhrase(
+                      he: x.hebrew,
+                      en: x.translation,
+                      lines: x.lines,
+                      lecture: x.clip?.recording,
+                      start: x.clip == null ? null : _seconds(x.clip!.start),
+                      end: x.clip == null ? null : _seconds(x.clip!.end),
+                    ),
+                ],
+                blocks: [
+                  for (final b in p.blocks)
+                    StudyGuideBlock(
+                      kind: _kinds[b.kind]!,
+                      title: b.title,
+                      question: b.question,
+                      askedBy: switch (b.askedBy) {
+                        'student' => StudyGuideBlockAskedBy.student,
+                        'teacher' => StudyGuideBlockAskedBy.teacher,
+                        _ => null,
+                      },
+                      text: b.text,
+                      join: b.joins,
+                      audio: [
+                        for (final c in b.clips)
+                          StudyGuideAudio(
+                            lecture: c.recording,
+                            start: _seconds(c.start),
+                            end: _seconds(c.end),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+          ],
+        ),
+    ],
+  );
+
+  static const _kinds = {
+    GuideBlockKind.explanation: StudyGuideBlockKind.explanation,
+    GuideBlockKind.mashal: StudyGuideBlockKind.mashal,
+    GuideBlockKind.question: StudyGuideBlockKind.question,
+    GuideBlockKind.keyPoint: StudyGuideBlockKind.keypoint,
+    GuideBlockKind.avodah: StudyGuideBlockKind.avodah,
+    GuideBlockKind.digression: StudyGuideBlockKind.digression,
+    GuideBlockKind.recap: StudyGuideBlockKind.recap,
+    GuideBlockKind.story: StudyGuideBlockKind.story,
+    GuideBlockKind.aside: StudyGuideBlockKind.aside,
   };
 
   String _in(Bilingual text) =>
@@ -361,8 +556,8 @@ final class _ClassPart {
 double _seconds(Duration d) =>
     d.inMicroseconds / Duration.microsecondsPerSecond;
 
-/// The study guide beside the sefarim, from the classes the reader shows, in
-/// the language the listener reads the notes in, of whichever teacher has one:
+/// The study guide beside the sefarim: the data's own, in English, or one from
+/// the classes the reader shows, in the language the listener reads the notes in, of whichever teacher has one:
 /// the text gives no sign of who does. Off until the reader turns it on.
 List<ReaderPlugin> archiveStudyGuide(
   ArchiveStudyGuides guides, {
@@ -376,14 +571,13 @@ List<ReaderPlugin> archiveStudyGuide(
           ref.watch(interfaceLanguageProvider).code,
       words: ref.watch(interfaceWordsProvider),
     ),
-    hasTranslation: false,
     anyTeacher: true,
   ),
   ArchiveGuideLanguage(notes),
 ];
 
-/// "Study guide language" in the reading options, where a guide shows: the
-/// same choice as on a class's notes.
+/// "Study guide language" in the reading options, where a guide made from
+/// notes shows: the same choice as on a class's notes.
 class ArchiveGuideLanguage extends ReaderPlugin {
   const ArchiveGuideLanguage(this.notes);
 
@@ -404,6 +598,10 @@ class _LanguageOption extends ReadingOption {
   @override
   Widget? build(BuildContext context, WidgetRef ref, ReaderScope scope) {
     if (!ref.watch(studyGuideShownProvider(scope.chapterKey))) return null;
+    final guide = ref.watch(studyGuideRefProvider(scope.chapterKey));
+    if (guide != null && _ArchiveStudySource.isOwn(guide.entry.path)) {
+      return null;
+    }
     const own = ArchiveNotes.defaultLanguage;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

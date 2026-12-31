@@ -150,7 +150,7 @@ void main() {
     // The export's chapter 9 entry, with class 059 reading on into chapter
     // 10 (it doesn't: chapter 9's classes end with it).
     final idx = parseStudyIndex(
-      advancedIndexJson().replaceFirst(
+      publicIndexJson().replaceFirst(
         '"end":1264.79}',
         '"end":1264.79,"continuesIn":"chapter_10"}',
       ),

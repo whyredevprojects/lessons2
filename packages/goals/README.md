@@ -20,5 +20,8 @@ libraryConfigProvider.overrideWithValue(
 ...goalsOverrides(store: await HiveGoalStore.open()), // after Hive's init
 ```
 
+`note` in `goalsOverrides` is a line of the app's own under the goals (an offer
+to sync them, say).
+
 For goals of a text's chapters, add `text_goals`. See `CLAUDE.md` for the
 rules it keeps.

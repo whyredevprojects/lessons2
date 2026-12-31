@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Language'), findsOneWidget);
-    expect(find.byKey(const ValueKey('reader-teacher')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reader-shiur')), findsOneWidget);
     await tester.tap(find.byType(LinePlayButton).last);
     await tester.pump();
     await tester.pump();

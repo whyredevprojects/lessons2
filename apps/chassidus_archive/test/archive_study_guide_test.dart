@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:app_core/app_core.dart';
@@ -14,7 +13,6 @@ import 'package:chassidus_archive/src/archive_study_guide.dart';
 import 'package:chassidus_archive/src/catalog_index.dart';
 import 'package:chassidus_archive/src/sefarim_text.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,24 +23,24 @@ import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 import 'package:text_shell/text_shell_testing.dart';
 
-import 'support/package_root.dart';
+import 'support/real_data.dart';
 
-/// The study guides of the whole bundled archive, and in the real reader.
+/// The study guides of the whole archive, and in the real reader.
 void main() {
-  final root = packageRoot('chassidus_archive_snapshot');
-  Uint8List file(String asset) => File.fromUri(
-    root.resolve(
-      asset.replaceFirst('packages/chassidus_archive_snapshot/', ''),
-    ),
-  ).readAsBytesSync();
-  Future<Uint8List> load(String asset) async => file(asset);
+  Future<Uint8List> load(String path) async => realFile(path);
 
-  final index = CatalogIndex(parseCatalog(file(catalogAsset)));
-  final sefarim = SefarimText(index, parseLibrary(file(contentsAsset)), load);
+  final index = CatalogIndex(parseCatalog(realFile(catalogFile)));
+  final sefarim = SefarimText(
+    index,
+    parseLibrary(realFile(contentsFile)),
+    load,
+  );
   final guides = ArchiveStudyGuides(sefarim, load);
   Recording classOf(String id) => index.catalog.recordings[index.byId[id]!];
 
   const tanya12 = 'tanya/likkutei_amarim:12';
+  const shaar = 'shaar_hayichud_mitteler';
+  bool isOwn(StudyIndexSeries s) => s.id.startsWith('guide.');
 
   group('every chapter', () {
     final source = guides.source();
@@ -77,12 +75,12 @@ void main() {
     test('a guide is one way through it, of one speaker, on its text', () {
       for (final MapEntry(key: key, value: series) in guided.entries) {
         expect(series.map((s) => s.id).toSet(), hasLength(series.length));
-        for (final s in series) {
+        for (final s in series.where((s) => !isOwn(s))) {
           final lectures = s.chapters.single.lectures;
           expect(lectures.length, inInclusiveRange(1, 8), reason: s.id);
           for (final l in lectures) {
             expect(sefarim.chaptersOfClass[l.id], contains(key));
-            expect(SefarimText.seriesIdOf(classOf(l.id)), s.catalogSeriesId);
+            expect(SefarimText.shiurIdOf(classOf(l.id)), s.catalogSeriesId);
             expect(l.end, greaterThan(l.start), reason: '$key ${l.id}');
           }
         }
@@ -91,6 +89,7 @@ void main() {
 
     test('the first guide of each reads, with nothing empty in it', () async {
       for (final MapEntry(key: key, value: series) in guided.entries) {
+        if (isOwn(series.first)) continue;
         final entry = series.first.chapters.single;
         final guide = (await source.chapter(entry.path))!;
         final lines = {
@@ -113,6 +112,53 @@ void main() {
           unorderedEquals([for (final l in entry.lectures) l.id]),
         );
       }
+    });
+  });
+
+  group('the data\'s own guides', () {
+    test('Shaar HaYichud has one on every chapter, and only there', () async {
+      final source = guides.source();
+      for (final key in sefarim.library.chapterKeys) {
+        if (sefarim.guidesPackOf(key) == null) continue;
+        expect(sefarim.bookOf(key).id, shaar);
+      }
+      for (var n = 1; n <= 54; n++) {
+        final series = (await source.indexOf('$shaar:$n'))!.series;
+        expect(series.first.teacher, contains('Walters'), reason: '$n');
+        final used = <String>{};
+        for (final s in series.where(isOwn)) {
+          final entry = s.chapters.single;
+          final guide = (await source.chapter(entry.path))!;
+          expect(guide.sections, isNotEmpty, reason: '$n ${s.teacher}');
+          expect(await source.notices(entry.path), isNotEmpty);
+          used.addAll(entry.lectures.map((l) => l.id));
+          if (entry.lectures.isEmpty) continue;
+          expect(guide.hasTranslation, isTrue, reason: '$n ${s.teacher}');
+          expect(guide.blocks, isNotEmpty, reason: '$n ${s.teacher}');
+          for (final id in {
+            ...used,
+            for (final b in guide.blocks)
+              for (final a in b.audio) a.lecture,
+          }) {
+            expect(classOf(id).audioUrl, isNotEmpty);
+          }
+        }
+        // The notes on its classes don't make another.
+        for (final s in series.where((s) => !isOwn(s))) {
+          final ids = s.chapters.single.lectures.map((l) => l.id);
+          expect(ids.where(used.contains), isEmpty, reason: '$n');
+        }
+      }
+    });
+
+    test('said to be by AI in the interface\'s language', () async {
+      final hebrew = guides.source(
+        words: lookupAppLocalizations(InterfaceLanguage.hebrew.locale),
+      );
+      final series = (await hebrew.indexOf('$shaar:3'))!.series.first;
+      expect(startsInHebrew(series.teacher), isTrue);
+      final notices = await hebrew.notices(series.chapters.single.path);
+      expect(startsInHebrew(notices.values.first), isTrue);
     });
   });
 
@@ -263,9 +309,62 @@ void main() {
 
     testWidgets('the teacher picked comes first', (tester) async {
       await open(tester, tanya12, teacher: 'sp.58', (c, _) async {
-        expect(shown(c, tanya12).guide.series.catalogSeriesId, 'sp.58');
+        expect(
+          shown(c, tanya12).guide.series.catalogSeriesId,
+          startsWith('sp.58.r.'),
+        );
         expect(find.byType(StudyGuidePane), findsOneWidget);
       });
+    });
+
+    testWidgets('a guide of the data shows with its translation', (
+      tester,
+    ) async {
+      const key = '$shaar:3';
+      final series = (await tester.runAsync(
+        () => guides.source().indexOf(key),
+      ))!.series;
+      for (final s in series.where(isOwn)) {
+        final entry = s.chapters.single;
+        final playing = entry.lectures.firstOrNull?.id;
+        await open(tester, key, playing: playing, (c, settle) async {
+          expect(shown(c, key).guide.series.id, s.id);
+          expect(shown(c, key).playing, playing);
+          final pane = tester.widget<StudyGuidePane>(
+            find.byType(StudyGuidePane),
+          );
+          expect(
+            pane.guide.sections.expand(
+              (s) => s.passages.where((p) => p.hasTranslation),
+            ),
+            isNotEmpty,
+          );
+          expect(find.textContaining('written by AI'), findsWidgets);
+          (c.read(playbackProvider.notifier) as FakeReaderPlayback).at(
+            Duration(seconds: entry.lectures.first.start.round() + 60),
+          );
+          await settle();
+          expect(c.read(studyNowProvider(key))?.block, isNotNull);
+        });
+      }
+    });
+
+    testWidgets('a guide of a chapter no class was recorded on', (
+      tester,
+    ) async {
+      for (var n = 1; n <= 54; n++) {
+        final key = '$shaar:$n';
+        final series = (await tester.runAsync(
+          () => guides.source().indexOf(key),
+        ))!.series;
+        for (final s in series.where(isOwn)) {
+          if (s.chapters.single.lectures.isNotEmpty) continue;
+          await open(tester, key, teacher: s.catalogSeriesId, (c, _) async {
+            expect(find.byType(StudyGuidePane), findsOneWidget);
+            expect(find.textContaining('written by AI'), findsWidgets);
+          });
+        }
+      }
     });
 
     testWidgets('the class playing is followed in its own guide', (
@@ -276,7 +375,7 @@ void main() {
         () => guides.source().indexOf(tanya12),
       ))!.series;
       final id = series
-          .lastWhere((s) => s.catalogSeriesId == 'sp.58')
+          .lastWhere((s) => s.catalogSeriesId.startsWith('sp.58.'))
           .chapters
           .single
           .lectures
@@ -340,9 +439,11 @@ void main() {
     });
 
     testWidgets('off until the reader turns it on', (tester) async {
-      await open(tester, tanya12, view: false, (c, _) async {
+      await open(tester, tanya12, view: false, (c, settle) async {
         expect(find.byType(StudyGuidePane), findsNothing);
-        // The switch says that there is one.
+        // The switch, once the reading options are open, says that there is one.
+        c.listen(studyGuideChoiceProvider(tanya12), (_, _) {});
+        await settle();
         expect(c.read(studyGuideChoiceProvider(tanya12)), isA<GuideShown>());
       });
     });

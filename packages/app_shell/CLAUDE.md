@@ -61,7 +61,11 @@ carries the `PageId` key.
 ### `src/widgets/playback_mini_player.dart` + `src/widgets/start_screen_dialog.dart`
 The player chrome every shell shares: `PlaybackMiniPlayer` binds `ui`'s
 `MiniPlayer` to `playbackProvider` and opens the playing class's topics
-sheet. The start-screen confirmation sits in its own small file. Both are
+sheet. `sleep_timer.dart` has the sleep timer's sheet and the two places that
+open it and count it down: the mini player (its menu, and a row while one
+runs) and the class page, beside the app's `ItemsAction`s. It has no switch
+in Settings, where nobody would look for it. The start-screen confirmation
+sits in its own small file. The mini player and it are
 exported through `lecture_library.dart` for other shells.
 
 **`libraryTabsProvider`** is the single source of truth for the tabs, the

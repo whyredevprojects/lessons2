@@ -18,6 +18,8 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <!-- For the loading screen: the engine puts its own in its place. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Classes on Chassidus and the Rambam, with the seforim they teach.">
 
   <!-- iOS meta tags & icons -->
@@ -35,8 +37,26 @@
   <meta name="theme-color" content="#11151B" media="(prefers-color-scheme: dark)">
   <style>
     html, body { background: #FAF9F6; }
+    #loading {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      font: 24px system-ui, sans-serif; color: #1B1C1E;
+    }
+    #loading img { border-radius: 24px; }
+    #loading span { width: 200px; height: 4px; border-radius: 2px; overflow: hidden; background: #1F3A5F33; }
+    #loading span::after {
+      content: ""; display: block; width: 40%; height: 100%; background: #1F3A5F;
+      animation: loading 1.4s ease-in-out infinite;
+    }
+    @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
     @media (prefers-color-scheme: dark) {
       html, body { background: #11151B; }
+      #loading { color: #E3E2E6; }
+      #loading span { background: #A9C7F533; }
+      #loading span::after { background: #A9C7F5; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loading span::after { animation: none; }
     }
   </style>
 
@@ -44,14 +64,17 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <!-- Until the app draws: it is megabytes, the first time. -->
+  <div id="loading" role="status" aria-label="Loading">
+    <img src="icons/Icon-192.png" width="96" height="96" alt="">
+    <div>Chassidus Archive</div>
+    <span></span>
+  </div>
+  <noscript>The app needs JavaScript. The same classes are at
+    <a href="https://archive.shiurim.torahlearningtools.com/">archive.shiurim.torahlearningtools.com</a>.</noscript>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('loading').remove(), { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

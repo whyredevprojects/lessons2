@@ -1,12 +1,15 @@
 import 'package:app_core/app_core.dart';
+import 'package:data_models/data_models.dart' show PlaybackPositionItem;
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
+import '../data/line_words.dart';
 import '../providers/text_playback.dart';
 import '../providers/text_providers.dart';
 import 'reader_model.dart';
+import 'shiur.dart';
 
 part 'reader_providers.g.dart';
 
@@ -45,6 +48,31 @@ Span? readerFollowedSpan(Ref ref, String key) =>
     ? ref.watch(readerCurrentSpanProvider(key))
     : null;
 
+/// The words the class in the player last started to read of the followed
+/// line on chapter [key] ([chapterWords]): they stay current until it reads
+/// others, as a line does. Null when nothing is followed, before the line's
+/// first words, or when the data doesn't say.
+@riverpod
+LineWords? readerFollowedWords(Ref ref, String key) {
+  final span = ref.watch(readerFollowedSpanProvider(key));
+  if (span == null) return null;
+  final words = ref.watch(readerClassWordsProvider(key));
+  if (words.isEmpty) return null;
+  return ref.watch(
+    playbackProvider.select((s) {
+      final at = wordsAt(words, secondsOf(s.position));
+      return at != null && span.keys.contains(at.lineId) ? at : null;
+    }),
+  );
+}
+
+/// Every reading of words on chapter [key] by the class in the player.
+@riverpod
+List<LineWords> readerClassWords(Ref ref, String key) {
+  final id = ref.watch(playbackProvider.select((s) => s.currentLecture?.id));
+  return ref.watch(chapterWordsProvider(key)).value?[id] ?? const [];
+}
+
 /// The class chosen on chapter [key] ([chosenClassIn]): the one in the
 /// player when it reads this chapter (an index into its lectures), else
 /// null. It plays every line it reads; other lines play another class of
@@ -75,7 +103,9 @@ ChapterSeries? readerTeacher(Ref ref, String key) {
       (s) => (id: s.preferredSeriesId, teacher: s.preferredTeacher),
     ),
   );
-  return index.data.chooseSeries(saved.id, savedTeacher: saved.teacher).series;
+  return index.data
+      .chooseSeries(saved.id, savedTeacher: saved.teacher ?? saved.id)
+      .series;
 }
 
 /// Lines of chapter [key] whose play button plays another teacher than the
@@ -234,6 +264,58 @@ Map<String, ClassStart> readerClassStarts(Ref ref, String key) {
     index.data,
     ref.watch(readerSelectedClassProvider(key)),
     ref.watch(readerTeacherProvider(key))?.id,
+  );
+}
+
+/// Where the reader's shiur on chapter [key] is started or gone on with
+/// ([shiurStart]): the place of the class in the player when it is one of its
+/// parts, paused. Null while one plays (the player pauses it), while the
+/// places are being read, and with no shiur.
+@riverpod
+ShiurStart? readerShiurStart(Ref ref, String key) {
+  final index = ref.watch(chapterFollowIndexProvider(key)).value;
+  final shiur = ref.watch(readerTeacherProvider(key));
+  if (index == null || shiur == null) return null;
+  final parts = partsOf(index.data, shiur.id);
+  final loaded = ref.watch(
+    playbackProvider.select(
+      (s) => (
+        id: s.currentLecture?.id,
+        plays: s.isPlaying || s.isLoading,
+        // Not each tick of one that plays.
+        at: s.isPlaying || s.isLoading ? null : s.position,
+      ),
+    ),
+  );
+  final part = parts.where((p) => p.id == loaded.id).firstOrNull;
+  if (part != null && loaded.plays) return null;
+  final chapters = ref.watch(lectureChaptersProvider).value ?? const {};
+  final saved = <String, PlaybackPositionItem>{};
+  for (final p in parts) {
+    final place = ref.watch(playbackPositionProvider(p.id));
+    if (!place.hasValue && !place.hasError) return null;
+    if (place.value case final item?) saved[p.id] = item;
+  }
+  if (part != null && loaded.at != null) {
+    final item = PlaybackPositionItem(
+      lectureId: part.id,
+      position: loaded.at!,
+      duration: durationOfSeconds(part.durationSeconds ?? 0),
+      // The one in the player is the one heard last.
+      updatedAt: DateTime.utc(9999),
+    );
+    final start = durationOfSeconds(part.chapterStartSeconds ?? 0);
+    // Chosen, and not begun here yet: this part, not the first.
+    if (item.position <= start) return ShiurStart(part, start, resumes: false);
+    saved[part.id] = item;
+  }
+  final about = ref.watch(classPartsProvider(key)).value ?? const {};
+  return shiurStart(
+    index.data,
+    parts,
+    saved,
+    beside: (id) => about[id]?.beside ?? false,
+    on: (id) => (chapters[id]?.length ?? 0) > 1,
   );
 }
 

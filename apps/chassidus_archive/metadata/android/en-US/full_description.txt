@@ -15,7 +15,7 @@ Read before you listen
 Listen
 • Keep listening with the screen off, with controls on the lock screen.
 • Pick up each shiur where you left off, and change the speed.
-• Download shiurim to hear them without a connection. Everything else is already in the app and works offline.
+• Download shiurim to hear them without a connection. Everything else is downloaded once, when you first open the app, and then works offline, apart from searching inside the shiurim.
 
 Keep track
 • Set goals: a sefer, a series or shiurim you choose, and go on with them from the Goals tab.

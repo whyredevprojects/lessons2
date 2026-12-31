@@ -51,6 +51,10 @@ extension StudyGuideReading on StudyGuide {
   bool get isStale => stale ?? false;
 
   InlineText get overviewText => InlineText.of(overview);
+
+  /// Whether it translates any of the text.
+  bool get hasTranslation =>
+      sections.any((s) => s.passages.any((p) => p.hasTranslation));
 }
 
 extension StudyGuideSectionReading on StudyGuideSection {

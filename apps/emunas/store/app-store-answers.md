@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://emunas.com/privacy/` |
-| Data collection | **Data Not Collected** |
+| Data collection | From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites) and **Product Interaction** (what was heard, and where they stopped) |
 
 ## Pricing and Availability
 
@@ -28,12 +28,14 @@ is in `metadata/ios/`.
 
 ## App Review
 
-- Sign-in required: No.
+- Sign-in required: No. It is optional, by a code sent to any email address.
 - Notes:
 
 > The app plays the recorded Torah classes of Rabbi Moshe Wolfson, of blessed
-> memory, in English and Yiddish. It has no accounts, ads or purchases, and
-> collects no data. To try it: Home, Parsha, then any class; or the Tanya tab,
+> memory, in English and Yiddish. It has no ads or purchases. Signing in is
+> optional (menu, Sign in: a code is sent to your email address), and syncs
+> goals and favorites between devices; the account is deleted in the app under
+> Account. To try it: Home, Parsha, then any class; or the Tanya tab,
 > chapter 3, and press a line to hear it explained.
 >
 > Background audio is for listening to a class with the screen locked.

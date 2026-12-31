@@ -1,16 +1,16 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
+    show ChapterAlignmentsIndex, ChapterSeries;
 import 'package:text_shell/text_shell.dart';
 import 'package:text_shell/text_shell_plugin.dart';
 
-import '../data/study_settings.dart';
 import '../data/study_source.dart';
 import '../logic/audio_anchors.dart';
 import '../logic/block_timeline.dart';
 import '../logic/class_starts.dart';
 import '../logic/guide_choice.dart';
 import '../logic/study_now.dart';
-import '../logic/study_tiers.dart';
 import '../model/study_model.dart';
 
 /// Where the guides come from; [StudyGuidePlugin] overrides it with the
@@ -22,38 +22,10 @@ final studySourceProvider = Provider<StudySource>(
   name: 'studySource',
 );
 
-/// Both published indexes ([StudyTiers]), read once per run (the cached
-/// copies when there are some).
-final studyTiersProvider = FutureProvider<StudyTiers>((ref) async {
-  final source = ref.watch(studySourceProvider);
-  final (public, advanced) = await (
-    source.index(),
-    source.advancedIndex(),
-  ).wait;
-  return StudyTiers(public: public, advanced: advanced);
-}, name: 'studyTiers');
-
-/// Whether the advanced series' guides are shown: unlocked, and their
-/// option on.
-final studyAdvancedShownProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(studyAdvancedUnlockedPref.provider) &&
-      ref.watch(studyAdvancedPref.provider),
-  name: 'studyAdvancedShown',
-);
-
-/// The index the reader chooses guides from ([StudyTiers.indexFor]): the
-/// public series, and the advanced ones while shown. Derived without a
-/// fetch, so turning the advanced series on or off neither reads the
-/// indexes again nor passes through loading. Its value is null when it
-/// can't be read.
-final studyIndexProvider = Provider<AsyncValue<StudyIndex?>>(
-  (ref) => ref
-      .watch(studyTiersProvider)
-      .whenData(
-        (tiers) =>
-            tiers.indexFor(withAdvanced: ref.watch(studyAdvancedShownProvider)),
-      ),
+/// The index the reader chooses guides from, read once per run (the cached
+/// copy when there is one). Its value is null when it can't be read.
+final studyIndexProvider = FutureProvider<StudyIndex?>(
+  (ref) => ref.watch(studySourceProvider).index(),
   name: 'studyIndex',
 );
 
@@ -91,6 +63,19 @@ final studyDefaultSeriesProvider = Provider.autoDispose.family<String?, String>(
   name: 'studyDefaultSeries',
 );
 
+/// The reader's shiur on chapter [key], then its teacher's others there.
+List<String> _seriesOf(Ref ref, String key) {
+  final own = ref.watch(readerTeacherProvider(key));
+  if (own == null) return [?ref.watch(studyDefaultSeriesProvider(key))];
+  final here = ref.watch(chapterFollowIndexProvider(key)).value?.data.series;
+  return [
+    own.id,
+    if (own.teacher case final teacher?)
+      for (final s in here ?? const <ChapterSeries>[])
+        if (s.teacher == teacher && s.id != own.id) s.id,
+  ];
+}
+
 /// Which guide chapter [key] shows, or why none ([chooseGuide]): for the
 /// class in the player and the reader's teacher. Also the reason the
 /// reading options give when there is none.
@@ -107,9 +92,7 @@ final studyGuideChoiceProvider = Provider.autoDispose
         loadedReadsChapter: ref.watch(
           readerClassChoiceProvider(key).select((c) => c.chosen != null),
         ),
-        teacherId:
-            ref.watch(readerTeacherProvider(key).select((t) => t?.id)) ??
-            ref.watch(studyDefaultSeriesProvider(key)),
+        seriesIds: _seriesOf(ref, key),
         // Not before the chapter's classes are known: whose they are, and
         // whether the one in the player reads it, come first.
         anyTeacher:

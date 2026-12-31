@@ -10,16 +10,11 @@ before changing behaviour.
 
 ## Boundaries
 
-- **Two tiers of series, one source.** `PublishedStudySource` reads the
-  sections repo's `/data/v1/study/`: `index.json` (the series whose
-  teacher allowed publication) and `index-advanced.json` (the advanced
-  series), both in its public edition and v1 shape; a missing advanced
-  index is "no advanced series", never an error. The source returns both;
-  which series the reader sees is decided in the providers
-  (`lib/src/logic/study_tiers.dart`), not the source: the advanced series
-  only once unlocked (a hidden unlock in the reading options) and with
-  their switch on, so toggling them never refetches.
-- **One schema, the published one.** Both indexes and the chapter files
+- **What is published is shown.** `PublishedStudySource` reads the sections
+  repo's `/data/v1/study/index.json` and the chapter files it lists, in the
+  public edition. There is no hidden series here any more: which ones the
+  index has is decided in that repo, and reaches the app without a release.
+- **One schema, the published one.** The index and the chapter files
   are read with `shaar_hayichud_data`'s generated models
   (`StudyIndex`, `StudyGuide`), never models of this package's own;
   `lib/src/model/study_model.dart` only adds what the app derives from
@@ -44,7 +39,7 @@ before changing behaviour.
   teacher's guide where the reader's teacher has none, say.
 - **No mid-view swaps.** The cached copy is read first and refreshed in the
   background once per run; the refreshed copy is what the next opening of
-  a guide gets. The indexes are read once per run. Its own Hive box
+  a guide gets. The index is read once per run. Its own Hive box
   (`study_cache`), plain strings, keyed by the path on the site.
 - **Its preferences are `TextPref`s** in the shell's settings store, keys
   `studyGuide.<name>` (on users' devices: never change one).
@@ -116,8 +111,8 @@ flattening, the contents, the choice and the source; provider tests on
 `text_shell_testing`'s container; widget tests of the pure widgets
 (`study_widgets_test.dart`) and of the view in the real reader
 (`study_guide_view_test.dart`, `text_shell_testing`'s harness). The fixtures are the sections repo's
-real exports (its `data/dist/v1/study/`): the public and advanced indexes
-as they are, and markel-advanced's chapter 9 trimmed by
+real exports (its `data/dist/v1/study/`): the index
+as it is, and markel-advanced's chapter 9 trimmed by
 `tool/trim_fixture.dart`. The export
 is the source of truth for the shapes: when it changes, rebuild the
 fixtures with that tool rather than editing them by hand.

@@ -7,10 +7,8 @@ own, highlighting where the class is, and playing the class from any
 block's moment.
 
 The guides are published by shaar-hayichud-sections under
-`/data/v1/study/`, in their public edition: the series whose teacher
-allowed publication (Rabbi Walters' today), and the advanced series (Rabbi
-Markel's), listed in an index of their own and shown only once a reader
-unlocks them. The app reads them with the published `shaar_hayichud_data`
+`/data/v1/study/`, in their public edition: Rabbi Walters' and Rabbi
+Markel's today. The app reads them with the published `shaar_hayichud_data`
 models and caches them in its own box.
 
 An app adds `StudyGuidePlugin(source: PublishedStudySource(...))` to the

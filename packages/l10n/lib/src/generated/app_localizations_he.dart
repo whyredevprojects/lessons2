@@ -762,16 +762,59 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get teacher => 'מגיד שיעור';
+  String get chooseShiur => 'בחירת שיעור';
 
   @override
-  String get anotherTeacher => 'מגיד שיעור אחר';
+  String shiurCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שיעורים',
+      two: 'שני שיעורים',
+      one: 'שיעור אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnLine => 'אין שיעור של מגיד השיעור שנבחר על שורה זו';
+  String partsOnChapter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חלקים',
+      two: 'שני חלקים',
+      one: 'חלק אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get noneOnChapter => 'אין שיעורים של מגיד השיעור שנבחר על פרק זה';
+  String partNumber(String number) {
+    return 'חלק $number';
+  }
+
+  @override
+  String get notWholeText => 'לא כל הטקסט';
+
+  @override
+  String get startShiur => 'התחלה';
+
+  @override
+  String get continueShiur => 'המשך';
+
+  @override
+  String continueShiurFrom(String time) {
+    return 'המשך מ־$time';
+  }
+
+  @override
+  String get anotherShiur => 'שיעור אחר';
+
+  @override
+  String get noneOnLine => 'השיעור שנבחר אינו קורא שורה זו';
+
+  @override
+  String get noneOnChapter => 'השיעור שנבחר אינו על פרק זה';
 
   @override
   String playingInstead(String reason, String playing) {
@@ -843,13 +886,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'מעקב: הדגשה וגלילה לשורה הנלמדת; לחיצה על שורה מנגנת אותה';
 
   @override
-  String get anyClass => 'כל שיעור';
-
-  @override
-  String get classWord => 'שיעור';
-
-  @override
-  String get classPlaysAll => 'שיעור: מנגן כל שורה שנקראת בו';
+  String get partsOfShiur => 'חלקי השיעור';
 
   @override
   String get continueReading => 'המשך קריאה';
@@ -975,21 +1012,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get studyGuideView => 'תצוגת מדריך הלימוד';
-
-  @override
-  String get advancedUnlocked => 'מדריכי הלימוד למתקדמים נפתחו';
-
-  @override
-  String get advancedHidden => 'מדריכי הלימוד למתקדמים הוסתרו';
-
-  @override
-  String get advancedGuides => 'מדריכי לימוד למתקדמים';
-
-  @override
-  String get checkingAdvanced => 'בדיקה אם יש מדריכי לימוד למתקדמים…';
-
-  @override
-  String get noneAvailable => 'אין עדיין.';
 
   @override
   String get translationInGuide => 'תרגום במדריך הלימוד';
@@ -1545,4 +1567,597 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moreActions => 'פעולות נוספות';
+
+  @override
+  String get account => 'חשבון';
+
+  @override
+  String get accountSignIn => 'כניסה לחשבון';
+
+  @override
+  String get accountSignInDetail => 'לא חובה. היעדים שלך בכל המכשירים';
+
+  @override
+  String get accountSignInAgain => 'כניסה מחדש';
+
+  @override
+  String get accountGoalsLine => 'היעדים האלה שמורים במכשיר זה בלבד.';
+
+  @override
+  String get accountGoalsLineDismiss => 'לא להציג שוב';
+
+  @override
+  String get accountHaveGoals => 'יש יעדים במכשיר אחר? כניסה לחשבון';
+
+  @override
+  String accountIntro(String app) {
+    return 'הכניסה אל $app היא בחשבון Torah Learning Tools. נשלח קוד באימייל, ואין צורך בסיסמה.';
+  }
+
+  @override
+  String get accountOptional => 'כל האפליקציה פועלת גם בלי חשבון.';
+
+  @override
+  String get accountEmail => 'כתובת אימייל';
+
+  @override
+  String get accountEmailInvalid =>
+      'יש לבדוק את הכתובת. היא צריכה להיראות כך: name@example.com.';
+
+  @override
+  String accountDidYouMean(String email) {
+    return 'האם הכוונה לכתובת $email?';
+  }
+
+  @override
+  String get accountSendCode => 'שליחת קוד באימייל';
+
+  @override
+  String get accountSending => 'בשליחה…';
+
+  @override
+  String get accountOffline => 'אין חיבור לרשת. אפשר לנסות שוב לאחר התחברות.';
+
+  @override
+  String accountWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'היו יותר מדי ניסיונות. יש להמתין $count דקות.',
+      two: 'היו יותר מדי ניסיונות. יש להמתין שתי דקות.',
+      one: 'היו יותר מדי ניסיונות. יש להמתין דקה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountSendFailed =>
+      'לא ניתן היה לשלוח את האימייל. אפשר לנסות שוב בעוד כמה דקות.';
+
+  @override
+  String get accountError => 'אירעה שגיאה. אפשר לנסות שוב.';
+
+  @override
+  String get accountCheckEmail => 'הקוד נשלח באימייל';
+
+  @override
+  String get accountCodeSentTo => 'קוד בן 6 ספרות נשלח אל:';
+
+  @override
+  String get accountChangeEmail => 'שינוי הכתובת';
+
+  @override
+  String get accountCode => 'קוד בן 6 ספרות';
+
+  @override
+  String get accountCodeHelp =>
+      'אפשר לקרוא את האימייל בכל מכשיר, ולהקליד כאן את הקוד. אם הוא לא הגיע, כדאי לבדוק בדואר הזבל.';
+
+  @override
+  String get accountContinue => 'המשך';
+
+  @override
+  String get accountChecking => 'בבדיקה…';
+
+  @override
+  String accountCodeWrong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הקוד אינו נכון. נותרו $count ניסיונות.',
+      two: 'הקוד אינו נכון. נותרו שני ניסיונות.',
+      one: 'הקוד אינו נכון. נותר ניסיון אחד.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCodeLocked =>
+      'הוקלדו יותר מדי קודים שגויים. כדי להמשיך יש לקבל קוד חדש.';
+
+  @override
+  String get accountCodeExpired => 'תוקף הקוד פג. כדי להמשיך יש לקבל קוד חדש.';
+
+  @override
+  String get accountSendAgain => 'שליחה חוזרת';
+
+  @override
+  String accountSendAgainIn(int seconds) {
+    return 'שליחה חוזרת (בעוד $seconds שנ׳)';
+  }
+
+  @override
+  String get accountSendNewCode => 'שליחת קוד חדש';
+
+  @override
+  String get accountSentAgain => 'נשלח שוב. הקוד בכל אחת מההודעות תקף.';
+
+  @override
+  String accountSignedInAs(String email) {
+    return 'הכניסה הושלמה: $email';
+  }
+
+  @override
+  String get accountAddQuestion => 'להוסיף לחשבון את מה ששמור במכשיר?';
+
+  @override
+  String get accountAddDetail =>
+      'אם הדברים שייכים למישהו אחר, יש לבחור ״לא עכשיו״. לאחר ההוספה אי אפשר להפריד ביניהם.\n\nבבחירה ב״לא עכשיו״ הדברים יישארו במכשיר, אך לא יוצגו עד ליציאה מהחשבון. אפשר להוסיף אותם מאוחר יותר בדף החשבון.';
+
+  @override
+  String accountAddCounts(String items) {
+    return 'במכשיר זה: $items';
+  }
+
+  @override
+  String accountCountGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count יעדים',
+      two: 'שני יעדים',
+      one: 'יעד אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שסומנו כגמורים',
+      two: 'שניים שסומנו כגמורים',
+      one: 'אחד שסומן כגמור',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountCountFavorites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מועדפים',
+      two: 'שני מועדפים',
+      one: 'מועדף אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCountListening => 'היסטוריית האזנה';
+
+  @override
+  String get accountAdd => 'הוספה לחשבון';
+
+  @override
+  String get accountNotNow => 'לא עכשיו';
+
+  @override
+  String get accountAddDeviceData => 'הוספת מה ששמור במכשיר';
+
+  @override
+  String get accountSameEverywhere =>
+      'חשבון Torah Learning Tools. הוא פועל גם באפליקציות Chassidus Archive, Emunas ו־Shaar HaYichud. לכל אפליקציה יעדים משלה.';
+
+  @override
+  String accountSynced(String when) {
+    return 'סונכרן: $when';
+  }
+
+  @override
+  String get accountSyncing => 'בסנכרון…';
+
+  @override
+  String get accountSyncOffline =>
+      'אין חיבור לרשת. השינויים נשמרים כאן ויסונכרנו בהמשך.';
+
+  @override
+  String get accountSyncFailed =>
+      'הסנכרון לא הצליח. השינויים נשמרים כאן, והאפליקציה תנסה שוב.';
+
+  @override
+  String get accountSyncNow => 'סנכרון כעת';
+
+  @override
+  String get accountSessionEnded =>
+      'המכשיר נותק מהחשבון. מה שנמצא כאן ממשיך לפעול, אך אינו מסתנכרן.';
+
+  @override
+  String get accountWhatSyncs =>
+      'מסתנכרנים: יעדים, מה שסומן כגמור, מועדפים, שיעורים אחרונים, המקום בכל שיעור, והעדפות ההאזנה.';
+
+  @override
+  String get accountWhatDoesnt =>
+      'במכשיר זה בלבד: הורדות, מסך הפתיחה, שפת האפליקציה והמראה.';
+
+  @override
+  String get accountPasskeys => 'מפתחות גישה';
+
+  @override
+  String accountPasskeyAddedOn(String date) {
+    return 'נוסף ב־$date';
+  }
+
+  @override
+  String get accountPasskeyRemoveQuestion => 'להסיר את מפתח הגישה?';
+
+  @override
+  String get accountPasskeyRemoveDetail =>
+      'לא תהיה אפשרות להיכנס באמצעותו. ייתכן שהוא עדיין יופיע במכשיר, עד למחיקתו בהגדרות הסיסמאות. עדיין אפשר להיכנס באמצעות האימייל.';
+
+  @override
+  String get accountDevices => 'מכשירים מחוברים';
+
+  @override
+  String get accountThisDevice => 'מכשיר זה';
+
+  @override
+  String accountLastUsed(String when) {
+    return 'שימוש אחרון: $when';
+  }
+
+  @override
+  String accountDeviceSignOutQuestion(String device) {
+    return 'לנתק את $device?';
+  }
+
+  @override
+  String get accountDeviceSignOutDetail =>
+      'הסנכרון בו ייפסק. מה שכבר נמצא בו יישאר, עד ליציאה מהחשבון במכשיר עצמו.';
+
+  @override
+  String get accountSignOut => 'יציאה מהחשבון';
+
+  @override
+  String get accountSigningOut => 'היציאה מתבצעת…';
+
+  @override
+  String get accountDeviceSignOut => 'ניתוק';
+
+  @override
+  String get accountOnWeb => 'דפדפן';
+
+  @override
+  String get accountOnAndroid => 'אנדרואיד';
+
+  @override
+  String get accountOnApple => 'אייפון או אייפד';
+
+  @override
+  String get accountSignOutQuestion => 'לצאת מהחשבון?';
+
+  @override
+  String get accountSignOutDetail =>
+      'היעדים ושאר הנתונים השמורים יוסרו מהמכשיר. הם נשארים בחשבון, ויחזרו בכניסה הבאה. ההורדות נשארות כאן.';
+
+  @override
+  String get accountSignOutUnsynced =>
+      'ייתכן שחלק מהשינויים עדיין לא סונכרנו. הם יישמרו במכשיר בלי להיות מוצגים, ויסונכרנו בכניסה הבאה לחשבון במכשיר זה. ההורדות נשארות כאן.';
+
+  @override
+  String get accountDelete => 'מחיקת החשבון';
+
+  @override
+  String get accountDeleteDetail =>
+      'הפעולה מוחקת את חשבון Torah Learning Tools ואת כל מה שנשמר בו, מהאפליקציות Chassidus Archive, Emunas ו־Shaar HaYichud. אי אפשר לבטל אותה. הסנכרון במכשירים המחוברים ייפסק; מה שכבר נמצא בהם יישאר עד להסרתו שם.';
+
+  @override
+  String get accountDeleteKeep =>
+      'להשאיר במכשיר את היעדים ושאר הנתונים של אפליקציה זו';
+
+  @override
+  String get accountDeleteSendCode => 'שליחת קוד למחיקה באימייל';
+
+  @override
+  String get accountDeleteFinal => 'למחוק את החשבון לצמיתות?';
+
+  @override
+  String get accountDeleted => 'החשבון נמחק';
+
+  @override
+  String get accountPasskeysDetail =>
+      'לכניסה בלי קוד: באפליקציות שלנו ובאתר accounts.torahlearningtools.com.';
+
+  @override
+  String get accountUsePasskey =>
+      'כניסה בטביעת אצבע, בזיהוי פנים או בנעילת המסך';
+
+  @override
+  String get accountPasskeyAdd => 'כניסה בלי קוד';
+
+  @override
+  String get accountPasskeyExplain =>
+      'בפעם הבאה אפשר יהיה להיכנס בביטול נעילת הטלפון, בלי אימייל. זה נקרא מפתח גישה. טביעת האצבע והפנים נשארות בטלפון ואינן מגיעות אלינו.';
+
+  @override
+  String get accountPasskeyShared =>
+      'כל מי שיכול לפתוח את נעילת הטלפון יוכל להיכנס לחשבון. כדאי להוסיף רק בטלפון אישי.';
+
+  @override
+  String get accountPasskeyAdded => 'מפתח הגישה נוסף';
+
+  @override
+  String get accountPasskeyNone =>
+      'לא נמצא כאן מפתח גישה לחשבון. אפשר להיכנס באמצעות האימייל.';
+
+  @override
+  String get accountPasskeyExists => 'כבר יש בטלפון זה מפתח גישה לחשבון.';
+
+  @override
+  String get accountPasskeyFailed =>
+      'מפתח הגישה לא פעל. עדיין אפשר להיכנס באמצעות האימייל.';
+
+  @override
+  String get sleepTimer => 'טיימר שינה';
+
+  @override
+  String get sleepTimerDetail => 'הניגון ייעצר מעצמו';
+
+  @override
+  String get sleepAtClassEnd => 'בסיום השיעור';
+
+  @override
+  String sleepAfterMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString דקות',
+      two: 'שתי דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepAddMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוספת $countString דקות',
+      two: 'הוספת שתי דקות',
+      one: 'הוספת דקה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerOff => 'כיבוי הטיימר';
+
+  @override
+  String sleepTimerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'טיימר שינה: נותרו $countString דקות',
+      two: 'טיימר שינה: נותרו שתי דקות',
+      one: 'טיימר שינה: נותרה דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sleepTimerAtClassEnd => 'טיימר שינה: בסיום השיעור';
+
+  @override
+  String get search => 'חיפוש';
+
+  @override
+  String get clear => 'ניקוי';
+
+  @override
+  String get searchHint =>
+      'מגיד שיעור, ספר, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.';
+
+  @override
+  String searchCovered(int count, int all, int percent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat allNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String allString = allNumberFormat.format(all);
+
+    return 'החיפוש הוא בתוך $countString מתוך $allString שיעורים עד כה ($percent%), ובשאר לפי הכותרת.';
+  }
+
+  @override
+  String get searchCoverGrows =>
+      'צריך להכין כל שיעור לפני שאפשר לחפש בתוכו. בכל שבוע מתווספים עוד, וייקח כמה חודשים עד שכולם יהיו כאן.';
+
+  @override
+  String get searchByTitle => 'לפי הכותרת';
+
+  @override
+  String get searchInside => 'בתוך השיעורים';
+
+  @override
+  String get searchByAi =>
+      'הקרובים בתוכנם תחילה. נמצא בידי AI, מתוך סיכומים שנכתבו בידי AI, וצפויות טעויות. המקור הוא השיעור עצמו.';
+
+  @override
+  String get searchNoConnection => 'לחיפוש בתוך השיעורים נדרש חיבור לאינטרנט.';
+
+  @override
+  String get searchNothingInside => 'אין דבר קרוב לזה בתוך השיעורים.';
+
+  @override
+  String searchAllClasses(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'כל $countString השיעורים';
+  }
+
+  @override
+  String searchAllMoments(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'כל $countString המקומות';
+  }
+
+  @override
+  String get answerAsk => 'תשובה של AI';
+
+  @override
+  String get answerSignIn => 'התחברות לקבלת תשובה של AI';
+
+  @override
+  String get answerBusy => 'קורא בשיעורים…';
+
+  @override
+  String get answerNote =>
+      'נכתב בידי AI לפי סיכומי ה־AI של שיעורים אלה. צפויות טעויות: לחיצה על מספר משמיעה את השיעור עצמו. בשאלה למעשה יש לשאול רב.';
+
+  @override
+  String get answerSent =>
+      'השאלה נשלחת ל־Claude, ה־AI של Anthropic, בלי שום פרט מזהה.';
+
+  @override
+  String answerOff(String address) {
+    return 'משהו לא נכון, או שלא אמור להיות כאן? אפשר לדווח ונבדוק, או לכתוב אל $address.';
+  }
+
+  @override
+  String get answerReport => 'דיווח על התשובה';
+
+  @override
+  String get answerReported => 'הדיווח נשלח. תודה.';
+
+  @override
+  String get answerReportFailed => 'הדיווח לא נשלח. אפשר לנסות שוב בעוד רגע.';
+
+  @override
+  String get answerNone => 'אין בשיעורים דבר קרוב דיו כדי לענות על כך.';
+
+  @override
+  String get answerShort => 'כדאי לשאול בעוד כמה מילים.';
+
+  @override
+  String get answerFailed => 'לא התקבלה תשובה. אפשר לנסות שוב בעוד רגע.';
+
+  @override
+  String get answerDayUsedUp =>
+      'תשובות ה־AI של היום נוצלו. כל תשובה עולה לנו כסף, ולכן יש תקציב יומי קטן לכולם יחד.';
+
+  @override
+  String get answerMonthUsedUp =>
+      'תשובות ה־AI של החודש נוצלו. כל תשובה עולה לנו כסף, ולכן יש תקציב חודשי קטן לכולם יחד.';
+
+  @override
+  String get answerYourDayUsedUp => 'ניצלתם את כל תשובות ה־AI שלכם להיום.';
+
+  @override
+  String get answerYourMonthUsedUp => 'ניצלתם את כל תשובות ה־AI שלכם לחודש זה.';
+
+  @override
+  String answerBack(String when) {
+    return 'תשובות נוספות יהיו החל מ־$when. בינתיים החיפוש פועל כרגיל.';
+  }
+
+  @override
+  String get answerOwnAi =>
+      'אפשר גם לשאול ב־AI שלכם, כמו Claude או ChatGPT, והוא יחפש בשבילכם בתוך השיעורים.';
+
+  @override
+  String answerOwnAiHow(String address) {
+    return 'איך מחברים: $address';
+  }
+
+  @override
+  String answerLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נותרו $countString היום',
+      one: 'נותרה אחת היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String answerSource(int number, String time) {
+    return 'מקור $number, השמעה מ־$time';
+  }
+
+  @override
+  String get dataOnce =>
+      'נדרש חיבור חד־פעמי לאינטרנט כדי להוריד את הטקסטים ואת רשימת השיעורים. אחר כך האינטרנט נחוץ רק לשיעורים שלא הורדו למכשיר.';
+
+  @override
+  String get dataDownloading => 'הורדת הטקסטים ורשימת השיעורים…';
+
+  @override
+  String get dataOffline =>
+      'אין חיבור לאינטרנט. ההורדה תתחיל מעצמה כשיהיה חיבור.';
+
+  @override
+  String get dataServer =>
+      'ההורדה אינה פועלת כרגע. ייעשה ניסיון נוסף באופן אוטומטי.';
+
+  @override
+  String get dataNoRoom => 'אין די מקום פנוי במכשיר. ההורדה תימשך כשיהיה מקום.';
+
+  @override
+  String get dataOldApp =>
+      'גרסה זו של האפליקציה ישנה מכדי לקבל את הטקסטים. יש לעדכן את האפליקציה.';
+
+  @override
+  String get dataTryNow => 'ניסיון נוסף עכשיו';
+
+  @override
+  String get dataKept => 'כל מה שנשמר עדיין כאן.';
+
+  @override
+  String dataRest(String percent) {
+    return 'הורדת שאר הטקסטים והסיכומים: $percent';
+  }
+
+  @override
+  String get dataRestOffline =>
+      'שאר הטקסטים והסיכומים יורדו כשיהיה חיבור לאינטרנט.';
+
+  @override
+  String get dataRestStopped => 'שאר הטקסטים והסיכומים יורדו מאוחר יותר.';
 }

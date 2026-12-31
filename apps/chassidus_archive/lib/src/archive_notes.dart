@@ -1,16 +1,15 @@
+import 'package:app_data/app_data.dart' show LoadFile;
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:class_notes/class_notes.dart';
 
 import 'catalog_index.dart';
-import 'snapshot_files.dart';
 
-/// The bundled notes, as the class notes plugin's.
+/// The archive's notes, as the class notes plugin's.
 class ArchiveNotes implements ClassNotesSource {
   ArchiveNotes(this.index, this.load);
 
   final CatalogIndex index;
-  final LoadAsset load;
+  final LoadFile load;
 
   /// What the listener's choice of a language for the notes is kept by.
   /// Before one, they open in the interface's.
@@ -26,7 +25,7 @@ class ArchiveNotes implements ClassNotesSource {
     final row = index.byId[lectureId];
     final pack = row == null ? null : index.catalog.recordings[row].notesPack;
     if (pack == null) return null;
-    final notes = parseNotes(await load(notesAsset(pack)))[lectureId];
+    final notes = parseNotes(await load(notesFile(pack)))[lectureId];
     if (notes == null) return null;
     return ClassNotes(
       defaultLanguage: defaultLanguage,

@@ -79,7 +79,6 @@ ArchiveCatalog sampleCatalog() {
   add('farbrengen', rebbe, SpokenLanguage.yiddish, [day]);
   add('niggun', other, null, const []);
   return ArchiveCatalog(
-    build: 'test',
     subjects: [alter, tanya, one, two, day],
     speakers: const [teacher, other, rebbe],
     groups: [english, yiddish],
@@ -144,7 +143,6 @@ ArchiveCatalog roundsCatalog(List<int> rounds, {bool oneSeries = false}) {
   ];
   group.recordings = oneSeries ? recordings : const [];
   return ArchiveCatalog(
-    build: 'test',
     subjects: const [work, chapter],
     speakers: const [speaker],
     groups: [if (oneSeries) group],

@@ -1,0 +1,48 @@
+# The Chassidus Archive app on the web, a Cloudflare Worker (apps/chassidus_archive/cloudflare): master deploys
+# https://app.shiurim.torahlearningtools.com, staging deploys https://app-staging.shiurim.torahlearningtools.com.
+# The token needs what Cloudflare's "Edit Cloudflare Workers" template gives, for the zone torahlearningtools.com.
+name: Archive Web (Cloudflare Workers)
+
+on:
+  push:
+    branches: [master, staging]
+    paths:
+      - 'apps/chassidus_archive/**'
+      - 'packages/**'
+      - 'pubspec.lock'
+      - '.github/workflows/archive-web.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: archive-web-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter-setup
+        with:
+          melos: 'true'
+      # Without it the page would open to an endless download: chassidus-archive is deployed first.
+      - name: Check that the data the app reads is being served
+        working-directory: apps/chassidus_archive
+        run: dart run tool/fetch_data.dart ${{ github.ref == 'refs/heads/staging' && '--staging' || '' }}
+      - name: Build
+        run: apps/chassidus_archive/tool/build_web.sh
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.0'
+          workingDirectory: apps/chassidus_archive/cloudflare
+          command: deploy ${{ github.ref == 'refs/heads/staging' && '--env staging' || '--env=""' }} --message ${{ github.sha }}

@@ -4,7 +4,7 @@ import 'package:text_library/text_library.dart';
 
 import 'archive_content.dart' show NameIn;
 
-/// The bundled sefarim's contents, as the text library's, named in the
+/// The sefarim's contents, as the text library's, named in the
 /// interface's language.
 TextLibrary sefarimLibrary(List<ArchiveBook> books, AppLocalizations words) =>
     TextLibrary([

@@ -1,3 +1,4 @@
+import 'package:account/account.dart';
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:class_notes/class_notes.dart';
@@ -46,6 +47,17 @@ Future<void> bootstrapEmunas() async {
     await languages.write([area]);
   }
 
+  final goals = await HiveGoalStore.open();
+  final marks = await HiveChapterMarksStore.open();
+  final account = await AccountStore.open(
+    SavedData(
+      user: userState,
+      goals: goals,
+      marks: marks,
+      languages: languages,
+    ),
+  );
+
   // Everything but the audio is in the app: nothing is fetched or refreshed.
   final catalog = em.parseCatalog(await _asset(catalogAsset));
   final notes = ClassNotesPlugin(
@@ -74,6 +86,12 @@ Future<void> bootstrapEmunas() async {
           ),
         ),
         userStateDataSourceProvider.overrideWithValue(userState),
+        ...accountOverrides(
+          store: account,
+          api: AccountApi.forApp('emunas'),
+          name: 'Emunas',
+          privacy: PrivacyPolicyButton(privacyPolicy),
+        ),
         libraryConfigProvider.overrideWithValue(library),
         ...textReaderOverrides(
           source: tanya,
@@ -90,7 +108,7 @@ Future<void> bootstrapEmunas() async {
               alignments: alignments,
             ),
             TanyaGuideLanguage(catalog, notes: notes, alignments: alignments),
-            TextGoalsPlugin(marks: await HiveChapterMarksStore.open()),
+            TextGoalsPlugin(marks: marks),
           ],
         ),
         ...alignments.overrides,
@@ -99,7 +117,8 @@ Future<void> bootstrapEmunas() async {
           (ref) => tanyaName(ref.watch(interfaceWordsProvider)),
         ),
         ...goalsOverrides(
-          store: await HiveGoalStore.open(),
+          store: goals,
+          note: accountGoalsNote,
           kinds: const [ClassGoals(), ChapterGoals()],
         ),
         alternateAudioProvider.overrideWith(
@@ -109,7 +128,7 @@ Future<void> bootstrapEmunas() async {
           ChapterTopicsSource(catalog, loadNotes: _notes),
         ),
       ],
-      child: const EmunasApp(),
+      child: AccountHost(router: appRouterProvider, child: const EmunasApp()),
     ),
   );
 }

@@ -519,10 +519,45 @@
       }
     }
   },
-  "teacher": "Teacher",
-  "anotherTeacher": "another teacher",
-  "noneOnLine": "Your teacher has no class on this line",
-  "noneOnChapter": "Your teacher has no classes on this chapter",
+  "chooseShiur": "Choose a shiur",
+  "shiurCount": "{count, plural, =1{1 shiur} other{{count} shiurim}}",
+  "@shiurCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partsOnChapter": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@partsOnChapter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partNumber": "Part {number}",
+  "@partNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "notWholeText": "Not the whole text",
+  "startShiur": "Start",
+  "continueShiur": "Continue",
+  "continueShiurFrom": "Continue from {time}",
+  "@continueShiurFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherShiur": "another shiur",
+  "noneOnLine": "This shiur doesn't read this line",
+  "noneOnChapter": "Your shiur isn't on this chapter",
   "playingInstead": "{reason}; playing {playing}.",
   "@playingInstead": {
     "placeholders": {
@@ -580,9 +615,7 @@
   },
   "follow": "Follow",
   "followDetail": "Follow along: highlight and scroll to the line being discussed; tapping a line plays it",
-  "anyClass": "Any class",
-  "classWord": "Class",
-  "classPlaysAll": "Class: plays every line it reads",
+  "partsOfShiur": "Parts of this shiur",
   "continueReading": "Continue reading",
   "nowListening": "Listening",
   "nowPaused": "Paused",
@@ -691,11 +724,6 @@
   "studyGuidesWithTranslation": "The class translated and explained with the text, where available.",
   "noGuideForClass": "No study guide for this class; showing the text",
   "studyGuideView": "Study guide view",
-  "advancedUnlocked": "Advanced study guides unlocked",
-  "advancedHidden": "Advanced study guides hidden",
-  "advancedGuides": "Advanced study guides",
-  "checkingAdvanced": "Checking for advanced study guides…",
-  "noneAvailable": "None available yet.",
   "translationInGuide": "Translation in the study guide",
   "translationInGuideDetail": "The passages' English, phrase by phrase.",
   "scrollTogetherDetail": "Scrolling one brings the other to the same passage.",
@@ -1114,5 +1142,341 @@
     }
   },
   "addToFavorites": "Add to favorites",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "account": "Account",
+  "accountSignIn": "Sign in",
+  "accountSignInDetail": "Optional. Your goals on all your devices",
+  "accountSignInAgain": "Sign in again",
+  "accountGoalsLine": "These goals are saved on this device only.",
+  "accountGoalsLineDismiss": "Don't show this again",
+  "accountHaveGoals": "Have goals on another device? Sign in",
+  "accountIntro": "{app} uses a Torah Learning Tools account. We'll email you a code. No password needed.",
+  "@accountIntro": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOptional": "Everything in the app also works without signing in.",
+  "accountEmail": "Email address",
+  "accountEmailInvalid": "Check the email address. It should look like name@example.com.",
+  "accountDidYouMean": "Did you mean {email}?",
+  "@accountDidYouMean": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSendCode": "Email me a code",
+  "accountSending": "Sending…",
+  "accountOffline": "No connection. Connect to the internet and try again.",
+  "accountWaitMinutes": "{count, plural, =1{Too many tries. Wait 1 minute.} other{Too many tries. Wait {count} minutes.}}",
+  "@accountWaitMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSendFailed": "We couldn't send the email. Try again in a few minutes.",
+  "accountError": "Something went wrong. Try again.",
+  "accountCheckEmail": "Check your email",
+  "accountCodeSentTo": "We sent a 6-digit code to:",
+  "accountChangeEmail": "Change email",
+  "accountCode": "6-digit code",
+  "accountCodeHelp": "You can read the email on any device, and type the code here. If it isn't there, look in spam.",
+  "accountContinue": "Continue",
+  "accountChecking": "Checking…",
+  "accountCodeWrong": "{count, plural, =1{That code isn't right. 1 try left.} other{That code isn't right. {count} tries left.}}",
+  "@accountCodeWrong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCodeLocked": "Too many wrong codes. Get a new one to go on.",
+  "accountCodeExpired": "This code has expired. Get a new one to go on.",
+  "accountSendAgain": "Send it again",
+  "accountSendAgainIn": "Send it again (in {seconds} s)",
+  "@accountSendAgainIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSendNewCode": "Send a new code",
+  "accountSentAgain": "Sent again. The code in either email works.",
+  "accountSignedInAs": "Signed in as {email}",
+  "@accountSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountAddQuestion": "Add what's on this device to your account?",
+  "accountAddDetail": "If this is someone else's, choose “Not now”. Once added, it can't be separated again.\n\nIf you choose “Not now”, it stays on this device but is hidden until you sign out. You can add it later from the Account page.",
+  "accountAddCounts": "On this device: {items}",
+  "@accountAddCounts": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCountGoals": "{count, plural, =1{1 goal} other{{count} goals}}",
+  "@accountCountGoals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCountDone": "{count, plural, =1{1 marked done} other{{count} marked done}}",
+  "@accountCountDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCountFavorites": "{count, plural, =1{1 favorite} other{{count} favorites}}",
+  "@accountCountFavorites": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCountListening": "listening history",
+  "accountAdd": "Add to my account",
+  "accountNotNow": "Not now",
+  "accountAddDeviceData": "Add what's saved on this device",
+  "accountSameEverywhere": "A Torah Learning Tools account. It also works in Chassidus Archive, Emunas and Shaar HaYichud. Each app keeps its own goals.",
+  "accountSynced": "Synced: {when}",
+  "@accountSynced": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSyncing": "Syncing…",
+  "accountSyncOffline": "No connection. Changes are kept here and sync later.",
+  "accountSyncFailed": "Couldn't sync. Changes are kept here, and the app will try again.",
+  "accountSyncNow": "Sync now",
+  "accountSessionEnded": "This device was signed out. What you have here still works, but doesn't sync.",
+  "accountWhatSyncs": "Synced: goals, what you marked done, favorites, recently played, your place in each class, and listening choices.",
+  "accountWhatDoesnt": "On this device only: downloads, start screen, app language and appearance.",
+  "accountPasskeys": "Passkeys",
+  "accountPasskeyAddedOn": "Added {date}",
+  "@accountPasskeyAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPasskeyRemoveQuestion": "Remove this passkey?",
+  "accountPasskeyRemoveDetail": "It won't sign you in any more. Your device may still list it until you delete it in the device's password settings. You can still sign in with your email.",
+  "accountDevices": "Signed-in devices",
+  "accountThisDevice": "This device",
+  "accountLastUsed": "Last used: {when}",
+  "@accountLastUsed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeviceSignOutQuestion": "Sign out {device}?",
+  "@accountDeviceSignOutQuestion": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeviceSignOutDetail": "It will stop syncing. What is already on it stays there until someone signs out on it.",
+  "accountSignOut": "Sign out",
+  "accountSigningOut": "Signing out…",
+  "accountDeviceSignOut": "Sign out",
+  "accountOnWeb": "Web",
+  "accountOnAndroid": "Android",
+  "accountOnApple": "iPhone or iPad",
+  "accountSignOutQuestion": "Sign out?",
+  "accountSignOutDetail": "Your goals and other saved data will be removed from this device. They stay in your account, and come back when you sign in. Downloads stay here.",
+  "accountSignOutUnsynced": "Some changes may not have synced yet. They'll be kept hidden on this device, and sync when you sign in here again. Downloads stay here.",
+  "accountDelete": "Delete account",
+  "accountDeleteDetail": "This deletes your Torah Learning Tools account and everything saved in it, from Chassidus Archive, Emunas and Shaar HaYichud. It can't be undone. Devices that are signed in stop syncing; what is already on them stays until it is removed there.",
+  "accountDeleteKeep": "Keep this app's goals and other saved data on this device",
+  "accountDeleteSendCode": "Email me a code to delete it",
+  "accountDeleteFinal": "Delete your account for good?",
+  "accountDeleted": "Your account was deleted",
+  "accountPasskeysDetail": "They sign you in without a code: in our phone apps, and on accounts.torahlearningtools.com.",
+  "accountUsePasskey": "Use fingerprint, face or screen lock",
+  "accountPasskeyAdd": "Sign in without a code",
+  "accountPasskeyExplain": "Next time, unlock your phone to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the phone; we never get them.",
+  "accountPasskeyShared": "Anyone who can unlock this phone will be able to sign in to your account. Add one only on a phone that is yours.",
+  "accountPasskeyAdded": "Passkey added",
+  "accountPasskeyNone": "No passkey for your account was found here. Sign in with your email instead.",
+  "accountPasskeyExists": "This phone already has a passkey for your account.",
+  "accountPasskeyFailed": "The passkey didn't work. You can still sign in with your email.",
+  "sleepTimer": "Sleep timer",
+  "sleepTimerDetail": "Playback pauses by itself",
+  "sleepAtClassEnd": "End of this class",
+  "sleepAfterMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@sleepAfterMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sleepAddMinutes": "{count, plural, =1{Add 1 minute} other{Add {count} minutes}}",
+  "@sleepAddMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sleepTimerOff": "Turn off timer",
+  "sleepTimerLeft": "Sleep timer: {count} min left",
+  "@sleepTimerLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sleepTimerAtClassEnd": "Sleep timer: end of this class",
+  "search": "Search",
+  "clear": "Clear",
+  "searchHint": "A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.",
+  "searchCovered": "Searches inside {count} of {all} classes so far ({percent}%), and finds the rest by title.",
+  "@searchCovered": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "all": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "searchCoverGrows": "Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.",
+  "searchByTitle": "By title",
+  "searchInside": "Inside the classes",
+  "searchByAi": "Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.",
+  "searchNoConnection": "Searching inside the classes needs an internet connection.",
+  "searchNothingInside": "Nothing close to this inside the classes.",
+  "searchAllClasses": "All {count} classes",
+  "@searchAllClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchAllMoments": "All {count} places",
+  "@searchAllMoments": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "answerAsk": "Answer with AI",
+  "answerSignIn": "Sign in for an answer with AI",
+  "answerBusy": "Reading the classes…",
+  "answerNote": "Written by AI from the AI notes on these classes. Expect mistakes: tap a number to hear the class itself. For a question of practice, ask a rav.",
+  "answerSent": "Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.",
+  "answerOff": "Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to {address}.",
+  "@answerOff": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "answerReport": "Report this answer",
+  "answerReported": "Reported. Thank you.",
+  "answerReportFailed": "The report didn’t go through. Try again in a moment.",
+  "answerNone": "Nothing in the classes is close enough to answer this from.",
+  "answerShort": "Ask in a few words more.",
+  "answerFailed": "No answer came. Try again in a moment.",
+  "answerDayUsedUp": "Today’s AI answers are used up. Each one costs us money, so there is a small daily budget for everyone together.",
+  "answerMonthUsedUp": "This month’s AI answers are used up. Each one costs us money, so there is a small monthly budget for everyone together.",
+  "answerYourDayUsedUp": "You have used all your AI answers for today.",
+  "answerYourMonthUsedUp": "You have used all your AI answers for this month.",
+  "answerBack": "There will be more from {when}. Until then, search works as always.",
+  "@answerBack": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "answerOwnAi": "You can also ask in your own AI, such as Claude or ChatGPT, and it will look inside these classes for you.",
+  "answerOwnAiHow": "How to connect it: {address}",
+  "@answerOwnAiHow": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "answerLeft": "{count, plural, =1{1 left today} other{{count} left today}}",
+  "@answerLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "answerSource": "Source {number}, play from {time}",
+  "@answerSource": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dataOnce": "A one-time internet connection is needed to download the texts and the catalog. After that, internet is only needed for classes you haven't downloaded.",
+  "dataDownloading": "Downloading the texts and the catalog…",
+  "dataOffline": "There is no internet connection. The download will start by itself when there is.",
+  "dataServer": "The download isn't working right now. It will be tried again by itself.",
+  "dataNoRoom": "There isn't enough room on this device. The download will go on when there is.",
+  "dataOldApp": "This version of the app is too old to get its texts. Please update the app.",
+  "dataTryNow": "Try now",
+  "dataKept": "What you saved is still here.",
+  "dataRest": "Downloading the rest of the texts and notes: {percent}",
+  "@dataRest": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dataRestOffline": "The rest of the texts and notes will download when there is internet.",
+  "dataRestStopped": "The rest of the texts and notes will download later."
 }

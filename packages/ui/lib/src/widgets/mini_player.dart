@@ -22,6 +22,9 @@ class MiniPlayer extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
 
+  /// Opens the sleep timer, from the menu that has the speed too.
+  final VoidCallback? onSleepTimer;
+
   /// The topic under way, shown under the title ("Now: …"), when the class
   /// has topics.
   final String? currentTopic;
@@ -45,6 +48,7 @@ class MiniPlayer extends StatelessWidget {
     this.onSkipBackward,
     this.onSeek,
     this.onSetSpeed,
+    this.onSleepTimer,
     this.currentTopic,
     this.onShowTopics,
   });
@@ -165,18 +169,6 @@ class MiniPlayer extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (onSetSpeed != null)
-                  SpeedMenu(
-                    speed: speed,
-                    onSetSpeed: onSetSpeed,
-                    builder: (label) => Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 8,
-                      ),
-                      child: Text(label, style: theme.textTheme.labelMedium),
-                    ),
-                  ),
                 if (onStop != null)
                   IconButton(
                     icon: const Icon(Icons.stop),
@@ -185,6 +177,12 @@ class MiniPlayer extends StatelessWidget {
                     onPressed: onStop,
                     tooltip: context.l10n.stop,
                   ),
+                if (onSetSpeed != null || onSleepTimer != null)
+                  _PlayerMenu(
+                    speed: speed,
+                    onSetSpeed: onSetSpeed,
+                    onSleepTimer: onSleepTimer,
+                  ),
               ],
             ),
           ),
@@ -192,6 +190,108 @@ class MiniPlayer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What is used less than the buttons of the bar, which has no room for more
+/// on a small phone. A speed other than the usual one shows on its button.
+class _PlayerMenu extends StatelessWidget {
+  const _PlayerMenu({
+    required this.speed,
+    required this.onSetSpeed,
+    required this.onSleepTimer,
+  });
+
+  final double speed;
+  final ValueChanged<double>? onSetSpeed;
+  final VoidCallback? onSleepTimer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return PopupMenuButton<VoidCallback>(
+      key: TestKeys.playerMenu,
+      icon: onSetSpeed == null || speed == 1
+          ? const Icon(Icons.more_vert)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.more_vert, size: 18),
+                Text(
+                  formatSpeed(speed),
+                  textDirection: TextDirection.ltr,
+                  // The button's room doesn't grow with the text.
+                  textScaler: TextScaler.noScaling,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+      padding: EdgeInsets.zero,
+      iconSize: 22,
+      style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+      tooltip: l10n.moreActions,
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        if (onSetSpeed != null)
+          PopupMenuItem(
+            key: TestKeys.playerMenuSpeed,
+            value: () => _pickSpeed(context),
+            child: _MenuRow(
+              Icons.speed,
+              l10n.playbackSpeed,
+              trailing: formatSpeed(speed),
+            ),
+          ),
+        if (onSleepTimer != null)
+          PopupMenuItem(
+            key: TestKeys.playerMenuSleepTimer,
+            value: onSleepTimer,
+            child: _MenuRow(Icons.bedtime_outlined, l10n.sleepTimer),
+          ),
+      ],
+    );
+  }
+
+  /// The speeds, in a menu where this one was.
+  Future<void> _pickSpeed(BuildContext context) async {
+    if (!context.mounted) return;
+    final button = context.findRenderObject()! as RenderBox;
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final picked = await showMenu<double>(
+      context: context,
+      position: RelativeRect.fromRect(
+        button.localToGlobal(Offset.zero, ancestor: overlay) & button.size,
+        Offset.zero & overlay.size,
+      ),
+      initialValue: speed,
+      items: speedMenuItems(),
+    );
+    if (picked != null) onSetSpeed?.call(picked);
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow(this.icon, this.label, {this.trailing});
+
+  final IconData icon;
+  final String label;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      Icon(icon),
+      Expanded(child: Text(label)),
+      if (trailing case final trailing?)
+        Text(trailing, textDirection: TextDirection.ltr),
+    ],
+  );
 }
 
 @Preview(name: 'MiniPlayer - playing')

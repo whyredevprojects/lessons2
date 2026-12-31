@@ -1,6 +1,9 @@
+import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
+import 'package:class_search/class_search.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +34,8 @@ LibraryConfig archiveLibrary(
     for (final l in SpokenLanguage.values) l.code: _count(catalog, l),
   }, withNone: _count(catalog, null)),
   underMiniPlayer: (_) => const FromStartBar(),
-  appBarActions: const [LanguageFilterButton()],
+  appBarActions: const [SearchButton(), LanguageFilterButton()],
+  pages: [classSearchRoute()],
   itemsActions: const [SetGoalAction()],
   tabs: [
     LibraryTab(
@@ -43,10 +47,30 @@ LibraryConfig archiveLibrary(
     ),
     goalsTab(),
   ],
+  menuItems: const [AccountMenuItem()],
+  settingsItems: const [AccountSettingsItem()],
+  fullPages: accountPages(),
 );
 
 int _count(ArchiveCatalog catalog, SpokenLanguage? language) =>
     catalog.recordings.where((r) => r.language == language).length;
+
+class ArchiveIcon extends StatelessWidget {
+  const ArchiveIcon({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size / 4),
+    child: Image.asset(
+      'assets/icon/icon.png',
+      width: size,
+      height: size,
+      excludeFromSemantics: true,
+    ),
+  );
+}
 
 void showArchiveAbout(
   BuildContext context,
@@ -76,19 +100,18 @@ void showArchiveAbout(
   showAboutDialog(
     context: context,
     applicationName: appName,
-    applicationIcon: ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.asset('assets/icon/icon.png', width: 48, height: 48),
-    ),
+    applicationIcon: const ArchiveIcon(size: 48),
     children: [
       Text(
         words.pick(
           en:
               '${words.classCount(catalog.recordings.length)} on Chassidus and '
-              'the Rambam. Everything but the audio is in the app.',
+              'the Rambam.${kIsWeb ? '' : ' Everything but the audio, and the '
+                        'search inside the classes, is kept on the device.'}',
           he:
               '${words.classCount(catalog.recordings.length)} בחסידות '
-              'וברמב״ם. הכול כלול באפליקציה, מלבד השמע.',
+              'וברמב״ם.${kIsWeb ? '' : ' הכול נשמר במכשיר, מלבד השמע והחיפוש '
+                        'בתוך השיעורים.'}',
         ),
       ),
       section(

@@ -200,6 +200,8 @@ List<String> guideNotices(
   Map<String, String> byClass,
   List<String> lectures,
 ) {
+  // A guide of a chapter that no class was recorded on.
+  if (lectures.isEmpty) return byClass.values.toSet().toList();
   final classes = <String, List<int>>{};
   for (final (i, l) in lectures.indexed) {
     if (byClass[l] case final notice?) (classes[notice] ??= []).add(i + 1);

@@ -1,25 +1,14 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:chassidus_archive/src/archive_tree.dart';
 import 'package:chassidus_archive/src/catalog_index.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
-import 'package:chassidus_archive_snapshot/chassidus_archive_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/package_root.dart';
+import 'support/real_data.dart';
 
-/// The pages of the whole bundled catalog: what the shape of the real data
+/// The pages of the whole catalog: what the shape of the real data
 /// can break.
 void main() {
-  final root = packageRoot('chassidus_archive_snapshot');
-  Uint8List load(String asset) => File.fromUri(
-    root.resolve(
-      asset.replaceFirst('packages/chassidus_archive_snapshot/', ''),
-    ),
-  ).readAsBytesSync();
-
-  final catalog = parseCatalog(load(catalogAsset));
+  final catalog = parseCatalog(realFile(catalogFile));
   final tree = ArchiveTree(CatalogIndex(catalog));
 
   /// Every page that can be reached from the home page.
@@ -52,10 +41,11 @@ void main() {
   });
 
   test('no page is empty or too long to look through', () {
-    for (final MapEntry(key: id, value: page) in pages.entries) {
-      expect(page, isNotEmpty, reason: id);
-      expect(page.length, lessThanOrEqualTo(300), reason: id);
-    }
+    // All of them at once: one import can lengthen several.
+    expect({
+      for (final MapEntry(key: id, value: page) in pages.entries)
+        if (page.isEmpty || page.length > 300) id: page.length,
+    }, isEmpty);
   });
 
   test('no line hides the times a speaker taught one thing', () {

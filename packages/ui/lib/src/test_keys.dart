@@ -13,6 +13,20 @@ abstract class TestKeys {
   static const topicsSheet = Key('topics_sheet');
   static const nowPlayingChip = Key('now_playing_chip');
 
+  static const playerMenu = Key('player_menu');
+  static const playerMenuSpeed = Key('player_menu_speed');
+
+  // The sleep timer: the mini player's menu entry and running row, the class
+  // page's button, and the sheet they open
+  static const playerMenuSleepTimer = Key('player_menu_sleep_timer');
+  static const sleepTimerBar = Key('sleep_timer_bar');
+  static const sleepTimerButton = Key('sleep_timer_button');
+  static const sleepTimerSheet = Key('sleep_timer_sheet');
+  static const sleepTimerAdd = Key('sleep_timer_add');
+  static const sleepTimerOff = Key('sleep_timer_off');
+  static const sleepAtClassEnd = Key('sleep_at_class_end');
+  static Key sleepAfter(int minutes) => Key('sleep_after_$minutes');
+
   // Which version of the audio plays (under a class's player)
   static const audioVersionNote = Key('audio_version_note');
   static const audioVersionAction = Key('audio_version_action');
@@ -78,6 +92,13 @@ abstract class TestKeys {
   static const menuDownloads = Key('menu_downloads');
   static const menuSettings = Key('menu_settings');
   static const menuAbout = Key('menu_about');
+  static const menuAccount = Key('menu_account');
+  static const settingsAccount = Key('settings_account');
+
+  // Signing in, and the account
+  static const accountEmail = Key('account_email');
+  static const accountCode = Key('account_code');
+  static const accountPasskey = Key('account_passkey');
 
   // The languages of the classes: the app bar's button, and each choice
   static const languageFilter = Key('language_filter');

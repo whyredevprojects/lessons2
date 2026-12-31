@@ -196,19 +196,12 @@ packages:
   chassidus_archive_data:
     dependency: transitive
     description:
-      name: chassidus_archive_data
-      sha256: e6a83a8ff5bc578c456a33a9b763466cb6501931135758c455673aa7af7084e1
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.0"
-  chassidus_archive_snapshot:
-    dependency: transitive
-    description:
-      name: chassidus_archive_snapshot
-      sha256: "163c1a5be2bd891693bfd559a9387f287053450992e55396babd905a11b4909d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.20261228.1"
+      path: "dart/chassidus_archive_data"
+      ref: "34491797056724b949ec370cd4a2506204aa6fae"
+      resolved-ref: "34491797056724b949ec370cd4a2506204aa6fae"
+      url: "https://github.com/yringler/chassidus-archive.git"
+    source: git
+    version: "2.1.0"
   checked_yaml:
     dependency: transitive
     description:
@@ -796,6 +789,30 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.0"
+  passkeys_android:
+    dependency: transitive
+    description:
+      name: passkeys_android
+      sha256: "2b070609a4278a07e653b4404f2cc2e525718c3fc19bd2b4dc52f09083f0705b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.15.0"
+  passkeys_darwin:
+    dependency: transitive
+    description:
+      name: passkeys_darwin
+      sha256: "83e4efcd1841f2031206cc9c9c5d30d6859e3624e1892c87fd100e97f612fb86"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.8"
+  passkeys_platform_interface:
+    dependency: transitive
+    description:
+      name: passkeys_platform_interface
+      sha256: "1a4a39920a737dfacfb7d4bb8f03bb0d95e9fdb6c3ff2010cfeb7fc5d087eeb1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.11.0"
   path:
     dependency: transitive
     description:
@@ -1016,10 +1033,10 @@ packages:
     dependency: transitive
     description:
       name: shaar_hayichud_snapshot
-      sha256: cbc778538358d8af5805cf8f92769495ac6d1ec2a5bdc3a74682c0f5bc6da9e6
+      sha256: "18e5d1c30264fcdb931889cd2759f8f78d595c1f4837ba39b6d644198e6cb6a5"
       url: "https://pub.dev"
     source: hosted
-    version: "1.20261126.2"
+    version: "1.20261230.1"
   shelf:
     dependency: transitive
     description:

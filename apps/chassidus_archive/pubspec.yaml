@@ -23,8 +23,14 @@ dependencies:
   # The AI-made notes on the class page (a class page plugin).
   class_notes:
     path: ../../packages/class_notes
+  # The search page, and the server that searches by meaning.
+  class_search:
+    path: ../../packages/class_search
   offline:
     path: ../../packages/offline
+  # Sign-in, and what is saved synced between devices.
+  account:
+    path: ../../packages/account
   # Goals of classes, and of the text's chapters.
   goals:
     path: ../../packages/goals
@@ -44,9 +50,16 @@ dependencies:
   flutter_riverpod: ^3.4.3
   hive_ce: ^2.19.3
   just_audio_background: ^0.0.1-beta.17
-  # Everything but the audio, from the chassidus-archive repository.
-  chassidus_archive_data: ^1.2.0
-  chassidus_archive_snapshot: ^1.20261225.0
+  # Everything but the audio is downloaded: from where, and how it is read, by
+  # the chassidus-archive repository's package. It is also on pub.dev, which
+  # needs a release for each change.
+  app_data:
+    path: ../../packages/app_data
+  chassidus_archive_data:
+    git:
+      url: https://github.com/yringler/chassidus-archive.git
+      path: dart/chassidus_archive_data
+      ref: 34491797056724b949ec370cd4a2506204aa6fae
 
 dev_dependencies:
   integration_test:
@@ -56,6 +69,7 @@ dev_dependencies:
   app_core:
     path: ../../packages/app_core
   archive: ^4.0.0
+  http: ^1.2.0
   flutter_lints: ^6.0.0
   icons_launcher: ^3.1.0
 

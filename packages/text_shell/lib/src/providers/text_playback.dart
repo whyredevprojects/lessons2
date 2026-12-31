@@ -8,6 +8,7 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
 import '../data/text_settings.dart';
 import '../reader/reader_model.dart';
+import '../reader/shiur.dart';
 import 'from_start_offer.dart';
 import 'text_providers.dart';
 
@@ -19,8 +20,8 @@ enum LinePlayNote {
   /// teacher (which recording reads the line doesn't matter to them).
   none,
 
-  /// The reader's teacher ([teacherInEffect]) has no class on the line, so
-  /// another teacher's plays.
+  /// The reader's shiur ([teacherInEffect]) doesn't read the line, so
+  /// another plays: the same teacher's when one does.
   otherTeacher,
 
   /// No class is chosen and the saved teacher has no classes on the chapter
@@ -184,6 +185,9 @@ class TextPlayback {
     final request = ++_requests;
     final before = _ref.read(playbackProvider);
     _ref.read(followedChapterProvider.notifier).set(chapterKey);
+    if (_ref.read(seriesFollowsClassProvider)) {
+      unawaited(_rememberShiurOf(chapterKey, lectureId));
+    }
     if (before.currentLecture?.id == lectureId && before.error == null) {
       if (before.isLoading) return true;
       final part = await _partOn(chapterKey, lectureId, before.position);
@@ -209,6 +213,36 @@ class TextPlayback {
         .read(playbackProvider.notifier)
         .load(lecture, startAt: part?.start, startPlaying: now.isPlaying);
     return true;
+  }
+
+  /// The part of shiur [seriesId] on [data]'s chapter to go on with
+  /// ([shiurStart]), by the places saved.
+  Future<ChapterAlignmentsLecture?> partToGoOnWith(
+    String chapterKey,
+    ChapterAlignments data,
+    String seriesId,
+  ) async {
+    final about = await _ref.read(classPartsProvider(chapterKey).future);
+    final parts = partsOf(data, seriesId);
+    final state = _ref.read(userStateDataSourceProvider);
+    final saved = await Future.wait([
+      for (final p in parts) state.getPlaybackPosition(p.id),
+    ]);
+    return shiurStart(data, parts, {
+      for (final s in saved.nonNulls) s.lectureId: s,
+    }, beside: (id) => about[id]?.beside ?? false)?.part;
+  }
+
+  /// Makes the shiur of a class chosen on [chapterKey] the reader's, so the
+  /// next chapter opens with it.
+  Future<void> _rememberShiurOf(String chapterKey, String lectureId) async {
+    final data = await _alignments(chapterKey);
+    final index = data?.lectureIndex(lectureId);
+    if (data == null || index == null) return;
+    final l = data.lectures[index];
+    await _ref
+        .read(textSettingsProvider.notifier)
+        .setPreferredSeries(l.seriesId, teacher: l.teacher);
   }
 
   /// Where class [lectureId] starts on [chapterKey], and the offer of its
@@ -264,18 +298,36 @@ class TextPlayback {
     }
   }
 
-  /// [line]'s refs, best first, for [teacherId] and the chosen class
-  /// [selected] (the package's rule; see [playLine]).
+  /// [line]'s refs, best first, for the shiur [teacherId] and the chosen
+  /// class [selected] (the package's rule; see [playLine]); after them, that
+  /// teacher's other shiurim come before anyone else's.
   List<ChapterAlignmentsRef> _ranked(
     ChapterAlignments data,
     ChapterAlignmentsLine line,
     String? teacherId,
     int? selected,
-  ) => data.playableRefs(
-    line,
-    RefPreference(seriesId: teacherId, currentLecture: selected),
-    selected,
-  );
+  ) {
+    final refs = data.playableRefs(
+      line,
+      RefPreference(seriesId: teacherId, currentLecture: selected),
+      selected,
+    );
+    final teacher = data.series
+        .where((s) => s.id == teacherId)
+        .firstOrNull
+        ?.teacher;
+    if (teacher == null) return refs;
+    int rank(ChapterAlignmentsRef r) {
+      final l = data.lectures[r.lecture];
+      return r.lecture == selected || l.seriesId == teacherId
+          ? 0
+          : l.teacher == teacher
+          ? 1
+          : 2;
+    }
+
+    return [for (var at = 0; at < 3; at++) ...refs.where((r) => rank(r) == at)];
+  }
 
   /// Plays the best class for [lineId] from where it reads that line: the
   /// chosen class (the one loaded) when it reads the line, else a class of
@@ -301,7 +353,7 @@ class TextPlayback {
     final settings = _ref.read(textSettingsProvider);
     final teacher = data.chooseSeries(
       settings.preferredSeriesId,
-      savedTeacher: settings.preferredTeacher,
+      savedTeacher: settings.preferredTeacher ?? settings.preferredSeriesId,
     );
     final own = teacherInEffect(data, selected, teacher.series?.id);
     final ranked = _ranked(data, line, own, selected);
