@@ -41,6 +41,17 @@ final class FoundMoment {
   final String title;
 }
 
+/// What is said inside the classes on a text, nearest in meaning first.
+final class FoundInside {
+  const FoundInside(this.moments, {this.searchedFor});
+
+  final List<FoundMoment> moments;
+
+  /// What was looked for in place of the text, when that depended on the day:
+  /// "this week's parsha" by its name. Else null.
+  final String? searchedFor;
+}
+
 /// What an app can search. The first two are asked on every change of the
 /// text, and answered from the device.
 abstract interface class ClassSearchSource {
@@ -58,9 +69,9 @@ abstract interface class ClassSearchSource {
   /// Classes by their titles, best first.
   FoundClasses classes(String text);
 
-  /// What is said inside the classes, nearest in meaning first. Throws when
-  /// it can't be asked: with no connection, say.
-  Future<List<FoundMoment>> moments(String text);
+  /// What is said inside the classes. Throws when it can't be asked: with no
+  /// connection, say.
+  Future<FoundInside> moments(String text);
 }
 
 /// The app's own; there is no search without one.

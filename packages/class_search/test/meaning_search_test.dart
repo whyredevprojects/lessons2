@@ -15,6 +15,7 @@ void main() {
         return http.Response.bytes(
           utf8.encode(
             jsonEncode({
+              'meant': {'q': 'joy in Parshas Shemos'},
               'hits': [
                 {
                   'id': 'yt:1',
@@ -37,7 +38,9 @@ void main() {
         );
       }),
     );
-    expect(await search.near('מה זה שמחה & joy'), [
+    final (:parts, :searchedFor) = await search.near('מה זה שמחה & joy');
+    expect(searchedFor, 'joy in Parshas Shemos');
+    expect(parts, [
       (
         id: 'yt:1',
         at: const Duration(milliseconds: 61500),

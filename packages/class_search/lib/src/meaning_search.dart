@@ -5,6 +5,10 @@ import 'package:http/http.dart' as http;
 /// A part of a class near to a question in meaning, as the server names it.
 typedef NearPart = ({String id, Duration at, String? en, String? he});
 
+/// What the server found: the [parts], nearest first, and what it searched for
+/// where that depended on the day ("this week's parsha"); else null.
+typedef NearFound = ({List<NearPart> parts, String? searchedFor});
+
 /// The archive's search by meaning (chassidus-archive `sites/apps/search`):
 /// the question is sent, and nothing about who asks.
 class MeaningSearch {
@@ -16,8 +20,8 @@ class MeaningSearch {
 
   static const _patience = Duration(seconds: 10);
 
-  /// Nearest first; empty when nothing there is near.
-  Future<List<NearPart>> near(String text) async {
+  /// No parts when nothing there is near.
+  Future<NearFound> near(String text) async {
     final url = server.replace(
       path: '/v1/search',
       queryParameters: {'q': text},
@@ -27,10 +31,13 @@ class MeaningSearch {
       throw http.ClientException('${response.statusCode}', url);
     }
     final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
-    return [
-      for (final hit in (body['hits'] as List).cast<Map<String, Object?>>())
-        nearPart(hit),
-    ];
+    return (
+      parts: [
+        for (final hit in (body['hits'] as List).cast<Map<String, Object?>>())
+          nearPart(hit),
+      ],
+      searchedFor: (body['meant'] as Map?)?['q'] as String?,
+    );
   }
 }
 

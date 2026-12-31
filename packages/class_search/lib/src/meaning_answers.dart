@@ -11,6 +11,7 @@ typedef WrittenAnswer = ({
   String? key,
   ({int id, DateTime at})? saved,
   Uri? link,
+  String? question,
 });
 typedef WrittenBefore = ({
   String question,
@@ -117,6 +118,7 @@ class MeaningAnswers {
       final String link => Uri.tryParse(link),
       _ => null,
     },
+    question: body['q'] as String?,
   );
 
   /// What the account asked before, the last first; empty when there is no

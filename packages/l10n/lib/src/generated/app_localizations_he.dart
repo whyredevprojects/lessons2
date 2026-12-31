@@ -2044,6 +2044,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get searchByTitle => 'לפי הכותרת';
 
   @override
+  String searchedFor(String text) {
+    return 'החיפוש היה על: $text';
+  }
+
+  @override
   String get searchInside => 'בתוך השיעורים';
 
   @override

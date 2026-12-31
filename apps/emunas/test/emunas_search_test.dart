@@ -112,7 +112,9 @@ void main() {
       ]);
       expect(
         [
-          for (final m in await search(catalog).moments('what is joy?'))
+          for (final m in (await search(
+            catalog,
+          ).moments('what is joy?')).moments)
             (m.lecture.id, m.at.inMilliseconds, m.title),
         ],
         [
@@ -132,14 +134,15 @@ void main() {
 
     test('asks for the languages that are shown, and shows no other', () async {
       answer = found([('a', 1), ('seudah', 1)]);
-      final moments = await search(catalog, hidden: {'yi'}).moments('joy');
+      final moments = (await search(catalog, hidden: {'yi'}).moments('joy'))
+          .moments;
       expect(sent.url.queryParameters['audio'], 'en');
       expect(moments.single.lecture.id, 'a');
     });
 
     test('nothing to look for finds nothing; a failure is thrown', () async {
       answer = http.Response('{"error":"bad_request","param":"q"}', 400);
-      expect(await search(catalog).moments('??'), isEmpty);
+      expect((await search(catalog).moments('??')).moments, isEmpty);
       answer = http.Response('{"error":"rate_limited"}', 429);
       expect(search(catalog).moments('joy'), throwsException);
     });

@@ -1391,6 +1391,11 @@
   },
   "searchCoverGrows": "Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.",
   "searchByTitle": "By title",
+  "searchedFor": "Searched for: {text}",
+  "@searchedFor": {
+    "description": "What was looked for in place of what was typed: this week's parsha by its name",
+    "placeholders": {"text": {"type": "String"}}
+  },
   "searchInside": "Inside the classes",
   "searchByAi": "Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.",
   "searchNoConnection": "Searching inside the classes needs an internet connection.",
