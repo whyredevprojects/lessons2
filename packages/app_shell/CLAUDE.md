@@ -20,7 +20,10 @@ opens the library.
 (`library_config.dart`, overridden by the app): the title, the home page's
 header, About, the languages of its classes, the class page's plugins, something under the mini
 player, buttons in every page's app bar, what can be done with a page's classes
-(`ItemsAction`), and tabs of its own after the library's. Its defaults add
+(`ItemsAction`), and tabs of its own after the library's. With
+`slimNavigation`, Favorites is a page opened from the menu instead of a tab,
+Downloads is in the menu alone, and the menu's button stands beside Back, so
+that neither is further away on any page. Its defaults add
 nothing; keep it that way, so an app that sets none sees no change.
 
 ### The class page's slot (`lib/lecture_page_plugin.dart`)
@@ -95,7 +98,7 @@ what the app offers. A shell with a text adds rows about reading it
 (`reading_settings.dart`).
 
 **The menu** (`app_menu.dart`, a drawer, in every app and shell) lists
-Downloads, Settings and About. Settings says "Language" in both languages, so
+Favorites (with `slimNavigation`), Downloads, Settings and About. Settings says "Language" in both languages, so
 that whoever can't read the one in use finds the way out. Its button takes the app
 bar's leading place wherever there is no Back.
 
@@ -132,9 +135,10 @@ Breadcrumbs are derived from the destination's `parentId` chain by
   already has it (`openCrumb`), and jumps otherwise. Links from another tab
   or from the shell (favorites, progress, the mini player outside the
   library's tab) are jumps and use `go`; they leave the library's tab at
-  `[/, target]`, so Back from there goes to the library's home. go_router 18 *can*
-  push across branches, but the page then lands in the tab it was pushed
-  from; we don't rely on that.
+  `[/, target]`, so Back from there goes to the library's home. The one
+  exception is a tab with `opensLibraryPages` (the search): go_router puts a
+  page pushed from another branch in the tab it was pushed from, and there
+  that is what is wanted, so that Back returns to the results.
 - **Back.** The app bar's back button (`tabBack`) shows while the current
   tab can go back. `TabBackScope` sends system Back at another tab's root
   to the start tab (the saved start screen); at the start tab's root the

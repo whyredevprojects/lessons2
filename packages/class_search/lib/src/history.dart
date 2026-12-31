@@ -2,6 +2,7 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'answer_source.dart';
+import 'share_answer.dart';
 
 /// What the listener asked before, under the empty search box. A question is
 /// opened by being searched again.
@@ -13,6 +14,8 @@ class History extends StatelessWidget {
     required this.onOpen,
     required this.delete,
     required this.onDeleted,
+    required this.share,
+    required this.onLink,
     super.key,
   });
 
@@ -26,6 +29,10 @@ class History extends StatelessWidget {
   /// Deletes one on the server, or with null all; false when that failed.
   final Future<bool> Function(int? id) delete;
   final ValueChanged<int?> onDeleted;
+
+  /// Makes one public; null when that failed.
+  final Future<Uri?> Function(int id) share;
+  final void Function(int id, Uri? link) onLink;
 
   Future<void> _delete(BuildContext context, SavedAnswer? one) async {
     final done = await showDialog<bool>(
@@ -95,10 +102,22 @@ class History extends StatelessWidget {
                   if (one.answer.link != null) words.answerPublicTag,
                 ]),
               ),
-              trailing: IconButton(
-                tooltip: words.historyDelete(isolated(one.question)),
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _delete(context, one),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (one.answer.paragraphs.isNotEmpty && !one.reported)
+                    ShareAnswer.row(
+                      question: one.question,
+                      link: one.answer.link,
+                      share: () => share(one.id),
+                      onLink: (link) => onLink(one.id, link),
+                    ),
+                  IconButton(
+                    tooltip: words.historyDelete(isolated(one.question)),
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(context, one),
+                  ),
+                ],
               ),
               onTap: () => onOpen(one),
             ),

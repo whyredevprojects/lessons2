@@ -19,8 +19,7 @@ LibraryConfig emunasLibrary(
   classLanguages: ClassLanguages({
     for (final area in catalog.areas) area.id: area.classes.length,
   }),
-  appBarActions: const [SearchButton(), LanguageFilterButton()],
-  pages: [classSearchRoute()],
+  appBarActions: const [LanguageFilterButton()],
   title: 'Emunas',
   homeHeader: (_) => const MashgiachHeader(),
   onAbout: showEmunasAbout,
@@ -28,6 +27,7 @@ LibraryConfig emunasLibrary(
   underMiniPlayer: (_) => const FromStartBar(),
   itemsActions: const [SetGoalAction()],
   tabs: [
+    classSearchTab(),
     LibraryTab(
       name: 'tanya',
       label: tanyaName,

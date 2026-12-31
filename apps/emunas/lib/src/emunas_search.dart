@@ -21,9 +21,9 @@ class EmunasSearch implements ClassSearchSource {
   @override
   String get hint => content.words.pick(
     en:
-        'A parsha, a time of the year, a title, or a question in your own '
+        'Type a parsha, a time of the year, a title, or a question in your own '
         'words, in English, Yiddish or Hebrew.',
-    he: 'פרשה, זמן, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.',
+    he: 'הקלידו פרשה, זמן, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.',
   );
 
   /// All but a few recordings that nobody could make out.

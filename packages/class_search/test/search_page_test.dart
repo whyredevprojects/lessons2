@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 /// The search in a lecture-library app, by taps.
 
@@ -202,10 +203,7 @@ void main() {
           FakeDownloadSettingsRepository(),
         ),
         libraryConfigProvider.overrideWithValue(
-          LibraryConfig(
-            appBarActions: const [SearchButton()],
-            pages: [classSearchRoute()],
-          ),
+          LibraryConfig(tabs: [classSearchTab()], slimNavigation: true),
         ),
         classSearchSourceProvider.overrideWithValue(source),
         classAnswersProvider.overrideWithValue(answers),
@@ -222,7 +220,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Search'));
+    await tester.tap(find.byKey(TestKeys.navSearch));
     await tester.pumpAndSettle();
   }
 
@@ -230,6 +228,77 @@ void main() {
     await tester.enterText(find.byType(TextField), text);
     await tester.pump();
   }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+
+  String shown(WidgetTester tester) =>
+      tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+  testWidgets('the tab opens on what it can do, without the keyboard; a second '
+      'tap goes to the box', (tester) async {
+    await pump(tester, withAnswers: (_) {});
+    expect(find.text('Search inside the classes'), findsOne);
+    expect(find.textContaining('AI can also write'), findsOne);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tap(find.byKey(TestKeys.navSearch));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('a question to try is asked with a tap', (tester) async {
+    await pump(tester);
+    expect(find.textContaining('AI can also write'), findsNothing);
+    await tester.tap(find.text('Why did Hashem create the world?'));
+    await tester.pump();
+    expect(source.asked, ['Why did Hashem create the world?']);
+  });
+
+  testWidgets('Back from a class returns to the results, and the tab keeps '
+      'them', (tester) async {
+    await pump(tester);
+    await type(tester, 'reb');
+    source.answer.complete(const []);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title 0'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TestKeys.page('lecture')).hitTestable(), findsOne);
+    await tester.tap(find.byKey(TestKeys.appBarBack));
+    await tester.pumpAndSettle();
+    expect(find.text('Title 0').hitTestable(), findsOne);
+    expect(shown(tester), 'reb');
+
+    await tester.tap(find.byKey(TestKeys.navHome));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(TestKeys.navSearch));
+    await tester.pumpAndSettle();
+    expect(shown(tester), 'reb');
+    expect(source.asked, ['reb']);
+  });
+
+  testWidgets('Favorites, from the menu, open over the class and go back to '
+      'it', (tester) async {
+    await pump(tester);
+    expect(find.byKey(TestKeys.navFavorites), findsNothing);
+    expect(find.byKey(TestKeys.downloadsAction), findsNothing);
+    await type(tester, 'reb');
+    source.answer.complete(const []);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title 0'));
+    await tester.pumpAndSettle();
+    // The menu is there beside Back.
+    await tester.tap(find.byKey(TestKeys.menuButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(TestKeys.menuFavorites));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TestKeys.page('favorites')).hitTestable(), findsOne);
+    await back(tester);
+    expect(find.byKey(TestKeys.page('lecture')).hitTestable(), findsOne);
+    await back(tester);
+    expect(find.text('Title 0').hitTestable(), findsOne);
+  });
 
   testWidgets('names at once; the server once the typing rests', (
     tester,
@@ -574,12 +643,12 @@ void main() {
       await pump(tester, withAnswers: had);
       source.answer.complete(const []);
       await tap(find.textContaining('what is joy'));
-      await tap(find.text('Share'));
+      await tap(find.text('Share this answer'));
       expect(find.text('Make this answer public?'), findsOne);
       expect(find.textContaining('Anyone with the link'), findsOne);
       await tap(find.text('Cancel'));
       expect(answers!.shared, isEmpty);
-      await tap(find.text('Share'));
+      await tap(find.text('Share this answer'));
       await tap(find.text('Create link'));
       expect(find.textContaining('The link wasn’t made'), findsOne);
       answers!.link = Uri.parse('https://example.org/a/x');
@@ -598,13 +667,37 @@ void main() {
       await tap(find.text('Cancel'));
       await tap(find.textContaining('what is joy'));
       // The link is there already: nothing to confirm.
-      await tap(find.text('Share'));
+      await tap(find.text('Share this answer'));
       expect(find.text('Your link is ready'), findsOne);
       await tap(find.text('Close'));
       await tap(find.text('Take down'));
       await tap(find.text('Take down').last);
       expect(find.textContaining('Kept until'), findsOne);
       expect(find.textContaining('Public: anyone'), findsNothing);
+    });
+
+    testWidgets('are shared from the list, but not one that was reported', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        withAnswers: (a) => a
+          ..had = [
+            a.before(28, 'what is joy'),
+            a.before(27, 'what is fear', reported: true),
+          ]
+          ..link = Uri.parse('https://example.org/a/x'),
+      );
+      expect(find.byTooltip(RegExp('^Share the answer')), findsOne);
+      await tester.tap(find.byTooltip(RegExp('^Share the answer')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create link'));
+      await tester.pumpAndSettle();
+      expect(answers!.shared, [28]);
+      expect(find.text('https://example.org/a/x'), findsOne);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Public ones stay'), findsOne);
     });
 
     testWidgets('has a new answer on top, and one that was reported marked', (
