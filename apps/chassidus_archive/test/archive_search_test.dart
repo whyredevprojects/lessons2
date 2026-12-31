@@ -40,6 +40,22 @@ void main() {
     for (var i = 0; i < found.length; i++) found.at(i).id,
   ];
 
+  test('names are searched as plain words', () {
+    const plain = {
+      '': '',
+      ' ״ - ': '',
+      'Tanya, Ch. 12': ' tanya ch 12',
+      "The Rebbe's  Ma'amar": ' the rebbes maamar',
+      'ד״ה בְּרֵאשִׁית ה׳תשי"א': ' דה בראשית התשיא',
+      'פרק־א (ב)': ' פרק א ב',
+      'Café – ½ Ünï': ' café ½ ünï',
+      '🎵 ניגון': ' ניגון',
+    };
+    for (final MapEntry(key: text, :value) in plain.entries) {
+      expect(plainText(text), value, reason: text);
+    }
+  });
+
   test('counts every class of the catalog, whatever is hidden', () {
     final all = index.catalog.recordings.length;
     expect(search().covered, (inside: 0, all: all));
@@ -87,36 +103,54 @@ void main() {
     );
   });
 
-  test('an answer names every source, and plays the classes it has', () async {
-    final answer = await ArchiveAnswers(
+  test('an answer names every source, and plays the classes it has, and so '
+      'does one that was saved', () async {
+    final written = {
+      'id': 3,
+      'at': 0,
+      'paragraphs': [
+        ['Joy', 1, 2],
+      ],
+      'sources': [
+        for (final (i, id) in ['yi1', 'not-here-yet'].indexed)
+          {
+            'n': i + 1,
+            'id': id,
+            's': 60,
+            'title': ['Part of $id', null],
+          },
+      ],
+    };
+    final answers = ArchiveAnswers(
       ArchiveContent(index, PagesSeen(), words: englishWords, hidden: {'yi'}),
       MeaningAnswers(
         Uri.parse('https://search.example'),
+        token: 't',
         client: MockClient(
-          (_) async => http.Response(
-            jsonEncode({
-              'paragraphs': [
-                ['Joy', 1, 2],
-              ],
-              'sources': [
-                for (final (i, id) in ['yi1', 'not-here-yet'].indexed)
-                  {
-                    'n': i + 1,
-                    'id': id,
-                    's': 60,
-                    'title': ['Part of $id', null],
-                  },
-              ],
-            }),
+          (r) async => http.Response(
+            jsonEncode(
+              r.url.path == '/v1/saved'
+                  ? {
+                      'saved': [
+                        {...written, 'q': 'joy', 'reported': false},
+                      ],
+                    }
+                  : written,
+            ),
             200,
           ),
         ),
       ),
       openSignIn: (_) {},
-    ).ask('joy');
-    expect(
-      [for (final s in answer.sources) (s.title, s.moment?.lecture.id)],
-      [('Part of yi1', 'yi1'), ('Part of not-here-yet', null)],
     );
+    final saved = (await answers.saved()).single;
+    expect((saved.id, saved.question), (3, 'joy'));
+    for (final answer in [await answers.ask('joy'), saved.answer]) {
+      expect(answer.saved?.id, 3);
+      expect(
+        [for (final s in answer.sources) (s.title, s.moment?.lecture.id)],
+        [('Part of yi1', 'yi1'), ('Part of not-here-yet', null)],
+      );
+    }
   });
 }

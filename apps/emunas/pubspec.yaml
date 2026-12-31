@@ -1,7 +1,7 @@
 name: emunas
 description: The shiurim of Harav Moshe Wolfson zt"l.
 publish_to: none
-version: 1.0.0
+version: 1.1.0
 
 environment:
   sdk: ^3.13.0
@@ -42,9 +42,11 @@ dependencies:
     path: ../../packages/study_guide
   flutter_riverpod: ^3.4.3
   just_audio_background: ^0.0.1-beta.17
-  # The catalog and the notes of each class, from the emunas repository.
-  emunas_data: ^1.1.0
-  emunas_snapshot: ^1.20261224.2
+  # The catalog and the notes of each class: downloaded, and how the emunas
+  # repository's files are read.
+  app_data:
+    path: ../../packages/app_data
+  emunas_data: ^1.2.0
   # The Tanya, from Sefaria.
   seforim_offline: ^0.1.0
 
@@ -57,6 +59,11 @@ dev_dependencies:
     path: ../../packages/app_core
   flutter_lints: ^6.0.0
   url_launcher_platform_interface: ^2.3.2
+  # The data the tests read, as it was on one day. Never a dependency of the
+  # app: its 17 MB would be in it.
+  emunas_snapshot: ^1.20261231.0
+  crypto: ^3.0.0
+  http: ^1.0.0
   icons_launcher: ^3.1.0
 
 flutter:

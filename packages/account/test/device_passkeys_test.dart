@@ -93,6 +93,23 @@ void main() {
   _Phone phone([AvailabilityType? has]) =>
       PasskeysPlatform.instance = _Phone(has ?? _android());
 
+  test('are for pages of the domain they belong to', () {
+    bool may(String page) => isPasskeyPage(Uri.parse(page));
+    expect(may('https://app.shiurim.torahlearningtools.com/#/account'), isTrue);
+    expect(may('https://app-staging.shiurim.torahlearningtools.com/'), isTrue);
+    expect(may('https://archive-pr-1.lessons2.pages.dev/'), isFalse);
+    expect(may('https://eviltorahlearningtools.com/'), isFalse);
+    expect(may('http://localhost:8080/'), isFalse);
+  });
+
+  test('made in a browser are called by the device', () {
+    const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
+    const android = 'Mozilla/5.0 (Linux; Android 16; K)';
+    expect(browserDeviceName(mac), 'Mac');
+    expect(browserDeviceName(android), 'Android');
+    expect(browserDeviceName('?'), 'Web');
+  });
+
   test('are there for a phone with a screen lock', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);

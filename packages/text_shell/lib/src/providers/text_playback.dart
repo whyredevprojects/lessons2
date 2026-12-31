@@ -479,7 +479,8 @@ class TextPlayback {
 
   /// The chapter class [lectureId] is on at [position], of those it reads
   /// ([chapters], at least one): the one with the last line it reached, else
-  /// the one it reads first.
+  /// the one it reads first. A chapter it reads no line of counts from where
+  /// the class comes to it.
   Future<String> chapterAt(
     String lectureId,
     List<String> chapters,
@@ -499,16 +500,21 @@ class TextPlayback {
         complete = false;
         continue;
       }
-      for (final line in data.lines) {
-        for (final r in line.refs) {
-          if (r.lecture != index) continue;
-          if (r.startSeconds <= t && r.startSeconds > reached) {
-            reached = r.startSeconds;
-            best = key;
-          } else if (!reached.isFinite && r.startSeconds < first) {
-            first = r.startSeconds;
-            best = key;
-          }
+      final read = [
+        for (final line in data.lines)
+          for (final r in line.refs)
+            if (r.lecture == index) r.startSeconds,
+      ];
+      for (final start
+          in read.isEmpty
+              ? [data.lectures[index].chapterStartSeconds ?? 0.0]
+              : read) {
+        if (start <= t && start > reached) {
+          reached = start;
+          best = key;
+        } else if (!reached.isFinite && start < first) {
+          first = start;
+          best = key;
         }
       }
     }

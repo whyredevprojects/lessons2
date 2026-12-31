@@ -724,6 +724,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notWholeText => 'Not the whole text';
 
   @override
+  String get noFollowAlong => 'Doesn\'t follow along in the text';
+
+  @override
   String get startShiur => 'Start';
 
   @override
@@ -1577,6 +1580,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.';
 
   @override
+  String get accountCodeHelpLink =>
+      'Tap the button in the email on this device, or type the code here. If the email isn\'t there, look in spam.';
+
+  @override
+  String get accountLinkQuestion => 'Sign in on this device?';
+
+  @override
+  String get accountLinkSwitch =>
+      'You\'re signed in as another address. This will sign that account out:';
+
+  @override
+  String get accountLinkDead =>
+      'This link has expired or was already used. Use the newest email, or get a new code.';
+
+  @override
+  String get accountSigningIn => 'Signing in…';
+
+  @override
   String get accountContinue => 'Continue';
 
   @override
@@ -1799,7 +1820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPasskeysDetail =>
-      'They sign you in without a code: in our phone apps, and on accounts.torahlearningtools.com.';
+      'They sign you in without a code: in our apps, and on accounts.torahlearningtools.com.';
 
   @override
   String get accountUsePasskey => 'Use fingerprint, face or screen lock';
@@ -1809,11 +1830,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPasskeyExplain =>
-      'Next time, unlock your phone to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the phone; we never get them.';
+      'Next time, unlock your device to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the device; we never get them.';
 
   @override
   String get accountPasskeyShared =>
-      'Anyone who can unlock this phone will be able to sign in to your account. Add one only on a phone that is yours.';
+      'Anyone who can unlock this device will be able to sign in to your account. Add one only on a device that is yours.';
 
   @override
   String get accountPasskeyAdded => 'Passkey added';
@@ -1824,7 +1845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPasskeyExists =>
-      'This phone already has a passkey for your account.';
+      'This device already has a passkey for your account.';
 
   @override
   String get accountPasskeyFailed =>
@@ -1972,7 +1993,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerReport => 'Report this answer';
 
   @override
-  String get answerReported => 'Reported. Thank you.';
+  String get answerReported =>
+      'Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.';
+
+  @override
+  String get answerAgain => 'Ask again';
+
+  @override
+  String get answerSaved =>
+      'The question and its answer are saved for you for 30 days. You can delete them at any time.';
+
+  @override
+  String answerFrom(String date, String until) {
+    return 'Your saved answer from $date. Kept until $until.';
+  }
+
+  @override
+  String get historyTitle => 'Your recent questions';
+
+  @override
+  String get historyKept =>
+      'Each answer is kept for 30 days from when you asked.';
+
+  @override
+  String historyAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString questions';
+  }
+
+  @override
+  String historyDelete(String question) {
+    return 'Delete the question: $question';
+  }
+
+  @override
+  String get historyDeleteQuestion => 'Delete this question and its answer?';
+
+  @override
+  String get historyDeleteAllQuestion =>
+      'Delete all your questions and their answers?';
+
+  @override
+  String get historyDeleteDetail =>
+      'They will be gone from the site and from the app.';
+
+  @override
+  String get historyDeleted => 'Deleted.';
+
+  @override
+  String get historyDeleteFailed => 'Not deleted. Try again in a moment.';
 
   @override
   String get answerReportFailed =>

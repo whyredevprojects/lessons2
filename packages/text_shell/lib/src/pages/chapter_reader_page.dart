@@ -740,7 +740,15 @@ class _ChapterReaderPageState extends ConsumerState<ChapterReaderPage> {
                     selectedDownloaded: chosenDownloaded,
                     onOpenParts: _openClasses,
                     followAlong: follow,
-                    onFollowAlong: _settings.setFollowAlong,
+                    // Off while there is nothing to follow: the class in the
+                    // player, or every one here, is without line times.
+                    onFollowAlong:
+                        index != null &&
+                            (chosen == null
+                                ? index.followed.isNotEmpty
+                                : index.followed.contains(chosen.id))
+                        ? _settings.setFollowAlong
+                        : null,
                     readingOptions: (_) => _ReadingOptionsBinding(
                       scope: _scope,
                       onFontScale: _setFontScale,
@@ -966,12 +974,20 @@ class _ClassSheetBinding extends ConsumerWidget {
     final (:teacher, :chosen, :classes, own: mine) = ref.watch(
       readerClassChoiceProvider(chapterKey),
     );
+    final followed = ref
+        .watch(chapterFollowIndexProvider(chapterKey))
+        .value
+        ?.followed;
     final downloads = ref.watch(downloadsSupportedProvider);
     final content = ref.watch(contentDataSourceProvider);
     return ClassSheet(
       classes: classes,
       selectedId: chosen?.id,
       parts: ref.watch(classPartsProvider(chapterKey)).value ?? const {},
+      unfollowed: {
+        for (final c in classes)
+          if (followed != null && !followed.contains(c.id)) c.id,
+      },
       onSelect: onSelect,
       title: teacher?.title,
       header: downloads && teacher != null && mine.length >= 2

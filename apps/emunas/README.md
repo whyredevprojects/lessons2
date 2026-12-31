@@ -2,7 +2,7 @@
 
 Flutter app for the shiurim of Harav Moshe Wolfson zt"l: the English and
 Yiddish classes by parsha, zman and series, with notes on each. Everything
-but the audio is in the app.
+but the audio is kept on the device.
 
 ```sh
 cd apps/emunas
@@ -13,21 +13,30 @@ flutter build web --release --wasm
 
 ## The data
 
-The catalog and notes come from the
-[emunas](https://github.com/whyredevprojects/emunas) repository, through two
-pub.dev packages: [emunas_data](https://pub.dev/packages/emunas_data), the
-models, and [emunas_snapshot](https://pub.dev/packages/emunas_snapshot), the
-files. `pubspec.lock` pins the snapshot an app build ships; to ship newer
-data, run `flutter pub upgrade emunas_snapshot`. To try data that isn't
-published, build it (that repository's `dart/README.md`) and point a
-git-ignored `pubspec_overrides.yaml` at this workspace's root to it.
+The catalog and notes are not in the app. The first time it is opened it
+downloads what it opens with (0.4 MB), and the notes (17 MB) while it is in
+use; after that it looks for newer data each time it is opened, downloads what
+differs, and opens with it the next time
+([`packages/app_data`](../../packages/app_data/README.md)).
+
+The [emunas](https://github.com/whyredevprojects/emunas) repository builds the
+data and serves it at `app-data.emunas.com` (its `packages/app-data/README.md`):
+what is merged to its `main` reaches everyone who has the app, with no release
+of it. There is no staging copy, so previews and a web build on `localhost`
+read the same. The models are the pub.dev package
+[emunas_data](https://pub.dev/packages/emunas_data).
+
+The tests read the data as it was on one day, from the pub.dev package
+[emunas_snapshot](https://pub.dev/packages/emunas_snapshot), which
+`pubspec.lock` pins; `flutter pub upgrade emunas_snapshot` moves them to a newer
+one. It is a dev dependency, whose files Flutter leaves out of the app.
 
 ### The Tanya
 
 The text comes from the pub.dev package
 [seforim_offline](https://pub.dev/packages/seforim_offline); the app's
-pubspec lists the one book it ships. The times at which classes read its lines
-are in `emunas_snapshot`.
+pubspec lists the one book it ships, inside the app. The times at which classes read its lines
+come with the downloaded data.
 
 ## Web preview
 

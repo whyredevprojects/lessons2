@@ -42,4 +42,26 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a class the text cannot follow says so', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ClassSheet(
+            classes: [_class('A'), _class('B')],
+            unfollowed: const {'B'},
+            onSelect: (_) {},
+          ),
+        ),
+      ),
+    );
+    Finder says(String id) => find.descendant(
+      of: find.byKey(ValueKey('reader-class-$id')),
+      matching: find.textContaining(englishWords.noFollowAlong),
+    );
+    expect(says('A'), findsNothing);
+    expect(says('B'), findsOneWidget);
+  });
 }

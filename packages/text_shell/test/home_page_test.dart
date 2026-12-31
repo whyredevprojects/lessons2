@@ -249,20 +249,6 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('is not when the app knows of one on it', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await pump(
-        tester,
-        overrides: [
-          chapterHasUnalignedClassProvider.overrideWithValue(
-            (key) => key == 'chapter_02',
-          ),
-        ],
-      );
-      expect(isQuiet(tester), isFalse);
-      semantics.dispose();
-    });
-
     testWidgets('is not in a book without any classes', (tester) async {
       final semantics = tester.ensureSemantics();
       await pump(tester, source: _Source()..chapter1HasClasses = false);

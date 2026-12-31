@@ -17,6 +17,8 @@ listening settings go to `api.shiurim.torahlearningtools.com`, to show them on
 their other devices. Both are ours, on Cloudflare. In a web preview the staging
 servers get them instead.
 
+The catalog and notes are downloaded from `app-data.emunas.com` (ours, on
+Cloudflare) when the app is first opened, and what is new in them later.
 Nothing else is fetched or sent. There are no ads, analytics, crash reporting
 or tracking. Signed out, favorites, goals, recents, positions and settings stay
 on the device, and downloads always do; Android may include them in the

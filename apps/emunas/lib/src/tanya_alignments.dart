@@ -10,18 +10,17 @@ import 'package:shaar_hayichud_data/shaar_hayichud_data.dart'
         ChapterAlignmentsLine,
         ChapterAlignmentsRef;
 import 'package:text_shell/text_shell.dart'
-    show
-        SeriesWording,
-        chapterAlignmentsProvider,
-        chapterHasUnalignedClassProvider,
-        textSettingsProvider;
+    show SeriesWording, chapterAlignmentsProvider, textSettingsProvider;
 
 import 'class_labels.dart';
 import 'tanya_chapters.dart';
 
 /// Which Tanya classes read which lines, in every language: each language's
 /// classes are a series of their own to the reader, so its series picker is
-/// the choice of language ([tanyaSeriesWording]).
+/// the choice of language ([tanyaSeriesWording]). A class without timings is
+/// on the chapter it opens ([tanyaChapters]), or on each of those the timings
+/// say it starts, and reads none of their lines: it is counted, picked and
+/// played like the others, without following along.
 class TanyaAlignments {
   TanyaAlignments(this._catalog, this._timings) {
     for (final (:area, :series) in tanyaSeries(_catalog)) {
@@ -42,32 +41,44 @@ class TanyaAlignments {
   Map<String, Map<String, _Chapter>> _read(AppLocalizations words) {
     final areas = <String, Map<String, _Chapter>>{};
     final labels = ClassLabels(_catalog, words);
+    final opens = tanyaChapters(_catalog);
     for (final (:area, series: group) in tanyaSeries(_catalog)) {
       final title = words.languageName(area.id);
       final chapters = areas[area.id] ??= {};
       for (final c in group.classes) {
+        ChapterAlignmentsLecture lecture({required double from}) =>
+            ChapterAlignmentsLecture(
+              id: c.id,
+              url: c.audioUrl,
+              title: labels.title(c),
+              seriesId: group.id,
+              series: title,
+              part: '',
+              durationSeconds: _seconds(c.duration),
+              alignment: '',
+              chapterStartSeconds: from,
+            );
         final readings = _timings.classes[c.id] ?? const <TanyaReading>[];
+        if (readings.isEmpty) {
+          if (_timings.starts[c.id] case final starts?) {
+            for (final s in starts) {
+              (chapters[TanyaChapters.keys[s.chapter]] ??= _Chapter()).lectures
+                  .add(lecture(from: _seconds(s.start)));
+            }
+          } else if (opens[c.id] case final key?) {
+            (chapters[key] ??= _Chapter()).lectures.add(lecture(from: 0));
+          }
+          continue;
+        }
         final started = <String>{};
         for (final r in readings) {
           final key = TanyaChapters.keys[r.chapter];
           final chapter = chapters[key] ??= _Chapter();
           if (started.add(key)) {
             chapter.lectures.add(
-              ChapterAlignmentsLecture(
-                id: c.id,
-                url: c.audioUrl,
-                title: labels.title(c),
-                seriesId: group.id,
-                series: title,
-                part: '',
-                durationSeconds: _seconds(c.duration),
-                alignment: '',
-                // Only what comes before the class's first chapter is an
-                // introduction to offer; a later one starts at its line.
-                chapterStartSeconds: started.length == 1
-                    ? 0
-                    : _seconds(r.start),
-              ),
+              // Only what comes before the class's first chapter is an
+              // introduction to offer; a later one starts at its line.
+              lecture(from: started.length == 1 ? 0 : _seconds(r.start)),
             );
           }
           (chapter.lines[r.lineId] ??= []).add(
@@ -88,7 +99,7 @@ class TanyaAlignments {
   final _areaOfSeries = <String, String>{};
   final _areaOf = <String, String>{};
 
-  /// The classes that read [chapterKey]; null when none does. Those of the
+  /// The classes on [chapterKey]; null when there is none. Those of the
   /// area [first] lead, which makes them the ones the reader starts with; the
   /// others follow in the catalog's order.
   ChapterAlignments? of(
@@ -175,10 +186,6 @@ class TanyaAlignments {
         first: ref.watch(area),
         words: ref.watch(interfaceWordsProvider),
       ),
-    ),
-    // The classes without timings, which only open their chapter.
-    chapterHasUnalignedClassProvider.overrideWithValue(
-      tanyaChapters(_catalog).values.toSet().contains,
     ),
   ];
 }

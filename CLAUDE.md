@@ -29,7 +29,7 @@ lessons2/
 ├── apps/
 │   ├── chassidus_archive/     # The Chassidus archive (app_shell): downloaded catalog, notes and seforim
 │   ├── demo/                  # Flutter app entry point (runnable demo)
-│   ├── emunas/                # Emunas: Harav Moshe Wolfson's shiurim (app_shell), bundled catalog and notes
+│   ├── emunas/                # Emunas: Harav Moshe Wolfson's shiurim (app_shell), downloaded catalog and notes
 │   └── shaar_hayichud/        # Shaar HaYichud: the book's text first (text_shell), real CDN audio
 ├── packages/
 │   ├── l10n/                  # The interface's words, in English and Hebrew, and its language rule
@@ -78,7 +78,8 @@ emunas (apps/emunas)
   ├── text_shell (the Tanya, as a tab: its contents and reader)
   ├── study_guide (beside the Tanya, filled from the classes' notes)
   ├── seforim_offline (the Tanya's text; its own repo)
-  └── emunas_data, emunas_snapshot (catalog and notes; the emunas repo)
+  ├── app_data (downloads the catalog and notes)
+  └── emunas_data (reads them; the emunas repo)
 
 chassidus_archive (apps/chassidus_archive)
   ├── class_notes (a class page plugin) ──> app_shell
@@ -161,10 +162,10 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`demo`** constructs `MockContentDataSource` and `LocalUserStateDataSource`,
   overrides the corresponding providers in a `ProviderScope`, and runs
   `DemoApp`.
-- **`emunas`** maps the catalog and notes bundled from the
+- **`emunas`** maps the catalog and notes of the
   [emunas](https://github.com/whyredevprojects/emunas) repository onto the
   lecture library, with a filter of the spoken languages and an AI-improved
-  version of the audio. The data comes in two pub.dev packages:
+  version of the audio. The data is downloaded (`packages/app_data`):
   [apps/emunas/README.md](apps/emunas/README.md).
 - **`chassidus_archive`** maps the
   [chassidus-archive](https://github.com/yringler/chassidus-archive)

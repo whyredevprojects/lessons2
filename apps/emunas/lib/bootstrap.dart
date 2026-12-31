@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:account/account.dart';
+import 'package:app_data/app_data.dart';
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
-import 'package:class_notes/class_notes.dart';
-import 'package:emunas_data/emunas_data.dart' as em;
-import 'package:emunas_snapshot/emunas_snapshot.dart';
-import 'package:flutter/services.dart';
+import 'package:class_notes/class_notes.dart' hide ClassNotes;
+import 'package:emunas_data/emunas_data.dart' show ClassNotes;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:goals/goals.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:l10n/l10n.dart' show InterfaceLanguage;
 import 'package:material_ui/material_ui.dart';
 import 'package:offline/offline.dart';
 import 'package:seforim_offline/seforim_offline.dart' show SeforimLibrary;
@@ -16,10 +19,12 @@ import 'package:text_shell/text_shell.dart';
 
 import 'emunas_app.dart';
 import 'src/chapter_topics_source.dart';
+import 'src/emunas_app_data.dart';
 import 'src/emunas_audio.dart';
 import 'src/emunas_content_data_source.dart';
 import 'src/emunas_library.dart';
 import 'src/emunas_notes_source.dart';
+import 'src/emunas_theme.dart';
 import 'src/tanya_alignments.dart';
 import 'src/tanya_chapters.dart';
 import 'src/tanya_study_guide.dart';
@@ -58,10 +63,40 @@ Future<void> bootstrapEmunas() async {
     ),
   );
 
-  // Everything but the audio is in the app: nothing is fetched or refreshed.
-  final catalog = em.parseCatalog(await _asset(catalogAsset));
+  // Everything but the audio is kept on the device, once it was downloaded.
+  final data = AppData(emunasData, store: await DataStore.open());
+  var contents = await data.open();
+  if (contents == null) {
+    final appearance = AppearanceMode.fromName(
+      userState.appSettings.appearance,
+    );
+    final (:theme, :darkTheme) = emunasThemes(appearance);
+    runApp(
+      FirstDownloadApp(
+        title: 'Emunas',
+        icon: const EmunasIcon(size: 96),
+        language:
+            InterfaceLanguage.byCode(userState.appSettings.language) ??
+            InterfaceLanguage.forDevice(
+              WidgetsBinding.instance.platformDispatcher.locales,
+            ),
+        theme: theme,
+        darkTheme: darkTheme,
+        themeMode: appearance.themeMode,
+        progress: data.progress,
+        onRetry: data.retry,
+        returning:
+            (await userState.getRecentItems()).isNotEmpty ||
+            (await userState.getFavorites()).isNotEmpty ||
+            goals.read().isNotEmpty,
+      ),
+    );
+    contents = await data.download();
+  }
+  final (:catalog, :timings) = contents;
+  Future<ClassNotes> notesOf(String classId) => loadNotes(data.load, classId);
   final notes = ClassNotesPlugin(
-    source: EmunasNotesSource(catalog),
+    source: EmunasNotesSource(catalog, loadNotes: notesOf),
     languages: await HiveNotesLanguageStore.open(),
   );
   final library = emunasLibrary(
@@ -70,7 +105,6 @@ Future<void> bootstrapEmunas() async {
   );
 
   final tanya = TanyaTextSource(SeforimLibrary(rootBundle.loadString));
-  final timings = em.parseTanyaTimings(await _asset(tanyaTimingsAsset));
   final alignments = TanyaAlignments(catalog, timings);
 
   runApp(
@@ -103,7 +137,7 @@ Future<void> bootstrapEmunas() async {
           layout: TanyaLayout(tanya),
           plugins: [
             tanyaStudyGuide(
-              TanyaStudyGuides(catalog, timings, loadNotes: _notes),
+              TanyaStudyGuides(catalog, timings, loadNotes: notesOf),
               notes: notes,
               alignments: alignments,
             ),
@@ -125,16 +159,14 @@ Future<void> bootstrapEmunas() async {
           (ref) => improvedAudio(ref.watch(interfaceWordsProvider)),
         ),
         lectureTopicsSourceProvider.overrideWithValue(
-          ChapterTopicsSource(catalog, loadNotes: _notes),
+          ChapterTopicsSource(catalog, loadNotes: notesOf),
         ),
       ],
-      child: AccountHost(router: appRouterProvider, child: const EmunasApp()),
+      child: AccountHost(
+        router: appRouterProvider,
+        child: EmunasApp(download: data.progress),
+      ),
     ),
   );
+  unawaited(data.keepUpToDate());
 }
-
-Future<em.ClassNotes> _notes(String classId) async =>
-    em.parseClassNotes(await _asset(notesAsset(classId)));
-
-Future<Uint8List> _asset(String key) async =>
-    Uint8List.sublistView(await rootBundle.load(key));

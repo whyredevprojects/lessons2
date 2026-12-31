@@ -94,16 +94,30 @@ class MashgiachHeader extends StatelessWidget {
 /// The page's section on the app is in the emunas repository.
 final privacyPolicy = Uri.parse('https://emunas.com/privacy/');
 
+class EmunasIcon extends StatelessWidget {
+  const EmunasIcon({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size / 4),
+    child: Image.asset(
+      'assets/icon/icon.png',
+      width: size,
+      height: size,
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
 void showEmunasAbout(BuildContext context) {
   final theme = Theme.of(context);
   final words = context.l10n;
   showAboutDialog(
     context: context,
     applicationName: 'Emunas',
-    applicationIcon: ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.asset('assets/icon/icon.png', width: 48, height: 48),
-    ),
+    applicationIcon: const EmunasIcon(size: 48),
     children: [
       Text(
         words.pick(

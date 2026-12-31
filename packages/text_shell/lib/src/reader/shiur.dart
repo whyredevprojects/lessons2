@@ -25,7 +25,8 @@ final class Shiur {
   /// How long its parts are together.
   final double seconds;
 
-  /// Whether it reads nearly every line that any shiur reads here.
+  /// Whether it reads nearly every line that any shiur reads here, or, with
+  /// a part whose lines aren't known, may.
   final bool whole;
 }
 
@@ -36,6 +37,10 @@ const _wholeShare = 0.8;
 /// The shiurim on [data]'s chapter, in the data's order.
 List<Shiur> shiurimOn(ChapterAlignments data) {
   final read = <String, int>{};
+  final followed = {
+    for (final line in data.lines)
+      for (final r in line.refs) data.lectures[r.lecture].id,
+  };
   var lines = 0;
   for (final line in data.lines) {
     if (line.refs.isEmpty) continue;
@@ -53,7 +58,9 @@ List<Shiur> shiurimOn(ChapterAlignments data) {
           series: s,
           parts: parts,
           seconds: parts.fold(0, (n, p) => n + (p.durationSeconds ?? 0)),
-          whole: (read[s.id] ?? 0) >= lines * _wholeShare,
+          whole:
+              parts.any((p) => !followed.contains(p.id)) ||
+              (read[s.id] ?? 0) >= lines * _wholeShare,
         ),
   ];
 }
@@ -108,7 +115,9 @@ final class ShiurStart {
 /// [saved] in its parts: in the part heard last, or in the one after it once
 /// that was finished. With nothing heard here, or all of it, it is its first
 /// part's start on the chapter. Null when it has no part here. A part that
-/// goes [on] into another chapter is done here once it has read its last line.
+/// goes [on] into another chapter is done here once it has read its last line,
+/// or, when it reads none, once it comes to the next one ([leaves], null for a
+/// class that ends here).
 /// One that is on the chapter [beside] this is no beginning, while there is
 /// another.
 ShiurStart? shiurStart(
@@ -116,6 +125,7 @@ ShiurStart? shiurStart(
   List<ChapterAlignmentsLecture> parts,
   Map<String, PlaybackPositionItem> saved, {
   bool Function(String lectureId)? on,
+  Duration? Function(String lectureId)? leaves,
   bool Function(String lectureId)? beside,
 }) {
   if (parts.isEmpty) return null;
@@ -134,7 +144,8 @@ ShiurStart? shiurStart(
     final part = parts[last];
     final at = resumePoint(saved[part.id]);
     if (at != null &&
-        (!(on?.call(part.id) ?? false) || at <= _endOf(data, part))) {
+        (!(on?.call(part.id) ?? false) ||
+            _isHere(data, part, at, leaves?.call(part.id)))) {
       return ShiurStart(part, at, resumes: true);
     }
     if (last + 1 < parts.length) {
@@ -149,14 +160,28 @@ ShiurStart? shiurStart(
   return ShiurStart(first, startOf(first), resumes: false);
 }
 
-/// Where [part] has read its last line on [data]'s chapter.
-Duration _endOf(ChapterAlignments data, ChapterAlignmentsLecture part) {
+/// Whether [part], one of several chapters, is still on [data]'s [at] a place
+/// past its start there. [leaves]: where it goes on into the next.
+bool _isHere(
+  ChapterAlignments data,
+  ChapterAlignmentsLecture part,
+  Duration at,
+  Duration? leaves,
+) {
+  final end = _endOf(data, part);
+  if (end != null) return at <= end;
+  return leaves == null || at < leaves;
+}
+
+/// Where [part] has read its last line on [data]'s chapter; null when it
+/// reads none.
+Duration? _endOf(ChapterAlignments data, ChapterAlignmentsLecture part) {
   final index = data.lectureIndex(part.id)!;
-  var end = 0.0;
+  double? end;
   for (final line in data.lines) {
     for (final r in line.refs) {
-      if (r.lecture == index && r.endSeconds > end) end = r.endSeconds;
+      if (r.lecture == index && r.endSeconds > (end ?? 0)) end = r.endSeconds;
     }
   }
-  return durationOfSeconds(end);
+  return end == null ? null : durationOfSeconds(end);
 }

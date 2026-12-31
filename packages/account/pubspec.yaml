@@ -38,6 +38,8 @@ dependencies:
   passkeys_android: ^2.15.0
   passkeys_darwin: ^0.4.8
   passkeys_platform_interface: ^2.11.0
+  # The links in our emails that open the app.
+  app_links: ^7.2.2
 dev_dependencies:
   data_mock:
     path: ../data_mock

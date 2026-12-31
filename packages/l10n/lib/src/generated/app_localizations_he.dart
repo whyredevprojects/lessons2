@@ -797,6 +797,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get notWholeText => 'לא כל הטקסט';
 
   @override
+  String get noFollowAlong => 'ללא מעקב בטקסט';
+
+  @override
   String get startShiur => 'התחלה';
 
   @override
@@ -1654,6 +1657,24 @@ class AppLocalizationsHe extends AppLocalizations {
       'אפשר לקרוא את האימייל בכל מכשיר, ולהקליד כאן את הקוד. אם הוא לא הגיע, כדאי לבדוק בדואר הזבל.';
 
   @override
+  String get accountCodeHelpLink =>
+      'אפשר ללחוץ על הכפתור שבאימייל במכשיר זה, או להקליד כאן את הקוד. אם האימייל לא הגיע, כדאי לבדוק בדואר הזבל.';
+
+  @override
+  String get accountLinkQuestion => 'להיכנס לחשבון במכשיר זה?';
+
+  @override
+  String get accountLinkSwitch =>
+      'כתובת אחרת מחוברת כעת. הפעולה תנתק את החשבון הזה:';
+
+  @override
+  String get accountLinkDead =>
+      'תוקף הקישור פג, או שכבר נעשה בו שימוש. אפשר להשתמש באימייל האחרון שנשלח, או לקבל קוד חדש.';
+
+  @override
+  String get accountSigningIn => 'הכניסה מתבצעת…';
+
+  @override
   String get accountContinue => 'המשך';
 
   @override
@@ -1889,11 +1910,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountPasskeyExplain =>
-      'בפעם הבאה אפשר יהיה להיכנס בביטול נעילת הטלפון, בלי אימייל. זה נקרא מפתח גישה. טביעת האצבע והפנים נשארות בטלפון ואינן מגיעות אלינו.';
+      'בפעם הבאה אפשר יהיה להיכנס בביטול נעילת המכשיר, בלי אימייל. זה נקרא מפתח גישה. טביעת האצבע והפנים נשארות במכשיר ואינן מגיעות אלינו.';
 
   @override
   String get accountPasskeyShared =>
-      'כל מי שיכול לפתוח את נעילת הטלפון יוכל להיכנס לחשבון. כדאי להוסיף רק בטלפון אישי.';
+      'כל מי שיכול לפתוח את נעילת המכשיר יוכל להיכנס לחשבון. כדאי להוסיף רק במכשיר אישי.';
 
   @override
   String get accountPasskeyAdded => 'מפתח הגישה נוסף';
@@ -1903,7 +1924,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא נמצא כאן מפתח גישה לחשבון. אפשר להיכנס באמצעות האימייל.';
 
   @override
-  String get accountPasskeyExists => 'כבר יש בטלפון זה מפתח גישה לחשבון.';
+  String get accountPasskeyExists => 'כבר יש במכשיר זה מפתח גישה לחשבון.';
 
   @override
   String get accountPasskeyFailed =>
@@ -2059,7 +2080,56 @@ class AppLocalizationsHe extends AppLocalizations {
   String get answerReport => 'דיווח על התשובה';
 
   @override
-  String get answerReported => 'הדיווח נשלח. תודה.';
+  String get answerReported =>
+      'הדיווח נשלח. תודה. התשובה הזאת לא תינתן לאחרים. העותק שלכם יישאר עד למחיקתו או עד תום 30 הימים.';
+
+  @override
+  String get answerAgain => 'לשאול שוב';
+
+  @override
+  String get answerSaved =>
+      'השאלה והתשובה נשמרות עבורכם 30 יום. אפשר למחוק אותן בכל עת.';
+
+  @override
+  String answerFrom(String date, String until) {
+    return 'התשובה השמורה שלכם מ־$date. תישמר עד $until.';
+  }
+
+  @override
+  String get historyTitle => 'השאלות האחרונות שלכם';
+
+  @override
+  String get historyKept => 'כל תשובה נשמרת 30 יום מיום השאלה.';
+
+  @override
+  String historyAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'כל $countString השאלות';
+  }
+
+  @override
+  String historyDelete(String question) {
+    return 'מחיקת השאלה: $question';
+  }
+
+  @override
+  String get historyDeleteQuestion => 'למחוק את השאלה ואת התשובה?';
+
+  @override
+  String get historyDeleteAllQuestion => 'למחוק את כל השאלות והתשובות שלכם?';
+
+  @override
+  String get historyDeleteDetail => 'הן יימחקו מהאתר ומהאפליקציה.';
+
+  @override
+  String get historyDeleted => 'נמחק.';
+
+  @override
+  String get historyDeleteFailed =>
+      'המחיקה לא הצליחה. אפשר לנסות שוב בעוד רגע.';
 
   @override
   String get answerReportFailed => 'הדיווח לא נשלח. אפשר לנסות שוב בעוד רגע.';

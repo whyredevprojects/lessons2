@@ -12,6 +12,7 @@ import 'package:text_goals/text_goals.dart' show chapterMarksProvider;
 import 'account_api.dart';
 import 'account_store.dart';
 import 'device_passkeys.dart';
+import 'sign_in_links.dart';
 import 'other_tabs_stub.dart'
     if (dart.library.js_interop) 'other_tabs_web.dart';
 
@@ -202,14 +203,37 @@ class AccountNotifier extends Notifier<AccountState> {
   bool takeReopening() => _store.takeReopening();
 
   Future<void> sendCode(String email) async {
-    await _api.sendCode(email, language: _language);
+    await _api.sendCode(email, language: _language, link: opensLinks);
     await _store.setAskedCode(email);
+    await _store.forgetUsedLinks();
   }
 
   Future<void> forgetAskedCode() => _store.setAskedCode(null);
 
   Future<void> signIn(String email, String code) async =>
       _signedIn(await _api.signIn(email, code));
+
+  /// The [link] in an email that opened the app, or null for any other.
+  SignInLink? signInLink(Uri link) =>
+      SignInLink.parse(link, accounts: _api.accounts, app: _api.app);
+
+  /// Whether this device asked for the code in [link], and so can use it with
+  /// no question. Somebody else's could have been sent to put the listener's
+  /// data in their account.
+  bool askedFor(SignInLink link) =>
+      askedCode?.email.toLowerCase() == link.email.toLowerCase();
+
+  Future<void> signInWithLink(SignInLink link) async {
+    final who = await _api.signIn(link.email, link.code);
+    await useUpLink(link);
+    await _signedIn(who);
+  }
+
+  static String _idOf(SignInLink link) => '${link.email} ${link.code}';
+
+  /// It is done with: signed in with, dead, or not wanted.
+  Future<void> useUpLink(SignInLink link) => _store.addUsedLink(_idOf(link));
+  bool isUsedUp(SignInLink link) => _store.usedLinks.contains(_idOf(link));
 
   /// False when the listener thought better of it.
   Future<bool> signInWithPasskey() async {
@@ -233,6 +257,11 @@ class AccountNotifier extends Notifier<AccountState> {
   }
 
   Future<void> _signedIn(SignedIn who) async {
+    // Somebody else is signed out as ever, their last edits sent.
+    if (_store.session case final other?
+        when other.userId != who.userId && other.email != who.email) {
+      await signOut();
+    }
     final before = _store.session?.userId;
     if (before != who.userId) {
       // Of whoever was signed in until now. With nobody signed in, what plays
@@ -315,7 +344,7 @@ class AccountNotifier extends Notifier<AccountState> {
   Future<void> removePasskey(String id) =>
       _asked((t) => _api.removePasskey(t, id));
 
-  /// Makes a passkey on this phone and adds it to the account; false when the
+  /// Makes a passkey here and adds it to the account; false when the
   /// listener thought better of it. Throws `not_fresh` when they signed in too
   /// long ago to add one, until [confirm].
   Future<bool> addPasskey() => _asked((token) async {
@@ -324,7 +353,7 @@ class AccountNotifier extends Notifier<AccountState> {
     final answer = await phone.make(options);
     if (answer == null) return false;
     try {
-      await _api.addPasskey(token, ticket, answer);
+      await _api.addPasskey(token, ticket, answer, name: phone.name);
     } on AccountError catch (e) {
       // After anything else it may have been added all the same.
       if (e.code != AccountError.offline && e.code != 'server') {

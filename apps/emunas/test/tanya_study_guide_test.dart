@@ -107,6 +107,38 @@ void main() {
     },
   );
 
+  test('a class without timings is split where the data says it starts each '
+      'chapter', () async {
+    const id = 'yi-tanya-2-01';
+    const start = Duration(minutes: 10, seconds: 32);
+    expect(timings.classes[id], isNull);
+    final guides = TanyaStudyGuides(
+      catalog,
+      const TanyaTimings(
+        {},
+        starts: {
+          id: [
+            TanyaChapterStart(chapter: 0, start: Duration(minutes: 5)),
+            TanyaChapterStart(chapter: 18, start: start),
+          ],
+        },
+      ),
+      loadNotes: notes,
+    ).source(languageOf: (own) => own, words: englishWords);
+    Future<Iterable<double>> said(String key) async => [
+      for (final b in (await guides.chapter('tanya-yi/$key'))!.blocks)
+        if (b.main!.lecture == id) b.main!.start!,
+    ];
+    final foreword = await said('foreword');
+    final later = await said('chapter-18');
+    expect(foreword.length + later.length, greaterThan(5));
+    // What is said before the title page leads up to it.
+    expect(foreword.first, lessThan(300));
+    expect(foreword, everyElement(lessThan(start.inSeconds)));
+    expect(later, isNotEmpty);
+    expect(later, everyElement(greaterThanOrEqualTo(start.inSeconds)));
+  });
+
   test('a line quoted from another chapter does not split the class', () async {
     final yiddish = (await own.index())!.series.singleWhere(
       (s) => s.id == 'tanya-yi',

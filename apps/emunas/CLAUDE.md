@@ -19,19 +19,20 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
 - This folder holds what is Emunas's own: mapping the catalog and notes onto
   the core's models, the words for the improved audio, the home header and
   colors. Anything another app could want belongs in a package.
-- **The data is the emunas repository's** (`emunas_data`, the models;
-  `emunas_snapshot`, the files). Everything but the audio is bundled:
-  nothing is fetched, and new data is a new package version and a release.
-  Fix a title or a note there, never here.
+- **The data is the emunas repository's**, which serves it; the app downloads
+  it on the first launch and keeps it (`packages/app_data`, README). New data
+  needs no release. Fix a title or a note there, never here.
+- **`emunas_snapshot` is for the tests only.** As a dependency of the app it
+  would put 17 MB back into it.
 - **The Tanya is `seforim_offline`'s** (Sefaria's text), and the app's pubspec
   lists the one book it ships. Its license is CC BY-NC: the app stays
   non-commercial, and the credit stays under the text and in About.
 - Which chapter a class opens comes from the catalog; `tanya_chapters.dart`
   sets only the classes the catalog names none for, or a wrong one.
 - **When a class reads each line comes with the data** (the Tanya timings),
-  for the classes that read enough of the text; the others only open it.
-  Those still count as a class on their chapter: the contents fade only the
-  chapters with none.
+  for the classes that read enough of the text. The others are on the chapter
+  they open all the same, or on each one the data says they start: counted in the contents, listed in the class picker
+  (which says they don't follow along) and played from there.
   The reader gets every language's classes, a series each
   (`tanya_alignments.dart`), so its series picker chooses the language and
   the text never depends on the filter of the classes' languages, which only

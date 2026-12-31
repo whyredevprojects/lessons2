@@ -29,5 +29,9 @@ A search page for the lecture library shell. The app says what can be found
 - Where the server has no answers, or can't be reached, nothing is said of
   them.
 - An answer to an earlier question is never shown under a later one.
+- **What a listener asked is theirs for 30 days**, on the server with their
+  account, so the site and the app list the same. A question that was answered
+  before shows that answer, however it got into the box, and asks nothing.
+  Something is said to be deleted only once the server says so.
 
 No code generation: plain Riverpod providers.

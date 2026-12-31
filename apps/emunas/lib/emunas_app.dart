@@ -1,4 +1,6 @@
+import 'package:app_data/app_data.dart';
 import 'package:app_shell/app_shell.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -7,7 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'src/emunas_theme.dart';
 
 class EmunasApp extends ConsumerWidget {
-  const EmunasApp({super.key});
+  const EmunasApp({super.key, required this.download});
+
+  /// Of the data that wasn't here when the app opened.
+  final ValueListenable<DataProgress> download;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +40,12 @@ class EmunasApp extends ConsumerWidget {
                     ? Brightness.light
                     : Brightness.dark,
               ),
-          child: PlaybackErrorListener(child: child ?? const SizedBox.shrink()),
+          child: PlaybackErrorListener(
+            child: DownloadStrip(
+              progress: download,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         );
       },
     );

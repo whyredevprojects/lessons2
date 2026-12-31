@@ -90,10 +90,12 @@ class AccountApi {
   static const _wait = Duration(seconds: 25);
 
   /// With a [token], for whoever is signed in to confirm that it is them.
+  /// With [link], the email has a button too, that opens this app.
   Future<void> sendCode(
     String email, {
     required String language,
     String? token,
+    bool link = false,
   }) => _send(
     accounts.resolve('/api/code'),
     token: token,
@@ -102,6 +104,7 @@ class AccountApi {
       'app': app,
       'lang': language,
       'purpose': token == null ? 'sign-in' : 'confirm',
+      if (link) 'link': true,
     },
   );
 
@@ -156,16 +159,12 @@ class AccountApi {
   Future<void> addPasskey(
     String token,
     String ticket,
-    Map<String, dynamic> answer,
-  ) => _send(
+    Map<String, dynamic> answer, {
+    required String name,
+  }) => _send(
     accounts.resolve('/api/passkeys/add'),
     token: token,
-    body: {
-      'ticket': ticket,
-      'response': answer,
-      // What the list of them calls it.
-      'name': _platform == 'ios' ? 'iPhone' : 'Android',
-    },
+    body: {'ticket': ticket, 'response': answer, 'name': name},
   );
 
   Future<void> signOut(String token) => _send(

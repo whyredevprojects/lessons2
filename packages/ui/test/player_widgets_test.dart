@@ -1,3 +1,6 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/ui.dart';
@@ -102,17 +105,137 @@ void main() {
       await tester.pumpWidget(
         _wrap(player(position: const Duration(minutes: 2), onSeek: seeks.add)),
       );
-      final slider = tester.widget<Slider>(find.byType(Slider));
-      expect(slider.value, closeTo(0.2, 1e-9));
-      slider.onChanged!(0.5);
+      final slider = find.byType(Slider);
+      expect(tester.widget<Slider>(slider).value, closeTo(0.2, 1e-9));
+      await tester.tap(slider);
       expect(seeks, [const Duration(minutes: 5)]);
+    });
 
-      // A real drag reports something within the class.
-      await tester.drag(find.byType(Slider), const Offset(100, 0));
-      expect(seeks.length, greaterThan(1));
-      for (final s in seeks) {
-        expect(s.inMilliseconds, inInclusiveRange(0, 600000));
+    testWidgets('a sideways drag seeks once, when it ends', (tester) async {
+      final seeks = <Duration>[];
+      await tester.pumpWidget(_wrap(player(onSeek: seeks.add)));
+      final slider = find.byType(Slider);
+      final finger = await tester.startGesture(tester.getCenter(slider));
+      for (var i = 0; i < 5; i++) {
+        // It may wander up once it has set out sideways.
+        await finger.moveBy(Offset(20, i < 2 ? 0 : -60));
+        await tester.pump(const Duration(milliseconds: 50));
       }
+      expect(seeks, isEmpty);
+      expect(tester.widget<Slider>(slider).value, greaterThan(0.5));
+      expect(tester.widget<Slider>(slider).label, startsWith('06:'));
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(seeks, hasLength(1));
+      expect(seeks.single, greaterThan(const Duration(minutes: 5)));
+      expect(tester.widget<Slider>(slider).value, 0);
+    });
+
+    testWidgets('a swipe up or down from the slider does not seek', (
+      tester,
+    ) async {
+      final seeks = <Duration>[];
+      await tester.pumpWidget(_wrap(player(onSeek: seeks.add)));
+      final slider = find.byType(Slider);
+      for (final (dy, wait) in [(-20.0, 0), (20.0, 0), (-20.0, 300)]) {
+        final finger = await tester.startGesture(tester.getCenter(slider));
+        await tester.pump(Duration(milliseconds: wait));
+        for (var i = 0; i < 8; i++) {
+          await finger.moveBy(Offset(6, dy));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await finger.up();
+        await tester.pumpAndSettle();
+      }
+      expect(seeks, isEmpty);
+      expect(tester.widget<Slider>(slider).value, 0);
+
+      // The next tap is a tap again.
+      await tester.tap(slider);
+      expect(seeks, hasLength(1));
+    });
+
+    testWidgets('a swipe from a slider on a page scrolls the page', (
+      tester,
+    ) async {
+      final seeks = <Duration>[];
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ListView(
+              controller: scroll,
+              children: [
+                const SizedBox(height: 300),
+                SeekSlider(
+                  position: Duration.zero,
+                  duration: const Duration(minutes: 10),
+                  onSeek: seeks.add,
+                ),
+                const SizedBox(height: 3000),
+              ],
+            ),
+          ),
+        ),
+      );
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(Slider)),
+      );
+      // Long enough for the slider to take it for a tap.
+      await tester.pump(const Duration(milliseconds: 300));
+      for (var i = 0; i < 8; i++) {
+        await finger.moveBy(const Offset(4, -20));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(scroll.offset, greaterThan(100));
+      expect(seeks, isEmpty);
+    });
+
+    testWidgets('a mouse seeks whichever way it moves', (tester) async {
+      final seeks = <Duration>[];
+      await tester.pumpWidget(_wrap(player(onSeek: seeks.add)));
+      final mouse = await tester.startGesture(
+        tester.getCenter(find.byType(Slider)),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await mouse.moveBy(const Offset(0, 30));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(seeks, [const Duration(minutes: 5)]);
+    });
+
+    testWidgets('the keyboard and a screen reader seek', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final seeks = <Duration>[];
+      await tester.pumpWidget(
+        _wrap(player(position: const Duration(minutes: 5), onSeek: seeks.add)),
+      );
+      tester.semantics.increase(
+        find.semantics.byAction(SemanticsAction.increase),
+      );
+      await tester.pumpAndSettle();
+      expect(seeks.single, greaterThan(const Duration(minutes: 5)));
+
+      Focus.of(
+        tester.element(
+          find
+              .descendant(
+                of: find.byType(Slider),
+                matching: find.byType(CompositedTransformTarget),
+              )
+              .first,
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(seeks, hasLength(2));
+      expect(seeks.last, lessThan(const Duration(minutes: 5)));
+      semantics.dispose();
     });
 
     testWidgets('a position past the duration is clamped', (tester) async {
