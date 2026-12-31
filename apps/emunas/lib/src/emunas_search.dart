@@ -23,7 +23,7 @@ class EmunasSearch implements ClassSearchSource {
     en:
         'Type a parsha, a time of the year, a title, or a question in your own '
         'words, in English, Yiddish or Hebrew.',
-    he: 'הקלידו פרשה, זמן, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.',
+    he: 'כתבו פרשה, זמן, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.',
   );
 
   /// All but a few recordings that nobody could make out.
