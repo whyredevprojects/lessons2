@@ -1895,6 +1895,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.';
 
   @override
+  String searchCovered(int count, int all, int percent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat allNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String allString = allNumberFormat.format(all);
+
+    return 'Searches inside $countString of $allString classes so far ($percent%), and finds the rest by title.';
+  }
+
+  @override
+  String get searchCoverGrows =>
+      'Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.';
+
+  @override
   String get searchByTitle => 'By title';
 
   @override

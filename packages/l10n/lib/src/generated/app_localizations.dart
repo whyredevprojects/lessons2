@@ -2663,6 +2663,18 @@ abstract class AppLocalizations {
   /// **'A teacher, a sefer, a title, or a question in your own words, in English, Hebrew or Yiddish.'**
   String get searchHint;
 
+  /// No description provided for @searchCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Searches inside {count} of {all} classes so far ({percent}%), and finds the rest by title.'**
+  String searchCovered(int count, int all, int percent);
+
+  /// No description provided for @searchCoverGrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.'**
+  String get searchCoverGrows;
+
   /// No description provided for @searchByTitle.
   ///
   /// In en, this message translates to:

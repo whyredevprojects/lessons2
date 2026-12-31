@@ -100,9 +100,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverToBoxAdapter(child: _box(words)),
           ),
-          if (!asked)
-            _note(words.searchHint)
-          else ...[
+          if (!asked) ...[
+            _note(words.searchHint),
+            if (source.covered case final covered? when covered.all > 0)
+              SliverToBoxAdapter(child: _Covered(covered)),
+          ] else ...[
             // Its own for every question: an answer goes with what was asked.
             SliverToBoxAdapter(child: AnswerPanel(_text, key: ValueKey(_text))),
             if (pages.isNotEmpty)
@@ -209,6 +211,44 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       ),
     ),
   );
+}
+
+/// How much of the library can be searched inside so far. It asks for no money:
+/// the stores forbid it.
+class _Covered extends StatelessWidget {
+  const _Covered(this.covered);
+
+  final ({int inside, int all}) covered;
+
+  @override
+  Widget build(BuildContext context) {
+    final (:inside, :all) = covered;
+    // Not 100 before it is all of them, nor 0 once there are some.
+    final percent = inside == 0 ? 0 : (inside * 100 ~/ all).clamp(1, 100);
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.l10n.searchCovered(inside, all, percent), style: style),
+          const SizedBox(height: 8),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: inside / all,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          if (inside < all) ...[
+            const SizedBox(height: 8),
+            Text(context.l10n.searchCoverGrows, style: style),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _Heading extends StatelessWidget {

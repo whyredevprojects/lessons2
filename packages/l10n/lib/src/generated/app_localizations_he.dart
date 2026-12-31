@@ -1983,6 +1983,23 @@ class AppLocalizationsHe extends AppLocalizations {
       'מגיד שיעור, ספר, כותרת, או שאלה במילים שלכם, בעברית, ביידיש או באנגלית.';
 
   @override
+  String searchCovered(int count, int all, int percent) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat allNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String allString = allNumberFormat.format(all);
+
+    return 'החיפוש הוא בתוך $countString מתוך $allString שיעורים עד כה ($percent%), ובשאר לפי הכותרת.';
+  }
+
+  @override
+  String get searchCoverGrows =>
+      'צריך להכין כל שיעור לפני שאפשר לחפש בתוכו. בכל שבוע מתווספים עוד, וייקח כמה חודשים עד שכולם יהיו כאן.';
+
+  @override
   String get searchByTitle => 'לפי הכותרת';
 
   @override

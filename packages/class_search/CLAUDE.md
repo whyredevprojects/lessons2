@@ -12,6 +12,9 @@ A search page for the lecture library shell. The app says what can be found
   asked for with the account's token, for its limits). An app that
   adds this page sends something it didn't before: its privacy policy and
   store forms have to say so.
+- **How much can be searched inside so far is said before a search**
+  (`ClassSearchSource.covered`), counted from the app's own data. How to help
+  pay for more is said on the sites only.
 - **What the server finds, the app still decides**: classes its catalog
   doesn't have, or in a language the listener hides, are left out by the
   source.

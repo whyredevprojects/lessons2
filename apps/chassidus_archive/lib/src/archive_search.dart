@@ -25,6 +25,16 @@ class ArchiveSearch implements ClassSearchSource {
 
   bool _shows(Recording r) => !content.hidden.contains(r.language?.code);
 
+  /// The server searches the classes that have notes. Those in a language that
+  /// is hidden count too: it is how far the archive has come.
+  @override
+  late final ({int inside, int all}) covered = (
+    inside: content.index.catalog.recordings
+        .where((r) => r.notesPack != null)
+        .length,
+    all: content.index.catalog.recordings.length,
+  );
+
   @override
   List<FoundPage> pages(String text) => [
     for (final page in names.pages(text))
