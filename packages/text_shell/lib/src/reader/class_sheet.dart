@@ -20,6 +20,7 @@ class ClassSheet extends StatelessWidget {
     this.header,
     this.trailingFor,
     this.parts = const {},
+    this.unfollowed = const {},
   });
 
   final List<ChapterAlignmentsLecture> classes;
@@ -34,6 +35,9 @@ class ClassSheet extends StatelessWidget {
   /// Those that read other chapters too, by id.
   final Map<String, ClassPart> parts;
 
+  /// Those the text can't follow along with, by id; each row says so.
+  final Set<String> unfollowed;
+
   bool _beside(ChapterAlignmentsLecture c) => parts[c.id]?.beside ?? false;
 
   String? _about(BuildContext context, ChapterAlignmentsLecture c) {
@@ -41,6 +45,7 @@ class ClassSheet extends StatelessWidget {
       if (c.durationSeconds case final seconds? when seconds > 0)
         formatLength(context.l10n, seconds),
       ?parts[c.id]?.note,
+      if (unfollowed.contains(c.id)) context.l10n.noFollowAlong,
     ];
     return about.isEmpty ? null : about.join(' · ');
   }

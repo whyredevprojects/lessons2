@@ -797,6 +797,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get notWholeText => 'לא כל הטקסט';
 
   @override
+  String get noFollowAlong => 'ללא מעקב בטקסט';
+
+  @override
   String get startShiur => 'התחלה';
 
   @override

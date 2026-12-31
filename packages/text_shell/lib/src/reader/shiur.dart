@@ -25,7 +25,8 @@ final class Shiur {
   /// How long its parts are together.
   final double seconds;
 
-  /// Whether it reads nearly every line that any shiur reads here.
+  /// Whether it reads nearly every line that any shiur reads here, or, with
+  /// a part whose lines aren't known, may.
   final bool whole;
 }
 
@@ -36,6 +37,10 @@ const _wholeShare = 0.8;
 /// The shiurim on [data]'s chapter, in the data's order.
 List<Shiur> shiurimOn(ChapterAlignments data) {
   final read = <String, int>{};
+  final followed = {
+    for (final line in data.lines)
+      for (final r in line.refs) data.lectures[r.lecture].id,
+  };
   var lines = 0;
   for (final line in data.lines) {
     if (line.refs.isEmpty) continue;
@@ -53,7 +58,9 @@ List<Shiur> shiurimOn(ChapterAlignments data) {
           series: s,
           parts: parts,
           seconds: parts.fold(0, (n, p) => n + (p.durationSeconds ?? 0)),
-          whole: (read[s.id] ?? 0) >= lines * _wholeShare,
+          whole:
+              parts.any((p) => !followed.contains(p.id)) ||
+              (read[s.id] ?? 0) >= lines * _wholeShare,
         ),
   ];
 }

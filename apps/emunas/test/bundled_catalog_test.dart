@@ -6,12 +6,9 @@ import 'package:emunas/src/tanya_alignments.dart';
 import 'package:emunas/src/tanya_chapters.dart';
 import 'package:emunas/src/tanya_text.dart';
 import 'package:emunas_data/emunas_data.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:seforim_offline/seforim_offline.dart';
-import 'package:text_shell/text_shell.dart'
-    show chapterHasUnalignedClassProvider;
 import 'package:text_shell/text_shell_plugin.dart' show chapterParagraphs;
 
 import 'support/package_root.dart';
@@ -115,7 +112,7 @@ void main() {
     }
   });
 
-  test('chapters with only untimed classes are not said to have none', () {
+  test('a chapter has every class that opens it, timed or not', () {
     final catalog = parseCatalog(file.readAsBytesSync());
     final alignments = TanyaAlignments(
       catalog,
@@ -126,17 +123,22 @@ void main() {
         ).readAsBytesSync(),
       ),
     );
-    final container = ProviderContainer(overrides: alignments.overrides);
-    addTearDown(container.dispose);
-    final known = container.read(chapterHasUnalignedClassProvider);
-    final untimed = [
-      for (final key in TanyaChapters.keys)
-        if (known(key) &&
-            alignments.of(key, first: null, words: englishWords) == null)
-          key,
-    ];
-    expect(untimed, contains(TanyaChapters.foreword));
-    expect(untimed, contains(TanyaChapters.key(22)));
-    expect(known(TanyaChapters.key(40)), isFalse);
+    Set<String> on(String key) => {
+      ...?alignments
+          .of(key, first: null, words: englishWords)
+          ?.lectures
+          .map((l) => l.id),
+    };
+    for (final MapEntry(key: id, value: key) in tanyaChapters(
+      catalog,
+    ).entries) {
+      expect(on(key), contains(id), reason: key);
+    }
+    // Their only classes have no timings.
+    expect(on(TanyaChapters.foreword), {'yi-tanya-2-01'});
+    expect(on(TanyaChapters.key(34)), {'yi-tanya-2-17'});
+    // The catalog's class on 22 is on 19.
+    expect(on(TanyaChapters.key(22)), isEmpty);
+    expect(on(TanyaChapters.key(19)), contains('en-tanya-en-39'));
   });
 }

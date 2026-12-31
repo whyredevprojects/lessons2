@@ -73,6 +73,8 @@ final _heard = {
   // The catalog names another.
   'en-tanya-en-33': TanyaChapters.key(15),
   'en-tanya-en-35': TanyaChapters.key(16),
+  // It opens with the first words of chapter 19.
+  'en-tanya-en-39': TanyaChapters.key(19),
   'yi-tanya-1-10': TanyaChapters.key(3),
   'yi-tanya-1-15': TanyaChapters.key(4),
   'yi-tanya-1-25': TanyaChapters.key(10),

@@ -148,6 +148,7 @@
   "partsOnChapter": "{count, plural, =1{חלק אחד} =2{שני חלקים} other{{count} חלקים}}",
   "partNumber": "חלק {number}",
   "notWholeText": "לא כל הטקסט",
+  "noFollowAlong": "ללא מעקב בטקסט",
   "startShiur": "התחלה",
   "continueShiur": "המשך",
   "continueShiurFrom": "המשך מ־{time}",

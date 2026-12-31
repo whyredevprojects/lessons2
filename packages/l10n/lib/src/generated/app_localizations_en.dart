@@ -724,6 +724,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notWholeText => 'Not the whole text';
 
   @override
+  String get noFollowAlong => 'Doesn\'t follow along in the text';
+
+  @override
   String get startShiur => 'Start';
 
   @override

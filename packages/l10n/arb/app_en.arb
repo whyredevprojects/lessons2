@@ -545,6 +545,7 @@
     }
   },
   "notWholeText": "Not the whole text",
+  "noFollowAlong": "Doesn't follow along in the text",
   "startShiur": "Start",
   "continueShiur": "Continue",
   "continueShiurFrom": "Continue from {time}",
