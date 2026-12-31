@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import 'answer_panel.dart';
+import 'answer_source.dart';
+import 'history.dart';
 import 'play_moment.dart';
 import 'search_source.dart';
 
@@ -48,6 +50,40 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   bool _allClasses = false;
   bool _allMoments = false;
 
+  /// What the listener asked the AI before.
+  List<SavedAnswer> _saved = const [];
+  bool _allSaved = false;
+
+  /// Whether the question in the box was opened from there: back leads to it.
+  bool _opened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadSaved());
+  }
+
+  Future<void> _loadSaved() async {
+    final answers = ref.read(classAnswersProvider);
+    final saved = await answers?.saved() ?? const [];
+    // Another account's by now, or nobody's.
+    if (!mounted || ref.read(classAnswersProvider) != answers) return;
+    setState(() => _saved = saved);
+  }
+
+  void _open(SavedAnswer one) {
+    FocusScope.of(context).unfocus();
+    _field.text = one.question;
+    _typed(one.question);
+    _ask();
+    setState(() => _opened = true);
+  }
+
+  void _clear() {
+    _field.clear();
+    _typed('');
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -62,6 +98,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     setState(() {
       _text = text;
       _moments = null;
+      _opened = false;
       _allClasses = _allMoments = false;
     });
     if (text.length > 1) _timer = Timer(_rest, _ask);
@@ -84,6 +121,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     ref.listen(classSearchSourceProvider, (_, _) {
       if (_moments != null) _ask();
     });
+    ref.listen(classAnswersProvider, (_, _) {
+      setState(() => _saved = const []);
+      unawaited(_loadSaved());
+    });
     final source = ref.watch(classSearchSourceProvider);
     final words = context.l10n;
     final asked = _text.length > 1;
@@ -91,7 +132,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final classes = asked ? source.classes(_text) : FoundClasses.none;
     const few = 4;
     final shown = _allClasses ? classes.length : classes.length.clamp(0, few);
-    return Material(
+    final page = Material(
       color: Theme.of(context).colorScheme.surface,
       child: CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -102,11 +143,49 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
           if (!asked) ...[
             _note(words.searchHint),
+            if (_saved.isNotEmpty)
+              SliverToBoxAdapter(
+                child: History(
+                  saved: _saved,
+                  all: _allSaved,
+                  onAll: () => setState(() => _allSaved = true),
+                  onOpen: _open,
+                  delete: (id) async =>
+                      await ref.read(classAnswersProvider)?.deleteSaved(id) ??
+                      false,
+                  onDeleted: (id) => setState(
+                    () => _saved = [
+                      if (id != null)
+                        for (final one in _saved)
+                          if (one.id != id) one,
+                    ],
+                  ),
+                ),
+              ),
             if (source.covered case final covered? when covered.all > 0)
               SliverToBoxAdapter(child: _Covered(covered)),
           ] else ...[
             // Its own for every question: an answer goes with what was asked.
-            SliverToBoxAdapter(child: AnswerPanel(_text, key: ValueKey(_text))),
+            SliverToBoxAdapter(
+              child: AnswerPanel(
+                _text,
+                key: ValueKey(_text),
+                saved: _saved.where((one) => one.answers(_text)).firstOrNull,
+                onSaved: (one) => setState(
+                  () => _saved = [
+                    one,
+                    for (final old in _saved)
+                      if (!old.answers(one.question)) old,
+                  ],
+                ),
+                onReported: (id) => setState(
+                  () => _saved = [
+                    for (final one in _saved)
+                      one.id == id ? one.asReported() : one,
+                  ],
+                ),
+              ),
+            ),
             if (pages.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -135,6 +214,13 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         ],
       ),
     );
+    return PopScope(
+      canPop: !_opened,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _clear();
+      },
+      child: page,
+    );
   }
 
   Widget _box(AppLocalizations words) => TextField(
@@ -152,10 +238,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           : IconButton(
               tooltip: words.clear,
               icon: const Icon(Icons.close),
-              onPressed: () {
-                _field.clear();
-                _typed('');
-              },
+              onPressed: _clear,
             ),
     ),
   );

@@ -181,7 +181,8 @@ APP_STORE_CONNECT_KEY_ID=… APP_STORE_CONNECT_ISSUER_ID=… APP_STORE_CONNECT_K
    with an Admin key). An existing Admin key works; a new one's `.p8` is
    offered for download once. Note its key ID and, above the list, the
    issuer ID.
-2. **Associated Domains**, for passkeys (`Runner.entitlements`). In the
+2. **Associated Domains**, for passkeys and the links in our emails
+   (`Runner.entitlements`). In the
    Apple developer account: Certificates, Identifiers & Profiles →
    Identifiers → the app's → tick **Associated Domains** → Save, once for
    each app. The lane stops before the upload when the signed app lacks it.

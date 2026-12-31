@@ -9,6 +9,12 @@ typedef WrittenAnswer = ({
   List<List<AnswerPiece>> paragraphs,
   List<({int number, NearPart part})> sources,
   String? key,
+  ({int id, DateTime at})? saved,
+});
+typedef WrittenBefore = ({
+  String question,
+  bool reported,
+  WrittenAnswer answer,
 });
 
 /// The same server's answers (chassidus-archive `sites/apps/search`), asked
@@ -35,6 +41,7 @@ class MeaningAnswers {
 
   Uri get _url => server.replace(path: '/v1/answers');
   Uri get _reports => server.replace(path: '/v1/reports');
+  Uri get _saved => server.replace(path: '/v1/saved');
   Map<String, String> get _who => {
     if (token case final token?) 'authorization': 'Bearer $token',
   };
@@ -74,27 +81,75 @@ class MeaningAnswers {
       if (r.statusCode != 200) {
         throw AnswerRefused(_refusals[body['error']] ?? AnswerRefusal.failed);
       }
-      return (
-        paragraphs: [
-          for (final p in (body['paragraphs']! as List).cast<List<Object?>>())
-            [
-              for (final x in p)
-                x is num
-                    ? (text: '', source: x.toInt())
-                    : (text: x! as String, source: null),
-            ],
-        ],
-        sources: [
-          for (final s
-              in (body['sources']! as List).cast<Map<String, Object?>>())
-            (number: s['n']! as int, part: nearPart(s)),
-        ],
-        key: body['key'] as String?,
-      );
+      return _written(body);
     } on AnswerRefused {
       rethrow;
     } on Object {
       throw const AnswerRefused(AnswerRefusal.failed);
+    }
+  }
+
+  static WrittenAnswer _written(Map<String, Object?> body) => (
+    paragraphs: [
+      for (final p in (body['paragraphs']! as List).cast<List<Object?>>())
+        [
+          for (final x in p)
+            x is num
+                ? (text: '', source: x.toInt())
+                : (text: x! as String, source: null),
+        ],
+    ],
+    sources: [
+      for (final s in (body['sources']! as List).cast<Map<String, Object?>>())
+        (number: s['n']! as int, part: nearPart(s)),
+    ],
+    key: body['key'] as String?,
+    saved: switch ((body['id'], body['at'])) {
+      (final int id, final int at) => (
+        id: id,
+        at: DateTime.fromMillisecondsSinceEpoch(at),
+      ),
+      _ => null,
+    },
+  );
+
+  /// What the account asked before, the last first; empty when there is no
+  /// account or the server doesn't say.
+  Future<List<WrittenBefore>> saved() async {
+    if (token == null) return const [];
+    try {
+      final r = await _client
+          .get(_saved, headers: _who)
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode != 200) return const [];
+      return [
+        for (final x
+            in (_body(r)['saved']! as List).cast<Map<String, Object?>>())
+          (
+            question: x['q']! as String,
+            reported: x['reported']! as bool,
+            answer: _written(x),
+          ),
+      ];
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Deletes one, or with null all of them. False when that is not certain.
+  Future<bool> deleteSaved(int? id) async {
+    try {
+      final r = await _client
+          .delete(
+            _saved.replace(
+              queryParameters: id == null ? {'all': '1'} : {'id': '$id'},
+            ),
+            headers: _who,
+          )
+          .timeout(const Duration(seconds: 10));
+      return r.statusCode == 200;
+    } on Object {
+      return false;
     }
   }
 

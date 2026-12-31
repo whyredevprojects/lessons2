@@ -78,8 +78,23 @@ a **track** the run publishes to it; the options, the secrets that hold this
 app's upload key and Google's side are in
 [Shaar HaYichud's README](../shaar_hayichud/README.md#android).
 
-The run doesn't send the store text or pictures. For those, or to release from
-a computer that has the upload key, the steps are
+The run doesn't send the store text or pictures. To send the text alone, edit
+it in `metadata/android/en-US/` and run this in PowerShell, from this folder:
+
+```powershell
+$app = "com.torahlearningtools.archive"
+$edit = (gplay edits create --package $app | ConvertFrom-Json).id
+gplay sync import-listings --package $app --edit $edit --dir metadata/android
+gplay edits validate --package $app --edit $edit
+gplay edits commit --package $app --edit $edit
+```
+
+Nothing changes in the store until the last line, which sends it to Google for
+review. The listing is one for everyone, so send it with the production
+release it describes. `gplay sync import-images`, with the same options, adds
+the pictures to the edit.
+
+To release from a computer that has the upload key, the steps are
 [Emunas's](../emunas/README.md#from-a-computer); the key is this app's own, so
 keep it in a folder of its own.
 

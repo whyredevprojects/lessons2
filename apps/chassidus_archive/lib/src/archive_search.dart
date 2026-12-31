@@ -92,10 +92,30 @@ class ArchiveAnswers implements ClassAnswers {
 
   /// A source in a language the listener hides stays: the answer rests on it.
   @override
-  Future<ClassAnswer> ask(String text) async {
-    final (:paragraphs, :sources, :key) = await answers.ask(text);
+  Future<ClassAnswer> ask(String text) async =>
+      _answer(await answers.ask(text));
+
+  @override
+  Future<List<SavedAnswer>> saved() async => [
+    for (final (:question, :reported, :answer) in await answers.saved())
+      if (answer.saved case (:final id, :final at))
+        SavedAnswer(
+          id: id,
+          at: at,
+          question: question,
+          reported: reported,
+          answer: _answer(answer),
+        ),
+  ];
+
+  @override
+  Future<bool> deleteSaved(int? id) => answers.deleteSaved(id);
+
+  ClassAnswer _answer(WrittenAnswer written) {
+    final (:paragraphs, :sources, :key, :saved) = written;
     return ClassAnswer(
       key: key,
+      saved: saved,
       paragraphs: paragraphs,
       sources: [
         for (final (:number, :part) in sources)

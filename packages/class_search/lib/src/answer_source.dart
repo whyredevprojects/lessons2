@@ -73,6 +73,7 @@ final class ClassAnswer {
     required this.paragraphs,
     required this.sources,
     this.key,
+    this.saved,
   });
 
   /// None when nothing in the classes is near the question.
@@ -81,6 +82,50 @@ final class ClassAnswer {
 
   /// What the server knows it by, to report it; null when nothing was written.
   final String? key;
+
+  /// The listener's own copy on the server; null when none was kept.
+  final ({int id, DateTime at})? saved;
+}
+
+/// A question the listener asked before, with its answer. The server keeps it
+/// [kept] from when they asked.
+final class SavedAnswer {
+  const SavedAnswer({
+    required this.id,
+    required this.at,
+    required this.question,
+    required this.answer,
+    this.reported = false,
+  });
+
+  static const kept = Duration(days: 30);
+
+  final int id;
+  final DateTime at;
+  final String question;
+  final ClassAnswer answer;
+
+  /// Whether the listener reported it: nobody else is given it, and they can
+  /// ask again.
+  final bool reported;
+
+  SavedAnswer asReported() => SavedAnswer(
+    id: id,
+    at: at,
+    question: question,
+    answer: answer,
+    reported: true,
+  );
+
+  static final _marks = RegExp('[\u0591-\u05C7\'"`׳״‘-‟′″]');
+  static final _rest = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+  static String _same(String text) =>
+      text.toLowerCase().replaceAll(_marks, '').replaceAll(_rest, ' ').trim();
+
+  /// Whether [text] is this question, in other capitals or signs. The server
+  /// knows a question by a little more than this; one missed here is given
+  /// again by it, at no cost.
+  bool answers(String text) => _same(text) == _same(question);
 }
 
 /// Answers written by AI from the classes. Each costs money, so one is only
@@ -91,6 +136,14 @@ abstract interface class ClassAnswers {
 
   /// Throws [AnswerRefused].
   Future<ClassAnswer> ask(String text);
+
+  /// What the listener asked before, the last first; empty when nobody is
+  /// signed in or it can't be had.
+  Future<List<SavedAnswer>> saved();
+
+  /// Deletes one of them by its [id], or with null all. False when that is not
+  /// certain.
+  Future<bool> deleteSaved(int? id);
 
   /// Tells whoever runs the archive that something is wrong with the answer
   /// to [text] with this [key]. False when it didn't get there.

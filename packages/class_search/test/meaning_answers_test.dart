@@ -58,6 +58,56 @@ void main() {
     expect(await answers(503, {'error': 'off'}).report('q', 'k1'), isFalse);
   });
 
+  test('has what the account asked before, and deletes it', () async {
+    final list = await answers(200, {
+      'saved': [
+        {
+          'id': 7,
+          'at': 1798477200000,
+          'q': 'what is joy',
+          'reported': true,
+          'key': 'k1',
+          'paragraphs': [
+            ['Joy', 1],
+          ],
+          'sources': [
+            {
+              'n': 1,
+              'id': 'yt:1',
+              's': 5,
+              'title': ['Joy', null],
+            },
+          ],
+        },
+      ],
+    }, token: 'abc').saved();
+    expect(sent.url.path, '/v1/saved');
+    expect(sent.headers['authorization'], 'Bearer abc');
+    final (:question, :reported, :answer) = list.single;
+    expect((question, reported, answer.key), ('what is joy', true, 'k1'));
+    expect(answer.saved!.id, 7);
+    expect(answer.saved!.at.millisecondsSinceEpoch, 1798477200000);
+
+    expect(await answers(200, {'ok': true}).deleteSaved(7), isTrue);
+    expect((sent.method, sent.url.query), ('DELETE', 'id=7'));
+    expect(await answers(200, {'ok': true}).deleteSaved(null), isTrue);
+    expect(sent.url.query, 'all=1');
+    expect(await answers(503, {'error': 'x'}).deleteSaved(7), isFalse);
+    expect(await answers(503, {'error': 'x'}, token: 'abc').saved(), isEmpty);
+  });
+
+  test('a question is the same in other capitals, signs and points', () {
+    SavedAnswer of(String q) => SavedAnswer(
+      id: 1,
+      at: DateTime(2026),
+      question: q,
+      answer: const ClassAnswer(paragraphs: [], sources: []),
+    );
+    expect(of('What is joy?').answers(' "what is  JOY" '), isTrue);
+    expect(of('מהי שמחה').answers('מַהִי שִׂמְחָה?'), isTrue);
+    expect(of('what is joy').answers('what is joy for'), isFalse);
+  });
+
   test('says how answers stand', () async {
     final out = (await answers(200, {'why': 'day', 'signed_in': false}).now())!;
     expect(sent.headers, isNot(contains('authorization')));

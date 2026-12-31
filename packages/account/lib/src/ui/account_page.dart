@@ -132,13 +132,14 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   Widget build(BuildContext context) {
     final account = ref.watch(accountProvider);
     final session = account.session;
-    ref.listen(accountProvider, (_, now) {
-      // Signed in on a page over this one.
-      final under = !(ModalRoute.of(context)?.isCurrent ?? true);
-      if (_signIn && under && now.session != null) {
-        setState(() => _signIn = false);
-        unawaited(_load());
-      }
+    ref.listen(accountProvider.select((a) => a.session?.token), (_, token) {
+      // Signed in on a page over this one, as somebody else maybe.
+      if (token == null || (ModalRoute.of(context)?.isCurrent ?? true)) return;
+      setState(() {
+        _signIn = false;
+        _details = null;
+      });
+      unawaited(_load());
     });
     if (_signIn) return SignInPage(onDone: _signedIn);
     // Signed out just now, and leaving.
@@ -178,10 +179,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
           ErrorNote(words.accountSessionEnded),
           BusyButton(
             label: words.accountSignInAgain,
-            onPressed: () async {
-              await context.push(signInPath);
-              if (mounted) await _load();
-            },
+            onPressed: () => context.push(signInPath),
           ),
         ] else
           Row(

@@ -2231,6 +2231,36 @@ abstract class AppLocalizations {
   /// **'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.'**
   String get accountCodeHelp;
 
+  /// No description provided for @accountCodeHelpLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button in the email on this device, or type the code here. If the email isn\'t there, look in spam.'**
+  String get accountCodeHelpLink;
+
+  /// No description provided for @accountLinkQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in on this device?'**
+  String get accountLinkQuestion;
+
+  /// No description provided for @accountLinkSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as another address. This will sign that account out:'**
+  String get accountLinkSwitch;
+
+  /// No description provided for @accountLinkDead.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired or was already used. Use the newest email, or get a new code.'**
+  String get accountLinkDead;
+
+  /// No description provided for @accountSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get accountSigningIn;
+
   /// No description provided for @accountContinue.
   ///
   /// In en, this message translates to:
@@ -2768,8 +2798,80 @@ abstract class AppLocalizations {
   /// No description provided for @answerReported.
   ///
   /// In en, this message translates to:
-  /// **'Reported. Thank you.'**
+  /// **'Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.'**
   String get answerReported;
+
+  /// No description provided for @answerAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get answerAgain;
+
+  /// No description provided for @answerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The question and its answer are saved for you for 30 days. You can delete them at any time.'**
+  String get answerSaved;
+
+  /// No description provided for @answerFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved answer from {date}. Kept until {until}.'**
+  String answerFrom(String date, String until);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent questions'**
+  String get historyTitle;
+
+  /// No description provided for @historyKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Each answer is kept for 30 days from when you asked.'**
+  String get historyKept;
+
+  /// No description provided for @historyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} questions'**
+  String historyAll(int count);
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the question: {question}'**
+  String historyDelete(String question);
+
+  /// No description provided for @historyDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this question and its answer?'**
+  String get historyDeleteQuestion;
+
+  /// No description provided for @historyDeleteAllQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all your questions and their answers?'**
+  String get historyDeleteAllQuestion;
+
+  /// No description provided for @historyDeleteDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be gone from the site and from the app.'**
+  String get historyDeleteDetail;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get historyDeleted;
+
+  /// No description provided for @historyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted. Try again in a moment.'**
+  String get historyDeleteFailed;
 
   /// No description provided for @answerReportFailed.
   ///
