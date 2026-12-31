@@ -39,7 +39,8 @@ flutter build web --release --wasm
 
 Store builds are GitHub Actions workflows you start by hand: Actions tab →
 **Android build** or **iOS build** → **Run workflow**. Bump `version` in
-`pubspec.yaml` and update `release_notes.json` first. The build number is
+`pubspec.yaml` and update `release_notes.json` first. What to answer in the
+stores' forms is in [`store/`](store/play-answers.md). The build number is
 the run number plus an offset: 59 on iOS (the first run builds 60, above
 the numbers earlier Codemagic builds took), 200000 on Android (above every
 version code the retired closed beta took, so production supersedes it on
