@@ -45,6 +45,10 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   SignInLink? _link;
   var _linkAsks = false;
   var _linking = false;
+  var _linkDead = false;
+
+  /// One opened while [_link] is tried.
+  SignInLink? _nextLink;
   String? _linkError;
 
   late final SignInLinks _links = ref.read(signInLinksProvider);
@@ -131,14 +135,18 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   /// A link opened while this page is there.
   bool _opened(SignInLink link) {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-    // Tapped twice.
-    if (!_linking) setState(() => _use(link));
+    if (!_linking) {
+      setState(() => _use(link));
+    } else if (link != _link) {
+      _nextLink = link;
+    }
     return true;
   }
 
   void _use(SignInLink link) {
     _link = link;
     _linkError = null;
+    _linkDead = false;
     _linkAsks = !ref.read(accountProvider.notifier).askedFor(link);
     if (!_linkAsks) unawaited(_signInWithLink(link));
   }
@@ -151,19 +159,40 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       if (mounted) return _done();
     } on Object catch (e) {
       if (!mounted) return;
+      final account = ref.read(accountProvider.notifier);
       final dead = e is AccountError && e.code.startsWith('code_');
+      if (dead) unawaited(account.useUpLink(link));
+      if (_nextLink case final next?) {
+        _nextLink = null;
+        return setState(() => _use(next));
+      }
       setState(() {
+        _linking = false;
         _linkError = dead
             ? context.l10n.accountLinkDead
             : errorWords(e, context.l10n);
-        if (!dead) return;
+        _linkDead = dead;
+        // Whoever is signed in only goes back to where they were.
+        if (!dead || _isSignedIn) return;
         // Back to the code, or to where one is asked for.
         _link = null;
         if (_asked == null) _email.text = link.email;
       });
-    } finally {
-      if (mounted) setState(() => _linking = false);
     }
+  }
+
+  bool get _isSignedIn {
+    final session = ref.read(accountProvider).session;
+    return session != null && !session.ended;
+  }
+
+  void _leaveLink(SignInLink link) {
+    unawaited(ref.read(accountProvider.notifier).useUpLink(link));
+    if (_isSignedIn && context.canPop()) return context.pop();
+    setState(() {
+      _link = null;
+      _linkError = null;
+    });
   }
 
   void _done() {
@@ -204,29 +233,27 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       children: [
         Text(ltr(link.email), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 16),
-        if (other != null && other != link.email) ...[
+        if (!_linkDead && other != null && other != link.email) ...[
           Text(words.accountLinkSwitch),
           Text(ltr(other)),
           const SizedBox(height: 16),
         ],
         if (_linkError case final error?) ErrorNote(error),
-        BusyButton(
-          label: words.accountSignIn,
-          busyLabel: words.accountSigningIn,
-          busy: _linking,
-          onPressed: () {
-            setState(() => _linkError = null);
-            unawaited(_signInWithLink(link));
-          },
-        ),
+        if (!_linkDead)
+          BusyButton(
+            label: words.accountSignIn,
+            busyLabel: words.accountSigningIn,
+            busy: _linking,
+            onPressed: () {
+              setState(() => _linkError = null);
+              unawaited(_signInWithLink(link));
+            },
+          ),
         if (!_linking) ...[
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () => setState(() {
-              _link = null;
-              _linkError = null;
-            }),
-            child: Text(words.cancel),
+            onPressed: () => _leaveLink(link),
+            child: Text(_linkDead ? words.close : words.cancel),
           ),
         ],
       ],

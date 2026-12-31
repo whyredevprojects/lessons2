@@ -252,6 +252,27 @@ void main() {
     await app.close();
   });
 
+  testWidgets('Android starting the app again with a link that is used', (
+    tester,
+  ) async {
+    final app = await start(
+      tester,
+      (d) async {
+        await d.signIn('a@x.com');
+        await d.account.addUsedLink('b@x.com ${FakeServers.code}');
+      },
+      null,
+      'b@x.com',
+    );
+    expect(app.location, '/');
+    // Now it is tapped.
+    await app.open(_App.link('b@x.com'));
+    expect(find.text(words.accountLinkQuestion), findsOneWidget);
+    await app.tap(find.text(words.cancel));
+    expect(app.location, '/');
+    await app.close();
+  });
+
   testWidgets("a link that wasn't asked for here asks first", (tester) async {
     final app = await start(tester);
     await app.open(_App.link('other@x.com'));
@@ -270,6 +291,9 @@ void main() {
     await app.tap(find.text(words.accountSignIn).last);
     // Nobody is signed out for a link that doesn't do.
     expect(app.container.read(accountProvider).session?.email, 'a@x.com');
+    expect(find.text(words.accountLinkDead), findsOneWidget);
+    await app.tap(find.text(words.close));
+    expect(app.location, '/');
     await app.open(_App.link('other@x.com'));
     await app.tap(find.text(words.accountSignIn).last);
     expect(app.container.read(accountProvider).session?.email, 'other@x.com');

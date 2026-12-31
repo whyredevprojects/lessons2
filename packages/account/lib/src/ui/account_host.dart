@@ -25,6 +25,7 @@ class AccountHost extends ConsumerStatefulWidget {
 
 class _AccountHostState extends ConsumerState<AccountHost> {
   late final StreamSubscription<Uri> _links;
+  var _started = false;
 
   @override
   void initState() {
@@ -46,6 +47,10 @@ class _AccountHostState extends ConsumerState<AccountHost> {
   void _open(Uri uri) {
     final link = ref.read(accountProvider.notifier).signInLink(uri);
     if (link == null) return;
+    final starting = !_started;
+    _started = true;
+    // Not tapped now: `AccountStore.usedLinks`.
+    if (starting && ref.read(accountProvider.notifier).isUsedUp(link)) return;
     // The app's first frame, and the page that it came back to, go before.
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {

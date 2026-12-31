@@ -22,6 +22,13 @@ final class SignInLink {
   final String email;
   final String code;
 
+  @override
+  bool operator ==(Object other) =>
+      other is SignInLink && other.email == email && other.code == code;
+
+  @override
+  int get hashCode => Object.hash(email, code);
+
   /// Null for any other link. Each app has a path of its own on the
   /// [accounts] site, `appLinkPath` in its repository.
   static SignInLink? parse(
@@ -58,8 +65,10 @@ class SignInLinks {
   /// the next one to open [take]s it.
   bool give(SignInLink link) {
     if (_pages.reversed.any((page) => page(link))) return true;
+    // One is on its way to a page already: the newer goes there.
+    final opening = _waiting != null;
     _waiting = link;
-    return false;
+    return opening;
   }
 
   SignInLink? take() {

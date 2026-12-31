@@ -205,6 +205,7 @@ class AccountNotifier extends Notifier<AccountState> {
   Future<void> sendCode(String email) async {
     await _api.sendCode(email, language: _language, link: opensLinks);
     await _store.setAskedCode(email);
+    await _store.forgetUsedLinks();
   }
 
   Future<void> forgetAskedCode() => _store.setAskedCode(null);
@@ -222,14 +223,17 @@ class AccountNotifier extends Notifier<AccountState> {
   bool askedFor(SignInLink link) =>
       askedCode?.email.toLowerCase() == link.email.toLowerCase();
 
-  /// Whoever is signed in otherwise is signed out first, once the link did.
   Future<void> signInWithLink(SignInLink link) async {
     final who = await _api.signIn(link.email, link.code);
-    if (_store.session case final before? when before.userId != who.userId) {
-      await signOut();
-    }
+    await useUpLink(link);
     await _signedIn(who);
   }
+
+  static String _idOf(SignInLink link) => '${link.email} ${link.code}';
+
+  /// It is done with: signed in with, dead, or not wanted.
+  Future<void> useUpLink(SignInLink link) => _store.addUsedLink(_idOf(link));
+  bool isUsedUp(SignInLink link) => _store.usedLinks.contains(_idOf(link));
 
   /// False when the listener thought better of it.
   Future<bool> signInWithPasskey() async {
@@ -253,6 +257,11 @@ class AccountNotifier extends Notifier<AccountState> {
   }
 
   Future<void> _signedIn(SignedIn who) async {
+    // Somebody else is signed out as ever, their last edits sent.
+    if (_store.session case final other?
+        when other.userId != who.userId && other.email != who.email) {
+      await signOut();
+    }
     final before = _store.session?.userId;
     if (before != who.userId) {
       // Of whoever was signed in until now. With nobody signed in, what plays
