@@ -5,7 +5,7 @@
 #   check <Runner.app or .ipa> <Runner.entitlements>   fails when a domain of theirs isn't in it
 set -euo pipefail
 
-domains() { /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' "$1" | sed -n 's/^ *\(webcredentials:.*\)$/\1/p'; }
+domains() { /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.associated-domains' "$1" | sed -n 's/^ *\([a-z]*:.*\)$/\1/p'; }
 
 case "$1" in
   put)

@@ -7,14 +7,16 @@ import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show TestKeys;
 
+import '../account_api.dart';
 import '../account_notifier.dart';
 import '../account_store.dart';
 import '../device_passkeys.dart';
 import '../email_address.dart';
+import '../sign_in_links.dart';
 import 'account_scaffold.dart';
 import 'code_entry.dart';
 
-/// An email address, then the code sent to it.
+/// An email address, then the code sent to it, or the link in the same email.
 class SignInPage extends ConsumerStatefulWidget {
   const SignInPage({super.key, this.onDone});
 
@@ -39,9 +41,19 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   var _opening = false;
   String? _passkeyError;
 
+  /// One that was opened, until it is used or left.
+  SignInLink? _link;
+  var _linkAsks = false;
+  var _linking = false;
+  String? _linkError;
+
+  late final SignInLinks _links = ref.read(signInLinksProvider);
+
   @override
   void initState() {
     super.initState();
+    _links.add(_opened);
+    if (_links.take() case final link?) _use(link);
     _asked = ref.read(accountProvider.notifier).askedCode;
     _email.text =
         _asked?.email ?? ref.read(accountProvider).session?.email ?? '';
@@ -49,6 +61,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
   @override
   void dispose() {
+    _links.remove(_opened);
     _email.dispose();
     _focus.dispose();
     super.dispose();
@@ -115,6 +128,44 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     if (mounted) setState(() => _opening = false);
   }
 
+  /// A link opened while this page is there.
+  bool _opened(SignInLink link) {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    // Tapped twice.
+    if (!_linking) setState(() => _use(link));
+    return true;
+  }
+
+  void _use(SignInLink link) {
+    _link = link;
+    _linkError = null;
+    _linkAsks = !ref.read(accountProvider.notifier).askedFor(link);
+    if (!_linkAsks) unawaited(_signInWithLink(link));
+  }
+
+  Future<void> _signInWithLink(SignInLink link) async {
+    // Called before the first build too, which has it.
+    _linking = true;
+    try {
+      await ref.read(accountProvider.notifier).signInWithLink(link);
+      if (mounted) return _done();
+    } on Object catch (e) {
+      if (!mounted) return;
+      final dead = e is AccountError && e.code.startsWith('code_');
+      setState(() {
+        _linkError = dead
+            ? context.l10n.accountLinkDead
+            : errorWords(e, context.l10n);
+        if (!dead) return;
+        // Back to the code, or to where one is asked for.
+        _link = null;
+        if (_asked == null) _email.text = link.email;
+      });
+    } finally {
+      if (mounted) setState(() => _linking = false);
+    }
+  }
+
   void _done() {
     final account = ref.read(accountProvider);
     final messenger = ScaffoldMessenger.of(context);
@@ -142,19 +193,62 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     );
   }
 
+  /// By the link: at once when this device asked for it, or else once the
+  /// listener says so.
+  Widget _linkPage(SignInLink link) {
+    final words = context.l10n;
+    final other = ref.watch(accountProvider).session?.email;
+    return AccountScaffold(
+      key: TestKeys.page('accountLink'),
+      title: _linkAsks ? words.accountLinkQuestion : words.accountSignIn,
+      children: [
+        Text(ltr(link.email), style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 16),
+        if (other != null && other != link.email) ...[
+          Text(words.accountLinkSwitch),
+          Text(ltr(other)),
+          const SizedBox(height: 16),
+        ],
+        if (_linkError case final error?) ErrorNote(error),
+        BusyButton(
+          label: words.accountSignIn,
+          busyLabel: words.accountSigningIn,
+          busy: _linking,
+          onPressed: () {
+            setState(() => _linkError = null);
+            unawaited(_signInWithLink(link));
+          },
+        ),
+        if (!_linking) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => setState(() {
+              _link = null;
+              _linkError = null;
+            }),
+            child: Text(words.cancel),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = context.l10n;
     final theme = Theme.of(context);
+    if (_link case final link?) return _linkPage(link);
     if (_asked case final asked?) {
       return AccountScaffold(
         key: TestKeys.page('accountCode'),
         title: words.accountCheckEmail,
         children: [
+          if (_linkError case final error?) ErrorNote(error),
           CodeEntry(
             email: asked.email,
             sentAt: asked.at,
             onCode: _signIn,
+            help: opensLinks ? words.accountCodeHelpLink : null,
             onSendAgain: () =>
                 ref.read(accountProvider.notifier).sendCode(asked.email),
             onChangeEmail: _changeEmail,
@@ -166,6 +260,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       key: TestKeys.page('accountSignIn'),
       title: words.accountSignIn,
       children: [
+        if (_linkError case final error?) ErrorNote(error),
         Text(words.accountIntro(isolated(ref.watch(accountAppNameProvider)))),
         const SizedBox(height: 16),
         AutofillGroup(

@@ -1580,6 +1580,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can read the email on any device, and type the code here. If it isn\'t there, look in spam.';
 
   @override
+  String get accountCodeHelpLink =>
+      'Tap the button in the email on this device, or type the code here. If the email isn\'t there, look in spam.';
+
+  @override
+  String get accountLinkQuestion => 'Sign in on this device?';
+
+  @override
+  String get accountLinkSwitch =>
+      'You\'re signed in as another address. This will sign that account out:';
+
+  @override
+  String get accountLinkDead =>
+      'This link has expired or was already used. Use the newest email, or get a new code.';
+
+  @override
+  String get accountSigningIn => 'Signing in…';
+
+  @override
   String get accountContinue => 'Continue';
 
   @override

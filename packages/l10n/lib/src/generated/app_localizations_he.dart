@@ -1657,6 +1657,24 @@ class AppLocalizationsHe extends AppLocalizations {
       'אפשר לקרוא את האימייל בכל מכשיר, ולהקליד כאן את הקוד. אם הוא לא הגיע, כדאי לבדוק בדואר הזבל.';
 
   @override
+  String get accountCodeHelpLink =>
+      'אפשר ללחוץ על הכפתור שבאימייל במכשיר זה, או להקליד כאן את הקוד. אם האימייל לא הגיע, כדאי לבדוק בדואר הזבל.';
+
+  @override
+  String get accountLinkQuestion => 'להיכנס לחשבון במכשיר זה?';
+
+  @override
+  String get accountLinkSwitch =>
+      'כתובת אחרת מחוברת כעת. הפעולה תנתק את החשבון הזה:';
+
+  @override
+  String get accountLinkDead =>
+      'תוקף הקישור פג, או שכבר נעשה בו שימוש. אפשר להשתמש באימייל האחרון שנשלח, או לקבל קוד חדש.';
+
+  @override
+  String get accountSigningIn => 'הכניסה מתבצעת…';
+
+  @override
   String get accountContinue => 'המשך';
 
   @override

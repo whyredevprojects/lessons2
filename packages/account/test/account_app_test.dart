@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:account/account.dart';
 import 'package:account/src/account_notifier.dart';
 import 'package:account/src/device_passkeys.dart';
+import 'package:account/src/sign_in_links.dart';
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:data_mock/data_mock.dart';
@@ -28,6 +29,9 @@ class _App {
 
   /// Null for a device with none, as the test's own is.
   final FakePasskeys? passkeys;
+
+  /// The links that open the app.
+  final links = StreamController<Uri>();
   late final ProviderContainer container;
   late final GoRouter router;
 
@@ -63,6 +67,7 @@ class _App {
           api: device.servers.api(),
           name: 'Emunas',
         ),
+        openedLinksProvider.overrideWithValue(links.stream),
         if (passkeys case final passkeys?)
           devicePasskeysProvider.overrideWithValue(passkeys),
       ],
@@ -103,6 +108,20 @@ class _App {
     await settle();
   }
 
+  static Uri link(
+    String email, {
+    String code = FakeServers.code,
+    String app = 'emunas',
+  }) => Uri.parse(
+    'https://accounts.torahlearningtools.com/app/$app/sign-in'
+    '#e=${Uri.encodeQueryComponent(email)}&c=$code',
+  );
+
+  Future<void> open(Uri link) async {
+    links.add(link);
+    await settle();
+  }
+
   String get location => router.state.uri.path;
   List<String> get goals => [
     for (final g in container.read(goalsProvider)) g.name,
@@ -130,11 +149,13 @@ void main() {
     WidgetTester tester, [
     Future<void> Function(Device)? before,
     FakePasskeys? passkeys,
+    String? link,
   ]) async {
     final device = Device(servers, folder);
     await device.open(inMemory: true);
     await before?.call(device);
     final app = _App(tester, device, passkeys);
+    if (link != null) app.links.add(_App.link(link));
     await app.pump();
     return app;
   }
@@ -178,6 +199,84 @@ void main() {
     expect(app.container.read(accountProvider).session, isNull);
     expect(servers.sessions, isEmpty);
     expect(app.container.read(accountTokenProvider), isNull);
+    await app.close();
+  });
+
+  testWidgets('the link in the email, tapped while its code is waited for', (
+    tester,
+  ) async {
+    final app = await start(tester, (d) => d.goals.save(goalOf('Mine')));
+    await app.tap(find.byKey(TestKeys.navGoals));
+    await app.tap(find.text(words.accountSignIn).last);
+    await tester.enterText(find.byKey(TestKeys.accountEmail), 'A+b@x.com');
+    await app.tap(find.text(words.accountSendCode));
+    // Another app's, and one that is no link of ours.
+    await app.open(_App.link('a+b@x.com', app: 'archive'));
+    app.links.add(Uri.parse('https://accounts.torahlearningtools.com/%'));
+    await app.settle();
+    expect(find.text(words.accountCheckEmail), findsOneWidget);
+    // An older email's: back to the code.
+    await app.open(_App.link('a+b@x.com', code: '000000'));
+    expect(find.text(words.accountLinkDead), findsOneWidget);
+    expect(find.byKey(TestKeys.accountCode), findsOneWidget);
+    servers.online = false;
+    await app.open(_App.link('a+b@x.com'));
+    expect(find.text(words.accountOffline), findsOneWidget);
+    servers.online = true;
+    await app.tap(find.text(words.accountSignIn).last);
+    expect(app.container.read(accountProvider).session?.email, 'a+b@x.com');
+    expect(find.text(words.accountAddQuestion), findsOneWidget);
+    await app.tap(find.text(words.accountAdd));
+    expect(app.location, '/goals');
+    // Tapped again: it is done.
+    await app.open(_App.link('a+b@x.com'));
+    expect(app.location, '/account');
+    expect(servers.sessions, hasLength(1));
+    await app.close();
+  });
+
+  testWidgets('the link starts the app that was closed for the email', (
+    tester,
+  ) async {
+    final app = await start(
+      tester,
+      (d) async {
+        await d.account.setAskedCode('a@x.com');
+      },
+      null,
+      'a@x.com',
+    );
+    expect(app.container.read(accountProvider).session?.email, 'a@x.com');
+    expect(app.location, '/account');
+    expect(find.text(words.accountSignOut), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets("a link that wasn't asked for here asks first", (tester) async {
+    final app = await start(tester);
+    await app.open(_App.link('other@x.com'));
+    expect(find.text(words.accountLinkQuestion), findsOneWidget);
+    expect(find.textContaining('other@x.com'), findsOneWidget);
+    expect(servers.asked, isEmpty);
+    await app.tap(find.text(words.cancel));
+    expect(app.container.read(accountProvider).session, isNull);
+    await app.signIn('a@x.com');
+    expect(app.location, '/');
+    await app.device.goals.save(goalOf('Late'));
+
+    await app.open(_App.link('other@x.com'));
+    expect(find.text(words.accountLinkSwitch), findsOneWidget);
+    await app.open(_App.link('other@x.com', code: '000000'));
+    await app.tap(find.text(words.accountSignIn).last);
+    // Nobody is signed out for a link that doesn't do.
+    expect(app.container.read(accountProvider).session?.email, 'a@x.com');
+    await app.open(_App.link('other@x.com'));
+    await app.tap(find.text(words.accountSignIn).last);
+    expect(app.container.read(accountProvider).session?.email, 'other@x.com');
+    expect(app.location, '/');
+    expect(app.goals, isEmpty);
+    expect(servers.itemsOf('a@x.com').keys, contains(('goal', 'Late')));
+    expect(servers.sessions.values, ['other@x.com']);
     await app.close();
   });
 
@@ -264,7 +363,7 @@ void main() {
   ) async {
     final app = await start(tester, (d) => d.goals.save(goalOf('Mine')));
     await app.tap(find.byKey(TestKeys.navGoals));
-    await app.tap(find.text(words.accountSignIn));
+    await app.tap(find.text(words.accountSignIn).last);
     await app.signIn('a@x.com');
     expect(find.text(words.accountAddQuestion), findsOneWidget);
     expect(app.goals, isEmpty);

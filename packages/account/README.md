@@ -8,6 +8,8 @@ synced between their devices. Optional: signed out, an app works as it did.
   phone with no browser. On Android 9 and iOS 16 and later a passkey
   (fingerprint, face or screen lock) can be added on the Account page, and
   then signs in without a code.
+- The same email has a "Sign in" button that opens the app on Android and
+  iPhone and signs in there.
 - The account is one for all the apps; each app has its own saved data in it.
 - What was on the device before the sign-in is put aside, and joins the
   account only when the listener says so: the device may be shared.
