@@ -1,1 +1,6 @@
-The first release.
+• The shiurim's notes now download inside the app, so corrections reach you without an update. You need the internet the first time you open it.
+• Sign in, if you like, to keep goals, favorites and your place on all your devices.
+• Sleep timer, in the player's menu.
+• The Tanya now shows every shiur on each chapter.
+• Scrolling over the progress bar no longer moves the audio.
+• A new logo.
