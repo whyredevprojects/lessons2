@@ -18,8 +18,9 @@ import 'tanya_chapters.dart';
 /// Which Tanya classes read which lines, in every language: each language's
 /// classes are a series of their own to the reader, so its series picker is
 /// the choice of language ([tanyaSeriesWording]). A class without timings is
-/// on the chapter it opens ([tanyaChapters]) and reads none of its lines: it
-/// is counted, picked and played like the others, without following along.
+/// on the chapter it opens ([tanyaChapters]), or on each of those the timings
+/// say it starts, and reads none of their lines: it is counted, picked and
+/// played like the others, without following along.
 class TanyaAlignments {
   TanyaAlignments(this._catalog, this._timings) {
     for (final (:area, :series) in tanyaSeries(_catalog)) {
@@ -59,7 +60,12 @@ class TanyaAlignments {
             );
         final readings = _timings.classes[c.id] ?? const <TanyaReading>[];
         if (readings.isEmpty) {
-          if (opens[c.id] case final key?) {
+          if (_timings.starts[c.id] case final starts?) {
+            for (final s in starts) {
+              (chapters[TanyaChapters.keys[s.chapter]] ??= _Chapter()).lectures
+                  .add(lecture(from: _seconds(s.start)));
+            }
+          } else if (opens[c.id] case final key?) {
             (chapters[key] ??= _Chapter()).lectures.add(lecture(from: 0));
           }
           continue;

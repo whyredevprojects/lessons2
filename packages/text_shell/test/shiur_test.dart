@@ -113,6 +113,26 @@ void main() {
       );
     });
 
+    test('a part that reads no line is done where it comes to the next '
+        'chapter', () {
+      final data = ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [_part('u', 'u', 'D', start: 30)],
+        lines: const [],
+      );
+      ShiurStart? start(int saved, {Duration? leaves}) => shiurStart(
+        data,
+        data.lectures,
+        {'u': _at('u', saved)},
+        on: (_) => true,
+        leaves: (_) => leaves,
+      );
+      const next = Duration(seconds: 200);
+      expect(start(100, leaves: next)!.at, const Duration(seconds: 100));
+      expect(start(300, leaves: next)!.at, const Duration(seconds: 30));
+      expect(start(300)!.at, const Duration(seconds: 300));
+    });
+
     test('not with a class on the chapter beside', () {
       expect(_start(const [], beside: (id) => id == 'a1')!.part.id, 'a2');
       expect(_start(const [], beside: (_) => true)!.part.id, 'a1');

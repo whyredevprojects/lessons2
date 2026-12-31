@@ -46,7 +46,7 @@ dependencies:
   # repository's files are read.
   app_data:
     path: ../../packages/app_data
-  emunas_data: ^1.1.0
+  emunas_data: ^1.2.0
   # The Tanya, from Sefaria.
   seforim_offline: ^0.1.0
 

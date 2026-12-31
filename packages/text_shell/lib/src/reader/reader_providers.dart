@@ -310,12 +310,31 @@ ShiurStart? readerShiurStart(Ref ref, String key) {
     saved[part.id] = item;
   }
   final about = ref.watch(classPartsProvider(key)).value ?? const {};
+  double startOn(ChapterAlignments data, String id) =>
+      switch (data.lectureIndex(id)) {
+        final i? => data.lectures[i].chapterStartSeconds ?? 0,
+        null => 0,
+      };
+  // The first chapter the class comes to after this one.
+  Duration? leaves(String id) {
+    final here = startOn(index.data, id);
+    double? next;
+    for (final other in chapters[id] ?? const <String>[]) {
+      final data = ref.watch(chapterAlignmentsProvider(other)).value;
+      if (data == null) continue;
+      final start = startOn(data, id);
+      if (start > here && start < (next ?? double.infinity)) next = start;
+    }
+    return next == null ? null : durationOfSeconds(next);
+  }
+
   return shiurStart(
     index.data,
     parts,
     saved,
     beside: (id) => about[id]?.beside ?? false,
     on: (id) => (chapters[id]?.length ?? 0) > 1,
+    leaves: leaves,
   );
 }
 
