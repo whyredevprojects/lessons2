@@ -2152,6 +2152,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get share => 'שיתוף';
 
   @override
+  String get shareAnswer => 'שיתוף התשובה';
+
+  @override
+  String historyShare(String question) {
+    return 'שיתוף התשובה על: $question';
+  }
+
+  @override
   String get sharePublic => 'ציבורי: כל מי שיש לו הקישור יכול לראות.';
 
   @override

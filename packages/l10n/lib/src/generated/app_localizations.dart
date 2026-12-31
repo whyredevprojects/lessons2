@@ -2909,6 +2909,18 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get share;
 
+  /// No description provided for @shareAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this answer'**
+  String get shareAnswer;
+
+  /// No description provided for @historyShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the answer to: {question}'**
+  String historyShare(String question);
+
   /// No description provided for @sharePublic.
   ///
   /// In en, this message translates to:

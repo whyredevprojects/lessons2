@@ -79,6 +79,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     setState(() => _opened = true);
   }
 
+  void _linked(int id, Uri? link) => setState(() {
+    _saved = [for (final x in _saved) x.id == id ? x.linked(link) : x];
+  });
+
   void _clear() {
     _field.clear();
     _typed('');
@@ -153,6 +157,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   delete: (id) async =>
                       await ref.read(classAnswersProvider)?.deleteSaved(id) ??
                       false,
+                  share: (id) async =>
+                      await ref.read(classAnswersProvider)?.share(id),
+                  onLink: _linked,
                   onDeleted: (id) => setState(
                     () => _saved = [
                       if (id != null)
@@ -178,11 +185,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       if (!old.answers(one.question)) old,
                   ],
                 ),
-                onLink: (id, link) => setState(() {
-                  _saved = [
-                    for (final x in _saved) x.id == id ? x.linked(link) : x,
-                  ];
-                }),
+                onLink: _linked,
                 onReported: (id) => setState(
                   () => _saved = [
                     for (final one in _saved)
