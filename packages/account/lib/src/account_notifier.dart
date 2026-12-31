@@ -344,7 +344,7 @@ class AccountNotifier extends Notifier<AccountState> {
   Future<void> removePasskey(String id) =>
       _asked((t) => _api.removePasskey(t, id));
 
-  /// Makes a passkey on this phone and adds it to the account; false when the
+  /// Makes a passkey here and adds it to the account; false when the
   /// listener thought better of it. Throws `not_fresh` when they signed in too
   /// long ago to add one, until [confirm].
   Future<bool> addPasskey() => _asked((token) async {
@@ -353,7 +353,7 @@ class AccountNotifier extends Notifier<AccountState> {
     final answer = await phone.make(options);
     if (answer == null) return false;
     try {
-      await _api.addPasskey(token, ticket, answer);
+      await _api.addPasskey(token, ticket, answer, name: phone.name);
     } on AccountError catch (e) {
       // After anything else it may have been added all the same.
       if (e.code != AccountError.offline && e.code != 'server') {

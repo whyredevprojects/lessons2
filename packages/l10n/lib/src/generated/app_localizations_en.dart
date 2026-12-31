@@ -1820,7 +1820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPasskeysDetail =>
-      'They sign you in without a code: in our phone apps, and on accounts.torahlearningtools.com.';
+      'They sign you in without a code: in our apps, and on accounts.torahlearningtools.com.';
 
   @override
   String get accountUsePasskey => 'Use fingerprint, face or screen lock';
@@ -1830,11 +1830,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPasskeyExplain =>
-      'Next time, unlock your phone to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the phone; we never get them.';
+      'Next time, unlock your device to sign in, with no email. This is called a passkey. Your fingerprint and face stay on the device; we never get them.';
 
   @override
   String get accountPasskeyShared =>
-      'Anyone who can unlock this phone will be able to sign in to your account. Add one only on a phone that is yours.';
+      'Anyone who can unlock this device will be able to sign in to your account. Add one only on a device that is yours.';
 
   @override
   String get accountPasskeyAdded => 'Passkey added';
@@ -1845,7 +1845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPasskeyExists =>
-      'This phone already has a passkey for your account.';
+      'This device already has a passkey for your account.';
 
   @override
   String get accountPasskeyFailed =>

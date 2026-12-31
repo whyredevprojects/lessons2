@@ -5,9 +5,11 @@ import 'package:passkeys_platform_interface/passkeys_platform_interface.dart';
 import 'package:passkeys_platform_interface/types/types.dart';
 
 import 'account_api.dart';
+import 'browser_passkeys_stub.dart'
+    if (dart.library.js_interop) 'browser_passkeys_web.dart';
 
 final devicePasskeysProvider = Provider<DevicePasskeys>(
-  (ref) => const DevicePasskeys(),
+  (ref) => kIsWeb ? browserPasskeys() : const DevicePasskeys(),
 );
 
 /// Whether the device can sign in with a passkey: false until it says so. Asked
@@ -16,6 +18,27 @@ final passkeysAvailableProvider = FutureProvider.autoDispose<bool>(
   (ref) => ref.watch(devicePasskeysProvider).available(),
 );
 
+/// Whether passkeys can be used on a web build's page. They belong to
+/// torahlearningtools.com, so a browser lets only pages there have them.
+bool isPasskeyPage(Uri page) =>
+    page.scheme == 'https' && page.host.endsWith('.torahlearningtools.com');
+
+/// What the list of passkeys calls one made in a browser, by its [userAgent].
+String browserDeviceName(String userAgent) {
+  for (final (word, name) in const [
+    ('iPhone', 'iPhone'),
+    ('iPad', 'iPad'),
+    ('Android', 'Android'),
+    ('Windows', 'Windows'),
+    ('Macintosh', 'Mac'),
+    ('CrOS', 'Chromebook'),
+    ('Linux', 'Linux'),
+  ]) {
+    if (userAgent.contains(word)) return name;
+  }
+  return 'Web';
+}
+
 /// The passkeys the phone keeps. What it is asked, and what it answers, is
 /// WebAuthn's JSON, between it and the accounts server.
 class DevicePasskeys {
@@ -23,9 +46,11 @@ class DevicePasskeys {
 
   static PasskeysPlatform get _phone => PasskeysPlatform.instance;
 
-  /// Never in a browser: there they are for the accounts site.
+  /// What the list of them calls one made here.
+  String get name =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 'iPhone' : 'Android';
+
   Future<bool> available() async {
-    if (kIsWeb) return false;
     if (defaultTargetPlatform
         case != TargetPlatform.android && != TargetPlatform.iOS) {
       return false;
