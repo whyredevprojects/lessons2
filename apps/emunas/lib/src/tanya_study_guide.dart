@@ -45,8 +45,8 @@ class TanyaStudyGuides {
   static const _learns = 3;
 
   /// The parts of class [c] by the chapter it is learning, in the order
-  /// heard; for a class without timings, all of it on the chapter it
-  /// [opens].
+  /// heard; for a class without timings, by where the timings say it starts
+  /// each, else all of it on the chapter it [opens].
   List<_ClassPart> _partsOf(EmunasClass c, String? opens) {
     final readings = _timings.classes[c.id] ?? const <TanyaReading>[];
     final runs = <List<TanyaReading>>[];
@@ -66,6 +66,14 @@ class TanyaStudyGuides {
         // What comes before the first reading leads up to it.
         start: starts.isEmpty ? Duration.zero : run.first.start,
       ));
+    }
+    if (starts.isEmpty) {
+      for (final s in _timings.starts[c.id] ?? const <TanyaChapterStart>[]) {
+        starts.add((
+          key: TanyaChapters.keys[s.chapter],
+          start: starts.isEmpty ? Duration.zero : s.start,
+        ));
+      }
     }
     if (starts.isEmpty) {
       if (opens == null) return const [];

@@ -36,10 +36,11 @@ ChapterAlignmentsRef _r(int lecture, double start, double end) =>
     );
 
 /// Teacher 0 has A; teacher 7 has B and D.
+/// U, of a series of its own, reads no line.
 /// l1: A only. l2: A and D. l3: B only. l4: nothing.
 final _data = ChapterAlignments(
   chapter: 'chapter_01',
-  lectures: [_l('A', '0'), _l('B', '7'), _l('D', '7')],
+  lectures: [_l('A', '0'), _l('B', '7'), _l('D', '7'), _l('U', '8', from: 60)],
   lines: [
     ChapterAlignmentsLine(lineId: 'l1', refs: [_r(0, 10, 20)]),
     ChapterAlignmentsLine(lineId: 'l2', refs: [_r(0, 20, 30), _r(2, 40, 50)]),
@@ -51,7 +52,7 @@ final _data = ChapterAlignments(
 /// The next chapter: A goes on into it at 300, after its place in [_data].
 final _next = ChapterAlignments(
   chapter: 'chapter_02',
-  lectures: [_l('A', '0', from: 300)],
+  lectures: [_l('A', '0', from: 300), _l('U', '8', from: 200)],
   lines: [
     ChapterAlignmentsLine(lineId: 'm1', refs: [_r(0, 300, 310)]),
     ChapterAlignmentsLine(lineId: 'm2', refs: [_r(0, 400, 410)]),
@@ -403,6 +404,32 @@ void main() {
         expect(playback.startedAt, isNull);
       });
     });
+
+    test(
+      'a class that reads no line starts at its place on each chapter',
+      () async {
+        for (final (chapter, saved, start) in [
+          ('chapter_01', 0, 60),
+          ('chapter_02', 0, 200),
+          ('chapter_01', 250, 60),
+          ('chapter_02', 100, 200),
+          // Saved on the chapter itself: the player goes there.
+          ('chapter_01', 100, null),
+          ('chapter_02', 250, null),
+        ]) {
+          final (c, playback) = await _container(
+            user: FakeUserStateDataSource()
+              ..savePosition('U', Duration(seconds: saved)),
+          );
+          await c.read(textPlaybackProvider).selectClass(chapter, 'U');
+          expect(
+            playback.startedAt?.inSeconds,
+            start,
+            reason: '$chapter from $saved',
+          );
+        }
+      },
+    );
 
     test('a class not in the catalog: false, nothing loaded', () async {
       final (c, playback) = await _container(missing: {'B'});

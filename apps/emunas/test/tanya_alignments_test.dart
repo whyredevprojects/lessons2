@@ -34,6 +34,9 @@ final _english = sampleCatalog([
     sampleClass('en3', perek: 'ב'),
     sampleClass('en4', perek: 'ד-ה'),
     sampleClass('en5'),
+    // Without timings, on two chapters.
+    sampleClass('en6', perek: 'הקדמה וב'),
+    sampleClass('en7', perek: 'ב'),
   ]),
 ]);
 
@@ -52,16 +55,24 @@ final _catalog = EmunasCatalog(
   areas: [..._english.areas, ..._yiddish.areas],
 );
 
-final _timings = TanyaTimings({
-  'en1': [
-    _reading('a', 1, 90, confidence: 0.5),
-    _reading('b', 1, 120),
-    _reading('a', 1, 150),
-    _reading('c', 2, 400),
-  ],
-  'en2': [_reading('b', 1, 20)],
-  'yi1': [_reading('foreword', 0, 5), _reading('a', 1, 60)],
-});
+final _timings = TanyaTimings(
+  {
+    'en1': [
+      _reading('a', 1, 90, confidence: 0.5),
+      _reading('b', 1, 120),
+      _reading('a', 1, 150),
+      _reading('c', 2, 400),
+    ],
+    'en2': [_reading('b', 1, 20)],
+    'yi1': [_reading('foreword', 0, 5), _reading('a', 1, 60)],
+  },
+  starts: {
+    'en6': [
+      TanyaChapterStart(chapter: 0, start: Duration(seconds: 30)),
+      TanyaChapterStart(chapter: 2, start: Duration(seconds: 700)),
+    ],
+  },
+);
 
 void main() {
   final alignments = TanyaAlignments(_catalog, _timings);
@@ -76,10 +87,10 @@ void main() {
     expect(classes('chapter-1', 'yi'), ['yi1', 'en1', 'en2']);
     expect(classes('chapter-1', null), ['en1', 'en2', 'yi1']);
     // Only one language has a class here, whichever is wanted.
-    expect(classes('chapter-2', 'yi'), ['en1', 'en3']);
+    expect(classes('chapter-2', 'yi'), ['en1', 'en3', 'en6', 'en7']);
     expect(classes('chapter-4', null), ['en4']);
     expect(classes('chapter-5', null), isNull);
-    expect(classes('foreword', 'en'), ['yi1']);
+    expect(classes('foreword', 'en'), ['en6', 'yi1']);
     expect(classes('chapter-3', 'en'), isNull);
   });
 
@@ -113,6 +124,17 @@ void main() {
       },
       {'en1'},
     );
+  });
+
+  test('a class without timings that learns two chapters starts at its place '
+      'on each', () {
+    for (final (key, start) in [('foreword', 30), ('chapter-2', 700)]) {
+      final data = alignments.of(key, first: 'en', words: englishWords)!;
+      expect(
+        data.lectures.singleWhere((l) => l.id == 'en6').chapterStartSeconds,
+        start,
+      );
+    }
   });
 
   test('a line plays from the reading that opens with its beginning', () {
