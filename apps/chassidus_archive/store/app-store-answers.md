@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://archive.shiurim.torahlearningtools.com/about/privacy` |
-| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites) **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers they had) |
+| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites, and the questions they asked the AI with its answers), **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers they had) |
 
 ## Pricing and Availability
 
@@ -50,8 +50,9 @@ is in `metadata/ios/`.
 > the question, with nothing about the person, goes through our server to
 > Anthropic's Claude, as the app says beside the button. The answer is written
 > only from the class notes, names the classes it rests on, is marked as written
-> by AI, and can be reported under it. To try it: sign in, open the search, type a
-> question.
+> by AI, and can be reported under it. The person's questions and answers are kept
+> with their account for 30 days, listed under the search box, where they can
+> delete them. To try it: sign in, open the search, type a question.
 
 - Apple can ask for proof of the right to distribute the recordings. Have it
   in writing from the sources.

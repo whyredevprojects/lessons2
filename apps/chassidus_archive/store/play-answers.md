@@ -25,10 +25,13 @@ same.
 **Only when someone signed in taps "Answer with AI"**: the question goes with
 their account's token to the same server, which passes the question and parts of
 our class notes to Anthropic (Claude), with nothing about the person. The app
-says so beside the button. The server keeps for two months how many answers the
-account had, not what was asked, and the answer for 30 days, without who asked.
-An answer they report is emailed to us with its question and kept 90 days,
-without who reported it.
+says so beside the button. The server keeps the question and its answer with the
+account for 30 days, so that the person can come back to them, in the app and on
+the site; they can delete them there at any time, one or all, and they go with
+the account. It keeps for two months how many answers the account had. The
+answer is also kept, without the question and without who asked, for whoever
+asks the same, until 30 days pass in which nobody does. An answer they report is
+emailed to us with its question and kept 90 days, without who reported it.
 
 **Only from someone who signs in**, which is optional: their email address goes
 to `accounts.torahlearningtools.com` (the code is emailed through Resend), and
@@ -63,7 +66,7 @@ August 2026.
 | Appeals to children | No |
 | News app, government app, financial features, health | No |
 | Advertising ID | No |
-| Data safety | Collects or shares any required user data: **Yes**. App activity, In-app search history: collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. Nothing says whose it was, so nobody can ask for it to be deleted. Only from who signs in: Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites), and Other actions (how many AI answers they had). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. A way to ask for deletion: Yes, by the link below |
+| Data safety | Collects or shares any required user data: **Yes**. App activity, In-app search history: collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. Nothing says whose it was, so nobody can ask for it to be deleted. Only from who signs in: Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites, and the questions they asked the AI with its answers), and Other actions (how many AI answers they had). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. A way to ask for deletion: Yes, by the link below |
 | Account creation | Yes, optional: "Username and other authentication" (an email address and an emailed code) |
 | Delete account link | `https://accounts.torahlearningtools.com/delete`. In the app: Account, Delete account |
 

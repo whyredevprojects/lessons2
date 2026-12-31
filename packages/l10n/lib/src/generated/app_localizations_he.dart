@@ -2062,7 +2062,56 @@ class AppLocalizationsHe extends AppLocalizations {
   String get answerReport => 'דיווח על התשובה';
 
   @override
-  String get answerReported => 'הדיווח נשלח. תודה.';
+  String get answerReported =>
+      'הדיווח נשלח. תודה. התשובה הזאת לא תינתן לאחרים. העותק שלכם יישאר עד למחיקתו או עד תום 30 הימים.';
+
+  @override
+  String get answerAgain => 'לשאול שוב';
+
+  @override
+  String get answerSaved =>
+      'השאלה והתשובה נשמרות עבורכם 30 יום. אפשר למחוק אותן בכל עת.';
+
+  @override
+  String answerFrom(String date, String until) {
+    return 'התשובה השמורה שלכם מ־$date. תישמר עד $until.';
+  }
+
+  @override
+  String get historyTitle => 'השאלות האחרונות שלכם';
+
+  @override
+  String get historyKept => 'כל תשובה נשמרת 30 יום מיום השאלה.';
+
+  @override
+  String historyAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'כל $countString השאלות';
+  }
+
+  @override
+  String historyDelete(String question) {
+    return 'מחיקת השאלה: $question';
+  }
+
+  @override
+  String get historyDeleteQuestion => 'למחוק את השאלה ואת התשובה?';
+
+  @override
+  String get historyDeleteAllQuestion => 'למחוק את כל השאלות והתשובות שלכם?';
+
+  @override
+  String get historyDeleteDetail => 'הן יימחקו מהאתר ומהאפליקציה.';
+
+  @override
+  String get historyDeleted => 'נמחק.';
+
+  @override
+  String get historyDeleteFailed =>
+      'המחיקה לא הצליחה. אפשר לנסות שוב בעוד רגע.';
 
   @override
   String get answerReportFailed => 'הדיווח לא נשלח. אפשר לנסות שוב בעוד רגע.';

@@ -74,6 +74,33 @@ class _Answers implements ClassAnswers {
   int signIns = 0;
   bool reports = false;
   final reported = <(String, String)>[];
+  List<SavedAnswer> had = [];
+  bool deletes = true;
+  final deleted = <int?>[];
+
+  SavedAnswer before(int id, String question, {bool reported = false}) =>
+      SavedAnswer(
+        id: id,
+        at: DateTime(2026, 12, id),
+        question: question,
+        reported: reported,
+        answer: ClassAnswer(
+          paragraphs: [
+            [(text: 'Said of $question', source: null)],
+          ],
+          sources: const [],
+          key: 'k$id',
+        ),
+      );
+
+  @override
+  Future<List<SavedAnswer>> saved() async => had;
+
+  @override
+  Future<bool> deleteSaved(int? id) async {
+    deleted.add(id);
+    return deletes;
+  }
 
   @override
   Future<AnswersNow?> now() async => stand;
@@ -102,6 +129,7 @@ class _Answers implements ClassAnswers {
         const AnswerSource(number: 2, at: at, title: 'A newer class'),
       ],
       key: 'k',
+      saved: (id: 31, at: DateTime(2026, 12, 31)),
     );
   }
 
@@ -326,7 +354,7 @@ void main() {
     await tester.ensureVisible(report);
     await tester.tap(report);
     await tester.pump();
-    expect(find.text('Reported. Thank you.'), findsOneWidget);
+    expect(find.textContaining('Reported. Thank you.'), findsOneWidget);
     expect(report, findsNothing);
     expect(answers!.reported, List.filled(2, ('how to be happy', 'k')));
   });
@@ -397,5 +425,136 @@ void main() {
     await type(tester, 'how to be happy');
     await tester.pump();
     expect(find.textContaining('AI'), findsNothing);
+  });
+
+  group('what was asked before', () {
+    const questions = [
+      'what is joy',
+      'מהי תפילה',
+      'what is bittul',
+      'who am I',
+    ];
+    void had(_Answers a) =>
+        a.had = [for (final (i, q) in questions.indexed) a.before(28 - i, q)];
+
+    testWidgets('opens with its answer, at no cost, and back leads to it', (
+      tester,
+    ) async {
+      await pump(tester, withAnswers: had);
+      expect(find.text('Your recent questions'), findsOne);
+      expect(find.text('Dec 28'), findsOne);
+      expect(find.textContaining('who am I'), findsNothing);
+      expect(find.text('Delete all'), findsNothing);
+      await tester.tap(find.text('All 4 questions'));
+      await tester.pump();
+      expect(find.text('Delete all'), findsOne);
+      await tester.tap(find.textContaining('who am I'));
+      await tester.pump();
+      expect(find.text('Said of who am I'), findsOne);
+      expect(
+        find.text('Your saved answer from Dec 25. Kept until Jan 24.'),
+        findsOne,
+      );
+      expect(find.text('Answer with AI'), findsNothing);
+      expect(source.asked, ['who am I']);
+      expect(answers!.asked, isEmpty);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Your recent questions'), findsOne);
+      expect(find.textContaining('who am I'), findsOne);
+      // And from there out of the search, as always.
+      source.answer.complete(const []);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('is there for whoever types it again', (tester) async {
+      await pump(tester, withAnswers: had);
+      await type(tester, '"What is JOY?"');
+      await tester.pump();
+      expect(find.text('Said of what is joy'), findsOne);
+      await type(tester, 'What is joy for');
+      await tester.pump();
+      expect(find.text('Said of what is joy'), findsNothing);
+      expect(find.text('Answer with AI'), findsOne);
+      expect(find.textContaining('saved for you for 30 days'), findsOne);
+    });
+
+    testWidgets('is deleted once the server has done it', (tester) async {
+      await pump(
+        tester,
+        withAnswers: (a) {
+          had(a);
+          a.had.length = 2;
+          a.deletes = false;
+        },
+      );
+      await tester.tap(find.byIcon(Icons.delete_outline).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete this question and its answer?'), findsOne);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(answers!.deleted, isEmpty);
+      await tester.tap(find.byIcon(Icons.delete_outline).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      expect(find.textContaining('Not deleted'), findsOne);
+      answers!.deletes = true;
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('what is joy'), findsNothing);
+      expect(find.text('Deleted.'), findsOne);
+      expect(answers!.deleted, [28, 28]);
+      // The one that is left has no "all".
+      expect(find.text('Delete all'), findsNothing);
+    });
+
+    testWidgets('is deleted all together', (tester) async {
+      await pump(
+        tester,
+        withAnswers: (a) {
+          had(a);
+          a.had.length = 2;
+        },
+      );
+      await tester.tap(find.text('Delete all'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(answers!.deleted, [null]);
+      expect(find.text('Your recent questions'), findsNothing);
+    });
+
+    testWidgets('has a new answer on top, and one that was reported marked', (
+      tester,
+    ) async {
+      await pump(tester, withAnswers: (a) => a.reports = true);
+      expect(find.text('Your recent questions'), findsNothing);
+      await type(tester, 'how to be happy');
+      await tester.pump();
+      await tester.tap(find.text('Answer with AI'));
+      await tester.pump();
+      await tester.pump();
+      final report = find.text('Report this answer');
+      await tester.ensureVisible(report);
+      await tester.tap(report);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Clear'));
+      await tester.pump();
+      await tester.tap(find.textContaining('how to be happy'));
+      await tester.pump();
+      expect(find.textContaining('Your own copy stays'), findsOne);
+      await tester.pump();
+      final again = find.text('Ask again');
+      await tester.ensureVisible(again);
+      await tester.tap(again);
+      await tester.pump();
+      await tester.pump();
+      expect(answers!.asked, hasLength(2));
+      expect(find.textContaining('Your own copy stays'), findsNothing);
+      expect(report, findsOne);
+    });
   });
 }

@@ -1416,7 +1416,44 @@
     }
   },
   "answerReport": "Report this answer",
-  "answerReported": "Reported. Thank you.",
+  "answerReported": "Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.",
+  "answerAgain": "Ask again",
+  "answerSaved": "The question and its answer are saved for you for 30 days. You can delete them at any time.",
+  "answerFrom": "Your saved answer from {date}. Kept until {until}.",
+  "@answerFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "Your recent questions",
+  "historyKept": "Each answer is kept for 30 days from when you asked.",
+  "historyAll": "All {count} questions",
+  "@historyAll": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "historyDelete": "Delete the question: {question}",
+  "@historyDelete": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeleteQuestion": "Delete this question and its answer?",
+  "historyDeleteAllQuestion": "Delete all your questions and their answers?",
+  "historyDeleteDetail": "They will be gone from the site and from the app.",
+  "historyDeleted": "Deleted.",
+  "historyDeleteFailed": "Not deleted. Try again in a moment.",
   "answerReportFailed": "The report didn’t go through. Try again in a moment.",
   "answerNone": "Nothing in the classes is close enough to answer this from.",
   "answerShort": "Ask in a few words more.",
