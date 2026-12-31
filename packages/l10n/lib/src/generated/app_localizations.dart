@@ -2768,8 +2768,80 @@ abstract class AppLocalizations {
   /// No description provided for @answerReported.
   ///
   /// In en, this message translates to:
-  /// **'Reported. Thank you.'**
+  /// **'Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.'**
   String get answerReported;
+
+  /// No description provided for @answerAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get answerAgain;
+
+  /// No description provided for @answerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The question and its answer are saved for you for 30 days. You can delete them at any time.'**
+  String get answerSaved;
+
+  /// No description provided for @answerFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved answer from {date}. Kept until {until}.'**
+  String answerFrom(String date, String until);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent questions'**
+  String get historyTitle;
+
+  /// No description provided for @historyKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Each answer is kept for 30 days from when you asked.'**
+  String get historyKept;
+
+  /// No description provided for @historyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} questions'**
+  String historyAll(int count);
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the question: {question}'**
+  String historyDelete(String question);
+
+  /// No description provided for @historyDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this question and its answer?'**
+  String get historyDeleteQuestion;
+
+  /// No description provided for @historyDeleteAllQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all your questions and their answers?'**
+  String get historyDeleteAllQuestion;
+
+  /// No description provided for @historyDeleteDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be gone from the site and from the app.'**
+  String get historyDeleteDetail;
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted.'**
+  String get historyDeleted;
+
+  /// No description provided for @historyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted. Try again in a moment.'**
+  String get historyDeleteFailed;
 
   /// No description provided for @answerReportFailed.
   ///

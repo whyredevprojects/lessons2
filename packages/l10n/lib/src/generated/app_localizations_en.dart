@@ -1975,7 +1975,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answerReport => 'Report this answer';
 
   @override
-  String get answerReported => 'Reported. Thank you.';
+  String get answerReported =>
+      'Reported. Thank you. This answer won’t be given to anyone else. Your own copy stays until you delete it or its 30 days are up.';
+
+  @override
+  String get answerAgain => 'Ask again';
+
+  @override
+  String get answerSaved =>
+      'The question and its answer are saved for you for 30 days. You can delete them at any time.';
+
+  @override
+  String answerFrom(String date, String until) {
+    return 'Your saved answer from $date. Kept until $until.';
+  }
+
+  @override
+  String get historyTitle => 'Your recent questions';
+
+  @override
+  String get historyKept =>
+      'Each answer is kept for 30 days from when you asked.';
+
+  @override
+  String historyAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All $countString questions';
+  }
+
+  @override
+  String historyDelete(String question) {
+    return 'Delete the question: $question';
+  }
+
+  @override
+  String get historyDeleteQuestion => 'Delete this question and its answer?';
+
+  @override
+  String get historyDeleteAllQuestion =>
+      'Delete all your questions and their answers?';
+
+  @override
+  String get historyDeleteDetail =>
+      'They will be gone from the site and from the app.';
+
+  @override
+  String get historyDeleted => 'Deleted.';
+
+  @override
+  String get historyDeleteFailed => 'Not deleted. Try again in a moment.';
 
   @override
   String get answerReportFailed =>

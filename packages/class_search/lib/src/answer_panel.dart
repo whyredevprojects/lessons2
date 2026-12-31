@@ -15,17 +15,31 @@ final _nowProvider = FutureProvider.autoDispose<AnswersNow?>(
 );
 
 /// "Answer with AI" for [question], and the answer. Nothing is shown where
-/// there are no answers to be had, and nothing is asked without a tap.
+/// there are no answers to be had, and nothing is asked without a tap. A
+/// question that was answered for this listener before has its answer here at
+/// once.
 class AnswerPanel extends ConsumerStatefulWidget {
-  const AnswerPanel(this.question, {super.key});
+  const AnswerPanel(
+    this.question, {
+    required this.onSaved,
+    required this.onReported,
+    this.saved,
+    super.key,
+  });
 
   final String question;
+  final SavedAnswer? saved;
+  final ValueChanged<SavedAnswer> onSaved;
+
+  /// The [SavedAnswer.id] of the one that was reported.
+  final ValueChanged<int> onReported;
 
   @override
   ConsumerState<AnswerPanel> createState() => _AnswerPanelState();
 }
 
 class _AnswerPanelState extends ConsumerState<AnswerPanel> {
+  /// Written while this is open; before [AnswerPanel.saved].
   ClassAnswer? _answer;
   AnswerRefusal? _refusal;
   bool _busy = false;
@@ -37,7 +51,6 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     setState(() {
       _busy = true;
       _refusal = null;
-      _reported = null;
     });
     ClassAnswer? answer;
     AnswerRefusal? refusal;
@@ -49,15 +62,30 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _answer = answer;
+      // Asked again, and this time there is nothing: what they have stays.
+      if (widget.saved != null && (answer?.paragraphs.isEmpty ?? false)) {
+        refusal = AnswerRefusal.failed;
+      } else if (answer != null) {
+        _answer = answer;
+        _reported = null;
+      }
       _refusal = refusal;
     });
+    if (answer case ClassAnswer(saved: (:final id, :final at)) && final a) {
+      widget.onSaved(
+        SavedAnswer(id: id, at: at, question: widget.question, answer: a),
+      );
+    }
     ref.invalidate(_nowProvider);
   }
 
   Future<void> _report(ClassAnswers answers, String key) async {
     final ok = await answers.report(widget.question, key);
-    if (mounted) setState(() => _reported = ok);
+    if (!mounted) return;
+    setState(() => _reported = ok);
+    if (ok) {
+      if (widget.saved?.id case final id?) widget.onReported(id);
+    }
   }
 
   @override
@@ -66,7 +94,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     ref.listen(classAnswersProvider, (_, _) => setState(() => _refusal = null));
     final answers = ref.watch(classAnswersProvider);
     final now = ref.watch(_nowProvider).value;
-    final answer = _answer;
+    final answer = _answer ?? widget.saved?.answer;
     if (answers == null || (now == null && answer == null)) {
       return const SizedBox.shrink();
     }
@@ -75,7 +103,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: answer != null
-            ? _written(answers, answer)
+            ? _written(answers, answer, now)
             : _offer(answers, now!),
       ),
     );
@@ -133,26 +161,10 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       ];
     }
     return [
-      Wrap(
-        spacing: 12,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          OutlinedButton.icon(
-            icon: _busy
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.auto_awesome_outlined),
-            label: Text(_busy ? words.answerBusy : words.answerAsk),
-            onPressed: _busy ? null : () => _ask(answers),
-          ),
-          if (now.leftToday case final left? when !_busy)
-            _Note(words.answerLeft(left)),
-        ],
-      ),
+      _askButton(answers, now, words.answerAsk),
       // Said before the tap that sends it, as the App Store asks.
       _Note(words.answerSent),
+      _Note(words.answerSaved),
       if (refusal != null)
         _Note(
           refusal == AnswerRefusal.short
@@ -162,11 +174,49 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     ];
   }
 
-  List<Widget> _written(ClassAnswers answers, ClassAnswer answer) {
+  Widget _askButton(ClassAnswers answers, AnswersNow now, String label) {
     final words = context.l10n;
+    return Wrap(
+      spacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        OutlinedButton.icon(
+          icon: _busy
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.auto_awesome_outlined),
+          label: Text(_busy ? words.answerBusy : label),
+          onPressed: _busy ? null : () => _ask(answers),
+        ),
+        if (now.leftToday case final left? when !_busy)
+          _Note(words.answerLeft(left)),
+      ],
+    );
+  }
+
+  List<Widget> _written(
+    ClassAnswers answers,
+    ClassAnswer answer,
+    AnswersNow? now,
+  ) {
+    final words = context.l10n;
+    final dates = MaterialLocalizations.of(context);
+    final before = _answer == null ? widget.saved : null;
     if (answer.paragraphs.isEmpty) return [_Note(words.answerNone)];
     final sources = {for (final s in answer.sources) s.number: s};
     return [
+      if (before case SavedAnswer(:final at))
+        Semantics(
+          liveRegion: true,
+          child: _Note(
+            words.answerFrom(
+              dates.formatShortMonthDay(at),
+              dates.formatShortMonthDay(at.add(SavedAnswer.kept)),
+            ),
+          ),
+        ),
       _Note(words.answerNote),
       Semantics(
         liveRegion: true,
@@ -195,9 +245,12 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
           onTap: _play(s),
         ),
       // Google Play asks for a way to report what AI wrote, inside the app.
-      if (_reported ?? false)
-        _Note(words.answerReported)
-      else if (answer.key case final key?) ...[
+      if (_reported ?? before?.reported ?? false) ...[
+        _Note(words.answerReported),
+        if (now case AnswersNow(signedIn: true, why: null))
+          _askButton(answers, now, words.answerAgain),
+        if (_refusal != null) _Note(words.answerFailed),
+      ] else if (answer.key case final key?) ...[
         _Note(words.answerOff(ltr(answers.contact))),
         TextButton.icon(
           icon: const Icon(Icons.flag_outlined),
