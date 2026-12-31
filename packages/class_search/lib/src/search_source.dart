@@ -43,6 +43,10 @@ final class FoundMoment {
 /// What an app can search. The first two are asked on every change of the
 /// text, and answered from the device.
 abstract interface class ClassSearchSource {
+  /// How many of the app's classes [moments] can find something in; null to
+  /// say nothing of it.
+  ({int inside, int all})? get covered;
+
   /// Best first.
   List<FoundPage> pages(String text);
 

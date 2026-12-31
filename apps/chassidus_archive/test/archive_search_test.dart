@@ -40,6 +40,12 @@ void main() {
     for (var i = 0; i < found.length; i++) found.at(i).id,
   ];
 
+  test('counts every class of the catalog, whatever is hidden', () {
+    final all = index.catalog.recordings.length;
+    expect(search().covered, (inside: 0, all: all));
+    expect(search(hidden: {'yi'}).covered.all, all);
+  });
+
   test('finds speakers, sefarim and series by the beginnings of words', () {
     expect(
       [for (final p in search().pages('tan')) (p.target, p.count)],

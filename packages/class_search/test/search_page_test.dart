@@ -37,6 +37,9 @@ class _Source implements ClassSearchSource {
 
   final List<Lecture> lectures;
   final asked = <String>[];
+
+  @override
+  ({int inside, int all})? covered;
   var answer = Completer<List<FoundMoment>>();
 
   @override
@@ -124,6 +127,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     void Function(_Answers)? withAnswers,
+    ({int inside, int all})? covered,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -131,6 +135,7 @@ void main() {
     _loaded.clear();
     final mock = MockContentDataSource();
     source = _Source([await mock.getLecture(_aLecture)]);
+    source.covered = covered;
     if (withAnswers != null) {
       withAnswers(answers = _Answers(source.lectures.first));
     }
@@ -193,6 +198,25 @@ void main() {
     await tester.tap(find.text('All 30 classes'));
     await tester.pump();
     expect(find.text('Title 4'), findsOneWidget);
+  });
+
+  testWidgets(
+    'says how much can be searched inside, until something is typed',
+    (tester) async {
+      await pump(tester, covered: (inside: 6361, all: 57600));
+      expect(
+        find.textContaining('6,361 of 57,600 classes so far (11%)'),
+        findsOne,
+      );
+      expect(find.textContaining('a few months'), findsOne);
+      await type(tester, 'reb');
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    },
+  );
+
+  testWidgets('says nothing of it when the app does not know', (tester) async {
+    await pump(tester);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
   testWidgets('a place in a class opens it and plays from there', (
