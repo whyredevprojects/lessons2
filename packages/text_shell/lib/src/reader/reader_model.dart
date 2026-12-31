@@ -11,9 +11,18 @@ class ChapterFollowIndex {
     : playableLines = {
         for (final l in data.lines)
           if (l.refs.isNotEmpty) l.lineId,
+      },
+      followed = {
+        for (final l in data.lines)
+          for (final r in l.refs) data.lectures[r.lecture].id,
       };
 
   final ChapterAlignments data;
+
+  /// The classes (ids) known to read some line here. The others are on the
+  /// chapter, but nothing says when they read what: they play, and the text
+  /// can't follow them.
+  final Set<String> followed;
 
   /// Lines some class reads (they get a play affordance).
   final Set<String> playableLines;

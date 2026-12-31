@@ -983,6 +983,12 @@ abstract class AppLocalizations {
   /// **'Not the whole text'**
   String get notWholeText;
 
+  /// No description provided for @noFollowAlong.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t follow along in the text'**
+  String get noFollowAlong;
+
   /// No description provided for @startShiur.
   ///
   /// In en, this message translates to:

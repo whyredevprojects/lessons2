@@ -159,8 +159,7 @@ class _ChapterRow extends ConsumerWidget {
           bookHasClasses &&
           classes.hasValue &&
           !classes.hasError &&
-          classes.value == null &&
-          !ref.watch(chapterHasUnalignedClassProvider)(chapterKey),
+          classes.value == null,
       expanded: expanded,
       onToggle: onToggle,
       onOpen: () => context.go(TextRoutes.chapter(chapterKey)),

@@ -61,13 +61,6 @@ typedef ChapterName = String Function(String key, int index);
 String? Function(String key) chapterBook(Ref ref) =>
     (key) => null;
 
-/// Whether a class is known to learn a chapter that none is aligned to, so
-/// that the contents don't say it has none. Overridden by an app whose
-/// catalog knows of such classes.
-@Riverpod(keepAlive: true)
-bool Function(String key) chapterHasUnalignedClass(Ref ref) =>
-    (key) => false;
-
 /// What the reader calls the choice between a chapter's series of classes;
 /// overridden by an app whose series differ in something else (the
 /// language, say).

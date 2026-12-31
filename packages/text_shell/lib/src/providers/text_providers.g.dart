@@ -402,65 +402,6 @@ final class ChapterBookProvider
 
 String _$chapterBookHash() => r'b782d83c739a860ef22b18b7913085159a0337cc';
 
-/// Whether a class is known to learn a chapter that none is aligned to, so
-/// that the contents don't say it has none. Overridden by an app whose
-/// catalog knows of such classes.
-
-@ProviderFor(chapterHasUnalignedClass)
-final chapterHasUnalignedClassProvider = ChapterHasUnalignedClassProvider._();
-
-/// Whether a class is known to learn a chapter that none is aligned to, so
-/// that the contents don't say it has none. Overridden by an app whose
-/// catalog knows of such classes.
-
-final class ChapterHasUnalignedClassProvider
-    extends
-        $FunctionalProvider<
-          bool Function(String key),
-          bool Function(String key),
-          bool Function(String key)
-        >
-    with $Provider<bool Function(String key)> {
-  /// Whether a class is known to learn a chapter that none is aligned to, so
-  /// that the contents don't say it has none. Overridden by an app whose
-  /// catalog knows of such classes.
-  ChapterHasUnalignedClassProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'chapterHasUnalignedClassProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$chapterHasUnalignedClassHash();
-
-  @$internal
-  @override
-  $ProviderElement<bool Function(String key)> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  bool Function(String key) create(Ref ref) {
-    return chapterHasUnalignedClass(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool Function(String key) value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool Function(String key)>(value),
-    );
-  }
-}
-
-String _$chapterHasUnalignedClassHash() =>
-    r'ba66feca7768684b548d2fe26f966acf968cf0ae';
-
 /// What the reader calls the choice between a chapter's series of classes;
 /// overridden by an app whose series differ in something else (the
 /// language, say).

@@ -29,9 +29,9 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
 - Which chapter a class opens comes from the catalog; `tanya_chapters.dart`
   sets only the classes the catalog names none for, or a wrong one.
 - **When a class reads each line comes with the data** (the Tanya timings),
-  for the classes that read enough of the text; the others only open it.
-  Those still count as a class on their chapter: the contents fade only the
-  chapters with none.
+  for the classes that read enough of the text. The others are on the chapter
+  they open all the same: counted in the contents, listed in the class picker
+  (which says they don't follow along) and played from there.
   The reader gets every language's classes, a series each
   (`tanya_alignments.dart`), so its series picker chooses the language and
   the text never depends on the filter of the classes' languages, which only

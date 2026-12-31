@@ -30,7 +30,10 @@ final _english = sampleCatalog([
   sampleGroup('tanya-en', kind: EmunasGroupKind.series, [
     sampleClass('en1'),
     sampleClass('en2'),
-    sampleClass('en3'),
+    // Without timings: on a chapter others read, on one of its own, and on none.
+    sampleClass('en3', perek: 'ב'),
+    sampleClass('en4', perek: 'ד-ה'),
+    sampleClass('en5'),
   ]),
 ]);
 
@@ -73,7 +76,9 @@ void main() {
     expect(classes('chapter-1', 'yi'), ['yi1', 'en1', 'en2']);
     expect(classes('chapter-1', null), ['en1', 'en2', 'yi1']);
     // Only one language has a class here, whichever is wanted.
-    expect(classes('chapter-2', 'yi'), ['en1']);
+    expect(classes('chapter-2', 'yi'), ['en1', 'en3']);
+    expect(classes('chapter-4', null), ['en4']);
+    expect(classes('chapter-5', null), isNull);
     expect(classes('foreword', 'en'), ['yi1']);
     expect(classes('chapter-3', 'en'), isNull);
   });
@@ -90,6 +95,24 @@ void main() {
     ]);
     final b = data.lines.singleWhere((l) => l.lineId == 'b');
     expect(b.refs.map((r) => data.lectures[r.lecture].id), ['en1', 'en2']);
+  });
+
+  test('a class without timings reads no line, and starts at its start', () {
+    final data = alignments.of('chapter-4', first: 'en', words: englishWords)!;
+    expect(data.lines, isEmpty);
+    expect(data.lectures.single.chapterStartSeconds, 0);
+    final shared = alignments.of(
+      'chapter-2',
+      first: 'en',
+      words: englishWords,
+    )!;
+    expect(
+      {
+        for (final l in shared.lines)
+          for (final r in l.refs) shared.lectures[r.lecture].id,
+      },
+      {'en1'},
+    );
   });
 
   test('a line plays from the reading that opens with its beginning', () {

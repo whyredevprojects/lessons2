@@ -126,6 +126,21 @@ void main() {
     );
   });
 
+  test(
+    'a shiur of a part whose lines are not known is not said to skip any',
+    () {
+      final data = ChapterAlignments(
+        chapter: 'chapter_01',
+        lectures: [..._data.lectures, _part('u1', 'u', 'U')],
+        lines: _data.lines,
+      );
+      expect(
+        shiurimOn(data).singleWhere((s) => s.series.id == 'u').whole,
+        isTrue,
+      );
+    },
+  );
+
   test('parts go by number, or by place where numbers repeat', () {
     expect(partName(englishWords, _parts[1], _parts), 'Part 2');
     final twice = [_parts[0], _part('x', 'd70', 'D', number: '1')];
@@ -139,6 +154,7 @@ void main() {
       Map<String, Object> prefs = const {},
       (String, Duration)? playing,
       double width = 390,
+      ChapterAlignments? alignments,
     }) async {
       tester.view.physicalSize = Size(width, 844);
       tester.view.devicePixelRatio = 1;
@@ -159,7 +175,7 @@ void main() {
             ],
           ),
         ],
-        alignments: _data,
+        alignments: alignments ?? _data,
         prefs: prefs,
         playing: playing,
         userState: state,
@@ -172,6 +188,32 @@ void main() {
 
     final start = find.byKey(const ValueKey('reader-start'));
     final picker = find.byKey(const ValueKey('reader-shiur'));
+
+    testWidgets('a class with no lines is picked and played, with nothing to '
+        'follow', (tester) async {
+      final c = await open(
+        tester,
+        alignments: ChapterAlignments(
+          chapter: 'chapter_01',
+          lectures: [_part('u1', 'u', 'U')],
+          lines: const [],
+        ),
+      );
+      FilterChip follow() =>
+          tester.widget(find.byKey(const ValueKey('reader-follow-along')));
+      expect(follow().onSelected, isNull);
+      await tester.tap(find.byKey(const ValueKey('reader-class')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(englishWords.noFollowAlong), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('reader-class-u1')));
+      await tester.pumpAndSettle();
+      expect(c.read(playbackProvider).currentLecture?.id, 'u1');
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+      expect(c.read(playbackProvider).isPlaying, isTrue);
+      expect(follow().onSelected, isNull);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('choosing a shiur starts nothing; Start does', (tester) async {
       final c = await open(tester);
