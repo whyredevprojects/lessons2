@@ -21,4 +21,5 @@ from their recent questions: it gets a page on the archive's site, for whoever
 has the link. Without it the page is a search alone.
 
 `MeaningSearch` and `MeaningAnswers` ask the server the Chassidus archive runs (`sites/apps/search`
-in the chassidus-archive repository).
+in the chassidus-archive repository). An app with a server of its own reads it itself,
+as Emunas does.

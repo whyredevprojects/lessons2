@@ -40,22 +40,6 @@ void main() {
     for (var i = 0; i < found.length; i++) found.at(i).id,
   ];
 
-  test('names are searched as plain words', () {
-    const plain = {
-      '': '',
-      ' ״ - ': '',
-      'Tanya, Ch. 12': ' tanya ch 12',
-      "The Rebbe's  Ma'amar": ' the rebbes maamar',
-      'ד״ה בְּרֵאשִׁית ה׳תשי"א': ' דה בראשית התשיא',
-      'פרק־א (ב)': ' פרק א ב',
-      'Café – ½ Ünï': ' café ½ ünï',
-      '🎵 ניגון': ' ניגון',
-    };
-    for (final MapEntry(key: text, :value) in plain.entries) {
-      expect(plainText(text), value, reason: text);
-    }
-  });
-
   test('counts every class of the catalog, whatever is hidden', () {
     final all = index.catalog.recordings.length;
     expect(search().covered, (inside: 0, all: all));

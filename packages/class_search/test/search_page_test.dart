@@ -41,6 +41,9 @@ class _Source implements ClassSearchSource {
   final asked = <String>[];
 
   @override
+  String? hint;
+
+  @override
   ({int inside, int all})? covered;
   var answer = Completer<List<FoundMoment>>();
 
@@ -331,6 +334,14 @@ void main() {
   testWidgets('says nothing of it when the app does not know', (tester) async {
     await pump(tester);
     expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('an app can say what to type in its own words', (tester) async {
+    await pump(tester);
+    source.hint = 'A parsha';
+    await type(tester, 'r');
+    expect(find.text('A parsha'), findsOneWidget);
+    expect(find.textContaining('A teacher, a sefer'), findsNothing);
   });
 
   testWidgets('a place in a class opens it and plays from there', (

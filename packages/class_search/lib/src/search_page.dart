@@ -172,7 +172,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
           if (!asked) ...[
             SliverToBoxAdapter(
-              child: _Intro(full: _saved.isEmpty, onExample: _example),
+              child: _Intro(
+                hint: source.hint ?? words.searchHint,
+                full: _saved.isEmpty,
+                onExample: _example,
+              ),
             ),
             if (_saved.isNotEmpty)
               SliverToBoxAdapter(
@@ -334,7 +338,13 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 /// What the search can do, before one: without it a tab called Search passes
 /// for a search of titles.
 class _Intro extends ConsumerWidget {
-  const _Intro({required this.full, required this.onExample});
+  const _Intro({
+    required this.hint,
+    required this.full,
+    required this.onExample,
+  });
+
+  final String hint;
 
   /// Less for whoever has asked before: their own questions come first.
   final bool full;
@@ -358,7 +368,7 @@ class _Intro extends ConsumerWidget {
             const SizedBox(height: 8),
           ],
           Text(
-            words.searchHint,
+            hint,
             style: full
                 ? theme.textTheme.bodyLarge
                 : theme.textTheme.bodySmall?.copyWith(

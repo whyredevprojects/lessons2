@@ -1,6 +1,7 @@
 import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
+import 'package:class_search/class_search.dart';
 import 'package:emunas_data/emunas_data.dart' show EmunasCatalog;
 import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
@@ -26,6 +27,7 @@ LibraryConfig emunasLibrary(
   underMiniPlayer: (_) => const FromStartBar(),
   itemsActions: const [SetGoalAction()],
   tabs: [
+    classSearchTab(),
     LibraryTab(
       name: 'tanya',
       label: tanyaName,

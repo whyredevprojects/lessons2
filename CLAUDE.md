@@ -74,6 +74,7 @@ demo (apps/demo)
 
 emunas (apps/emunas)
   ├── class_notes (a class page plugin) ──> app_shell
+  ├── class_search (the search page) ──> app_shell
   ├── app_shell
   ├── text_shell (the Tanya, as a tab: its contents and reader)
   ├── study_guide (beside the Tanya, filled from the classes' notes)

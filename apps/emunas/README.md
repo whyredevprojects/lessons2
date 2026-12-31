@@ -31,6 +31,13 @@ The tests read the data as it was on one day, from the pub.dev package
 `pubspec.lock` pins; `flutter pub upgrade emunas_snapshot` moves them to a newer
 one. It is a dev dependency, whose files Flutter leaves out of the app.
 
+### The search
+
+Names are searched on the device. What is typed is also sent to
+`analyze.emunas.com/api/search`, the search of the emunas repository's Analyze
+site, which finds the places inside the shiurim; its index follows the notes at
+every deploy of that repository. There is no staging copy the app can reach.
+
 ### The Tanya
 
 The text comes from the pub.dev package

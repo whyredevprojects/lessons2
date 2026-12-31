@@ -10,6 +10,12 @@ and the forms together. The listing's text and images are in
 Requests for audio files, to media.emunas.com (Cloudflare), when a class is
 played or downloaded.
 
+What is typed in the search, with the languages to look in, to
+`analyze.emunas.com`, the server of our own site, on Cloudflare. A language
+model that Cloudflare runs finds the shiurim near it in meaning. Nothing about
+the person goes with it. The server keeps the result under the words for ten
+minutes, for whoever searches the same, and doesn't log what was typed.
+
 **Only from someone who signs in**, which is optional: their email address goes
 to `accounts.torahlearningtools.com` (the code is emailed through Resend), and
 their goals, what they marked done, favorites, recents, places in classes and
@@ -36,7 +42,7 @@ person's own device backup.
 | Appeals to children | No |
 | News app, government app, financial features, health | No |
 | Advertising ID | No |
-| Data safety | Collects or shares any required user data: **Yes**, only from who signs in. Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. Encrypted in transit: Yes. A way to ask for deletion: Yes, by the link below |
+| Data safety | Collects or shares any required user data: **Yes**. App activity, In-app search history: collected, not shared (Cloudflare processes it for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. Nothing says whose it was, so nobody can ask for it to be deleted. Only from who signs in: Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. Encrypted in transit: Yes. A way to ask for deletion: Yes, by the link below |
 | Account creation | Yes, optional: "Username and other authentication" (an email address and an emailed code) |
 | Delete account link | `https://accounts.torahlearningtools.com/delete`. In the app: Account, Delete account |
 

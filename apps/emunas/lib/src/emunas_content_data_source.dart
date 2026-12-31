@@ -22,7 +22,7 @@ class EmunasContentDataSource implements ContentDataSource {
     required this.words,
     this.hidden = const {},
   }) : _labels = ClassLabels(catalog, words),
-       _reader = catalog.languages.firstWhere(
+       reader = catalog.languages.firstWhere(
          (l) => l.code == words.localeName,
          orElse: () => catalog.languages.first,
        ) {
@@ -36,7 +36,9 @@ class EmunasContentDataSource implements ContentDataSource {
     ]).indexed) {
       final tag = _addTag(item as EmunasGroup, null, i);
       final twin = _mixed && _mergeKey(item, area) != null && !_isFolder(item);
-      _home.add(_homeTile(tag, language: twin ? area : null));
+      final tile = _homeTile(tag, language: twin ? area : null);
+      _home.add(tile);
+      _homeTitles[tag.id] = tile.title;
     }
     for (final a in catalog.areas) {
       if (shown.contains(a)) continue;
@@ -52,11 +54,14 @@ class EmunasContentDataSource implements ContentDataSource {
   final Set<String> hidden;
 
   final ClassLabels _labels;
-  final ContentLanguage _reader;
+
+  /// The language of the notes to show with the interface's.
+  final ContentLanguage reader;
 
   /// Whether the lists have classes in several languages.
   late final bool _mixed;
   final _home = <TopLevelItem>[];
+  final _homeTitles = <String, String>{};
   final _tags = <String, NavigationTag>{};
   final _series = <String, Series>{};
   final _lectures = <String, Lecture>{};
@@ -220,7 +225,41 @@ class EmunasContentDataSource implements ContentDataSource {
     displayOrder: order,
   );
 
-  String _text(LocalizedText text) => directed(text.pick(_reader).value);
+  // For the search.
+
+  /// The page that [group] is on, which it can share with the same folder of
+  /// another language, as the lists name it, and how many classes it leads to.
+  ({UserTarget target, String title, int count}) pageOf(EmunasGroup group) {
+    final id = _mergedInto[group.id] ?? group.id;
+    if (_tags[id] case final tag?) {
+      return (
+        target: UserTarget.navigationTag(id),
+        title: _homeTitles[id] ?? tag.title,
+        count: _countUnder(id),
+      );
+    }
+    final series = _series[id]!;
+    return (
+      target: UserTarget.series(id),
+      title: series.title,
+      count: series.lectureRefs.length,
+    );
+  }
+
+  int _countUnder(String tagId) => _children[tagId]!.fold(
+    0,
+    (sum, child) =>
+        sum +
+        switch (child) {
+          SeriesChild(:final series) => series.lectureRefs.length,
+          SubTagChild(:final tag) => _countUnder(tag.id),
+          _ => 1,
+        },
+  );
+
+  Lecture lectureOf(EmunasClass c) => _lectures[c.id]!;
+
+  String _text(LocalizedText text) => directed(text.pick(reader).value);
 
   @override
   Future<HomeData> getHomeData() async => HomeData(topLevelItems: _home);

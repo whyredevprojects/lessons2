@@ -43,6 +43,10 @@ final class FoundMoment {
 /// What an app can search. The first two are asked on every change of the
 /// text, and answered from the device.
 abstract interface class ClassSearchSource {
+  /// What can be typed, under the empty box, in the interface's language;
+  /// null for the words of an archive of many teachers.
+  String? get hint;
+
   /// How many of the app's classes [moments] can find something in; null to
   /// say nothing of it.
   ({int inside, int all})? get covered;
