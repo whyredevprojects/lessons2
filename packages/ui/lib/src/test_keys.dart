@@ -6,6 +6,8 @@ abstract class TestKeys {
   // Playback controls
   static const playPause = Key('playback_play_pause_button');
   static const skipForward = Key('playback_skip_forward_button');
+  static const stopLecture = Key('playback_stop_button');
+  static const autoplayToggle = Key('autoplay_toggle');
   static const skipBackward = Key('playback_skip_backward_button');
   static const miniPlayer = Key('mini_player');
   static const miniPlayerTopic = Key('mini_player_topic');

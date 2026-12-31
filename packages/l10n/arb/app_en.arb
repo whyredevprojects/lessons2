@@ -148,8 +148,6 @@
   "loadingCompletion": "Loading completion state",
   "markIncomplete": "Mark incomplete",
   "markComplete": "Mark complete",
-  "autoplayOn": "Autoplay on",
-  "autoplayOff": "Autoplay off",
   "resources": "Resources",
   "autoDownloadIntro": "Classes you listen to, and the ones after them, are saved on this device so they play without a connection. They don't appear in your downloads, and older ones are removed to make room.",
   "autoDownloadDetail": "After 25 seconds of a class, save it and the next ones",
