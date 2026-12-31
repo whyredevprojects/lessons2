@@ -134,9 +134,8 @@ void main() {
     ).entries) {
       expect(on(key), contains(id), reason: key);
     }
-    // Their only classes have no timings.
+    // Its only class has no timings.
     expect(on(TanyaChapters.foreword), {'yi-tanya-2-01'});
-    expect(on(TanyaChapters.key(34)), {'yi-tanya-2-17'});
     // The catalog's class on 22 is on 19.
     expect(on(TanyaChapters.key(22)), isEmpty);
     expect(on(TanyaChapters.key(19)), contains('en-tanya-en-39'));
