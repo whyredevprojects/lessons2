@@ -178,6 +178,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       if (!old.answers(one.question)) old,
                   ],
                 ),
+                onLink: (id, link) => setState(() {
+                  _saved = [
+                    for (final x in _saved) x.id == id ? x.linked(link) : x,
+                  ];
+                }),
                 onReported: (id) => setState(
                   () => _saved = [
                     for (final one in _saved)

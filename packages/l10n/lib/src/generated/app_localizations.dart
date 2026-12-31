@@ -2873,6 +2873,120 @@ abstract class AppLocalizations {
   /// **'Not deleted. Try again in a moment.'**
   String get historyDeleteFailed;
 
+  /// No description provided for @answerFromPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved answer from {date}. Kept while it’s public.'**
+  String answerFromPublic(String date);
+
+  /// No description provided for @answerPublicTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get answerPublicTag;
+
+  /// No description provided for @answerReportedLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Its public link no longer works.'**
+  String get answerReportedLink;
+
+  /// No description provided for @historyPublicKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Public ones stay until you take them down.'**
+  String get historyPublicKept;
+
+  /// No description provided for @historyDeleteLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Public links to them will stop working too.'**
+  String get historyDeleteLinks;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @sharePublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public: anyone with the link can see it.'**
+  String get sharePublic;
+
+  /// No description provided for @shareQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this answer public?'**
+  String get shareQuestion;
+
+  /// No description provided for @shareDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link will see your question, the answer and its classes, without your name. It stays up until you take it down.'**
+  String get shareDetail;
+
+  /// No description provided for @sharePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'If the question says something private, don’t share it.'**
+  String get sharePrivate;
+
+  /// No description provided for @shareCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create link'**
+  String get shareCreate;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The link wasn’t made. Try again in a moment.'**
+  String get shareFailed;
+
+  /// No description provided for @shareReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link is ready'**
+  String get shareReady;
+
+  /// No description provided for @shareCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get shareCopy;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get shareCopied;
+
+  /// No description provided for @shareTakeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Take down'**
+  String get shareTakeDown;
+
+  /// No description provided for @shareTakeDownQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Take down this answer?'**
+  String get shareTakeDownQuestion;
+
+  /// No description provided for @shareTakeDownDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The link will stop working for everyone you sent it to. Your own copy stays for 30 days from when you asked.'**
+  String get shareTakeDownDetail;
+
+  /// No description provided for @shareTakeDownFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken down. Try again in a moment.'**
+  String get shareTakeDownFailed;
+
   /// No description provided for @answerReportFailed.
   ///
   /// In en, this message translates to:

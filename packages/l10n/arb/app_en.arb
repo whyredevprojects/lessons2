@@ -1459,6 +1459,32 @@
   "historyDeleteDetail": "They will be gone from the site and from the app.",
   "historyDeleted": "Deleted.",
   "historyDeleteFailed": "Not deleted. Try again in a moment.",
+  "answerFromPublic": "Your saved answer from {date}. Kept while it’s public.",
+  "@answerFromPublic": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "answerPublicTag": "Public",
+  "answerReportedLink": "Its public link no longer works.",
+  "historyPublicKept": "Public ones stay until you take them down.",
+  "historyDeleteLinks": "Public links to them will stop working too.",
+  "share": "Share",
+  "sharePublic": "Public: anyone with the link can see it.",
+  "shareQuestion": "Make this answer public?",
+  "shareDetail": "Anyone with the link will see your question, the answer and its classes, without your name. It stays up until you take it down.",
+  "sharePrivate": "If the question says something private, don’t share it.",
+  "shareCreate": "Create link",
+  "shareFailed": "The link wasn’t made. Try again in a moment.",
+  "shareReady": "Your link is ready",
+  "shareCopy": "Copy link",
+  "shareCopied": "Copied.",
+  "shareTakeDown": "Take down",
+  "shareTakeDownQuestion": "Take down this answer?",
+  "shareTakeDownDetail": "The link will stop working for everyone you sent it to. Your own copy stays for 30 days from when you asked.",
+  "shareTakeDownFailed": "Not taken down. Try again in a moment.",
   "answerReportFailed": "The report didn’t go through. Try again in a moment.",
   "answerNone": "Nothing in the classes is close enough to answer this from.",
   "answerShort": "Ask in a few words more.",

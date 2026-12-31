@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'answer_source.dart';
 import 'play_moment.dart';
+import 'share_answer.dart';
 
 /// How answers stand, asked once while the search is open and again when
 /// somebody signs in or out.
@@ -23,6 +24,7 @@ class AnswerPanel extends ConsumerStatefulWidget {
     this.question, {
     required this.onSaved,
     required this.onReported,
+    required this.onLink,
     this.saved,
     super.key,
   });
@@ -33,6 +35,10 @@ class AnswerPanel extends ConsumerStatefulWidget {
 
   /// The [SavedAnswer.id] of the one that was reported.
   final ValueChanged<int> onReported;
+
+  /// The [SavedAnswer.id] of the one that was made public, or with null taken
+  /// down.
+  final void Function(int id, Uri? link) onLink;
 
   @override
   ConsumerState<AnswerPanel> createState() => _AnswerPanelState();
@@ -46,6 +52,9 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
 
   /// Whether a report of the answer got there; null before one.
   bool? _reported;
+
+  /// Whether the one that was reported had a public page.
+  bool _wasPublic = false;
 
   Future<void> _ask(ClassAnswers answers) async {
     setState(() {
@@ -80,12 +89,25 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
   }
 
   Future<void> _report(ClassAnswers answers, String key) async {
+    final had = (_answer ?? widget.saved?.answer)?.link != null;
     final ok = await answers.report(widget.question, key);
     if (!mounted) return;
-    setState(() => _reported = ok);
+    setState(() {
+      _reported = ok;
+      _wasPublic = ok && had;
+      if (ok) _answer = _answer?.linked(null);
+    });
     if (ok) {
       if (widget.saved?.id case final id?) widget.onReported(id);
     }
+  }
+
+  void _linked(int id, Uri? link) {
+    if (!mounted) return;
+    setState(() {
+      if (_answer?.saved?.id == id) _answer = _answer!.linked(link);
+    });
+    widget.onLink(id, link);
   }
 
   @override
@@ -211,10 +233,12 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
         Semantics(
           liveRegion: true,
           child: _Note(
-            words.answerFrom(
-              dates.formatShortMonthDay(at),
-              dates.formatShortMonthDay(at.add(SavedAnswer.kept)),
-            ),
+            answer.link == null
+                ? words.answerFrom(
+                    dates.formatShortMonthDay(at),
+                    dates.formatShortMonthDay(at.add(SavedAnswer.kept)),
+                  )
+                : words.answerFromPublic(dates.formatShortMonthDay(at)),
           ),
         ),
       _Note(words.answerNote),
@@ -247,10 +271,19 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       // Google Play asks for a way to report what AI wrote, inside the app.
       if (_reported ?? before?.reported ?? false) ...[
         _Note(words.answerReported),
+        if (_wasPublic) _Note(words.answerReportedLink),
         if (now case AnswersNow(signedIn: true, why: null))
           _askButton(answers, now, words.answerAgain),
         if (_refusal != null) _Note(words.answerFailed),
       ] else if (answer.key case final key?) ...[
+        if (answer.saved?.id ?? before?.id case final id?)
+          ShareAnswer(
+            question: before?.question ?? widget.question,
+            link: answer.link,
+            share: () => answers.share(id),
+            unshare: () => answers.unshare(id),
+            onLink: (link) => _linked(id, link),
+          ),
         _Note(words.answerOff(ltr(answers.contact))),
         TextButton.icon(
           icon: const Icon(Icons.flag_outlined),

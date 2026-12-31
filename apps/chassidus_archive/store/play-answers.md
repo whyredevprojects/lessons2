@@ -28,7 +28,10 @@ our class notes to Anthropic (Claude), with nothing about the person. The app
 says so beside the button. The server keeps the question and its answer with the
 account for 30 days, so that the person can come back to them, in the app and on
 the site; they can delete them there at any time, one or all, and they go with
-the account. It keeps for two months how many answers the account had. The
+the account. If they share an answer, which the app asks them to confirm, the
+question and the answer are public to whoever has the link, on our site, without
+who asked, until they take it down, delete it or close the account. The link is
+passed on by the device's own sharing. It keeps for two months how many answers the account had. The
 answer is also kept, without the question and without who asked, for whoever
 asks the same, until 30 days pass in which nobody does. An answer they report is
 emailed to us with its question and kept 90 days, without who reported it.
