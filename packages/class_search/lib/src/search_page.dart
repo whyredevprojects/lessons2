@@ -142,7 +142,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             sliver: SliverToBoxAdapter(child: _box(words)),
           ),
           if (!asked) ...[
-            _note(words.searchHint),
+            _note(source.hint ?? words.searchHint),
             if (_saved.isNotEmpty)
               SliverToBoxAdapter(
                 child: History(

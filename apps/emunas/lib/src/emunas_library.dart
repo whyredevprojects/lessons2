@@ -1,6 +1,7 @@
 import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
+import 'package:class_search/class_search.dart';
 import 'package:emunas_data/emunas_data.dart' show EmunasCatalog;
 import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
@@ -18,7 +19,8 @@ LibraryConfig emunasLibrary(
   classLanguages: ClassLanguages({
     for (final area in catalog.areas) area.id: area.classes.length,
   }),
-  appBarActions: const [LanguageFilterButton()],
+  appBarActions: const [SearchButton(), LanguageFilterButton()],
+  pages: [classSearchRoute()],
   title: 'Emunas',
   homeHeader: (_) => const MashgiachHeader(),
   onAbout: showEmunasAbout,

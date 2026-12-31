@@ -5,6 +5,7 @@ import 'package:app_data/app_data.dart';
 import 'package:app_services/app_services.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:class_notes/class_notes.dart' hide ClassNotes;
+import 'package:class_search/class_search.dart';
 import 'package:emunas_data/emunas_data.dart' show ClassNotes;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,9 @@ import 'src/emunas_audio.dart';
 import 'src/emunas_content_data_source.dart';
 import 'src/emunas_library.dart';
 import 'src/emunas_notes_source.dart';
+import 'src/emunas_search.dart';
 import 'src/emunas_theme.dart';
+import 'src/moment_search.dart';
 import 'src/tanya_alignments.dart';
 import 'src/tanya_chapters.dart';
 import 'src/tanya_study_guide.dart';
@@ -104,6 +107,9 @@ Future<void> bootstrapEmunas() async {
     plugins: [TanyaTextPlugin(catalog), notes],
   );
 
+  final names = CatalogNames(catalog);
+  final moments = MomentSearch(searchServer);
+
   final tanya = TanyaTextSource(SeforimLibrary(rootBundle.loadString));
   final alignments = TanyaAlignments(catalog, timings);
 
@@ -117,6 +123,13 @@ Future<void> bootstrapEmunas() async {
             catalog,
             words: ref.watch(interfaceWordsProvider),
             hidden: ref.watch(hiddenLanguagesProvider),
+          ),
+        ),
+        classSearchSourceProvider.overrideWith(
+          (ref) => EmunasSearch(
+            ref.watch(contentDataSourceProvider) as EmunasContentDataSource,
+            names: names,
+            server: moments,
           ),
         ),
         userStateDataSourceProvider.overrideWithValue(userState),

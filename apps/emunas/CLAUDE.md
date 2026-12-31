@@ -27,6 +27,11 @@ stand-in, and never `shlit"a`. This goes for every text in the app.
 - **The Tanya is `seforim_offline`'s** (Sefaria's text), and the app's pubspec
   lists the one book it ships. Its license is CC BY-NC: the app stays
   non-commercial, and the credit stays under the text and in About.
+- **The search** ([`packages/class_search`](../../packages/class_search/CLAUDE.md))
+  finds names on the device (`emunas_search.dart`), and what is said inside
+  the classes through the Analyze site's own search (`moment_search.dart`; the
+  emunas repository's `workers/api`), which times the parts of a shiur as one.
+  It has no answers written by AI, and says nothing of them.
 - Which chapter a class opens comes from the catalog; `tanya_chapters.dart`
   sets only the classes the catalog names none for, or a wrong one.
 - **When a class reads each line comes with the data** (the Tanya timings),
