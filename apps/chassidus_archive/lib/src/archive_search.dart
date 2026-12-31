@@ -113,6 +113,9 @@ class ArchiveAnswers implements ClassAnswers {
   Future<bool> report(String text, String key) => answers.report(text, key);
 
   @override
+  String get contact => 'admin@torahlearningtools.com';
+
+  @override
   Uri get ownAi => Uri.parse('https://shiurim.torahlearningtools.com/ai');
 
   @override

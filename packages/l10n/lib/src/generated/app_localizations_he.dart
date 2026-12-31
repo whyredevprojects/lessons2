@@ -2051,6 +2051,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'השאלה נשלחת ל־Claude, ה־AI של Anthropic, בלי שום פרט מזהה.';
 
   @override
+  String answerOff(String address) {
+    return 'משהו לא נכון, או שלא אמור להיות כאן? אפשר לדווח ונבדוק, או לכתוב אל $address.';
+  }
+
+  @override
   String get answerReport => 'דיווח על התשובה';
 
   @override

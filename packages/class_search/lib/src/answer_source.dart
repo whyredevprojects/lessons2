@@ -96,6 +96,10 @@ abstract interface class ClassAnswers {
   /// to [text] with this [key]. False when it didn't get there.
   Future<bool> report(String text, String key);
 
+  /// The email address of whoever runs the archive, to write to about an
+  /// answer.
+  String get contact;
+
   /// The page on asking in one's own AI instead, for when these run out; null
   /// for none.
   Uri? get ownAi;

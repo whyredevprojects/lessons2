@@ -2747,6 +2747,12 @@ abstract class AppLocalizations {
   /// **'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.'**
   String get answerSent;
 
+  /// No description provided for @answerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to {address}.'**
+  String answerOff(String address);
+
   /// No description provided for @answerReport.
   ///
   /// In en, this message translates to:

@@ -112,6 +112,9 @@ class _Answers implements ClassAnswers {
   }
 
   @override
+  String get contact => 'us@example.org';
+
+  @override
   Uri? get ownAi => Uri.parse('https://example.org/ai');
 
   @override
@@ -312,6 +315,8 @@ void main() {
     await tester.tap(find.text('Answer with AI'));
     await tester.pump();
     await tester.pump();
+    // Beside the button, what to report and the address to write to.
+    expect(find.textContaining('us@example.org'), findsOne);
     final report = find.text('Report this answer');
     await tester.ensureVisible(report);
     await tester.tap(report);

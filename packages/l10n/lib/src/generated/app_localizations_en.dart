@@ -1964,6 +1964,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your question is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
 
   @override
+  String answerOff(String address) {
+    return 'Notice anything off, or something that shouldn’t be here? Report it and we’ll look into it, or write to $address.';
+  }
+
+  @override
   String get answerReport => 'Report this answer';
 
   @override
