@@ -37,9 +37,17 @@ A pull request that touches this app or a package gets a preview at
 
 ## Icon
 
-The images are in `assets/icon/`. After changing them, run
-`dart run icons_launcher:create`. The status bar icon
-(`android/app/src/main/res/drawable/ic_stat_sefer.xml`) is drawn separately.
+`store/logo.svg` is the master: change the logo there. Then
+
+```sh
+node tool/render_icons.cjs       # assets/icon/ and the Play icon (needs Playwright)
+dart run icons_launcher:create   # every platform's sizes
+```
+
+Two pictures hold copies of its paths, to change by hand: the status bar icon
+(`android/app/src/main/res/drawable/ic_stat_sefer.xml`) and
+`store/feature-graphic.svg`, which `render_icons.cjs --feature-graphic` draws
+on a computer that has the Georgia font.
 
 ## Releasing to Google Play
 
