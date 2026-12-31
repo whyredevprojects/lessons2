@@ -401,18 +401,6 @@ abstract class AppLocalizations {
   /// **'Mark complete'**
   String get markComplete;
 
-  /// No description provided for @autoplayOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Autoplay on'**
-  String get autoplayOn;
-
-  /// No description provided for @autoplayOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Autoplay off'**
-  String get autoplayOff;
-
   /// No description provided for @resources.
   ///
   /// In en, this message translates to:

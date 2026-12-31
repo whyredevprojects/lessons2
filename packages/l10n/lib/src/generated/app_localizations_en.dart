@@ -222,12 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markComplete => 'Mark complete';
 
   @override
-  String get autoplayOn => 'Autoplay on';
-
-  @override
-  String get autoplayOff => 'Autoplay off';
-
-  @override
   String get resources => 'Resources';
 
   @override

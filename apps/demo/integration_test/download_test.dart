@@ -78,7 +78,7 @@ void main() {
         expect(File(filePath).existsSync(), isTrue);
 
         // Stop, so the next tap on play loads the class afresh.
-        await tester.tap(find.text('Stop'));
+        await tester.tap(find.byKey(TestKeys.stopLecture));
         await _pumpFor(tester);
 
         // Remove it from the Downloads page.

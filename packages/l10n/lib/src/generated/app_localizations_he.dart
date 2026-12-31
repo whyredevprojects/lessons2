@@ -230,12 +230,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get markComplete => 'סימון כהושלם';
 
   @override
-  String get autoplayOn => 'ניגון רצוף פועל';
-
-  @override
-  String get autoplayOff => 'ניגון רצוף כבוי';
-
-  @override
   String get resources => 'קישורים';
 
   @override
