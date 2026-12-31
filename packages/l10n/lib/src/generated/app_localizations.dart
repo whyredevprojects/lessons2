@@ -3383,6 +3383,12 @@ abstract class AppLocalizations {
   /// **'Hear something about'**
   String get playlistHear;
 
+  /// No description provided for @playlistTopicParsha.
+  ///
+  /// In en, this message translates to:
+  /// **'This week’s parsha'**
+  String get playlistTopicParsha;
+
   /// No description provided for @playlistTopicJoy.
   ///
   /// In en, this message translates to:

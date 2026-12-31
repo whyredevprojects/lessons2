@@ -13,9 +13,13 @@ import 'playlist_words.dart';
 /// "Make a playlist" on what was searched, under "Answer with AI". Like it,
 /// it isn't there where the server has none, and asks nothing without a tap.
 class MakePlaylist extends ConsumerStatefulWidget {
-  MakePlaylist(this.topic) : super(key: ValueKey(topic));
+  MakePlaylist(this.topic, this.meant) : super(key: ValueKey(topic));
 
   final String topic;
+
+  /// What the server takes the topic to mean, where that depends on the day:
+  /// "Parshas Shemos", under which it makes and keeps the playlist.
+  final String? meant;
 
   @override
   ConsumerState<MakePlaylist> createState() => _MakePlaylistState();
@@ -58,7 +62,13 @@ class _MakePlaylistState extends ConsumerState<MakePlaylist> {
     ref.listen(playlistSourceProvider, (_, _) {
       setState(() => _refusal = null);
     });
-    final had = topicNamed(ref.watch(playlistsProvider).value, widget.topic);
+    final topics = ref.watch(playlistsProvider).value;
+    final had =
+        topicNamed(topics, widget.topic) ??
+        switch (widget.meant) {
+          final meant? => topicNamed(topics, meant),
+          null => null,
+        };
     if (source == null) return const SizedBox.shrink();
     if (had == null && ref.watch(answersNowProvider).value == null) {
       return const SizedBox.shrink();

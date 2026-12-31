@@ -2474,6 +2474,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playlistHear => 'לשמוע משהו על';
 
   @override
+  String get playlistTopicParsha => 'פרשת השבוע';
+
+  @override
   String get playlistTopicJoy => 'שמחה';
 
   @override

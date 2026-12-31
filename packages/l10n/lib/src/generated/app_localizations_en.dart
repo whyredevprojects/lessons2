@@ -2398,6 +2398,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playlistHear => 'Hear something about';
 
   @override
+  String get playlistTopicParsha => 'This week’s parsha';
+
+  @override
   String get playlistTopicJoy => 'Joy';
 
   @override

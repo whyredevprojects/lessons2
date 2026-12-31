@@ -1,11 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_mock/data_mock.dart';
-import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -30,7 +28,10 @@ class _Search implements ClassSearchSource {
   @override
   FoundClasses classes(String text) => FoundClasses.none;
   @override
-  Future<List<FoundMoment>> moments(String text) async => const [];
+  Future<FoundInside> moments(String text) async => FoundInside(
+    const [],
+    searchedFor: text == englishWords.playlistTopicParsha ? 'Joy' : null,
+  );
 }
 
 class _Answers implements ClassAnswers {
@@ -350,6 +351,20 @@ void main() {
     await tester.tap(find.byTooltip(englishWords.playlistOpenClass).first);
     await tester.pumpAndSettle();
     expect(find.byKey(TestKeys.page('lecture')), findsOneWidget);
+  });
+
+  testWidgets('"this week’s parsha" opens the playlist on that parsha', (
+    tester,
+  ) async {
+    server
+      .._langs = ['en']
+      ..make();
+    await open(tester);
+    await tester.tap(find.text(englishWords.playlistTopicParsha));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(englishWords.playlistOpen));
+    await tester.pumpAndSettle();
+    expect(find.text('lec1 part 1'), findsOneWidget);
   });
 
   testWidgets('says why there is none, and asks who is signed out to sign in', (

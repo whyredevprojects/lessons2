@@ -83,8 +83,9 @@ final classSearchSourceProvider = Provider<ClassSearchSource>(
 final class SearchOffers {
   const SearchOffers({this.onQuestion, this.onEmpty});
 
-  /// Over the results, under "Answer with AI".
-  final Widget Function(String text)? onQuestion;
+  /// Over the results, under "Answer with AI". With what the server took the
+  /// text to mean, once it said so ([FoundInside.searchedFor]).
+  final Widget Function(String text, String? searchedFor)? onQuestion;
 
   /// Under the empty box, before what the listener asked. [search] fills the
   /// box in.

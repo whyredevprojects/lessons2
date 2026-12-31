@@ -255,7 +255,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             if (offers.onQuestion case final build?)
               SliverToBoxAdapter(
                 key: ValueKey((_text, 'offers')),
-                child: build(_text),
+                child: build(_text, _searchedFor),
               ),
             if (pages.isNotEmpty)
               SliverPadding(

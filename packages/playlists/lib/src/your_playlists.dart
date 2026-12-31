@@ -50,6 +50,7 @@ class YourPlaylists extends ConsumerWidget {
               runSpacing: 4,
               children: [
                 for (final topic in [
+                  words.playlistTopicParsha,
                   words.playlistTopicJoy,
                   words.playlistTopicDavening,
                   words.playlistTopicTrust,
