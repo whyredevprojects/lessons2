@@ -36,6 +36,18 @@ answer is also kept, without the question and without who asked, for whoever
 asks the same, until 30 days pass in which nobody does. An answer they report is
 emailed to us with its question and kept 90 days, without who reported it.
 
+**Only when someone signed in taps "Make a playlist"**: the topic, and nothing
+about the person, goes to Anthropic (Claude) the same way, with titles and
+summaries of our class notes; the app says so beside the button. The server
+keeps the topic and its playlists with the account until the person deletes
+them, in the app, or closes the account. Which parts were heard is kept on the
+device, and goes with a request for another playlist so that none comes twice;
+the server doesn't keep it. A playlist they share, which the app asks them to
+confirm, is public with its topic to whoever has the link, without who made it,
+until they take it down, delete it or close the account. One they report is
+emailed to us with its topic. A playlist they export is a file, made on the
+device and passed on by its own sharing.
+
 **Only from someone who signs in**, which is optional: their email address goes
 to `accounts.torahlearningtools.com` (the code is emailed through Resend), and
 their goals, what they marked done, favorites, recents, places in classes and
@@ -69,15 +81,15 @@ August 2026.
 | Appeals to children | No |
 | News app, government app, financial features, health | No |
 | Advertising ID | No |
-| Data safety | Collects or shares any required user data: **Yes**. App activity, In-app search history: collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. Nothing says whose it was, so nobody can ask for it to be deleted. Only from who signs in: Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites, and the questions they asked the AI with its answers), and Other actions (how many AI answers they had). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. A way to ask for deletion: Yes, by the link below |
+| Data safety | Collects or shares any required user data: **Yes**. App activity, In-app search history: collected, not shared (the companies that process it do so for the app); not processed ephemerally; optional; purpose: App functionality. Encrypted in transit: Yes. Nothing says whose it was, so nobody can ask for it to be deleted. Only from who signs in: Personal info: Email address and User IDs. App activity: App interactions (what was heard, and where they stopped) and Other user-generated content (goals, favorites, the questions they asked the AI with its answers, and their playlists with the topics they typed), and Other actions (how many AI answers and playlists they had). Each: collected, not shared (Cloudflare and Resend process it for the app); not processed ephemerally; optional; purpose: App functionality, and for the two of Personal info also Account management. A way to ask for deletion: Yes, by the link below |
 | Account creation | Yes, optional: "Username and other authentication" (an email address and an emailed code) |
 | Delete account link | `https://accounts.torahlearningtools.com/delete`. In the app: Account, Delete account |
 
 ### AI-generated content
 
 The answers are written by AI inside the app, so Google's AI-Generated Content
-policy applies: every answer has "Report this answer" under it, which works
-without leaving the app. Where reports are read:
+policy applies: every answer has "Report this answer" under it, and every
+playlist a report in its menu, which work without leaving the app. Where reports are read:
 chassidus-archive `sites/apps/search/README.md`.
 
 ### Foreground service

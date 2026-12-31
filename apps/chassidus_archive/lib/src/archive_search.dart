@@ -2,6 +2,7 @@ import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:playlists/playlists.dart';
 
 import 'archive_content.dart';
 import 'catalog_index.dart';
@@ -151,6 +152,30 @@ class ArchiveAnswers implements ClassAnswers {
   @override
   void signIn(BuildContext context) => openSignIn(context);
 }
+
+/// The archive's playlists of class parts, for the account signed in to the app
+/// ([token]). Yiddish isn't among the languages: the notes on classes in it
+/// aren't published yet.
+PlaylistServer archivePlaylists(
+  ArchiveContent content, {
+  required String? token,
+  required void Function(BuildContext context) openSignIn,
+}) => PlaylistServer(
+  searchServer,
+  token: token,
+  languages: const ['en', 'he'],
+  lecture: (id) => switch (content.index.rowOf(id)) {
+    final row? => content.lectureAt(row),
+    null => null,
+  },
+  titled: (en, he) => Bilingual(en, he).of(content.words),
+  page: (id, at) => Uri.https(
+    'archive.shiurim.torahlearningtools.com',
+    '/r/$id',
+    {'t': '${at.inSeconds}'},
+  ),
+  openSignIn: openSignIn,
+);
 
 /// The names in the catalog, for finding them by any of their words in either
 /// language, or by how a word begins.

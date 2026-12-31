@@ -12,6 +12,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:l10n/l10n.dart' show InterfaceLanguage;
 import 'package:material_ui/material_ui.dart';
 import 'package:offline/offline.dart';
+import 'package:playlists/playlists.dart';
 import 'package:text_goals/text_goals.dart';
 import 'package:text_shell/text_shell.dart';
 
@@ -44,6 +45,7 @@ Future<void> bootstrapArchive() async {
   final goals = await HiveGoalStore.open();
   final marks = await HiveChapterMarksStore.open();
   final languages = await HiveLanguageFilterStore.open();
+  final playlists = await HivePlaylistStore.open();
   final account = await AccountStore.open(
     SavedData(
       user: userState,
@@ -137,6 +139,14 @@ Future<void> bootstrapArchive() async {
               searchServer,
               token: ref.watch(accountTokenProvider),
             ),
+            openSignIn: openSignIn,
+          ),
+        ),
+        ...playlistOverrides(
+          store: playlists,
+          source: (ref) => archivePlaylists(
+            ref.watch(contentDataSourceProvider) as ArchiveContent,
+            token: ref.watch(accountTokenProvider),
             openSignIn: openSignIn,
           ),
         ),

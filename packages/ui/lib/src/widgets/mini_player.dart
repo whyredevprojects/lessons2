@@ -22,6 +22,14 @@ class MiniPlayer extends StatelessWidget {
   final ValueChanged<Duration>? onSeek;
   final ValueChanged<double>? onSetSpeed;
 
+  /// When a part of a class plays among others: they take the place of the
+  /// 10 seconds back and forward. Null at the last one.
+  final VoidCallback? onNextPart;
+  final VoidCallback? onPreviousPart;
+
+  /// Goes on in the class past the end of the part.
+  final VoidCallback? onKeepListening;
+
   /// Opens the sleep timer, from the menu that has the speed too.
   final VoidCallback? onSleepTimer;
 
@@ -49,6 +57,9 @@ class MiniPlayer extends StatelessWidget {
     this.onSeek,
     this.onSetSpeed,
     this.onSleepTimer,
+    this.onNextPart,
+    this.onPreviousPart,
+    this.onKeepListening,
     this.currentTopic,
     this.onShowTopics,
   });
@@ -134,7 +145,15 @@ class MiniPlayer extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   textDirection: TextDirection.ltr,
                   children: [
-                    if (onSkipBackward != null)
+                    if (onPreviousPart != null)
+                      IconButton(
+                        key: TestKeys.previousPart,
+                        icon: const Icon(Icons.skip_previous),
+                        iconSize: 26,
+                        onPressed: onPreviousPart,
+                        tooltip: context.l10n.playlistPreviousPart,
+                      )
+                    else if (onSkipBackward != null)
                       IconButton(
                         key: TestKeys.skipBackward,
                         icon: const Icon(Icons.replay_10),
@@ -158,7 +177,15 @@ class MiniPlayer extends StatelessWidget {
                         icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
                         onPressed: onPlayPause,
                       ),
-                    if (onSkipForward != null)
+                    if (onPreviousPart != null)
+                      IconButton(
+                        key: TestKeys.nextPart,
+                        icon: const Icon(Icons.skip_next),
+                        iconSize: 26,
+                        onPressed: onNextPart,
+                        tooltip: context.l10n.playlistNextPart,
+                      )
+                    else if (onSkipForward != null)
                       IconButton(
                         key: TestKeys.skipForward,
                         icon: const Icon(Icons.forward_10),
@@ -179,6 +206,7 @@ class MiniPlayer extends StatelessWidget {
                   ),
                 if (onSetSpeed != null || onSleepTimer != null)
                   _PlayerMenu(
+                    onKeepListening: onKeepListening,
                     speed: speed,
                     onSetSpeed: onSetSpeed,
                     onSleepTimer: onSleepTimer,
@@ -196,11 +224,13 @@ class MiniPlayer extends StatelessWidget {
 /// on a small phone. A speed other than the usual one shows on its button.
 class _PlayerMenu extends StatelessWidget {
   const _PlayerMenu({
+    required this.onKeepListening,
     required this.speed,
     required this.onSetSpeed,
     required this.onSleepTimer,
   });
 
+  final VoidCallback? onKeepListening;
   final double speed;
   final ValueChanged<double>? onSetSpeed;
   final VoidCallback? onSleepTimer;
@@ -236,6 +266,11 @@ class _PlayerMenu extends StatelessWidget {
       tooltip: l10n.moreActions,
       onSelected: (action) => action(),
       itemBuilder: (_) => [
+        if (onKeepListening != null)
+          PopupMenuItem(
+            value: onKeepListening,
+            child: _MenuRow(Icons.queue_music, l10n.playlistKeepListening),
+          ),
         if (onSetSpeed != null)
           PopupMenuItem(
             key: TestKeys.playerMenuSpeed,

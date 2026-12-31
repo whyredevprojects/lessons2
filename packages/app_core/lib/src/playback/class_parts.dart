@@ -31,6 +31,7 @@ class ClassParts {
     required this.title,
     required this.parts,
     this.after,
+    this.location,
   });
 
   /// What whoever made it knows it by.
@@ -40,6 +41,9 @@ class ClassParts {
 
   /// What plays after the last part, when autoplay is on; null for nothing.
   final Future<ClassParts?> Function()? after;
+
+  /// The page they are on, which the shell knows how to open.
+  final String? location;
 }
 
 /// The part that is loaded. [PlaybackState.position] is the place in the

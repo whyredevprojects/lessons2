@@ -2243,4 +2243,236 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataRestStopped =>
       'The rest of the texts and notes will download later.';
+
+  @override
+  String get playlistMake => 'Make a playlist';
+
+  @override
+  String get playlistMakeHow =>
+      'AI picks parts of classes on this for you to hear, one after another. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String get playlistSignIn => 'Sign in to make a playlist';
+
+  @override
+  String playlistIn(String languages) {
+    return 'Playlist in $languages';
+  }
+
+  @override
+  String twoLanguages(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get playlistBusy => 'Choosing parts…';
+
+  @override
+  String get playlistOpen => 'Your playlists on this';
+
+  @override
+  String playlistNone(String languages) {
+    return 'Nothing was found on this in $languages so far. More classes can be searched inside every week, so there may be something later.';
+  }
+
+  @override
+  String playlistUsedUp(String languages) {
+    return 'You have had everything found on this in $languages so far';
+  }
+
+  @override
+  String get playlistUsedUpWhy =>
+      'More classes can be searched inside every week, so there may be more later.';
+
+  @override
+  String playlistAddLanguage(String language) {
+    return 'Add classes in $language';
+  }
+
+  @override
+  String get playlistFirstAgain => 'Play the first playlist again';
+
+  @override
+  String get playlistAnother => 'Another playlist';
+
+  @override
+  String playlistGoOn(int number) {
+    return 'Go on, part $number';
+  }
+
+  @override
+  String playlistParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistNote =>
+      'AI chose these parts and wrote their titles from its notes. It can be mistaken: the class itself is the authority.';
+
+  @override
+  String playlistMoreFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'About $count more playlists’ worth found so far.',
+      one: 'About one more playlist’s worth found so far.',
+      zero: 'Nothing more was found on this so far.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistOthers => 'Your playlists on this topic';
+
+  @override
+  String playlistNumber(int number) {
+    return 'Playlist $number';
+  }
+
+  @override
+  String get playlistHeard => 'Heard';
+
+  @override
+  String get playlistPartHeard => 'Heard';
+
+  @override
+  String playlistPartOf(int number, int count) {
+    return 'part $number of $count';
+  }
+
+  @override
+  String get playlistOpenClass => 'Open the whole class';
+
+  @override
+  String get playlistKeepListening => 'Keep listening to this class';
+
+  @override
+  String playlistBack(String topic, int number) {
+    return 'Back to $topic, part $number';
+  }
+
+  @override
+  String get playlistNextPart => 'Next part';
+
+  @override
+  String get playlistPreviousPart => 'Previous part';
+
+  @override
+  String get playlistsTitle => 'Your playlists';
+
+  @override
+  String playlistsAll(int count) {
+    return 'All $count topics';
+  }
+
+  @override
+  String playlistsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists',
+      one: '1 playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistsEmpty =>
+      'You have no playlists yet. Search for a topic, and make one from what is found.';
+
+  @override
+  String get playlistsFailed => 'Your playlists didn’t load.';
+
+  @override
+  String get playlistHear => 'Hear something about';
+
+  @override
+  String get playlistTopicJoy => 'Joy';
+
+  @override
+  String get playlistTopicDavening => 'Davening';
+
+  @override
+  String get playlistTopicTrust => 'Trust in Hashem';
+
+  @override
+  String get playlistTopicHumility => 'Humility';
+
+  @override
+  String get playlistDelete => 'Delete this playlist';
+
+  @override
+  String get playlistDeleteTopic => 'Delete all on this topic';
+
+  @override
+  String get playlistDeleteQuestion => 'Delete this playlist?';
+
+  @override
+  String get playlistDeleteTopicQuestion =>
+      'Delete all your playlists on this topic?';
+
+  @override
+  String get playlistDeleteDetail =>
+      'They will be gone from your account on every device, and a public link to them will stop working.';
+
+  @override
+  String get playlistExport => 'Export as a file';
+
+  @override
+  String get playlistShare => 'Share this playlist';
+
+  @override
+  String get playlistShareQuestion => 'Make this playlist public?';
+
+  @override
+  String get playlistShareDetail =>
+      'Anyone with the link will see the topic and its parts and can play them, without your name. It stays up until you take it down.';
+
+  @override
+  String get playlistSharePrivate =>
+      'If the topic says something private, don’t share it.';
+
+  @override
+  String get playlistPublic => 'Public: anyone with the link can play it.';
+
+  @override
+  String get playlistTakeDownQuestion => 'Take this playlist down?';
+
+  @override
+  String get playlistTakeDownDetail =>
+      'The link will stop working for everyone who has it. The playlist stays yours.';
+
+  @override
+  String get playlistReport => 'Report this playlist';
+
+  @override
+  String get playlistReported => 'Reported. Thank you. We’ll look into it.';
+
+  @override
+  String get playlistRefused =>
+      'A playlist can’t be made on this. Try a topic, such as joy or trust in Hashem.';
+
+  @override
+  String get playlistHelp =>
+      'If you may be in danger, being hurt, or thinking of ending your life, please get help now: from emergency services, and from someone you trust. For thoughts of suicide call 988 in the US and Canada, or ERAN, 1201, in Israel. You don’t have to be alone with this.';
+
+  @override
+  String get playlistFailed =>
+      'The playlist wasn’t made. You can try again in a moment.';
+
+  @override
+  String playlistBudgetUsedUp(String when) {
+    return 'Our small budget for AI is used up for now. There can be new topics again from $when. The playlists you have still play.';
+  }
+
+  @override
+  String playlistYoursUsedUp(String when) {
+    return 'You have made all your new topics for now. There can be more from $when.';
+  }
 }

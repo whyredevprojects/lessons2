@@ -1,4 +1,5 @@
 import 'package:data_models/data_models.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Something with a page of its own, found by its name: a speaker, a sefer,
@@ -65,4 +66,21 @@ abstract interface class ClassSearchSource {
 /// The app's own; there is no search without one.
 final classSearchSourceProvider = Provider<ClassSearchSource>(
   (ref) => throw UnimplementedError('classSearchSourceProvider'),
+);
+
+/// What a feature of its own adds to the search page.
+final class SearchOffers {
+  const SearchOffers({this.onQuestion, this.onEmpty});
+
+  /// Over the results, under "Answer with AI".
+  final Widget Function(String text)? onQuestion;
+
+  /// Under the empty box, before what the listener asked. [search] fills the
+  /// box in.
+  final Widget Function(ValueChanged<String> search)? onEmpty;
+}
+
+/// None by default.
+final searchOffersProvider = Provider<SearchOffers>(
+  (ref) => const SearchOffers(),
 );

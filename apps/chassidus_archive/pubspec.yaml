@@ -26,6 +26,8 @@ dependencies:
   # The search page, and the server that searches by meaning.
   class_search:
     path: ../../packages/class_search
+  playlists:
+    path: ../../packages/playlists
   offline:
     path: ../../packages/offline
   # Sign-in, and what is saved synced between devices.

@@ -3178,6 +3178,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rest of the texts and notes will download later.'**
   String get dataRestStopped;
+
+  /// No description provided for @playlistMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a playlist'**
+  String get playlistMake;
+
+  /// No description provided for @playlistMakeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'AI picks parts of classes on this for you to hear, one after another. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.'**
+  String get playlistMakeHow;
+
+  /// No description provided for @playlistSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to make a playlist'**
+  String get playlistSignIn;
+
+  /// No description provided for @playlistIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist in {languages}'**
+  String playlistIn(String languages);
+
+  /// No description provided for @twoLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String twoLanguages(String first, String second);
+
+  /// No description provided for @playlistBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing parts…'**
+  String get playlistBusy;
+
+  /// No description provided for @playlistOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists on this'**
+  String get playlistOpen;
+
+  /// No description provided for @playlistNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was found on this in {languages} so far. More classes can be searched inside every week, so there may be something later.'**
+  String playlistNone(String languages);
+
+  /// No description provided for @playlistUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have had everything found on this in {languages} so far'**
+  String playlistUsedUp(String languages);
+
+  /// No description provided for @playlistUsedUpWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'More classes can be searched inside every week, so there may be more later.'**
+  String get playlistUsedUpWhy;
+
+  /// No description provided for @playlistAddLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add classes in {language}'**
+  String playlistAddLanguage(String language);
+
+  /// No description provided for @playlistFirstAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the first playlist again'**
+  String get playlistFirstAgain;
+
+  /// No description provided for @playlistAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another playlist'**
+  String get playlistAnother;
+
+  /// No description provided for @playlistGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on, part {number}'**
+  String playlistGoOn(int number);
+
+  /// No description provided for @playlistParts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String playlistParts(int count);
+
+  /// No description provided for @playlistNote.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chose these parts and wrote their titles from its notes. It can be mistaken: the class itself is the authority.'**
+  String get playlistNote;
+
+  /// No description provided for @playlistMoreFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing more was found on this so far.} =1{About one more playlist’s worth found so far.} other{About {count} more playlists’ worth found so far.}}'**
+  String playlistMoreFound(int count);
+
+  /// No description provided for @playlistOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists on this topic'**
+  String get playlistOthers;
+
+  /// No description provided for @playlistNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist {number}'**
+  String playlistNumber(int number);
+
+  /// No description provided for @playlistHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard'**
+  String get playlistHeard;
+
+  /// No description provided for @playlistPartHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard'**
+  String get playlistPartHeard;
+
+  /// No description provided for @playlistPartOf.
+  ///
+  /// In en, this message translates to:
+  /// **'part {number} of {count}'**
+  String playlistPartOf(int number, int count);
+
+  /// No description provided for @playlistOpenClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the whole class'**
+  String get playlistOpenClass;
+
+  /// No description provided for @playlistKeepListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep listening to this class'**
+  String get playlistKeepListening;
+
+  /// No description provided for @playlistBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {topic}, part {number}'**
+  String playlistBack(String topic, int number);
+
+  /// No description provided for @playlistNextPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Next part'**
+  String get playlistNextPart;
+
+  /// No description provided for @playlistPreviousPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous part'**
+  String get playlistPreviousPart;
+
+  /// No description provided for @playlistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists'**
+  String get playlistsTitle;
+
+  /// No description provided for @playlistsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} topics'**
+  String playlistsAll(int count);
+
+  /// No description provided for @playlistsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 playlist} other{{count} playlists}}'**
+  String playlistsCount(int count);
+
+  /// No description provided for @playlistsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no playlists yet. Search for a topic, and make one from what is found.'**
+  String get playlistsEmpty;
+
+  /// No description provided for @playlistsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlists didn’t load.'**
+  String get playlistsFailed;
+
+  /// No description provided for @playlistHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear something about'**
+  String get playlistHear;
+
+  /// No description provided for @playlistTopicJoy.
+  ///
+  /// In en, this message translates to:
+  /// **'Joy'**
+  String get playlistTopicJoy;
+
+  /// No description provided for @playlistTopicDavening.
+  ///
+  /// In en, this message translates to:
+  /// **'Davening'**
+  String get playlistTopicDavening;
+
+  /// No description provided for @playlistTopicTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust in Hashem'**
+  String get playlistTopicTrust;
+
+  /// No description provided for @playlistTopicHumility.
+  ///
+  /// In en, this message translates to:
+  /// **'Humility'**
+  String get playlistTopicHumility;
+
+  /// No description provided for @playlistDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this playlist'**
+  String get playlistDelete;
+
+  /// No description provided for @playlistDeleteTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all on this topic'**
+  String get playlistDeleteTopic;
+
+  /// No description provided for @playlistDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this playlist?'**
+  String get playlistDeleteQuestion;
+
+  /// No description provided for @playlistDeleteTopicQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all your playlists on this topic?'**
+  String get playlistDeleteTopicQuestion;
+
+  /// No description provided for @playlistDeleteDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be gone from your account on every device, and a public link to them will stop working.'**
+  String get playlistDeleteDetail;
+
+  /// No description provided for @playlistExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as a file'**
+  String get playlistExport;
+
+  /// No description provided for @playlistShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this playlist'**
+  String get playlistShare;
+
+  /// No description provided for @playlistShareQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this playlist public?'**
+  String get playlistShareQuestion;
+
+  /// No description provided for @playlistShareDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link will see the topic and its parts and can play them, without your name. It stays up until you take it down.'**
+  String get playlistShareDetail;
+
+  /// No description provided for @playlistSharePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'If the topic says something private, don’t share it.'**
+  String get playlistSharePrivate;
+
+  /// No description provided for @playlistPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public: anyone with the link can play it.'**
+  String get playlistPublic;
+
+  /// No description provided for @playlistTakeDownQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this playlist down?'**
+  String get playlistTakeDownQuestion;
+
+  /// No description provided for @playlistTakeDownDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The link will stop working for everyone who has it. The playlist stays yours.'**
+  String get playlistTakeDownDetail;
+
+  /// No description provided for @playlistReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this playlist'**
+  String get playlistReport;
+
+  /// No description provided for @playlistReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported. Thank you. We’ll look into it.'**
+  String get playlistReported;
+
+  /// No description provided for @playlistRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'A playlist can’t be made on this. Try a topic, such as joy or trust in Hashem.'**
+  String get playlistRefused;
+
+  /// No description provided for @playlistHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If you may be in danger, being hurt, or thinking of ending your life, please get help now: from emergency services, and from someone you trust. For thoughts of suicide call 988 in the US and Canada, or ERAN, 1201, in Israel. You don’t have to be alone with this.'**
+  String get playlistHelp;
+
+  /// No description provided for @playlistFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The playlist wasn’t made. You can try again in a moment.'**
+  String get playlistFailed;
+
+  /// No description provided for @playlistBudgetUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Our small budget for AI is used up for now. There can be new topics again from {when}. The playlists you have still play.'**
+  String playlistBudgetUsedUp(String when);
+
+  /// No description provided for @playlistYoursUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have made all your new topics for now. There can be more from {when}.'**
+  String playlistYoursUsedUp(String when);
 }
 
 class _AppLocalizationsDelegate

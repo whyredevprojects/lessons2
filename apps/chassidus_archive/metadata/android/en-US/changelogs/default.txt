@@ -1,7 +1,8 @@
 • Search has its own tab. Favorites and Downloads are in the menu.
 • Search inside the shiurim by meaning. Signed in, get answers written by AI.
-• Share an AI answer: its link opens on the website, with the shiurim it came from.
-• Autoplay is now a clear switch.
+• Playlists: name a topic, hear parts of shiurim on it.
+• Share an AI answer or a playlist by its link.
+• Autoplay is a clear switch.
 • The catalog and texts download inside the app, the first time you open it.
 • Sign in, if you like, to keep goals, favorites and your place on all your devices.
 • Sleep timer, in the player's menu.

@@ -16,7 +16,9 @@ import 'search_source.dart';
 
 /// The search, for `LibraryConfig.tabs`. What it finds opens over it, so that
 /// Back returns to the results.
-LibraryTab classSearchTab() => LibraryTab(
+///
+/// [pages] are of what [SearchOffers] offers, with paths under the tab's.
+LibraryTab classSearchTab({List<GoRoute> pages = const []}) => LibraryTab(
   // Saved on listeners' devices as their start screen: never renamed.
   name: 'search',
   label: (words) => words.search,
@@ -28,6 +30,7 @@ LibraryTab classSearchTab() => LibraryTab(
   route: GoRoute(
     path: '/search',
     builder: (context, state) => const SearchPage(),
+    routes: pages,
   ),
 );
 
@@ -154,6 +157,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       _focus.requestFocus();
     });
     final source = ref.watch(classSearchSourceProvider);
+    final offers = ref.watch(searchOffersProvider);
     final words = context.l10n;
     final asked = _text.length > 1;
     final pages = asked ? source.pages(_text) : const <FoundPage>[];
@@ -178,6 +182,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 onExample: _example,
               ),
             ),
+            if (offers.onEmpty case final build?)
+              SliverToBoxAdapter(child: build(_example)),
             if (_saved.isNotEmpty)
               SliverToBoxAdapter(
                 child: History(
@@ -225,6 +231,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 ),
               ),
             ),
+            if (offers.onQuestion case final build?)
+              SliverToBoxAdapter(
+                key: ValueKey((_text, 'offers')),
+                child: build(_text),
+              ),
             if (pages.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

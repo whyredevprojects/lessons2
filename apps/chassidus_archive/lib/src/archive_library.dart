@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:playlists/playlists.dart';
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar;
 
@@ -33,12 +34,15 @@ LibraryConfig archiveLibrary(
   classLanguages: ClassLanguages({
     for (final l in SpokenLanguage.values) l.code: _count(catalog, l),
   }, withNone: _count(catalog, null)),
-  underMiniPlayer: (_) => const FromStartBar(),
+  underMiniPlayer: (_) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [FromStartBar(), BackToPlaylistBar()],
+  ),
   appBarActions: const [LanguageFilterButton()],
   slimNavigation: true,
   itemsActions: const [SetGoalAction()],
   tabs: [
-    classSearchTab(),
+    classSearchTab(pages: playlistPages()),
     LibraryTab(
       name: 'text',
       label: (words) => words.library,

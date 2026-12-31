@@ -1562,5 +1562,176 @@
     }
   },
   "dataRestOffline": "The rest of the texts and notes will download when there is internet.",
-  "dataRestStopped": "The rest of the texts and notes will download later."
+  "dataRestStopped": "The rest of the texts and notes will download later.",
+  "playlistMake": "Make a playlist",
+  "playlistMakeHow": "AI picks parts of classes on this for you to hear, one after another. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.",
+  "playlistSignIn": "Sign in to make a playlist",
+  "playlistIn": "Playlist in {languages}",
+  "@playlistIn": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "twoLanguages": "{first} and {second}",
+  "@twoLanguages": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistBusy": "Choosing parts…",
+  "playlistOpen": "Your playlists on this",
+  "playlistNone": "Nothing was found on this in {languages} so far. More classes can be searched inside every week, so there may be something later.",
+  "@playlistNone": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistUsedUp": "You have had everything found on this in {languages} so far",
+  "@playlistUsedUp": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistUsedUpWhy": "More classes can be searched inside every week, so there may be more later.",
+  "playlistAddLanguage": "Add classes in {language}",
+  "@playlistAddLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistFirstAgain": "Play the first playlist again",
+  "playlistAnother": "Another playlist",
+  "playlistGoOn": "Go on, part {number}",
+  "@playlistGoOn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistParts": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@playlistParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNote": "AI chose these parts and wrote their titles from its notes. It can be mistaken: the class itself is the authority.",
+  "playlistMoreFound": "{count, plural, =0{Nothing more was found on this so far.} =1{About one more playlist’s worth found so far.} other{About {count} more playlists’ worth found so far.}}",
+  "@playlistMoreFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistOthers": "Your playlists on this topic",
+  "playlistNumber": "Playlist {number}",
+  "@playlistNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistHeard": "Heard",
+  "playlistPartHeard": "Heard",
+  "playlistPartOf": "part {number} of {count}",
+  "@playlistPartOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistOpenClass": "Open the whole class",
+  "playlistKeepListening": "Keep listening to this class",
+  "playlistBack": "Back to {topic}, part {number}",
+  "@playlistBack": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNextPart": "Next part",
+  "playlistPreviousPart": "Previous part",
+  "playlistsTitle": "Your playlists",
+  "playlistsAll": "All {count} topics",
+  "@playlistsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsCount": "{count, plural, =1{1 playlist} other{{count} playlists}}",
+  "@playlistsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsEmpty": "You have no playlists yet. Search for a topic, and make one from what is found.",
+  "playlistsFailed": "Your playlists didn’t load.",
+  "playlistHear": "Hear something about",
+  "playlistTopicJoy": "Joy",
+  "playlistTopicDavening": "Davening",
+  "playlistTopicTrust": "Trust in Hashem",
+  "playlistTopicHumility": "Humility",
+  "playlistDelete": "Delete this playlist",
+  "playlistDeleteTopic": "Delete all on this topic",
+  "playlistDeleteQuestion": "Delete this playlist?",
+  "playlistDeleteTopicQuestion": "Delete all your playlists on this topic?",
+  "playlistDeleteDetail": "They will be gone from your account on every device, and a public link to them will stop working.",
+  "playlistExport": "Export as a file",
+  "playlistShare": "Share this playlist",
+  "playlistShareQuestion": "Make this playlist public?",
+  "playlistShareDetail": "Anyone with the link will see the topic and its parts and can play them, without your name. It stays up until you take it down.",
+  "playlistSharePrivate": "If the topic says something private, don’t share it.",
+  "playlistPublic": "Public: anyone with the link can play it.",
+  "playlistTakeDownQuestion": "Take this playlist down?",
+  "playlistTakeDownDetail": "The link will stop working for everyone who has it. The playlist stays yours.",
+  "playlistReport": "Report this playlist",
+  "playlistReported": "Reported. Thank you. We’ll look into it.",
+  "playlistRefused": "A playlist can’t be made on this. Try a topic, such as joy or trust in Hashem.",
+  "playlistHelp": "If you may be in danger, being hurt, or thinking of ending your life, please get help now: from emergency services, and from someone you trust. For thoughts of suicide call 988 in the US and Canada, or ERAN, 1201, in Israel. You don’t have to be alone with this.",
+  "playlistFailed": "The playlist wasn’t made. You can try again in a moment.",
+  "playlistBudgetUsedUp": "Our small budget for AI is used up for now. There can be new topics again from {when}. The playlists you have still play.",
+  "@playlistBudgetUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistYoursUsedUp": "You have made all your new topics for now. There can be more from {when}.",
+  "@playlistYoursUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

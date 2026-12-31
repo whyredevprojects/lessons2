@@ -39,6 +39,8 @@ A search tab for the lecture library shell. The app says what can be found
   said to be so wherever it is listed, with a way to take it down, and never
   leaves the list while it is public. The link is the site's, not the app's.
 - An answer to an earlier question is never shown under a later one.
+- **More can be offered on what was typed** through `SearchOffers`, by a
+  package that this one doesn't know (playlists).
 - **What a listener asked is theirs for 30 days**, on the server with their
   account, so the site and the app list the same. A question that was answered
   before shows that answer, however it got into the box, and asks nothing.

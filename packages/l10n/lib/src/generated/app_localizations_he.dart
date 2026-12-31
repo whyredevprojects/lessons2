@@ -2319,4 +2319,234 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataRestStopped => 'שאר הטקסטים והסיכומים יורדו מאוחר יותר.';
+
+  @override
+  String get playlistMake => 'יצירת רשימת השמעה';
+
+  @override
+  String get playlistMakeHow =>
+      'ה־AI בוחר קטעים מהשיעורים בנושא, להשמעה בזה אחר זה. מה שהוקלד נשלח ל־Claude, ה־AI של Anthropic, בלי שום פרט מזהה.';
+
+  @override
+  String get playlistSignIn => 'התחברות ליצירת רשימת השמעה';
+
+  @override
+  String playlistIn(String languages) {
+    return 'רשימה ב$languages';
+  }
+
+  @override
+  String twoLanguages(String first, String second) {
+    return '$first ו$second';
+  }
+
+  @override
+  String get playlistBusy => 'בוחר קטעים…';
+
+  @override
+  String get playlistOpen => 'הרשימות שלכם בנושא';
+
+  @override
+  String playlistNone(String languages) {
+    return 'לא נמצא בנושא עד כה דבר ב$languages. בכל שבוע אפשר לחפש בתוך עוד שיעורים, וייתכן שיהיה בהמשך.';
+  }
+
+  @override
+  String playlistUsedUp(String languages) {
+    return 'קיבלתם את כל מה שנמצא בנושא עד כה ב$languages';
+  }
+
+  @override
+  String get playlistUsedUpWhy =>
+      'בכל שבוע אפשר לחפש בתוך עוד שיעורים, וייתכן שיהיה עוד בהמשך.';
+
+  @override
+  String playlistAddLanguage(String language) {
+    return 'הוספת שיעורים ב$language';
+  }
+
+  @override
+  String get playlistFirstAgain => 'השמעת הרשימה הראשונה שוב';
+
+  @override
+  String get playlistAnother => 'רשימה נוספת';
+
+  @override
+  String playlistGoOn(int number) {
+    return 'המשך, קטע $number';
+  }
+
+  @override
+  String playlistParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count קטעים',
+      one: 'קטע אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistNote =>
+      'ה־AI בחר את הקטעים וכתב את כותרותיהם מתוך סיכומיו. ייתכנו טעויות: המקור הוא השיעור עצמו.';
+
+  @override
+  String playlistMoreFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נמצא עד כה עוד כדי $count רשימות בערך.',
+      one: 'נמצא עד כה עוד כדי רשימה אחת בערך.',
+      zero: 'לא נמצא בנושא עוד עד כה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistOthers => 'הרשימות שלכם בנושא זה';
+
+  @override
+  String playlistNumber(int number) {
+    return 'רשימה $number';
+  }
+
+  @override
+  String get playlistHeard => 'הושמעה';
+
+  @override
+  String get playlistPartHeard => 'הושמע';
+
+  @override
+  String playlistPartOf(int number, int count) {
+    return 'קטע $number מתוך $count';
+  }
+
+  @override
+  String get playlistOpenClass => 'פתיחת השיעור המלא';
+
+  @override
+  String get playlistKeepListening => 'להמשיך בשיעור הזה';
+
+  @override
+  String playlistBack(String topic, int number) {
+    return 'חזרה אל $topic, קטע $number';
+  }
+
+  @override
+  String get playlistNextPart => 'הקטע הבא';
+
+  @override
+  String get playlistPreviousPart => 'הקטע הקודם';
+
+  @override
+  String get playlistsTitle => 'רשימות ההשמעה שלכם';
+
+  @override
+  String playlistsAll(int count) {
+    return 'כל $count הנושאים';
+  }
+
+  @override
+  String playlistsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count רשימות',
+      one: 'רשימה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistsEmpty =>
+      'עדיין אין לכם רשימות. חפשו נושא, וצרו רשימה ממה שנמצא.';
+
+  @override
+  String get playlistsFailed => 'הרשימות לא נטענו.';
+
+  @override
+  String get playlistHear => 'לשמוע משהו על';
+
+  @override
+  String get playlistTopicJoy => 'שמחה';
+
+  @override
+  String get playlistTopicDavening => 'תפילה';
+
+  @override
+  String get playlistTopicTrust => 'ביטחון בה׳';
+
+  @override
+  String get playlistTopicHumility => 'ענווה';
+
+  @override
+  String get playlistDelete => 'מחיקת הרשימה הזאת';
+
+  @override
+  String get playlistDeleteTopic => 'מחיקת כל הרשימות בנושא';
+
+  @override
+  String get playlistDeleteQuestion => 'למחוק את הרשימה הזאת?';
+
+  @override
+  String get playlistDeleteTopicQuestion =>
+      'למחוק את כל הרשימות שלכם בנושא זה?';
+
+  @override
+  String get playlistDeleteDetail =>
+      'המחיקה היא מהחשבון שלכם בכל המכשירים, וקישור ציבורי, אם יש, יפסיק לפעול.';
+
+  @override
+  String get playlistExport => 'ייצוא לקובץ';
+
+  @override
+  String get playlistShare => 'שיתוף הרשימה';
+
+  @override
+  String get playlistShareQuestion => 'לפרסם את הרשימה?';
+
+  @override
+  String get playlistShareDetail =>
+      'כל מי שיש לו הקישור יראה את הנושא ואת הקטעים ויוכל להשמיע אותם, בלי שמכם. היא תישאר עד להסרתה.';
+
+  @override
+  String get playlistSharePrivate => 'אם יש בנושא משהו פרטי, עדיף לא לשתף.';
+
+  @override
+  String get playlistPublic => 'ציבורית: כל מי שיש לו הקישור יכול להשמיע אותה.';
+
+  @override
+  String get playlistTakeDownQuestion => 'להסיר את הרשימה?';
+
+  @override
+  String get playlistTakeDownDetail =>
+      'הקישור יפסיק לפעול אצל כל מי שקיבל אותו. הרשימה תישאר שלכם.';
+
+  @override
+  String get playlistReport => 'דיווח על הרשימה';
+
+  @override
+  String get playlistReported => 'הדיווח נשלח. תודה. נבדוק את הדבר.';
+
+  @override
+  String get playlistRefused =>
+      'אי אפשר ליצור רשימה על כך. נסו נושא, כגון שמחה או ביטחון בה׳.';
+
+  @override
+  String get playlistHelp =>
+      'אם אתם בסכנה, אם פוגעים בכם או אם יש לכם מחשבות על סיום החיים, פנו עכשיו לעזרה: לשירותי החירום ולאדם שאתם סומכים עליו. במחשבות אובדניות אפשר להתקשר לער״ן, 1201, בישראל, או ל־988 בארצות הברית ובקנדה. אינכם צריכים להיות עם זה לבד.';
+
+  @override
+  String get playlistFailed => 'הרשימה לא נוצרה. אפשר לנסות שוב בעוד רגע.';
+
+  @override
+  String playlistBudgetUsedUp(String when) {
+    return 'התקציב הקטן שלנו ל־AI נוצל לעת עתה. נושאים חדשים יהיו אפשריים שוב החל מ־$when. הרשימות שיש לכם ממשיכות לפעול.';
+  }
+
+  @override
+  String playlistYoursUsedUp(String when) {
+    return 'ניצלתם את הנושאים החדשים שלכם לעת עתה. יהיו עוד החל מ־$when.';
+  }
 }

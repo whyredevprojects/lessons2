@@ -255,6 +255,15 @@ changing the player.
   finished class's end, never back at its start, and nothing saves its tail
   back over the cleared position. Pressing play then does nothing; seeking
   within it makes play work again and its position worth saving again.
+- **Parts of classes, one after another** (`playback/class_parts.dart`): one
+  source of clips, so the lock screen's next and previous go by part.
+  Invariants:
+  - The position stays the class's own; a seek out of the part opens the whole
+    class there.
+  - Hearing a part completes nothing, saves no place, and adds no recent or
+    automatic download: it isn't listening to the class.
+  - Whoever gave the list says what follows it (`ClassParts.after`), asked only
+    while autoplay is on. The core counts nothing of what was heard.
 - **The sleep timer** (`playback/sleep_timer.dart`) is part of the player, as
   it has to hold back loads and autoplay. Invariants:
   - It is a moment on the clock, checked by a timer and by position ticks (a

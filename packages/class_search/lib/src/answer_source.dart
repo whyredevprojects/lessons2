@@ -146,7 +146,9 @@ final class SavedAnswer {
   /// Whether [text] is this question, in other capitals or signs. The server
   /// knows a question by a little more than this; one missed here is given
   /// again by it, at no cost.
-  bool answers(String text) => _same(text) == _same(question);
+  bool answers(String text) => same(text, question);
+
+  static bool same(String a, String b) => _same(a) == _same(b);
 }
 
 /// Answers written by AI from the classes. Each costs money, so one is only

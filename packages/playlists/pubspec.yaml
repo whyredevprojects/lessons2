@@ -1,0 +1,39 @@
+name: playlists
+description: >-
+  Playlists of class parts on a topic, chosen by AI on a server: made from the
+  search page, played one part after another, saved, shared and exported.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.47.0
+resolution: workspace
+dependencies:
+  l10n:
+    path: ../l10n
+  data_models:
+    path: ../data_models
+  app_services:
+    path: ../app_services
+  app_core:
+    path: ../app_core
+  # Its page, action and link seams only (lecture_library.dart).
+  app_shell:
+    path: ../app_shell
+  # The page they are made from, its sharing and how AI stands now.
+  class_search:
+    path: ../class_search
+  ui:
+    path: ../ui
+  flutter:
+    sdk: flutter
+  material_ui: ^1.10.0
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.1.3
+  hive_ce: ^2.19.3
+  http: ^1.2.0
+  share_plus: ^13.3.1
+dev_dependencies:
+  data_mock:
+    path: ../data_mock
+  flutter_test:
+    sdk: flutter

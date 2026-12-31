@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://archive.shiurim.torahlearningtools.com/about/privacy` |
-| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites, and the questions they asked the AI with its answers), **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers they had) |
+| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites, the questions they asked the AI with its answers, and their playlists with the topics they typed), **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers and playlists they had) |
 
 ## Pricing and Availability
 
@@ -55,6 +55,11 @@ is in `metadata/ios/`.
 > delete them. They can share an answer: once they confirm, it has a public page on
 > our site, without their name, which they can take down and any reader can
 > report. To try it: sign in, open the search, type a question.
+>
+> "Make a playlist", beside it, sends a topic the same way; the AI chooses
+> parts of our classes about it, which play one after another. Playlists are
+> kept with the account until deleted, and are shared, taken down and reported
+> like the answers.
 
 - Apple can ask for proof of the right to distribute the recordings. Have it
   in writing from the sources.
