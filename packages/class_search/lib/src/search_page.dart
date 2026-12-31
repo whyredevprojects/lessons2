@@ -14,22 +14,31 @@ import 'history.dart';
 import 'play_moment.dart';
 import 'search_source.dart';
 
-const _location = '/search';
+/// The search, for `LibraryConfig.tabs`. What it finds opens over it, so that
+/// Back returns to the results.
+LibraryTab classSearchTab() => LibraryTab(
+  // Saved on listeners' devices as their start screen: never renamed.
+  name: 'search',
+  label: (words) => words.search,
+  icon: Icons.search,
+  selectedIcon: Icons.search,
+  key: TestKeys.navSearch,
+  opensLibraryPages: true,
+  onReselected: (ref) => ref.read(_reselectedProvider.notifier).tapped(),
+  route: GoRoute(
+    path: '/search',
+    builder: (context, state) => const SearchPage(),
+  ),
+);
 
-/// The search page, for `LibraryConfig.pages`.
-GoRoute classSearchRoute() =>
-    GoRoute(path: 'search', builder: (context, state) => const SearchPage());
+/// Counts the taps on the search's tab while its page is on screen.
+final _reselectedProvider = NotifierProvider<_Reselected, int>(_Reselected.new);
 
-/// Opens the search, for `LibraryConfig.appBarActions`.
-class SearchButton extends StatelessWidget {
-  const SearchButton({super.key});
-
+class _Reselected extends Notifier<int> {
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: context.l10n.search,
-    icon: const Icon(Icons.search),
-    onPressed: () => openInLibrary(context, _location),
-  );
+  int build() => 0;
+
+  void tapped() => state++;
 }
 
 /// How long the typing rests before the server is asked.
@@ -44,6 +53,8 @@ class SearchPage extends ConsumerStatefulWidget {
 
 class _SearchPageState extends ConsumerState<SearchPage> {
   final _field = TextEditingController();
+  final _focus = FocusNode();
+  final _scroll = ScrollController();
   Timer? _timer;
   String _text = '';
   Future<List<FoundMoment>>? _moments;
@@ -83,6 +94,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     _saved = [for (final x in _saved) x.id == id ? x.linked(link) : x];
   });
 
+  void _example(String question) {
+    _field.text = question;
+    _typed(question);
+    _ask();
+  }
+
   void _clear() {
     _field.clear();
     _typed('');
@@ -92,6 +109,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   void dispose() {
     _timer?.cancel();
     _field.dispose();
+    _focus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -129,6 +148,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       setState(() => _saved = const []);
       unawaited(_loadSaved());
     });
+    // A second tap on the tab: to the box, for another search.
+    ref.listen(_reselectedProvider, (_, _) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+      _focus.requestFocus();
+    });
     final source = ref.watch(classSearchSourceProvider);
     final words = context.l10n;
     final asked = _text.length > 1;
@@ -139,6 +163,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final page = Material(
       color: Theme.of(context).colorScheme.surface,
       child: CustomScrollView(
+        controller: _scroll,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           SliverPadding(
@@ -146,7 +171,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             sliver: SliverToBoxAdapter(child: _box(words)),
           ),
           if (!asked) ...[
-            _note(words.searchHint),
+            SliverToBoxAdapter(
+              child: _Intro(full: _saved.isEmpty, onExample: _example),
+            ),
             if (_saved.isNotEmpty)
               SliverToBoxAdapter(
                 child: History(
@@ -233,12 +260,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   Widget _box(AppLocalizations words) => TextField(
     controller: _field,
-    autofocus: true,
+    focusNode: _focus,
     textInputAction: TextInputAction.search,
     onChanged: _typed,
     onSubmitted: (_) => _ask(),
     decoration: InputDecoration(
-      hintText: words.search,
+      hintText: words.searchBox,
       prefixIcon: const Icon(Icons.search),
       border: const OutlineInputBorder(),
       suffixIcon: _text.isEmpty
@@ -302,6 +329,83 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       ),
     ),
   );
+}
+
+/// What the search can do, before one: without it a tab called Search passes
+/// for a search of titles.
+class _Intro extends ConsumerWidget {
+  const _Intro({required this.full, required this.onExample});
+
+  /// Less for whoever has asked before: their own questions come first.
+  final bool full;
+  final ValueChanged<String> onExample;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.l10n;
+    final theme = Theme.of(context);
+    final now = ref.watch(answersNowProvider).value;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, full ? 20 : 8, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (full) ...[
+            Semantics(
+              header: true,
+              child: Text(words.searchIntro, style: theme.textTheme.titleLarge),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            words.searchHint,
+            style: full
+                ? theme.textTheme.bodyLarge
+                : theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+          ),
+          if (full) ...[
+            const SizedBox(height: 20),
+            Text(words.searchTry, style: theme.textTheme.titleSmall),
+            for (final question in [
+              words.searchExampleJoy,
+              words.searchExampleWorld,
+              words.searchExampleDavening,
+            ])
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.search),
+                title: Text(question),
+                onTap: () => onExample(question),
+              ),
+          ],
+          // Not when they have run out: what can't be had isn't offered.
+          if (full && now != null && now.why == null) ...[
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Icon(
+                  Icons.auto_awesome_outlined,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
+                Expanded(
+                  child: Text(
+                    now.signedIn
+                        ? words.searchAnswerIntro
+                        : words.searchAnswerIntroSignIn,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// How much of the library can be searched inside so far. It asks for no money:

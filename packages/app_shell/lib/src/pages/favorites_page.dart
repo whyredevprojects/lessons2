@@ -9,7 +9,10 @@ import '../router/navigation_utils.dart';
 import '../widgets/main_scaffold.dart';
 
 class FavoritesPage extends ConsumerWidget {
-  const FavoritesPage({super.key});
+  const FavoritesPage({super.key, this.inLibrary = false});
+
+  /// Whether it is a page of the library's, not a tab of its own.
+  final bool inLibrary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,8 +25,10 @@ class FavoritesPage extends ConsumerWidget {
         error: (e, _) => ContentErrorWidget(error: e),
         data: (favorites) => FavoritesScreen(
           favorites: favorites,
-          // Another tab: a jump to the library's tab.
-          onItemTapped: (item) => jumpToTarget(context, item.target),
+          // From a tab of its own, a jump to the library's tab.
+          onItemTapped: (item) => inLibrary
+              ? navigateToTarget(context, item.target)
+              : jumpToTarget(context, item.target),
           onExplorePressed: () => context.go(LibraryPaths.home),
         ),
       ),

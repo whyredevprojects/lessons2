@@ -78,6 +78,7 @@ abstract class TestKeys {
 
   // Bottom nav / NavigationRail destinations
   static const navHome = Key('nav_home');
+  static const navSearch = Key('nav_search');
   static const navGoals = Key('nav_goals');
   static const navFavorites = Key('nav_favorites');
 
@@ -89,6 +90,7 @@ abstract class TestKeys {
 
   // The app's menu (a drawer) and what it opens
   static const menuButton = Key('app_bar_menu');
+  static const menuFavorites = Key('menu_favorites');
   static const menuDownloads = Key('menu_downloads');
   static const menuSettings = Key('menu_settings');
   static const menuAbout = Key('menu_about');

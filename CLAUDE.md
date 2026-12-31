@@ -147,7 +147,7 @@ shaar_hayichud (apps/shaar_hayichud)
 - **`class_notes`** is a plugin on `app_shell`'s class page slot: notes on a
   class (summary, chapters, write-up, lists) that an app maps onto its
   neutral model. For classes with notes but no text.
-- **`class_search`** is a search page for `app_shell`: the app supplies what
+- **`class_search`** is a search tab for `app_shell`: the app supplies what
   can be found by name; what is said inside the classes comes from a server.
 - **`goals`** is goals the listener sets from the library (a section, a
   series, classes picked from a page), with the tab that goes on with them:

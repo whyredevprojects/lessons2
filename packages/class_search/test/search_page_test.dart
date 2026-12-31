@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 /// The search in a lecture-library app, by taps.
 
@@ -199,10 +200,7 @@ void main() {
           FakeDownloadSettingsRepository(),
         ),
         libraryConfigProvider.overrideWithValue(
-          LibraryConfig(
-            appBarActions: const [SearchButton()],
-            pages: [classSearchRoute()],
-          ),
+          LibraryConfig(tabs: [classSearchTab()], slimNavigation: true),
         ),
         classSearchSourceProvider.overrideWithValue(source),
         classAnswersProvider.overrideWithValue(answers),
@@ -219,7 +217,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Search'));
+    await tester.tap(find.byKey(TestKeys.navSearch));
     await tester.pumpAndSettle();
   }
 
@@ -227,6 +225,77 @@ void main() {
     await tester.enterText(find.byType(TextField), text);
     await tester.pump();
   }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+
+  String shown(WidgetTester tester) =>
+      tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+  testWidgets('the tab opens on what it can do, without the keyboard; a second '
+      'tap goes to the box', (tester) async {
+    await pump(tester, withAnswers: (_) {});
+    expect(find.text('Search inside the classes'), findsOne);
+    expect(find.textContaining('AI can also write'), findsOne);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await tester.tap(find.byKey(TestKeys.navSearch));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('a question to try is asked with a tap', (tester) async {
+    await pump(tester);
+    expect(find.textContaining('AI can also write'), findsNothing);
+    await tester.tap(find.text('Why did Hashem create the world?'));
+    await tester.pump();
+    expect(source.asked, ['Why did Hashem create the world?']);
+  });
+
+  testWidgets('Back from a class returns to the results, and the tab keeps '
+      'them', (tester) async {
+    await pump(tester);
+    await type(tester, 'reb');
+    source.answer.complete(const []);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title 0'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TestKeys.page('lecture')).hitTestable(), findsOne);
+    await tester.tap(find.byKey(TestKeys.appBarBack));
+    await tester.pumpAndSettle();
+    expect(find.text('Title 0').hitTestable(), findsOne);
+    expect(shown(tester), 'reb');
+
+    await tester.tap(find.byKey(TestKeys.navHome));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(TestKeys.navSearch));
+    await tester.pumpAndSettle();
+    expect(shown(tester), 'reb');
+    expect(source.asked, ['reb']);
+  });
+
+  testWidgets('Favorites, from the menu, open over the class and go back to '
+      'it', (tester) async {
+    await pump(tester);
+    expect(find.byKey(TestKeys.navFavorites), findsNothing);
+    expect(find.byKey(TestKeys.downloadsAction), findsNothing);
+    await type(tester, 'reb');
+    source.answer.complete(const []);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Title 0'));
+    await tester.pumpAndSettle();
+    // The menu is there beside Back.
+    await tester.tap(find.byKey(TestKeys.menuButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(TestKeys.menuFavorites));
+    await tester.pumpAndSettle();
+    expect(find.byKey(TestKeys.page('favorites')).hitTestable(), findsOne);
+    await back(tester);
+    expect(find.byKey(TestKeys.page('lecture')).hitTestable(), findsOne);
+    await back(tester);
+    expect(find.text('Title 0').hitTestable(), findsOne);
+  });
 
   testWidgets('names at once; the server once the typing rests', (
     tester,

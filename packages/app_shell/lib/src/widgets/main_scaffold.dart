@@ -55,7 +55,9 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
       ref.watch(appSettingsProvider.select((s) => s.startDestination)),
     );
     // The library's own tab is the first.
-    final inLibrary = shell.currentIndex == 0;
+    final inLibrary =
+        shell.currentIndex == 0 || _tabs[shell.currentIndex].opensLibraryPages;
+    final slim = config.slimNavigation;
 
     final target = deriveTarget(widget.state);
     final breadcrumbsAsync = target != null
@@ -87,11 +89,20 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
         child: AppScaffold(
           title: config.title,
           menu: AppMenu(title: config.title),
+          menuBesideBack: slim,
+          menuBadge: slim && ref.watch(downloadsSupportedProvider)
+              ? ref.watch(activeDownloadCountProvider)
+              : 0,
           breadcrumbs: breadcrumbs,
           tabs: [for (final t in _tabs) t.navTab(context.l10n)],
           currentNavIndex: shell.currentIndex,
-          onNavIndexChanged: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onNavIndexChanged: (i) {
+            if (i == shell.currentIndex &&
+                !currentTabCanPop(GoRouter.of(context))) {
+              _tabs[i].onReselected?.call(ref);
+            }
+            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+          },
           onNavLongPress: (i) => _onNavLongPress(context, _tabs[i]),
           onBack: tabBack(context),
           // Back to the crumb's page when the tab has it, else a jump to it.
@@ -108,14 +119,17 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
               );
             }
           },
-          appBarActions: [...config.appBarActions, const DownloadsAction()],
+          appBarActions: [
+            ...config.appBarActions,
+            if (!slim) const DownloadsAction(),
+          ],
           bottomBar: showMiniPlayer
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     PlaybackMiniPlayer(
                       // On the class's own page, back up to its player. In the
-                      // library's tab, back to its page or opened over the
+                      // library's tab (or one its pages open over), back to its page or opened over the
                       // current one; from another tab, a jump to the library's
                       // tab.
                       onTap: () {

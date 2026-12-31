@@ -64,6 +64,13 @@ class AppScaffold extends StatelessWidget {
   /// shows no back button. Null for an app without one.
   final Widget? menu;
 
+  /// Shows the menu's button beside the back button too.
+  final bool menuBesideBack;
+
+  /// A count on the menu's button, of something in it that is going on; none
+  /// at 0.
+  final int menuBadge;
+
   /// App bar title (hidden on compact screens while breadcrumbs show).
   final String title;
 
@@ -80,6 +87,8 @@ class AppScaffold extends StatelessWidget {
     this.appBarActions,
     this.onBack,
     this.menu,
+    this.menuBesideBack = false,
+    this.menuBadge = 0,
     this.title = 'Lectures',
   });
 
@@ -88,13 +97,25 @@ class AppScaffold extends StatelessWidget {
     final screenSize = screenSizeOf(context);
     final isCompact = screenSize == ScreenSize.compact;
 
+    final leading = [
+      if (onBack != null)
+        BackButton(key: TestKeys.appBarBack, onPressed: onBack),
+      if (menu != null && (onBack == null || menuBesideBack))
+        _MenuButton(key: TestKeys.menuButton, badge: menuBadge),
+    ];
     final appBar = AppBar(
       automaticallyImplyLeading: false,
-      leading: onBack != null
-          ? BackButton(key: TestKeys.appBarBack, onPressed: onBack)
-          : menu != null
-          ? const DrawerButton(key: TestKeys.menuButton)
+      leadingWidth: leading.length > 1
+          ? 2 * kMinInteractiveDimension + 8
           : null,
+      leading: switch (leading) {
+        [] => null,
+        [final only] => only,
+        _ => Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: leading,
+        ),
+      },
       title: (isCompact && breadcrumbs.isNotEmpty) ? null : Text(title),
       actions: appBarActions,
       bottom: (isCompact && breadcrumbs.isNotEmpty)
@@ -185,6 +206,23 @@ class AppScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MenuButton extends StatelessWidget {
+  const _MenuButton({super.key, required this.badge});
+
+  final int badge;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+    icon: Badge.count(
+      count: badge,
+      isLabelVisible: badge > 0,
+      child: const DrawerButtonIcon(),
+    ),
+    onPressed: () => Scaffold.of(context).openDrawer(),
+  );
 }
 
 class _BreadcrumbBar extends StatelessWidget {

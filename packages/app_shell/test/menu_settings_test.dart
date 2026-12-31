@@ -2,6 +2,7 @@ import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_library.dart';
 import 'package:data_mock/data_mock.dart';
+import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,13 +25,18 @@ class _App {
       appBarActions: [LanguageFilterButton()],
     ),
     this.reading = const [],
-  });
+    String start = 'home',
+    Iterable<DownloadedLecture> downloads = const [],
+  }) : userState = FakeUserStateDataSource(
+         settings: AppSettings(startDestination: start),
+       ),
+       downloads = FakeDownloadService(initial: downloads);
 
   final LibraryConfig config;
   final List<SettingsRow> reading;
-  final userState = FakeUserStateDataSource();
+  final FakeUserStateDataSource userState;
   final languages = MemoryLanguageFilterStore();
-  final downloads = FakeDownloadService();
+  final FakeDownloadService downloads;
   late final GoRouter router;
 
   Future<void> pump(WidgetTester tester, {double width = 430}) async {
@@ -143,6 +149,85 @@ void main() {
     await settle(tester);
     expect(find.byType(Drawer), findsNothing);
     expect(app.location, '/favorites');
+  });
+
+  group('slim navigation', () {
+    final config = LibraryConfig(
+      slimNavigation: true,
+      tabs: [
+        LibraryTab(
+          name: 'other',
+          label: (_) => 'Other',
+          icon: Icons.book,
+          selectedIcon: Icons.book,
+          route: GoRoute(path: '/other', builder: (_, _) => const SizedBox()),
+        ),
+      ],
+    );
+
+    for (final width in const [390.0, 1000.0]) {
+      testWidgets('Favorites and Downloads are in the menu, on every page, '
+          'at $width', (tester) async {
+        final app = _App(config: config);
+        await app.pump(tester, width: width);
+        expect(find.byKey(TestKeys.navFavorites), findsNothing);
+        expect(find.byKey(TestKeys.downloadsAction), findsNothing);
+        app.router.push('/lecture/lec1').ignore();
+        await settle(tester);
+        await _tap(tester, TestKeys.menuButton);
+        await _tap(tester, TestKeys.menuFavorites);
+        expect(app.location, '/favorites');
+        await _tap(tester, TestKeys.menuButton);
+        await _tap(tester, TestKeys.menuDownloads);
+        expect(app.location, '/downloads');
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        await _tap(tester, TestKeys.appBarBack);
+        expect(app.location, '/lecture/lec1');
+      });
+    }
+
+    testWidgets('a link to Favorites still opens them', (tester) async {
+      final app = _App(config: config);
+      await app.pump(tester);
+      app.router.go('/favorites');
+      await settle(tester);
+      expect(find.byKey(TestKeys.page('favorites')), findsOneWidget);
+      await _tap(tester, TestKeys.appBarBack);
+      expect(app.location, '/');
+    });
+
+    testWidgets('who starts on Favorites still does', (tester) async {
+      final app = _App(config: config, start: 'favorites');
+      await app.pump(tester);
+      expect(app.location, '/favorites');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(app.location, '/');
+    });
+
+    testWidgets('the menu counts the downloads that run', (tester) async {
+      final app = _App(
+        config: config,
+        downloads: [record('lec1', inProgress: true)],
+      );
+      await app.pump(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(TestKeys.menuButton),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      await _tap(tester, TestKeys.menuButton);
+      expect(
+        find.descendant(
+          of: find.byKey(TestKeys.menuDownloads),
+          matching: find.textContaining('1'),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('Settings, from the menu: autoplay, automatic downloads', (
