@@ -45,6 +45,14 @@ The text comes from the pub.dev package
 pubspec lists the one book it ships, inside the app. The times at which classes read its lines
 come with the downloaded data.
 
+## Links to classes
+
+"Share" on a class gives its page on the Library website
+(`library.emunas.com`), whose ids are the app's, and a tapped link to such a
+page opens the class in the app (`lib/src/emunas_links.dart`). The website says
+that this app may, in `apps/quiet/public/.well-known/` of the emunas
+repository: it is live before an app that has a new address.
+
 ## Web preview
 
 A pull request that touches this app or a package gets a preview at

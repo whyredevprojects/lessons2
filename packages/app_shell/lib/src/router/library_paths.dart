@@ -15,8 +15,10 @@ abstract final class LibraryPaths {
   static String navigationTag(String id) => _at('nav', id);
   static String metaTag(String id) => _at('meta', id);
 
-  static String target(UserTarget target) => switch (target) {
-    LectureUserTarget(:final id) => lecture(id),
+  /// [at]: a time in a class that its page offers to play from.
+  static String target(UserTarget target, {Duration? at}) => switch (target) {
+    LectureUserTarget(:final id) =>
+      at == null ? lecture(id) : '${lecture(id)}?t=${at.inSeconds}',
     SeriesUserTarget(:final id) => series(id),
     NavigationTagUserTarget(:final id) => navigationTag(id),
     MetaTagUserTarget(:final id) => metaTag(id),

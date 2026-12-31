@@ -42,6 +42,16 @@
                     android:host="accounts.torahlearningtools.com"
                     android:path="/app/emunas/sign-in"/>
             </intent-filter>
+            <!-- The website's pages of classes: lib/src/emunas_links.dart. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="https"
+                    android:host="library.emunas.com"
+                    android:pathPattern="/../shiur/.*"/>
+            </intent-filter>
             <!-- It takes its links by itself, not as pages of the app. -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"

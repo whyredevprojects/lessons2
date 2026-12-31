@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_shell/app_shell.dart' show openedLinksProvider;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;

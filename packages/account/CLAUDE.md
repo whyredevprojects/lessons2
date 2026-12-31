@@ -52,7 +52,7 @@ they nor the shells know of accounts, and an app without it loses nothing.
   (`AccountNotifier.askedFor`): anyone could send the listener one of their
   own, to have what is saved here go to their account. It holds the same code
   as the email, so the server knows no difference.
-- **The links come from `app_links`, not as Flutter's routes** (that is turned
+- **The links come from app_shell's `openedLinksProvider` (`app_links`), not as Flutter's routes** (that is turned
   off in `Info.plist` and the manifest): `audio_service` starts the engine
   itself and drops a link's fragment, where the code is. An app needs its
   path (`/app/<id>/sign-in`) in its manifest, `applinks:` in its

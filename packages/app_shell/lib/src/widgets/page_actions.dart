@@ -118,8 +118,8 @@ class ClassActions extends ConsumerWidget {
 
   final Lecture lecture;
 
-  /// The page's own action, before the app's.
-  final Widget first;
+  /// The page's own actions, before the app's.
+  final List<Widget> first;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,7 +131,7 @@ class ClassActions extends ConsumerWidget {
         spacing: 12,
         runSpacing: 8,
         children: [
-          first,
+          ...first,
           for (final action in actions)
             if (action.isOn(ref, target) case final on)
               TextButton.icon(
