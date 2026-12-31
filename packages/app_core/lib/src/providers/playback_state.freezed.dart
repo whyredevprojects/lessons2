@@ -20,7 +20,10 @@ mixin _$PlaybackState {
  String? get seriesId;/// The version of [currentLecture]'s audio that is loaded; null for the
 /// original. A download can hold another than the one preferred.
  String? get audioVersion;/// When playback is to pause by itself; null while no timer is set.
- SleepTimer? get sleepTimer;
+ SleepTimer? get sleepTimer;/// The part being played, when it is parts of classes that play
+/// ([PlaybackNotifier.playParts]) and not whole ones. [currentLecture] is
+/// its class and [position] the place in that class.
+ PlayingPart? get part;
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +35,20 @@ $PlaybackStateCopyWith<PlaybackState> get copyWith => _$PlaybackStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as PlaybackState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackState&&(identical(other.currentLecture, _this.currentLecture) || other.currentLecture == _this.currentLecture)&&(identical(other.isPlaying, _this.isPlaying) || other.isPlaying == _this.isPlaying)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.seriesId, _this.seriesId) || other.seriesId == _this.seriesId)&&(identical(other.audioVersion, _this.audioVersion) || other.audioVersion == _this.audioVersion)&&(identical(other.sleepTimer, _this.sleepTimer) || other.sleepTimer == _this.sleepTimer));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackState&&(identical(other.currentLecture, _this.currentLecture) || other.currentLecture == _this.currentLecture)&&(identical(other.isPlaying, _this.isPlaying) || other.isPlaying == _this.isPlaying)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.seriesId, _this.seriesId) || other.seriesId == _this.seriesId)&&(identical(other.audioVersion, _this.audioVersion) || other.audioVersion == _this.audioVersion)&&(identical(other.sleepTimer, _this.sleepTimer) || other.sleepTimer == _this.sleepTimer)&&(identical(other.part, _this.part) || other.part == _this.part));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PlaybackState;
-  return Object.hash(runtimeType,_this.currentLecture,_this.isPlaying,_this.position,_this.duration,_this.speed,_this.isLoading,_this.error,_this.seriesId,_this.audioVersion,_this.sleepTimer);
+  return Object.hash(runtimeType,_this.currentLecture,_this.isPlaying,_this.position,_this.duration,_this.speed,_this.isLoading,_this.error,_this.seriesId,_this.audioVersion,_this.sleepTimer,_this.part);
 }
 
 @override
 String toString() {
   final _this = this as PlaybackState;
-  return 'PlaybackState(currentLecture: ${_this.currentLecture}, isPlaying: ${_this.isPlaying}, position: ${_this.position}, duration: ${_this.duration}, speed: ${_this.speed}, isLoading: ${_this.isLoading}, error: ${_this.error}, seriesId: ${_this.seriesId}, audioVersion: ${_this.audioVersion}, sleepTimer: ${_this.sleepTimer})';
+  return 'PlaybackState(currentLecture: ${_this.currentLecture}, isPlaying: ${_this.isPlaying}, position: ${_this.position}, duration: ${_this.duration}, speed: ${_this.speed}, isLoading: ${_this.isLoading}, error: ${_this.error}, seriesId: ${_this.seriesId}, audioVersion: ${_this.audioVersion}, sleepTimer: ${_this.sleepTimer}, part: ${_this.part})';
 }
 
 
@@ -56,7 +59,7 @@ abstract mixin class $PlaybackStateCopyWith<$Res>  {
   factory $PlaybackStateCopyWith(PlaybackState value, $Res Function(PlaybackState) _then) = _$PlaybackStateCopyWithImpl;
 @useResult
 $Res call({
- Lecture? currentLecture, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error, String? seriesId, String? audioVersion, SleepTimer? sleepTimer
+ Lecture? currentLecture, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error, String? seriesId, String? audioVersion, SleepTimer? sleepTimer, PlayingPart? part
 });
 
 
@@ -73,7 +76,7 @@ class _$PlaybackStateCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currentLecture = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,Object? seriesId = freezed,Object? audioVersion = freezed,Object? sleepTimer = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currentLecture = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,Object? seriesId = freezed,Object? audioVersion = freezed,Object? sleepTimer = freezed,Object? part = freezed,}) {
   return _then(PlaybackState(
 currentLecture: freezed == currentLecture ? _self.currentLecture : currentLecture // ignore: cast_nullable_to_non_nullable
 as Lecture?,isPlaying: null == isPlaying ? _self.isPlaying : isPlaying // ignore: cast_nullable_to_non_nullable
@@ -85,7 +88,8 @@ as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_t
 as String?,seriesId: freezed == seriesId ? _self.seriesId : seriesId // ignore: cast_nullable_to_non_nullable
 as String?,audioVersion: freezed == audioVersion ? _self.audioVersion : audioVersion // ignore: cast_nullable_to_non_nullable
 as String?,sleepTimer: freezed == sleepTimer ? _self.sleepTimer : sleepTimer // ignore: cast_nullable_to_non_nullable
-as SleepTimer?,
+as SleepTimer?,part: freezed == part ? _self.part : part // ignore: cast_nullable_to_non_nullable
+as PlayingPart?,
   ));
 }
 /// Create a copy of PlaybackState
@@ -182,10 +186,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Lecture? currentLecture,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId,  String? audioVersion,  SleepTimer? sleepTimer)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Lecture? currentLecture,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId,  String? audioVersion,  SleepTimer? sleepTimer,  PlayingPart? part)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaybackState() when $default != null:
-return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId,_that.audioVersion,_that.sleepTimer);case _:
+return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId,_that.audioVersion,_that.sleepTimer,_that.part);case _:
   return orElse();
 
 }
@@ -203,10 +207,10 @@ return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.durati
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Lecture? currentLecture,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId,  String? audioVersion,  SleepTimer? sleepTimer)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Lecture? currentLecture,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId,  String? audioVersion,  SleepTimer? sleepTimer,  PlayingPart? part)  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackState():
-return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId,_that.audioVersion,_that.sleepTimer);case _:
+return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId,_that.audioVersion,_that.sleepTimer,_that.part);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -223,10 +227,10 @@ return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.durati
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Lecture? currentLecture,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId,  String? audioVersion,  SleepTimer? sleepTimer)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Lecture? currentLecture,  bool isPlaying,  Duration position,  Duration duration,  double speed,  bool isLoading,  String? error,  String? seriesId,  String? audioVersion,  SleepTimer? sleepTimer,  PlayingPart? part)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaybackState() when $default != null:
-return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId,_that.audioVersion,_that.sleepTimer);case _:
+return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.duration,_that.speed,_that.isLoading,_that.error,_that.seriesId,_that.audioVersion,_that.sleepTimer,_that.part);case _:
   return null;
 
 }
@@ -238,7 +242,7 @@ return $default(_that.currentLecture,_that.isPlaying,_that.position,_that.durati
 
 
 class _PlaybackState implements PlaybackState {
-  const _PlaybackState({this.currentLecture, this.isPlaying = false, this.position = Duration.zero, this.duration = Duration.zero, this.speed = 1.0, this.isLoading = false, this.error, this.seriesId, this.audioVersion, this.sleepTimer});
+  const _PlaybackState({this.currentLecture, this.isPlaying = false, this.position = Duration.zero, this.duration = Duration.zero, this.speed = 1.0, this.isLoading = false, this.error, this.seriesId, this.audioVersion, this.sleepTimer, this.part});
   
 
 @override final  Lecture? currentLecture;
@@ -256,6 +260,10 @@ class _PlaybackState implements PlaybackState {
 @override final  String? audioVersion;
 /// When playback is to pause by itself; null while no timer is set.
 @override final  SleepTimer? sleepTimer;
+/// The part being played, when it is parts of classes that play
+/// ([PlaybackNotifier.playParts]) and not whole ones. [currentLecture] is
+/// its class and [position] the place in that class.
+@override final  PlayingPart? part;
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
@@ -267,18 +275,18 @@ _$PlaybackStateCopyWith<_PlaybackState> get copyWith => __$PlaybackStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackState&&(identical(other.currentLecture, currentLecture) || other.currentLecture == currentLecture)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error)&&(identical(other.seriesId, seriesId) || other.seriesId == seriesId)&&(identical(other.audioVersion, audioVersion) || other.audioVersion == audioVersion)&&(identical(other.sleepTimer, sleepTimer) || other.sleepTimer == sleepTimer));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackState&&(identical(other.currentLecture, currentLecture) || other.currentLecture == currentLecture)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.position, position) || other.position == position)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error)&&(identical(other.seriesId, seriesId) || other.seriesId == seriesId)&&(identical(other.audioVersion, audioVersion) || other.audioVersion == audioVersion)&&(identical(other.sleepTimer, sleepTimer) || other.sleepTimer == sleepTimer)&&(identical(other.part, part) || other.part == part));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,currentLecture,isPlaying,position,duration,speed,isLoading,error,seriesId,audioVersion,sleepTimer);
+    return Object.hash(runtimeType,currentLecture,isPlaying,position,duration,speed,isLoading,error,seriesId,audioVersion,sleepTimer,part);
 }
 
 @override
 String toString() {
-    return 'PlaybackState(currentLecture: $currentLecture, isPlaying: $isPlaying, position: $position, duration: $duration, speed: $speed, isLoading: $isLoading, error: $error, seriesId: $seriesId, audioVersion: $audioVersion, sleepTimer: $sleepTimer)';
+    return 'PlaybackState(currentLecture: $currentLecture, isPlaying: $isPlaying, position: $position, duration: $duration, speed: $speed, isLoading: $isLoading, error: $error, seriesId: $seriesId, audioVersion: $audioVersion, sleepTimer: $sleepTimer, part: $part)';
 }
 
 
@@ -289,7 +297,7 @@ abstract mixin class _$PlaybackStateCopyWith<$Res> implements $PlaybackStateCopy
   factory _$PlaybackStateCopyWith(_PlaybackState value, $Res Function(_PlaybackState) _then) = __$PlaybackStateCopyWithImpl;
 @override @useResult
 $Res call({
- Lecture? currentLecture, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error, String? seriesId, String? audioVersion, SleepTimer? sleepTimer
+ Lecture? currentLecture, bool isPlaying, Duration position, Duration duration, double speed, bool isLoading, String? error, String? seriesId, String? audioVersion, SleepTimer? sleepTimer, PlayingPart? part
 });
 
 
@@ -306,7 +314,7 @@ class __$PlaybackStateCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currentLecture = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,Object? seriesId = freezed,Object? audioVersion = freezed,Object? sleepTimer = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currentLecture = freezed,Object? isPlaying = null,Object? position = null,Object? duration = null,Object? speed = null,Object? isLoading = null,Object? error = freezed,Object? seriesId = freezed,Object? audioVersion = freezed,Object? sleepTimer = freezed,Object? part = freezed,}) {
   return _then(_PlaybackState(
 currentLecture: freezed == currentLecture ? _self.currentLecture : currentLecture // ignore: cast_nullable_to_non_nullable
 as Lecture?,isPlaying: null == isPlaying ? _self.isPlaying : isPlaying // ignore: cast_nullable_to_non_nullable
@@ -318,7 +326,8 @@ as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_t
 as String?,seriesId: freezed == seriesId ? _self.seriesId : seriesId // ignore: cast_nullable_to_non_nullable
 as String?,audioVersion: freezed == audioVersion ? _self.audioVersion : audioVersion // ignore: cast_nullable_to_non_nullable
 as String?,sleepTimer: freezed == sleepTimer ? _self.sleepTimer : sleepTimer // ignore: cast_nullable_to_non_nullable
-as SleepTimer?,
+as SleepTimer?,part: freezed == part ? _self.part : part // ignore: cast_nullable_to_non_nullable
+as PlayingPart?,
   ));
 }
 

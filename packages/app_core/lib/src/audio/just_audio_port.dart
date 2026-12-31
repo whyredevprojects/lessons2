@@ -54,6 +54,31 @@ class JustAudioPort implements AudioPlayerPort {
     ),
   );
 
+  @override
+  Future<void> setClips(List<AudioClip> clips, {int initialIndex = 0}) =>
+      _player.setAudioSources([
+        for (final c in clips)
+          ClippingAudioSource(
+            child: AudioSource.uri(c.uri),
+            start: c.start,
+            end: c.end,
+            tag: MediaItem(
+              id: c.mediaId,
+              title: c.title,
+              album: c.album,
+              artist: c.artist,
+              duration: c.end - c.start,
+            ),
+          ),
+      ], initialIndex: initialIndex);
+
+  @override
+  Stream<int?> get clipIndexStream => _player.currentIndexStream;
+
+  @override
+  Future<void> seekToClip(int index) =>
+      _player.seek(Duration.zero, index: index);
+
   /// Starts playback and completes at once. just_audio's own `play()`
   /// completes only when playback is paused, stopped or completes, so
   /// awaiting it would hold up everything after it (a caller showing

@@ -6,6 +6,7 @@ export 'src/content/extra_content.dart';
 export 'src/downloads/auto_download_controller.dart';
 export 'src/downloads/auto_download_policy.dart';
 export 'src/downloads/bulk_download.dart';
+export 'src/playback/class_parts.dart';
 export 'src/playback/lecture_queue.dart';
 export 'src/playback/next_lecture_resolver.dart';
 export 'src/playback/position_rules.dart';

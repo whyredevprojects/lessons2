@@ -1,0 +1,66 @@
+import 'package:data_models/data_models.dart';
+import 'package:flutter/foundation.dart';
+
+/// A part of a class to play: from [start] to [end] in it.
+@immutable
+class ClassPart {
+  const ClassPart({
+    required this.lecture,
+    required this.start,
+    required this.end,
+    required this.title,
+  });
+
+  final Lecture lecture;
+  final Duration start;
+  final Duration end;
+
+  /// What this part is about; the class has a title of its own.
+  final String title;
+
+  Duration get length => end - start;
+
+  bool contains(Duration position) => position >= start && position <= end;
+}
+
+/// Parts of classes that play one after another (a playlist, say).
+@immutable
+class ClassParts {
+  const ClassParts({
+    required this.id,
+    required this.title,
+    required this.parts,
+    this.after,
+  });
+
+  /// What whoever made it knows it by.
+  final String id;
+  final String title;
+  final List<ClassPart> parts;
+
+  /// What plays after the last part, when autoplay is on; null for nothing.
+  final Future<ClassParts?> Function()? after;
+}
+
+/// The part that is loaded. [PlaybackState.position] is the place in the
+/// whole class, as ever.
+@immutable
+class PlayingPart {
+  const PlayingPart(this.list, this.index);
+
+  final ClassParts list;
+  final int index;
+
+  ClassPart get part => list.parts[index];
+  bool get isFirst => index == 0;
+  bool get isLast => index == list.parts.length - 1;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlayingPart &&
+      identical(other.list, list) &&
+      other.index == index;
+
+  @override
+  int get hashCode => Object.hash(identityHashCode(list), index);
+}

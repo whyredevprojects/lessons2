@@ -14,11 +14,13 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
   final _duration = StreamController<Duration?>.broadcast();
   final _processing = StreamController<AudioProcessingState>.broadcast();
   final _errors = StreamController<Object>.broadcast();
+  final _clipIndex = StreamController<int?>.broadcast();
 
   bool _isPlaying = false;
 
   // Call recordings — tests assert on these.
   final List<Uri> setSourceCalls = [];
+  final List<List<AudioClip>> setClipsCalls = [];
   int playCount = 0;
   int pauseCount = 0;
   int stopCount = 0;
@@ -50,6 +52,25 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
 
   void emitProcessingState(AudioProcessingState s) => _processing.add(s);
   void emitError(Object e) => _errors.add(e);
+
+  /// As when a clip goes on into the next, or the lock screen moves to one.
+  void emitClipIndex(int index) => _clipIndex.add(index);
+
+  @override
+  Stream<int?> get clipIndexStream => _clipIndex.stream;
+
+  @override
+  Future<void> setClips(List<AudioClip> clips, {int initialIndex = 0}) async {
+    setClipsCalls.add(clips);
+    emitClipIndex(initialIndex);
+    _processing.add(AudioProcessingState.ready);
+  }
+
+  @override
+  Future<void> seekToClip(int index) async {
+    emitClipIndex(index);
+    emitPosition(Duration.zero);
+  }
 
   @override
   Future<void> setSource(
@@ -96,5 +117,6 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
     await _duration.close();
     await _processing.close();
     await _errors.close();
+    await _clipIndex.close();
   }
 }
