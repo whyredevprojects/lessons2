@@ -52,7 +52,9 @@ is in `metadata/ios/`.
 > only from the class notes, names the classes it rests on, is marked as written
 > by AI, and can be reported under it. The person's questions and answers are kept
 > with their account for 30 days, listed under the search box, where they can
-> delete them. To try it: sign in, open the search, type a question.
+> delete them. They can share an answer: once they confirm, it has a public page on
+> our site, without their name, which they can take down and any reader can
+> report. To try it: sign in, open the search, type a question.
 
 - Apple can ask for proof of the right to distribute the recordings. Have it
   in writing from the sources.

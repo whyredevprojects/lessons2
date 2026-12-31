@@ -2132,6 +2132,67 @@ class AppLocalizationsHe extends AppLocalizations {
       'המחיקה לא הצליחה. אפשר לנסות שוב בעוד רגע.';
 
   @override
+  String answerFromPublic(String date) {
+    return 'התשובה השמורה שלכם מ־$date. תישמר כל עוד היא ציבורית.';
+  }
+
+  @override
+  String get answerPublicTag => 'ציבורי';
+
+  @override
+  String get answerReportedLink => 'הקישור הציבורי שלה אינו פועל עוד.';
+
+  @override
+  String get historyPublicKept => 'תשובות ציבוריות נשארות עד להסרתן.';
+
+  @override
+  String get historyDeleteLinks => 'גם הקישורים הציבוריים אליהן יפסיקו לפעול.';
+
+  @override
+  String get share => 'שיתוף';
+
+  @override
+  String get sharePublic => 'ציבורי: כל מי שיש לו הקישור יכול לראות.';
+
+  @override
+  String get shareQuestion => 'לפרסם את התשובה?';
+
+  @override
+  String get shareDetail =>
+      'כל מי שיש לו הקישור יראה את השאלה, את התשובה ואת השיעורים שלה, בלי שמכם. היא תישאר עד להסרתה.';
+
+  @override
+  String get sharePrivate => 'אם יש בשאלה משהו פרטי, עדיף לא לשתף אותה.';
+
+  @override
+  String get shareCreate => 'יצירת קישור';
+
+  @override
+  String get shareFailed => 'הקישור לא נוצר. אפשר לנסות שוב בעוד רגע.';
+
+  @override
+  String get shareReady => 'הקישור מוכן';
+
+  @override
+  String get shareCopy => 'העתקת הקישור';
+
+  @override
+  String get shareCopied => 'הועתק.';
+
+  @override
+  String get shareTakeDown => 'הסרה';
+
+  @override
+  String get shareTakeDownQuestion => 'להסיר את התשובה?';
+
+  @override
+  String get shareTakeDownDetail =>
+      'הקישור יפסיק לפעול אצל כל מי שקיבל אותו. העותק שלכם יישאר עד 30 יום מיום השאלה.';
+
+  @override
+  String get shareTakeDownFailed => 'ההסרה לא הצליחה. אפשר לנסות שוב בעוד רגע.';
+
+  @override
   String get answerReportFailed => 'הדיווח לא נשלח. אפשר לנסות שוב בעוד רגע.';
 
   @override

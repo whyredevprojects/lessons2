@@ -74,6 +74,7 @@ final class ClassAnswer {
     required this.sources,
     this.key,
     this.saved,
+    this.link,
   });
 
   /// None when nothing in the classes is near the question.
@@ -85,10 +86,21 @@ final class ClassAnswer {
 
   /// The listener's own copy on the server; null when none was kept.
   final ({int id, DateTime at})? saved;
+
+  /// Of its public page, when the listener made one.
+  final Uri? link;
+
+  ClassAnswer linked(Uri? link) => ClassAnswer(
+    paragraphs: paragraphs,
+    sources: sources,
+    key: key,
+    saved: saved,
+    link: link,
+  );
 }
 
 /// A question the listener asked before, with its answer. The server keeps it
-/// [kept] from when they asked.
+/// [kept] from when they asked, and a public one for as long as it is that.
 final class SavedAnswer {
   const SavedAnswer({
     required this.id,
@@ -109,12 +121,21 @@ final class SavedAnswer {
   /// ask again.
   final bool reported;
 
+  /// It is not public any more either.
   SavedAnswer asReported() => SavedAnswer(
     id: id,
     at: at,
     question: question,
-    answer: answer,
+    answer: answer.linked(null),
     reported: true,
+  );
+
+  SavedAnswer linked(Uri? link) => SavedAnswer(
+    id: id,
+    at: at,
+    question: question,
+    answer: answer.linked(link),
+    reported: reported,
   );
 
   static final _marks = RegExp('[\u0591-\u05C7\'"`׳״‘-‟′″]');
@@ -144,6 +165,13 @@ abstract interface class ClassAnswers {
   /// Deletes one of them by its [id], or with null all. False when that is not
   /// certain.
   Future<bool> deleteSaved(int? id);
+
+  /// Makes the saved answer of this [id] public, for whoever has the link: a
+  /// page on the site. Null when that failed.
+  Future<Uri?> share(int id);
+
+  /// Takes it down. False when that is not certain.
+  Future<bool> unshare(int id);
 
   /// Tells whoever runs the archive that something is wrong with the answer
   /// to [text] with this [key]. False when it didn't get there.

@@ -28,6 +28,10 @@ A search page for the lecture library shell. The app says what can be found
   can search the classes. Never ask for money there: the stores forbid it.
 - Where the server has no answers, or can't be reached, nothing is said of
   them.
+- **An answer is public only once the listener confirmed it**, with their
+  question in full before them: it may say something private. What is public is
+  said to be so wherever it is listed, with a way to take it down, and never
+  leaves the list while it is public. The link is the site's, not the app's.
 - An answer to an earlier question is never shown under a later one.
 - **What a listener asked is theirs for 30 days**, on the server with their
   account, so the site and the app list the same. A question that was answered

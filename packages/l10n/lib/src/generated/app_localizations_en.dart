@@ -2047,6 +2047,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyDeleteFailed => 'Not deleted. Try again in a moment.';
 
   @override
+  String answerFromPublic(String date) {
+    return 'Your saved answer from $date. Kept while it’s public.';
+  }
+
+  @override
+  String get answerPublicTag => 'Public';
+
+  @override
+  String get answerReportedLink => 'Its public link no longer works.';
+
+  @override
+  String get historyPublicKept => 'Public ones stay until you take them down.';
+
+  @override
+  String get historyDeleteLinks =>
+      'Public links to them will stop working too.';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get sharePublic => 'Public: anyone with the link can see it.';
+
+  @override
+  String get shareQuestion => 'Make this answer public?';
+
+  @override
+  String get shareDetail =>
+      'Anyone with the link will see your question, the answer and its classes, without your name. It stays up until you take it down.';
+
+  @override
+  String get sharePrivate =>
+      'If the question says something private, don’t share it.';
+
+  @override
+  String get shareCreate => 'Create link';
+
+  @override
+  String get shareFailed => 'The link wasn’t made. Try again in a moment.';
+
+  @override
+  String get shareReady => 'Your link is ready';
+
+  @override
+  String get shareCopy => 'Copy link';
+
+  @override
+  String get shareCopied => 'Copied.';
+
+  @override
+  String get shareTakeDown => 'Take down';
+
+  @override
+  String get shareTakeDownQuestion => 'Take down this answer?';
+
+  @override
+  String get shareTakeDownDetail =>
+      'The link will stop working for everyone you sent it to. Your own copy stays for 30 days from when you asked.';
+
+  @override
+  String get shareTakeDownFailed => 'Not taken down. Try again in a moment.';
+
+  @override
   String get answerReportFailed =>
       'The report didn’t go through. Try again in a moment.';
 

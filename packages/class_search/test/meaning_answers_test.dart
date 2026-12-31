@@ -49,6 +49,21 @@ void main() {
     expect(a.sources.single.part.at, const Duration(milliseconds: 61500));
   });
 
+  test('makes a saved answer public, and takes it down', () async {
+    final link = await answers(200, {
+      'link': 'https://x.example/a/b',
+    }, token: 'abc').share(3);
+    expect(link, Uri.parse('https://x.example/a/b'));
+    expect((sent.method, sent.url.path), ('POST', '/v1/shared'));
+    expect(jsonDecode(sent.body), {'id': 3});
+    expect(sent.headers['authorization'], 'Bearer abc');
+    expect(await answers(200, {'ok': true}, token: 'abc').unshare(3), isTrue);
+    expect((sent.method, sent.url.query), ('DELETE', 'id=3'));
+    // Also a server that doesn't know of it yet.
+    expect(await answers(404, {'error': 'not_found'}).share(3), isNull);
+    expect(await answers(503, {'error': 'failed'}).unshare(3), isFalse);
+  });
+
   test('reports an answer', () async {
     final ok = await answers(200, {'ok': true}, token: 'abc').report('q', 'k1');
     expect(ok, isTrue);
