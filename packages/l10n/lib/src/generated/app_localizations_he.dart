@@ -2790,4 +2790,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String goalAiYoursUsedUp(String when) {
     return 'ניצלתם את יעדי ה־AI שלכם לעת עתה. יהיו עוד החל מ־$when. אפשר גם לקבוע יעד מכל עמוד של שיעורים.';
   }
+
+  @override
+  String goalItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים',
+      two: 'שני פריטים',
+      one: 'פריט אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalItemsDone(int done, int total) {
+    return 'הושלמו $done מתוך $total';
+  }
 }

@@ -27,6 +27,11 @@ asked for: here nothing is counted that the listener didn't choose. Built on
   page has, what done means, how to go on, what can be chosen for it. Classes are the kind here;
   a text's chapters are [`text_goals`](../text_goals/CLAUDE.md). The store,
   tab, page and sheet are the same for every kind, and name none.
+- **A goal can mix kinds** (`MixedGoals`): adding a chapter to a goal of
+  classes makes it one. It only orders them; each item is still its own
+  kind's, which works on that kind's part of the goal (`Goal.of`) as on any
+  goal, and never knows. So ask a goal for `of(kind)`, not for its `kind`.
+  Versions of the app from before don't show a mixed goal, and keep it.
 - **Done is the item's own state, not the goal's.** A class heard to its end
   is done in every goal it is in, and deleting a goal undoes nothing.
 - **Going on** starts from what was last finished since the goal was set, so

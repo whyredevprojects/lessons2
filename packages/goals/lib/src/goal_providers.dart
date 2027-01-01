@@ -7,6 +7,7 @@ import 'package:l10n/l10n.dart' show AppLocalizations;
 import 'goal.dart';
 import 'goal_kind.dart';
 import 'goal_store.dart';
+import 'mixed_goals.dart';
 
 final goalStoreProvider = Provider<GoalStore>((ref) => MemoryGoalStore());
 
@@ -38,11 +39,16 @@ final goalsProvider = NotifierProvider<GoalsNotifier, List<Goal>>(
   GoalsNotifier.new,
 );
 
-/// One goal; null once it is deleted.
-final goalProvider = Provider.autoDispose.family<Goal?, String>(
-  (ref, id) =>
-      ref.watch(goalsProvider).where((goal) => goal.id == id).firstOrNull,
-);
+/// One goal, or a kind's part of a mixed one ([Goal.of]); null once it is
+/// deleted.
+final goalProvider = Provider.autoDispose.family<Goal?, String>((ref, id) {
+  final whole = Goal.wholeId(id);
+  final goal = ref
+      .watch(goalsProvider)
+      .where((goal) => goal.id == whole)
+      .firstOrNull;
+  return id == whole ? goal : goal?.of(id.substring(whole.length + 1));
+});
 
 class GoalsNotifier extends Notifier<List<Goal>> {
   GoalStore get _store => ref.read(goalStoreProvider);
@@ -63,10 +69,7 @@ class GoalsNotifier extends Notifier<List<Goal>> {
   /// [goal] with what its pages have by now; heard of again when that
   /// changes.
   Goal _followed(Goal goal) {
-    final kind = ref
-        .read(goalKindsProvider)
-        .where((k) => k.id == goal.kind)
-        .firstOrNull;
+    final kind = kindOfId(ref.read(goalKindsProvider), goal.kind);
     if (kind == null) return goal;
     final found = <String, List<GoalItem>>{};
     for (final source in goal.sources) {
@@ -136,7 +139,7 @@ class GoalsNotifier extends Notifier<List<Goal>> {
 
   /// The listener goes on with [goalId] now.
   Future<void> use(String goalId) async {
-    final goal = state.where((g) => g.id == goalId).firstOrNull;
+    final goal = state.where((g) => g.id == Goal.wholeId(goalId)).firstOrNull;
     if (goal != null) await save(goal.copyWith(usedAt: DateTime.now()));
   }
 

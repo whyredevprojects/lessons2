@@ -28,6 +28,7 @@ export 'src/goal_providers.dart'
         goalsProvider,
         playingGoalProvider;
 export 'src/goal_routes.dart' show goalLocation, goalsLocation, goalsTab;
+export 'src/goal_widgets.dart' show kindOf, openGoalItem;
 export 'src/goal_sheet.dart' show GoalDraft, showGoalSheet;
 export 'src/goal_store.dart';
 export 'src/set_goal_action.dart' show SetGoalAction, goalName;

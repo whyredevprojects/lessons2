@@ -17,15 +17,14 @@ class GoalsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kinds = {for (final k in ref.watch(goalKindsProvider)) k.id: k};
     final goals = [
       for (final goal in ref.watch(goalsProvider))
-        if (kinds.containsKey(goal.kind)) goal,
+        if (kindOf(ref, goal) != null) goal,
     ];
     final open = <Goal>[];
     final finished = <Goal>[];
     for (final goal in goals) {
-      final status = ref.watch(kinds[goal.kind]!.status(goal.id)).value;
+      final status = ref.watch(kindOf(ref, goal)!.status(goal.id)).value;
       (status?.finished ?? false ? finished : open).add(goal);
     }
     Widget card(Goal goal) => Padding(

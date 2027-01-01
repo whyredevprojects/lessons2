@@ -3916,6 +3916,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have used your AI goals for now. There can be more from {when}. You can also set a goal from any page of classes.'**
   String goalAiYoursUsedUp(String when);
+
+  /// No description provided for @goalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String goalItems(int count);
+
+  /// No description provided for @goalItemsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String goalItemsDone(int done, int total);
 }
 
 class _AppLocalizationsDelegate

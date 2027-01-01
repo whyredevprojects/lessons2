@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart' show TestKeys;
 
+import 'goal.dart';
 import 'goal_page.dart';
 import 'goal_providers.dart' show GoalMaker;
 import 'goals_page.dart';
@@ -10,7 +11,7 @@ import 'goals_page.dart';
 const goalsLocation = '/goals';
 
 String goalLocation(String goalId) =>
-    '$goalsLocation/${Uri.encodeComponent(goalId)}';
+    '$goalsLocation/${Uri.encodeComponent(Goal.wholeId(goalId))}';
 
 /// The Goals tab, for `LibraryConfig.tabs`. [routes] are a [GoalMaker]'s.
 LibraryTab goalsTab({List<RouteBase> routes = const []}) => LibraryTab(

@@ -112,6 +112,64 @@ final class Goal {
     },
   );
 
+  /// The [kind] of a goal with items of several kinds. Its items, sources,
+  /// [removed] and [groups] are named with their kind in front ([idIn]).
+  /// Versions of the app from before it don't show such a goal, but keep it.
+  static const mixedKind = 'mixed';
+
+  static String idIn(String kind, String id) => '$kind/$id';
+  static String kindOfItem(String id) => id.split('/').first;
+  static String bareId(String id) => id.substring(id.indexOf('/') + 1);
+
+  /// The goal that the id of a part of it ([of]) leads to.
+  static String wholeId(String id) => id.split(_partMark).first;
+  static const _partMark = '#';
+
+  /// [itemId] of [kind] as this goal calls it.
+  String itemIdIn(String kind, String itemId) =>
+      this.kind == mixedKind ? idIn(kind, itemId) : itemId;
+
+  Goal _named(String id, String kind, String? Function(String) name) =>
+      Goal(
+        id: id,
+        name: this.name,
+        kind: kind,
+        items: [
+          for (final i in items)
+            if (name(i.id) case final its?)
+              GoalItem(its, seconds: i.seconds, followed: i.followed),
+        ],
+        createdAt: createdAt,
+        usedAt: usedAt,
+        options: options,
+        sources: {for (final s in sources) ?name(s)},
+        removed: {for (final r in removed) ?name(r)},
+      ).grouped([
+        for (final g in groups)
+          if (g.source == null)
+            GoalGroup(g.name, ids: [for (final i in g.ids) ?name(i)])
+          else if (name(g.source!) case final source?)
+            GoalGroup(g.name, source: source),
+      ]);
+
+  /// This goal, able to have items of other kinds too.
+  Goal mixed() => kind == mixedKind
+      ? this
+      : _named(id, mixedKind, (name) => idIn(kind, name));
+
+  /// What [kind] has of it: itself, or of a mixed one a goal of just its
+  /// items, whose id leads back here (`goalProvider` knows it). Null for none.
+  Goal? of(String kind) {
+    if (this.kind == kind) return this;
+    if (this.kind != mixedKind) return null;
+    final part = _named(
+      '$id$_partMark$kind',
+      kind,
+      (name) => kindOfItem(name) == kind ? bareId(name) : null,
+    );
+    return part.items.isEmpty ? null : part;
+  }
+
   bool has(String itemId) => items.any((i) => i.id == itemId);
 
   Goal copyWith({

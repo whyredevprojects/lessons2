@@ -43,6 +43,9 @@ List<Override> textLibraryOverrides(
   siblingChapterKeysProvider.overrideWith(
     (ref, key) async => ref.watch(textLibraryProvider).chaptersOfBookOf(key),
   ),
+  partNameProvider.overrideWith(
+    (ref, id) => ref.watch(textLibraryProvider).pathOfNode(id).lastOrNull?.name,
+  ),
   partChaptersProvider.overrideWith(
     (ref, id) async => [
       ...?ref.watch(textLibraryProvider).pathOfNode(id).lastOrNull?.chapterKeys,

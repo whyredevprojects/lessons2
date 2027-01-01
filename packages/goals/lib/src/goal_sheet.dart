@@ -7,9 +7,10 @@ import 'goal.dart';
 import 'goal_kind.dart';
 import 'goal_providers.dart';
 import 'goal_routes.dart';
+import 'goal_widgets.dart' show kindOf;
 
 /// What a goal would be made of, before it is set: each item once. `groups`
-/// are the sections among them.
+/// are the sections among them, each by its source.
 typedef GoalDraft = ({
   String name,
   List<GoalItem> items,
@@ -127,15 +128,31 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
   }
 
   Future<void> _addTo(Goal goal, GoalDraft draft) async {
-    final had = goal.groups;
-    final longer = goal.adding(draft.items, sources: widget.sources).grouped([
-      // Until now the goal was one section, which needed no name beside it.
-      if (had.isEmpty && draft.groups.isNotEmpty && goal.sources.length == 1)
-        GoalGroup(goal.name, source: goal.sources.single),
-      ...had,
-      for (final g in draft.groups)
-        if (!goal.sources.contains(g.source)) g,
-    ]);
+    final kind = widget.kind.id;
+    // Of another kind by now: it takes both.
+    final into = goal.kind == kind ? goal : goal.mixed();
+    String named(String id) => into.itemIdIn(kind, id);
+    final had = into.groups;
+    final longer = into
+        .adding(
+          [
+            for (final i in draft.items)
+              GoalItem(named(i.id), seconds: i.seconds, followed: i.followed),
+          ],
+          sources: {for (final s in widget.sources) named(s)},
+        )
+        .grouped([
+          // Until now the goal was one section, which needed no name beside
+          // it.
+          if (had.isEmpty &&
+              draft.groups.isNotEmpty &&
+              into.sources.length == 1)
+            GoalGroup(goal.name, source: into.sources.single),
+          ...had,
+          for (final g in draft.groups)
+            if (!into.sources.contains(named(g.source!)))
+              GoalGroup(g.name, source: named(g.source!)),
+        ]);
     final said = longer.items.length == goal.items.length
         ? context.l10n.alreadyInGoal(isolated(goal.name))
         : context.l10n.addedToGoal(isolated(goal.name));
@@ -166,7 +183,7 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
     final seconds = draft.items.fold(0, (n, i) => n + i.seconds);
     final others = [
       for (final goal in ref.watch(goalsProvider))
-        if (goal.kind == kind.id) goal,
+        if (kindOf(ref, goal) != null) goal,
     ];
     final settings = kind.settings(
       [for (final i in draft.items) i.id],
@@ -219,7 +236,9 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.add),
                 title: Text(goal.name),
-                subtitle: Text(kind.count(words, goal.items.length)),
+                subtitle: Text(
+                  kindOf(ref, goal)!.count(words, goal.items.length),
+                ),
                 onTap: () => _addTo(goal, draft),
               ),
           ],

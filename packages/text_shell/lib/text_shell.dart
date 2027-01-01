@@ -30,7 +30,12 @@ export 'src/data/text_source.dart';
 export 'src/data/reading_history.dart';
 export 'src/home/resume_cards.dart';
 export 'src/plugin/chapters_action.dart'
-    show ChapterPick, ContentsActions, chapterPickActions, partChaptersProvider;
+    show
+        ChapterPick,
+        ContentsActions,
+        chapterPickActions,
+        partChaptersProvider,
+        partNameProvider;
 export 'src/providers/from_start_offer.dart';
 export 'src/providers/recent_providers.dart';
 export 'src/providers/text_next_lecture_resolver.dart';

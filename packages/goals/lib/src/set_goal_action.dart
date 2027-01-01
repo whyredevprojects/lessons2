@@ -29,12 +29,13 @@ class SetGoalAction extends ItemsAction {
 
   static Goal? _goalOf(List<Goal> goals, UserTarget target) => goals
       .where(
-        (goal) =>
-            goal.kind == ClassGoals.kindId &&
-            switch (target) {
-              LectureUserTarget(:final id) => goal.has(id),
-              _ => goal.sources.contains(target.key),
-            },
+        (goal) => switch (goal.of(ClassGoals.kindId)) {
+          null => false,
+          final classes => switch (target) {
+            LectureUserTarget(:final id) => classes.has(id),
+            _ => classes.sources.contains(target.key),
+          },
+        },
       )
       .firstOrNull;
 

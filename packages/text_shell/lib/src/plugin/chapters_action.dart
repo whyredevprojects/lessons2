@@ -40,6 +40,11 @@ final partChaptersProvider = FutureProvider.family<List<String>, String>(
   (ref, partId) => ref.watch(chapterKeysProvider.future),
 );
 
+/// What a part is called; null for the whole of a text that is one part.
+final partNameProvider = Provider.family<String?, String>(
+  (ref, partId) => null,
+);
+
 /// Something a [ReaderPlugin] lets the reader do with chapters from the
 /// contents (setting them as a goal, say). The contents show the buttons
 /// and do the picking; they know nothing of what any action does.

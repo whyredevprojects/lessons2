@@ -2718,4 +2718,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalAiYoursUsedUp(String when) {
     return 'You have used your AI goals for now. There can be more from $when. You can also set a goal from any page of classes.';
   }
+
+  @override
+  String goalItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalItemsDone(int done, int total) {
+    return '$done of $total done';
+  }
 }
