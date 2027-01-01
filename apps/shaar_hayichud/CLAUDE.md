@@ -58,6 +58,10 @@ endpoint is deployed), offline, timeout or invalid body is ignored.
   over the mapped content.
 - `lib/src/outline_topics_source.dart` — class topics for the player, from
   the published (auto-generated) outlines.
+- `lib/src/archive_app.dart` — the home's banner for the Chassidus Archive
+  app, which supersedes this one. Shown only on a platform whose link is set,
+  in `site/hugo/static/data/archive-app.json` of shaar-hayichud-sections:
+  turning it on or off needs no release here.
 - `lib/bootstrap.dart` — inits Hive, loads content, calls `runApp`.
 
 ## ID stability (do not break)

@@ -208,6 +208,8 @@ reason `app_core` was split out.
   it stopped in. The same cards go on the page of a part of the text, about
   that part only. A class left in the middle is offered
   before one that was finished.
+- **An app can put one thing of its own over the home** (`homeNotice`): news
+  for its readers, not a feature of the text.
 - The lecture library is mounted unchanged at `/`, because its pages link to
   those paths; the shell's own pages live under their own paths.
 - **Navigation follows app_shell's contract** (its CLAUDE.md): push within a

@@ -155,6 +155,55 @@ final class TextShellTitleProvider
 
 String _$textShellTitleHash() => r'14eb7c64da9b3d6e46edde73d928abd2ea2b5768';
 
+/// What the app has to tell its readers, at the top of the book's home; null
+/// for nothing.
+
+@ProviderFor(homeNotice)
+final homeNoticeProvider = HomeNoticeProvider._();
+
+/// What the app has to tell its readers, at the top of the book's home; null
+/// for nothing.
+
+final class HomeNoticeProvider
+    extends $FunctionalProvider<Widget?, Widget?, Widget?>
+    with $Provider<Widget?> {
+  /// What the app has to tell its readers, at the top of the book's home; null
+  /// for nothing.
+  HomeNoticeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'homeNoticeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$homeNoticeHash();
+
+  @$internal
+  @override
+  $ProviderElement<Widget?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Widget? create(Ref ref) {
+    return homeNotice(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Widget? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Widget?>(value),
+    );
+  }
+}
+
+String _$homeNoticeHash() => r'447d4b31282185501a963e00275263d071796520';
+
 /// How a chapter is named, by its key and its index in the book: the reader's
 /// heading and links, the book's home. The app overrides it for a book whose
 /// chapters don't simply count from 1.

@@ -1,5 +1,6 @@
 import 'package:app_core/app_core.dart';
 import 'package:l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart' show Widget;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shaar_hayichud_data/shaar_hayichud_data.dart';
 
@@ -25,6 +26,11 @@ TextSettingsStore textSettingsStore(Ref ref) => MemoryTextSettingsStore();
 /// The book's title, shown in the app bar.
 @Riverpod(keepAlive: true)
 String textShellTitle(Ref ref) => ref.watch(interfaceWordsProvider).text;
+
+/// What the app has to tell its readers, at the top of the book's home; null
+/// for nothing.
+@Riverpod(keepAlive: true)
+Widget? homeNotice(Ref ref) => null;
 
 /// How a chapter is named, by its key and its index in the book: the reader's
 /// heading and links, the book's home. The app overrides it for a book whose

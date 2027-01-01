@@ -12,6 +12,7 @@ import 'package:app_core/app_core.dart';
 import 'package:app_shell/lecture_library.dart' show readingSettingsProvider;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart' show Widget;
 
 import 'src/data/text_settings.dart';
 import 'src/data/text_source.dart';
@@ -53,7 +54,8 @@ export 'src/widgets/from_start_bar.dart' show FromStartBar;
 
 /// The overrides an app on this shell passes to its `ProviderScope`, next to
 /// app_core's two infrastructure overrides: the book, where preferences
-/// persist, the title, autoplay's within-the-chapter rule, the app's
+/// persist, the title, something to tell the reader over the home
+/// ([homeNotice]), autoplay's within-the-chapter rule, the app's
 /// [layout] of the text and its [plugins] (in order), with their own
 /// overrides. Also lists the shell's fonts' licenses on the app's licenses
 /// page.
@@ -61,6 +63,7 @@ List<Override> textShellOverrides({
   required TextSource source,
   TextSettingsStore? settings,
   required String Function(AppLocalizations words) title,
+  Widget? homeNotice,
   TextLayout layout = const PlainTextLayout(),
   List<ReaderPlugin> plugins = const [],
 }) => [
@@ -73,6 +76,7 @@ List<Override> textShellOverrides({
   textShellTitleProvider.overrideWith(
     (ref) => title(ref.watch(interfaceWordsProvider)),
   ),
+  homeNoticeProvider.overrideWithValue(homeNotice),
   nextLectureResolverProvider.overrideWith(TextNextLectureResolver.new),
 ];
 

@@ -9,7 +9,8 @@ and the forms together.
 Requests for files, with nothing about the person:
 
 - `www.shaarhayichudresources.com` (ours, on Cloudflare): the class list, the
-  text, its alignments with the classes, topics and study guides
+  text, its alignments with the classes, topics and study guides, and where
+  the Chassidus Archive app can be had
 - `media.shaarhayichudresources.com` (ours, on Cloudflare): the audio, when a
   class is played or downloaded
 - Google Fonts: the two Hebrew typefaces, once each
@@ -21,7 +22,7 @@ listening settings go to `api.shiurim.torahlearningtools.com`, to show them on
 their other devices. Both are ours, on Cloudflare. In a web preview the staging
 servers get them instead.
 
-Nothing else is fetched or sent. There are no ads, analytics, crash reporting
+Nothing else is fetched or sent. There are no third-party ads, analytics, crash reporting
 or tracking, and no AI service is called: the study guides were written ahead
 of time. Signed out, favorites, goals, recents, positions and settings stay on
 the device, and downloads always do; Android may include them in the person's
@@ -32,7 +33,7 @@ own device backup.
 | Form | Answer |
 | --- | --- |
 | Privacy policy | `https://www.shaarhayichudresources.com/privacy/`. Until 1.1.0 the store had the Inside Chassidus app's policy. The app links to it too, as Google Play requires: the menu, About, and the sign-in page |
-| Ads | No |
+| Ads | **Yes**, from 1.1.1: Google counts a small banner for one's other app as an ad ("house ads"), and the home page has one for the Chassidus Archive app. Change it when that version goes out. No again if the banner is off on Android |
 | Sign in details | Yes, part of the app needs a sign-in: `app-review@torahlearningtools.com` and its code, which is not written down here. Instructions: "Sign-in is optional. Open the menu, Sign in, enter the email address, ask for a code, then type this code. It never changes and no email is needed." |
 | Content rating | Category "Reference, News, or Educational"; No to every question |
 | Target audience | 13–15, 16–17 and 18+. Including anyone under 13 puts the app under the Families policy |
