@@ -40,7 +40,9 @@ final _classes = {
 };
 
 class _App {
-  _App({this.classes});
+  _App({this.classes, this.kinds = const [ChapterGoals()]});
+
+  final List<GoalKind> kinds;
 
   final Map<String, List<ChapterClass>>? classes;
   final user = FakeUserStateDataSource();
@@ -69,7 +71,7 @@ class _App {
         libraryConfigProvider.overrideWithValue(
           LibraryConfig(tabs: [goalsTab()]),
         ),
-        ...goalsOverrides(store: store, kinds: const [ChapterGoals()]),
+        ...goalsOverrides(store: store, kinds: kinds),
       ],
     );
     addTearDown(container.dispose);
@@ -261,5 +263,101 @@ void main() {
     await app.tap(tester, find.text(englishWords.setGoal));
     expect(app.goals.single.items.single.id, 'c2');
     expect(find.text(englishWords.markChapterDone), findsOneWidget);
+  });
+
+  testWidgets('a chapter is added to a goal of classes, and each is gone on '
+      'with in its own way', (tester) async {
+    final app = _App(
+      classes: const {},
+      kinds: const [ClassGoals(), ChapterGoals()],
+    );
+    await app.pump(tester);
+    final goals = app.container.read(goalsProvider.notifier);
+    await goals.add(
+      name: 'Shma',
+      kind: ClassGoals.kindId,
+      items: const [GoalItem('l1', seconds: 60), GoalItem('l2', seconds: 60)],
+      groups: const [
+        GoalGroup('One maamar', ids: ['l1', 'l2']),
+      ],
+    );
+    app.router.go('/text/c2');
+    await app.settle(tester);
+    await app.tap(tester, find.text(englishWords.setAsGoal));
+    await app.tap(tester, find.text('Shma'));
+
+    final goal = app.goals.single;
+    expect(goal.kind, Goal.mixedKind);
+    expect(
+      [for (final i in goal.items) i.id],
+      ['classes/l1', 'classes/l2', 'chapters/c2'],
+    );
+    expect(Goal.decode(goal.encode())!.kind, Goal.mixedKind);
+
+    // Started from the chapter: marked at its end, and what is next is a class.
+    await app.tap(tester, find.text(englishWords.markChapterDone));
+    expect(app.marks.read().keys, ['c2']);
+    expect(
+      find.textContaining(englishWords.goalItemsDone(1, 3)),
+      findsOneWidget,
+    );
+    await app.tap(tester, find.textContaining('Next: '));
+    expect(app.container.read(playbackProvider).currentLecture?.id, 'l1');
+
+    await app.tap(tester, find.byKey(TestKeys.navGoals));
+    expect(find.text(englishWords.nowPlaying), findsOneWidget);
+    await app.tap(tester, find.text('Shma'));
+    expect(app.location, '/goals/${goal.id}');
+    expect(find.text('One maamar'), findsOneWidget);
+    await app.tap(tester, find.byType(Checkbox).first);
+    expect(
+      {for (final c in app.user.completionItems) c.lectureId},
+      {'l1', 'l2'},
+    );
+    expect(find.textContaining(englishWords.goalItemsDone(3, 3)), findsOne);
+  });
+
+  test('classes of a mixed goal play one after another', () async {
+    final app = _App(kinds: const [ClassGoals(), ChapterGoals()]);
+    await app.make();
+    final goals = app.container.read(goalsProvider.notifier);
+    await goals.add(
+      name: 'Shma',
+      kind: Goal.mixedKind,
+      items: const [
+        GoalItem('classes/l1'),
+        GoalItem('chapters/c1'),
+        GoalItem('classes/l2'),
+      ],
+    );
+    final classes = app.goals.single.of(ClassGoals.kindId)!;
+    await app.container.read(playingGoalProvider.notifier).set(classes.id);
+    final queue = app.container.read(lectureQueueProvider)!;
+    expect(queue.holds('l1'), isTrue);
+    expect((await queue.after('l1'))?.id, 'l2');
+    await goals.use(classes.id);
+    expect(app.goals.single.id, Goal.wholeId(classes.id));
+  });
+
+  test('a mixed goal follows the part of the text it has', () async {
+    final app = _App(kinds: const [ClassGoals(), ChapterGoals()]);
+    await app.make();
+    await app.container
+        .read(goalsProvider.notifier)
+        .add(
+          name: 'Tanya',
+          kind: Goal.mixedKind,
+          items: const [
+            GoalItem('classes/l1'),
+            GoalItem('chapters/c1', followed: true),
+          ],
+          sources: {'chapters/${ChapterGoals.sourceOf('book')}'},
+        );
+    app.container.listen(goalsProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(
+      [for (final i in app.goals.single.items) i.id],
+      ['classes/l1', for (var i = 1; i <= 4; i++) 'chapters/c$i'],
+    );
   });
 }

@@ -177,7 +177,9 @@ class _LecturePageState extends ConsumerState<_LecturePage> {
     ref.listen(playbackProvider, (previous, next) {
       final wasCurrentLecture = previous?.currentLecture?.id == lectureId;
       final newLectureId = next.currentLecture?.id;
+      // The next part of a playlist is no reason to leave what is open.
       if (wasCurrentLecture &&
+          next.part == null &&
           newLectureId != null &&
           newLectureId != lectureId &&
           isTopPage(context)) {

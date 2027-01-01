@@ -54,6 +54,35 @@ class _Section extends Notifier<List<String>> {
 }
 
 void main() {
+  test('groups are saved with a goal, and kept by what does not know them', () {
+    final goal =
+        Goal(
+          id: 'g',
+          name: 'Joy',
+          kind: 'classes',
+          items: const [GoalItem('a'), GoalItem('b'), GoalItem('c')],
+          createdAt: DateTime(2026),
+          usedAt: DateTime(2026),
+          sources: const {'tag:x'},
+        ).grouped(const [
+          GoalGroup('Two', ids: ['a', 'b']),
+          GoalGroup('A section', source: 'tag:x'),
+        ]).madeByAi();
+    final read = Goal.decode(goal.encode())!;
+    expect(read.byAi, isTrue);
+    expect(
+      [for (final g in read.groups) (g.name, g.source, g.ids.length)],
+      [('Two', null, 2), ('A section', 'tag:x', 0)],
+    );
+    // An older version copies `options` as they are.
+    expect(read.copyWith(name: 'x').removing('a').groups, hasLength(2));
+    final without = read.removingGroup(read.groups.last, {'c'});
+    expect([for (final i in without.items) i.id], ['a', 'b']);
+    expect(without.sources, isEmpty);
+    expect(without.byAi, isTrue);
+    expect(read.copyWith(options: {'groups': 'broken'}).groups, isEmpty);
+  });
+
   group('a goal', () {
     test('goes on after the last one finished since it was set', () {
       final goal = _goal(['a', 'b', 'c', 'd']);

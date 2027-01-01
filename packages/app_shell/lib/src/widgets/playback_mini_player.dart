@@ -1,6 +1,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import 'sleep_timer.dart';
@@ -19,6 +21,9 @@ class PlaybackMiniPlayer extends ConsumerWidget {
     final playbackNotifier = ref.read(playbackProvider.notifier);
     final lecture = playbackState.currentLecture;
     if (lecture == null) return const SizedBox.shrink();
+    if (playbackState.part case final playing?) {
+      return _partPlayer(context, playbackState, playing, playbackNotifier);
+    }
     final topics = ref.watch(lectureTopicsProvider(lecture.id)).value;
     final topicIndex = topics?.indexAt(playbackState.position);
     final player = MiniPlayer(
@@ -50,6 +55,51 @@ class PlaybackMiniPlayer extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [player, const SleepTimerBar()],
+    );
+  }
+
+  /// One part of a class among others: the bar is as long as the part.
+  Widget _partPlayer(
+    BuildContext context,
+    PlaybackState state,
+    PlayingPart playing,
+    PlaybackNotifier notifier,
+  ) {
+    final PlayingPart(:part, :list, :index) = playing;
+    final into = state.position - part.start;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MiniPlayer(
+          key: TestKeys.miniPlayer,
+          title: directed(part.title),
+          subtitle: joinIsolated([
+            list.title,
+            part.whole
+                ? context.l10n.playlistPlace(index + 1, list.parts.length)
+                : context.l10n.playlistPartOf(index + 1, list.parts.length),
+            ?part.lecture.subtitle,
+          ]),
+          isPlaying: state.isPlaying,
+          isLoading: state.isLoading,
+          position: into < Duration.zero ? Duration.zero : into,
+          duration: part.whole ? state.duration : part.length,
+          speed: state.speed,
+          onPlayPause: () =>
+              state.isPlaying ? notifier.pause() : notifier.play(),
+          onTap: list.location == null
+              ? onTap
+              : () => GoRouter.of(context).go(list.location!),
+          onStop: notifier.stop,
+          onPreviousPart: notifier.previousPart,
+          onNextPart: playing.isLast ? null : notifier.nextPart,
+          onKeepListening: part.whole ? null : notifier.keepListening,
+          onSeek: (to) => notifier.seek(part.start + to),
+          onSetSpeed: notifier.setSpeed,
+          onSleepTimer: () => showSleepTimer(context),
+        ),
+        const SleepTimerBar(),
+      ],
     );
   }
 

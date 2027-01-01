@@ -17,15 +17,14 @@ class GoalsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final kinds = {for (final k in ref.watch(goalKindsProvider)) k.id: k};
     final goals = [
       for (final goal in ref.watch(goalsProvider))
-        if (kinds.containsKey(goal.kind)) goal,
+        if (kindOf(ref, goal) != null) goal,
     ];
     final open = <Goal>[];
     final finished = <Goal>[];
     for (final goal in goals) {
-      final status = ref.watch(kinds[goal.kind]!.status(goal.id)).value;
+      final status = ref.watch(kindOf(ref, goal)!.status(goal.id)).value;
       (status?.finished ?? false ? finished : open).add(goal);
     }
     Widget card(Goal goal) => Padding(
@@ -54,6 +53,17 @@ class GoalsPage extends ConsumerWidget {
                           itemCount: open.length,
                           itemBuilder: (_, i) => card(open[i]),
                         ),
+                        if (ref.watch(goalMakerProvider) case final maker?)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: OutlinedButton.icon(
+                                onPressed: () => context.go(maker.location),
+                                icon: Icon(maker.icon),
+                                label: Text(maker.label(context.l10n)),
+                              ),
+                            ),
+                          ),
                         if (finished.isNotEmpty)
                           SliverMoreGroup(
                             label: context.l10n.finishedGoals,
@@ -157,6 +167,15 @@ class _NoGoals extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
+              if (ref.watch(goalMakerProvider) case final maker?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: FilledButton.icon(
+                    onPressed: () => context.go(maker.location),
+                    icon: Icon(maker.icon),
+                    label: Text(maker.label(words)),
+                  ),
+                ),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 12,

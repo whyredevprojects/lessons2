@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'goal.dart';
 import 'goal_kind.dart';
 import 'goal_providers.dart';
+import 'mixed_goals.dart';
 
 /// The kind of [goal], or null for one this app has no more.
 GoalKind? kindOf(WidgetRef ref, Goal goal) =>
-    ref.watch(goalKindsProvider).where((k) => k.id == goal.kind).firstOrNull;
+    kindOfId(ref.watch(goalKindsProvider), goal.kind);
 
 /// How far a goal is: its bar, what is done and left of it, and what was
 /// done lately.
@@ -113,7 +114,7 @@ class GoalNextUp extends ConsumerWidget {
           children: [
             FilledButton.icon(
               onPressed: () => openGoalItem(context, ref, kind, goal, next.id),
-              icon: Icon(current ? Icons.graphic_eq : kind.openIcon),
+              icon: Icon(current ? Icons.graphic_eq : kind.openIconOf(next.id)),
               label: Text(
                 current
                     ? words.nowPlaying

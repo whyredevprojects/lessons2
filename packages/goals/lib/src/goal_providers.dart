@@ -1,11 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show BuildContext, Widget;
+import 'package:flutter/widgets.dart' show BuildContext, IconData, Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart' show AppLocalizations;
 
 import 'goal.dart';
 import 'goal_kind.dart';
 import 'goal_store.dart';
+import 'mixed_goals.dart';
 
 final goalStoreProvider = Provider<GoalStore>((ref) => MemoryGoalStore());
 
@@ -22,16 +24,31 @@ typedef GoalsNote = Widget Function(
 
 final goalsNoteProvider = Provider<GoalsNote?>((ref) => null);
 
+/// A way to set a goal other than from a page of the library: a button on the
+/// tab that leads to a page of its own ([goalsTab]'s `routes`).
+typedef GoalMaker = ({
+  String Function(AppLocalizations words) label,
+  IconData icon,
+  String location,
+});
+
+final goalMakerProvider = Provider<GoalMaker?>((ref) => null);
+
 /// The goals, the last gone on with first.
 final goalsProvider = NotifierProvider<GoalsNotifier, List<Goal>>(
   GoalsNotifier.new,
 );
 
-/// One goal; null once it is deleted.
-final goalProvider = Provider.autoDispose.family<Goal?, String>(
-  (ref, id) =>
-      ref.watch(goalsProvider).where((goal) => goal.id == id).firstOrNull,
-);
+/// One goal, or a kind's part of a mixed one ([Goal.of]); null once it is
+/// deleted.
+final goalProvider = Provider.autoDispose.family<Goal?, String>((ref, id) {
+  final whole = Goal.wholeId(id);
+  final goal = ref
+      .watch(goalsProvider)
+      .where((goal) => goal.id == whole)
+      .firstOrNull;
+  return id == whole ? goal : goal?.of(id.substring(whole.length + 1));
+});
 
 class GoalsNotifier extends Notifier<List<Goal>> {
   GoalStore get _store => ref.read(goalStoreProvider);
@@ -52,10 +69,7 @@ class GoalsNotifier extends Notifier<List<Goal>> {
   /// [goal] with what its pages have by now; heard of again when that
   /// changes.
   Goal _followed(Goal goal) {
-    final kind = ref
-        .read(goalKindsProvider)
-        .where((k) => k.id == goal.kind)
-        .firstOrNull;
+    final kind = kindOfId(ref.read(goalKindsProvider), goal.kind);
     if (kind == null) return goal;
     final found = <String, List<GoalItem>>{};
     for (final source in goal.sources) {
@@ -94,9 +108,11 @@ class GoalsNotifier extends Notifier<List<Goal>> {
     required List<GoalItem> items,
     Map<String, String> options = const {},
     Set<String> sources = const {},
+    List<GoalGroup> groups = const [],
+    bool byAi = false,
   }) async {
     final now = DateTime.now();
-    final goal = Goal(
+    final bare = Goal(
       id: now.microsecondsSinceEpoch.toRadixString(36),
       name: name,
       kind: kind,
@@ -104,7 +120,8 @@ class GoalsNotifier extends Notifier<List<Goal>> {
       createdAt: now,
       usedAt: now,
       options: options,
-    ).adding(items, sources: sources);
+    ).adding(items, sources: sources).grouped(groups);
+    final goal = byAi ? bare.madeByAi() : bare;
     await save(goal);
     return goal;
   }
@@ -122,7 +139,7 @@ class GoalsNotifier extends Notifier<List<Goal>> {
 
   /// The listener goes on with [goalId] now.
   Future<void> use(String goalId) async {
-    final goal = state.where((g) => g.id == goalId).firstOrNull;
+    final goal = state.where((g) => g.id == Goal.wholeId(goalId)).firstOrNull;
     if (goal != null) await save(goal.copyWith(usedAt: DateTime.now()));
   }
 

@@ -10,6 +10,7 @@ import '../audio/audio_player_port.dart';
 import '../audio/audio_session_port.dart';
 import '../audio/just_audio_port.dart';
 import '../audio/real_audio_session_port.dart';
+import '../playback/class_parts.dart';
 import '../playback/lecture_queue.dart';
 import '../playback/next_lecture_finder.dart';
 import '../playback/next_lecture_resolver.dart';
@@ -123,6 +124,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         // The timer can be late where the device slept; the audio isn't.
         _checkSleep();
         if (_positionPending) return;
+        // The player counts from the start of a part.
+        if (state.part case PlayingPart(:final part)) {
+          pos = part.start + pos;
+          if (part.whole) {
+            _current?.noteEnd(pos);
+          } else if (pos > part.end) {
+            pos = part.end;
+          }
+        }
         _current?.position = pos;
         state = state.copyWith(position: pos);
         _savePosition();
@@ -130,7 +140,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
     _subscriptions.add(
       _port.durationStream.listen((dur) {
-        if (dur == null) return;
+        // Of a part, only its own.
+        if (dur == null || (state.part?.part.whole ?? true) == false) return;
         _current?.duration = dur;
         state = state.copyWith(duration: dur);
       }),
@@ -150,6 +161,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           if (state.sleepTimer is SleepAtClassEnd) _sleep();
           if (finishedLecture == null) {
             _stopAtEnd();
+          } else if (state.part case PlayingPart(:final list, :final part)) {
+            if (part.whole) _recordCurrentFinished();
+            unawaited(_afterParts(list));
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
             // Read the duration now: autoplay's load() of the next class
@@ -176,6 +190,19 @@ class PlaybackNotifier extends _$PlaybackNotifier {
                 });
           }
         }
+      }),
+    );
+    _subscriptions.add(
+      _port.clipIndexStream.listen((index) {
+        final playing = state.part;
+        if (index == null || playing == null || _positionPending) return;
+        if (index == playing.index || index >= playing.list.parts.length) {
+          return;
+        }
+        if (_current?.reachedEnd ?? false) _recordCurrentFinished();
+        _showPart(PlayingPart(playing.list, index));
+        if (_port.isPlaying) _recordRecent(_current!);
+        if (state.sleepTimer is SleepAtClassEnd) _sleep();
       }),
     );
     _subscriptions.add(
@@ -222,7 +249,14 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   void _savePosition({bool force = false}) {
     final current = _current;
     if (current == null || current.position <= Duration.zero) return;
+    // Hearing a part leaves the listener's own place in the class alone.
+    if (current.isPart) return;
     if (current.lecture.id == _finishedId) return;
+    // At the end of a whole class among others, the player may be in the next
+    // one already before it says so.
+    if (current.inParts && (current.reachedEnd || current.position < _justIn)) {
+      return;
+    }
     final now = DateTime.now();
     final last = _lastSavedAt;
     if (!force &&
@@ -260,7 +294,10 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     bool inQueue = false,
   }) {
     final opensAgain =
-        _current?.lecture.id == lecture.id && !atEnd && seriesId == null;
+        _current?.lecture.id == lecture.id &&
+        _current?.inParts == false &&
+        !atEnd &&
+        seriesId == null;
     if (!inQueue && !opensAgain) ref.read(lectureQueueProvider)?.leave();
     if (!inQueue) _wake();
     return _load(
@@ -316,6 +353,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       error: null,
       seriesId: seriesId,
       audioVersion: media.version,
+      part: null,
     );
     _lastSavedAt = null;
 
@@ -366,7 +404,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   /// Records the class as listened to, once each time it is loaded.
   void _recordRecent(_Current current) {
-    if (current.recorded) return;
+    if (current.recorded || current.isPart) return;
     current.recorded = true;
     final lecture = current.lecture;
     ref
@@ -380,7 +418,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// played to its end is left there until the listener moves in it ([seek]).
   Future<bool> _applyAudioVersion({Duration? at}) async {
     final current = _current;
-    if (current == null || current.lecture.id == _finishedId) return false;
+    if (current == null ||
+        current.inParts ||
+        current.lecture.id == _finishedId) {
+      return false;
+    }
     final lecture = current.lecture;
     final media = lecture.mediaFor(ref.read(preferredAudioVersionProvider));
     if (media == null || media.version == current.audioVersion) return false;
@@ -452,6 +494,174 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       if (superseded()) return null;
       await setSource(Uri.parse(media.url));
       return media.version;
+    }
+  }
+
+  /// Plays [list] from its part at [from], one part after another: the
+  /// player holds them all, so that it goes on, and the lock screen moves
+  /// between them, while the app is in the background.
+  ///
+  /// Hearing a part changes nothing about its class: not the place saved in
+  /// it, nor whether it was heard, nor what was played recently. A
+  /// [ClassPart.whole] class is heard as any other, and the one at [from] goes
+  /// on where the listener stopped in it.
+  Future<void> playParts(
+    ClassParts list, {
+    int from = 0,
+    bool startPlaying = true,
+  }) async {
+    if (list.parts.isEmpty) return;
+    ref.read(lectureQueueProvider)?.leave();
+    if (startPlaying) _wake();
+    final generation = ++_loadGeneration;
+    bool superseded() => generation != _loadGeneration;
+    _resumeAfterInterruption = false;
+    _slept = false;
+    _savePosition(force: true);
+    _positionPending = true;
+    _showPart(PlayingPart(list, from));
+    state = state.copyWith(isLoading: true, error: null, seriesId: null);
+    try {
+      if (startPlaying) {
+        await ref.read(audioSessionPortProvider).setActive(true);
+      }
+      final clips = <AudioClip>[
+        for (final (i, p) in list.parts.indexed)
+          AudioClip(
+            uri: await _uriOf(p.lecture),
+            start: p.start,
+            end: p.whole ? null : p.end,
+            mediaId: '${list.id}#$i',
+            title: p.title,
+            album: list.title,
+            artist: p.lecture.subtitle,
+          ),
+      ];
+      final first = list.parts[from];
+      final at = first.whole
+          ? resumePoint(
+              await _userStateDS.getPlaybackPosition(first.lecture.id),
+            )
+          : null;
+      if (superseded()) return;
+      await _port.setClips(
+        clips,
+        initialIndex: from,
+        initialPosition: at ?? Duration.zero,
+      );
+      if (superseded()) return;
+      _positionPending = false;
+      if (at != null) {
+        _current?.position = at;
+        state = state.copyWith(position: at);
+      }
+      _current?.started = true;
+      _checkSleep();
+      if (startPlaying && !_slept) {
+        await _port.play();
+        if (!superseded()) _recordRecent(_current!);
+      }
+      if (!superseded()) state = state.copyWith(isLoading: false, error: null);
+    } catch (e, st) {
+      if (superseded()) return;
+      _positionPending = false;
+      debugPrint('PlaybackNotifier.playParts failed: $e\n$st');
+      state = state.copyWith(isLoading: false, error: _playbackFailed);
+    }
+  }
+
+  /// The listener's download of [lecture], else its URL.
+  Future<Uri> _uriOf(Lecture lecture) async {
+    final downloads = ref.read(downloadServiceProvider);
+    if (_playsDownload(downloads.record(lecture.id))) {
+      final local = await downloads.localUri(lecture.id);
+      if (local != null) return local;
+    }
+    final media = lecture.mediaFor(ref.read(preferredAudioVersionProvider));
+    if (media == null) throw StateError('${lecture.id} has no audio');
+    return Uri.parse(media.url);
+  }
+
+  void _showPart(PlayingPart playing) {
+    final ClassPart(:lecture, :start, :whole) = playing.part;
+    final duration = Duration(seconds: lecture.durationSeconds.round());
+    final media = lecture.mediaFor(ref.read(preferredAudioVersionProvider));
+    _finishedId = null;
+    _current = _Current(
+      lecture,
+      duration,
+      audioVersion: media?.version,
+      startAt: start,
+      startPlaying: true,
+      inParts: true,
+      isPart: !whole,
+    )..position = start;
+    state = state.copyWith(
+      currentLecture: lecture,
+      duration: duration,
+      position: start,
+      audioVersion: media?.version,
+      part: playing,
+    );
+  }
+
+  /// The last part ended: what comes after the list, if anything does.
+  Future<void> _afterParts(ClassParts list) async {
+    final generation = _loadGeneration;
+    ClassParts? next;
+    if (ref.read(appSettingsProvider).autoplayNext) {
+      try {
+        next = await list.after?.call();
+      } on Object catch (e) {
+        debugPrint('What comes after ${list.id} failed: $e');
+      }
+    }
+    if (generation != _loadGeneration) return;
+    _checkSleep();
+    if (next == null) return _stopAtEnd();
+    await playParts(next, startPlaying: !_slept);
+  }
+
+  /// The next part, when there is one.
+  Future<void> nextPart() async {
+    final playing = state.part;
+    if (playing == null || playing.isLast) return;
+    _savePosition(force: true);
+    await _port.seekToClip(playing.index + 1);
+  }
+
+  /// The start of this part, or the one before when it only began.
+  Future<void> previousPart() async {
+    final playing = state.part;
+    if (playing == null) return;
+    final began = state.position - playing.part.start < _justBegan;
+    _savePosition(force: true);
+    _finishedId = null;
+    await _port.seekToClip(
+      began && !playing.isFirst ? playing.index - 1 : playing.index,
+    );
+  }
+
+  static const _justBegan = Duration(seconds: 5);
+  static const _justIn = Duration(seconds: 2);
+  static const _lastBit = Duration(seconds: 3);
+
+  /// Goes on in the class past the end of the part that plays.
+  Future<void> keepListening() async {
+    final lecture = state.part?.part.lecture;
+    if (lecture == null) return;
+    await load(lecture, startAt: state.position);
+  }
+
+  /// The whole class that played in a list ended, or as good as.
+  void _recordCurrentFinished() {
+    if (_current case final current?) {
+      unawaited(
+        _recordLectureFinished(
+          current.lecture,
+          durationSeconds: current.duration.inSeconds,
+        ),
+      );
     }
   }
 
@@ -577,6 +787,15 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       // It may have missed a change of audio version while it stood ended.
       if (await _applyAudioVersion(at: position)) return;
     }
+    if (state.part case PlayingPart(:final part)) {
+      // Elsewhere in the class is the class itself, not the part.
+      if (part.contains(position)) return _port.seek(position - part.start);
+      return load(
+        part.lecture,
+        startAt: position,
+        startPlaying: state.isPlaying,
+      );
+    }
     await _port.seek(position);
   }
 
@@ -589,11 +808,20 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   static const skipAmount = Duration(seconds: 10);
 
-  Future<void> skipForward() async =>
-      seek(skipTarget(state.position, skipAmount, state.duration));
+  Future<void> skipForward() => _skip(skipAmount);
 
-  Future<void> skipBackward() async =>
-      seek(skipTarget(state.position, -skipAmount, state.duration));
+  Future<void> skipBackward() => _skip(-skipAmount);
+
+  Future<void> _skip(Duration by) async {
+    final part = state.part?.part;
+    if (part == null || part.whole) {
+      return seek(skipTarget(state.position, by, state.duration));
+    }
+    // Within the part; past its end is the next one.
+    final to = state.position + by;
+    if (to >= part.end) return nextPart();
+    await seek(to < part.start ? part.start : to);
+  }
 
   Future<void> setSpeed(double speed) async {
     await _port.setSpeed(speed);
@@ -665,9 +893,28 @@ class _Current {
     required this.audioVersion,
     required this.startAt,
     required this.startPlaying,
+    this.inParts = false,
+    this.isPart = false,
   });
 
   final Lecture lecture;
+
+  /// Only a part of it plays ([PlaybackNotifier.playParts]).
+  final bool isPart;
+
+  /// It plays in a list ([PlaybackNotifier.playParts]), a part or whole.
+  final bool inParts;
+
+  /// A whole class in a list was heard up to its last moments.
+  bool reachedEnd = false;
+
+  /// The player's place in the class is [at]. Back at the start straight after
+  /// the end is the next one's place.
+  void noteEnd(Duration at) {
+    if (reachedEnd && at < PlaybackNotifier._justIn) return;
+    reachedEnd =
+        duration > Duration.zero && at >= duration - PlaybackNotifier._lastBit;
+  }
 
   /// The version open (or being opened).
   String? audioVersion;

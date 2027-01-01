@@ -78,7 +78,10 @@ class _AppShellWrapperState extends ConsumerState<AppShellWrapper> {
     final showPagePlayer = onPlayingPage
         ? ref.watch(hiddenPlayersProvider.select((h) => h[target.id]))
         : null;
-    final suppressMiniPlayer = onPlayingPage && showPagePlayer == null;
+    // The page's own player knows nothing of a part and those around it.
+    final inPart = ref.watch(playbackProvider.select((s) => s.part != null));
+    final suppressMiniPlayer =
+        onPlayingPage && showPagePlayer == null && !inPart;
 
     final showMiniPlayer = !suppressMiniPlayer && currentLecture != null;
 

@@ -76,11 +76,14 @@ void main() {
     final s = search(hidden: {'yi'});
     expect(s.pages('תניא').single.count, 2);
     expect(ids(s.classes('yi')), isEmpty);
-    expect([for (final m in await s.moments('x')) m.lecture.id], ['en1']);
+    expect(
+      [for (final m in (await s.moments('x')).moments) m.lecture.id],
+      ['en1'],
+    );
   });
 
   test('gives the places the server finds, of the classes it has', () async {
-    final found = await search().moments('joy');
+    final found = (await search().moments('joy')).moments;
     expect(
       [for (final m in found) (m.lecture.id, m.at.inSeconds, m.title)],
       [('yi1', 60, 'Part of yi1'), ('en1', 60, 'Part of en1-copy')],
