@@ -50,6 +50,15 @@ emailed to us with its topic. A playlist they export is a file, made on the
 device and passed on by its own sharing. Playlists they put together themselves
 stay on the device.
 
+**Only when someone signed in taps "Find classes"** in "Make a goal with AI":
+the topic and how much they know, and nothing else about the person, go to
+Anthropic (Claude) the same way, with titles and summaries of our class notes;
+the app says so beside the button. The list of classes they finished goes to
+our server with the request, so that none of those is chosen, and isn't kept.
+The server keeps for two months how many goals the account asked for, and not
+the topic. What they set is saved like their other goals. A choice they report,
+inside the app, is emailed to us with its topic.
+
 **Only from someone who signs in**, which is optional: their email address goes
 to `accounts.torahlearningtools.com` (the code is emailed through Resend), and
 their goals, what they marked done, favorites, recents, places in classes and

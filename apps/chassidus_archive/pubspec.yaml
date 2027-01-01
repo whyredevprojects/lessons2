@@ -28,6 +28,8 @@ dependencies:
     path: ../../packages/class_search
   playlists:
     path: ../../packages/playlists
+  ai_goals:
+    path: ../../packages/ai_goals
   offline:
     path: ../../packages/offline
   # Sign-in, and what is saved synced between devices.

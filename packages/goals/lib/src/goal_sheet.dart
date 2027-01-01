@@ -8,8 +8,13 @@ import 'goal_kind.dart';
 import 'goal_providers.dart';
 import 'goal_routes.dart';
 
-/// What a goal would be made of, before it is set: each item once.
-typedef GoalDraft = ({String name, List<GoalItem> items});
+/// What a goal would be made of, before it is set: each item once. `groups`
+/// are the sections among them.
+typedef GoalDraft = ({
+  String name,
+  List<GoalItem> items,
+  List<GoalGroup> groups,
+});
 
 /// Shows what a goal of [draft] would be, to name it and set it, or to add
 /// it to a goal there is. True when either was done.
@@ -113,12 +118,24 @@ class _GoalSheetState extends ConsumerState<_GoalSheet> {
           items: draft.items,
           options: _options,
           sources: widget.sources,
+          // All of one section is the goal itself, not a part of it.
+          groups: draft.groups.length > 1 || draft.items.any((i) => !i.followed)
+              ? draft.groups
+              : const [],
         );
     if (mounted) _close(goal.id, said);
   }
 
   Future<void> _addTo(Goal goal, GoalDraft draft) async {
-    final longer = goal.adding(draft.items, sources: widget.sources);
+    final had = goal.groups;
+    final longer = goal.adding(draft.items, sources: widget.sources).grouped([
+      // Until now the goal was one section, which needed no name beside it.
+      if (had.isEmpty && draft.groups.isNotEmpty && goal.sources.length == 1)
+        GoalGroup(goal.name, source: goal.sources.single),
+      ...had,
+      for (final g in draft.groups)
+        if (!goal.sources.contains(g.source)) g,
+    ]);
     final said = longer.items.length == goal.items.length
         ? context.l10n.alreadyInGoal(isolated(goal.name))
         : context.l10n.addedToGoal(isolated(goal.name));

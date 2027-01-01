@@ -16,6 +16,13 @@ asked for: here nothing is counted that the listener didn't choose. Built on
 - **Items are saved in the goal**, in order, and caught up by
   `GoalsNotifier`, wherever goals are read: no page has to ask for it. A
   picked item gone from the catalog stays, says so, and is gone past.
+- **A goal can have groups** (`GoalGroup`): items that are one thing to learn,
+  a section or the classes on one maamar, shown as one row that opens. The
+  items themselves stay one flat list, which is what every version of the app
+  reads, and the groups are in `Goal.options`, which a version that doesn't
+  know them keeps when it saves or syncs. Anything new about a goal goes there
+  for the same reason.
+- **Other ways to set a goal** are a `GoalMaker`'s, from a package of its own.
 - **What an item is belongs to a `GoalKind`**: what its ids name, what a
   page has, what done means, how to go on, what can be chosen for it. Classes are the kind here;
   a text's chapters are [`text_goals`](../text_goals/CLAUDE.md). The store,

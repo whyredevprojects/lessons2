@@ -85,6 +85,7 @@ class _SetChaptersGoal extends ChaptersAction {
           for (final key in chapters.keys)
             GoalItem(key, followed: !chapters.single.contains(key)),
         ],
+        groups: const <GoalGroup>[],
       )),
       sources: {for (final id in chapters.partIds) ChapterGoals.sourceOf(id)},
     );
@@ -126,6 +127,7 @@ class _ChapterFoot extends ConsumerWidget {
               keys.indexOf(chapterKey),
             ),
             items: [GoalItem(chapterKey)],
+            groups: const <GoalGroup>[],
           )),
         );
       },

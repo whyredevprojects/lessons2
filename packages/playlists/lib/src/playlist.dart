@@ -113,6 +113,19 @@ enum PlaylistRefusal {
   help,
   failed;
 
+  /// What the server calls it.
+  static PlaylistRefusal of(Object? error) => switch (error) {
+    'month' => month,
+    'day' => day,
+    'user_month' => userMonth,
+    'user_day' => userDay,
+    'signin' => signIn,
+    'short' => short,
+    'topic' => topic,
+    'help' => help,
+    _ => failed,
+  };
+
   /// When it can be again; null when waiting is not what it takes. The server
   /// counts its days in UTC.
   DateTime? back(DateTime now) {

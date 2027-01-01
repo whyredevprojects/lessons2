@@ -3760,6 +3760,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI.'**
   String get playlistFromSearchHow;
+
+  /// No description provided for @goalWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a goal with AI'**
+  String get goalWithAi;
+
+  /// No description provided for @goalAiHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete classes, in the order to learn them.'**
+  String get goalAiHow;
+
+  /// No description provided for @goalAiAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to learn about?'**
+  String get goalAiAbout;
+
+  /// No description provided for @goalAiLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of classes?'**
+  String get goalAiLevel;
+
+  /// No description provided for @goalAiBeginning.
+  ///
+  /// In en, this message translates to:
+  /// **'Explained from the beginning'**
+  String get goalAiBeginning;
+
+  /// No description provided for @goalAiSome.
+  ///
+  /// In en, this message translates to:
+  /// **'For those who know some Chassidus'**
+  String get goalAiSome;
+
+  /// No description provided for @goalAiDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'In depth'**
+  String get goalAiDepth;
+
+  /// No description provided for @goalAiIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes in'**
+  String get goalAiIn;
+
+  /// No description provided for @goalAiFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find classes'**
+  String get goalAiFind;
+
+  /// No description provided for @goalAiSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to find classes'**
+  String get goalAiSignIn;
+
+  /// No description provided for @goalAiSent.
+  ///
+  /// In en, this message translates to:
+  /// **'AI picks the classes. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.'**
+  String get goalAiSent;
+
+  /// No description provided for @goalAiWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for classes. This can take a minute, and you can leave this page meanwhile.'**
+  String get goalAiWaiting;
+
+  /// No description provided for @goalAiReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes on {topic} are ready to look over'**
+  String goalAiReady(String topic);
+
+  /// No description provided for @goalAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chose these classes and wrote the lines about them. It can be mistaken. Untick any you don’t want.'**
+  String get goalAiNote;
+
+  /// No description provided for @goalAiChose.
+  ///
+  /// In en, this message translates to:
+  /// **'AI chose these classes.'**
+  String get goalAiChose;
+
+  /// No description provided for @goalAiFew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only 1 class was found on this in {languages}.} other{Only {count} classes were found on this in {languages}.}} Not all classes can be searched inside yet.'**
+  String goalAiFew(int count, String languages);
+
+  /// No description provided for @goalAiNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes were found on this in {languages}. Not all classes can be searched inside yet.'**
+  String goalAiNone(String languages);
+
+  /// No description provided for @goalAiAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'Also look in {language}'**
+  String goalAiAlso(String language);
+
+  /// No description provided for @goalAiHarder.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for harder classes'**
+  String get goalAiHarder;
+
+  /// No description provided for @goalAiEasier.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for easier classes'**
+  String get goalAiEasier;
+
+  /// No description provided for @goalAiChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change what I asked'**
+  String get goalAiChange;
+
+  /// No description provided for @goalAiReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report these classes'**
+  String get goalAiReport;
+
+  /// No description provided for @goalAiRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'A goal can’t be made on this. Try a topic, such as joy or trust in Hashem.'**
+  String get goalAiRefused;
+
+  /// No description provided for @goalAiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes were chosen. You can try again in a moment.'**
+  String get goalAiFailed;
+
+  /// No description provided for @goalAiBudgetUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Our small budget for AI is used up for now. You can try again from {when}. You can also set a goal from any page of classes.'**
+  String goalAiBudgetUsedUp(String when);
+
+  /// No description provided for @goalAiYoursUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used your AI goals for now. There can be more from {when}. You can also set a goal from any page of classes.'**
+  String goalAiYoursUsedUp(String when);
 }
 
 class _AppLocalizationsDelegate

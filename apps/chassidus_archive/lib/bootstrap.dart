@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ai_goals/ai_goals.dart';
 import 'package:account/account.dart';
 import 'package:app_data/app_data.dart';
 import 'package:app_services/app_services.dart';
@@ -158,9 +159,17 @@ Future<void> bootstrapArchive() async {
             ];
           },
         ),
+        ...aiGoalsOverrides(
+          (ref) => archiveGoals(
+            ref.watch(contentDataSourceProvider) as ArchiveContent,
+            token: ref.watch(accountTokenProvider),
+            openSignIn: openSignIn,
+          ),
+        ),
         ...goalsOverrides(
           store: goals,
           note: accountGoalsNote,
+          maker: aiGoalMaker,
           kinds: const [ClassGoals(), ChapterGoals()],
           classesUnder: (ref) {
             final content =

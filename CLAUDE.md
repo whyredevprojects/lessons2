@@ -49,6 +49,7 @@ lessons2/
 │   ├── text_goals/            # Goals of a text's chapters: a goals kind and a text_shell reader plugin
 │   ├── account/               # Sign-in, and what is saved synced between devices
 │   ├── class_search/          # A search page for app_shell: names on the device, inside the classes from a server
+│   ├── ai_goals/              # "Make a goal with AI" on the Goals tab: complete classes that a server chooses
 │   ├── playlists/             # The Playlists tab: the listener's own, and those on a topic that AI makes on a server
 │   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
@@ -62,6 +63,7 @@ Everything points inward from the app toward pure data:
 ```
 goals ──> app_shell, app_core          (every app)
 text_goals ──> goals, text_shell       (every app with a text)
+ai_goals ──> goals, playlists            (the archive)
 account ──> goals, text_goals, app_shell (every app but the demo)
 
 demo (apps/demo)
@@ -87,6 +89,7 @@ chassidus_archive (apps/chassidus_archive)
   ├── class_notes (a class page plugin) ──> app_shell
   ├── class_search (the search page) ──> app_shell
   ├── playlists (a tab, and an offer on the search page) ──> class_search, app_shell
+  ├── ai_goals (a way to set a goal) ──> goals, playlists
   ├── app_shell
   ├── text_library (the seforim, as a tab) ──> text_shell
   ├── study_guide (beside the seforim, filled from the classes' notes)
@@ -161,6 +164,9 @@ shaar_hayichud (apps/shaar_hayichud)
   Every app has it. The core counts no progress of its own.
 - **`text_goals`** adds goals of a text's chapters, with a teacher's classes
   or without: a kind for `goals` and a plugin for `text_shell`.
+- **`ai_goals`** lets AI on a server choose the classes of a goal, to look
+  over before it is one. Only the archive has it; it builds on `goals` and
+  `playlists`.
 - **`account`** signs a listener in, for whoever wants to, and syncs what
   they saved through the `accounts` and `shiurim-api` Workers of the
   [torahlearningtools](https://github.com/yringler/torahlearningtools)

@@ -18,20 +18,25 @@ List<String> playlistSize(AppLocalizations words, Playlist p) => [
   formatLength(words, p.seconds),
 ];
 
+/// When it can be again after [why], in words: [PlaylistRefusal.back].
+String? backWhen(BuildContext context, PlaylistRefusal why) {
+  final at = why.back(DateTime.now())?.toLocal();
+  if (at == null) return null;
+  final dates = MaterialLocalizations.of(context);
+  final hour = dates.formatTimeOfDay(
+    TimeOfDay.fromDateTime(at),
+    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+  return '${dates.formatMediumDate(at)}, $hour';
+}
+
 /// What to say of a refusal; null for being signed out, which has a button.
 String? refusalSaid(BuildContext context, PlaylistRefusal why) {
   final words = context.l10n;
-  if (why.back(DateTime.now()) case final back?) {
-    final dates = MaterialLocalizations.of(context);
-    final at = back.toLocal();
-    final hour = dates.formatTimeOfDay(
-      TimeOfDay.fromDateTime(at),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
-    final when = '${dates.formatMediumDate(at)}, $hour';
+  if (backWhen(context, why) case final back?) {
     return why.isTheirs
-        ? words.playlistYoursUsedUp(when)
-        : words.playlistBudgetUsedUp(when);
+        ? words.playlistYoursUsedUp(back)
+        : words.playlistBudgetUsedUp(back);
   }
   return switch (why) {
     PlaylistRefusal.signIn => null,

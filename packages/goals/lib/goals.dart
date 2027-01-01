@@ -21,6 +21,7 @@ export 'src/goal.dart';
 export 'src/goal_kind.dart';
 export 'src/goal_providers.dart'
     show
+        GoalMaker,
         GoalsNote,
         GoalsNotifier,
         goalProvider,
@@ -33,16 +34,19 @@ export 'src/set_goal_action.dart' show SetGoalAction, goalName;
 
 /// [store] keeps the goals, and [kinds] is what they can be made of.
 /// [classesUnder] answers for a page's classes in place of a walk through
-/// the catalog. [note] is shown on the tab, under the goals.
+/// the catalog. [note] is shown on the tab, under the goals, and [maker] is
+/// another way to set one.
 List<Override> goalsOverrides({
   required GoalStore store,
   List<GoalKind> kinds = const [ClassGoals()],
   ClassesUnder Function(Ref ref)? classesUnder,
   GoalsNote? note,
+  GoalMaker? maker,
 }) => [
   goalStoreProvider.overrideWithValue(store),
   goalKindsProvider.overrideWithValue(List.unmodifiable(kinds)),
   lectureQueueProvider.overrideWith(GoalQueue.new),
+  if (maker != null) goalMakerProvider.overrideWithValue(maker),
   if (note != null) goalsNoteProvider.overrideWithValue(note),
   if (classesUnder != null) classesUnderProvider.overrideWith(classesUnder),
 ];

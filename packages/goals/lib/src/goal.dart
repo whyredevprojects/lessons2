@@ -19,6 +19,19 @@ final class GoalItem {
   final bool followed;
 }
 
+/// Several items of a [Goal] that are one thing to learn: the classes on one
+/// maamar, or a whole section. Its page shows them under one name.
+final class GoalGroup {
+  const GoalGroup(this.name, {this.source, this.ids = const []});
+
+  final String name;
+
+  /// The page whose items these are, one of [Goal.sources]: what the page gets
+  /// later is in the group too. Null for a group of just [ids].
+  final String? source;
+  final List<String> ids;
+}
+
 /// What a listener set out to learn: a named list, in order.
 ///
 /// What was picked for it stays. A page it was set from is followed: what the
@@ -50,7 +63,9 @@ final class Goal {
   /// When it was last gone on with (or set): the latest is offered first.
   final DateTime usedAt;
 
-  /// What was chosen for it, by its kind's own keys (a teacher, say).
+  /// What was chosen for it, by its kind's own keys (a teacher, say), and
+  /// [groups] and [byAi]: a version of the app that doesn't know a key keeps it
+  /// when it saves or syncs the goal, as it wouldn't a new field.
   final Map<String, String> options;
 
   /// The pages it was set from, all of each, by their keys: it follows them,
@@ -59,6 +74,43 @@ final class Goal {
 
   /// What the listener took out of it, that its [sources] don't bring back.
   final Set<String> removed;
+
+  static const _groups = 'groups';
+  static const _ai = 'ai';
+
+  /// Its groups. An item is in the first that has it, or in none.
+  List<GoalGroup> get groups {
+    try {
+      return [
+        for (final g in jsonDecode(options[_groups] ?? '[]') as List)
+          GoalGroup(
+            (g as Map)['n'] as String,
+            source: g['s'] as String?,
+            ids: [...(g['i'] as List? ?? const []).cast<String>()],
+          ),
+      ];
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Whether AI chose what it was set with.
+  bool get byAi => options.containsKey(_ai);
+
+  Goal madeByAi() => copyWith(options: {...options, _ai: '1'});
+
+  /// With [groups] in place of those it has.
+  Goal grouped(List<GoalGroup> groups) => copyWith(
+    options: {
+      for (final MapEntry(:key, :value) in options.entries)
+        if (key != _groups) key: value,
+      if (groups.isNotEmpty)
+        _groups: jsonEncode([
+          for (final g in groups)
+            {'n': g.name, if (g.source != null) 's': g.source else 'i': g.ids},
+        ]),
+    },
+  );
 
   bool has(String itemId) => items.any((i) => i.id == itemId);
 
@@ -103,6 +155,22 @@ final class Goal {
     ],
     removed: {...removed, if (sources.isNotEmpty) itemId},
   );
+
+  /// Without [group], that has [itemIds] now, and without following its page.
+  Goal removingGroup(GoalGroup group, Set<String> itemIds) =>
+      copyWith(
+        items: [
+          for (final i in items)
+            if (!itemIds.contains(i.id)) i,
+        ],
+        sources: sources.difference({group.source}),
+      ).grouped([
+        for (final g in groups)
+          if (g.source != group.source ||
+              g.name != group.name ||
+              g.ids.join('|') != group.ids.join('|'))
+            g,
+      ]);
 
   /// With what its [sources] have now, by [found]; itself when that changes
   /// nothing. What is new comes after what it follows on its page.

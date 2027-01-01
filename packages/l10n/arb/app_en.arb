@@ -1836,5 +1836,76 @@
   "playlistGone": "This playlist was deleted",
   "playlistNotHere": "This class isn’t in the app.",
   "playlistWaitingHere": "Choosing parts. This can take a minute.",
-  "playlistFromSearchHow": "AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI."
+  "playlistFromSearchHow": "AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI.",
+  "goalWithAi": "Make a goal with AI",
+  "goalAiHow": "Complete classes, in the order to learn them.",
+  "goalAiAbout": "What do you want to learn about?",
+  "goalAiLevel": "What kind of classes?",
+  "goalAiBeginning": "Explained from the beginning",
+  "goalAiSome": "For those who know some Chassidus",
+  "goalAiDepth": "In depth",
+  "goalAiIn": "Classes in",
+  "goalAiFind": "Find classes",
+  "goalAiSignIn": "Sign in to find classes",
+  "goalAiSent": "AI picks the classes. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.",
+  "goalAiWaiting": "Looking for classes. This can take a minute, and you can leave this page meanwhile.",
+  "goalAiReady": "Classes on {topic} are ready to look over",
+  "@goalAiReady": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiNote": "AI chose these classes and wrote the lines about them. It can be mistaken. Untick any you don’t want.",
+  "goalAiChose": "AI chose these classes.",
+  "goalAiFew": "{count, plural, =1{Only 1 class was found on this in {languages}.} other{Only {count} classes were found on this in {languages}.}} Not all classes can be searched inside yet.",
+  "@goalAiFew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiNone": "No classes were found on this in {languages}. Not all classes can be searched inside yet.",
+  "@goalAiNone": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiAlso": "Also look in {language}",
+  "@goalAiAlso": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiHarder": "Look for harder classes",
+  "goalAiEasier": "Look for easier classes",
+  "goalAiChange": "Change what I asked",
+  "goalAiReport": "Report these classes",
+  "goalAiRefused": "A goal can’t be made on this. Try a topic, such as joy or trust in Hashem.",
+  "goalAiFailed": "No classes were chosen. You can try again in a moment.",
+  "goalAiBudgetUsedUp": "Our small budget for AI is used up for now. You can try again from {when}. You can also set a goal from any page of classes.",
+  "@goalAiBudgetUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiYoursUsedUp": "You have used your AI goals for now. There can be more from {when}. You can also set a goal from any page of classes.",
+  "@goalAiYoursUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

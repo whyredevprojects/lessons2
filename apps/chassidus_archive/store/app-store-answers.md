@@ -18,7 +18,7 @@ is in `metadata/ios/`.
 | Field | Answer |
 | --- | --- |
 | Privacy policy | `https://archive.shiurim.torahlearningtools.com/about/privacy` |
-| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites, the questions they asked the AI with its answers, and their playlists with the topics they typed), **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers and playlists they had) |
+| Data collection | **Search History**, for App Functionality, not linked to the person, not used for tracking. From someone who signs in, linked to them, for App Functionality, not used for tracking: **Email Address**, **User ID**, **Other User Content** (goals, favorites, the questions they asked the AI with its answers, and their playlists with the topics they typed), **Product Interaction** (what was heard, and where they stopped) and **Other Usage Data** (how many AI answers, playlists and goals they had) |
 
 ## Pricing and Availability
 
@@ -61,6 +61,10 @@ is in `metadata/ios/`.
 > parts of our classes about it, which play one after another. Playlists are
 > kept with the account until deleted, and are shared, taken down and reported
 > like the answers. Playlists a person puts together stay on the device.
+>
+> "Make a goal with AI", in the Goals tab, sends a topic the same way; the AI
+> chooses whole classes of ours about it, and the person looks them over, and
+> can report them, before they set them as a goal.
 
 - Apple can ask for proof of the right to distribute the recordings. Have it
   in writing from the sources.

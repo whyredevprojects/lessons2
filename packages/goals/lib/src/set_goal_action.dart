@@ -84,11 +84,18 @@ class SetGoalAction extends ItemsAction {
     final under = ref.read(classesUnderProvider);
     // A goal of one thing is called after it, and of several after the page
     // they were picked from.
-    final (crumbs, parts) = await (
+    final (crumbs, parts, names) = await (
       ref.read(
         breadcrumbsProvider(targets.length == 1 ? targets.single : page).future,
       ),
       Future.wait([for (final t in targets) under(t)]),
+      Future.wait([
+        for (final t in targets)
+          if (t is! LectureUserTarget)
+            ref
+                .read(breadcrumbsProvider(t).future)
+                .then((c) => GoalGroup(c.last.target.title, source: t.key)),
+      ]),
     ).wait;
     final items = <String, GoalItem>{};
     for (final (i, part) in parts.indexed) {
@@ -106,6 +113,7 @@ class SetGoalAction extends ItemsAction {
     return (
       name: goalName([for (final c in crumbs) c.target.title]),
       items: [...items.values],
+      groups: names,
     );
   }
 }

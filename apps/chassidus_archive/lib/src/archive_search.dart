@@ -1,3 +1,4 @@
+import 'package:ai_goals/ai_goals.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_models/data_models.dart';
@@ -158,9 +159,33 @@ class ArchiveAnswers implements ClassAnswers {
   void signIn(BuildContext context) => openSignIn(context);
 }
 
+/// The languages AI can choose classes in. Not Yiddish: the notes on classes in
+/// it aren't published yet.
+const _withNotes = ['en', 'he'];
+
+Lecture? _lectureOf(ArchiveContent content, String id) =>
+    switch (content.index.rowOf(id)) {
+      final row? => content.lectureAt(row),
+      null => null,
+    };
+
+/// The classes AI chooses for a goal, for the account signed in to the app
+/// ([token]).
+GoalServer archiveGoals(
+  ArchiveContent content, {
+  required String? token,
+  required void Function(BuildContext context) openSignIn,
+}) => GoalServer(
+  searchServer,
+  token: token,
+  languages: _withNotes,
+  lecture: (id) => _lectureOf(content, id),
+  titled: (en, he) => Bilingual(en, he).of(content.words),
+  openSignIn: openSignIn,
+);
+
 /// The archive's playlists of class parts, for the account signed in to the app
-/// ([token]). Yiddish isn't among the languages: the notes on classes in it
-/// aren't published yet.
+/// ([token]).
 PlaylistServer archivePlaylists(
   ArchiveContent content, {
   required String? token,
@@ -168,11 +193,8 @@ PlaylistServer archivePlaylists(
 }) => PlaylistServer(
   searchServer,
   token: token,
-  languages: const ['en', 'he'],
-  lecture: (id) => switch (content.index.rowOf(id)) {
-    final row? => content.lectureAt(row),
-    null => null,
-  },
+  languages: _withNotes,
+  lecture: (id) => _lectureOf(content, id),
   titled: (en, he) => Bilingual(en, he).of(content.words),
   page: (id, at) => const ArchiveLinks()
       .of(id, content.words)

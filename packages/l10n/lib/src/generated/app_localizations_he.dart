@@ -2689,4 +2689,105 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get playlistFromSearchHow =>
       'ה־AI בוחר קטעים מהשיעורים בנושא, להשמעה בזה אחר זה. מה שהוקלד נשלח ל־Claude, ה־AI של Anthropic.';
+
+  @override
+  String get goalWithAi => 'יצירת יעד בעזרת AI';
+
+  @override
+  String get goalAiHow => 'שיעורים שלמים, לפי סדר הלימוד.';
+
+  @override
+  String get goalAiAbout => 'על מה תרצו ללמוד?';
+
+  @override
+  String get goalAiLevel => 'אילו שיעורים?';
+
+  @override
+  String get goalAiBeginning => 'מוסבר מההתחלה';
+
+  @override
+  String get goalAiSome => 'למי שלמד קצת חסידות';
+
+  @override
+  String get goalAiDepth => 'בעיון';
+
+  @override
+  String get goalAiIn => 'שפות השיעורים';
+
+  @override
+  String get goalAiFind => 'חיפוש שיעורים';
+
+  @override
+  String get goalAiSignIn => 'התחברות לחיפוש שיעורים';
+
+  @override
+  String get goalAiSent =>
+      'ה־AI בוחר את השיעורים. מה שהוקלד נשלח ל־Claude, ה־AI של Anthropic, בלי שום פרט מזהה.';
+
+  @override
+  String get goalAiWaiting =>
+      'מחפש שיעורים. זה יכול לקחת כדקה, ואפשר לצאת בינתיים מהעמוד.';
+
+  @override
+  String goalAiReady(String topic) {
+    return 'השיעורים בנושא $topic מוכנים לבחירה';
+  }
+
+  @override
+  String get goalAiNote =>
+      'ה־AI בחר את השיעורים וכתב את השורות עליהם, והוא עלול לטעות. אפשר להסיר את הסימון ממה שלא מתאים.';
+
+  @override
+  String get goalAiChose => 'השיעורים נבחרו על ידי AI.';
+
+  @override
+  String goalAiFew(int count, String languages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נמצאו בנושא רק $count שיעורים ב$languages.',
+      two: 'נמצאו בנושא רק שני שיעורים ב$languages.',
+      one: 'נמצא בנושא רק שיעור אחד ב$languages.',
+    );
+    return '$_temp0 עדיין אי אפשר לחפש בתוך כל השיעורים.';
+  }
+
+  @override
+  String goalAiNone(String languages) {
+    return 'לא נמצאו בנושא שיעורים ב$languages. עדיין אי אפשר לחפש בתוך כל השיעורים.';
+  }
+
+  @override
+  String goalAiAlso(String language) {
+    return 'לחפש גם ב$language';
+  }
+
+  @override
+  String get goalAiHarder => 'לחפש שיעורים קשים יותר';
+
+  @override
+  String get goalAiEasier => 'לחפש שיעורים קלים יותר';
+
+  @override
+  String get goalAiChange => 'שינוי הבקשה';
+
+  @override
+  String get goalAiReport => 'דיווח על השיעורים האלה';
+
+  @override
+  String get goalAiRefused =>
+      'אי אפשר ליצור יעד על כך. נסו נושא, כגון שמחה או ביטחון בה׳.';
+
+  @override
+  String get goalAiFailed => 'לא נבחרו שיעורים. אפשר לנסות שוב בעוד רגע.';
+
+  @override
+  String goalAiBudgetUsedUp(String when) {
+    return 'התקציב הקטן שלנו ל־AI נוצל לעת עתה. אפשר לנסות שוב החל מ־$when. אפשר גם לקבוע יעד מכל עמוד של שיעורים.';
+  }
+
+  @override
+  String goalAiYoursUsedUp(String when) {
+    return 'ניצלתם את יעדי ה־AI שלכם לעת עתה. יהיו עוד החל מ־$when. אפשר גם לקבוע יעד מכל עמוד של שיעורים.';
+  }
 }

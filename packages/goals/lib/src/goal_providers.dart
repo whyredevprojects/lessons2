@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show BuildContext, Widget;
+import 'package:flutter/widgets.dart' show BuildContext, IconData, Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/l10n.dart' show AppLocalizations;
 
 import 'goal.dart';
 import 'goal_kind.dart';
@@ -21,6 +22,16 @@ typedef GoalsNote = Widget Function(
 });
 
 final goalsNoteProvider = Provider<GoalsNote?>((ref) => null);
+
+/// A way to set a goal other than from a page of the library: a button on the
+/// tab that leads to a page of its own ([goalsTab]'s `routes`).
+typedef GoalMaker = ({
+  String Function(AppLocalizations words) label,
+  IconData icon,
+  String location,
+});
+
+final goalMakerProvider = Provider<GoalMaker?>((ref) => null);
 
 /// The goals, the last gone on with first.
 final goalsProvider = NotifierProvider<GoalsNotifier, List<Goal>>(
@@ -94,9 +105,11 @@ class GoalsNotifier extends Notifier<List<Goal>> {
     required List<GoalItem> items,
     Map<String, String> options = const {},
     Set<String> sources = const {},
+    List<GoalGroup> groups = const [],
+    bool byAi = false,
   }) async {
     final now = DateTime.now();
-    final goal = Goal(
+    final bare = Goal(
       id: now.microsecondsSinceEpoch.toRadixString(36),
       name: name,
       kind: kind,
@@ -104,7 +117,8 @@ class GoalsNotifier extends Notifier<List<Goal>> {
       createdAt: now,
       usedAt: now,
       options: options,
-    ).adding(items, sources: sources);
+    ).adding(items, sources: sources).grouped(groups);
+    final goal = byAi ? bare.madeByAi() : bare;
     await save(goal);
     return goal;
   }

@@ -2617,4 +2617,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playlistFromSearchHow =>
       'AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI.';
+
+  @override
+  String get goalWithAi => 'Make a goal with AI';
+
+  @override
+  String get goalAiHow => 'Complete classes, in the order to learn them.';
+
+  @override
+  String get goalAiAbout => 'What do you want to learn about?';
+
+  @override
+  String get goalAiLevel => 'What kind of classes?';
+
+  @override
+  String get goalAiBeginning => 'Explained from the beginning';
+
+  @override
+  String get goalAiSome => 'For those who know some Chassidus';
+
+  @override
+  String get goalAiDepth => 'In depth';
+
+  @override
+  String get goalAiIn => 'Classes in';
+
+  @override
+  String get goalAiFind => 'Find classes';
+
+  @override
+  String get goalAiSignIn => 'Sign in to find classes';
+
+  @override
+  String get goalAiSent =>
+      'AI picks the classes. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String get goalAiWaiting =>
+      'Looking for classes. This can take a minute, and you can leave this page meanwhile.';
+
+  @override
+  String goalAiReady(String topic) {
+    return 'Classes on $topic are ready to look over';
+  }
+
+  @override
+  String get goalAiNote =>
+      'AI chose these classes and wrote the lines about them. It can be mistaken. Untick any you don’t want.';
+
+  @override
+  String get goalAiChose => 'AI chose these classes.';
+
+  @override
+  String goalAiFew(int count, String languages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only $count classes were found on this in $languages.',
+      one: 'Only 1 class was found on this in $languages.',
+    );
+    return '$_temp0 Not all classes can be searched inside yet.';
+  }
+
+  @override
+  String goalAiNone(String languages) {
+    return 'No classes were found on this in $languages. Not all classes can be searched inside yet.';
+  }
+
+  @override
+  String goalAiAlso(String language) {
+    return 'Also look in $language';
+  }
+
+  @override
+  String get goalAiHarder => 'Look for harder classes';
+
+  @override
+  String get goalAiEasier => 'Look for easier classes';
+
+  @override
+  String get goalAiChange => 'Change what I asked';
+
+  @override
+  String get goalAiReport => 'Report these classes';
+
+  @override
+  String get goalAiRefused =>
+      'A goal can’t be made on this. Try a topic, such as joy or trust in Hashem.';
+
+  @override
+  String get goalAiFailed =>
+      'No classes were chosen. You can try again in a moment.';
+
+  @override
+  String goalAiBudgetUsedUp(String when) {
+    return 'Our small budget for AI is used up for now. You can try again from $when. You can also set a goal from any page of classes.';
+  }
+
+  @override
+  String goalAiYoursUsedUp(String when) {
+    return 'You have used your AI goals for now. There can be more from $when. You can also set a goal from any page of classes.';
+  }
 }

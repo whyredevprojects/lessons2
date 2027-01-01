@@ -1,3 +1,4 @@
+import 'package:ai_goals/ai_goals.dart';
 import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
@@ -53,7 +54,7 @@ LibraryConfig archiveLibrary(
       selectedIcon: Icons.menu_book,
       route: libraryRoute(),
     ),
-    goalsTab(),
+    goalsTab(routes: aiGoalRoutes()),
   ],
   menuItems: const [AccountMenuItem()],
   settingsItems: const [AccountSettingsItem()],

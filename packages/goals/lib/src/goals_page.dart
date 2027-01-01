@@ -54,6 +54,17 @@ class GoalsPage extends ConsumerWidget {
                           itemCount: open.length,
                           itemBuilder: (_, i) => card(open[i]),
                         ),
+                        if (ref.watch(goalMakerProvider) case final maker?)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: OutlinedButton.icon(
+                                onPressed: () => context.go(maker.location),
+                                icon: Icon(maker.icon),
+                                label: Text(maker.label(context.l10n)),
+                              ),
+                            ),
+                          ),
                         if (finished.isNotEmpty)
                           SliverMoreGroup(
                             label: context.l10n.finishedGoals,
@@ -157,6 +168,15 @@ class _NoGoals extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
+              if (ref.watch(goalMakerProvider) case final maker?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: FilledButton.icon(
+                    onPressed: () => context.go(maker.location),
+                    icon: Icon(maker.icon),
+                    label: Text(maker.label(words)),
+                  ),
+                ),
               Wrap(
                 alignment: WrapAlignment.center,
                 spacing: 12,

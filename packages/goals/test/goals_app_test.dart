@@ -256,6 +256,65 @@ void main() {
     expect(app.user.completionItems, hasLength(2));
   });
 
+  testWidgets('classes of one group are one row, that opens', (tester) async {
+    final app = _App();
+    await app.store.save(
+      Goal(
+        id: 'g',
+        name: 'Joy',
+        kind: 'classes',
+        items: const [
+          GoalItem('lec3', seconds: 60),
+          GoalItem('lec1', seconds: 60),
+          GoalItem('lec2', seconds: 60),
+        ],
+        createdAt: DateTime(2026),
+        usedAt: DateTime(2026),
+      ).grouped(const [
+        GoalGroup('One maamar', ids: ['lec1', 'lec2']),
+      ]).madeByAi(),
+    );
+    await app.pump(tester);
+    await app.go(tester, '/goals/g');
+    expect(find.text(englishWords.goalAiChose), findsOneWidget);
+    expect(find.byType(Checkbox), findsNWidgets(2));
+    await app.tap(tester, find.text('One maamar'));
+    expect(find.byType(Checkbox), findsNWidgets(4));
+
+    // The whole group at once, and back.
+    await app.tap(tester, find.byType(Checkbox).at(1));
+    expect(
+      {for (final c in app.user.completionItems) c.lectureId},
+      {'lec1', 'lec2'},
+    );
+    expect(find.text('${englishWords.doneWord} (1)'), findsOneWidget);
+    await app.tap(tester, find.text(englishWords.undo));
+    expect(app.user.completionItems, isEmpty);
+
+    await app.tap(tester, find.byIcon(Icons.more_vert).at(2));
+    await app.tap(tester, find.text(englishWords.removeFromGoal));
+    expect(app.goals.single.items.single.id, 'lec3');
+    expect(app.goals.single.groups, isEmpty);
+  });
+
+  testWidgets('a section added to a goal of another is a group beside it', (
+    tester,
+  ) async {
+    final app = _App();
+    await app.pump(tester);
+    await app.go(tester, '/nav/genesis');
+    await app.tap(tester, find.text(englishWords.setAsGoal));
+    await app.tap(tester, find.text(englishWords.setGoal));
+    expect(app.goals.single.groups, isEmpty);
+    final name = app.goals.single.name;
+    await app.go(tester, '/nav/exodus');
+    await app.tap(tester, find.text(englishWords.setAsGoal));
+    await app.tap(tester, find.text(name));
+    final goal = app.goals.single;
+    expect([for (final g in goal.groups) g.name].first, name);
+    expect({for (final g in goal.groups) g.source}, goal.sources);
+  });
+
   testWidgets('a section is made a favorite', (tester) async {
     final app = _App();
     await app.pump(tester);

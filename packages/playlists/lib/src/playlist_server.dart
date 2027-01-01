@@ -39,17 +39,6 @@ class PlaylistServer implements PlaylistSource {
   static const _patience = Duration(seconds: 75);
   static const _soon = Duration(seconds: 15);
 
-  static const _refusals = {
-    'month': PlaylistRefusal.month,
-    'day': PlaylistRefusal.day,
-    'user_month': PlaylistRefusal.userMonth,
-    'user_day': PlaylistRefusal.userDay,
-    'signin': PlaylistRefusal.signIn,
-    'short': PlaylistRefusal.short,
-    'topic': PlaylistRefusal.topic,
-    'help': PlaylistRefusal.help,
-  };
-
   Uri get _url => server.replace(path: '/v1/playlists');
   Uri get _shared => server.replace(path: '/v1/playlists/shared');
   Map<String, String> get _who => {'authorization': 'Bearer $token'};
@@ -86,9 +75,7 @@ class PlaylistServer implements PlaylistSource {
       }, _patience);
       final body = _body(r);
       if (r.statusCode != 200) {
-        throw PlaylistRefused(
-          _refusals[body['error']] ?? PlaylistRefusal.failed,
-        );
+        throw PlaylistRefused(PlaylistRefusal.of(body['error']));
       }
       return (
         made: body['id'] as int?,
