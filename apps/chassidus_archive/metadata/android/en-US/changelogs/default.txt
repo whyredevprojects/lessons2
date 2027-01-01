@@ -1,7 +1,7 @@
 • Playlists: your own, or AI picks parts of shiurim on a topic.
 • Goals: AI can choose whole shiurim on your topic, at your level. One goal can hold both shiurim and chapters to learn.
-• Search has its own tab, and searches inside the shiurim by meaning. Signed in, get answers written by AI.
+• A Search tab that searches inside the shiurim by meaning. Signed in, get answers written by AI.
 • Share a shiur, playlist or AI answer by a link.
 • The catalog and texts download the first time you open the app.
-• Sign in, if you like, to keep goals and favorites on all your devices.
+• Sign in to keep goals and favorites on all your devices.
 • A sleep timer.
