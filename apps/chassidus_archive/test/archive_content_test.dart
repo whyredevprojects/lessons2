@@ -194,4 +194,38 @@ void main() {
       throwsA(isA<ContentNotFoundException>()),
     );
   });
+
+  group('autoplay from a class reached without its list', () {
+    test(
+      'a class of a series, played from its page, goes on in the series',
+      () async {
+        final s = source();
+        final en1 = await s.getLecture('en1');
+        expect(en1.parentId, 's-en');
+        final found = await NextLectureFinder(s).findNext(en1);
+        expect(found?.$1.id, 'en2');
+        expect(found?.$2, 's-en');
+      },
+    );
+
+    test(
+      'the last class of a series goes on as it does from the series',
+      () async {
+        final s = source();
+        final en2 = await s.getLecture('en2');
+        final finder = NextLectureFinder(s);
+        expect(
+          (await finder.findNext(en2))?.$1.id,
+          (await finder.findNext(en2, seriesId: 's-en'))?.$1.id,
+        );
+      },
+    );
+
+    test('a class found by search goes on where its page would', () async {
+      final s = source();
+      final found = s.lectureAt(index.rowOf('en1')!);
+      expect(found.parentId, (await s.getLecture('en1')).parentId);
+      expect((await NextLectureFinder(s).findNext(found))?.$1.id, 'en2');
+    });
+  });
 }

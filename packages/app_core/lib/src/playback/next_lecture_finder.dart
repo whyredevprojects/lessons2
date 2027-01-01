@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 
 import '../content/extra_content.dart';
+import 'lecture_series.dart';
 import 'next_lecture_resolver.dart';
 
 /// Locates the next playable [Lecture] after a finished one by walking the
@@ -21,6 +22,8 @@ class NextLectureFinder implements NextLectureResolver {
     Lecture finished, {
     String? seriesId,
   }) async {
+    // The series it is played in: the one given, else the one its parent is.
+    seriesId ??= (await seriesOfLecture(_source, finished))?.id;
     final insideRoot = await _containersInsideExtraRoot(finished, seriesId);
     if (seriesId != null) {
       return _findNextInSeries(finished, seriesId, insideRoot);
