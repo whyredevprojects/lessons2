@@ -1,6 +1,6 @@
 • Search has its own tab. Favorites and Downloads are in the menu.
 • Search inside the shiurim by meaning. Signed in, get answers written by AI.
-• Playlists: name a topic, hear parts of shiurim on it.
+• Playlists: your own, or AI picks parts of shiurim on a topic.
 • Share a shiur, playlist or AI answer by a link. Links to shiurim open in the app.
 • A clear Autoplay switch.
 • The catalog and texts download the first time you open the app.

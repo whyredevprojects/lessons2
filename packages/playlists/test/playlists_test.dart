@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_core/app_core_testing.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_mock/data_mock.dart';
+import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -11,6 +13,8 @@ import 'package:http/testing.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playlists/playlists.dart';
+import 'package:playlists/src/my_playlist.dart';
+import 'package:playlists/src/my_playlists.dart';
 import 'package:playlists/src/playlist_player.dart';
 import 'package:playlists/src/playlist_providers.dart';
 import 'package:ui/ui.dart';
@@ -49,6 +53,9 @@ class _Answers implements ClassAnswers {
 class _Server {
   final asked = <(String, Uri, Map<String, Object?>)>[];
   String? error;
+
+  /// While set, making one waits for it.
+  Completer<void>? gate;
 
   /// Playlists there still are on the topic.
   int left = 2;
@@ -100,6 +107,7 @@ class _Server {
       });
     }
     if (r.method == 'DELETE') return say({'ok': true});
+    await gate?.future;
     if (error case final e?) return say({'error': e}, 422);
     _langs = (body['langs']! as List).cast();
     if (left == 0) {
@@ -148,10 +156,18 @@ void main() {
             openSignIn: (_) => signIns++,
             client: MockClient(server.call),
           ),
+          classesUnder: (_) =>
+              (page) async => [
+                for (final l in lectures.values)
+                  if (page == UserTarget.lecture(l.id) ||
+                      page is! LectureUserTarget)
+                    (id: l.id, seconds: l.durationSeconds.round()),
+              ],
         ),
         libraryConfigProvider.overrideWithValue(
           LibraryConfig(
-            tabs: [classSearchTab(pages: playlistPages())],
+            tabs: [classSearchTab(), playlistsTab()],
+            itemsActions: const [AddToPlaylistAction()],
             underMiniPlayer: (_) => const BackToPlaylistBar(),
           ),
         ),
@@ -171,20 +187,26 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(TestKeys.navSearch));
+    await tester.tap(find.byKey(TestKeys.navPlaylists));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, Finder what) async {
+    await tester.tap(what);
     await tester.pumpAndSettle();
   }
 
   Future<void> search(WidgetTester tester, String text) async {
+    await tap(tester, find.byKey(TestKeys.navSearch));
     await tester.enterText(find.byType(TextField), text);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
   }
 
   Future<void> make(WidgetTester tester) async {
-    await search(tester, 'Joy');
-    await tester.tap(find.text(englishWords.playlistMake));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text(englishWords.playlistWithAi));
+    await tester.enterText(find.byType(TextField), 'Joy');
+    await tap(tester, find.text(englishWords.playlistMake));
   }
 
   PlaybackState playing() => container.read(playbackProvider);
@@ -204,40 +226,41 @@ void main() {
     signIns = 0;
   });
 
-  testWidgets(
-    'one is made from a search, in the languages chosen, and played',
-    (tester) async {
-      await open(tester);
-      await search(tester, 'Joy');
-      expect(find.text('Playlist in English and Hebrew'), findsOneWidget);
-      await tester.tap(find.text(englishWords.change));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Hebrew'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(englishWords.close));
-      await tester.pumpAndSettle();
-      expect(store.languages, ['en']);
-      await tester.tap(find.text(englishWords.playlistMake));
-      await tester.pumpAndSettle();
-      expect(server.asked.last.$3, {
-        'topic': 'Joy',
-        'langs': ['en'],
-        'heard': <Object?>[],
-      });
-      expect(find.text('lec1 part 1'), findsOneWidget);
-      expect(find.text(englishWords.playlistNote), findsOneWidget);
-      expect(find.text(englishWords.playlistMoreFound(1)), findsOneWidget);
-      await tester.tap(find.text(englishWords.play));
-      await tester.pumpAndSettle();
-      expect(port.setClipsCalls.single, hasLength(2));
-      expect(find.textContaining('part 1 of 2'), findsOneWidget);
-      // To the next one, by the mini player.
-      await tester.tap(find.byKey(TestKeys.nextPart));
-      await tester.pumpAndSettle();
-      expect(playing().part!.index, 1);
-      expect(store.places, {11: 1});
-    },
-  );
+  testWidgets('one is made on a topic, in the languages chosen, and played', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, find.text(englishWords.playlistWithAi));
+    await tap(tester, find.widgetWithText(ActionChip, 'Joy'));
+    expect(server.asked.where((a) => a.$1 == 'POST'), isEmpty);
+    expect(find.text('Playlist in English and Hebrew'), findsOneWidget);
+    await tester.tap(find.text(englishWords.change));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Hebrew'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(englishWords.close));
+    await tester.pumpAndSettle();
+    expect(store.languages, ['en']);
+    await tester.tap(find.text(englishWords.playlistMake));
+    await tester.pumpAndSettle();
+    expect(server.asked.last.$3, {
+      'topic': 'Joy',
+      'langs': ['en'],
+      'heard': <Object?>[],
+    });
+    expect(find.text('lec1 part 1'), findsOneWidget);
+    expect(find.text(englishWords.playlistNote), findsOneWidget);
+    expect(find.text(englishWords.playlistMoreFound(1)), findsOneWidget);
+    await tester.tap(find.text(englishWords.play));
+    await tester.pumpAndSettle();
+    expect(port.setClipsCalls.single, hasLength(2));
+    expect(find.textContaining('part 1 of 2'), findsOneWidget);
+    // To the next one, by the mini player.
+    await tester.tap(find.byKey(TestKeys.nextPart));
+    await tester.pumpAndSettle();
+    expect(playing().part!.index, 1);
+    expect(store.places, {11: 1});
+  });
 
   testWidgets('what was heard is marked, and is not asked for again', (
     tester,
@@ -335,21 +358,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.asked.last.$1, 'DELETE');
     expect(server.asked.last.$2.queryParameters, {'id': '11'});
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text(englishWords.playlistWithAi), findsOneWidget);
     expect(container.read(playlistsProvider).value, isEmpty);
   });
 
-  testWidgets('those there are stand under the empty search', (tester) async {
-    server
-      .._langs = ['en']
-      ..make();
+  testWidgets('a search is turned into one, in the tab of its own', (
+    tester,
+  ) async {
     await open(tester);
-    expect(find.text(englishWords.playlistsTitle), findsOneWidget);
-    await tester.tap(find.widgetWithText(ListTile, 'Joy'));
-    await tester.pumpAndSettle();
+    await search(tester, 'Joy');
+    expect(find.text(englishWords.playlistFromSearchHow), findsOneWidget);
+    await tap(tester, find.text(englishWords.playlistFromSearch));
     expect(find.text('lec1 part 1'), findsOneWidget);
-    await tester.tap(find.byTooltip(englishWords.playlistOpenClass).first);
-    await tester.pumpAndSettle();
+    // Independent of the search, which is as it was.
+    await tap(tester, find.byKey(TestKeys.navSearch));
+    await tap(tester, find.text(englishWords.playlistOpen));
+    expect(server.asked.where((a) => a.$1 == 'POST'), hasLength(1));
+    expect(find.text('lec1 part 1'), findsOneWidget);
+    await tap(tester, find.byTooltip(englishWords.playlistOpenClass).first);
     expect(find.byKey(TestKeys.page('lecture')), findsOneWidget);
   });
 
@@ -360,10 +386,30 @@ void main() {
       .._langs = ['en']
       ..make();
     await open(tester);
-    await tester.tap(find.text(englishWords.playlistTopicParsha));
+    await search(tester, englishWords.playlistTopicParsha);
+    await tap(tester, find.text(englishWords.playlistOpen));
+    expect(find.text('lec1 part 1'), findsOneWidget);
+  });
+
+  testWidgets('it is said to be ready to who left the page meanwhile', (
+    tester,
+  ) async {
+    await open(tester);
+    server.gate = Completer();
+    await tap(tester, find.text(englishWords.playlistWithAi));
+    await tester.enterText(find.byType(TextField), 'Joy');
+    await tester.tap(find.text(englishWords.playlistMake));
+    await tester.pump();
+    expect(find.text(englishWords.playlistWaiting), findsOneWidget);
+    await tester.tap(find.byKey(TestKeys.navHome));
+    await tester.pump(const Duration(seconds: 1));
+    server.gate!.complete();
     await tester.pumpAndSettle();
-    await tester.tap(find.text(englishWords.playlistOpen));
-    await tester.pumpAndSettle();
+    expect(
+      find.text(englishWords.playlistReady(isolated('Joy'))),
+      findsOneWidget,
+    );
+    await tap(tester, find.text(englishWords.view));
     expect(find.text('lec1 part 1'), findsOneWidget);
   });
 
@@ -375,14 +421,12 @@ void main() {
     await make(tester);
     expect(find.text(englishWords.playlistRefused), findsOneWidget);
     server.error = 'help';
-    await tester.tap(find.text(englishWords.playlistMake));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text(englishWords.playlistMake));
     expect(find.textContaining('988'), findsOneWidget);
     server
       ..error = null
       ..left = 0;
-    await tester.tap(find.text(englishWords.playlistMake));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text(englishWords.playlistMake));
     expect(
       find.text(englishWords.playlistNone('English and Hebrew')),
       findsOneWidget,
@@ -392,10 +436,91 @@ void main() {
   testWidgets('signed out, the topic stays while signing in', (tester) async {
     await open(tester, signedIn: false);
     await search(tester, 'Joy');
-    await tester.tap(find.text(englishWords.playlistSignIn));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text(englishWords.playlistFromSearch));
+    expect(find.widgetWithText(TextField, 'Joy'), findsOneWidget);
+    await tap(tester, find.text(englishWords.playlistSignIn));
     expect(signIns, 1);
     expect(server.asked, isEmpty);
-    expect(find.text('Joy'), findsOneWidget);
+  });
+
+  group('one’s own', () {
+    List<MyPlaylist> mine() => container.read(myPlaylistsProvider);
+
+    Future<void> create(WidgetTester tester, String name) async {
+      await tap(tester, find.text(englishWords.playlistOwn));
+      await tester.enterText(find.byType(TextField), name);
+      await tap(tester, find.text(englishWords.playlistCreate));
+    }
+
+    testWidgets('is named, filled from a class’s page, and played', (
+      tester,
+    ) async {
+      await open(tester, signedIn: false);
+      await create(tester, 'For the road');
+      expect(find.text(englishWords.playlistOwnEmpty), findsOneWidget);
+      for (final id in ['lec1', 'lec2', 'lec2']) {
+        container.read(appRouterProvider).go('/lecture/$id');
+        await tester.pumpAndSettle();
+        await tap(tester, find.text(englishWords.playlistAddTo));
+        await tap(tester, find.widgetWithText(ListTile, 'For the road'));
+      }
+      expect(
+        find.text(englishWords.playlistAlready(isolated('For the road'))),
+        findsOneWidget,
+      );
+      expect(mine().single.items.map((i) => i.classId), ['lec1', 'lec2']);
+      await tap(tester, find.text(englishWords.view));
+      await tap(tester, find.text(englishWords.play));
+      expect(port.setClipsCalls.single.map((c) => c.end), [null, null]);
+      await tap(tester, find.byKey(TestKeys.nextPart));
+      expect(playing().currentLecture!.id, 'lec2');
+      expect(mine().single.at, 'lec2');
+      // Kept on the device as it is.
+      expect(MyPlaylist.decode(store.mine.single)!.place, 1);
+    });
+
+    testWidgets('a whole page makes a new one, named after it', (tester) async {
+      await open(tester);
+      container.read(appRouterProvider).go('/series/series1');
+      await tester.pumpAndSettle();
+      await tap(tester, find.text(englishWords.playlistAddTo));
+      await tap(tester, find.text(englishWords.playlistCreate));
+      expect(mine().single.items, hasLength(2));
+      expect(mine().single.name, isNotEmpty);
+    });
+
+    testWidgets('is a copy of one that AI made, and edited by itself', (
+      tester,
+    ) async {
+      await open(tester);
+      await make(tester);
+      await tap(tester, find.text(englishWords.playlistSave));
+      await tap(tester, find.text(englishWords.playlistIsSaved));
+      expect(mine().single.name, 'Joy');
+      expect(find.text(englishWords.playlistAnother), findsNothing);
+      expect(find.text(englishWords.playlistNote), findsOneWidget);
+      await tap(tester, find.byTooltip(englishWords.moreActions));
+      await tap(tester, find.text(englishWords.playlistEdit));
+      await tap(tester, find.byTooltip(englishWords.remove).first);
+      expect(mine().single.items.map((i) => i.title), ['lec2 part 1']);
+      await tap(tester, find.text(englishWords.undo));
+      expect(mine().single.items, hasLength(2));
+      await tester.timedDrag(
+        find.byIcon(Icons.drag_handle).first,
+        const Offset(0, 100),
+        const Duration(milliseconds: 500),
+      );
+      await tester.pumpAndSettle();
+      expect(mine().single.items.first.title, 'lec2 part 1');
+      await tap(tester, find.text(englishWords.playlistEditDone));
+      await tap(tester, find.text(englishWords.play));
+      expect(port.setClipsCalls.single.first.end, const Duration(seconds: 30));
+      await tap(tester, find.byTooltip(englishWords.moreActions).first);
+      await tap(tester, find.text(englishWords.playlistDelete));
+      await tap(tester, find.text(englishWords.delete));
+      expect(mine(), isEmpty);
+      // What AI made is still there.
+      expect(find.widgetWithText(ListTile, 'Joy'), findsOneWidget);
+    });
   });
 }

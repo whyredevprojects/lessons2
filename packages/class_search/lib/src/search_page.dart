@@ -16,9 +16,7 @@ import 'search_source.dart';
 
 /// The search, for `LibraryConfig.tabs`. What it finds opens over it, so that
 /// Back returns to the results.
-///
-/// [pages] are of what [SearchOffers] offers, with paths under the tab's.
-LibraryTab classSearchTab({List<GoRoute> pages = const []}) => LibraryTab(
+LibraryTab classSearchTab() => LibraryTab(
   // Saved on listeners' devices as their start screen: never renamed.
   name: 'search',
   label: (words) => words.search,
@@ -30,7 +28,6 @@ LibraryTab classSearchTab({List<GoRoute> pages = const []}) => LibraryTab(
   route: GoRoute(
     path: '/search',
     builder: (context, state) => const SearchPage(),
-    routes: pages,
   ),
 );
 
@@ -203,8 +200,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 onExample: _example,
               ),
             ),
-            if (offers.onEmpty case final build?)
-              SliverToBoxAdapter(child: build(_example)),
             if (_saved.isNotEmpty)
               SliverToBoxAdapter(
                 child: History(
@@ -230,6 +225,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             if (source.covered case final covered? when covered.all > 0)
               SliverToBoxAdapter(child: _Covered(covered)),
           ] else ...[
+            if (offers.onQuestion case final build?)
+              SliverToBoxAdapter(
+                key: ValueKey((_text, 'offers')),
+                child: build(_text, _searchedFor),
+              ),
             // Its own for every question: an answer goes with what was asked.
             SliverToBoxAdapter(
               child: AnswerPanel(
@@ -252,11 +252,6 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 ),
               ),
             ),
-            if (offers.onQuestion case final build?)
-              SliverToBoxAdapter(
-                key: ValueKey((_text, 'offers')),
-                child: build(_text, _searchedFor),
-              ),
             if (pages.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

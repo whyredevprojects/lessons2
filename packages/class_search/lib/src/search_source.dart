@@ -81,15 +81,11 @@ final classSearchSourceProvider = Provider<ClassSearchSource>(
 
 /// What a feature of its own adds to the search page.
 final class SearchOffers {
-  const SearchOffers({this.onQuestion, this.onEmpty});
+  const SearchOffers({this.onQuestion});
 
-  /// Over the results, under "Answer with AI". With what the server took the
+  /// Under the box, over "Answer with AI" and the results. With what the server took the
   /// text to mean, once it said so ([FoundInside.searchedFor]).
   final Widget Function(String text, String? searchedFor)? onQuestion;
-
-  /// Under the empty box, before what the listener asked. [search] fills the
-  /// box in.
-  final Widget Function(ValueChanged<String> search)? onEmpty;
 }
 
 /// None by default.

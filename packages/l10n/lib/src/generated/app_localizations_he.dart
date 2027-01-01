@@ -2356,9 +2356,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get playlistBusy => 'בוחר קטעים…';
-
-  @override
   String get playlistOpen => 'הרשימות שלכם בנושא';
 
   @override
@@ -2384,7 +2381,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playlistFirstAgain => 'השמעת הרשימה הראשונה שוב';
 
   @override
-  String get playlistAnother => 'רשימה נוספת';
+  String get playlistAnother => 'עוד רשימה בנושא';
 
   @override
   String playlistGoOn(int number) {
@@ -2458,11 +2455,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playlistsTitle => 'רשימות ההשמעה שלכם';
 
   @override
-  String playlistsAll(int count) {
-    return 'כל $count הנושאים';
-  }
-
-  @override
   String playlistsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2474,14 +2466,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get playlistsEmpty =>
-      'עדיין אין לכם רשימות. חפשו נושא, וצרו רשימה ממה שנמצא.';
-
-  @override
   String get playlistsFailed => 'הרשימות לא נטענו.';
-
-  @override
-  String get playlistHear => 'לשמוע משהו על';
 
   @override
   String get playlistTopicParsha => 'פרשת השבוע';
@@ -2567,4 +2552,141 @@ class AppLocalizationsHe extends AppLocalizations {
   String playlistYoursUsedUp(String when) {
     return 'ניצלתם את הנושאים החדשים שלכם לעת עתה. יהיו עוד החל מ־$when.';
   }
+
+  @override
+  String get playlistsTab => 'רשימות';
+
+  @override
+  String get playlistWithAi => 'רשימה בעזרת AI';
+
+  @override
+  String get playlistWithAiHow =>
+      'בוחרים נושא, וה־AI בוחר קטעים מהשיעורים בנושא.';
+
+  @override
+  String get playlistNeedsAccount => 'לשם כך צריך להתחבר.';
+
+  @override
+  String get playlistOwn => 'רשימה משלכם';
+
+  @override
+  String get playlistOwnHow => 'בוחרים את השיעורים בעצמכם.';
+
+  @override
+  String get playlistsWithAi => 'נוצרו בעזרת AI';
+
+  @override
+  String playlistsAllOf(int count) {
+    return 'הצגת כל $count';
+  }
+
+  @override
+  String get playlistsOnDevice => 'נשמרות במכשיר הזה.';
+
+  @override
+  String get playlistAiTitle => 'יצירת רשימה בעזרת AI';
+
+  @override
+  String get playlistAbout => 'על מה תרצו לשמוע?';
+
+  @override
+  String get playlistWaiting =>
+      'בוחר קטעים. זה יכול לקחת כדקה, ואפשר לצאת בינתיים מהעמוד.';
+
+  @override
+  String playlistBusyOn(String topic) {
+    return 'בוחר קטעים בנושא $topic…';
+  }
+
+  @override
+  String playlistReady(String topic) {
+    return 'הרשימה בנושא $topic מוכנה';
+  }
+
+  @override
+  String get playlistAnotherHow => 'קטעים אחרים באותו נושא. הרשימה הזאת נשארת.';
+
+  @override
+  String get playlistSave => 'שמירה ברשימות שלכם';
+
+  @override
+  String get playlistSaved => 'נשמרה ברשימות שלכם';
+
+  @override
+  String get playlistIsSaved => 'נמצאת ברשימות שלכם';
+
+  @override
+  String get playlistFromSearch => 'להפוך את זה לרשימת השמעה';
+
+  @override
+  String get playlistAddTo => 'הוספה לרשימה';
+
+  @override
+  String get playlistNew => 'רשימה חדשה';
+
+  @override
+  String get playlistCreate => 'יצירה';
+
+  @override
+  String playlistAdded(String name) {
+    return 'נוסף לרשימה $name';
+  }
+
+  @override
+  String playlistAlready(String name) {
+    return 'כבר נמצא ברשימה $name';
+  }
+
+  @override
+  String playlistTooMany(int count) {
+    return 'יש כאן $count שיעורים, יותר מדי להוספה בבת אחת. כדאי לבחור חלק קטן יותר.';
+  }
+
+  @override
+  String get playlistNothingToAdd => 'אין כאן שיעורים להוספה.';
+
+  @override
+  String get playlistAddClasses => 'הוספת שיעורים';
+
+  @override
+  String get playlistOwnEmpty =>
+      'אין כאן עדיין שיעורים. פתחו שיעור, או כל דף של שיעורים, ולחצו על ״הוספה לרשימה״.';
+
+  @override
+  String playlistGoOnAt(int number, int count) {
+    return 'המשך, $number מתוך $count';
+  }
+
+  @override
+  String playlistPlace(int number, int count) {
+    return '$number מתוך $count';
+  }
+
+  @override
+  String get playlistEdit => 'עריכה';
+
+  @override
+  String get playlistEditDone => 'סיום';
+
+  @override
+  String get playlistMove => 'הזזה';
+
+  @override
+  String get playlistRemoved => 'הוסר';
+
+  @override
+  String get playlistOwnDeleteDetail => 'השיעורים עצמם נשארים בספרייה.';
+
+  @override
+  String get playlistGone => 'הרשימה הזאת נמחקה';
+
+  @override
+  String get playlistNotHere => 'השיעור הזה אינו באפליקציה.';
+
+  @override
+  String get playlistWaitingHere => 'בוחר קטעים. זה יכול לקחת כדקה.';
+
+  @override
+  String get playlistFromSearchHow =>
+      'ה־AI בוחר קטעים מהשיעורים בנושא, להשמעה בזה אחר זה. מה שהוקלד נשלח ל־Claude, ה־AI של Anthropic.';
 }

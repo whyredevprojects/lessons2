@@ -2,27 +2,25 @@ import 'package:class_search/class_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-import 'make_playlist.dart';
+import 'my_playlists.dart';
 import 'playlist.dart';
 import 'playlist_providers.dart';
 import 'playlist_store.dart';
-import 'your_playlists.dart';
-
-export 'playlist_routes.dart' show playlistPages;
+import 'search_offer.dart';
 
 /// What an app with playlists puts in its `ProviderScope`, beside
-/// [playlistPages] in its search's tab and `BackToPlaylistBar` under its mini
-/// player.
+/// `playlistsTab`, an `AddToPlaylistAction` and, under its mini player, a
+/// `BackToPlaylistBar` in its `LibraryConfig`. [classesUnder] answers for a
+/// page of its library.
 List<Override> playlistOverrides({
   required PlaylistStore store,
   required PlaylistSource Function(Ref ref) source,
+  required PlaylistClassesUnder Function(Ref ref) classesUnder,
 }) => [
   playlistStoreProvider.overrideWithValue(store),
   playlistSourceProvider.overrideWith(source),
+  playlistClassesUnderProvider.overrideWith(classesUnder),
   searchOffersProvider.overrideWithValue(
-    SearchOffers(
-      onQuestion: MakePlaylist.new,
-      onEmpty: (search) => YourPlaylists(onTopic: search),
-    ),
+    const SearchOffers(onQuestion: SearchToPlaylist.new),
   ),
 ];

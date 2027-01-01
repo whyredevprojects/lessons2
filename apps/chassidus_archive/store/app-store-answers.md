@@ -56,10 +56,11 @@ is in `metadata/ios/`.
 > our site, without their name, which they can take down and any reader can
 > report. To try it: sign in, open the search, type a question.
 >
-> "Make a playlist", beside it, sends a topic the same way; the AI chooses
+> "Make one with AI", in the Playlists tab, and "Turn this into a playlist",
+> beside the answer, send a topic the same way; the AI chooses
 > parts of our classes about it, which play one after another. Playlists are
 > kept with the account until deleted, and are shared, taken down and reported
-> like the answers.
+> like the answers. Playlists a person puts together stay on the device.
 
 - Apple can ask for proof of the right to distribute the recordings. Have it
   in writing from the sources.

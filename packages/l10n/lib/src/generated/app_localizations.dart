@@ -3233,12 +3233,6 @@ abstract class AppLocalizations {
   /// **'{first} and {second}'**
   String twoLanguages(String first, String second);
 
-  /// No description provided for @playlistBusy.
-  ///
-  /// In en, this message translates to:
-  /// **'Choosing parts…'**
-  String get playlistBusy;
-
   /// No description provided for @playlistOpen.
   ///
   /// In en, this message translates to:
@@ -3278,7 +3272,7 @@ abstract class AppLocalizations {
   /// No description provided for @playlistAnother.
   ///
   /// In en, this message translates to:
-  /// **'Another playlist'**
+  /// **'Make another'**
   String get playlistAnother;
 
   /// No description provided for @playlistGoOn.
@@ -3371,35 +3365,17 @@ abstract class AppLocalizations {
   /// **'Your playlists'**
   String get playlistsTitle;
 
-  /// No description provided for @playlistsAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All {count} topics'**
-  String playlistsAll(int count);
-
   /// No description provided for @playlistsCount.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 playlist} other{{count} playlists}}'**
   String playlistsCount(int count);
 
-  /// No description provided for @playlistsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You have no playlists yet. Search for a topic, and make one from what is found.'**
-  String get playlistsEmpty;
-
   /// No description provided for @playlistsFailed.
   ///
   /// In en, this message translates to:
   /// **'Your playlists didn’t load.'**
   String get playlistsFailed;
-
-  /// No description provided for @playlistHear.
-  ///
-  /// In en, this message translates to:
-  /// **'Hear something about'**
-  String get playlistHear;
 
   /// No description provided for @playlistTopicParsha.
   ///
@@ -3550,6 +3526,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have made all your new topics for now. There can be more from {when}.'**
   String playlistYoursUsedUp(String when);
+
+  /// No description provided for @playlistsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get playlistsTab;
+
+  /// No description provided for @playlistWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Make one with AI'**
+  String get playlistWithAi;
+
+  /// No description provided for @playlistWithAiHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Name a topic, and AI picks parts of classes on it.'**
+  String get playlistWithAiHow;
+
+  /// No description provided for @playlistNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to sign in for this.'**
+  String get playlistNeedsAccount;
+
+  /// No description provided for @playlistOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your own'**
+  String get playlistOwn;
+
+  /// No description provided for @playlistOwnHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the classes yourself.'**
+  String get playlistOwnHow;
+
+  /// No description provided for @playlistsWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with AI'**
+  String get playlistsWithAi;
+
+  /// No description provided for @playlistsAllOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String playlistsAllOf(int count);
+
+  /// No description provided for @playlistsOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on this device.'**
+  String get playlistsOnDevice;
+
+  /// No description provided for @playlistAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a playlist with AI'**
+  String get playlistAiTitle;
+
+  /// No description provided for @playlistAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to hear about?'**
+  String get playlistAbout;
+
+  /// No description provided for @playlistWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing parts. This can take a minute, and you can leave this page meanwhile.'**
+  String get playlistWaiting;
+
+  /// No description provided for @playlistBusyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing parts on {topic}…'**
+  String playlistBusyOn(String topic);
+
+  /// No description provided for @playlistReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your playlist on {topic} is ready'**
+  String playlistReady(String topic);
+
+  /// No description provided for @playlistAnotherHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Other parts on the same topic. This playlist stays.'**
+  String get playlistAnotherHow;
+
+  /// No description provided for @playlistSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to your playlists'**
+  String get playlistSave;
+
+  /// No description provided for @playlistSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your playlists'**
+  String get playlistSaved;
+
+  /// No description provided for @playlistIsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'In your playlists'**
+  String get playlistIsSaved;
+
+  /// No description provided for @playlistFromSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this into a playlist'**
+  String get playlistFromSearch;
+
+  /// No description provided for @playlistAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get playlistAddTo;
+
+  /// No description provided for @playlistNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get playlistNew;
+
+  /// No description provided for @playlistCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get playlistCreate;
+
+  /// No description provided for @playlistAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {name}'**
+  String playlistAdded(String name);
+
+  /// No description provided for @playlistAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in {name}'**
+  String playlistAlready(String name);
+
+  /// No description provided for @playlistTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'These are {count} classes, too many to add at once. Choose a smaller part.'**
+  String playlistTooMany(int count);
+
+  /// No description provided for @playlistNothingToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no classes here to add.'**
+  String get playlistNothingToAdd;
+
+  /// No description provided for @playlistAddClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add classes'**
+  String get playlistAddClasses;
+
+  /// No description provided for @playlistOwnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is here yet. Open a class, or any page of classes, and tap “Add to playlist”.'**
+  String get playlistOwnEmpty;
+
+  /// No description provided for @playlistGoOnAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on, {number} of {count}'**
+  String playlistGoOnAt(int number, int count);
+
+  /// No description provided for @playlistPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} of {count}'**
+  String playlistPlace(int number, int count);
+
+  /// No description provided for @playlistEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get playlistEdit;
+
+  /// No description provided for @playlistEditDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get playlistEditDone;
+
+  /// No description provided for @playlistMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get playlistMove;
+
+  /// No description provided for @playlistRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get playlistRemoved;
+
+  /// No description provided for @playlistOwnDeleteDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The classes themselves stay in the library.'**
+  String get playlistOwnDeleteDetail;
+
+  /// No description provided for @playlistGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist was deleted'**
+  String get playlistGone;
+
+  /// No description provided for @playlistNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This class isn’t in the app.'**
+  String get playlistNotHere;
+
+  /// No description provided for @playlistWaitingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing parts. This can take a minute.'**
+  String get playlistWaitingHere;
+
+  /// No description provided for @playlistFromSearchHow.
+  ///
+  /// In en, this message translates to:
+  /// **'AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI.'**
+  String get playlistFromSearchHow;
 }
 
 class _AppLocalizationsDelegate

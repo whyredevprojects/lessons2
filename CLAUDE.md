@@ -49,7 +49,7 @@ lessons2/
 │   ├── text_goals/            # Goals of a text's chapters: a goals kind and a text_shell reader plugin
 │   ├── account/               # Sign-in, and what is saved synced between devices
 │   ├── class_search/          # A search page for app_shell: names on the device, inside the classes from a server
-│   ├── playlists/             # Playlists of class parts on a topic, chosen by AI on a server, made from the search page
+│   ├── playlists/             # The Playlists tab: the listener's own, and those on a topic that AI makes on a server
 │   └── class_notes/           # An app_shell class page plugin: notes on a class, in tabs by its player
 ├── pubspec.yaml               # Workspace root — lists packages; Melos scripts (analyze / format / build_runner)
 └── analysis_options.yaml
@@ -86,7 +86,7 @@ emunas (apps/emunas)
 chassidus_archive (apps/chassidus_archive)
   ├── class_notes (a class page plugin) ──> app_shell
   ├── class_search (the search page) ──> app_shell
-  ├── playlists (made from the search page) ──> class_search, app_shell
+  ├── playlists (a tab, and an offer on the search page) ──> class_search, app_shell
   ├── app_shell
   ├── text_library (the seforim, as a tab) ──> text_shell
   ├── study_guide (beside the seforim, filled from the classes' notes)
@@ -152,9 +152,9 @@ shaar_hayichud (apps/shaar_hayichud)
   neutral model. For classes with notes but no text.
 - **`class_search`** is a search tab for `app_shell`: the app supplies what
   can be found by name; what is said inside the classes comes from a server.
-- **`playlists`** is playlists of class parts on a topic, which AI on that
-  server chooses: a button on the search page, a playlist's page, and what was
-  heard of it. `app_core` plays the parts and knows nothing of playlists.
+- **`playlists`** is a tab of playlists: the listener's own, of classes added
+  from the library's pages, and those on a topic, of class parts that AI on
+  that server chooses; a search can be turned into one. `app_core` plays the parts and knows nothing of playlists.
 - **`goals`** is goals the listener sets from the library (a section, a
   series, classes picked from a page), with the tab that goes on with them:
   on `app_shell`'s tab and item-action seams and `app_core`'s lecture queue.

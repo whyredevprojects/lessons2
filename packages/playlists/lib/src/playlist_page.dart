@@ -12,12 +12,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:ui/ui.dart';
 
+import 'my_playlist.dart';
+import 'my_playlists.dart';
 import 'playlist.dart';
 import 'playlist_player.dart';
 import 'playlist_providers.dart';
 import 'playlist_routes.dart';
 import 'playlist_words.dart';
-import 'your_playlists.dart';
+import 'playlists_page.dart';
 
 /// A topic: the playlist made last, or [playlistId], and the others.
 class PlaylistPage extends ConsumerWidget {
@@ -36,7 +38,7 @@ class PlaylistPage extends ConsumerWidget {
           body = Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text(context.l10n.playlistsEmpty),
+              child: Text(context.l10n.playlistGone),
             ),
           );
         } else {
@@ -47,7 +49,7 @@ class PlaylistPage extends ConsumerWidget {
           body = _Playlist(topic, playlist, key: ValueKey(topic.id));
         }
       case AsyncValue(hasError: true):
-        body = const PlaylistsFailed();
+        body = const Center(child: PlaylistsFailed());
       default:
         body = const Center(child: CircularProgressIndicator());
     }
@@ -146,7 +148,7 @@ class _PlaylistState extends ConsumerState<_Playlist> {
     if (!mounted && !done) return;
     if (!done) return _say(words.historyDeleteFailed);
     if (mounted) _say(words.historyDeleted);
-    router.go(last ? '/search' : playlistLocation(_topic.id));
+    router.go(last ? playlistsLocation : playlistLocation(_topic.id));
   }
 
   /// A file with everything that says what the playlist is.
@@ -196,6 +198,30 @@ class _PlaylistState extends ConsumerState<_Playlist> {
     if (mounted) _say(ok ? words.playlistReported : words.answerReportFailed);
   }
 
+  /// A copy among the listener's own, which then goes its own way.
+  void _save() {
+    final router = GoRouter.of(context);
+    final copy = ref
+        .read(myPlaylistsProvider.notifier)
+        .create(
+          _topic.topic,
+          items: [for (final p in _playlist.parts) MyItem.part(p)],
+          from: _playlist.id,
+        );
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.playlistSaved),
+          persist: false,
+          action: SnackBarAction(
+            label: context.l10n.view,
+            onPressed: () => router.go(myPlaylistLocation(copy.id)),
+          ),
+        ),
+      );
+  }
+
   Widget _menu(AppLocalizations words) => PopupMenuButton<_Action>(
     tooltip: words.moreActions,
     onSelected: (action) => switch (action) {
@@ -233,6 +259,10 @@ class _PlaylistState extends ConsumerState<_Playlist> {
       ),
     );
     final place = marks.placeIn(_playlist);
+    final saved = ref
+        .watch(myPlaylistsProvider)
+        .where((p) => p.from == _playlist.id)
+        .firstOrNull;
     final others = [
       for (final p in _topic.playlists)
         if (p.id != _playlist.id) p,
@@ -305,14 +335,20 @@ class _PlaylistState extends ConsumerState<_Playlist> {
                             dimension: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.playlist_add),
-                    label: Text(
-                      _busy ? words.playlistBusy : words.playlistAnother,
-                    ),
+                        : const Icon(Icons.refresh),
+                    label: Text(words.playlistAnother),
                     onPressed: _busy ? null : () => _another(_topic.languages),
                   ),
                 ],
               ),
+              const SizedBox(height: 4),
+              if (_busy)
+                Semantics(
+                  liveRegion: true,
+                  child: PlaylistNote(words.playlistWaitingHere),
+                )
+              else
+                PlaylistNote(words.playlistAnotherHow),
               if (_refusal case final why?)
                 if (refusalSaid(context, why) case final said?)
                   Semantics(
@@ -323,6 +359,20 @@ class _PlaylistState extends ConsumerState<_Playlist> {
                     ),
                   ),
               if (_usedUp) _usedUpCard(words),
+              const SizedBox(height: 4),
+              OutlinedButton.icon(
+                icon: Icon(
+                  saved == null
+                      ? Icons.bookmark_add_outlined
+                      : Icons.bookmark_added,
+                ),
+                label: Text(
+                  saved == null ? words.playlistSave : words.playlistIsSaved,
+                ),
+                onPressed: saved == null
+                    ? _save
+                    : () => context.go(myPlaylistLocation(saved.id)),
+              ),
               ShareAnswer(
                 question: _topic.topic,
                 link: _playlist.link,
@@ -380,7 +430,8 @@ class _PlaylistState extends ConsumerState<_Playlist> {
               title: Text(words.playlistNumber(p.number)),
               subtitle: Text(
                 joinIsolated([
-                  playlistSize(words, p),
+                  MaterialLocalizations.of(context).formatMediumDate(p.at),
+                  ...playlistSize(words, p),
                   if (marks.heardAll(p)) words.playlistHeard,
                   if (p.link != null) words.answerPublicTag,
                 ]),

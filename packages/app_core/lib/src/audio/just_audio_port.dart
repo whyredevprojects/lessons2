@@ -55,22 +55,32 @@ class JustAudioPort implements AudioPlayerPort {
   );
 
   @override
-  Future<void> setClips(List<AudioClip> clips, {int initialIndex = 0}) =>
-      _player.setAudioSources([
-        for (final c in clips)
-          ClippingAudioSource(
-            child: AudioSource.uri(c.uri),
-            start: c.start,
-            end: c.end,
-            tag: MediaItem(
-              id: c.mediaId,
-              title: c.title,
-              album: c.album,
-              artist: c.artist,
-              duration: c.end - c.start,
-            ),
+  Future<void> setClips(
+    List<AudioClip> clips, {
+    int initialIndex = 0,
+    Duration initialPosition = Duration.zero,
+  }) => _player.setAudioSources(
+    [
+      for (final c in clips)
+        ClippingAudioSource(
+          child: AudioSource.uri(c.uri),
+          start: c.start,
+          end: c.end,
+          tag: MediaItem(
+            id: c.mediaId,
+            title: c.title,
+            album: c.album,
+            artist: c.artist,
+            duration: switch (c.end) {
+              final end? => end - c.start,
+              null => null,
+            },
           ),
-      ], initialIndex: initialIndex);
+        ),
+    ],
+    initialIndex: initialIndex,
+    initialPosition: initialPosition,
+  );
 
   @override
   Stream<int?> get clipIndexStream => _player.currentIndexStream;

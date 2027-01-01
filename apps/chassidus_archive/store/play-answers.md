@@ -36,7 +36,8 @@ answer is also kept, without the question and without who asked, for whoever
 asks the same, until 30 days pass in which nobody does. An answer they report is
 emailed to us with its question and kept 90 days, without who reported it.
 
-**Only when someone signed in taps "Make a playlist"**: the topic, and nothing
+**Only when someone signed in taps "Make a playlist"** (or, after a search,
+"Turn this into a playlist"): the topic, and nothing
 about the person, goes to Anthropic (Claude) the same way, with titles and
 summaries of our class notes; the app says so beside the button. The server
 keeps the topic and its playlists with the account until the person deletes
@@ -46,7 +47,8 @@ the server doesn't keep it. A playlist they share, which the app asks them to
 confirm, is public with its topic to whoever has the link, without who made it,
 until they take it down, delete it or close the account. One they report is
 emailed to us with its topic. A playlist they export is a file, made on the
-device and passed on by its own sharing.
+device and passed on by its own sharing. Playlists they put together themselves
+stay on the device.
 
 **Only from someone who signs in**, which is optional: their email address goes
 to `accounts.torahlearningtools.com` (the code is emailed through Resend), and

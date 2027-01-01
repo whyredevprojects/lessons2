@@ -42,9 +42,10 @@ LibraryConfig archiveLibrary(
   appBarActions: const [LanguageFilterButton()],
   slimNavigation: true,
   classLinks: const ArchiveLinks(),
-  itemsActions: const [SetGoalAction()],
+  itemsActions: const [SetGoalAction(), AddToPlaylistAction()],
   tabs: [
-    classSearchTab(pages: playlistPages()),
+    classSearchTab(),
+    playlistsTab(),
     LibraryTab(
       name: 'text',
       label: (words) => words.library,

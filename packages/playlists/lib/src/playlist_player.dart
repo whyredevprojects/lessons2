@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:app_core/app_core.dart';
+import 'package:data_models/data_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'my_playlist.dart';
+import 'my_playlists.dart';
 import 'playlist.dart';
 import 'playlist_providers.dart';
 import 'playlist_routes.dart';
@@ -33,8 +36,34 @@ class PlaylistParts extends ClassParts {
   final List<int> places;
 }
 
+/// One of the listener's own, without what isn't in the app.
+class MyParts extends ClassParts {
+  MyParts._(this.playlistId, {required super.title, required this.items})
+    : super(
+        id: 'mine:$playlistId',
+        location: myPlaylistLocation(playlistId),
+        parts: [
+          for (final (item, lecture) in items)
+            if (item.start case final start?)
+              ClassPart(
+                lecture: lecture,
+                start: start,
+                end: item.end,
+                title: item.title ?? lecture.title,
+              )
+            else
+              ClassPart.whole(lecture),
+        ],
+      );
+
+  final String playlistId;
+
+  /// What each of [parts] is in the playlist.
+  final List<(MyItem, Lecture)> items;
+}
+
 /// The playlist the listener left to go on in a class of it.
-typedef WaitingPlaylist = ({PlaylistParts list, int index});
+typedef WaitingPlaylist = ({ClassParts list, int index});
 
 /// Plays playlists, and marks what was heard of them. State: the one that
 /// waits while its class goes on.
@@ -54,6 +83,31 @@ class PlaylistPlayer extends Notifier<WaitingPlaylist?> {
     return _play(list, index);
   }
 
+  /// One of the listener's own, from its item at [from], or the next that can
+  /// be played. False when none can.
+  Future<bool> playMine(MyPlaylist playlist, {int from = 0}) async {
+    final content = ref.read(contentDataSourceProvider);
+    final lectures = await Future.wait([
+      for (final i in playlist.items)
+        content
+            .getLecture(i.classId)
+            .then<Lecture?>((l) => l, onError: (_) => null),
+    ]);
+    final items = <(MyItem, Lecture)>[];
+    var index = 0;
+    for (final (i, lecture) in lectures.indexed) {
+      if (lecture?.playableMedia == null) continue;
+      if (i < from) index++;
+      items.add((playlist.items[i], lecture!));
+    }
+    if (items.isEmpty) return false;
+    await _play(
+      MyParts._(playlist.id, title: playlist.name, items: items),
+      min(index, items.length - 1),
+    );
+    return true;
+  }
+
   /// Back to the one that waits, at the part after the one that was left.
   Future<void> goBack() async {
     if (state case (:final list, :final index)) {
@@ -61,7 +115,7 @@ class PlaylistPlayer extends Notifier<WaitingPlaylist?> {
     }
   }
 
-  Future<void> _play(PlaylistParts list, int index) {
+  Future<void> _play(ClassParts list, int index) {
     // Of the container, and never paused: it plays on while no page that
     // shows it is on screen.
     _following ??= ref.container.listen(playbackProvider, _follow);
@@ -133,10 +187,26 @@ class PlaylistPlayer extends Notifier<WaitingPlaylist?> {
       }
       return;
     }
+    if (now.part case PlayingPart(list: final MyParts list) && final p) {
+      final mine = ref.read(myPlaylistsProvider.notifier);
+      if (p != _part) {
+        _part = p;
+        if (state != null) state = null;
+        mine.reach(list.playlistId, list.items[p.index].$1.key);
+      } else if (p.isLast && now.isPlaying) {
+        final end = p.part.whole ? now.duration : p.part.end;
+        // To the start again, once it was heard to its end.
+        if (now.position >= end - const Duration(seconds: 3)) {
+          mine.reach(list.playlistId, null);
+        }
+      }
+      return;
+    }
     final left = before?.part;
     _part = null;
-    if (left case PlayingPart(list: final PlaylistParts list, :final index)
-        when now.part == null &&
+    if (left case PlayingPart(:final list, :final index)
+        when (list is PlaylistParts || list is MyParts) &&
+            now.part == null &&
             now.currentLecture?.id == left.part.lecture.id) {
       state = (list: list, index: index);
     } else if (state case (:final list, :final index)

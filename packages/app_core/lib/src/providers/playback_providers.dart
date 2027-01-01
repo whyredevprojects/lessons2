@@ -127,7 +127,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         // The player counts from the start of a part.
         if (state.part case PlayingPart(:final part)) {
           pos = part.start + pos;
-          if (pos > part.end) pos = part.end;
+          if (part.whole) {
+            _current?.noteEnd(pos);
+          } else if (pos > part.end) {
+            pos = part.end;
+          }
         }
         _current?.position = pos;
         state = state.copyWith(position: pos);
@@ -136,7 +140,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     );
     _subscriptions.add(
       _port.durationStream.listen((dur) {
-        if (dur == null || state.part != null) return;
+        // Of a part, only its own.
+        if (dur == null || (state.part?.part.whole ?? true) == false) return;
         _current?.duration = dur;
         state = state.copyWith(duration: dur);
       }),
@@ -156,7 +161,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           if (state.sleepTimer is SleepAtClassEnd) _sleep();
           if (finishedLecture == null) {
             _stopAtEnd();
-          } else if (state.part case PlayingPart(:final list)) {
+          } else if (state.part case PlayingPart(:final list, :final part)) {
+            if (part.whole) _recordCurrentFinished();
             unawaited(_afterParts(list));
           } else if (!_autoplayInFlight) {
             _autoplayInFlight = true;
@@ -193,7 +199,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
         if (index == playing.index || index >= playing.list.parts.length) {
           return;
         }
+        if (_current?.reachedEnd ?? false) _recordCurrentFinished();
         _showPart(PlayingPart(playing.list, index));
+        if (_port.isPlaying) _recordRecent(_current!);
         if (state.sleepTimer is SleepAtClassEnd) _sleep();
       }),
     );
@@ -244,6 +252,11 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     // Hearing a part leaves the listener's own place in the class alone.
     if (current.isPart) return;
     if (current.lecture.id == _finishedId) return;
+    // At the end of a whole class among others, the player may be in the next
+    // one already before it says so.
+    if (current.inParts && (current.reachedEnd || current.position < _justIn)) {
+      return;
+    }
     final now = DateTime.now();
     final last = _lastSavedAt;
     if (!force &&
@@ -282,7 +295,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }) {
     final opensAgain =
         _current?.lecture.id == lecture.id &&
-        _current?.isPart == false &&
+        _current?.inParts == false &&
         !atEnd &&
         seriesId == null;
     if (!inQueue && !opensAgain) ref.read(lectureQueueProvider)?.leave();
@@ -406,7 +419,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<bool> _applyAudioVersion({Duration? at}) async {
     final current = _current;
     if (current == null ||
-        current.isPart ||
+        current.inParts ||
         current.lecture.id == _finishedId) {
       return false;
     }
@@ -489,7 +502,9 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   /// between them, while the app is in the background.
   ///
   /// Hearing a part changes nothing about its class: not the place saved in
-  /// it, nor whether it was heard, nor what was played recently.
+  /// it, nor whether it was heard, nor what was played recently. A
+  /// [ClassPart.whole] class is heard as any other, and the one at [from] goes
+  /// on where the listener stopped in it.
   Future<void> playParts(
     ClassParts list, {
     int from = 0,
@@ -515,20 +530,37 @@ class PlaybackNotifier extends _$PlaybackNotifier {
           AudioClip(
             uri: await _uriOf(p.lecture),
             start: p.start,
-            end: p.end,
+            end: p.whole ? null : p.end,
             mediaId: '${list.id}#$i',
             title: p.title,
             album: list.title,
             artist: p.lecture.subtitle,
           ),
       ];
+      final first = list.parts[from];
+      final at = first.whole
+          ? resumePoint(
+              await _userStateDS.getPlaybackPosition(first.lecture.id),
+            )
+          : null;
       if (superseded()) return;
-      await _port.setClips(clips, initialIndex: from);
+      await _port.setClips(
+        clips,
+        initialIndex: from,
+        initialPosition: at ?? Duration.zero,
+      );
       if (superseded()) return;
       _positionPending = false;
+      if (at != null) {
+        _current?.position = at;
+        state = state.copyWith(position: at);
+      }
       _current?.started = true;
       _checkSleep();
-      if (startPlaying && !_slept) await _port.play();
+      if (startPlaying && !_slept) {
+        await _port.play();
+        if (!superseded()) _recordRecent(_current!);
+      }
       if (!superseded()) state = state.copyWith(isLoading: false, error: null);
     } catch (e, st) {
       if (superseded()) return;
@@ -551,7 +583,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }
 
   void _showPart(PlayingPart playing) {
-    final ClassPart(:lecture, :start) = playing.part;
+    final ClassPart(:lecture, :start, :whole) = playing.part;
     final duration = Duration(seconds: lecture.durationSeconds.round());
     final media = lecture.mediaFor(ref.read(preferredAudioVersionProvider));
     _finishedId = null;
@@ -561,7 +593,8 @@ class PlaybackNotifier extends _$PlaybackNotifier {
       audioVersion: media?.version,
       startAt: start,
       startPlaying: true,
-      isPart: true,
+      inParts: true,
+      isPart: !whole,
     )..position = start;
     state = state.copyWith(
       currentLecture: lecture,
@@ -593,6 +626,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   Future<void> nextPart() async {
     final playing = state.part;
     if (playing == null || playing.isLast) return;
+    _savePosition(force: true);
     await _port.seekToClip(playing.index + 1);
   }
 
@@ -601,6 +635,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
     final playing = state.part;
     if (playing == null) return;
     final began = state.position - playing.part.start < _justBegan;
+    _savePosition(force: true);
     _finishedId = null;
     await _port.seekToClip(
       began && !playing.isFirst ? playing.index - 1 : playing.index,
@@ -608,12 +643,26 @@ class PlaybackNotifier extends _$PlaybackNotifier {
   }
 
   static const _justBegan = Duration(seconds: 5);
+  static const _justIn = Duration(seconds: 2);
+  static const _lastBit = Duration(seconds: 3);
 
   /// Goes on in the class past the end of the part that plays.
   Future<void> keepListening() async {
     final lecture = state.part?.part.lecture;
     if (lecture == null) return;
     await load(lecture, startAt: state.position);
+  }
+
+  /// The whole class that played in a list ended, or as good as.
+  void _recordCurrentFinished() {
+    if (_current case final current?) {
+      unawaited(
+        _recordLectureFinished(
+          current.lecture,
+          durationSeconds: current.duration.inSeconds,
+        ),
+      );
+    }
   }
 
   Future<void> _recordLectureFinished(
@@ -765,7 +814,7 @@ class PlaybackNotifier extends _$PlaybackNotifier {
 
   Future<void> _skip(Duration by) async {
     final part = state.part?.part;
-    if (part == null) {
+    if (part == null || part.whole) {
       return seek(skipTarget(state.position, by, state.duration));
     }
     // Within the part; past its end is the next one.
@@ -844,6 +893,7 @@ class _Current {
     required this.audioVersion,
     required this.startAt,
     required this.startPlaying,
+    this.inParts = false,
     this.isPart = false,
   });
 
@@ -851,6 +901,20 @@ class _Current {
 
   /// Only a part of it plays ([PlaybackNotifier.playParts]).
   final bool isPart;
+
+  /// It plays in a list ([PlaybackNotifier.playParts]), a part or whole.
+  final bool inParts;
+
+  /// A whole class in a list was heard up to its last moments.
+  bool reachedEnd = false;
+
+  /// The player's place in the class is [at]. Back at the start straight after
+  /// the end is the next one's place.
+  void noteEnd(Duration at) {
+    if (reachedEnd && at < PlaybackNotifier._justIn) return;
+    reachedEnd =
+        duration > Duration.zero && at >= duration - PlaybackNotifier._lastBit;
+  }
 
   /// The version open (or being opened).
   String? audioVersion;

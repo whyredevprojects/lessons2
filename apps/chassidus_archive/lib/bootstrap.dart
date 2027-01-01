@@ -149,6 +149,14 @@ Future<void> bootstrapArchive() async {
             token: ref.watch(accountTokenProvider),
             openSignIn: openSignIn,
           ),
+          classesUnder: (ref) {
+            final content =
+                ref.watch(contentDataSourceProvider) as ArchiveContent;
+            return (page) async => [
+              for (final c in content.classesUnder(page))
+                (id: c.id, seconds: c.seconds),
+            ];
+          },
         ),
         ...goalsOverrides(
           store: goals,

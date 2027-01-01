@@ -1,7 +1,7 @@
 name: playlists
 description: >-
-  Playlists of class parts on a topic, chosen by AI on a server: made from the
-  search page, played one part after another, saved, shared and exported.
+  Playlists: the listener's own, of classes, and those on a topic that AI on a
+  server makes of parts of classes.
 publish_to: none
 environment:
   sdk: ^3.13.0

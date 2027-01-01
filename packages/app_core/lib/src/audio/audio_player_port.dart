@@ -25,7 +25,11 @@ abstract interface class AudioPlayerPort {
   /// Opens parts of recordings to play one after another, at the start of
   /// the one at [initialIndex]. Positions and lengths are then the part's
   /// own, and the lock screen has next and previous.
-  Future<void> setClips(List<AudioClip> clips, {int initialIndex = 0});
+  Future<void> setClips(
+    List<AudioClip> clips, {
+    int initialIndex = 0,
+    Duration initialPosition = Duration.zero,
+  });
 
   /// Which clip of [setClips] plays, also when it goes on by itself or from
   /// the lock screen.
@@ -50,7 +54,7 @@ class AudioClip {
   const AudioClip({
     required this.uri,
     required this.start,
-    required this.end,
+    this.end,
     required this.mediaId,
     required this.title,
     this.album,
@@ -59,7 +63,9 @@ class AudioClip {
 
   final Uri uri;
   final Duration start;
-  final Duration end;
+
+  /// Null for the end of the audio.
+  final Duration? end;
   final String mediaId;
   final String title;
   final String? album;

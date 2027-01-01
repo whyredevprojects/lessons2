@@ -83,6 +83,7 @@ abstract class TestKeys {
   // Bottom nav / NavigationRail destinations
   static const navHome = Key('nav_home');
   static const navSearch = Key('nav_search');
+  static const navPlaylists = Key('nav_playlists');
   static const navGoals = Key('nav_goals');
   static const navFavorites = Key('nav_favorites');
 

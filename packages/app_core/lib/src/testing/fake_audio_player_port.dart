@@ -21,6 +21,7 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
   // Call recordings — tests assert on these.
   final List<Uri> setSourceCalls = [];
   final List<List<AudioClip>> setClipsCalls = [];
+  Duration? clipsStartedAt;
   int playCount = 0;
   int pauseCount = 0;
   int stopCount = 0;
@@ -60,8 +61,13 @@ class FakeAudioPlayerPort implements AudioPlayerPort {
   Stream<int?> get clipIndexStream => _clipIndex.stream;
 
   @override
-  Future<void> setClips(List<AudioClip> clips, {int initialIndex = 0}) async {
+  Future<void> setClips(
+    List<AudioClip> clips, {
+    int initialIndex = 0,
+    Duration initialPosition = Duration.zero,
+  }) async {
     setClipsCalls.add(clips);
+    clipsStartedAt = initialPosition;
     emitClipIndex(initialIndex);
     _processing.add(AudioProcessingState.ready);
   }

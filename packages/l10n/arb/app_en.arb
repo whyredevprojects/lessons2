@@ -1394,7 +1394,11 @@
   "searchedFor": "Searched for: {text}",
   "@searchedFor": {
     "description": "What was looked for in place of what was typed: this week's parsha by its name",
-    "placeholders": {"text": {"type": "String"}}
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
   },
   "searchInside": "Inside the classes",
   "searchByAi": "Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.",
@@ -1593,7 +1597,6 @@
       }
     }
   },
-  "playlistBusy": "Choosing parts…",
   "playlistOpen": "Your playlists on this",
   "playlistNone": "Nothing was found on this in {languages} so far. More classes can be searched inside every week, so there may be something later.",
   "@playlistNone": {
@@ -1621,7 +1624,7 @@
     }
   },
   "playlistFirstAgain": "Play the first playlist again",
-  "playlistAnother": "Another playlist",
+  "playlistAnother": "Make another",
   "playlistGoOn": "Go on, part {number}",
   "@playlistGoOn": {
     "placeholders": {
@@ -1685,14 +1688,6 @@
   "playlistNextPart": "Next part",
   "playlistPreviousPart": "Previous part",
   "playlistsTitle": "Your playlists",
-  "playlistsAll": "All {count} topics",
-  "@playlistsAll": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "playlistsCount": "{count, plural, =1{1 playlist} other{{count} playlists}}",
   "@playlistsCount": {
     "placeholders": {
@@ -1701,9 +1696,7 @@
       }
     }
   },
-  "playlistsEmpty": "You have no playlists yet. Search for a topic, and make one from what is found.",
   "playlistsFailed": "Your playlists didn’t load.",
-  "playlistHear": "Hear something about",
   "playlistTopicParsha": "This week’s parsha",
   "playlistTopicJoy": "Joy",
   "playlistTopicDavening": "Davening",
@@ -1742,5 +1735,106 @@
         "type": "String"
       }
     }
-  }
+  },
+  "playlistsTab": "Playlists",
+  "playlistWithAi": "Make one with AI",
+  "playlistWithAiHow": "Name a topic, and AI picks parts of classes on it.",
+  "playlistNeedsAccount": "You need to sign in for this.",
+  "playlistOwn": "Make your own",
+  "playlistOwnHow": "Pick the classes yourself.",
+  "playlistsWithAi": "Made with AI",
+  "playlistsAllOf": "Show all {count}",
+  "@playlistsAllOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsOnDevice": "Kept on this device.",
+  "playlistAiTitle": "Make a playlist with AI",
+  "playlistAbout": "What would you like to hear about?",
+  "playlistWaiting": "Choosing parts. This can take a minute, and you can leave this page meanwhile.",
+  "playlistBusyOn": "Choosing parts on {topic}…",
+  "@playlistBusyOn": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistReady": "Your playlist on {topic} is ready",
+  "@playlistReady": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistAnotherHow": "Other parts on the same topic. This playlist stays.",
+  "playlistSave": "Save to your playlists",
+  "playlistSaved": "Saved to your playlists",
+  "playlistIsSaved": "In your playlists",
+  "playlistFromSearch": "Turn this into a playlist",
+  "playlistAddTo": "Add to playlist",
+  "playlistNew": "New playlist",
+  "playlistCreate": "Create",
+  "playlistAdded": "Added to {name}",
+  "@playlistAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistAlready": "Already in {name}",
+  "@playlistAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTooMany": "These are {count} classes, too many to add at once. Choose a smaller part.",
+  "@playlistTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNothingToAdd": "There are no classes here to add.",
+  "playlistAddClasses": "Add classes",
+  "playlistOwnEmpty": "Nothing is here yet. Open a class, or any page of classes, and tap “Add to playlist”.",
+  "playlistGoOnAt": "Go on, {number} of {count}",
+  "@playlistGoOnAt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistPlace": "{number} of {count}",
+  "@playlistPlace": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistEdit": "Edit",
+  "playlistEditDone": "Done",
+  "playlistMove": "Move",
+  "playlistRemoved": "Removed",
+  "playlistOwnDeleteDetail": "The classes themselves stay in the library.",
+  "playlistGone": "This playlist was deleted",
+  "playlistNotHere": "This class isn’t in the app.",
+  "playlistWaitingHere": "Choosing parts. This can take a minute.",
+  "playlistFromSearchHow": "AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI."
 }

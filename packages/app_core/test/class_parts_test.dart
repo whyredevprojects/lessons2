@@ -160,4 +160,48 @@ void main() {
     expect(state().currentLecture!.id, 'z');
     expect(state().part, isNull);
   });
+
+  group('a whole class in a list', () {
+    final whole = ClassParts(
+      id: 'mine',
+      title: 'For the road',
+      parts: [
+        ClassPart.whole(lec('a')),
+        ClassPart.whole(lec('b')),
+        part('c', 10, 40),
+      ],
+    );
+    final length = s(lec('a').durationSeconds.round());
+
+    test('has no end but its own, and goes on where it was left', () async {
+      await user.savePlaybackPosition('a', s(30), duration: length);
+      await player().playParts(whole);
+      await settle();
+      expect(port.setClipsCalls.single.map((x) => x.end), [null, null, s(40)]);
+      expect(port.clipsStartedAt, s(30));
+      expect(state().position, s(30));
+    });
+
+    test('was heard once it ended, though not when it was skipped', () async {
+      await player().playParts(whole);
+      port.emitPosition(length - s(1));
+      // The next one's place, before the player says it is there.
+      port.emitPosition(Duration.zero);
+      port.emitClipIndex(1);
+      await settle();
+      expect(user.completions.single, startsWith('markCompleted:a'));
+      expect(await user.getPlaybackPosition('a'), isNull);
+      port.emitPosition(s(20));
+      await settle();
+      await player().nextPart();
+      await settle();
+      expect(user.completions, hasLength(1));
+      expect((await user.getPlaybackPosition('b'))!.position, s(20));
+      expect(state().currentLecture!.id, 'c');
+      port.emitPosition(s(29));
+      port.emitProcessingState(AudioProcessingState.completed);
+      await settle();
+      expect(user.completions, hasLength(1));
+    });
+  });
 }

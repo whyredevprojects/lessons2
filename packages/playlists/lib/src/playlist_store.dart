@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:app_services/app_services.dart' show openWholeBox;
 import 'package:hive_ce/hive_ce.dart';
 
-/// What this device keeps of playlists: the playlists themselves are with the
-/// account.
+/// What this device keeps of playlists: the listener's own, and of those that
+/// AI made, which are with the account, what was heard.
 abstract interface class PlaylistStore {
   /// The parts heard ([PlaylistPart.key]), the last one last.
   List<String> get heard;
@@ -18,6 +18,11 @@ abstract interface class PlaylistStore {
   /// The languages last asked for; null before a choice.
   List<String>? get languages;
   Future<void> saveLanguages(List<String> codes);
+
+  /// The listener's own, each encoded.
+  Iterable<String> get mine;
+  Future<void> saveMine(String id, String encoded);
+  Future<void> deleteMine(String id);
 }
 
 /// In memory: tests, and the default before an app overrides it.
@@ -28,6 +33,14 @@ class MemoryPlaylistStore implements PlaylistStore {
   Map<int, int> places = {};
   @override
   List<String>? languages;
+  final _mine = <String, String>{};
+
+  @override
+  Iterable<String> get mine => _mine.values;
+  @override
+  Future<void> saveMine(String id, String encoded) async => _mine[id] = encoded;
+  @override
+  Future<void> deleteMine(String id) async => _mine.remove(id);
 
   @override
   Future<void> saveHeard(List<String> keys) async => heard = keys;
@@ -46,6 +59,7 @@ class HivePlaylistStore implements PlaylistStore {
   static const _heard = 'heard';
   static const _places = 'places';
   static const _languages = 'languages';
+  static const _mine = 'mine:';
 
   final Box<String> _box;
 
@@ -79,4 +93,15 @@ class HivePlaylistStore implements PlaylistStore {
   @override
   Future<void> saveLanguages(List<String> codes) =>
       _box.put(_languages, jsonEncode(codes));
+
+  @override
+  Iterable<String> get mine => [
+    for (final key in _box.keys)
+      if (key is String && key.startsWith(_mine)) _box.get(key)!,
+  ];
+  @override
+  Future<void> saveMine(String id, String encoded) =>
+      _box.put('$_mine$id', encoded);
+  @override
+  Future<void> deleteMine(String id) => _box.delete('$_mine$id');
 }

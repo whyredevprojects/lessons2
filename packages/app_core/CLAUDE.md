@@ -262,6 +262,9 @@ changing the player.
     class there.
   - Hearing a part completes nothing, saves no place, and adds no recent or
     automatic download: it isn't listening to the class.
+  - A whole class in the list (`ClassPart.whole`) is listened to as ever: its
+    place, recents and completion are kept. The player can be in the next one
+    before it says so, so its first moments are never taken for the class's.
   - Whoever gave the list says what follows it (`ClassParts.after`), asked only
     while autoplay is on. The core counts nothing of what was heard.
 - **The sleep timer** (`playback/sleep_timer.dart`) is part of the player, as

@@ -75,13 +75,15 @@ class PlaybackMiniPlayer extends ConsumerWidget {
           title: directed(part.title),
           subtitle: joinIsolated([
             list.title,
-            context.l10n.playlistPartOf(index + 1, list.parts.length),
+            part.whole
+                ? context.l10n.playlistPlace(index + 1, list.parts.length)
+                : context.l10n.playlistPartOf(index + 1, list.parts.length),
             ?part.lecture.subtitle,
           ]),
           isPlaying: state.isPlaying,
           isLoading: state.isLoading,
           position: into < Duration.zero ? Duration.zero : into,
-          duration: part.length,
+          duration: part.whole ? state.duration : part.length,
           speed: state.speed,
           onPlayPause: () =>
               state.isPlaying ? notifier.pause() : notifier.play(),
@@ -91,7 +93,7 @@ class PlaybackMiniPlayer extends ConsumerWidget {
           onStop: notifier.stop,
           onPreviousPart: notifier.previousPart,
           onNextPart: playing.isLast ? null : notifier.nextPart,
-          onKeepListening: notifier.keepListening,
+          onKeepListening: part.whole ? null : notifier.keepListening,
           onSeek: (to) => notifier.seek(part.start + to),
           onSetSpeed: notifier.setSpeed,
           onSleepTimer: () => showSleepTimer(context),
