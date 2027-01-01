@@ -1,3 +1,4 @@
+import 'package:app_shell/app_shell.dart' show MoreAiInterest;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -167,6 +168,9 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       };
       // No request for money here: the stores allow it only to registered
       // nonprofits (chassidus_archive's store/play-answers.md).
+      final theirs =
+          refusal == AnswerRefusal.userDay ||
+          refusal == AnswerRefusal.userMonth;
       return [
         _Note('$said ${words.answerBack(_when(back.toLocal()))}'),
         if (answers.ownAi case final page?) ...[
@@ -176,6 +180,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
             child: Text(words.answerOwnAiHow(ltr('${page.host}${page.path}'))),
           ),
         ],
+        if (theirs) const MoreAiInterest(),
       ];
     }
     if (!now.signedIn || refusal == AnswerRefusal.signIn) {

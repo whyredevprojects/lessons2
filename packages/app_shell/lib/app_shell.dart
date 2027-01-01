@@ -13,3 +13,4 @@ export 'src/router/library_tab.dart' show LibraryTab;
 export 'src/widgets/app_menu.dart' show AppMenu;
 export 'src/widgets/class_link_host.dart';
 export 'src/widgets/privacy_policy_button.dart';
+export 'src/widgets/write_to_us.dart';

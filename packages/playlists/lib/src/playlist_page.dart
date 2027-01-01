@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
+import 'package:app_shell/app_shell.dart' show MoreAiInterest;
 import 'package:app_shell/lecture_library.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_models/data_models.dart';
@@ -358,6 +359,7 @@ class _PlaylistState extends ConsumerState<_Playlist> {
                       child: Text(said),
                     ),
                   ),
+              if (_refusal?.isTheirs ?? false) const MoreAiInterest(),
               if (_usedUp) _usedUpCard(words),
               const SizedBox(height: 4),
               OutlinedButton.icon(

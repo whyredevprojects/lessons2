@@ -80,6 +80,14 @@ donations outside its billing only for a tax-exempt organization, and Apple only
 an approved nonprofit; Google blocked AnkiDroid's updates over one such link in
 August 2026.
 
+**"Want more?" sells nothing.** Someone who used up their own AI for the day or the
+month is asked to email us if they would pay for more (`MoreAiInterest` in
+`packages/app_shell`). There is no price, no way to pay and no link to one, in the
+app or by email: both stores forbid leading to a payment outside their own billing.
+If it is ever sold, it is through Google Play's billing and Apple's in-app purchase,
+and the answers here change first. Most of the texts' licenses don't allow
+commercial use, so check those first too.
+
 ## App content
 
 | Form | Answer |

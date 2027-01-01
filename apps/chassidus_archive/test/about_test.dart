@@ -1,4 +1,4 @@
-import 'package:app_shell/app_shell.dart' show PrivacyPolicyButton;
+import 'package:app_shell/app_shell.dart' show EmailButton, PrivacyPolicyButton;
 import 'package:chassidus_archive/src/archive_library.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +25,11 @@ void main() {
     final button = find.byType(PrivacyPolicyButton);
     await tester.ensureVisible(button);
     expect(find.textContaining('/about/privacy'), findsOneWidget);
+    expect(find.text('Feedback'), findsOneWidget);
+    expect(
+      tester.widget<EmailButton>(find.byType(EmailButton)).address,
+      'admin@torahlearningtools.com',
+    );
   });
 
   // By these names google_fonts finds them; without them it would fetch.

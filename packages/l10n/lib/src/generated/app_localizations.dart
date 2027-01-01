@@ -809,6 +809,48 @@ abstract class AppLocalizations {
   /// **'Privacy policy: {address}'**
   String privacyPolicy(String address);
 
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'An idea, a mistake, something that doesn’t work: we’d like to hear it.'**
+  String get feedbackDetail;
+
+  /// No description provided for @feedbackWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {address}'**
+  String feedbackWrite(String address);
+
+  /// No description provided for @emailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app opened. The address is copied.'**
+  String get emailCopied;
+
+  /// No description provided for @moreAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Want more?'**
+  String get moreAiTitle;
+
+  /// No description provided for @moreAiDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re thinking of offering extra AI for a fee. It isn’t available yet, but if enough people want it, we’ll build it. Interested? Let us know.'**
+  String get moreAiDetail;
+
+  /// No description provided for @moreAiWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {address}'**
+  String moreAiWrite(String address);
+
   /// No description provided for @setStartScreen.
   ///
   /// In en, this message translates to:

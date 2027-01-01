@@ -634,6 +634,32 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get feedbackTitle => 'משוב';
+
+  @override
+  String get feedbackDetail => 'רעיון, טעות, משהו שלא עובד: נשמח לשמוע.';
+
+  @override
+  String feedbackWrite(String address) {
+    return 'לכתוב אל $address';
+  }
+
+  @override
+  String get emailCopied => 'לא נפתחה אפליקציית דוא״ל. הכתובת הועתקה.';
+
+  @override
+  String get moreAiTitle => 'רוצים עוד?';
+
+  @override
+  String get moreAiDetail =>
+      'אנו שוקלים להציע שימוש נוסף ב־AI בתשלום. זה עדיין לא קיים, אבל אם יהיו מספיק מעוניינים, נבנה את זה. מעוניינים? נשמח לדעת.';
+
+  @override
+  String moreAiWrite(String address) {
+    return 'לכתוב אל $address';
+  }
+
+  @override
   String get setStartScreen => 'קביעת מסך הפתיחה';
 
   @override

@@ -203,7 +203,11 @@ void main() {
           FakeDownloadSettingsRepository(),
         ),
         libraryConfigProvider.overrideWithValue(
-          LibraryConfig(tabs: [classSearchTab()], slimNavigation: true),
+          LibraryConfig(
+            tabs: [classSearchTab()],
+            slimNavigation: true,
+            contact: 'us@example.org',
+          ),
         ),
         classSearchSourceProvider.overrideWithValue(source),
         classAnswersProvider.overrideWithValue(answers),
@@ -515,6 +519,11 @@ void main() {
       expect(find.textContaining(says), findsOneWidget);
       expect(find.textContaining('There will be more from'), findsOneWidget);
       expect(find.textContaining('example.org/ai'), findsOneWidget);
+      // Only who used up their own is asked about more.
+      expect(
+        find.textContaining('us@example.org'),
+        why.name.startsWith('user') ? findsOneWidget : findsNothing,
+      );
     });
   }
 
