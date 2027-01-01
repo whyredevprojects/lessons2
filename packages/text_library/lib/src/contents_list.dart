@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:text_shell/text_shell.dart';
-import 'package:ui/ui.dart' show Pickable, Picking, Picks;
+import 'package:ui/ui.dart' show ListRow, Pickable, Picking, Picks;
 
 import 'library.dart';
 import 'library_providers.dart';
@@ -87,26 +87,32 @@ class ContentsList extends ConsumerWidget {
                       ),
                       SliverList.builder(
                         itemCount: nodes.length,
-                        itemBuilder: (context, i) => Pickable(
-                          picks: picks,
-                          id: _nodeId(nodes[i]),
-                          title: nodes[i].name,
-                          subtitle: context.l10n.chapterCount(
-                            nodes[i].chapterCount,
+                        itemBuilder: (context, i) => ListRow(
+                          last: i == nodes.length - 1 && named.isEmpty,
+                          child: Pickable(
+                            picks: picks,
+                            id: _nodeId(nodes[i]),
+                            title: nodes[i].name,
+                            subtitle: context.l10n.chapterCount(
+                              nodes[i].chapterCount,
+                            ),
+                            child: _NodeTile(nodes[i]),
                           ),
-                          child: _NodeTile(nodes[i]),
                         ),
                       ),
                       SliverList.builder(
                         itemCount: named.length,
-                        itemBuilder: (context, i) => Pickable(
-                          picks: picks,
-                          id: named[i].key,
-                          title: named[i].name,
-                          child: _ChapterTile(
-                            named[i],
-                            classes(named[i].key),
-                            bookHasClasses: bookHasClasses,
+                        itemBuilder: (context, i) => ListRow(
+                          last: i == named.length - 1,
+                          child: Pickable(
+                            picks: picks,
+                            id: named[i].key,
+                            title: named[i].name,
+                            child: _ChapterTile(
+                              named[i],
+                              classes(named[i].key),
+                              bookHasClasses: bookHasClasses,
+                            ),
                           ),
                         ),
                       ),

@@ -6,6 +6,7 @@ import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
 import '../utils/relative_time.dart';
+import '../widgets/list_row.dart';
 
 class RecentsScreen extends StatelessWidget {
   final List<RecentItem> recents;
@@ -49,16 +50,19 @@ class RecentsScreen extends StatelessWidget {
         itemCount: recents.length,
         itemBuilder: (context, index) {
           final item = recents[index];
-          return ListTile(
-            key: TestKeys.recentsItemTile(item.targetKey),
-            leading: const Icon(Icons.history),
-            title: Text(
-              item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          return ListRow(
+            last: index == recents.length - 1,
+            child: ListTile(
+              key: TestKeys.recentsItemTile(item.targetKey),
+              leading: const Icon(Icons.history),
+              title: Text(
+                item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(relativeTime(context.l10n, item.playedAt)),
+              onTap: () => onItemTapped(item),
             ),
-            subtitle: Text(relativeTime(context.l10n, item.playedAt)),
-            onTap: () => onItemTapped(item),
           );
         },
       ),

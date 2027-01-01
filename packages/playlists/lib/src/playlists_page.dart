@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui/ui.dart' show TestKeys;
+import 'package:ui/ui.dart' show ListRow, TestKeys;
 
 import 'my_playlist.dart';
 import 'my_playlists.dart';
@@ -140,10 +140,12 @@ class _FewState extends State<_Few> {
     final rows = widget.rows;
     // A button to show one more would take as much room as it.
     final all = _all || rows.length <= _Few._shown + 1;
+    final shown = all ? rows : rows.sublist(0, _Few._shown);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ...all ? rows : rows.take(_Few._shown),
+        for (final (i, row) in shown.indexed)
+          ListRow(last: i == shown.length - 1, child: row),
         if (!all)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'download_button.dart';
 import 'lecture_length_with_download_mark.dart';
+import 'list_row.dart';
 
 class LectureTileView extends StatelessWidget {
   final Lecture lecture;
@@ -50,18 +51,24 @@ class LectureTileView extends StatelessWidget {
     );
 
     if (fraction == null) return tile;
+    // In place of the line between rows, where there is one.
+    final rows = ListRowTheme.maybeOf(context);
 
     return Stack(
       children: [
         tile,
         Positioned(
-          left: 0,
-          right: 0,
+          left: rows == null ? 0 : 16,
+          right: rows == null ? 0 : 16,
           bottom: 0,
           // Time runs left to right in every language.
           child: Directionality(
             textDirection: TextDirection.ltr,
-            child: LinearProgressIndicator(value: fraction, minHeight: 2),
+            child: LinearProgressIndicator(
+              value: fraction,
+              minHeight: 2,
+              backgroundColor: rows?.line,
+            ),
           ),
         ),
       ],

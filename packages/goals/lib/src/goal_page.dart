@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui/ui.dart' show SliverMoreGroup, TestKeys;
+import 'package:ui/ui.dart' show ListRow, SliverMoreGroup, TestKeys;
 
 import 'goal.dart';
 import 'goal_kind.dart';
@@ -134,7 +134,10 @@ class GoalPage extends ConsumerWidget {
                 if (status != null) ...[
                   SliverList.builder(
                     itemCount: todo.length,
-                    itemBuilder: (_, i) => row(todo[i]),
+                    itemBuilder: (_, i) => ListRow(
+                      last: i == todo.length - 1,
+                      child: row(todo[i]),
+                    ),
                   ),
                   if (done.isNotEmpty)
                     SliverMoreGroup(
@@ -142,7 +145,10 @@ class GoalPage extends ConsumerWidget {
                       itemCount: done.length,
                       initiallyExpanded: todo.isEmpty,
                       togglePadding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemBuilder: (_, i) => row(done[i]),
+                      itemBuilder: (_, i) => ListRow(
+                        last: i == done.length - 1,
+                        child: row(done[i]),
+                      ),
                     ),
                 ],
                 const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -285,7 +291,12 @@ class _GroupRowState extends ConsumerState<_GroupRow> {
         if (_open)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 24),
-            child: Column(children: [for (final i in items) widget.row(i)]),
+            child: Column(
+              children: [
+                for (final i in items)
+                  ListRow(last: i == items.last, child: widget.row(i)),
+              ],
+            ),
           ),
       ],
     );

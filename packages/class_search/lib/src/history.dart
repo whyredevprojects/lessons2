@@ -1,5 +1,6 @@
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart' show ListRow;
 
 import 'answer_source.dart';
 import 'share_answer.dart';
@@ -85,41 +86,44 @@ class History extends StatelessWidget {
             ),
           ),
           for (final one in shown)
-            ListTile(
+            ListRow(
               key: ValueKey(one.id),
-              contentPadding: const EdgeInsetsDirectional.only(
-                start: 16,
-                end: 4,
-              ),
-              title: Text(
-                directed(one.question),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                joinIsolated([
-                  dates.formatShortMonthDay(one.at),
-                  if (one.answer.link != null) words.answerPublicTag,
-                ]),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (one.answer.paragraphs.isNotEmpty && !one.reported)
-                    ShareAnswer.row(
-                      question: one.question,
-                      link: one.answer.link,
-                      share: () => share(one.id),
-                      onLink: (link) => onLink(one.id, link),
+              last: one == shown.last,
+              child: ListTile(
+                contentPadding: const EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 4,
+                ),
+                title: Text(
+                  directed(one.question),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  joinIsolated([
+                    dates.formatShortMonthDay(one.at),
+                    if (one.answer.link != null) words.answerPublicTag,
+                  ]),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (one.answer.paragraphs.isNotEmpty && !one.reported)
+                      ShareAnswer.row(
+                        question: one.question,
+                        link: one.answer.link,
+                        share: () => share(one.id),
+                        onLink: (link) => onLink(one.id, link),
+                      ),
+                    IconButton(
+                      tooltip: words.historyDelete(isolated(one.question)),
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _delete(context, one),
                     ),
-                  IconButton(
-                    tooltip: words.historyDelete(isolated(one.question)),
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _delete(context, one),
-                  ),
-                ],
+                  ],
+                ),
+                onTap: () => onOpen(one),
               ),
-              onTap: () => onOpen(one),
             ),
           if (shown.length < saved.length || saved.length > 1)
             Padding(

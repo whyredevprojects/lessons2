@@ -124,18 +124,21 @@ class DownloadsPage extends ConsumerWidget {
           ),
         ),
         for (final d in active)
-          ListTile(
-            title: Text(d.title),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: LinearProgressIndicator(
-                value: (d.progress ?? 0) > 0 ? d.progress : null,
+          ListRow(
+            last: d == active.last,
+            child: ListTile(
+              title: Text(d.title),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: LinearProgressIndicator(
+                  value: (d.progress ?? 0) > 0 ? d.progress : null,
+                ),
               ),
-            ),
-            trailing: IconButton(
-              icon: const Icon(Icons.close),
-              tooltip: context.l10n.cancelDownload,
-              onPressed: () => service.cancel(d.lectureId),
+              trailing: IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: context.l10n.cancelDownload,
+                onPressed: () => service.cancel(d.lectureId),
+              ),
             ),
           ),
         const Divider(height: 32),
@@ -152,14 +155,17 @@ class DownloadsPage extends ConsumerWidget {
           child: Text(context.l10n.classCount(completed.length)),
         ),
         for (final d in completed)
-          ListTile(
-            leading: const Icon(Icons.offline_pin_outlined),
-            title: Text(d.title),
-            subtitle: _FileSize(d.lectureId),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: context.l10n.removeDownload,
-              onPressed: () => service.delete(d.lectureId),
+          ListRow(
+            last: d == completed.last,
+            child: ListTile(
+              leading: const Icon(Icons.offline_pin_outlined),
+              title: Text(d.title),
+              subtitle: _FileSize(d.lectureId),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: context.l10n.removeDownload,
+                onPressed: () => service.delete(d.lectureId),
+              ),
             ),
           ),
         Padding(
