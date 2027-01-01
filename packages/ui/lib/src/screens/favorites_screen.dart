@@ -5,6 +5,7 @@ import 'package:l10n/l10n.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/list_row.dart';
 
 class FavoritesScreen extends StatelessWidget {
   final List<FavoriteItem> favorites;
@@ -58,15 +59,18 @@ class FavoritesScreen extends StatelessWidget {
         itemCount: favorites.length,
         itemBuilder: (context, index) {
           final item = favorites[index];
-          return ListTile(
-            key: TestKeys.favoriteItemTile(item.targetKey),
-            leading: const Icon(Icons.favorite, color: Colors.red),
-            title: Text(
-              item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          return ListRow(
+            last: index == favorites.length - 1,
+            child: ListTile(
+              key: TestKeys.favoriteItemTile(item.targetKey),
+              leading: const Icon(Icons.favorite, color: Colors.red),
+              title: Text(
+                item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: () => onItemTapped(item),
             ),
-            onTap: () => onItemTapped(item),
           );
         },
       ),

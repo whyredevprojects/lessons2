@@ -77,6 +77,10 @@ likes.
   `extra` flag, or `NavigationTagScreen.isExtra`); `SeriesScreen` and
   `LectureScreen` take a `notice` slot. Which pages are extra content is
   app_shell's call, not this package's.
+- `ListRow` — a row of a long list, set apart from the next by a line and
+  tighter title lines, in an app whose theme has a `ListRowTheme` (the
+  Archive's); elsewhere it changes nothing. Every page's list of `ListTile`s
+  goes through it; home, settings, sheets and grids don't.
 - `Picking` / `Pickable` — picking several items of a list, by a long press
   or a button, with a bar of what to do with them. Its picks end with the
   page, and Back ends them first.

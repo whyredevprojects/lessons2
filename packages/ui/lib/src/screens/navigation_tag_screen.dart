@@ -6,6 +6,7 @@ import 'package:ui/src/utils/duration_utils.dart';
 import 'package:ui/src/utils/responsive_utils.dart';
 
 import '../test_keys.dart';
+import '../widgets/list_row.dart';
 import '../widgets/more_group.dart';
 import '../widgets/picking.dart';
 
@@ -74,16 +75,22 @@ class NavigationTagScreen extends StatelessWidget {
         if (isExtra(c)) c,
     ];
 
-    Widget tile(NavigationChild child) => _NavigationChildTile(
-      child: child,
-      onTap: () => onChildTapped(child),
-      onPlayTapped: onPlayTapped != null && child is LectureChild
-          ? () => onPlayTapped!(child)
-          : null,
-      lectureTileBuilder: lectureTileBuilder,
-      inGrid: columns > 1,
-      picks: picks,
-    );
+    Widget tile(List<NavigationChild> list, int index) {
+      final child = list[index];
+      final tile = _NavigationChildTile(
+        child: child,
+        onTap: () => onChildTapped(child),
+        onPlayTapped: onPlayTapped != null && child is LectureChild
+            ? () => onPlayTapped!(child)
+            : null,
+        lectureTileBuilder: lectureTileBuilder,
+        inGrid: columns > 1,
+        picks: picks,
+      );
+      return columns > 1
+          ? tile
+          : ListRow(last: index == list.length - 1, child: tile);
+    }
 
     final header = this.header;
     final grid = columns == 1
@@ -108,7 +115,7 @@ class NavigationTagScreen extends StatelessWidget {
           if (grid == null)
             SliverList.builder(
               itemCount: main.length,
-              itemBuilder: (context, index) => tile(main[index]),
+              itemBuilder: (context, index) => tile(main, index),
             )
           else if (main.isNotEmpty)
             SliverPadding(
@@ -116,7 +123,7 @@ class NavigationTagScreen extends StatelessWidget {
               sliver: SliverGrid.builder(
                 gridDelegate: grid,
                 itemCount: main.length,
-                itemBuilder: (context, index) => tile(main[index]),
+                itemBuilder: (context, index) => tile(main, index),
               ),
             ),
           if (extras.isNotEmpty)
@@ -135,7 +142,7 @@ class NavigationTagScreen extends StatelessWidget {
                       hPad,
                       hPad,
                     ),
-              itemBuilder: (context, index) => tile(extras[index]),
+              itemBuilder: (context, index) => tile(extras, index),
             ),
         ],
       ),

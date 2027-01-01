@@ -168,22 +168,28 @@ class _MyPlaylistPageState extends ConsumerState<MyPlaylistPage> {
                       itemBuilder: (context, i) => Material(
                         key: ValueKey(list.items[i].key),
                         color: Theme.of(context).colorScheme.surface,
-                        child: _ItemRow(
-                          list.items[i],
-                          number: i + 1,
-                          playing: false,
-                          onRemove: () => _remove(list, i),
+                        child: ListRow(
+                          last: i == list.items.length - 1,
+                          child: _ItemRow(
+                            list.items[i],
+                            number: i + 1,
+                            playing: false,
+                            onRemove: () => _remove(list, i),
+                          ),
                         ),
                       ),
                     )
                   else
                     SliverList.builder(
                       itemCount: list.items.length,
-                      itemBuilder: (context, i) => _ItemRow(
-                        list.items[i],
-                        number: i + 1,
-                        playing: playing?.$1 == list.items[i].key,
-                        onPlay: () => _play(list, i),
+                      itemBuilder: (context, i) => ListRow(
+                        last: i == list.items.length - 1,
+                        child: _ItemRow(
+                          list.items[i],
+                          number: i + 1,
+                          playing: playing?.$1 == list.items[i].key,
+                          onPlay: () => _play(list, i),
+                        ),
                       ),
                     ),
                 ],

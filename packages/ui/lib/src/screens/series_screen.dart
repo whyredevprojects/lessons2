@@ -8,6 +8,7 @@ import 'package:ui/src/utils/responsive_utils.dart';
 import '../test_keys.dart';
 import '../widgets/download_button.dart';
 import '../widgets/lecture_length_with_download_mark.dart';
+import '../widgets/list_row.dart';
 import '../widgets/more_group.dart';
 import '../widgets/picking.dart';
 
@@ -82,7 +83,7 @@ class SeriesScreen extends StatelessWidget {
           );
 
     // Numbered on from the main list, so numbers stay unique.
-    Widget row(Lecture lecture, int number) {
+    Widget row(Lecture lecture, int number, {required bool last}) {
       final status = downloadStatusOf?.call(lecture);
       final tile = ListTile(
         key: TestKeys.seriesLectureTile(lecture.id),
@@ -107,14 +108,19 @@ class SeriesScreen extends StatelessWidget {
         onTap: () => onLectureTapped(lecture),
         contentPadding: EdgeInsets.zero,
       );
-      return Pickable(
-        picks: picks,
-        id: UserTarget.lecture(lecture.id).key,
-        title: lecture.title,
-        subtitle: lecture.durationSeconds > 0
-            ? formatLength(context.l10n, lecture.durationSeconds)
-            : null,
-        child: tile,
+      return ListRow(
+        last: last,
+        // The list has the page's margins already.
+        inset: 0,
+        child: Pickable(
+          picks: picks,
+          id: UserTarget.lecture(lecture.id).key,
+          title: lecture.title,
+          subtitle: lecture.durationSeconds > 0
+              ? formatLength(context.l10n, lecture.durationSeconds)
+              : null,
+          child: tile,
+        ),
       );
     }
 
@@ -191,7 +197,8 @@ class SeriesScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: hPad),
             sliver: SliverList.builder(
               itemCount: main.length,
-              itemBuilder: (context, index) => row(main[index], index + 1),
+              itemBuilder: (context, index) =>
+                  row(main[index], index + 1, last: index == main.length - 1),
             ),
           ),
           if (extras.isNotEmpty)
@@ -202,8 +209,11 @@ class SeriesScreen extends StatelessWidget {
               collapsible: main.isNotEmpty,
               togglePadding: EdgeInsets.symmetric(horizontal: hPad),
               itemsPadding: EdgeInsets.symmetric(horizontal: hPad),
-              itemBuilder: (context, index) =>
-                  row(extras[index], main.length + index + 1),
+              itemBuilder: (context, index) => row(
+                extras[index],
+                main.length + index + 1,
+                last: index == extras.length - 1,
+              ),
             ),
           SliverPadding(padding: EdgeInsets.only(bottom: hPad)),
         ],
