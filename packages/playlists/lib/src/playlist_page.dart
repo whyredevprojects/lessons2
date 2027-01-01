@@ -510,6 +510,7 @@ class _PartRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.l10n;
     final lecture = part.lecture;
+    final language = words.languageName(part.language);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -523,7 +524,8 @@ class _PartRow extends ConsumerWidget {
           subtitle: Text(
             joinIsolated([
               ?lecture?.subtitle,
-              words.languageName(part.language),
+              // The teacher's line has the class's language in some apps.
+              if (!(lecture?.subtitle?.contains(language) ?? false)) language,
               ltr(clockTime(part.length)),
               if (heard) words.playlistPartHeard,
             ]),
