@@ -1096,7 +1096,7 @@ final class ReaderShiurStartProvider
   }
 }
 
-String _$readerShiurStartHash() => r'bead57f842a90d21a370b1cc87a394b7e2f0d160';
+String _$readerShiurStartHash() => r'b001a38e37cb5f95f580d534a9e422bc49119fb1';
 
 /// Where the reader's shiur on chapter [key] is started or gone on with
 /// ([shiurStart]): the place of the class in the player when it is one of its
