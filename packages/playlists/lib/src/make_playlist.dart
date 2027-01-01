@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:app_shell/app_shell.dart' show LibraryConfig;
+import 'package:app_shell/app_shell.dart' show LibraryConfig, MoreAiInterest;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
@@ -94,6 +94,7 @@ class _MakePlaylistPageState extends ConsumerState<MakePlaylistPage> {
                     child: Text(said),
                   ),
                 ),
+              if (now.refusal?.isTheirs ?? false) const MoreAiInterest(),
               if (now.busy)
                 Semantics(
                   liveRegion: true,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_shell/app_shell.dart' show MoreAiInterest;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,6 +115,7 @@ class _AskState extends ConsumerState<_Ask> {
                     child: Text(said),
                   ),
                 ),
+              if (now.refusal?.isTheirs ?? false) const MoreAiInterest(),
               if (now.busy)
                 Semantics(
                   liveRegion: true,

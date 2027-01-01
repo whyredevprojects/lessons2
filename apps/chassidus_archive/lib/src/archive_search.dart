@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:playlists/playlists.dart';
 
 import 'archive_content.dart';
+import 'archive_library.dart' show contactAddress;
 import 'archive_links.dart';
 import 'catalog_index.dart';
 import 'scope.dart';
@@ -150,7 +151,7 @@ class ArchiveAnswers implements ClassAnswers {
   Future<bool> report(String text, String key) => answers.report(text, key);
 
   @override
-  String get contact => 'admin@torahlearningtools.com';
+  String get contact => contactAddress;
 
   @override
   Uri get ownAi => Uri.parse('https://shiurim.torahlearningtools.com/ai');

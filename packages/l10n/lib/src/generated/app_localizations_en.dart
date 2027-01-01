@@ -572,6 +572,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get feedbackTitle => 'Feedback';
+
+  @override
+  String get feedbackDetail =>
+      'An idea, a mistake, something that doesn’t work: we’d like to hear it.';
+
+  @override
+  String feedbackWrite(String address) {
+    return 'Write to $address';
+  }
+
+  @override
+  String get emailCopied => 'No email app opened. The address is copied.';
+
+  @override
+  String get moreAiTitle => 'Want more?';
+
+  @override
+  String get moreAiDetail =>
+      'We’re thinking of offering extra AI for a fee. It isn’t available yet, but if enough people want it, we’ll build it. Interested? Let us know.';
+
+  @override
+  String moreAiWrite(String address) {
+    return 'Write to $address';
+  }
+
+  @override
   String get setStartScreen => 'Set start screen';
 
   @override

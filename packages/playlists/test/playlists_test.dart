@@ -169,6 +169,7 @@ void main() {
             tabs: [classSearchTab(), playlistsTab()],
             itemsActions: const [AddToPlaylistAction()],
             underMiniPlayer: (_) => const BackToPlaylistBar(),
+            contact: 'us@example.org',
           ),
         ),
       ],
@@ -431,6 +432,25 @@ void main() {
       find.text(englishWords.playlistNone('English and Hebrew')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('only who used up their own is asked if they want more', (
+    tester,
+  ) async {
+    final asks = find.textContaining('us@example.org');
+    server.error = 'day';
+    await open(tester);
+    await make(tester);
+    expect(asks, findsNothing);
+    server.error = 'user_day';
+    await tap(tester, find.text(englishWords.playlistMake));
+    expect(asks, findsOneWidget);
+    // And on a playlist's own page, asking for another.
+    server.error = null;
+    await tap(tester, find.text(englishWords.playlistMake));
+    server.error = 'user_month';
+    await tap(tester, find.text(englishWords.playlistAnother));
+    expect(asks, findsOneWidget);
   });
 
   testWidgets('signed out, the topic stays while signing in', (tester) async {

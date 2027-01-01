@@ -118,7 +118,10 @@ void main() {
         ),
         ...goalsOverrides(store: MemoryGoalStore(), maker: aiGoalMaker),
         libraryConfigProvider.overrideWithValue(
-          LibraryConfig(tabs: [goalsTab(routes: aiGoalRoutes())]),
+          LibraryConfig(
+            tabs: [goalsTab(routes: aiGoalRoutes())],
+            contact: 'us@example.org',
+          ),
         ),
       ],
     );
@@ -272,6 +275,10 @@ void main() {
     reply = {'error': 'user_day'};
     await find_(tester);
     expect(find.textContaining('You have used your AI goals'), findsOneWidget);
+    expect(find.textContaining('us@example.org'), findsOneWidget);
+    reply = {'error': 'day'};
+    await find_(tester);
+    expect(find.textContaining('us@example.org'), findsNothing);
     status = 200;
     reply = good;
     await find_(tester);
