@@ -201,7 +201,7 @@ class ArchiveContent implements ContentDataSource {
 
   /// The class at [row] of the catalog, for a list that is no page of the
   /// tree (a search): it is then where [getLecture] says.
-  Lecture lectureAt(int row) => _lecture(row, from: null);
+  Lecture lectureAt(int row) => _lecture(row, from: _parentOf(row));
 
   @override
   Future<Lecture> getLecture(String lectureId) async {
@@ -209,11 +209,14 @@ class ArchiveContent implements ContentDataSource {
     if (row == null) {
       throw ContentNotFoundException(kind: 'lecture', id: lectureId);
     }
+    return _lecture(row, from: _parentOf(row));
+  }
+
+  /// Where the class at [row] is played from: the page it was last listed on,
+  /// else its series, else a page that lists it.
+  String? _parentOf(int row) {
     final r = index.catalog.recordings[row];
-    return _lecture(
-      row,
-      from: _seen.of[r.id] ?? r.group?.id ?? _all.pageOf(row),
-    );
+    return _seen.of[r.id] ?? r.group?.id ?? _all.pageOf(row);
   }
 
   @override

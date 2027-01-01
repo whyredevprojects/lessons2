@@ -100,9 +100,10 @@ class StubResolver implements NextLectureResolver {
 
 /// A catalog that serves [lectures]; [getLecture] can be held or throw.
 class StubCatalog implements ContentDataSource {
-  StubCatalog([this.lectures = const {}]);
+  StubCatalog([this.lectures = const {}, this.series = const {}]);
 
   final Map<String, Lecture> lectures;
+  final Map<String, Series> series;
   Completer<void>? gate;
 
   @override
@@ -111,6 +112,15 @@ class StubCatalog implements ContentDataSource {
     final l = lectures[lectureId];
     if (l == null) throw StateError('no lecture $lectureId');
     return l;
+  }
+
+  @override
+  Future<Series> getSeries(String seriesId) async {
+    final s = series[seriesId];
+    if (s == null) {
+      throw ContentNotFoundException(kind: 'series', id: seriesId);
+    }
+    return s;
   }
 
   @override
@@ -126,6 +136,7 @@ class PlaybackHarness {
     FakeDownloadService? downloads,
     bool autoplay = true,
     AlternateAudio? alternateAudio,
+    bool realNextLecture = false,
   }) : userState =
            userState ??
            RecordingUserState(settings: AppSettings(autoplayNext: autoplay)),
@@ -140,7 +151,9 @@ class PlaybackHarness {
         userStateDataSourceProvider.overrideWithValue(this.userState),
         downloadServiceProvider.overrideWithValue(this.downloads),
         contentDataSourceProvider.overrideWithValue(this.catalog),
-        nextLectureResolverProvider.overrideWithValue(this.resolver),
+        nextLectureResolverProvider.overrideWithValue(
+          realNextLecture ? NextLectureFinder(this.catalog) : this.resolver,
+        ),
         if (alternateAudio != null)
           alternateAudioProvider.overrideWithValue(alternateAudio),
       ],

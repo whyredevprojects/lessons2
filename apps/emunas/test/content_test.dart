@@ -61,6 +61,18 @@ void main() {
     expect(after.id, 'p1');
   });
 
+  test(
+    'autoplay from a part played without its series goes on the same way',
+    () async {
+      final next = NextLectureFinder(source);
+      final first = await source.getLecture('s-1');
+      expect(first.parentId, 'seudah');
+      final (second, series) = (await next.findNext(first))!;
+      expect((second.id, series), ('s-2', 'seudah'));
+      expect((await next.findNext(second))?.$1.id, 'p1');
+    },
+  );
+
   test('the original plays unless the improved version is chosen', () async {
     final both = await source.getLecture('t1');
     expect(both.playableMedia!.url, 'https://media.example/t1.mp3');

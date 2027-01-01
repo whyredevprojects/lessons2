@@ -471,7 +471,9 @@ class _Fixture implements ContentDataSource {
   Future<Lecture> getLecture(String lectureId) async => _lectures[lectureId]!;
 
   @override
-  Future<Series> getSeries(String seriesId) async => _series[seriesId]!;
+  Future<Series> getSeries(String seriesId) async =>
+      _series[seriesId] ??
+      (throw ContentNotFoundException(kind: 'series', id: seriesId));
 
   @override
   Future<List<Lecture>> getSeriesLectures(String seriesId) async {
