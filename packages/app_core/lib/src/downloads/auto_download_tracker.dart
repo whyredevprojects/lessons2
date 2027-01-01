@@ -32,7 +32,8 @@ class ListeningTracker {
   /// Takes the next state; returns the class's id the first time it
   /// reaches [threshold], else null.
   String? add(PlaybackState state) {
-    final id = state.currentLecture?.id;
+    // A part of a class doesn't make the whole class worth downloading.
+    final id = state.part == null ? state.currentLecture?.id : null;
     if (id != _lectureId) {
       _lectureId = id;
       // The first state of a class still carries the last class's position;

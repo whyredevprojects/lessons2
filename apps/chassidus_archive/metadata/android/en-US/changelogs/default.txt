@@ -1,7 +1,7 @@
-• Search has its own tab. Favorites and Downloads are in the menu.
-• Search inside the shiurim by meaning. Signed in, get answers written by AI.
-• Share a shiur, or an AI answer, by a link. Links to shiurim open in the app.
-• Autoplay is a clear switch.
+• Playlists: your own, or AI picks parts of shiurim on a topic.
+• Goals: AI can choose whole shiurim on your topic, at your level. One goal can hold both shiurim and chapters to learn.
+• A Search tab that searches inside the shiurim by meaning. Signed in, get answers written by AI.
+• Share a shiur, playlist or AI answer by a link.
 • The catalog and texts download the first time you open the app.
-• Sign in, if you like, to keep goals, favorites and your place on all your devices.
-• Sleep timer, in the player's menu.
+• Sign in to keep goals and favorites on all your devices.
+• A sleep timer.

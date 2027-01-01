@@ -57,7 +57,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   final _scroll = ScrollController();
   Timer? _timer;
   String _text = '';
-  Future<List<FoundMoment>>? _moments;
+  Future<FoundInside>? _moments;
+
+  /// What the server took the text to mean ([FoundInside.searchedFor]).
+  String? _searchedFor;
   bool _allClasses = false;
   bool _allMoments = false;
 
@@ -121,6 +124,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     setState(() {
       _text = text;
       _moments = null;
+      _searchedFor = null;
       _opened = false;
       _allClasses = _allMoments = false;
     });
@@ -135,6 +139,23 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     setState(() {
       _moments = moments;
     });
+    unawaited(
+      moments.then((found) {
+        if (!mounted || _moments != moments) return;
+        setState(() => _searchedFor = found.searchedFor);
+      }, onError: (_) {}),
+    );
+  }
+
+  /// The answer the listener had to this before. One that depended on the day
+  /// is saved under the name of what it was about.
+  SavedAnswer? get _before {
+    for (final text in [_text, ?_searchedFor]) {
+      for (final one in _saved) {
+        if (one.answers(text)) return one;
+      }
+    }
+    return null;
   }
 
   @override
@@ -154,6 +175,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       _focus.requestFocus();
     });
     final source = ref.watch(classSearchSourceProvider);
+    final offers = ref.watch(searchOffersProvider);
     final words = context.l10n;
     final asked = _text.length > 1;
     final pages = asked ? source.pages(_text) : const <FoundPage>[];
@@ -203,12 +225,17 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             if (source.covered case final covered? when covered.all > 0)
               SliverToBoxAdapter(child: _Covered(covered)),
           ] else ...[
+            if (offers.onQuestion case final build?)
+              SliverToBoxAdapter(
+                key: ValueKey((_text, 'offers')),
+                child: build(_text, _searchedFor),
+              ),
             // Its own for every question: an answer goes with what was asked.
             SliverToBoxAdapter(
               child: AnswerPanel(
                 _text,
                 key: ValueKey(_text),
-                saved: _saved.where((one) => one.answers(_text)).firstOrNull,
+                saved: _before,
                 onSaved: (one) => setState(
                   () => _saved = [
                     one,
@@ -282,10 +309,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     ),
   );
 
-  Widget _inside(
-    AppLocalizations words,
-    AsyncSnapshot<List<FoundMoment>> found,
-  ) {
+  Widget _inside(AppLocalizations words, AsyncSnapshot<FoundInside> found) {
     if (found.hasError) {
       return SliverToBoxAdapter(
         child: ListTile(
@@ -295,8 +319,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         ),
       );
     }
-    final moments = found.data;
-    if (moments == null) {
+    final inside = found.data;
+    if (inside == null) {
       return const SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.all(24),
@@ -304,11 +328,21 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         ),
       );
     }
-    if (moments.isEmpty) return _note(words.searchNothingInside);
+    final moments = inside.moments;
+    final searchedFor = switch (inside.searchedFor) {
+      final text? => _note(words.searchedFor(isolated(text))),
+      null => null,
+    };
+    if (moments.isEmpty) {
+      return SliverMainAxisGroup(
+        slivers: [?searchedFor, _note(words.searchNothingInside)],
+      );
+    }
     const few = 10;
     final shown = _allMoments ? moments.length : moments.length.clamp(0, few);
     return SliverMainAxisGroup(
       slivers: [
+        ?searchedFor,
         _note(words.searchByAi),
         SliverList.builder(
           itemCount: shown,

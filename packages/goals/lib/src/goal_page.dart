@@ -44,18 +44,34 @@ class GoalPage extends ConsumerWidget {
 
   Widget _body(BuildContext context, WidgetRef ref, Goal goal, GoalKind kind) {
     final status = ref.watch(kind.status(goal.id)).value;
-    final todo = <int>[];
-    final done = <int>[];
-    for (final (i, item) in goal.items.indexed) {
-      (status?.doneAt.containsKey(item.id) ?? false ? done : todo).add(i);
+    bool isDone(int i) => status?.doneAt.containsKey(goal.items[i].id) ?? false;
+    final todo = <_Part>[];
+    final done = <_Part>[];
+    for (final part in _partsOf(ref, goal, kind)) {
+      (part.items.every(isDone) ? done : todo).add(part);
     }
-    Widget row(int i, {required bool done}) => _ItemRow(
-      key: ValueKey(goal.items[i].id),
-      goal: goal,
-      kind: kind,
-      index: i,
-      done: done,
-    );
+    Widget row(_Part part) {
+      _ItemRow item(int i) => _ItemRow(
+        key: ValueKey(goal.items[i].id),
+        goal: goal,
+        kind: kind,
+        index: i,
+        done: isDone(i),
+      );
+      return switch (part.group) {
+        null => item(part.items.single),
+        final group => _GroupRow(
+          key: ValueKey('group:${group.source ?? group.ids.join('|')}'),
+          goal: goal,
+          kind: kind,
+          group: group,
+          items: part.items,
+          done: part.items.where(isDone).length,
+          row: item,
+        ),
+      };
+    }
+
     final settings = kind.settings(
       [for (final i in goal.items) i.id],
       goal.options,
@@ -101,6 +117,16 @@ class GoalPage extends ConsumerWidget {
                         if (status?.next != null)
                           GoalNextUp(kind: kind, goal: goal, status: status),
                         ?settings,
+                        if (goal.byAi)
+                          Text(
+                            context.l10n.goalAiChose,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
                       ],
                     ),
                   ),
@@ -108,7 +134,7 @@ class GoalPage extends ConsumerWidget {
                 if (status != null) ...[
                   SliverList.builder(
                     itemCount: todo.length,
-                    itemBuilder: (_, i) => row(todo[i], done: false),
+                    itemBuilder: (_, i) => row(todo[i]),
                   ),
                   if (done.isNotEmpty)
                     SliverMoreGroup(
@@ -116,7 +142,7 @@ class GoalPage extends ConsumerWidget {
                       itemCount: done.length,
                       initiallyExpanded: todo.isEmpty,
                       togglePadding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemBuilder: (_, i) => row(done[i], done: true),
+                      itemBuilder: (_, i) => row(done[i]),
                     ),
                 ],
                 const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -125,6 +151,143 @@ class GoalPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A row of the page: one item, or a group with all of its items. By their
+/// places in the goal.
+typedef _Part = ({GoalGroup? group, List<int> items});
+
+/// What [goal] is made of, each part where its first item is.
+List<_Part> _partsOf(WidgetRef ref, Goal goal, GoalKind kind) {
+  final groupOf = <String, GoalGroup>{};
+  for (final group in goal.groups) {
+    final ids = switch (group.source) {
+      null => group.ids,
+      final source => [
+        // Until the page is read, its items are rows of their own.
+        for (final i in ref.watch(kind.itemsOf(source)).value ?? const []) i.id,
+      ],
+    };
+    for (final id in ids) {
+      groupOf.putIfAbsent(id, () => group);
+    }
+  }
+  final parts = <_Part>[];
+  final places = <GoalGroup, _Part>{};
+  for (final (i, item) in goal.items.indexed) {
+    final group = groupOf[item.id];
+    if (places[group] case final part?) {
+      part.items.add(i);
+      continue;
+    }
+    final part = (group: group, items: [i]);
+    if (group != null) places[group] = part;
+    parts.add(part);
+  }
+  return [
+    for (final part in parts)
+      // Of one class there is nothing to open.
+      part.items.length > 1 ? part : (group: null, items: part.items),
+  ];
+}
+
+/// Several items under one name, opened by a tap.
+class _GroupRow extends ConsumerStatefulWidget {
+  const _GroupRow({
+    super.key,
+    required this.goal,
+    required this.kind,
+    required this.group,
+    required this.items,
+    required this.done,
+    required this.row,
+  });
+
+  final Goal goal;
+  final GoalKind kind;
+  final GoalGroup group;
+  final List<int> items;
+
+  /// How many of them are done.
+  final int done;
+  final Widget Function(int index) row;
+
+  @override
+  ConsumerState<_GroupRow> createState() => _GroupRowState();
+}
+
+class _GroupRowState extends ConsumerState<_GroupRow> {
+  var _open = false;
+
+  List<GoalItem> get _items => [
+    for (final i in widget.items) widget.goal.items[i],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.l10n;
+    final _GroupRow(:goal, :kind, :group, :items, :done) = widget;
+    final seconds = _items.fold(0, (n, i) => n + i.seconds);
+    final all = done == items.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: _open,
+          child: ListTile(
+            contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 4),
+            leading: Checkbox(
+              tristate: true,
+              value: all ? true : (done == 0 ? false : null),
+              semanticLabel: words.markDone,
+              onChanged: (_) => all
+                  ? kind.setDone(ref.read, _items, done: false)
+                  : _setDone(context, kind, _items),
+            ),
+            title: Text(
+              group.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              [
+                kind.progress(words, done, items.length),
+                if (seconds > 0) goalLength(words, seconds),
+              ].join(' · '),
+            ),
+            onTap: () => setState(() => _open = !_open),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(_open ? Icons.expand_less : Icons.expand_more),
+                PopupMenuButton<VoidCallback>(
+                  tooltip: words.moreActions,
+                  onSelected: (run) => run(),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: () => ref
+                          .read(goalsProvider.notifier)
+                          .save(
+                            goal.removingGroup(group, {
+                              for (final i in _items) i.id,
+                            }),
+                          ),
+                      child: Text(words.removeFromGoal),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_open)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 24),
+            child: Column(children: [for (final i in items) widget.row(i)]),
+          ),
+      ],
     );
   }
 }
@@ -186,44 +349,45 @@ class _ItemRow extends ConsumerWidget {
 
   Future<void> _mark(BuildContext context, WidgetRef ref) => done
       ? kind.setDone(ref.read, [item], done: false)
-      : _setDone(context, [item]);
+      : _setDone(context, kind, [item]);
 
   /// Marks those up to this one that aren't done yet; the others keep when
   /// they were.
   Future<void> _markTo(BuildContext context) =>
-      _setDone(context, goal.items.sublist(0, index + 1), longAgo: true);
+      _setDone(context, kind, goal.items.sublist(0, index + 1), longAgo: true);
+}
 
-  /// The rows go to the other list, perhaps out of sight: undone from here.
-  Future<void> _setDone(
-    BuildContext context,
-    List<GoalItem> items, {
-    bool longAgo = false,
-  }) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final words = context.l10n;
-    // The row, and its ref, are gone once it is marked.
-    final container = ProviderScope.containerOf(context, listen: false);
-    final before = await kind.doneOf(container.read, [
-      for (final i in items) i.id,
-    ]);
-    final marked = [
-      for (final i in items)
-        if (!before.contains(i.id)) i,
-    ];
-    await kind.setDone(container.read, marked, done: true, longAgo: longAgo);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(words.doneWord),
-          persist: false,
-          action: SnackBarAction(
-            label: words.undo,
-            onPressed: () => kind.setDone(container.read, marked, done: false),
-          ),
+/// The rows go to the other list, perhaps out of sight: undone from here.
+Future<void> _setDone(
+  BuildContext context,
+  GoalKind kind,
+  List<GoalItem> items, {
+  bool longAgo = false,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final words = context.l10n;
+  // The row, and its ref, are gone once it is marked.
+  final container = ProviderScope.containerOf(context, listen: false);
+  final before = await kind.doneOf(container.read, [
+    for (final i in items) i.id,
+  ]);
+  final marked = [
+    for (final i in items)
+      if (!before.contains(i.id)) i,
+  ];
+  await kind.setDone(container.read, marked, done: true, longAgo: longAgo);
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(words.doneWord),
+        persist: false,
+        action: SnackBarAction(
+          label: words.undo,
+          onPressed: () => kind.setDone(container.read, marked, done: false),
         ),
-      );
-  }
+      ),
+    );
 }
 
 class _GoalMenu extends ConsumerWidget {

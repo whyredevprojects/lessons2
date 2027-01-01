@@ -1391,6 +1391,15 @@
   },
   "searchCoverGrows": "Each class has to be prepared before it can be searched inside. We add more every week, and it will take a few months until all of them are in.",
   "searchByTitle": "By title",
+  "searchedFor": "Searched for: {text}",
+  "@searchedFor": {
+    "description": "What was looked for in place of what was typed: this week's parsha by its name",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "searchInside": "Inside the classes",
   "searchByAi": "Nearest in meaning first. Found by AI, from notes written by AI: expect mistakes. The class itself is the source.",
   "searchNoConnection": "Searching inside the classes needs an internet connection.",
@@ -1565,5 +1574,357 @@
     }
   },
   "dataRestOffline": "The rest of the texts and notes will download when there is internet.",
-  "dataRestStopped": "The rest of the texts and notes will download later."
+  "dataRestStopped": "The rest of the texts and notes will download later.",
+  "playlistMake": "Make a playlist",
+  "playlistMakeHow": "AI picks parts of classes on this for you to hear, one after another. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.",
+  "playlistSignIn": "Sign in to make a playlist",
+  "playlistIn": "Playlist in {languages}",
+  "@playlistIn": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "twoLanguages": "{first} and {second}",
+  "@twoLanguages": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistOpen": "Your playlists on this",
+  "playlistNone": "Nothing was found on this in {languages} so far. More classes can be searched inside every week, so there may be something later.",
+  "@playlistNone": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistUsedUp": "You have had everything found on this in {languages} so far",
+  "@playlistUsedUp": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistUsedUpWhy": "More classes can be searched inside every week, so there may be more later.",
+  "playlistAddLanguage": "Add classes in {language}",
+  "@playlistAddLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistFirstAgain": "Play the first playlist again",
+  "playlistAnother": "Make another",
+  "playlistGoOn": "Go on, part {number}",
+  "@playlistGoOn": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistParts": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@playlistParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNote": "AI chose these parts and wrote their titles from its notes. It can be mistaken: the class itself is the authority.",
+  "playlistMoreFound": "{count, plural, =0{Nothing more was found on this so far.} =1{About one more playlist’s worth found so far.} other{About {count} more playlists’ worth found so far.}}",
+  "@playlistMoreFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistOthers": "Your playlists on this topic",
+  "playlistNumber": "Playlist {number}",
+  "@playlistNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistHeard": "Heard",
+  "playlistPartHeard": "Heard",
+  "playlistPartOf": "part {number} of {count}",
+  "@playlistPartOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistOpenClass": "Open the whole class",
+  "playlistKeepListening": "Keep listening to this class",
+  "playlistBack": "Back to {topic}, part {number}",
+  "@playlistBack": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNextPart": "Next part",
+  "playlistPreviousPart": "Previous part",
+  "playlistsTitle": "Your playlists",
+  "playlistsCount": "{count, plural, =1{1 playlist} other{{count} playlists}}",
+  "@playlistsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsFailed": "Your playlists didn’t load.",
+  "playlistTopicParsha": "This week’s parsha",
+  "playlistTopicJoy": "Joy",
+  "playlistTopicDavening": "Davening",
+  "playlistTopicTrust": "Trust in Hashem",
+  "playlistTopicHumility": "Humility",
+  "playlistDelete": "Delete this playlist",
+  "playlistDeleteTopic": "Delete all on this topic",
+  "playlistDeleteQuestion": "Delete this playlist?",
+  "playlistDeleteTopicQuestion": "Delete all your playlists on this topic?",
+  "playlistDeleteDetail": "They will be gone from your account on every device, and a public link to them will stop working.",
+  "playlistExport": "Export as a file",
+  "playlistShare": "Share this playlist",
+  "playlistShareQuestion": "Make this playlist public?",
+  "playlistShareDetail": "Anyone with the link will see the topic and its parts and can play them, without your name. It stays up until you take it down.",
+  "playlistSharePrivate": "If the topic says something private, don’t share it.",
+  "playlistPublic": "Public: anyone with the link can play it.",
+  "playlistTakeDownQuestion": "Take this playlist down?",
+  "playlistTakeDownDetail": "The link will stop working for everyone who has it. The playlist stays yours.",
+  "playlistReport": "Report this playlist",
+  "playlistReported": "Reported. Thank you. We’ll look into it.",
+  "playlistRefused": "A playlist can’t be made on this. Try a topic, such as joy or trust in Hashem.",
+  "playlistHelp": "If you may be in danger, being hurt, or thinking of ending your life, please get help now: from emergency services, and from someone you trust. For thoughts of suicide call 988 in the US and Canada, or ERAN, 1201, in Israel. You don’t have to be alone with this.",
+  "playlistFailed": "The playlist wasn’t made. You can try again in a moment.",
+  "playlistBudgetUsedUp": "Our small budget for AI is used up for now. There can be new topics again from {when}. The playlists you have still play.",
+  "@playlistBudgetUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistYoursUsedUp": "You have made all your new topics for now. There can be more from {when}.",
+  "@playlistYoursUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistsTab": "Playlists",
+  "playlistWithAi": "Make one with AI",
+  "playlistWithAiHow": "Name a topic, and AI picks parts of classes on it.",
+  "playlistNeedsAccount": "You need to sign in for this.",
+  "playlistOwn": "Make your own",
+  "playlistOwnHow": "Pick the classes yourself.",
+  "playlistsWithAi": "Made with AI",
+  "playlistsAllOf": "Show all {count}",
+  "@playlistsAllOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistsOnDevice": "Kept on this device.",
+  "playlistAiTitle": "Make a playlist with AI",
+  "playlistAbout": "What would you like to hear about?",
+  "playlistWaiting": "Choosing parts. This can take a minute, and you can leave this page meanwhile.",
+  "playlistBusyOn": "Choosing parts on {topic}…",
+  "@playlistBusyOn": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistReady": "Your playlist on {topic} is ready",
+  "@playlistReady": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistAnotherHow": "Other parts on the same topic. This playlist stays.",
+  "playlistSave": "Save to your playlists",
+  "playlistSaved": "Saved to your playlists",
+  "playlistIsSaved": "In your playlists",
+  "playlistFromSearch": "Turn this into a playlist",
+  "playlistAddTo": "Add to playlist",
+  "playlistNew": "New playlist",
+  "playlistCreate": "Create",
+  "playlistAdded": "Added to {name}",
+  "@playlistAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistAlready": "Already in {name}",
+  "@playlistAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistTooMany": "These are {count} classes, too many to add at once. Choose a smaller part.",
+  "@playlistTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistNothingToAdd": "There are no classes here to add.",
+  "playlistAddClasses": "Add classes",
+  "playlistOwnEmpty": "Nothing is here yet. Open a class, or any page of classes, and tap “Add to playlist”.",
+  "playlistGoOnAt": "Go on, {number} of {count}",
+  "@playlistGoOnAt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistPlace": "{number} of {count}",
+  "@playlistPlace": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playlistEdit": "Edit",
+  "playlistEditDone": "Done",
+  "playlistMove": "Move",
+  "playlistRemoved": "Removed",
+  "playlistOwnDeleteDetail": "The classes themselves stay in the library.",
+  "playlistGone": "This playlist was deleted",
+  "playlistNotHere": "This class isn’t in the app.",
+  "playlistWaitingHere": "Choosing parts. This can take a minute.",
+  "playlistFromSearchHow": "AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI.",
+  "goalWithAi": "Make a goal with AI",
+  "goalAiHow": "Complete classes, in the order to learn them.",
+  "goalAiAbout": "What do you want to learn about?",
+  "goalAiLevel": "What kind of classes?",
+  "goalAiBeginning": "Explained from the beginning",
+  "goalAiSome": "For those who know some Chassidus",
+  "goalAiDepth": "In depth",
+  "goalAiIn": "Classes in",
+  "goalAiFind": "Find classes",
+  "goalAiSignIn": "Sign in to find classes",
+  "goalAiSent": "AI picks the classes. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.",
+  "goalAiWaiting": "Looking for classes. This can take a minute, and you can leave this page meanwhile.",
+  "goalAiReady": "Classes on {topic} are ready to look over",
+  "@goalAiReady": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiNote": "AI chose these classes and wrote the lines about them. It can be mistaken. Untick any you don’t want.",
+  "goalAiChose": "AI chose these classes.",
+  "goalAiFew": "{count, plural, =1{Only 1 class was found on this in {languages}.} other{Only {count} classes were found on this in {languages}.}} Not all classes can be searched inside yet.",
+  "@goalAiFew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiNone": "No classes were found on this in {languages}. Not all classes can be searched inside yet.",
+  "@goalAiNone": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiAlso": "Also look in {language}",
+  "@goalAiAlso": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiHarder": "Look for harder classes",
+  "goalAiEasier": "Look for easier classes",
+  "goalAiChange": "Change what I asked",
+  "goalAiReport": "Report these classes",
+  "goalAiRefused": "A goal can’t be made on this. Try a topic, such as joy or trust in Hashem.",
+  "goalAiFailed": "No classes were chosen. You can try again in a moment.",
+  "goalAiBudgetUsedUp": "Our small budget for AI is used up for now. You can try again from {when}. You can also set a goal from any page of classes.",
+  "@goalAiBudgetUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAiYoursUsedUp": "You have used your AI goals for now. There can be more from {when}. You can also set a goal from any page of classes.",
+  "@goalAiYoursUsedUp": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "goalItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@goalItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalItemsDone": "{done} of {total} done",
+  "@goalItemsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }
