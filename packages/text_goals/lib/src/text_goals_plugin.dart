@@ -54,8 +54,11 @@ class _SetChaptersGoal extends ChaptersAction {
   static Goal? _goalOf(List<Goal> goals, String partId) => goals
       .where(
         (goal) =>
-            goal.kind == ChapterGoals.kindId &&
-            goal.sources.contains(ChapterGoals.sourceOf(partId)),
+            goal
+                .of(ChapterGoals.kindId)
+                ?.sources
+                .contains(ChapterGoals.sourceOf(partId)) ??
+            false,
       )
       .firstOrNull;
 
@@ -85,6 +88,13 @@ class _SetChaptersGoal extends ChaptersAction {
           for (final key in chapters.keys)
             GoalItem(key, followed: !chapters.single.contains(key)),
         ],
+        groups: [
+          for (final id in chapters.partIds)
+            GoalGroup(
+              ref.read(partNameProvider(id)) ?? chapters.name,
+              source: ChapterGoals.sourceOf(id),
+            ),
+        ],
       )),
       sources: {for (final id in chapters.partIds) ChapterGoals.sourceOf(id)},
     );
@@ -105,7 +115,7 @@ class _ChapterFoot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final goal = ref
         .watch(goalsProvider)
-        .where((g) => g.kind == ChapterGoals.kindId && g.has(chapterKey))
+        .where((g) => g.of(ChapterGoals.kindId)?.has(chapterKey) ?? false)
         .firstOrNull;
     return Padding(
       padding: const EdgeInsets.only(top: 32),
@@ -126,6 +136,7 @@ class _ChapterFoot extends ConsumerWidget {
               keys.indexOf(chapterKey),
             ),
             items: [GoalItem(chapterKey)],
+            groups: const <GoalGroup>[],
           )),
         );
       },
@@ -158,9 +169,14 @@ class _ChapterFoot extends ConsumerWidget {
         ],
       );
     }
-    final status = ref.watch(_kind.status(goal.id)).value;
+    // Of a mixed goal, the whole of it: a class may be what comes next.
+    final kind = kindOf(ref, goal) ?? _kind;
+    final here = goal.itemIdIn(ChapterGoals.kindId, chapterKey);
+    final status = ref.watch(kind.status(goal.id)).value;
     // Worked out from before it was marked, for a moment.
-    final done = goal.items.where((i) => marks.containsKey(i.id)).length;
+    final done = goal.kind == ChapterGoals.kindId
+        ? goal.items.where((i) => marks.containsKey(i.id)).length
+        : {...?status?.doneAt.keys, here}.length;
     final finished = done == goal.items.length;
     final next = status?.next;
     return Column(
@@ -178,7 +194,7 @@ class _ChapterFoot extends ConsumerWidget {
                   finished
                       ? words.goalFinished(isolated(goal.name))
                       : words.doneInGoal(
-                          words.chaptersDone(done, goal.items.length),
+                          kind.progress(words, done, goal.items.length),
                           isolated(goal.name),
                         ),
                   style: finished ? theme.textTheme.titleMedium : null,
@@ -197,14 +213,15 @@ class _ChapterFoot extends ConsumerWidget {
                   ref.read(chapterMarksProvider.notifier).unmark([chapterKey]),
               child: Text(words.undo),
             ),
-            if (finished || next == null || next.id == chapterKey)
+            if (finished || next == null || next.id == here)
               FilledButton.tonal(
                 onPressed: () => context.go(goalLocation(goal.id)),
                 child: Text(words.seeGoal),
               )
             else
               FilledButton.tonal(
-                onPressed: () => _kind.open(context, ref, goal, next.id),
+                onPressed: () =>
+                    openGoalItem(context, ref, kind, goal, next.id),
                 child: Text(words.nextInGoal(isolated(next.title))),
               ),
           ],
@@ -214,7 +231,8 @@ class _ChapterFoot extends ConsumerWidget {
   }
 
   /// Whether the goal's teacher's classes on the chapter were all heard.
-  bool _heard(WidgetRef ref, Goal goal) {
+  bool _heard(WidgetRef ref, Goal whole) {
+    final goal = whole.of(ChapterGoals.kindId)!;
     if (goal.options[ChapterGoals.teacher] == null) return false;
     final plans = ref
         .watch(

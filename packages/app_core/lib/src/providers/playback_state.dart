@@ -1,6 +1,7 @@
 import 'package:data_models/data_models.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../playback/class_parts.dart';
 import '../playback/sleep_timer.dart';
 
 part 'playback_state.freezed.dart';
@@ -26,5 +27,10 @@ abstract class PlaybackState with _$PlaybackState {
 
     /// When playback is to pause by itself; null while no timer is set.
     SleepTimer? sleepTimer,
+
+    /// The part being played, when it is parts of classes that play
+    /// ([PlaybackNotifier.playParts]) and not whole ones. [currentLecture] is
+    /// its class and [position] the place in that class.
+    PlayingPart? part,
   }) = _PlaybackState;
 }

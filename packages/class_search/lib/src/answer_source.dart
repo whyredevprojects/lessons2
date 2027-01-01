@@ -75,6 +75,7 @@ final class ClassAnswer {
     this.key,
     this.saved,
     this.link,
+    this.question,
   });
 
   /// None when nothing in the classes is near the question.
@@ -90,12 +91,17 @@ final class ClassAnswer {
   /// Of its public page, when the listener made one.
   final Uri? link;
 
+  /// The question as the server took it, when it depended on the day: "this
+  /// week's parsha" by its name, which it is saved and shared under.
+  final String? question;
+
   ClassAnswer linked(Uri? link) => ClassAnswer(
     paragraphs: paragraphs,
     sources: sources,
     key: key,
     saved: saved,
     link: link,
+    question: question,
   );
 }
 
@@ -146,7 +152,9 @@ final class SavedAnswer {
   /// Whether [text] is this question, in other capitals or signs. The server
   /// knows a question by a little more than this; one missed here is given
   /// again by it, at no cost.
-  bool answers(String text) => _same(text) == _same(question);
+  bool answers(String text) => same(text, question);
+
+  static bool same(String a, String b) => _same(a) == _same(b);
 }
 
 /// Answers written by AI from the classes. Each costs money, so one is only

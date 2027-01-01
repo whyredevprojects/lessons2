@@ -55,7 +55,13 @@ class _TextHomePageState extends ConsumerState<TextHomePage> {
   Widget _contents(BuildContext context, List<String> keys) {
     final theme = Theme.of(context);
     final title = ref.watch(textShellTitleProvider);
+    final notice = ref.watch(homeNoticeProvider);
     List<Widget> header(Picks? picks) => [
+      if (notice != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: notice,
+        ),
       TextResumeCards(keys: keys),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),

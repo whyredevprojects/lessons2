@@ -191,6 +191,17 @@ void main() {
     expect(visited, ['/text/chapter_02']);
   });
 
+  testWidgets("the app's notice stands over the contents", (tester) async {
+    await pump(
+      tester,
+      overrides: [homeNoticeProvider.overrideWithValue(const Text('News'))],
+    );
+    expect(
+      tester.getTopLeft(find.text('News')).dy,
+      lessThan(tester.getTopLeft(find.text('Contents')).dy),
+    );
+  });
+
   group('a chapter without classes', () {
     Color? colorOf(WidgetTester tester, String text) => tester
         .widget<RichText>(

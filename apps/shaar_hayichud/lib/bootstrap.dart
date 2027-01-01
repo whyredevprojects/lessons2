@@ -17,6 +17,7 @@ import 'package:text_shell/text_shell.dart';
 
 import 'shaar_hayichud_app.dart';
 import 'src/about.dart';
+import 'src/archive_app.dart';
 import 'src/catalog_loader.dart';
 import 'src/outline_topics_source.dart';
 import 'src/shaar_hayichud_content_data_source.dart';
@@ -50,6 +51,10 @@ Future<void> bootstrapShaarHayichud() async {
   );
   final dataSource = ShaarHayichudContentDataSource(loader.load());
   unawaited(loader.refresh());
+
+  final archiveLinks = await ArchiveAppLinksLoader.open();
+  final archivePage = archiveLinks.load().here;
+  unawaited(archiveLinks.refresh());
 
   // The book: bundled text and alignment indexes, network copies cached.
   final textSource = PublishedTextSource(
@@ -121,6 +126,9 @@ Future<void> bootstrapShaarHayichud() async {
           source: textSource,
           settings: textSettings,
           title: appName,
+          homeNotice: archivePage == null
+              ? null
+              : ArchiveAppBanner(page: archivePage),
           // Labelled sections from the first chapter on: declared, so the
           // headings option never waits on a scan of the book.
           layout: const SectionedTextLayout(hasLabels: true),

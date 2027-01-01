@@ -45,7 +45,7 @@ class _Source implements ClassSearchSource {
 
   @override
   ({int inside, int all})? covered;
-  var answer = Completer<List<FoundMoment>>();
+  var answer = Completer<FoundInside>();
 
   @override
   List<FoundPage> pages(String text) => [
@@ -63,7 +63,7 @@ class _Source implements ClassSearchSource {
       : FoundClasses.none;
 
   @override
-  Future<List<FoundMoment>> moments(String text) {
+  Future<FoundInside> moments(String text) {
     asked.add(text);
     return answer.future;
   }
@@ -203,7 +203,11 @@ void main() {
           FakeDownloadSettingsRepository(),
         ),
         libraryConfigProvider.overrideWithValue(
-          LibraryConfig(tabs: [classSearchTab()], slimNavigation: true),
+          LibraryConfig(
+            tabs: [classSearchTab()],
+            slimNavigation: true,
+            contact: 'us@example.org',
+          ),
         ),
         classSearchSourceProvider.overrideWithValue(source),
         classAnswersProvider.overrideWithValue(answers),
@@ -260,7 +264,7 @@ void main() {
       'them', (tester) async {
     await pump(tester);
     await type(tester, 'reb');
-    source.answer.complete(const []);
+    source.answer.complete(const FoundInside([]));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title 0'));
     await tester.pumpAndSettle();
@@ -284,7 +288,7 @@ void main() {
     expect(find.byKey(TestKeys.navFavorites), findsNothing);
     expect(find.byKey(TestKeys.downloadsAction), findsNothing);
     await type(tester, 'reb');
-    source.answer.complete(const []);
+    source.answer.complete(const FoundInside([]));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Title 0'));
     await tester.pumpAndSettle();
@@ -349,14 +353,16 @@ void main() {
   ) async {
     await pump(tester);
     await type(tester, 'how to be happy');
-    source.answer.complete([
-      for (var i = 0; i < 12; i++)
-        FoundMoment(
-          lecture: source.lectures.first,
-          at: Duration(seconds: 65 * (i + 1)),
-          title: 'Moment $i',
-        ),
-    ]);
+    source.answer.complete(
+      FoundInside([
+        for (var i = 0; i < 12; i++)
+          FoundMoment(
+            lecture: source.lectures.first,
+            at: Duration(seconds: 65 * (i + 1)),
+            title: 'Moment $i',
+          ),
+      ]),
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
     expect(find.textContaining('Found by AI'), findsOneWidget);
@@ -376,7 +382,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
     expect(find.textContaining('needs an internet connection'), findsOneWidget);
-    source.answer = Completer()..complete(const []);
+    source.answer = Completer()..complete(const FoundInside([]));
     await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump();
@@ -393,13 +399,15 @@ void main() {
     source.answer = Completer();
     await type(tester, 'teshuva');
     await tester.pump(const Duration(milliseconds: 600));
-    first.complete([
-      FoundMoment(
-        lecture: source.lectures.first,
-        at: Duration.zero,
-        title: 'Old',
-      ),
-    ]);
+    first.complete(
+      FoundInside([
+        FoundMoment(
+          lecture: source.lectures.first,
+          at: Duration.zero,
+          title: 'Old',
+        ),
+      ]),
+    );
     await tester.pump();
     await tester.pump();
     expect(find.textContaining('Old'), findsNothing);
@@ -511,6 +519,11 @@ void main() {
       expect(find.textContaining(says), findsOneWidget);
       expect(find.textContaining('There will be more from'), findsOneWidget);
       expect(find.textContaining('example.org/ai'), findsOneWidget);
+      // Only who used up their own is asked about more.
+      expect(
+        find.textContaining('us@example.org'),
+        why.name.startsWith('user') ? findsOneWidget : findsNothing,
+      );
     });
   }
 
@@ -557,10 +570,30 @@ void main() {
       expect(find.text('Your recent questions'), findsOne);
       expect(find.textContaining('who am I'), findsOne);
       // And from there out of the search, as always.
-      source.answer.complete(const []);
+      source.answer.complete(const FoundInside([]));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('one on this week\u2019s parsha is there under its name', (
+      tester,
+    ) async {
+      const name = 'What is said in Parshas Shemos?';
+      await pump(tester, withAnswers: (a) => a.had = [a.before(28, name)]);
+      source.answer.complete(const FoundInside([], searchedFor: name));
+      await type(tester, 'What is said in this week\u2019s parsha?');
+      await tester.pump();
+      expect(find.text('Said of $name'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(find.textContaining('Searched for:'), findsOne);
+      expect(find.text('Said of $name'), findsOne);
+      // The next search is about something else.
+      source.answer = Completer();
+      await type(tester, 'joy');
+      await tester.pump();
+      expect(find.text('Said of $name'), findsNothing);
     });
 
     testWidgets('is there for whoever types it again', (tester) async {
@@ -641,7 +674,7 @@ void main() {
       }
 
       await pump(tester, withAnswers: had);
-      source.answer.complete(const []);
+      source.answer.complete(const FoundInside([]));
       await tap(find.textContaining('what is joy'));
       await tap(find.text('Share this answer'));
       expect(find.text('Make this answer public?'), findsOne);

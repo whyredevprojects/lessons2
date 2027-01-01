@@ -19,6 +19,7 @@ final class LibraryConfig {
     this.classLanguages,
     this.homeHeader,
     this.onAbout,
+    this.contact,
     this.lecturePagePlugins = const [],
     this.underMiniPlayer,
     this.appBarActions = const [],
@@ -44,6 +45,9 @@ final class LibraryConfig {
 
   /// Opens the app's About, from the menu.
   final void Function(BuildContext context)? onAbout;
+
+  /// The email address of whoever runs the app, for its listeners to write to.
+  final String? contact;
 
   /// What the app adds to a class's page, in order.
   final List<LecturePagePlugin> lecturePagePlugins;

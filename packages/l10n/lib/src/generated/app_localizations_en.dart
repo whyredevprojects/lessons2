@@ -572,6 +572,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get feedbackTitle => 'Feedback';
+
+  @override
+  String get feedbackDetail =>
+      'An idea, a mistake, something that doesn’t work: we’d like to hear it.';
+
+  @override
+  String feedbackWrite(String address) {
+    return 'Write to $address';
+  }
+
+  @override
+  String get emailCopied => 'No email app opened. The address is copied.';
+
+  @override
+  String get moreAiTitle => 'Want more?';
+
+  @override
+  String get moreAiDetail =>
+      'We’re thinking of offering extra AI for a fee. It isn’t available yet, but if enough people want it, we’ll build it. Interested? Let us know.';
+
+  @override
+  String moreAiWrite(String address) {
+    return 'Write to $address';
+  }
+
+  @override
   String get setStartScreen => 'Set start screen';
 
   @override
@@ -1957,6 +1984,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchByTitle => 'By title';
 
   @override
+  String searchedFor(String text) {
+    return 'Searched for: $text';
+  }
+
+  @override
   String get searchInside => 'Inside the classes';
 
   @override
@@ -2253,4 +2285,480 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataRestStopped =>
       'The rest of the texts and notes will download later.';
+
+  @override
+  String get playlistMake => 'Make a playlist';
+
+  @override
+  String get playlistMakeHow =>
+      'AI picks parts of classes on this for you to hear, one after another. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String get playlistSignIn => 'Sign in to make a playlist';
+
+  @override
+  String playlistIn(String languages) {
+    return 'Playlist in $languages';
+  }
+
+  @override
+  String twoLanguages(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get playlistOpen => 'Your playlists on this';
+
+  @override
+  String playlistNone(String languages) {
+    return 'Nothing was found on this in $languages so far. More classes can be searched inside every week, so there may be something later.';
+  }
+
+  @override
+  String playlistUsedUp(String languages) {
+    return 'You have had everything found on this in $languages so far';
+  }
+
+  @override
+  String get playlistUsedUpWhy =>
+      'More classes can be searched inside every week, so there may be more later.';
+
+  @override
+  String playlistAddLanguage(String language) {
+    return 'Add classes in $language';
+  }
+
+  @override
+  String get playlistFirstAgain => 'Play the first playlist again';
+
+  @override
+  String get playlistAnother => 'Make another';
+
+  @override
+  String playlistGoOn(int number) {
+    return 'Go on, part $number';
+  }
+
+  @override
+  String playlistParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistNote =>
+      'AI chose these parts and wrote their titles from its notes. It can be mistaken: the class itself is the authority.';
+
+  @override
+  String playlistMoreFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'About $count more playlists’ worth found so far.',
+      one: 'About one more playlist’s worth found so far.',
+      zero: 'Nothing more was found on this so far.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistOthers => 'Your playlists on this topic';
+
+  @override
+  String playlistNumber(int number) {
+    return 'Playlist $number';
+  }
+
+  @override
+  String get playlistHeard => 'Heard';
+
+  @override
+  String get playlistPartHeard => 'Heard';
+
+  @override
+  String playlistPartOf(int number, int count) {
+    return 'part $number of $count';
+  }
+
+  @override
+  String get playlistOpenClass => 'Open the whole class';
+
+  @override
+  String get playlistKeepListening => 'Keep listening to this class';
+
+  @override
+  String playlistBack(String topic, int number) {
+    return 'Back to $topic, part $number';
+  }
+
+  @override
+  String get playlistNextPart => 'Next part';
+
+  @override
+  String get playlistPreviousPart => 'Previous part';
+
+  @override
+  String get playlistsTitle => 'Your playlists';
+
+  @override
+  String playlistsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists',
+      one: '1 playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistsFailed => 'Your playlists didn’t load.';
+
+  @override
+  String get playlistTopicParsha => 'This week’s parsha';
+
+  @override
+  String get playlistTopicJoy => 'Joy';
+
+  @override
+  String get playlistTopicDavening => 'Davening';
+
+  @override
+  String get playlistTopicTrust => 'Trust in Hashem';
+
+  @override
+  String get playlistTopicHumility => 'Humility';
+
+  @override
+  String get playlistDelete => 'Delete this playlist';
+
+  @override
+  String get playlistDeleteTopic => 'Delete all on this topic';
+
+  @override
+  String get playlistDeleteQuestion => 'Delete this playlist?';
+
+  @override
+  String get playlistDeleteTopicQuestion =>
+      'Delete all your playlists on this topic?';
+
+  @override
+  String get playlistDeleteDetail =>
+      'They will be gone from your account on every device, and a public link to them will stop working.';
+
+  @override
+  String get playlistExport => 'Export as a file';
+
+  @override
+  String get playlistShare => 'Share this playlist';
+
+  @override
+  String get playlistShareQuestion => 'Make this playlist public?';
+
+  @override
+  String get playlistShareDetail =>
+      'Anyone with the link will see the topic and its parts and can play them, without your name. It stays up until you take it down.';
+
+  @override
+  String get playlistSharePrivate =>
+      'If the topic says something private, don’t share it.';
+
+  @override
+  String get playlistPublic => 'Public: anyone with the link can play it.';
+
+  @override
+  String get playlistTakeDownQuestion => 'Take this playlist down?';
+
+  @override
+  String get playlistTakeDownDetail =>
+      'The link will stop working for everyone who has it. The playlist stays yours.';
+
+  @override
+  String get playlistReport => 'Report this playlist';
+
+  @override
+  String get playlistReported => 'Reported. Thank you. We’ll look into it.';
+
+  @override
+  String get playlistRefused =>
+      'A playlist can’t be made on this. Try a topic, such as joy or trust in Hashem.';
+
+  @override
+  String get playlistHelp =>
+      'If you may be in danger, being hurt, or thinking of ending your life, please get help now: from emergency services, and from someone you trust. For thoughts of suicide call 988 in the US and Canada, or ERAN, 1201, in Israel. You don’t have to be alone with this.';
+
+  @override
+  String get playlistFailed =>
+      'The playlist wasn’t made. You can try again in a moment.';
+
+  @override
+  String playlistBudgetUsedUp(String when) {
+    return 'Our small budget for AI is used up for now. There can be new topics again from $when. The playlists you have still play.';
+  }
+
+  @override
+  String playlistYoursUsedUp(String when) {
+    return 'You have made all your new topics for now. There can be more from $when.';
+  }
+
+  @override
+  String get playlistsTab => 'Playlists';
+
+  @override
+  String get playlistWithAi => 'Make one with AI';
+
+  @override
+  String get playlistWithAiHow =>
+      'Name a topic, and AI picks parts of classes on it.';
+
+  @override
+  String get playlistNeedsAccount => 'You need to sign in for this.';
+
+  @override
+  String get playlistOwn => 'Make your own';
+
+  @override
+  String get playlistOwnHow => 'Pick the classes yourself.';
+
+  @override
+  String get playlistsWithAi => 'Made with AI';
+
+  @override
+  String playlistsAllOf(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get playlistsOnDevice => 'Kept on this device.';
+
+  @override
+  String get playlistAiTitle => 'Make a playlist with AI';
+
+  @override
+  String get playlistAbout => 'What would you like to hear about?';
+
+  @override
+  String get playlistWaiting =>
+      'Choosing parts. This can take a minute, and you can leave this page meanwhile.';
+
+  @override
+  String playlistBusyOn(String topic) {
+    return 'Choosing parts on $topic…';
+  }
+
+  @override
+  String playlistReady(String topic) {
+    return 'Your playlist on $topic is ready';
+  }
+
+  @override
+  String get playlistAnotherHow =>
+      'Other parts on the same topic. This playlist stays.';
+
+  @override
+  String get playlistSave => 'Save to your playlists';
+
+  @override
+  String get playlistSaved => 'Saved to your playlists';
+
+  @override
+  String get playlistIsSaved => 'In your playlists';
+
+  @override
+  String get playlistFromSearch => 'Turn this into a playlist';
+
+  @override
+  String get playlistAddTo => 'Add to playlist';
+
+  @override
+  String get playlistNew => 'New playlist';
+
+  @override
+  String get playlistCreate => 'Create';
+
+  @override
+  String playlistAdded(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String playlistAlready(String name) {
+    return 'Already in $name';
+  }
+
+  @override
+  String playlistTooMany(int count) {
+    return 'These are $count classes, too many to add at once. Choose a smaller part.';
+  }
+
+  @override
+  String get playlistNothingToAdd => 'There are no classes here to add.';
+
+  @override
+  String get playlistAddClasses => 'Add classes';
+
+  @override
+  String get playlistOwnEmpty =>
+      'Nothing is here yet. Open a class, or any page of classes, and tap “Add to playlist”.';
+
+  @override
+  String playlistGoOnAt(int number, int count) {
+    return 'Go on, $number of $count';
+  }
+
+  @override
+  String playlistPlace(int number, int count) {
+    return '$number of $count';
+  }
+
+  @override
+  String get playlistEdit => 'Edit';
+
+  @override
+  String get playlistEditDone => 'Done';
+
+  @override
+  String get playlistMove => 'Move';
+
+  @override
+  String get playlistRemoved => 'Removed';
+
+  @override
+  String get playlistOwnDeleteDetail =>
+      'The classes themselves stay in the library.';
+
+  @override
+  String get playlistGone => 'This playlist was deleted';
+
+  @override
+  String get playlistNotHere => 'This class isn’t in the app.';
+
+  @override
+  String get playlistWaitingHere => 'Choosing parts. This can take a minute.';
+
+  @override
+  String get playlistFromSearchHow =>
+      'AI picks parts of classes on this, to hear one after another. What you typed is sent to Claude, Anthropic’s AI.';
+
+  @override
+  String get goalWithAi => 'Make a goal with AI';
+
+  @override
+  String get goalAiHow => 'Complete classes, in the order to learn them.';
+
+  @override
+  String get goalAiAbout => 'What do you want to learn about?';
+
+  @override
+  String get goalAiLevel => 'What kind of classes?';
+
+  @override
+  String get goalAiBeginning => 'Explained from the beginning';
+
+  @override
+  String get goalAiSome => 'For those who know some Chassidus';
+
+  @override
+  String get goalAiDepth => 'In depth';
+
+  @override
+  String get goalAiIn => 'Classes in';
+
+  @override
+  String get goalAiFind => 'Find classes';
+
+  @override
+  String get goalAiSignIn => 'Sign in to find classes';
+
+  @override
+  String get goalAiSent =>
+      'AI picks the classes. What you typed is sent to Claude, Anthropic’s AI, with nothing that says who you are.';
+
+  @override
+  String get goalAiWaiting =>
+      'Looking for classes. This can take a minute, and you can leave this page meanwhile.';
+
+  @override
+  String goalAiReady(String topic) {
+    return 'Classes on $topic are ready to look over';
+  }
+
+  @override
+  String get goalAiNote =>
+      'AI chose these classes and wrote the lines about them. It can be mistaken. Untick any you don’t want.';
+
+  @override
+  String get goalAiChose => 'AI chose these classes.';
+
+  @override
+  String goalAiFew(int count, String languages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only $count classes were found on this in $languages.',
+      one: 'Only 1 class was found on this in $languages.',
+    );
+    return '$_temp0 Not all classes can be searched inside yet.';
+  }
+
+  @override
+  String goalAiNone(String languages) {
+    return 'No classes were found on this in $languages. Not all classes can be searched inside yet.';
+  }
+
+  @override
+  String goalAiAlso(String language) {
+    return 'Also look in $language';
+  }
+
+  @override
+  String get goalAiHarder => 'Look for harder classes';
+
+  @override
+  String get goalAiEasier => 'Look for easier classes';
+
+  @override
+  String get goalAiChange => 'Change what I asked';
+
+  @override
+  String get goalAiReport => 'Report these classes';
+
+  @override
+  String get goalAiRefused =>
+      'A goal can’t be made on this. Try a topic, such as joy or trust in Hashem.';
+
+  @override
+  String get goalAiFailed =>
+      'No classes were chosen. You can try again in a moment.';
+
+  @override
+  String goalAiBudgetUsedUp(String when) {
+    return 'Our small budget for AI is used up for now. You can try again from $when. You can also set a goal from any page of classes.';
+  }
+
+  @override
+  String goalAiYoursUsedUp(String when) {
+    return 'You have used your AI goals for now. There can be more from $when. You can also set a goal from any page of classes.';
+  }
+
+  @override
+  String goalItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalItemsDone(int done, int total) {
+    return '$done of $total done';
+  }
 }

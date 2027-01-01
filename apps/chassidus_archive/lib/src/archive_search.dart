@@ -1,9 +1,13 @@
+import 'package:ai_goals/ai_goals.dart';
 import 'package:chassidus_archive_data/chassidus_archive_data.dart';
 import 'package:class_search/class_search.dart';
 import 'package:data_models/data_models.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:playlists/playlists.dart';
 
 import 'archive_content.dart';
+import 'archive_library.dart' show contactAddress;
+import 'archive_links.dart';
 import 'catalog_index.dart';
 import 'scope.dart';
 
@@ -61,14 +65,17 @@ class ArchiveSearch implements ClassSearchSource {
   }
 
   @override
-  Future<List<FoundMoment>> moments(String text) async => [
-    for (final part in await meaning.near(text))
-      if (_moment(content, part) case final moment?)
-        if (_shows(
-          content.index.catalog.recordings[content.index.rowOf(part.id)!],
-        ))
-          moment,
-  ];
+  Future<FoundInside> moments(String text) async {
+    final (:parts, :searchedFor) = await meaning.near(text);
+    return FoundInside([
+      for (final part in parts)
+        if (_moment(content, part) case final moment?)
+          if (_shows(
+            content.index.catalog.recordings[content.index.rowOf(part.id)!],
+          ))
+            moment,
+    ], searchedFor: searchedFor);
+  }
 }
 
 /// Null when the server knows a class that came after this version's catalog.
@@ -121,11 +128,12 @@ class ArchiveAnswers implements ClassAnswers {
   Future<bool> unshare(int id) => answers.unshare(id);
 
   ClassAnswer _answer(WrittenAnswer written) {
-    final (:paragraphs, :sources, :key, :saved, :link) = written;
+    final (:paragraphs, :sources, :key, :saved, :link, :question) = written;
     return ClassAnswer(
       key: key,
       saved: saved,
       link: link,
+      question: question,
       paragraphs: paragraphs,
       sources: [
         for (final (:number, :part) in sources)
@@ -143,7 +151,7 @@ class ArchiveAnswers implements ClassAnswers {
   Future<bool> report(String text, String key) => answers.report(text, key);
 
   @override
-  String get contact => 'admin@torahlearningtools.com';
+  String get contact => contactAddress;
 
   @override
   Uri get ownAi => Uri.parse('https://shiurim.torahlearningtools.com/ai');
@@ -151,6 +159,49 @@ class ArchiveAnswers implements ClassAnswers {
   @override
   void signIn(BuildContext context) => openSignIn(context);
 }
+
+/// The languages AI can choose classes in. Not Yiddish: the notes on classes in
+/// it aren't published yet.
+const _withNotes = ['en', 'he'];
+
+Lecture? _lectureOf(ArchiveContent content, String id) =>
+    switch (content.index.rowOf(id)) {
+      final row? => content.lectureAt(row),
+      null => null,
+    };
+
+/// The classes AI chooses for a goal, for the account signed in to the app
+/// ([token]).
+GoalServer archiveGoals(
+  ArchiveContent content, {
+  required String? token,
+  required void Function(BuildContext context) openSignIn,
+}) => GoalServer(
+  searchServer,
+  token: token,
+  languages: _withNotes,
+  lecture: (id) => _lectureOf(content, id),
+  titled: (en, he) => Bilingual(en, he).of(content.words),
+  openSignIn: openSignIn,
+);
+
+/// The archive's playlists of class parts, for the account signed in to the app
+/// ([token]).
+PlaylistServer archivePlaylists(
+  ArchiveContent content, {
+  required String? token,
+  required void Function(BuildContext context) openSignIn,
+}) => PlaylistServer(
+  searchServer,
+  token: token,
+  languages: _withNotes,
+  lecture: (id) => _lectureOf(content, id),
+  titled: (en, he) => Bilingual(en, he).of(content.words),
+  page: (id, at) => const ArchiveLinks()
+      .of(id, content.words)
+      .replace(queryParameters: {'t': '${at.inSeconds}'}),
+  openSignIn: openSignIn,
+);
 
 /// The names in the catalog, for finding them by any of their words in either
 /// language, or by how a word begins.

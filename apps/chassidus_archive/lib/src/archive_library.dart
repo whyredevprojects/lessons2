@@ -1,3 +1,4 @@
+import 'package:ai_goals/ai_goals.dart';
 import 'package:account/account.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:app_shell/lecture_page_plugin.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:playlists/playlists.dart';
 import 'package:text_library/text_library.dart';
 import 'package:text_shell/text_shell.dart' show FromStartBar;
 
@@ -21,6 +23,9 @@ final privacyPolicy = Uri.parse(
   'https://archive.shiurim.torahlearningtools.com/about/privacy',
 );
 
+/// Where to write about the app, as on the site.
+const contactAddress = 'admin@torahlearningtools.com';
+
 /// What the app sets about the lecture library, with the [plugins] that add
 /// to a class's page.
 LibraryConfig archiveLibrary(
@@ -30,17 +35,22 @@ LibraryConfig archiveLibrary(
 }) => LibraryConfig(
   title: appName,
   onAbout: (context) => showArchiveAbout(context, catalog, books),
+  contact: contactAddress,
   lecturePagePlugins: plugins,
   classLanguages: ClassLanguages({
     for (final l in SpokenLanguage.values) l.code: _count(catalog, l),
   }, withNone: _count(catalog, null)),
-  underMiniPlayer: (_) => const FromStartBar(),
+  underMiniPlayer: (_) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [FromStartBar(), BackToPlaylistBar()],
+  ),
   appBarActions: const [LanguageFilterButton()],
   slimNavigation: true,
   classLinks: const ArchiveLinks(),
-  itemsActions: const [SetGoalAction()],
+  itemsActions: const [SetGoalAction(), AddToPlaylistAction()],
   tabs: [
     classSearchTab(),
+    playlistsTab(),
     LibraryTab(
       name: 'text',
       label: (words) => words.library,
@@ -48,7 +58,7 @@ LibraryConfig archiveLibrary(
       selectedIcon: Icons.menu_book,
       route: libraryRoute(),
     ),
-    goalsTab(),
+    goalsTab(routes: aiGoalRoutes()),
   ],
   menuItems: const [AccountMenuItem()],
   settingsItems: const [AccountSettingsItem()],
@@ -116,6 +126,13 @@ void showArchiveAbout(
               'וברמב״ם.${kIsWeb ? '' : ' הכול נשמר במכשיר, מלבד השמע והחיפוש '
                         'בתוך השיעורים.'}',
         ),
+      ),
+      // Over the long credits, where it is seen.
+      section(words.feedbackTitle, words.feedbackDetail),
+      EmailButton(
+        address: contactAddress,
+        subject: '$appName app: feedback',
+        label: words.feedbackWrite,
       ),
       section(
         words.classes,

@@ -1,3 +1,4 @@
+import 'package:app_shell/app_shell.dart' show MoreAiInterest;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -82,7 +83,12 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
     });
     if (answer case ClassAnswer(saved: (:final id, :final at)) && final a) {
       widget.onSaved(
-        SavedAnswer(id: id, at: at, question: widget.question, answer: a),
+        SavedAnswer(
+          id: id,
+          at: at,
+          question: a.question ?? widget.question,
+          answer: a,
+        ),
       );
     }
     ref.invalidate(answersNowProvider);
@@ -162,6 +168,9 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       };
       // No request for money here: the stores allow it only to registered
       // nonprofits (chassidus_archive's store/play-answers.md).
+      final theirs =
+          refusal == AnswerRefusal.userDay ||
+          refusal == AnswerRefusal.userMonth;
       return [
         _Note('$said ${words.answerBack(_when(back.toLocal()))}'),
         if (answers.ownAi case final page?) ...[
@@ -171,6 +180,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
             child: Text(words.answerOwnAiHow(ltr('${page.host}${page.path}'))),
           ),
         ],
+        if (theirs) const MoreAiInterest(),
       ];
     }
     if (!now.signedIn || refusal == AnswerRefusal.signIn) {
@@ -245,7 +255,7 @@ class _AnswerPanelState extends ConsumerState<AnswerPanel> {
       // Over the words: under them, or under the classes, nobody saw it.
       if ((answer.saved?.id ?? before?.id, reported) case (final id?, false))
         ShareAnswer(
-          question: before?.question ?? widget.question,
+          question: before?.question ?? answer.question ?? widget.question,
           link: answer.link,
           share: () => answers.share(id),
           unshare: () => answers.unshare(id),
