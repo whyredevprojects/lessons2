@@ -402,12 +402,15 @@ class _PlaylistState extends ConsumerState<_Playlist> {
           ),
         ),
         for (final (i, part) in _playlist.parts.indexed)
-          _PartRow(
-            part,
-            number: i + 1,
-            playing: playing?.$1 == i,
-            heard: marks.heard.contains(part.key),
-            onPlay: () => _play(_playlist, i),
+          ListRow(
+            last: i == _playlist.parts.length - 1,
+            child: _PartRow(
+              part,
+              number: i + 1,
+              playing: playing?.$1 == i,
+              heard: marks.heard.contains(part.key),
+              onPlay: () => _play(_playlist, i),
+            ),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -428,17 +431,20 @@ class _PlaylistState extends ConsumerState<_Playlist> {
             ),
           ),
           for (final p in others)
-            ListTile(
-              title: Text(words.playlistNumber(p.number)),
-              subtitle: Text(
-                joinIsolated([
-                  MaterialLocalizations.of(context).formatMediumDate(p.at),
-                  ...playlistSize(words, p),
-                  if (marks.heardAll(p)) words.playlistHeard,
-                  if (p.link != null) words.answerPublicTag,
-                ]),
+            ListRow(
+              last: p == others.last,
+              child: ListTile(
+                title: Text(words.playlistNumber(p.number)),
+                subtitle: Text(
+                  joinIsolated([
+                    MaterialLocalizations.of(context).formatMediumDate(p.at),
+                    ...playlistSize(words, p),
+                    if (marks.heardAll(p)) words.playlistHeard,
+                    if (p.link != null) words.answerPublicTag,
+                  ]),
+                ),
+                onTap: () => context.go(playlistLocation(_topic.id, p.id)),
               ),
-              onTap: () => context.go(playlistLocation(_topic.id, p.id)),
             ),
         ],
       ],

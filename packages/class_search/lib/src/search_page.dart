@@ -261,7 +261,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               _Heading(words.searchByTitle),
               SliverList.builder(
                 itemCount: shown,
-                itemBuilder: (context, i) => _ClassRow(classes.at(i)),
+                itemBuilder: (context, i) => ListRow(
+                  last: i == shown - 1,
+                  child: _ClassRow(classes.at(i)),
+                ),
               ),
               if (shown < classes.length)
                 _More(
@@ -346,7 +349,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         _note(words.searchByAi),
         SliverList.builder(
           itemCount: shown,
-          itemBuilder: (context, i) => _MomentRow(moments[i]),
+          itemBuilder: (context, i) =>
+              ListRow(last: i == shown - 1, child: _MomentRow(moments[i])),
         ),
         if (shown < moments.length)
           _More(

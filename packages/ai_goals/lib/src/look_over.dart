@@ -8,6 +8,7 @@ import 'package:goals/goals.dart';
 import 'package:l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:playlists/playlists.dart';
+import 'package:ui/ui.dart' show ListRow;
 
 import 'chooser.dart';
 import 'making.dart';
@@ -165,11 +166,14 @@ class _LookOverState extends ConsumerState<LookOver> {
                   ),
                 ),
                 for (final c in chosen.classes)
-                  _ClassRow(
-                    c,
-                    kept: _kept.contains(c),
-                    onKept: (on) =>
-                        setState(() => on ? _kept.add(c) : _kept.remove(c)),
+                  ListRow(
+                    last: c == chosen.classes.last,
+                    child: _ClassRow(
+                      c,
+                      kept: _kept.contains(c),
+                      onKept: (on) =>
+                          setState(() => on ? _kept.add(c) : _kept.remove(c)),
+                    ),
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
